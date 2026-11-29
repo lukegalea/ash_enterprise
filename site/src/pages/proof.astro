@@ -94,7 +94,9 @@ const capabilityAreas = capabilitiesData.areas.map((area) => ({
 
 const gates = describe<string>({
   test: 'Everything except the suite: compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems and check for retired Hex packages.',
-  'test-shards': 'The main suite, split by file across 32 runners, each shard on a database of its own.',
+  'test-shards': 'The main suite, split by file across 26 runners, each shard on a database of its own.',
+  'migrations-and-docs':
+    'The migration round-trip and its Squawk SQL lint, the Gettext catalog check and the agent docs build, moved off the suite’s critical path into a job of their own.',
   tests: 'One result for the whole suite. It fails when any shard failed or was cancelled.',
   durability:
     'The durability tier, one test file per runner: races between connections, jobs killed between two commits and leases taken over, which the SQL sandbox in the suite cannot show.',
