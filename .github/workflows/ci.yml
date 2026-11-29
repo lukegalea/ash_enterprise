@@ -28,7 +28,8 @@ concurrency:
 # SELF_HOSTED_JOBS repository variable, a JSON array such as
 # ["test-shards","durability"]. Unset, the variable is `[]` and nothing moves.
 # The ids that can be listed are the jobs' keys below: test, test-shards, tests,
-# durability, integration, e2e, quick, dialyzer. test-shards then needs a runner
+# durability, e2e, quick, dialyzer. `integration` is not one of them: it always
+# runs on ubuntu-latest (see that job). test-shards then needs a runner
 # labelled `shard` (the runner host's shard pool); every other routed job a
 # runner labelled `homelab`. A runner that takes them needs Docker (each job's
 # Postgres runs as a service container on host port 5432 of its own Docker
@@ -611,7 +612,12 @@ jobs:
 
   integration:
     name: Scale budget and restore drills
-    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'integration') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
+    # Always GitHub-hosted, never routed by SELF_HOSTED_JOBS. The scale budget's
+    # wall-clock ceilings are three times a measurement taken on ubuntu-latest
+    # (test/ash_enterprise/scale/fifty_thousand_test.exs), so they only mean
+    # something on that hardware: on the homelab runner the GraphQL list read
+    # took 184-196ms against its 177ms ceiling (run 46087177151, 2026-11-28).
+    runs-on: ubuntu-latest
     # Two blocking checks that each need the root project compiled for test and
     # a database server, and nothing else in this workflow waits on: one job, so
     # they pay for one runner, one cache restore and one dependency compile
