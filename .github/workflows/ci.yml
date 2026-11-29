@@ -43,44 +43,6 @@ concurrency:
 env:
   MIX_ENV: test
 
-  # The long-verification instrument. Registers a callback through
-  # Kernel.ParallelCompiler.each_long_verification_threshold/2 (falling back
-  # to the setter-only /1 form) so any module whose verification runs longer
-  # than 10s prints a "[long verification]" line. Large Spark-generated Ash
-  # shapes are exactly the stress class docs/research/elixir-120-viability.md
-  # warns about, and an unlabeled 30s stall in a compile log is a mystery
-  # where this is a measurement.
-  #
-  # Guarded with function_exported?/3 so it degrades to a no-op instead of a
-  # crash on any Elixir without the API. There is no env var that can eval
-  # code before mix boots, so the legs that need this run the task under
-  # `elixir -e "$CANARY_INSTRUMENT" -S mix ...` -- the -e runs in the same VM
-  # and process as mix, before mix starts, and the threshold is state the
-  # parallel compiler reads when it compiles later in that same process.
-  #
-  # Locally, the deeper cut is per-module type-check times (Elixir >= 1.20.2):
-  #
-  #     mix compile --profile time
-  #
-  # and, for the dependency wall-time comparison the plan calls for:
-  #
-  #     MIX_OS_DEPS_COMPILE_PARTITION_COUNT=8 mix deps.compile
-  CANARY_INSTRUMENT: |
-    kpc = Kernel.ParallelCompiler
-
-    cond do
-      Code.ensure_loaded?(kpc) and function_exported?(kpc, :each_long_verification_threshold, 2) ->
-        kpc.each_long_verification_threshold(:timer.seconds(10), fn module, ms ->
-          IO.puts(:stderr, "[long verification] #{inspect(module)} took #{ms}ms (threshold 10s)")
-        end)
-
-      Code.ensure_loaded?(kpc) and function_exported?(kpc, :each_long_verification_threshold, 1) ->
-        kpc.each_long_verification_threshold(:timer.seconds(10))
-
-      true ->
-        IO.puts(:stderr, "[long verification] each_long_verification_threshold not available; instrumentation skipped")
-    end
-
 jobs:
   test:
     name: Compile, test, and check generated code
@@ -151,7 +113,7 @@ jobs:
       # for the same reason -- see the note at the top of the Dockerfile about
       # what happens when those three disagree.
       - name: Install xmllint
-        run: sudo apt-get update -y && sudo apt-get install -y libxml2-utils
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
       - run: mix deps.get
 
@@ -376,17 +338,27 @@ jobs:
           key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
 
   test-shards:
-    name: Test shard ${{ matrix.partition }} of 32
+    name: Test shard ${{ matrix.partition }} of ${{ strategy.job-total }}
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'test-shards') && fromJSON('["self-hosted","shard"]') || 'ubuntu-latest' }}
-    # The suite, split by file across 32 runners. It is almost entirely
+    # `strategy` is legal in outputs; every matrix leg computes the same number.
+    outputs:
+      shards: ${{ strategy.job-total }}
+    permissions:
+      actions: read
+      contents: read
+    # The suite, split by file across 26 runners. It is almost entirely
     # synchronous (2026-10-30: 1,427 tests, 6,108s of 6,152s sync), so one
     # runner took over 100 minutes. `mix test --partitions` splits by file
     # hash, which left the slowest shard at 25 minutes and the fastest at 13,
     # so scripts/ci-shard.exs packs files longest-first by the seconds
-    # recorded in test/support/ci_timings.json instead (2026-11-26: about
-    # 2,100s a shard; setup and compile add roughly three minutes).
-    # 32 because the suite is 360–420 minutes and the longest file 6.8: eleven
-    # minutes a shard is the floor a file sets.
+    # recorded in test/support/ci_timings.json instead (setup and compile add
+    # roughly three minutes to every shard).
+    # 26 because the hosted plan runs 40 jobs at once and a run starts 13
+    # other jobs (14 once the check job is split), so 26 is the most that all
+    # start together and a larger count is a second wave; the suite is
+    # 23,553 s over 463 files (run 46208488559), about 906 s a shard here.
+    # The count lives in the matrix only: every step below reads
+    # `strategy.job-total`, and the `tests` job consumes it as an output.
     # MIX_TEST_PARTITION still gives each shard a database of its own.
     # `--slowest-modules` implies `--trace`, whose per-module headers are what
     # the timings are rebuilt from: see the header of scripts/ci-shard.exs. A
@@ -397,7 +369,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+        partition: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
 
     # pgvector on pg18, for the reasons given on the main job's service.
     services:
@@ -436,7 +408,7 @@ jobs:
 
       # boxic_dmn shells out to `xmllint`; see the main job's step.
       - name: Install xmllint
-        run: sudo apt-get update -y && sudo apt-get install -y libxml2-utils
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
       - run: mix deps.get
 
@@ -451,18 +423,18 @@ jobs:
       # file fails to compile. Rebuilding the package costs seconds.
       - run: mix deps.compile ash_browser_tests --force
 
-      # Under the CANARY_INSTRUMENT preamble, so long verifications print
-      # "[long verification]" lines into this log. The instrument degrades to
-      # a no-op on any Elixir without the API.
+      - name: Plan from the newest shard timings
+        uses: ./.github/actions/shard-timings
+
       # Every test file must be in exactly one shard; this fails otherwise.
       - name: Check shard assignment
-        run: elixir scripts/ci-shard.exs check 32
+        run: elixir scripts/ci-shard.exs check ${{ strategy.job-total }}
 
       - name: Test
         run: |
-          mapfile -t files < <(elixir scripts/ci-shard.exs files ${{ matrix.partition }} 32)
+          mapfile -t files < <(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
           echo "shard ${{ matrix.partition }}: ${#files[@]} files"
-          elixir -e "$CANARY_INSTRUMENT" -S mix test --slowest-modules 10 "${files[@]}"
+          mix test --slowest-modules 10 "${files[@]}"
 
   tests:
     name: Test suite (all shards)
@@ -499,6 +471,11 @@ jobs:
         continue-on-error: true
         uses: ./.github/actions/setup-beam
 
+      - name: Plan from the newest shard timings
+        if: contains(fromJSON('["success","failure"]'), needs.test-shards.result) && steps.beam.outcome == 'success'
+        continue-on-error: true
+        uses: ./.github/actions/shard-timings
+
       - name: Blend this run into the shard timings
         if: contains(fromJSON('["success","failure"]'), needs.test-shards.result) && steps.beam.outcome == 'success'
         continue-on-error: true
@@ -517,19 +494,19 @@ jobs:
           {
             echo "### Shard timings"
             echo
-            echo "Committed \`test/support/ci_timings.json\`:"
+            echo "Planned with:"
             echo
             echo '```'
-            elixir scripts/ci-shard.exs check 32
-            elixir scripts/ci-shard.exs plan 32
+            elixir scripts/ci-shard.exs check ${{ needs.test-shards.outputs.shards }}
+            elixir scripts/ci-shard.exs plan ${{ needs.test-shards.outputs.shards }}
             echo '```'
             elixir scripts/ci-shard.exs timings --blend "$logs"/*.log
             echo
             echo "Blended with this run (the \`ci-timings\` artifact):"
             echo
             echo '```'
-            elixir scripts/ci-shard.exs check 32
-            elixir scripts/ci-shard.exs plan 32
+            elixir scripts/ci-shard.exs check ${{ needs.test-shards.outputs.shards }}
+            elixir scripts/ci-shard.exs plan ${{ needs.test-shards.outputs.shards }}
             echo '```'
             echo
             echo "To commit it: \`gh run download $GITHUB_RUN_ID -n ci-timings -D test/support\`"
@@ -602,7 +579,7 @@ jobs:
           seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
 
       - name: Install xmllint
-        run: sudo apt-get update -y && sudo apt-get install -y libxml2-utils
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
       - run: mix deps.get
       - run: mix deps.compile
@@ -810,7 +787,7 @@ jobs:
 
       # boxic_dmn shells out to `xmllint`; see the main job's step.
       - name: Install xmllint
-        run: sudo apt-get update -y && sudo apt-get install -y libxml2-utils
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
       - run: mix deps.get
       - run: mix deps.compile
@@ -1110,7 +1087,7 @@ jobs:
       - name: "Battery: install xmllint"
         id: battery-xmllint
         if: ${{ !cancelled() && steps.battery-pins.outcome == 'success' }}
-        run: sudo apt-get update -y && sudo apt-get install -y libxml2-utils
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
       - name: "Battery: fetch dependencies"
         id: battery-deps
@@ -1225,7 +1202,7 @@ jobs:
 
       # boxic_dmn shells out to `xmllint`; see the main job's step.
       - name: Install xmllint
-        run: sudo apt-get update -y && sudo apt-get install -y libxml2-utils
+        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
 
       - run: mix deps.get
       - run: mix deps.compile
