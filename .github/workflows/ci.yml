@@ -154,14 +154,6 @@ jobs:
       - name: Check the greenmask config is generated
         run: mix ash_greenmask.gen.config --check
 
-      # ADR 0060: the POT templates are derived from the gettext calls in the
-      # source, like the migrations above are from the resources. A catalog
-      # that has drifted from the code is copy nobody can translate. This
-      # never calls a model; machine translation is `mix l10n.generate`, run
-      # by a person, and its output arrives through review like any change.
-      - name: Check the Gettext catalogs are extracted
-        run: mix gettext.extract --check-up-to-date
-
       # The A2UI catalogs are derived too: the surfaces' labels
       # (`mix ash_a2ui.gettext.extract_metadata`) and the library's strings
       # (`mix ash_a2ui.gen.gettext`).
@@ -255,18 +247,6 @@ jobs:
       - name: Migrations replay into a non-public schema
         run: scripts/schema-portable-migrations.sh
 
-      # q43: every migration newer than priv/repo/REVERSIBLE_SINCE rolls back through
-      # AshEnterprise.Release.rollback/3 and replays to the schema it replays. The script
-      # proves itself on fixture migrations first. docs/runbooks/deploy-and-rollback.md.
-      - name: Migrations roll back and replay
-        run: scripts/migration-round-trip.sh
-
-      # q43: Squawk (pinned in the script) over the SQL of those migrations; dropping or
-      # renaming, retyping, or adding a required column blocks unless a contract step is
-      # acknowledged in priv/repo/migration-contract-steps.json.
-      - name: Migration SQL lint (Squawk)
-        run: scripts/migration-lint.sh
-
       # The agent-facing gate: every relative link in the composed AGENTS.md
       # still resolves, and the semantic manifests (once any exist) still parse
       # with valid ash:v0 symbol ids. The contract step inside it needs
@@ -275,12 +255,11 @@ jobs:
       - name: Agent contracts and rules links
         run: mix ast.check
 
-      # The two steps below run under MIX_ENV=dev: the laws judge's script sets
-      # it, and ex_doc (for the docs build) is a dev-only dependency.
-      # They sit in this job rather than their own because this job has already
-      # fetched the dependencies. Compiling the dev dependencies gets its
-      # own step so its log stays out of the checks' output. See
-      # docs/IRON-LAWS.md for both checks and their baselines.
+      # The laws judge runs under MIX_ENV=dev (its script sets it); compiling the
+      # dev dependencies gets its own step so its log stays out of the checks'
+      # output. See docs/IRON-LAWS.md for the check and its baseline. The agent
+      # docs step and the migration/catalog checks moved to the
+      # `migrations-and-docs` job below, off the suite's critical path.
       - name: Compile dev-only dependencies
         run: MIX_ENV=dev mix deps.compile
 
@@ -292,12 +271,6 @@ jobs:
         env:
           IRON_LAWS_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: scripts/iron-laws.sh
-
-      # EXTRA_DOCS=1 routes AGENTS.md, CLAUDE.md and every skill through ex_doc's
-      # extras pipeline (elixir-lang/ex_doc#2272), so a reference that stopped
-      # resolving fails here instead of misleading the next agent that reads it.
-      - name: Validate agent docs (EXTRA_DOCS)
-        run: scripts/extra-docs.sh
 
       # AGENTS.md and .claude/skills are generated from the usage-rules.md
       # files the locked dependencies ship. A mix.lock bump without
@@ -525,6 +498,83 @@ jobs:
         if: always()
         run: test "${{ needs.test-shards.result }}" = success
 
+  migrations-and-docs:
+    name: Migrations, SQL lint and generated catalogs
+    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'test') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
+    # The migration and catalog checks that shared the `test` job's runner. They
+    # need no iron-laws diff, no asset build and no cache save, so moving them off
+    # the suite's critical path drops that job under five minutes; with this job
+    # a run starts 14 other jobs and 26 shards: exactly the hosted plan's 40.
+
+    # pgvector on pg18, for the reasons given on the main job's service.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        # A throwaway database on tmpfs: durability buys nothing here, and every
+        # committed write would otherwise pay an fsync.
+        command: -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=400
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: ash_enterprise_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # OTP and Elixir are pinned once, in .github/actions/setup-beam.
+      - id: beam
+        uses: ./.github/actions/setup-beam
+
+      # Restore only: a seed on the runner host, else the cache the main job
+      # saves -- two jobs racing to save one key would only produce warnings.
+      - name: Restore dependency and build cache
+        uses: ./.github/actions/mix-build
+        with:
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
+          seed-prefix: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-otp${{ steps.beam.outputs.otp-version }}-
+
+      - run: mix deps.get
+
+      - run: mix deps.compile
+
+      # ex_doc, which `Validate agent docs` builds with, is a dev-only
+      # dependency: compiled here into the restored _build.
+      - name: Compile dev-only dependencies
+        run: MIX_ENV=dev mix deps.compile
+
+      # ADR 0060: the POT templates are derived from the gettext calls in the
+      # source, like the migrations above are from the resources. A catalog
+      # that has drifted from the code is copy nobody can translate. This
+      # never calls a model; machine translation is `mix l10n.generate`, run
+      # by a person, and its output arrives through review like any change.
+      - name: Check the Gettext catalogs are extracted
+        run: mix gettext.extract --check-up-to-date
+
+      # q43: every migration newer than priv/repo/REVERSIBLE_SINCE rolls back through
+      # AshEnterprise.Release.rollback/3 and replays to the schema it replays. The script
+      # proves itself on fixture migrations first. docs/runbooks/deploy-and-rollback.md.
+      - name: Migrations roll back and replay
+        run: scripts/migration-round-trip.sh
+
+      # q43: Squawk (pinned in the script) over the SQL of those migrations; dropping or
+      # renaming, retyping, or adding a required column blocks unless a contract step is
+      # acknowledged in priv/repo/migration-contract-steps.json.
+      - name: Migration SQL lint (Squawk)
+        run: scripts/migration-lint.sh
+
+      # EXTRA_DOCS=1 routes AGENTS.md, CLAUDE.md and every skill through ex_doc's
+      # extras pipeline (elixir-lang/ex_doc#2272), so a reference that stopped
+      # resolving fails here instead of misleading the next agent that reads it.
+      - name: Validate agent docs (EXTRA_DOCS)
+        run: scripts/extra-docs.sh
+
   durability:
     name: Durability tier (${{ matrix.file }})
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'durability') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
@@ -564,6 +614,11 @@ jobs:
 
     env:
       MIX_TEST_PARTITION: _dur${{ strategy.job-index }}
+      # The bulk-import drill's size. The full 50,000 rows on a main push, where its
+      # numbers feed docs/runbooks/bulk-import.md; 20,000 on a pull request, where the job
+      # sits on the critical path and two slices still cross the snooze boundary. The
+      # ceilings in the test are unchanged (three times its first measurement at 50,000).
+      BULK_IMPORT_ROWS: ${{ github.event_name == 'pull_request' && '20000' || '50000' }}
 
     steps:
       - uses: actions/checkout@v4
