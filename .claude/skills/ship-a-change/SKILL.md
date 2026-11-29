@@ -103,7 +103,8 @@ gh variable delete SELF_HOSTED_JOBS          # everything back on GitHub's runne
 ```
 
 The ids are the job keys: `test`, `test-shards` (all 32 shards), `tests`, `durability`,
-`integration`, `e2e`, `quick`, `dialyzer`, and `sbom` in `supply-chain.yml`. Routed: a push
+`e2e`, `quick`, `dialyzer`, and `sbom` in `supply-chain.yml`. `integration` always runs on
+ubuntu-latest: the scale budget's wall-clock ceilings were measured there. Routed: a push
 to this repository, or a pull request whose head is this repository, by lukegalea. Never
 routed: a fork's pull request (the repository is public, and a fork's pull request must
 never reach a self-hosted runner) or anyone else's event. `test-shards` runs on runners
