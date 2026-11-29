@@ -60,6 +60,10 @@ defmodule AshEnterprise.Security.Privilege do
     repo AshEnterprise.Repo
   end
 
+  events do
+    ignore_actions [:seed]
+  end
+
   attributes do
     uuid_primary_key :id
 
@@ -108,6 +112,15 @@ defmodule AshEnterprise.Security.Privilege do
       upsert? true
       upsert_identity :unique_privilege
       description "Idempotent, because the seeder re-runs on every deploy."
+    end
+
+    # The seeder's path: a whole catalogue in bulk, outside the event log
+    # (`ignore_actions` below). The catalogue is derived from code and diffed at
+    # every boot; :create stays the audited, human-facing write.
+    create :seed do
+      upsert? true
+      upsert_identity :unique_privilege
+      upsert_fields [:name, :can_be_basic, :can_be_local, :can_be_deep, :can_be_global]
     end
   end
 

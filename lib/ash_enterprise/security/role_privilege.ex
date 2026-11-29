@@ -48,6 +48,10 @@ defmodule AshEnterprise.Security.RolePrivilege do
     end
   end
 
+  events do
+    ignore_actions [:seed]
+  end
+
   attributes do
     uuid_primary_key :id
 
@@ -101,6 +105,17 @@ defmodule AshEnterprise.Security.RolePrivilege do
       # `metadata.privileged`: this grant made a role that people hold privileged, for the
       # security_alerts pack's review.
       change AshEnterprise.Security.Changes.StampPrivilegeGrant
+    end
+
+    # The seeder's path: a role's grants in bulk, outside the event log
+    # (`ignore_actions` below). Depths come from the catalogue's widest_depth/1,
+    # so :create's two validations do not run here.
+    create :seed do
+      upsert? true
+      upsert_identity :unique_grant
+      accept [:role_id, :privilege_id, :depth]
+      upsert_fields [:depth, :archived_at]
+      change set_attribute(:archived_at, nil)
     end
 
     update :update do

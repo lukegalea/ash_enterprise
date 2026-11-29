@@ -102,13 +102,21 @@ defmodule AshEnterprise.Platform.Seeder do
       |> Ash.read!(actor: actor)
       |> Map.new(&{{&1.resource_name, &1.access_right}, privilege_fields(&1)})
 
-    for fields <- desired_privileges(),
-        Map.get(existing, {fields.resource_name, fields.access_right}) != fields do
-      Security.Privilege
-      |> Ash.Changeset.for_create(:create, fields, actor: actor)
-      |> Ash.create!()
+    missing =
+      for fields <- desired_privileges(),
+          Map.get(existing, {fields.resource_name, fields.access_right}) != fields,
+          do: fields
+
+    if missing == [] do
+      0
+    else
+      Ash.bulk_create!(missing, Security.Privilege, :seed,
+        domain: AshEnterprise.Security,
+        actor: actor
+      )
+
+      length(missing)
     end
-    |> length()
   end
 
   @doc """
@@ -387,21 +395,28 @@ defmodule AshEnterprise.Platform.Seeder do
         )
         |> Ash.create!()
 
-    granted =
+    rows =
       Security.Privilege
       |> Ash.Query.filter(resource_name in ^Security.Privilege.operator_only_resources())
       |> Ash.read!(actor: actor)
       |> Enum.filter(& &1.can_be_global)
       |> Enum.map(fn privilege ->
-        Security.RolePrivilege
-        |> Ash.Changeset.for_create(
-          :create,
-          %{role_id: role.id, privilege_id: privilege.id, depth: :global},
-          opts
-        )
-        |> Ash.create!()
+        %{role_id: role.id, privilege_id: privilege.id, depth: :global}
       end)
-      |> length()
+
+    granted =
+      if rows == [] do
+        0
+      else
+        Ash.bulk_create!(
+          rows,
+          Security.RolePrivilege,
+          :seed,
+          Keyword.put(opts, :domain, AshEnterprise.Security)
+        )
+
+        length(rows)
+      end
 
     Security.UserRole
     |> Ash.Changeset.for_create(
@@ -454,26 +469,33 @@ defmodule AshEnterprise.Platform.Seeder do
         |> Ash.read!(opts)
         |> MapSet.new(& &1.privilege_id)
 
-      Security.Privilege
-      |> Ash.read!(actor: actor)
-      |> Enum.reject(
-        &(Security.Privilege.operator_only?(&1.resource_name) or MapSet.member?(held, &1.id) or
-            is_nil(Security.Privilege.widest_depth(&1)))
-      )
-      |> Enum.map(fn privilege ->
-        Security.RolePrivilege
-        |> Ash.Changeset.for_create(
-          :create,
+      rows =
+        Security.Privilege
+        |> Ash.read!(actor: actor)
+        |> Enum.reject(
+          &(Security.Privilege.operator_only?(&1.resource_name) or MapSet.member?(held, &1.id) or
+              is_nil(Security.Privilege.widest_depth(&1)))
+        )
+        |> Enum.map(fn privilege ->
           %{
             role_id: role.id,
             privilege_id: privilege.id,
             depth: Security.Privilege.widest_depth(privilege)
-          },
-          opts
+          }
+        end)
+
+      if rows == [] do
+        0
+      else
+        Ash.bulk_create!(
+          rows,
+          Security.RolePrivilege,
+          :seed,
+          Keyword.put(opts, :domain, AshEnterprise.Security)
         )
-        |> Ash.create!()
-      end)
-      |> length()
+
+        length(rows)
+      end
     else
       0
     end
@@ -680,14 +702,17 @@ defmodule AshEnterprise.Platform.Seeder do
           do: {:exists, role},
           else: {:created, create_role!(tenant, name, description, actor)}
 
-      for {privilege, depth} <- missing do
-        Security.RolePrivilege
-        |> Ash.Changeset.for_create(
-          :create,
-          %{role_id: role.id, privilege_id: privilege.id, depth: depth},
-          ash
+      rows =
+        for {privilege, depth} <- missing,
+            do: %{role_id: role.id, privilege_id: privilege.id, depth: depth}
+
+      if rows != [] do
+        Ash.bulk_create!(
+          rows,
+          Security.RolePrivilege,
+          :seed,
+          Keyword.put(ash, :domain, AshEnterprise.Security)
         )
-        |> Ash.create!()
       end
 
       %{tenant: tenant, role: status, added: added, dry_run?: false}
@@ -897,20 +922,19 @@ defmodule AshEnterprise.Platform.Seeder do
       """
     end
 
-    for privilege <- grantable do
-      Security.RolePrivilege
-      |> Ash.Changeset.for_create(
-        :create,
-        %{
-          role_id: role.id,
-          privilege_id: privilege.id,
-          depth: Security.Privilege.widest_depth(privilege)
-        },
-        actor: actor,
-        tenant: tenant
-      )
-      |> Ash.create!()
-    end
+    grants =
+      for privilege <- grantable,
+          do: %{
+            role_id: role.id,
+            privilege_id: privilege.id,
+            depth: Security.Privilege.widest_depth(privilege)
+          }
+
+    Ash.bulk_create!(grants, Security.RolePrivilege, :seed,
+      domain: AshEnterprise.Security,
+      actor: actor,
+      tenant: tenant
+    )
 
     role
   end

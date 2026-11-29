@@ -3132,6 +3132,11 @@ msgctxt "enum:Elixir.AshEnterprise.Accounts.Types.TeamType"
 msgid "Security group"
 msgstr ""
 
+#: lib/ash_enterprise/canvas/registry.ex:2
+#, fuzzy
+msgid "Seed"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgctxt "select_context"
 msgid "Select account"
