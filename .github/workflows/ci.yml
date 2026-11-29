@@ -433,11 +433,13 @@ jobs:
       # is there to compile against, and Mix does not recompile the package when
       # that changes: its files are the same. A cache restored from a lock
       # without ash_journeys then has no journey runner, and every journey test
-      # file fails to compile. Rebuilding the package costs seconds. The cache
-      # the exact hit restored was saved after this same --force, so it already
-      # carries the rebuilt package; only a miss needs it again.
-      - if: steps.build.outputs.cache-hit != 'true'
-        run: mix deps.compile ash_browser_tests --force
+      # file fails to compile. Rebuilding the package costs seconds. This stays
+      # unconditional even on an exact cache hit: the cache is saved by the
+      # `test` job, which never runs this --force, so the restored build does
+      # not carry the rebuilt package (seen live: a shard that skipped it
+      # failed every AshBrowserTests.Journeys call with "module ... is not
+      # available").
+      - run: mix deps.compile ash_browser_tests --force
 
       - name: Plan from the newest shard timings
         uses: ./.github/actions/shard-timings
