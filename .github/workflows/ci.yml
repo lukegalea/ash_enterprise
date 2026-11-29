@@ -124,8 +124,12 @@ jobs:
       # new branch) would turn a dependency's own warning into a red build:
       # oban carries a dead clause for the engines we do not use, toml still
       # has single-quoted charlists. Their warnings stay visible in this log;
-      # they stop pretending to be ours.
-      - run: mix deps.compile
+      # they stop pretending to be ours. On an exact cache hit the saved build
+      # already holds every dependency compiled, and mix's re-walk of each
+      # rebar3 dep (unconditional banner, nothing rewritten) buys no bytes, so
+      # the step runs only on a miss.
+      - if: steps.build.outputs.cache-hit != 'true'
+        run: mix deps.compile
 
       - name: Check formatting
         run: mix format --check-formatted
@@ -400,6 +404,7 @@ jobs:
       # Restore only: a seed on the runner host, else the cache the main job
       # saves -- seven jobs racing to save one key would only produce warnings.
       - name: Restore dependency and build cache
+        id: build
         uses: ./.github/actions/mix-build
         with:
           key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
@@ -413,15 +418,26 @@ jobs:
       - run: mix deps.get
 
       # Dependencies first, so their warnings stay in their own step; the
-      # main job holds the --warnings-as-errors gate.
-      - run: mix deps.compile
+      # main job holds the --warnings-as-errors gate. On an exact cache hit
+      # (same mix.lock) every dependency is already compiled: mix would still
+      # walk every rebar3 dep's compile provider -- the per-dep "Compiling"
+      # banner is unconditional and rewrites nothing (measured: nothing newer
+      # than any beam, all mtimes frozen across a warm run) -- which costs
+      # about 30 s a job for zero bytes. Run it only on a miss: a new
+      # mix.lock, the first run of a branch, or a partial restore (a
+      # restore-keys fallback never sets cache-hit).
+      - if: steps.build.outputs.cache-hit != 'true'
+        run: mix deps.compile
 
       # ash_browser_tests defines AshBrowserTests.Journeys only when ash_journeys
       # is there to compile against, and Mix does not recompile the package when
       # that changes: its files are the same. A cache restored from a lock
       # without ash_journeys then has no journey runner, and every journey test
-      # file fails to compile. Rebuilding the package costs seconds.
-      - run: mix deps.compile ash_browser_tests --force
+      # file fails to compile. Rebuilding the package costs seconds. The cache
+      # the exact hit restored was saved after this same --force, so it already
+      # carries the rebuilt package; only a miss needs it again.
+      - if: steps.build.outputs.cache-hit != 'true'
+        run: mix deps.compile ash_browser_tests --force
 
       - name: Plan from the newest shard timings
         uses: ./.github/actions/shard-timings
