@@ -624,6 +624,7 @@
         {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "reads the licence number as hidden, and the rest in the vocabulary's words"},
         {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "a status is refused by the route with its reason, before the credential is touched"},
         {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "valid_until is derived from expires_on, and on to the correction that set it"},
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "is derived from the credential's issuer, and on to the record that set it"},
         {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "a viewer reads the rows the source would give them, and no others"},
         {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "finishing a work item completes the source task: one audit row, on the source"},
         {"file": "test/ash_enterprise/provenance/facade_test.exs", "test": "is derived from the source value, which the source's own explainers then answer"}

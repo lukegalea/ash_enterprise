@@ -12,11 +12,14 @@
 #   1. A fresh instance: its own database, migrated and seeded with the demo tenant, served on
 #      127.0.0.1 only.
 #   2. The coordinator reads a seeded credential as a verifiable_credential, licence number
-#      included (she holds its grant). The seed approves no activation, and the run says so.
+#      included (she holds its grant), and its issuer, the credential's issuing body. The seed
+#      approves no activation, and the run says so.
 #   3. She corrects valid_until through the vocabulary: one audit row, `correct`, on the
 #      credential.
 #   4. The administrator explains valid_until: derived from the credential's expires_on, set by that correction's
-#      audit row, by her, with its correlation id.
+#      audit row, by her, with its correlation id. Then issuer: derived from the credential's
+#      issuer, set by the audit row that recorded the credential, by her; the correction
+#      sent only valid_until, so it is not the issuer's write.
 #   5. A status write is refused with its reason, and writes nothing.
 #   6. A committee member without the licence number's grant reads it hidden, a filter on it
 #      matches nothing, and explaining it is an unreadable gap naming no source row.

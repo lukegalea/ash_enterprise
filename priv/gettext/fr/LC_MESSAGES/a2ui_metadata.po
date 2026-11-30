@@ -1753,6 +1753,10 @@ msgstr "Émettre"
 msgid "Issued"
 msgstr "Émis"
 
+#: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
+msgid "Issued by"
+msgstr "Délivré par"
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Item"
 msgstr "Élément"

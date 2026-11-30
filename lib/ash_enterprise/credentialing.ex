@@ -61,7 +61,7 @@ defmodule AshEnterprise.Credentialing do
     resource AshEnterprise.Credentialing.VerifiableCredential do
       define :list_verifiable_credentials, action: :read
       define :get_verifiable_credential, action: :read, get_by: [:id]
-      define :correct_verifiable_credential, action: :correct, args: [:id, :valid_until]
+      define :correct_verifiable_credential, action: :correct, args: [:id]
 
       define :set_verifiable_credential_status,
         action: :set_credential_status,

@@ -14,7 +14,7 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
   **Ask to activate** runs `Credential.request_activation` as the person clicking: the
   request for the governed `activate_credential` (ADR 0055), which waits for a member of
   the credentialing committee other than them to approve it. Edit runs
-  `Credential.correct`, the credential's number or expiry date. **Open case** starts the
+  `Credential.correct`, the credential's number, issuing body or expiry date. **Open case** starts the
   credential's case (`Credential.open_case`), the credentialing process, as you.
 
   A credential's detail shows what the licence reader found in its documents, each
@@ -68,6 +68,7 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
       fields [
         :number,
         :kind,
+        :issuer,
         :status,
         :expires_on,
         :registry_reference,
@@ -77,7 +78,7 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
     end
 
     component :form do
-      fields [:number, :expires_on]
+      fields [:number, :issuer, :expires_on]
       update_action :correct
     end
 
@@ -98,6 +99,10 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
 
     field :registry_reference do
       label "Registry reference"
+    end
+
+    field :issuer do
+      label "Issued by"
     end
 
     field :expires_on do

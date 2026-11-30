@@ -446,6 +446,7 @@ defmodule AshEnterprise.Provenance.DemoData do
           %{
             kind: :licence,
             number: "DEMO-RN-PROVENANCE",
+            issuer: "Example Nursing and Midwifery Board",
             expires_on: Date.add(Date.utc_today(), 365),
             clinician_id: clinician.id
           },

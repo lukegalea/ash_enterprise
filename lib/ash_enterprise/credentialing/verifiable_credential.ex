@@ -9,15 +9,18 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
   |---|---|---|
   | `id` (4.4) | `id` | `id`: the record's UUID, not a URL a verifier can dereference |
   | `type` (4.5) | `type` | `kind`: `:licence` or `:certification`, without the `VerifiableCredential` term every VC carries |
+  | `issuer` (4.7) | `issuer` | `issuer`: the issuing body's name, where the specification asks for a URL or an object with an `id` |
   | `credentialSubject.id` (4.8) | `credential_subject_id` | `clinician_id`: the clinician the credential is about |
   | `validUntil` (4.9) | `valid_until` | `expires_on`: a date, where the specification asks for a date-time stamp |
   | `credentialStatus` (4.10) | `credential_status` | `status`: `:pending` or `:active`, its activation at this clinic, not a status-list entry |
   | a claim about the subject (4.8) | `licence_number` | `number`, a secured column (ADR 0073) |
 
-  What the credential does not hold is not mapped. It records no issuer: `issuer` (4.7)
-  names who issued the credential, and `registry_reference` is the registry's reference
-  for an activation, so it is hidden rather than offered as one. `activated_at` is when
-  the clinic activated it, not when it became valid (`validFrom`), so it is hidden too.
+  What the credential does not hold is not mapped. `registry_reference` is the registry's
+  reference for an activation, not who issued the credential, so it is hidden: `issuer`
+  comes from the credential's own `issuer`. `activated_at` is when the clinic activated
+  it, not when it became valid (`validFrom`), so it is hidden too. A credential recorded
+  before its issuer was kept reads `issuer` as `nil`, and explaining it is a gap, not a
+  value.
 
   This vocabulary claims no conformance to the specification: it is not a credential
   document, carries no `@context` and no proof, and is never signed. It names the fields a
@@ -32,8 +35,9 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
 
   ## Writes
 
-  `correct` runs the credential's own `correct` with a new `valid_until`, as the caller:
-  one audit event, under the credential. `set_credential_status` writes nothing: every
+  `correct` runs the credential's own `correct` with a new `valid_until`, a new `issuer`, or
+  both, as the caller: one audit event, under the credential. Only what the caller supplies
+  is sent, so correcting the issuer keeps the expiry date, and the other way round. `set_credential_status` writes nothing: every
   status is refused with the reason, because activation is the governed
   `activate_credential`, reached only through `request_activation` and a committee
   member's approval, and nothing returns a credential to pending.
@@ -48,6 +52,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
   attributes do
     attribute :id, :uuid, primary_key?: true, allow_nil?: false, public?: true
     attribute :type, :atom, public?: true, constraints: [one_of: [:licence, :certification]]
+    attribute :issuer, :string, public?: true, constraints: [max_length: 200]
     attribute :credential_subject_id, :uuid, public?: true
     attribute :valid_until, :date, public?: true
     attribute :credential_status, :atom, public?: true, constraints: [one_of: [:pending, :active]]
@@ -61,6 +66,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
 
     map :id, from: :id
     map :type, from: :kind
+    map :issuer, from: :issuer
     map :credential_subject_id, from: :clinician_id
     map :valid_until, from: :expires_on
     map :credential_status, from: :status
@@ -68,7 +74,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
 
     hide :registry_reference,
       because:
-        "The registry's reference for an activation, not the issuer: VC 2.0 `issuer` names who issued the credential, which the credential does not record."
+        "The registry's reference for the clinic's activation, not the issuer: VC 2.0 `issuer` names who issued the credential, which is mapped from the credential's `issuer`."
 
     hide :activated_at,
       because:
@@ -91,7 +97,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
     hide :created_on, because: @system_column
     hide :archived_at, because: @system_column
 
-    write :correct, via: :correct, accepts: [:valid_until]
+    write :correct, via: :correct, accepts: [:valid_until, :issuer]
 
     route :set_credential_status,
       attribute: :credential_status,
