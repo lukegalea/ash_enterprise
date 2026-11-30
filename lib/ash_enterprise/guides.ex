@@ -161,7 +161,9 @@ defmodule AshEnterprise.Guides do
     with {:ok, steps} <- collect(steps),
          {:ok, outcome} <- text.(ir["outcome"], %{}) do
       body = List.flatten(steps) ++ [text_component("outcome", outcome)]
-      root = %{"id" => "root", "component" => "Column", "children" => Enum.map(body, & &1["id"])}
+      # An Image sits inside its figure's Card, so it is not a child of the page.
+      children = for %{"id" => id, "component" => kind} <- body, kind != "Image", do: id
+      root = %{"id" => "root", "component" => "Column", "children" => children}
       {:ok, [root | body]}
     end
   end
@@ -181,13 +183,20 @@ defmodule AshEnterprise.Guides do
         for %{"type" => "figure"} = figure <- step["body"] do
           file = Map.fetch!(entry.figures, Manifest.figure_key(name, figure["name"])).file_sha256
 
-          %{
-            "id" => "figure_#{name}_#{figure["name"]}",
-            "component" => "Image",
-            "url" => @figures <> file <> ".png",
-            "description" => alt,
-            "fit" => "contain"
-          }
+          id = "figure_#{name}_#{figure["name"]}"
+
+          # A figure is a light capture: its Card frames it with the theme's
+          # border and surface, so it reads as a screenshot on the dark shell.
+          [
+            %{"id" => "frame_" <> id, "component" => "Card", "child" => id},
+            %{
+              "id" => id,
+              "component" => "Image",
+              "url" => @figures <> file <> ".png",
+              "description" => alt,
+              "fit" => "contain"
+            }
+          ]
         end
 
       notes =

@@ -136,8 +136,11 @@ defmodule AshEnterpriseWeb.WhyLiveTest do
     rows = report_rows(messages)
     assert rows != [], JSON.encode!(messages)
 
+    # The page names both people, as the reader may read them: unlike the /mcp tool, it
+    # is no model, so the zone gate keeps nothing from it.
     assert Enum.any?(rows, fn row ->
-             row["what"] == "on behalf of" and row["on_behalf_of"] == reader.email
+             row["what"] == "on behalf of" and row["on_behalf_of"] == reader.email and
+               row["by"] == operator.email
            end)
   end
 end

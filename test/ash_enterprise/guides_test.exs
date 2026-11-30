@@ -76,6 +76,13 @@ defmodule AshEnterprise.GuidesTest do
         declared = for step <- ir["steps"], %{"type" => "figure"} <- step["body"], do: step
         assert length(figures) == length(declared)
 
+        # Each figure is framed by a Card and is no child of the page itself.
+        [%{"children" => page}] = for %{"id" => "root"} = root <- components, do: root
+        cards = for %{"component" => "Card", "child" => child} <- components, do: child
+        images = for %{"component" => "Image", "id" => id} <- components, do: id
+        assert Enum.sort(cards) == Enum.sort(images)
+        assert page -- images == page
+
         for "/app/guide/figures/" <> file <- figures do
           [digest, "png"] = String.split(file, ".")
           assert {:ok, <<137, "PNG", _rest::binary>>} = Guides.figure(digest)

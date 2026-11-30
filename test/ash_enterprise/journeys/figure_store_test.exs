@@ -2,9 +2,12 @@ defmodule AshEnterprise.Journeys.FigureStoreTest do
   @moduledoc """
   The audit copy of approved journey figures (`AshEnterprise.Journeys.FigureStore`), from
   the offboarding journey's approved run in `priv/journeys/`.
+
+  Not async: `put/2` reads the application's own lock, and one test moves its pin (and
+  puts it back) to make the approved run stale.
   """
 
-  use AshEnterprise.DataCase, async: true
+  use AshEnterprise.DataCase, async: false
 
   @moduletag :tmp_dir
   @moduletag evidence: true
@@ -212,16 +215,84 @@ defmodule AshEnterprise.Journeys.FigureStoreTest do
 
       for {overrides, expected} <- [
             {%{run: "ci-1"}, "is not the approved run"},
-            {%{figure: "nope"}, "has no figure deactivate.nope"},
-            {%{locale: "de"}, "no approved run of #{@id} in de"},
-            {%{journey: "nope"}, "no approved run of nope in en"},
+            {%{figure: "nope"}, "no figure deactivate.nope"},
+            {%{locale: "de"}, "#{@id} (de) is"},
+            {%{journey: "nope"}, "no configured module declares journey nope"},
             {%{traces: ["not a digest"]}, "trace digests must be"}
           ] do
         assert {:error, {:not_approved, reason}} = FigureStore.put(bytes, meta(overrides))
         assert reason =~ expected
       end
 
+      for key <- [:journey, :locale, :run, :step, :figure] do
+        assert {:error, {:not_approved, reason}} = FigureStore.put(bytes, Map.delete(meta(), key))
+        assert reason =~ "a figure names its #{key}"
+      end
+
+      assert {:error, {:not_approved, _}} = FigureStore.put(bytes, %{meta() | step: nil})
+      assert {:error, {:not_approved, _}} = FigureStore.put(bytes, Map.to_list(meta()))
+
       assert figures() == []
+    end
+
+    test "refuses a figure of an approved run that no longer proves the journey" do
+      path = Lock.path(root())
+      original = File.read!(path)
+      on_exit(fn -> File.write!(path, original) end)
+
+      # The pin moves: the approved run was shot on a build the lock no longer pins.
+      moved = put_in(Jason.decode!(original), ["browser", "version"], "999.0.0.0")
+      File.write!(path, Jason.encode!(moved))
+
+      assert {:error, {:not_approved, reason}} =
+               FigureStore.put(approved_bytes("deactivate.confirm"), meta())
+
+      assert reason =~ "#{@id} (en) is stale"
+      assert figures() == []
+    end
+
+    test "records the build and the highlight the approved run recorded, never the caller's" do
+      entry = entry("en")
+      bytes = approved_bytes("find_the_person.people")
+      people = meta(%{step: "find_the_person", figure: "people"})
+      shot = %{x: 34.0, y: 414.5, width: 1212.0, height: 47.5}
+
+      # A box the run did not record, and a box for a figure that declares none.
+      assert {:error, {:not_approved, reason}} =
+               FigureStore.put(bytes, %{people | highlight: %{shot | width: 99_999}})
+
+      assert reason =~ "is not the one the approved run recorded"
+
+      assert {:error, {:not_approved, _}} =
+               FigureStore.put(
+                 approved_bytes("deactivate.confirm"),
+                 meta(%{highlight: %{x: -50, y: -50, width: 99_999, height: 99_999}})
+               )
+
+      assert {:error, {:not_approved, _}} = FigureStore.put(bytes, %{people | highlight: nil})
+      assert figures() == []
+
+      # Named as recorded, or not named at all: the run's own box is what is stored.
+      for given <- [%{people | highlight: shot}, Map.delete(people, :highlight)] do
+        assert {:ok, _ref} = FigureStore.put(bytes, given)
+      end
+
+      [version] = figures()
+      assert [run] = runs(version.id)
+
+      assert run.config["highlight"] == %{
+               "x" => 34.0,
+               "y" => 414.5,
+               "width" => 1212.0,
+               "height" => 47.5
+             }
+
+      assert run.config["browser"] == %{
+               "name" => entry.browser.name,
+               "version" => entry.browser.version
+             }
+
+      assert [%{kind: :region}] = AshEvidence.Domain.atoms_for_run!(run.id)
     end
   end
 

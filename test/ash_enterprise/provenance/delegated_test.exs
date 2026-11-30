@@ -290,7 +290,10 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
       assert %{from: used_from} = Enum.find(rows, &(&1.kind == :step and &1.relation == :used))
       assert used_from == "agent_start_grant:" <> to_string(grant.id)
 
-      # The tool's rows carry the same, for the same reader.
+      # The tool's rows carry the same, for the same reader, asked by an agent run on
+      # the in-zone model (a caller outside the zone is told "a person").
+      F.in_zone!()
+
       tool_rows =
         F.tool!(reader, :explain, %{address: "#{Provenance.base()}/task/#{task.id}#title"})
 

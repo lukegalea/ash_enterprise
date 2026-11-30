@@ -174,6 +174,16 @@ defmodule ProvenanceDemo do
 
     refute!(JSON.encode!(rows) =~ "Dana", "the title itself is in an answer")
 
+    # /mcp is no in-zone agent run, so the rows name no person: who wrote and for whom
+    # read "a person" (ADR 0078's 2026-11-30 amendment), though the reader may read them.
+    named =
+      for row <- entries, field <- ["by", "on_behalf_of"], label = row[field], is_binary(label),
+          String.contains?(label, "@"), do: label
+
+    expect!(named == [], "the /mcp rows name no person", [], named)
+    expect!(Enum.any?(entries, &(&1["by"] == "a person")), "the writer reads as a person", "a person", Enum.map(entries, & &1["by"]))
+    refute!(JSON.encode!(rows) =~ DemoData.reader_email(), "the writer's email is in the /mcp answer")
+
     {:rows, [hidden]} = call_explain(viewer, address)
     {:rows, [absent]} = call_explain(viewer, "#{Provenance.base()}/task/#{Ash.UUID.generate()}#title")
     expect!(hidden["role"] == "missing", "a viewer without the grant gets the missing row", "missing", hidden)
@@ -182,7 +192,7 @@ defmodule ProvenanceDemo do
     mask = fn row -> String.replace(row["missing"], ~r/task\/[0-9a-f-]{36}/, "task/ID") end
     expect!(mask.(hidden) == mask.(absent), "a hidden value reads as an absent one", mask.(absent), mask.(hidden))
 
-    pass("the assistant on /mcp: the reader gets steps and no value; the viewer gets what an absent value gets")
+    pass("the assistant on /mcp: the reader gets steps, no value and no names; the viewer gets what an absent value gets")
   end
 
   # Demo step 7: a value a recipe's step wrote names the principal, the person it acted for,

@@ -7,7 +7,7 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
   declaration, from another browser build, or operated. Everything a run is refused for
   writes nothing at all: no artifact and no finding.
 
-  Not async: one test sets the deployment class, which the sink reads from config.
+  Not async: tests set the deployment class and commit, which the sink reads from config.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -27,6 +27,11 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
       Manifest.read(
         Path.join(Application.app_dir(:ash_enterprise), "priv/journeys/en/#{@id}/manifest.json")
       )
+
+    for key <- [:deployment_class, :deployment_commit] do
+      previous = Application.get_env(:ash_enterprise, key)
+      on_exit(fn -> restore_env(key, previous) end)
+    end
 
     %{
       org: Ash.UUID.generate(),
@@ -70,12 +75,20 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     %{manifest | status: :failed, steps: steps}
   end
 
+  # The run as an operated runner would record it: its own run id, no figures.
   defp operated(manifest) do
     %{
       manifest
       | environment: :operated,
+        run_id: "operated-#{System.unique_integer([:positive])}",
         steps: Enum.map(manifest.steps, &%{&1 | figures: []})
     }
+  end
+
+  # An audited deployment that runs the commit the approved run was made at.
+  defp audited!(ctx) do
+    Application.put_env(:ash_enterprise, :deployment_class, :audited)
+    Application.put_env(:ash_enterprise, :deployment_commit, ctx.approved.commit)
   end
 
   describe "exit: what a run files" do
@@ -130,16 +143,13 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
 
     test "only an :operated run in an audited deployment counts, and it records no figures",
          ctx do
-      previous = Application.get_env(:ash_enterprise, :deployment_class)
-      on_exit(fn -> restore_deployment_class(previous) end)
-
       # Operated, but not in an audited deployment: recorded, not counted.
       assert :ok = record(operated(ctx.approved), ctx)
       assert [%{environment_class: :non_production}] = artifacts(ctx.org, "CC6.2")
       assert {:ok, results} = sweep(ctx.org)
       assert %{state: :unknown, reason: :non_production} = cc62(results)
 
-      Application.put_env(:ash_enterprise, :deployment_class, :audited)
+      audited!(ctx)
 
       # A test run in an audited deployment is still not production.
       other = Ash.UUID.generate()
@@ -163,9 +173,7 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     end
 
     test "a pass closes the failure of its own class of environment, never another's", ctx do
-      previous = Application.get_env(:ash_enterprise, :deployment_class)
-      on_exit(fn -> restore_deployment_class(previous) end)
-      Application.put_env(:ash_enterprise, :deployment_class, :audited)
+      audited!(ctx)
 
       assert :ok = record(operated(failed(ctx.approved)), ctx)
       assert :ok = record(ctx.approved, ctx)
@@ -264,6 +272,198 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     end
   end
 
+  describe "a passed run that did not measure the journey writes nothing" do
+    test "no steps recorded, or a declared step missing", ctx do
+      assert {:error, {:not_evidence, [reason]}} = record(%{ctx.approved | steps: []}, ctx)
+      assert reason =~ "did not measure the journey as declared"
+      assert reason =~ "step deactivate was not recorded"
+
+      missing = %{
+        ctx.approved
+        | steps: Enum.reject(ctx.approved.steps, &(&1.name == "deactivate"))
+      }
+
+      assert {:error, {:not_evidence, [reason]}} = record(missing, ctx)
+      assert reason =~ "step deactivate was not recorded"
+
+      nothing_written!(ctx.org)
+    end
+
+    test "a step with no cursor window, no trace, or run as another persona", ctx do
+      for {edit, expected} <- [
+            {&%{&1 | cursor: nil}, "recorded no cursor window"},
+            {&%{&1 | correlation_id: nil}, "expects a trace but recorded no correlation id"},
+            {&%{&1 | span_ids: []}, "expects a trace but recorded no correlation id"},
+            {&%{&1 | actor: "leaver"}, "ran as leaver"}
+          ] do
+        steps =
+          Enum.map(ctx.approved.steps, &if(&1.name == "deactivate", do: edit.(&1), else: &1))
+
+        assert {:error, {:not_evidence, [reason]}} = record(%{ctx.approved | steps: steps}, ctx)
+        assert reason =~ "step deactivate " <> expected
+      end
+
+      nothing_written!(ctx.org)
+    end
+
+    test "every step unmeasured: no cursor, no trace, no figures", ctx do
+      unmeasured =
+        Enum.map(
+          ctx.approved.steps,
+          &%{&1 | cursor: nil, correlation_id: nil, span_ids: [], figures: []}
+        )
+
+      assert {:error, {:not_evidence, [reason]}} =
+               record(%{ctx.approved | steps: unmeasured}, ctx)
+
+      assert reason =~ "did not capture figure"
+
+      # Operated, it records no figures, but its steps must still be measured.
+      audited!(ctx)
+      operated = %{operated(ctx.approved) | steps: unmeasured}
+      assert {:error, {:not_evidence, [reason]}} = record(operated, ctx)
+      assert reason =~ "recorded no cursor window"
+      refute reason =~ "figure"
+
+      nothing_written!(ctx.org)
+    end
+
+    test "a figure the run declares but did not capture, or captured unsettled", ctx do
+      no_figures = Enum.map(ctx.approved.steps, &%{&1 | figures: []})
+
+      assert {:error, {:not_evidence, [reason]}} =
+               record(%{ctx.approved | steps: no_figures}, ctx)
+
+      assert reason =~ "did not capture figure"
+
+      unsettled =
+        Enum.map(ctx.approved.steps, fn step ->
+          %{step | figures: Enum.map(step.figures, &%{&1 | settled: false})}
+        end)
+
+      assert {:error, {:not_evidence, [reason]}} = record(%{ctx.approved | steps: unsettled}, ctx)
+      assert reason =~ "captured before the page settled"
+      nothing_written!(ctx.org)
+    end
+  end
+
+  describe "a run counts once" do
+    test "recording a pass again, later, writes nothing and freshens nothing",
+         ctx do
+      audited!(ctx)
+      run = operated(ctx.approved)
+      long_ago = DateTime.add(@now, -200 * 86_400)
+
+      assert :ok = EvidenceSink.record(run, ctx.ir, organization_id: ctx.org, now: long_ago)
+      assert {:ok, results} = sweep(ctx.org)
+      assert %{state: :unknown, reason: :stale} = cc62(results)
+
+      assert {:error, {:not_evidence, reasons}} = record(run, ctx)
+      assert "run #{run.run_id} is already recorded for CC6.2; a run counts once" in reasons
+      assert "run #{run.run_id} is already recorded for CC6.3; a run counts once" in reasons
+
+      assert [_once] = artifacts(ctx.org, "CC6.2")
+      assert [_once] = artifacts(ctx.org, "CC6.3")
+      assert {:ok, results} = sweep(ctx.org)
+      assert %{state: :unknown, reason: :stale} = cc62(results)
+    end
+
+    test "the same run id in another locale or of another organization is another run", ctx do
+      assert :ok = record(ctx.approved, ctx)
+      assert {:error, {:not_evidence, _}} = record(ctx.approved, ctx)
+
+      other = Ash.UUID.generate()
+      assert :ok = EvidenceSink.record(ctx.approved, ctx.ir, organization_id: other, now: @now)
+      assert [_one] = artifacts(other, "CC6.2")
+    end
+
+    test "a failure of an already recorded run still files its finding", ctx do
+      assert :ok = record(ctx.approved, ctx)
+      assert :ok = record(failed(ctx.approved), ctx)
+      assert [_, _] = journey_findings(ctx.org)
+    end
+  end
+
+  describe "an operated run is production evidence only when tied to this deployment" do
+    test "the approved sandbox run relabelled :operated is refused", ctx do
+      audited!(ctx)
+      relabelled = %{operated(ctx.approved) | run_id: ctx.approved.run_id}
+
+      assert {:error, {:not_evidence, [reason]}} = record(relabelled, ctx)
+      assert reason =~ "is a run the lock approved, in the seeded world"
+      nothing_written!(ctx.org)
+    end
+
+    test "a run at another commit, or in a deployment that names no commit", ctx do
+      audited!(ctx)
+      other = %{operated(ctx.approved) | commit: String.duplicate("a", 40)}
+      assert {:error, {:not_evidence, [reason]}} = record(other, ctx)
+      assert reason =~ "but this deployment runs"
+
+      for unnamed <- [nil, ""] do
+        Application.put_env(:ash_enterprise, :deployment_commit, unnamed)
+        assert {:error, {:not_evidence, [reason]}} = record(operated(ctx.approved), ctx)
+        assert reason =~ "this deployment names no commit"
+      end
+
+      nothing_written!(ctx.org)
+    end
+
+    test "outside an audited deployment the commit is not asked for: never production", ctx do
+      Application.delete_env(:ash_enterprise, :deployment_commit)
+      assert :ok = record(operated(ctx.approved), ctx)
+      assert [%{environment_class: :non_production}] = artifacts(ctx.org, "CC6.2")
+    end
+  end
+
+  describe "an open failure stops freshness" do
+    test "a newer operated failure stops an earlier pass counting, until a pass resolves it",
+         ctx do
+      audited!(ctx)
+      yesterday = DateTime.add(@now, -86_400)
+
+      assert :ok =
+               EvidenceSink.record(operated(ctx.approved), ctx.ir,
+                 organization_id: ctx.org,
+                 now: yesterday
+               )
+
+      assert {:ok, results} = sweep(ctx.org)
+      assert %{state: :evidenced} = cc62(results)
+
+      assert :ok = record(operated(failed(ctx.approved)), ctx)
+
+      assert [%{producer: @producer, resolved_at: nil}] =
+               Enum.filter(journey_findings(ctx.org), &(&1.control_id == "CC6.2"))
+
+      assert {:ok, results} = sweep(ctx.org)
+      assert %{state: :unknown, reason: :open_failure} = cc62(results)
+
+      later = DateTime.add(@now, 60)
+
+      assert :ok =
+               EvidenceSink.record(operated(ctx.approved), ctx.ir,
+                 organization_id: ctx.org,
+                 now: later
+               )
+
+      assert {:ok, results} = FreshnessSweepWorker.sweep(ctx.org, now: later)
+      assert %{state: :evidenced} = cc62(results)
+    end
+
+    test "a test-run failure names the producer too, and stops freshness while open", ctx do
+      audited!(ctx)
+      assert :ok = record(operated(ctx.approved), ctx)
+      assert :ok = record(%{failed(ctx.approved) | run_id: "test-run-failed"}, ctx)
+
+      assert [%{producer: @producer, subject_id: "revoke_a_leavers_access/en/non_production"}] =
+               Enum.filter(journey_findings(ctx.org), &(&1.control_id == "CC6.2"))
+
+      assert {:ok, results} = sweep(ctx.org)
+      assert %{state: :unknown, reason: :open_failure} = cc62(results)
+    end
+  end
+
   describe "retries as the runner records them" do
     setup do
       root = Path.join(System.tmp_dir!(), "evidence_sink_#{System.unique_integer([:positive])}")
@@ -332,11 +532,8 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     end
   end
 
-  defp restore_deployment_class(nil),
-    do: Application.delete_env(:ash_enterprise, :deployment_class)
-
-  defp restore_deployment_class(class),
-    do: Application.put_env(:ash_enterprise, :deployment_class, class)
+  defp restore_env(key, nil), do: Application.delete_env(:ash_enterprise, key)
+  defp restore_env(key, value), do: Application.put_env(:ash_enterprise, key, value)
 
   defp sweep(org), do: FreshnessSweepWorker.sweep(org, now: @now)
 

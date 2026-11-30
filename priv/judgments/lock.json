@@ -7,6 +7,10 @@
     "hash": "sha256:2c40c7a6df09ab2f1187536851aba0afb0bdafb2606dab3e7015fc59e90a26f5",
     "version": 1
   },
+  "judgment:v0:AshEnterprise.Standards.CodeUnit#judgments/association_queries_follow_law_06": {
+    "hash": "sha256:035a2535c18d2be9cdeb4fa0981eb44222e5302461e8f49bc79f7e2785501c4f",
+    "version": 1
+  },
   "judgment:v0:AshEnterprise.Standards.CodeUnit#judgments/feel_or_dmn_evaluation_calls_no_model": {
     "hash": "sha256:61c7648229addd924fb490bd3c54ddf0d5cf7b575301270e130c00d4ef37493d",
     "version": 1

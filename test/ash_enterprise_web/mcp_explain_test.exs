@@ -4,8 +4,9 @@ defmodule AshEnterpriseWeb.McpExplainTest do
   it answers what `AshEnterprise.Provenance.explain/2` answers, as rows, behind the
   `ont_why` flag, and never carries the value itself. What must not happen comes
   first: the flag off, a reader told more than the code interface tells them, a value
-  in a row, an unreadable subject told apart from a missing one, and the record form
-  of the tool opening for a caller that is not an agent run.
+  in a row, an unreadable subject told apart from a missing one, the record form
+  of the tool opening for a caller that is not an agent run, and a person named to a
+  caller with no in-zone agent run (ADR 0078's 2026-11-30 amendment).
 
   SYNTHETIC data only.
   """
@@ -20,6 +21,8 @@ defmodule AshEnterpriseWeb.McpExplainTest do
   alias AshEnterprise.Flags
   alias AshEnterprise.Provenance
   alias AshEnterprise.Provenance.Why
+  alias AshEnterprise.Security.Impersonation
+  alias AshEnterprise.Test.AssistantFixtures, as: F
 
   @title "SYNTHETIC-TITLE the sentence only the page may show"
 
@@ -188,8 +191,9 @@ defmodule AshEnterpriseWeb.McpExplainTest do
       for {row, want} <- Enum.zip(rows, expected) do
         assert row["kind"] == Atom.to_string(want.relation)
         assert row["meaning"] == want.what
-        assert row["by"] == want[:by]
-        assert row["on_behalf_of"] == want[:on_behalf_of]
+        # The same steps, with every person unnamed: an MCP client is no in-zone run.
+        assert row["by"] == unnamed(want[:by])
+        assert row["on_behalf_of"] == unnamed(want[:on_behalf_of])
         assert row["at"] == want[:at]
         assert row["summary"] == want[:summary]
         assert row["from"] == want[:from]
@@ -201,4 +205,70 @@ defmodule AshEnterpriseWeb.McpExplainTest do
       refute body =~ @title
     end
   end
+
+  describe "whom the tool names" do
+    setup %{admin: admin, reader: reader} do
+      # Action items are owner-only, so the subject is the reader, asking about their own.
+      subject = reader
+      operator = member!(admin, "Operator #{System.unique_integer([:positive])}", [])
+
+      # The subject's write, made while the operator held the keyboard: the answer has
+      # a person in `by` and a person in `on_behalf_of`.
+      task =
+        Task.capture!("SYNTHETIC-TITLE the impersonated write", %{},
+          actor: Impersonation.acting_as(subject.actor, operator.user.id),
+          tenant: admin.tenant,
+          authorize?: false
+        )
+
+      turn_on!(admin)
+      %{subject: subject, operator: operator, task: task}
+    end
+
+    test "a caller with no in-zone agent run is told only that a person acted", %{
+      conn: conn,
+      reader: reader,
+      subject: subject,
+      operator: operator,
+      task: task
+    } do
+      conn = call_tool(conn, reader.user, %{"address" => address(task)})
+      body = conn.resp_body
+      rows = conn |> answer() |> rows!()
+
+      assert %{"by" => "a person"} = Enum.find(rows, &(&1["kind"] == "was_associated_with"))
+
+      assert %{"by" => "a person", "on_behalf_of" => "a person"} =
+               Enum.find(rows, &(&1["kind"] == "acted_on_behalf_of"))
+
+      refute body =~ subject.email
+      refute body =~ operator.email
+    end
+
+    test "an agent run on the in-zone model is told who acted, for whom", %{
+      admin: admin,
+      reader: reader,
+      subject: subject,
+      operator: operator,
+      task: task
+    } do
+      F.in_zone!()
+
+      # The reader's context rebuilt now, as a run's step builds it, so it sees the flag.
+      run_as = %{actor: actor(Ash.reload!(reader.user, authorize?: false)), tenant: admin.tenant}
+      rows = F.tool!(run_as, :explain, %{address: address(task)})
+
+      associated = Enum.find(rows, &(&1["kind"] == :was_associated_with))
+      assert associated["by"] == subject.email
+
+      behalf = Enum.find(rows, &(&1["kind"] == :acted_on_behalf_of))
+      assert behalf["by"] == operator.email
+      assert behalf["on_behalf_of"] == subject.email
+    end
+  end
+
+  # A person's label as a caller outside the zone reads it: "a person". A system actor
+  # or an automation principal names no person and is kept.
+  defp unnamed(nil), do: nil
+  defp unnamed(label), do: if(label =~ "@", do: "a person", else: label)
 end

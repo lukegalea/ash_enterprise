@@ -31,6 +31,12 @@ if AshEnterprise.Security.AuditedDeployment.class(System.get_env()) == :audited 
   config :ash_enterprise, :deployment_class, :audited
 end
 
+# The commit this deployment runs. An operated journey run is production evidence only
+# when it ran at this commit (AshEnterprise.Journeys.EvidenceSink); unset, none is.
+if commit = System.get_env("DEPLOYMENT_COMMIT") do
+  config :ash_enterprise, :deployment_commit, commit
+end
+
 # The deployment's feature-flag kill switch (ADR 0072): `FLAGS_OFF=key1,key2` turns those
 # declared flags off in every tenant, whatever its rows say. Rows are not rewritten, so
 # removing a key restores each tenant's choice. Not read under test.

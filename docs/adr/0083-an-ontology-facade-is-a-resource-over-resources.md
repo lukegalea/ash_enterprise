@@ -1,6 +1,6 @@
 # ADR 0083 — An ontology façade is a resource over resources
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted (2026-11-30), built in part; see the 2026-11-30 amendment
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0012](0012-openlineage-and-marquez.md) (OpenLineage as the schema),
@@ -277,3 +277,30 @@ then translate in their own code again, without the verifier's guarantee.
   an assertion with declared precedence rather than as a source action.
 - **Strangling one owned resource over another** to evolve a canonical model. This record covers vocabulary over
   the same rows, not a change of the model's own storage.
+
+## Amendment, 2026-11-30 — what is built, and the authorization floor
+
+Accepted, and built in part. Built in `ash_strangler`: the lens over a resource source with the estate check, the
+twin-free obligations, the BEAM evaluator, filter and sort translation, the manual read made as the viewer with the
+caller's actor, tenant, `authorize?` and `as_of`, the generic write actions over named source actions, the route,
+sensitivity, estate and own-shape verifiers, the mapping version, the lineage hop description and the lens step of the
+explain hop. Built here: the `facade?: true` profile on `Platform.Resource` and the façade explainer in the explainer
+registry. Two applications build façades on the package.
+
+**A façade's domain may not authorize less than its source's.** A review found that a façade in a domain with
+`authorize :when_requested` read and wrote a source in a `:by_default` domain with `authorize?: false`, because the
+read forwards the `authorize?` its own domain resolved. Decision 6 gains one check: a façade whose domain resolves a
+laxer `authorize` than its source's domain (`:when_requested` < `:by_default` < `:always`) is refused at compile
+time, naming both domains; a façade over a façade is compared one hop up. It is a compile-time refusal, not a
+`forbid_if`.
+
+The same review fixed four write-path defects and one disclosure defect in the package before this record was
+accepted: a comparison of two façade attributes is translated on both sides; the source read is built as the caller,
+so a source preparation that narrows by the actor narrows through a façade; a collapse write keeps a column its state
+leaves out; an omitted optional argument is not written as `nil`; and a write loads what its lenses read, so it
+returns what a read returns.
+
+Not built yet: the overlay's hop chain (it waits for [ADR 0081](0081-the-ontology-view-is-derived.md)); a façade
+registered under a type token in this application, so no façade value of its own has an address yet (the explainer
+is exercised by test façades); a source transaction around a façade write; and a runtime refusal for a value no route
+reaches when the façade has no write action for that attribute at all (the refusal is the missing action).
