@@ -188,7 +188,8 @@ defmodule AshBrowserTests.Surfaces do
     row_actions =
       with true <- function_exported?(host, :a2ui_manifest, 0),
            manifest_module = host.a2ui_manifest(),
-           %{row_actions: actions} <- manifest_module.manifest(surface.id) do
+           %{row_actions: actions} <-
+             manifest_module.manifest(surface.id) |> AshBrowserTests.A2uiManifest.check!() do
         Enum.map(actions, &row_action(&1, surface, host))
       else
         _none -> []

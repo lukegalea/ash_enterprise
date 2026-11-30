@@ -15,10 +15,13 @@ defmodule AshEnterprise.Platform.DefaultPaginationTest do
   alias AshEnterprise.Platform.Transformers.DefaultPagination
   alias AshEnterprise.Security.ActorContext
 
+  # An ontology facade's (ADR 0083) read is the facade extension's, paged by its source's read,
+  # not by this transformer.
   defp platform_reads do
     for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
         resource <- Ash.Domain.Info.resources(domain),
         AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
+        not Spark.Dsl.Extension.get_opt(resource, [:platform], :facade?, false),
         %Read{} = action <- Ash.Resource.Info.actions(resource),
         uniq: true,
         do: {resource, action}

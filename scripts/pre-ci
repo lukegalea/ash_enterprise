@@ -4,9 +4,10 @@
 # .github/workflows/ci.yml, before pushing to a ci/** branch. It runs what
 # needs no test suite: formatting, the compile gate, Credo, the generated-code
 # and catalog checks, Sobelow, the migration replay, the agent docs, the laws
-# judge, the usage rules and the battery pins. The suite, the durability tier,
-# the browser specs, the battery itself and the asset build stay with CI (see
-# the ship-a-change skill for which of those to run by file).
+# judge, the usage rules, the battery pins and the packages.json refs. The
+# suite, the durability tier, the browser specs, the battery itself and the
+# asset build stay with CI (see the ship-a-change skill for which of those to
+# run by file).
 #
 # Usage: scripts/pre-ci [--keep-going]
 #
@@ -101,6 +102,10 @@ step shards elixir scripts/ci-shard.exs check 10
 
 # The battery check's first step (ci.yml's `quick` job); the battery itself is `mix platform_battery`.
 step battery-pins elixir scripts/battery-pins-check.exs
+
+# The packages.json refs against mix.lock. CI's counterpart is a test (site_data_test.exs), which
+# reports only after the suite runs; this shows a pin bump that left the file behind before the push.
+step package-refs mix ash_enterprise.package_refs --check
 
 if [ ${#failed[@]} -gt 0 ]; then
   echo "pre-ci: failed: ${failed[*]} (logs in $logs)" >&2

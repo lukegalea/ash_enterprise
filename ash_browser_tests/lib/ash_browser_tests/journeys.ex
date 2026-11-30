@@ -877,7 +877,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       case registry.surface(surface) do
         %{ui: ui} when ui != nil ->
-          AshA2ui.Manifest.for_surface(ui, run.host.manifest_opts(run.locale))
+          ui
+          |> AshA2ui.Manifest.for_surface(run.host.manifest_opts(run.locale))
+          |> AshBrowserTests.A2uiManifest.check!()
 
         _other ->
           raise ArgumentError, "surface #{inspect(surface)} is not an A2UI surface"

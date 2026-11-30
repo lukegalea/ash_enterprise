@@ -15,10 +15,10 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Credentialing
-  alias AshEnterprise.Credentialing.Credential
+  alias AshEnterprise.Credentialing.{Credential, VerifiableCredential}
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Test.DailyFixtures
-  alias AshEnterprise.Test.Facades.{Licence, WorkItem}
+  alias AshEnterprise.Test.Facades.WorkItem
 
   @number_key "AshEnterprise.Credentialing.Credential#number"
   @provenance ~w(created_on modified_on created_by_id modified_by_id created_on_behalf_by_id
@@ -140,17 +140,17 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
          ctx do
       reader = DailyFixtures.member!(ctx.admin, "Reviewer", [{Credential, :read, :global}])
 
-      assert [row] = read!(Licence, reader)
+      assert [row] = read!(VerifiableCredential, reader)
       assert row.id == ctx.credential.id
       assert %Ash.ForbiddenField{field: :licence_number} = row.licence_number
-      assert row.expires_on == ctx.credential.expires_on
+      assert row.valid_until == ctx.credential.expires_on
     end
 
     test "a filter on the hidden value matches nothing", ctx do
       reader = DailyFixtures.member!(ctx.admin, "Reviewer", [{Credential, :read, :global}])
 
       assert [] =
-               Licence
+               VerifiableCredential
                |> Ash.Query.filter(licence_number == ^ctx.number)
                |> Ash.read!(as(reader))
     end
@@ -159,7 +159,7 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
       reader = DailyFixtures.member!(ctx.admin, "Reviewer", [{Credential, :read, :global}])
 
       assert {:error, _} =
-               Licence
+               VerifiableCredential
                |> Ash.Query.sort(:licence_number)
                |> Ash.read(as(reader))
     end
@@ -171,14 +171,14 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
           {@number_key, :read, :global}
         ])
 
-      assert [%{licence_number: number}] = read!(Licence, holder)
+      assert [%{licence_number: number}] = read!(VerifiableCredential, holder)
       assert number == ctx.number
     end
 
     test "a reader with no grant on the source's rows gets no row", ctx do
       nobody = DailyFixtures.member!(ctx.admin, "Nobody", [])
 
-      assert read!(Licence, nobody) == []
+      assert read!(VerifiableCredential, nobody) == []
     end
   end
 
@@ -252,7 +252,7 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
 
   describe "the profile" do
     test "sets every opt-out and installs no rule of its own" do
-      for facade <- [WorkItem, Licence] do
+      for facade <- [WorkItem, VerifiableCredential] do
         assert Ash.DataLayer.data_layer(facade) == Ash.DataLayer.Simple
         assert AshStrangler.Facade in Spark.extensions(facade)
 
