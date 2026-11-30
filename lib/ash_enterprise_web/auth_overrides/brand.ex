@@ -21,7 +21,8 @@ defmodule AshEnterpriseWeb.AuthOverrides.Brand do
     %{
       {AshAuthentication.Phoenix.Components.Banner, :text} => AshEnterprise.Brand.product_name(),
       # GAP: the divider's word is not translated by ash_authentication_phoenix
-      # (it renders the `:text` override as given); upstream issue to be opened.
+      # (it renders the `:text` override as given)
+      # (https://github.com/team-alembic/ash_authentication_phoenix/issues/801).
       {AshAuthentication.Phoenix.Components.HorizontalRule, :text} =>
         pgettext("sign-in divider between the password form and other ways in", "or")
     }
