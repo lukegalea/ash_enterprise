@@ -30,11 +30,36 @@ defmodule AshBrowserTests.A2uiManifest do
           optional(:confirm_label) => String.t() | nil
         }
 
+  @version 3
+
   @type t :: %{
+          required(:version) => 3,
           required(:surface_id) => String.t(),
           required(:row_actions) => [row_action()],
           optional(:tables) => [map()]
         }
+
+  @doc "The manifest format version this package reads."
+  @spec version() :: 3
+  def version, do: @version
+
+  @doc """
+  The manifest itself when it is format #{@version}, and an `ArgumentError` for any other.
+
+  Every reader goes through here, so a manifest from an older `ash_a2ui` fails
+  where it is read, naming the version it has, and is never read as if it were
+  current. `nil` (a surface with no A2UI content) passes through.
+  """
+  @spec check!(t() | nil) :: t() | nil
+  def check!(nil), do: nil
+  def check!(%{version: @version} = manifest), do: manifest
+
+  def check!(manifest) when is_map(manifest) do
+    raise ArgumentError,
+          "this reader takes A2UI manifest version #{@version}, " <>
+            "but surface #{inspect(Map.get(manifest, :surface_id))} has version " <>
+            "#{inspect(Map.get(manifest, :version))}; update ash_a2ui"
+  end
 
   @doc "The manifest for one surface, or `nil` when the surface has no A2UI content."
   @callback manifest(surface_id :: String.t()) :: t() | nil

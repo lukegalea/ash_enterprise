@@ -66,6 +66,26 @@ apply (a wrong `version`, say) shows a `role="alert"` element with
   `selector` of the element that frames a row and whether only the visible
   one counts (`visible_only: true`: the admin grid draws a table row and a
   narrow-layout card for each row, and one is hidden).
+- Find form inputs, wizard steps, a table's search box and primary action,
+  the page header and sections by the manifest's `selector`s, not by text:
+  `data-a2ui-field="<bound path>"` on inputs, `data-a2ui-step` on steps and
+  their `<step>.next` / `<step>.back` buttons, `data-a2ui-action` on the
+  create, Edit, View and submit controls, `data-a2ui-primary-action`,
+  `data-a2ui-page-header` and `data-a2ui-section`. `locators` lists the
+  attributes the catalog draws and whether they sit in a shadow root.
+- A component you draw in place of the catalog's (your own grid, page or
+  input) carries the same attributes, or those selectors find nothing.
+
+### Reading manifest format 3 (from format 2)
+
+`AshA2ui.Manifest.version/0` is 3. Nothing format 2 had changed or went
+away, so a format 2 reader changes only this:
+
+- accept `version: 3` where it checked for 2;
+- ignore, or read, the new keys: `forms`, `page_header`, `sections` and
+  `locators` at the top, `search` and `primary_action` on each table, and
+  `selector` on each prompt field. `page_header` is `nil` and `sections`
+  `[]` on the basic catalog and on surfaces without them.
 
 All injected callbacks (`mount/3`, `render/1`, `handle_event/3`,
 `handle_info/2`) are `defoverridable`. If your LiveView receives unrelated

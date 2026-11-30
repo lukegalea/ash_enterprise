@@ -407,7 +407,9 @@ defmodule AshBrowserTests.Tables do
 
   defp manifests(host) do
     if function_exported?(host, :manifests, 0) do
-      host.manifests()
+      Map.new(host.manifests(), fn {id, manifest} ->
+        {id, AshBrowserTests.A2uiManifest.check!(manifest)}
+      end)
     else
       raise ArgumentError,
             "the host must implement manifests/0 (surface id => AshA2ui.Manifest) for table tests"
