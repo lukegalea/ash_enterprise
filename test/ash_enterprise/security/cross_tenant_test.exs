@@ -183,11 +183,20 @@ defmodule AshEnterprise.Security.CrossTenantTest do
 
   describe "the boundary is on every platform resource" do
     test "first, including resources that declare their own policy set" do
-      resources =
+      all =
         for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
             resource <- Ash.Domain.Info.resources(domain),
             AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
             do: resource
+
+      # An ontology facade (ADR 0083) has no policy of its own: every read and write is its
+      # source's action, run as the viewer, so the boundary is its source's.
+      {facades, resources} =
+        Enum.split_with(all, &Spark.Dsl.Extension.get_opt(&1, [:platform], :facade?, false))
+
+      for facade <- facades do
+        assert AshStrangler.Facade.Info.source(facade) in resources, inspect(facade)
+      end
 
       # The hand-copied sets are the reason it is injected rather than inherited.
       assert AshEnterprise.Mdm.MatchRuleSet in resources

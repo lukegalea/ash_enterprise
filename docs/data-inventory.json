@@ -2,14 +2,14 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 200,
+    "resources": 201,
     "global_tables": 45,
     "egress_paths": 17,
     "tenant_scoped": 117,
     "unclassified_personal_attributes": 0,
     "with_sealed_attributes": 19,
     "with_secured_attributes": 1,
-    "with_sensitive_attributes": 39
+    "with_sensitive_attributes": 40
   },
   "resources": [
     {
@@ -1956,6 +1956,27 @@
       "cdm_entity": null,
       "api_type": null,
       "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Credentialing.VerifiableCredential",
+      "domain": "AshEnterprise.Credentialing",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [
+        "licence_number"
+      ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
       "secured_attributes": []

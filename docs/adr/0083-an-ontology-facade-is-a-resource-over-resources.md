@@ -1,6 +1,6 @@
 # ADR 0083 — An ontology façade is a resource over resources
 
-- **Status:** accepted (2026-11-30), built in part; see the 2026-11-30 amendment
+- **Status:** accepted (2026-11-30), built in part; see the 2026-11-30 amendments
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0012](0012-openlineage-and-marquez.md) (OpenLineage as the schema),
@@ -304,3 +304,32 @@ Not built yet: the overlay's hop chain (it waits for [ADR 0081](0081-the-ontolog
 registered under a type token in this application, so no façade value of its own has an address yet (the explainer
 is exercised by test façades); a source transaction around a façade write; and a runtime refusal for a value no route
 reaches when the façade has no write action for that attribute at all (the refusal is the missing action).
+
+## Amendment, 2026-11-30 — this application's own façade
+
+Decision 9 leaves which façades exist, and in what vocabulary, to the application. This application now has one of
+its own, compiled in every environment: `AshEnterprise.Credentialing.VerifiableCredential`, a credential in the names
+of the [W3C Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model-2.0/), in snake_case, over
+`AshEnterprise.Credentialing.Credential`. It is registered in the explainer registry under the type token
+`verifiable_credential`, so its values have addresses and explain down to the credential (decision 8).
+
+Why this one: a credential is the record in this application that a recognised standard already names, so the
+vocabulary is not invented here; and the credential holds a secured column (`number`, ADR 0073), so the façade shows
+in a running application, not only in tests, that a value the source withholds stays withheld through it.
+
+It maps only what the credential honestly holds: `type` from `kind`, `credential_subject_id` from the clinician,
+`valid_until` from `expires_on` (a date, where the specification asks for a date-time), `credential_status` from
+`status`, and the secured number as a claim, `licence_number`. The credential records no issuer and no start of
+validity, so `issuer` and `valid_from` are not offered: `registry_reference` and `activated_at` are hidden with the
+reason. It claims no conformance: no `@context`, no proof, no signature. Its writes are the credential's `correct`,
+through `valid_until`, and a status route that refuses every status with the reason, because activation is the
+governed `activate_credential`.
+
+Two items the first amendment lists as not built are now built: a façade under a type token in this application,
+and a runtime refusal for a value no route reaches. The second is `ash_strangler`'s `route`: one write over an
+attribute's value that runs the `write` setting that value, and refuses any other value with its `because:` text,
+naming the attribute and the value, before any source action runs; a route with no writes refuses every value. The
+test-only `Licence` façade it replaces is removed, and its proofs run against this one.
+`scripts/vc-explain-demo.sh` walks it on a loopback instance: a correction to `valid_until`, explained down to its
+audit row and the person who made it, and the licence number unreadable to a reader without its grant. Still not built: the overlay's hop chain (ADR 0081) and a source
+transaction around a façade write.

@@ -17,10 +17,10 @@ defmodule AshEnterprise.Provenance.FacadeTest do
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Credentialing
-  alias AshEnterprise.Credentialing.Credential
+  alias AshEnterprise.Credentialing.{Credential, VerifiableCredential}
   alias AshEnterprise.Provenance
   alias AshEnterprise.Provenance.{Explainers, Walk}
-  alias AshEnterprise.Test.Facades.{Licence, Registry, WorkItem}
+  alias AshEnterprise.Test.Facades.{Registry, WorkItem}
   alias AshProvenance.Address
 
   @number_key "AshEnterprise.Credentialing.Credential#number"
@@ -78,7 +78,11 @@ defmodule AshEnterprise.Provenance.FacadeTest do
       generic = [Explainers.Derived, Explainers.Audit, Explainers.RecordColumns]
 
       assert Provenance.Registry.explainers_for(WorkItem, :name) == [Explainers.Facade | generic]
-      assert Provenance.Registry.explainers_for(Licence, :kind) == [Explainers.Facade | generic]
+
+      assert Provenance.Registry.explainers_for(VerifiableCredential, :type) == [
+               Explainers.Facade | generic
+             ]
+
       assert Provenance.Registry.explainers_for(Task, :title) == generic
     end
   end
@@ -148,7 +152,7 @@ defmodule AshEnterprise.Provenance.FacadeTest do
         ])
 
       {:ok, %{explanation: explanation} = result} =
-        explain(reader, "licence", ctx.credential.id, "licence_number")
+        explain(reader, "verifiable_credential", ctx.credential.id, "licence_number")
 
       assert explanation.steps == []
       assert [%{kind: :unreadable, receipt: nil, summary: nil, at: nil}] = explanation.gaps
@@ -167,7 +171,7 @@ defmodule AshEnterprise.Provenance.FacadeTest do
         ])
 
       {:ok, %{explanation: explanation} = result} =
-        explain(holder, "licence", ctx.credential.id, "licence_number")
+        explain(holder, "verifiable_credential", ctx.credential.id, "licence_number")
 
       assert [step] = explanation.steps
       assert step.relation == :was_derived_from
