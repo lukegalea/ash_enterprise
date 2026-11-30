@@ -1436,6 +1436,23 @@ defmodule AshEnterprise.Surfaces do
         description: "The guide: revoke a leaver's access",
         palette?: true
       }
+    },
+    %Surface{
+      key: :guide_create_and_rename_a_team,
+      audience: [:operator],
+      label: dgettext_noop("default", "Create a team and rename it"),
+      blurb: dgettext_noop("default", "A new team is set up, under the name it should have."),
+      group: :guides,
+      order: 10,
+      icon: "hero-book-open",
+      path: "/app/guide/create_and_rename_a_team",
+      journey: {AshEnterprise.Journeys.Teams, :create_and_rename_a_team},
+      acp: %{
+        command: "guide create_and_rename_a_team",
+        action: {Console, :open},
+        description: "The guide: create a team and rename it",
+        palette?: true
+      }
     }
   ]
 

@@ -102,7 +102,9 @@ defmodule AshEnterprise.SurfacesTest do
       names = Enum.map(Surfaces.candidate_actions(), & &1.name)
 
       assert ~w(today compose calendar inbox slack people todo done approvals approve reject accounts
-                sync erasure lineage) ++ ["guide revoke_a_leavers_access"] ++ ~w(open help) ==
+                sync erasure lineage) ++
+               ["guide revoke_a_leavers_access", "guide create_and_rename_a_team"] ++
+               ~w(open help) ==
                names
     end
   end

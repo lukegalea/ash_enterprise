@@ -271,6 +271,13 @@
       "verb": "GET"
     },
     {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.CreateAndRenameATeam",
+      "path": "/app/guide/create_and_rename_a_team",
+      "verb": "GET"
+    },
+    {
       "action": "show",
       "kind": "controller",
       "module": "AshEnterpriseWeb.GuideFigureController",

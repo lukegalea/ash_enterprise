@@ -151,10 +151,6 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
        "Activating brings back someone who was deactivated, such as a returning " <>
          "contractor. The offboarding journey ends once access is revoked; bringing " <>
          "a person back is a goal of its own, and no journey is written for it yet."},
-      {:undocumented, :surface, "teams",
-       "The teams journey (create_and_rename_a_team) is declared but has no approved " <>
-         "run yet: it is approved from the Journeys job of this change's CI run, and " <>
-         "this waiver goes in the same change as that approval."},
       {:undocumented, :surface, "roles",
        "A role is a named bundle of privileges, and what a new one allows only shows " <>
          "once someone holds it and opens what it grants. Setting one up is a goal " <>

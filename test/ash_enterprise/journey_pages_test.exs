@@ -1,8 +1,9 @@
 defmodule AshEnterprise.JourneyPagesTest do
   @moduledoc """
   The guide pages the site publishes (`docs/journeys/<locale>/<journey>.md`, with
-  their figures in `site/src/assets/journeys/`) are what `mix ash_journeys.export`
-  writes from the approved runs today. Regenerate them with:
+  their figures in `site/src/assets/journeys/`), one per journey this application
+  configures (`config :ash_journeys, journeys:`) and locale, are what
+  `mix ash_journeys.export` writes from the approved runs today. Regenerate them with:
 
       mix ash_journeys.export --out docs/journeys \\
         --figures site/src/assets/journeys --figures-ref ../../../site/src/assets/journeys
@@ -10,7 +11,6 @@ defmodule AshEnterprise.JourneyPagesTest do
 
   use ExUnit.Case, async: true
 
-  alias AshEnterprise.Surfaces
   alias AshJourneys.{Export, Lock}
 
   @pages "docs/journeys"
@@ -18,8 +18,7 @@ defmodule AshEnterprise.JourneyPagesTest do
   @figures_ref "../../../site/src/assets/journeys"
 
   test "the committed guide pages and figures are the export of the approved runs" do
-    modules = Surfaces.guides() |> Enum.map(&elem(&1.journey, 0)) |> Enum.uniq()
-    {:ok, declared} = Lock.declared(modules)
+    {:ok, declared} = Lock.declared(Application.fetch_env!(:ash_journeys, :journeys))
     {:ok, export} = Export.pages(File.cwd!(), declared, figures_ref: @figures_ref)
 
     stale = "is not the export; regenerate it (see this test's moduledoc)"
