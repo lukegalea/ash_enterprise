@@ -609,7 +609,7 @@ The CDM-derived operational store on the temporal validity substrate.
 | `AshEnterprise.Canonical.ConversationParticipant` | — | 0 | 0 |
 | `AshEnterprise.Canonical.EventAttendee` | — | 0 | 1 |
 | `AshEnterprise.Canonical.Message` | — | 0 | 4 |
-| `AshEnterprise.Canonical.Person` | — | 3 | 4 |
+| `AshEnterprise.Canonical.Person` | — | 3 | 8 |
 | `AshEnterprise.Canonical.Project` | — | 0 | 0 |
 | `AshEnterprise.Canonical.Task` | — | 0 | 10 |
 
@@ -672,7 +672,7 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | `AshEnterprise.Mdm.ImportRowRefusal` | — | 0 | 0 |
 | `AshEnterprise.Mdm.Mapping` | — | 0 | 2 |
 | `AshEnterprise.Mdm.MappingProposal` | — | 0 | 0 |
-| `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 13 |
+| `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 15 |
 | `AshEnterprise.Mdm.MatchRuleProposal` | — | 0 | 4 |
 | `AshEnterprise.Mdm.MatchRuleSet` | — | 0 | 0 |
 | `AshEnterprise.Mdm.SourceIdentity` | — | 0 | 0 |
@@ -1510,7 +1510,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_planning` | first-party | git @ 6aab92f2 | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ c3bd9892 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
-| `ash_a2ui` | first-party | git @ b4837f48 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
+| `ash_a2ui` | first-party | git @ cd2356e1 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ e90d058f | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ cd122991 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |

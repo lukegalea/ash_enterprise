@@ -12,8 +12,8 @@ defmodule AshEnterprise.Provenance.Registry do
   explainers declared for the resource and field first, then the
   ontology-facade explainer for a resource that carries `AshStrangler.Facade`,
   then the derived-value explainer, the audit explainer and the record columns.
-  Package explainers (judged facts, and a person's folded MDM values) are the
-  `@package_explainers` list. A facade needs no entry of its own to be explained,
+  Package explainers (judged facts, a person's folded MDM values and a match
+  candidate's score) are the `@package_explainers` list. A facade needs no entry of its own to be explained,
   only a type token in `@pairs`. The MDM records an explanation names (a
   statement and the source, landing and staged rows behind it) have tokens of
   their own, so an address the answer gives can be followed.
@@ -32,7 +32,8 @@ defmodule AshEnterprise.Provenance.Registry do
     {"attribute_assertion", AshEnterprise.Mdm.AttributeAssertion},
     {"source_object", AshEnterprise.Ingestion.SourceObject},
     {"source_record", AshEnterprise.Mdm.SourceRecord},
-    {"staged_record", AshEnterprise.Mdm.StagedRecord}
+    {"staged_record", AshEnterprise.Mdm.StagedRecord},
+    {"match_candidate", AshEnterprise.Mdm.MatchCandidate}
   ]
 
   # One token for two resources would answer one address two ways; two tokens
@@ -60,7 +61,8 @@ defmodule AshEnterprise.Provenance.Registry do
   @package_explainers [
     {AshEnterprise.SystemOne.Fact, :value, AshEnterprise.Provenance.Explainers.JudgedFact},
     {AshEnterprise.Canonical.Person, :name, AshEnterprise.Provenance.Explainers.GoldenValue},
-    {AshEnterprise.Canonical.Person, :email, AshEnterprise.Provenance.Explainers.GoldenValue}
+    {AshEnterprise.Canonical.Person, :email, AshEnterprise.Provenance.Explainers.GoldenValue},
+    {AshEnterprise.Mdm.MatchCandidate, :score, AshEnterprise.Provenance.Explainers.MatchScore}
   ]
 
   @doc "The resource a type token addresses."

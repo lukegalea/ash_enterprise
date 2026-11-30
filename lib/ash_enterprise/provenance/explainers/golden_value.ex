@@ -44,7 +44,6 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Erasure
   alias AshEnterprise.Erasure.{BlindIndex, Shredded}
   alias AshEnterprise.Mdm
   alias AshEnterprise.Mdm.{AttributeAssertion, MatchRuleSet, People, Refold}
@@ -262,7 +261,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
          Gap.new!(
            kind: :erased,
            of: subject.address,
-           receipt: receipt(person.erasure_scope_id, ctx),
+           receipt: Walk.receipt(person.erasure_scope_id, ctx),
            summary: "a record merged into this one was erased"
          )}
 
@@ -342,16 +341,6 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
   # Erasing a person by address shreds their scope, so the sealed address reads
   # as shredded; the row's other personal columns are blanked.
   defp erased?(person), do: match?(%Shredded{}, person.email)
-
-  # The erase's receipt, named only to a reader who may read one.
-  defp receipt(nil, _ctx), do: nil
-
-  defp receipt(scope_id, ctx) do
-    case Erasure.person_erasure_by_shredded_scope(scope_id, actor: ctx.actor, tenant: ctx.tenant) do
-      {:ok, %{id: id}} when not is_nil(id) -> "person_erasure:" <> to_string(id)
-      _none_or_refused -> nil
-    end
-  end
 
   defp types(subject) do
     [
