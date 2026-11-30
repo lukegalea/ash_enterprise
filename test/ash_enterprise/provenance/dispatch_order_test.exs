@@ -1,9 +1,11 @@
 defmodule AshEnterprise.Provenance.DispatchOrderTest do
   @moduledoc """
   The dispatch order (ADR 0078, section 4), pinned for `Canonical.Person.email`:
-  no package or derived explainer claims the sealed address, the audit explainer
-  answers at `:record` granularity, and after the person's scope is shredded the
-  answer is `:erased` — with the receipt named only to a reader who may read one.
+  the MDM explainer is asked first and passes a person no fold has recorded a
+  statement about, the derived explainer passes the sealed address, the audit
+  explainer answers at `:record` granularity, and after the person's scope is
+  shredded the answer is `:erased` — with the receipt named only to a reader who
+  may read one. (ADR 0078's 2026-11-30 amendment on folded values.)
   """
 
   use AshEnterprise.DataCase, async: false
@@ -52,10 +54,10 @@ defmodule AshEnterprise.Provenance.DispatchOrderTest do
   end
 
   describe "the order" do
-    test "the derived explainer is asked first and passes the sealed address", %{
-      operator: operator
-    } do
+    test "the MDM explainer is asked first, then the derived explainer passes the sealed address",
+         %{operator: operator} do
       assert Provenance.Registry.explainers_for(Person, :email) == [
+               AshEnterprise.Provenance.Explainers.GoldenValue,
                AshEnterprise.Provenance.Explainers.Derived,
                AshEnterprise.Provenance.Explainers.Audit,
                AshEnterprise.Provenance.Explainers.RecordColumns

@@ -337,6 +337,28 @@ the `:ledger_chain` and `:signature_record` integrity anchors; a keyed `content_
 the decision allows); and a record page that links to the Why page. Execution context reads "not recorded" on every
 step written before it is stamped, as the Consequences say.
 
+## Amendment, 2026-11-30 — a person's folded values explain themselves
+
+Built: the MDM package explainer for `Canonical.Person`'s `name` and `email`
+(`Provenance.Explainers.GoldenValue`), on `ash_mdm`'s `AshMdm.Explain.statement/4`. It answers with the survivorship
+step under the governing rule set, the statement that stands and what its origin names, the competing statements by
+source and date only, each merge as the merge's `merge_provenance` recorded it, and the correlation id of the write that
+made the standing statement. A projector's statements now name the source object it read, the projector and the write's
+correlation id in their `origin_ref`.
+
+- **The fold is the reader's.** The absorbed people, the statements and the rule set are read as the reader, and the
+  fold is checked against the value the person holds before anything is said. The sealed address is compared through
+  the person's blind index (`email_bidx`), never unsealed. A fold that does not reach the held value, because a
+  statement or a merged record the reader may not read stands, is one `:unreadable` gap; so is a reader whose grants do
+  not reach the rule sets. The dispatch then goes on to the audit explainer, as before.
+- **The pinned order changes.** Section 4's test for `Canonical.Person.email` now lists this explainer first. For a
+  person no fold has recorded a statement about, and for an erased person, it passes, so the audit explainer still
+  answers at `:record` granularity and the erased answer still carries the receipt. A merged record that was erased is
+  an `:erased` gap with the erase's receipt, for a reader who may read one.
+
+Not built yet: the match-candidate explainer (`AshMdm.Explain.match/3`), whose compared-value digests need a key under
+the golden person's erasure scope and a record of the rule set a candidate was scored under.
+
 ## Manifesto amendment
 
 Thesis 3 carries this record's rule for explanations as a dated amendment:
