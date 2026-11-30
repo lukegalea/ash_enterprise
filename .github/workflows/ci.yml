@@ -1260,43 +1260,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - id: beam
-        uses: ./.github/actions/setup-beam
-
-      # Restore only: the main job saves this cache.
-      - name: Restore dependency and build cache
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            deps
-            _build
-          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
-          restore-keys: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-
-
-      # boxic_dmn shells out to `xmllint`; see the main job's step.
-      - name: Install xmllint
-        run: command -v xmllint >/dev/null || (sudo apt-get update -y && sudo apt-get install -y libxml2-utils)
-
-      - run: mix deps.get
-      - run: mix deps.compile
-      # ash_browser_tests is rebuilt for the reason given in the shards job.
-      - run: mix deps.compile ash_browser_tests --force
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: assets/package-lock.json
-
-      # The Playwright driver the browser tier drives (assets/node_modules), and
-      # the Chromium build that release bundles.
-      - name: Install the Playwright driver and its Chromium
-        working-directory: assets
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
-
-      - run: mix assets.setup
+      - uses: ./.github/actions/browser-tier
 
       - name: Journeys
         run: mix test.browser test/e2e/journeys
@@ -1309,6 +1273,42 @@ jobs:
           path: tmp/journeys/runs/
           include-hidden-files: true
           retention-days: 30
+
+  browser-tier:
+    name: Browser tier E2E (advisory)
+    runs-on: ubuntu-latest
+    # The generated surface suites and the /guide browser tests under test/e2e,
+    # run against a live server (`mix test.browser`, which sets E2E=1), minus the
+    # journeys, which the job above owns. Never a required check: it reports how
+    # long the tier takes and whether it is steady before anyone gates on it.
+    continue-on-error: true
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        # A throwaway database on tmpfs: durability buys nothing here, and every
+        # committed write would otherwise pay an fsync.
+        command: -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=400
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5 --tmpfs /var/lib/postgresql:rw,size=4g
+
+    env:
+      E2E_CHROMIUM: bundled
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser-tier
+
+      - name: Browser tier
+        run: mix test.browser test/e2e/*_test.exs
 
   dialyzer:
     name: Dialyzer (advisory)
