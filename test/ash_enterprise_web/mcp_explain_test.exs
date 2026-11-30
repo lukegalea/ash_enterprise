@@ -18,6 +18,8 @@ defmodule AshEnterpriseWeb.McpExplainTest do
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Canonical.Task
+  alias AshEnterprise.Credentialing
+  alias AshEnterprise.Credentialing.Credential
   alias AshEnterprise.Flags
   alias AshEnterprise.Provenance
   alias AshEnterprise.Provenance.Why
@@ -264,6 +266,94 @@ defmodule AshEnterpriseWeb.McpExplainTest do
       behalf = Enum.find(rows, &(&1["kind"] == :acted_on_behalf_of))
       assert behalf["by"] == operator.email
       assert behalf["on_behalf_of"] == subject.email
+    end
+  end
+
+  describe "whom the tool names, for another member's write" do
+    # Action items are owner-only, so another member's write is shown on a credential:
+    # written by one member while an operator held the keyboard, read by a third.
+    setup %{admin: admin} do
+      writer = member!(admin, "Writer #{System.unique_integer([:positive])}", [])
+      operator = member!(admin, "Operator #{System.unique_integer([:positive])}", [])
+
+      reviewer =
+        member!(admin, "Reviewer #{System.unique_integer([:positive])}", [
+          {Credential, :read, :global},
+          {EventLog, :read, :global},
+          {User, :read, :global}
+        ])
+
+      as_admin = [actor: admin.actor, tenant: admin.tenant]
+
+      clinic =
+        Credentialing.register_clinic!("Whom #{System.unique_integer([:positive])}", as_admin)
+
+      clinician =
+        Credentialing.register_clinician!(
+          %{
+            first_name: "Synthetic",
+            last_name: "Person",
+            job_title: "Nurse",
+            clinic_id: clinic.id
+          },
+          as_admin
+        )
+
+      credential =
+        Credential
+        |> Ash.Changeset.for_create(
+          :record,
+          %{
+            kind: :licence,
+            number: "SYN-#{System.unique_integer([:positive])}",
+            expires_on: ~D[2030-01-31],
+            clinician_id: clinician.id
+          },
+          actor: Impersonation.acting_as(writer.actor, operator.user.id),
+          tenant: admin.tenant,
+          authorize?: false
+        )
+        |> Ash.create!()
+
+      turn_on!(admin)
+
+      %{
+        writer: writer,
+        operator: operator,
+        reviewer: reviewer,
+        address: "#{Provenance.base()}/credential/#{credential.id}#expires_on"
+      }
+    end
+
+    test "a caller with no in-zone agent run is told only that a person acted", ctx do
+      conn = call_tool(ctx.conn, ctx.reviewer.user, %{"address" => ctx.address})
+      body = conn.resp_body
+      rows = conn |> answer() |> rows!()
+
+      assert %{"by" => "a person"} = Enum.find(rows, &(&1["kind"] == "was_associated_with"))
+
+      assert %{"by" => "a person", "on_behalf_of" => "a person"} =
+               Enum.find(rows, &(&1["kind"] == "acted_on_behalf_of"))
+
+      refute body =~ ctx.writer.email
+      refute body =~ ctx.operator.email
+    end
+
+    test "an agent run on the in-zone model is told who acted, for whom", ctx do
+      F.in_zone!()
+
+      run_as = %{
+        actor: actor(Ash.reload!(ctx.reviewer.user, authorize?: false)),
+        tenant: ctx.admin.tenant
+      }
+
+      rows = F.tool!(run_as, :explain, %{address: ctx.address})
+
+      assert Enum.find(rows, &(&1["kind"] == :was_associated_with))["by"] == ctx.writer.email
+
+      behalf = Enum.find(rows, &(&1["kind"] == :acted_on_behalf_of))
+      assert behalf["by"] == ctx.operator.email
+      assert behalf["on_behalf_of"] == ctx.writer.email
     end
   end
 
