@@ -9,7 +9,6 @@ defmodule AshEnterprise.Test.Facades do
 
   resources do
     resource AshEnterprise.Test.Facades.WorkItem
-    resource AshEnterprise.Test.Facades.Licence
   end
 end
 
@@ -112,76 +111,6 @@ defmodule AshEnterprise.Test.Facades.WorkItem do
   end
 end
 
-defmodule AshEnterprise.Test.Facades.Licence do
-  @moduledoc """
-  A licence vocabulary over `AshEnterprise.Credentialing.Credential`, whose `number` is a
-  secured column (ADR 0073): a reader without the column's grant gets
-  `%Ash.ForbiddenField{}` through the facade exactly as at the source.
-  """
-
-  use AshEnterprise.Platform.Resource,
-    domain: AshEnterprise.Test.Facades,
-    facade?: true
-
-  @system_column "A platform system column of the source; this vocabulary has no owner, tenant column or provenance of its own."
-
-  attributes do
-    attribute :id, :uuid, primary_key?: true, allow_nil?: false, public?: true
-    attribute :kind, :atom, public?: true, constraints: [one_of: [:licence, :certification]]
-
-    # Inherited from the source's `number`; the facade never sets it (the verifier refuses a difference).
-    attribute :licence_number, :string, public?: true, sensitive?: true
-    attribute :expires_on, :date, public?: true
-  end
-
-  facade do
-    source AshEnterprise.Credentialing.Credential
-
-    map :id, from: :id
-    map :kind, from: :kind
-    map :licence_number, from: :number
-    map :expires_on, from: :expires_on
-
-    hide :organization_id, because: @system_column
-
-    hide :owning_team_id, because: @system_column
-
-    hide :owning_user_id, because: @system_column
-
-    hide :owner_type, because: @system_column
-
-    hide :owner_id, because: @system_column
-
-    hide :owning_business_unit_id, because: @system_column
-
-    hide :version_number, because: @system_column
-
-    hide :import_sequence_number, because: @system_column
-
-    hide :overridden_created_on, because: @system_column
-
-    hide :modified_on_behalf_by_id, because: @system_column
-
-    hide :created_on_behalf_by_id, because: @system_column
-
-    hide :modified_by_id, because: @system_column
-
-    hide :created_by_id, because: @system_column
-
-    hide :modified_on, because: @system_column
-
-    hide :created_on, because: @system_column
-
-    hide :archived_at, because: @system_column
-
-    hide :status, because: "Not part of this vocabulary."
-    hide :registry_reference, because: "Not part of this vocabulary."
-
-    defer :activated_at
-    defer :clinician_id
-  end
-end
-
 defmodule AshEnterprise.Test.Facades.Registry do
   @moduledoc """
   The walk's registry for the test facades: their type tokens added to the host's
@@ -193,8 +122,7 @@ defmodule AshEnterprise.Test.Facades.Registry do
   alias AshEnterprise.Provenance.Registry
 
   @tokens %{
-    "work_item" => AshEnterprise.Test.Facades.WorkItem,
-    "licence" => AshEnterprise.Test.Facades.Licence
+    "work_item" => AshEnterprise.Test.Facades.WorkItem
   }
 
   def resource(token) do

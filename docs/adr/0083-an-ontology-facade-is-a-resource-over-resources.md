@@ -329,5 +329,7 @@ Two items the first amendment lists as not built are now built: a façade under 
 and a runtime refusal for a value no route reaches. The second is `ash_strangler`'s `route`: one write over an
 attribute's value that runs the `write` setting that value, and refuses any other value with its `because:` text,
 naming the attribute and the value, before any source action runs; a route with no writes refuses every value. The
-test-only `Licence` façade it replaces is removed. Still not built: the overlay's hop chain (ADR 0081) and a source
+test-only `Licence` façade it replaces is removed, and its proofs run against this one.
+`scripts/vc-explain-demo.sh` walks it on a loopback instance: a correction to `valid_until`, explained down to its
+audit row and the person who made it, and the licence number unreadable to a reader without its grant. Still not built: the overlay's hop chain (ADR 0081) and a source
 transaction around a façade write.
