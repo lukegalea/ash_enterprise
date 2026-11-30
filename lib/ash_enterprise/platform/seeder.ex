@@ -110,7 +110,7 @@ defmodule AshEnterprise.Platform.Seeder do
     if missing == [] do
       0
     else
-      Ash.bulk_create!(missing, Security.Privilege, :seed,
+      AshEvents.Events.Seeder.bulk!(missing, Security.Privilege,
         domain: AshEnterprise.Security,
         actor: actor
       )
@@ -408,10 +408,9 @@ defmodule AshEnterprise.Platform.Seeder do
       if rows == [] do
         0
       else
-        Ash.bulk_create!(
+        AshEvents.Events.Seeder.bulk!(
           rows,
           Security.RolePrivilege,
-          :seed,
           Keyword.put(opts, :domain, AshEnterprise.Security)
         )
 
@@ -487,10 +486,9 @@ defmodule AshEnterprise.Platform.Seeder do
       if rows == [] do
         0
       else
-        Ash.bulk_create!(
+        AshEvents.Events.Seeder.bulk!(
           rows,
           Security.RolePrivilege,
-          :seed,
           Keyword.put(opts, :domain, AshEnterprise.Security)
         )
 
@@ -707,10 +705,9 @@ defmodule AshEnterprise.Platform.Seeder do
             do: %{role_id: role.id, privilege_id: privilege.id, depth: depth}
 
       if rows != [] do
-        Ash.bulk_create!(
+        AshEvents.Events.Seeder.bulk!(
           rows,
           Security.RolePrivilege,
-          :seed,
           Keyword.put(ash, :domain, AshEnterprise.Security)
         )
       end
@@ -930,7 +927,7 @@ defmodule AshEnterprise.Platform.Seeder do
             depth: Security.Privilege.widest_depth(privilege)
           }
 
-    Ash.bulk_create!(grants, Security.RolePrivilege, :seed,
+    AshEvents.Events.Seeder.bulk!(grants, Security.RolePrivilege,
       domain: AshEnterprise.Security,
       actor: actor,
       tenant: tenant

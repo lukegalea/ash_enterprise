@@ -60,10 +60,6 @@ defmodule AshEnterprise.Security.Privilege do
     repo AshEnterprise.Repo
   end
 
-  events do
-    ignore_actions [:seed]
-  end
-
   attributes do
     uuid_primary_key :id
 
@@ -115,10 +111,10 @@ defmodule AshEnterprise.Security.Privilege do
     end
 
     # The seeder's path: a whole catalogue in bulk, outside the event log
-    # (`ignore_actions` below). The catalogue is derived from code and diffed at
-    # every boot; :create stays the audited, human-facing write.
-    create :seed do
-      upsert? true
+    # (the section registers :seed in ignore_actions). The catalogue is derived
+    # from code and diffed at every boot; :create stays the audited,
+    # human-facing write.
+    seeder do
       upsert_identity :unique_privilege
       upsert_fields [:name, :can_be_basic, :can_be_local, :can_be_deep, :can_be_global]
     end
