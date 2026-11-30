@@ -43,7 +43,7 @@
       "adr": "0033",
       "declared": "direct",
       "only": null,
-      "ref": "1abe53b6d787545cc408aa09ab2d1bb876441314",
+      "ref": "cd2356e1b087bb41067afc73b672421a87be5385",
       "version": "0.1.0",
       "stated_status": "Under active development; the first release waits for an npm release of the A2UI renderer that implements the 1.0 specification.",
       "maturity": "used-and-tested-here",

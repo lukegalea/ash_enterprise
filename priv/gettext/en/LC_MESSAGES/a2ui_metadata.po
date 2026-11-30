@@ -3972,6 +3972,18 @@ msgstr ""
 msgid "Why it matched"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+msgid "Why they matched"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
+msgid "Why this email"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
+msgid "Why this name"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Window"
 msgstr ""

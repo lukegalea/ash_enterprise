@@ -646,7 +646,9 @@ config :ash_enterprise,
 config :ash_enterprise, AshEnterprise.Flags.Catalogue,
   flags: %{
     "ont_why" =>
-      "Where a value came from: the Why page and the assistant's explain tool for a value's address (ADR 0078)."
+      "Where a value came from: the Why page and the assistant's explain tool for a value's address (ADR 0078).",
+    "ont_steward_why" =>
+      "The steward's Why: links from a golden record's name and email, and from a match's score, to their answers on the Why page (ADR 0078). Needs ont_why."
   }
 
 # ADR 0026 as amended: a model outside the zone is a sub-processor, called only for a

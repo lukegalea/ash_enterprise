@@ -383,10 +383,16 @@ defmodule AshEnterprise.Provenance.Walk do
 
   defp erased_gaps(_subject, _ctx), do: []
 
-  # The shred's receipt is named only to a reader who may read one (ADR 0078,
-  # section 3): a Forbidden read, or no receipt for the scope, leaves the gap
-  # with nothing that says an erase happened.
-  defp receipt(scope_id, ctx) do
+  @doc """
+  The trace reference of the erase that shredded `scope_id`
+  (`"person_erasure:<id>"`), named only to a reader who may read it (ADR 0078,
+  section 3): a refused read, no receipt for the scope, or no scope, is `nil`,
+  so an `:erased` gap carries nothing that says an erase happened.
+  """
+  @spec receipt(Ash.UUID.t() | nil, map()) :: String.t() | nil
+  def receipt(nil, _ctx), do: nil
+
+  def receipt(scope_id, ctx) do
     case AshEnterprise.Erasure.person_erasure_by_shredded_scope(scope_id,
            actor: ctx.actor,
            tenant: ctx.tenant

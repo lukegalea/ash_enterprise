@@ -27,6 +27,11 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
   stamp, labelled uncalibrated until its band table is certified, and never
   a button. It decides nothing here; the steward does.
 
+  Behind the `ont_steward_why` flag (with the Why page's own `ont_why`), the
+  detail links the score to why the pair matched: the Why page, opened on the
+  score's answer (ADR 0078), with each compared value named by a keyed digest
+  and never shown.
+
   Served at `/app/mdm`.
   """
 
@@ -76,12 +81,16 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
         :golden_email,
         :email_survivor,
         :score,
+        :score_why,
         :explanation_text,
         :second_opinion_text,
         :golden_label,
         :staged_batch_label,
         :review_stage
       ]
+
+      # Offered only behind the steward's Why flag; otherwise no row at all.
+      hide_empty [:score_why]
     end
 
     # The verdicts themselves, labelled for the steward: no wrapper actions.
@@ -128,6 +137,11 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     field :score do
       label "Score"
+    end
+
+    field :score_why do
+      label "Why they matched"
+      link_url :score_why_url
     end
 
     field :waiting_since do
