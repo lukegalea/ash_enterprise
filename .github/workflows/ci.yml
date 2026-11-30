@@ -1231,6 +1231,9 @@ jobs:
     # the browser build they were shot on, and that build is the Chromium the
     # Playwright release in assets/package-lock.json bundles (E2E_CHROMIUM=bundled
     # below), not the runner image's own, which changes under it.
+    # `approve` looks this job up by its name, `config :ash_journeys, ci_job:`
+    # in config/config.exs, and takes a run only when it passed on its first
+    # attempt: rename both together.
     # Advisory until its runs have shown it is steady.
     continue-on-error: true
 
