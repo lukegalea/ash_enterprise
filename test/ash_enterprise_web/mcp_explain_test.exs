@@ -245,13 +245,17 @@ defmodule AshEnterpriseWeb.McpExplainTest do
     end
 
     test "an agent run on the in-zone model is told who acted, for whom", %{
+      admin: admin,
       reader: reader,
       subject: subject,
       operator: operator,
       task: task
     } do
       F.in_zone!()
-      rows = F.tool!(reader, :explain, %{address: address(task)})
+
+      # The reader's context rebuilt now, as a run's step builds it, so it sees the flag.
+      run_as = %{actor: actor(Ash.reload!(reader.user, authorize?: false)), tenant: admin.tenant}
+      rows = F.tool!(run_as, :explain, %{address: address(task)})
 
       associated = Enum.find(rows, &(&1["kind"] == :was_associated_with))
       assert associated["by"] == subject.email
