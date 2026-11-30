@@ -556,14 +556,18 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     # A failure reported after the last step's check fails the test at exit, in
-    # the capture's own callback, registered before this one and so run after it.
-    # Before that, the manifest of a passed run is rewritten as failed.
+    # each capture's own callback, registered before this one and so run after it.
+    # This callback makes the verdict final first: a round trip to each page
+    # delivers what the browser already reported, then each capture is closed, so
+    # its own check later sees exactly what this one saw. A failure among them
+    # rewrites the manifest of a passed run as failed; a failure reported after the
+    # close is ignored by both, so the test and the manifest always agree.
     defp seal_on_exit(%{context: context} = run, %Manifest{status: :passed} = manifest, dir) do
       unless Map.get(context, :allow_browser_failures, false) do
-        captures = Map.values(run.captures)
+        captures = for {persona, capture} <- run.captures, do: {run.conns[persona], capture}
 
         ExUnit.Callbacks.on_exit(fn ->
-          late = Enum.flat_map(captures, &FailureCapture.failures/1)
+          late = Enum.flat_map(captures, fn {conn, capture} -> close_capture(conn, capture) end)
 
           if late != [] do
             message = "after the last step: " <> FailureCapture.format(late)
@@ -582,6 +586,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp seal_on_exit(_run, _manifest, _dir), do: :ok
+
+    defp close_capture(conn, capture) do
+      _ = conn && PhoenixTest.Playwright.evaluate(conn, "1")
+      FailureCapture.close(capture)
+    catch
+      :exit, _closed -> FailureCapture.close(capture)
+    end
 
     defp status(nil), do: :passed
     defp status({%ExUnit.AssertionError{}, _stacktrace}), do: :failed

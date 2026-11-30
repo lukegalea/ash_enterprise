@@ -213,6 +213,79 @@ defmodule AshBrowserTests.JourneysRunTest do
     end
   end
 
+  # The runner seals a passed run's manifest when the test exits, after the last
+  # step's check, and each capture's own exit check runs after that seal (exit
+  # callbacks run last in, first out). A browser failure must never fail the test
+  # while the manifest says passed. These deliver a console error to the first
+  # persona's capture, the way the browser does, on either side of the seal.
+  describe "a browser failure after the last step" do
+    defp console_error(capture, text) do
+      send(capture, {:playwright_msg, console_message(text)})
+      # The capture has handled it, if it is still recording.
+      _ = :sys.get_state(capture)
+      :ok
+    end
+
+    defp console_message(text) do
+      %{method: :console, params: %{type: "error", text: text, location: %{url: "/late"}}}
+    end
+
+    # The manifest this test's run left on disk: the run hands its directory over,
+    # because another test may run the same journey at the same time.
+    defp handover do
+      {:ok, pid} = Agent.start(fn -> nil end)
+      pid
+    end
+
+    defp left_behind(handover) do
+      manifest = Agent.get(handover, & &1)
+      Agent.stop(handover)
+      {:ok, written} = Manifest.read(Path.join(dir(manifest), Manifest.file_name()))
+      written
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "one that reaches a capture after the seal leaves the test and the manifest passed",
+         context do
+      capture = context.browser_failures
+      run = handover()
+
+      # Registered before the run: it runs after the seal and before the capture's
+      # own check, the window the seal used to miss.
+      on_exit(fn ->
+        console_error(capture, "after the seal")
+        assert left_behind(run).status == :passed
+      end)
+
+      manifest = Journeys.run!(JourneyHost, {Passing, :activate_a_widget, "en"}, context)
+      assert manifest.status == :passed
+      Agent.update(run, fn _ -> manifest end)
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "one that reaches a capture before the seal fails the manifest", context do
+      capture = context.browser_failures
+      run = handover()
+
+      # Runs after the seal: the manifest it left, then the failure taken, so this
+      # test can pass and say so.
+      on_exit(fn ->
+        manifest = left_behind(run)
+        assert manifest.status == :failed
+        assert List.last(manifest.steps).error =~ "after the last step"
+        assert List.last(manifest.steps).error =~ "before the seal"
+        assert [_] = AshBrowserTests.FailureCapture.take(capture, ~r/before the seal/)
+      end)
+
+      manifest = Journeys.run!(JourneyHost, {Passing, :activate_a_widget, "en"}, context)
+      assert manifest.status == :passed
+      Agent.update(run, fn _ -> manifest end)
+
+      # Registered after the run: it runs before the seal.
+      on_exit(fn -> console_error(capture, "before the seal") end)
+    end
+  end
+
   describe "a retried run" do
     @tag browser_context_opts: Journeys.framing("en")
     test "counts the retry and the step's attempts, and is not approvable", context do
