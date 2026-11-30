@@ -6,12 +6,13 @@ defmodule AshEnterprise.Provenance.DemoData do
   application's own actions, so the audit log, the judgment ledger and the dispatch ledger
   hold what a real run leaves.
 
-  Three people read it, each with only what the role grants:
+  Two people read it, each with only what the role grants:
 
-    * `reader_email/0` holds the read grants the answers draw on and sees every hop;
-    * `viewer_email/0` holds none, so every address below is not found for them;
-    * `publisher_email/0` publishes the recipe (`publish_granted`), so its steps run as the
-      `recipe_runner` for them.
+    * `reader_email/0` holds the read grants the answers draw on and sees every hop. Action
+      items are owner-only (no role reads another member's), so both tasks are theirs: they
+      captured and planned the one, and they publish the recipe (`publish_granted`) whose steps
+      run as the `recipe_runner` for them and write the other;
+    * `viewer_email/0` holds none, so every address below is not found for them.
 
   `populate/3` finds each row before it makes it, so running it again changes nothing, and
   returns the handles the scripted check asks about (`scripts/provenance-demo.sh`).
@@ -42,10 +43,8 @@ defmodule AshEnterprise.Provenance.DemoData do
   alias AshEnterprise.SystemOne.Banding.Step
   alias AshJudgments.Registry.Info
 
-  @writer "dana@example.com"
   @reader "provenance-reader@example.com"
   @viewer "provenance-viewer@example.com"
-  @publisher "provenance-publisher@example.com"
 
   @task_title "Send Dana the Q3 deck"
   @recipe_task_title "Follow up the licence"
@@ -99,8 +98,9 @@ defmodule AshEnterprise.Provenance.DemoData do
   </bpmn2:definitions>
   """
 
+  # Read at `:global`. The reader's own action items come from `@own`, at `:basic`, the only
+  # depth an owner-only resource takes.
   @readable [
-    {Task, :read},
     {EventLog, :read},
     {User, :read},
     {Fact, :read},
@@ -108,12 +108,16 @@ defmodule AshEnterprise.Provenance.DemoData do
     {Evaluation, :read},
     {Judgment, :read},
     {Dispatch, :read},
-    {AgentStartGrant, :read}
+    {AgentStartGrant, :read},
+    {Subscription, :read},
+    {Subscription, :write}
   ]
+
+  @own [{Task, :read}]
 
   @doc "The people this seed adds besides the ones `AshEnterprise.Platform.DemoData` makes."
   @spec emails() :: [String.t()]
-  def emails, do: [@reader, @viewer, @publisher]
+  def emails, do: [@reader, @viewer]
 
   @doc "The person who reads every hop of every answer."
   @spec reader_email() :: String.t()
@@ -122,14 +126,6 @@ defmodule AshEnterprise.Provenance.DemoData do
   @doc "The person who holds no read grant at all."
   @spec viewer_email() :: String.t()
   def viewer_email, do: @viewer
-
-  @doc "The person whose recipe's steps write the recipe task."
-  @spec publisher_email() :: String.t()
-  def publisher_email, do: @publisher
-
-  @doc "The person who captured the task."
-  @spec writer_email() :: String.t()
-  def writer_email, do: @writer
 
   @doc "The title of the task a recipe's steps wrote."
   @spec recipe_task_title() :: String.t()
@@ -159,8 +155,8 @@ defmodule AshEnterprise.Provenance.DemoData do
     password = Keyword.get_lazy(opts, :password, &Seeder.default_password!/0)
     people = people!(tenant, password)
 
-    task = task!(people.writer, tenant)
-    {dispatch, grant, recipe_task} = recipe!(people.publisher, admin, tenant)
+    task = task!(people.reader, tenant)
+    {dispatch, grant, recipe_task} = recipe!(people.reader, admin, tenant)
 
     %{
       task: task.id,
@@ -178,20 +174,11 @@ defmodule AshEnterprise.Provenance.DemoData do
     root = DemoData.root_business_unit!(tenant, actor)
 
     reader = person!(@reader, "Provenance reader", @readable, root, tenant, password, actor)
+    own_items!(reader, root, tenant, actor)
     person!(@viewer, nil, [], root, tenant, password, actor)
 
-    publisher =
-      person!(
-        @publisher,
-        "Recipe publisher",
-        [{Subscription, :read}, {Subscription, :write}],
-        root,
-        tenant,
-        password,
-        actor
-      )
-
-    %{writer: actor!(@writer, tenant), reader: reader, publisher: publisher}
+    # Rebuilt, so the context carries the grant on their own items too.
+    %{reader: actor!(@reader, tenant)}
   end
 
   defp person!(email, role_name, rights, root, tenant, password, actor) do
@@ -215,6 +202,21 @@ defmodule AshEnterprise.Provenance.DemoData do
     as_person(user, tenant)
   end
 
+  defp own_items!(user, root, tenant, actor) do
+    role =
+      DemoData.ensure_role!(
+        "Own action items",
+        "Reads the holder's own action items: owner-only, so never another member's.",
+        privileges(@own),
+        :basic,
+        root,
+        tenant,
+        actor
+      )
+
+    DemoData.ensure_user_role!(user, role, root, tenant, actor)
+  end
+
   defp privileges(rights) do
     wanted = MapSet.new(rights, fn {resource, right} -> {inspect(resource), right} end)
 
@@ -233,7 +235,7 @@ defmodule AshEnterprise.Provenance.DemoData do
 
     existing =
       Task
-      |> Ash.Query.filter(title == ^@task_title)
+      |> Ash.Query.filter(title == ^@task_title and owner_id == ^writer.id)
       |> Ash.read_one!(authorize?: false, tenant: tenant)
 
     case existing do
@@ -395,7 +397,7 @@ defmodule AshEnterprise.Provenance.DemoData do
 
     task =
       Task
-      |> Ash.Query.filter(title == ^@recipe_task_title)
+      |> Ash.Query.filter(title == ^@recipe_task_title and owner_id == ^publisher.id)
       |> Ash.read_one!(authorize?: false, tenant: tenant) ||
         Task.capture!(@recipe_task_title, %{}, actor: runner, tenant: tenant, authorize?: false)
 

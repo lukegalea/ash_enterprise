@@ -133,9 +133,9 @@ confined so that removing one is a deletion, not a refactor.
 | `ash_compliance` | compliance bundles and findings (ADR 0035), the evidence archive and its verified move (`AshEnterprise.Audit.ArchivedEvidence`), and the audit package's OSCAL assessment results | `ash_rules`, `ash_events_projections` | after those two |
 | `ash_decisions` | DMN decisions | `boxic_dmn` fork | no: needs `boxic_dmn` upstream |
 | `ash_discrete_business_events` | business-event ledger (ADR 0051) | `ash_events` fork | no: needs an `ash_events` release |
-| `ash_mdm` | master data: mappings, matching, survivorship merge (ADR 0054) | `ash_discrete_business_events` | no: after `ash_discrete_business_events` |
+| `ash_mdm` | master data: mappings, matching, survivorship merge (ADR 0054) | `ash_discrete_business_events`, `ash_provenance` | no: after `ash_discrete_business_events` and `ash_provenance` |
 | `ash_judgments` | judgment substrate (System One); tracks the default branch, declared without `branch:` to match `ash_agent_tools` | `ash_rules`, `ash_compliance`, `ash_bpmn`, `ash_decisions`, `ash_provenance`, `ash_events` fork | no: needs both forks gone |
-| `ash_agent_tools` | read-only Ash introspection for coding agents, and the code subjects the standards are judged over (dev and test only) | `ash_rules`, `ash_bpmn`, `ash_decisions`, `ash_judgments` (all optional) | after those four, so after `boxic_dmn` and both forks |
+| `ash_agent_tools` | read-only Ash introspection for coding agents, and the code subjects the standards are judged over (dev and test only) | `ash_rules`, `ash_bpmn`, `ash_decisions`, `ash_judgments`, `ash_journeys`, `ash_a2ui` (all optional) | after those six, so after `boxic_dmn` and both forks |
 | `ash_journeys` | user journeys declared once (`AshEnterprise.Journeys`): walked by the browser tier (`ash_browser_tests` takes it as an optional dependency for its runner), approved runs locked in `priv/journeys/`, documentation pages exported from them | none (`ash_a2ui` optional) | yes |
 
 
