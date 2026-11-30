@@ -25,16 +25,16 @@ defmodule AshEnterpriseWeb.WhyLiveTest do
 
   setup do
     admin = tenant!()
-    writer = member!(admin, "Writer", [])
 
     reader =
       member!(admin, "Reader", [
-        {Task, :read, :global},
+        {Task, :read, :basic},
         {EventLog, :read, :global},
         {User, :read, :global}
       ])
 
-    task = Task.capture!(@title, %{}, actor: writer.actor, tenant: admin.tenant)
+    # Action items are owner-only: the reader asks about their own.
+    task = Task.capture!(@title, %{}, actor: reader.actor, tenant: admin.tenant)
     %{admin: admin, reader: reader, task: task}
   end
 
@@ -119,11 +119,10 @@ defmodule AshEnterpriseWeb.WhyLiveTest do
   } do
     turn_on!(admin)
 
-    subject = member!(admin, "Subject #{System.unique_integer([:positive])}", [])
     operator = member!(admin, "Operator #{System.unique_integer([:positive])}", [])
 
-    # The subject's write, made while the operator held the keyboard.
-    actor = Impersonation.acting_as(subject.actor, operator.user.id)
+    # The reader's own task, written while the operator held the keyboard.
+    actor = Impersonation.acting_as(reader.actor, operator.user.id)
 
     task =
       Task.capture!("SYNTHETIC-TITLE the impersonated write", %{},
@@ -140,7 +139,7 @@ defmodule AshEnterpriseWeb.WhyLiveTest do
     # The page names both people, as the reader may read them: unlike the /mcp tool, it
     # is no model, so the zone gate keeps nothing from it.
     assert Enum.any?(rows, fn row ->
-             row["what"] == "on behalf of" and row["on_behalf_of"] == subject.email and
+             row["what"] == "on behalf of" and row["on_behalf_of"] == reader.email and
                row["by"] == operator.email
            end)
   end

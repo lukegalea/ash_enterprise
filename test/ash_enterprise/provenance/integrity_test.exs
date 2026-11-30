@@ -26,12 +26,13 @@ defmodule AshEnterprise.Provenance.IntegrityTest do
 
     reader =
       member!(admin, "Integrity reader #{unique}", [
-        {Task, :read, :global},
+        {Task, :read, :basic},
         {EventLog, :read, :global},
         {User, :read, :global}
       ])
 
-    %{admin: admin, reader: reader, task: Task.capture!("Anchor #{unique}", as(admin))}
+    # Action items are owner-only: the reader explains their own.
+    %{admin: admin, reader: reader, task: Task.capture!("Anchor #{unique}", as(reader))}
   end
 
   test "no recorded verification means not checked", %{reader: reader, task: task} do
@@ -58,7 +59,7 @@ defmodule AshEnterprise.Provenance.IntegrityTest do
     refute inspect(explanation) =~ "findings"
 
     # A write after the verification was never checked: nil, never :verified.
-    later = Task.capture!("After the check", as(admin))
+    later = Task.capture!("After the check", as(reader))
 
     {:ok, %{explanation: later_explanation}} = explain(reader, "task", later.id, "title")
 

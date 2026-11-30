@@ -80,7 +80,8 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
       assert row.state == :new
 
       assert read!(WorkItem, nothing) == []
-      assert length(read!(WorkItem, ctx.admin)) == 2
+      # Action items are owner-only: an Administrator reads no member's.
+      assert read!(WorkItem, ctx.admin) == []
     end
 
     test "a filter in the façade's words reaches the source", ctx do
