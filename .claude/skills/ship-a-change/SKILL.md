@@ -1,15 +1,16 @@
 ---
 name: ship-a-change
-description: "Use when taking a change from a worktree to main in this repository: the worktree pre-flight, which checks to run locally, CI on a ci/** branch as the full-suite gate, rebasing when other work lands first, and working beside other sessions on a shared host."
+description: "Use when taking a change from a worktree to main in this repository: the worktree pre-flight, which checks to run locally, a ci/** branch and its pull request with CI as the full-suite gate, merging main in when other work lands first, and working beside other sessions on a shared host."
 ---
 
 # Shipping a change
 
-Finished work goes straight to `main`; there is no review branch. CI decides whether it is finished.
+Every change reaches `main` through a pull request from a `ci/**` branch, squash-merged once CI is green.
+Nobody pushes to `main` directly, and nobody force-pushes. CI decides whether a change is finished.
 The whole test suite runs one test at a time on a developer host and takes about two hours. CI runs
 it on parallel shards (balanced by recorded timings) in about 25 minutes, together with every other
 blocking check. So CI is the
-full-suite gate, and a change reaches CI before it reaches `main` by being pushed to a `ci/**` branch.
+full-suite gate, and a change reaches CI before it reaches `main` through its pull request.
 
 ## 1. Work in your own worktree
 
@@ -61,36 +62,36 @@ repos opens `TEST_POOL_SIZE` connections, twice the scheduler count when it is u
 the default has held 97 of the cluster's 200. On a shared host, cap it and keep runs modest:
 `TEST_POOL_SIZE=8`, `ELIXIR_ERL_OPTIONS="+S 4"` and `--max-cases 4`. CI leaves it unset.
 
-## 3. Let CI run on a `ci/**` branch
+## 3. Open a pull request from a `ci/**` branch
 
 ```bash
-git fetch origin && git rebase origin/main
-git push -f origin HEAD:refs/heads/ci/<name>      # full refname: a detached HEAD cannot create the branch otherwise; force only on your own ci/ branch
-gh run list --branch ci/<name> --limit 1          # find the run
-gh run watch <run-id>                             # block until it finishes
+git fetch origin && git merge origin/main         # bring main in; never rebase a pushed branch
+git push origin HEAD:refs/heads/ci/<name>         # full refname: a detached HEAD cannot create the branch otherwise
+gh pr create --base main --head ci/<name>         # title names the ticket; the body says what and why
+gh pr checks <n> --watch --interval 60            # the pull-request run is the gate
 ```
 
-- **A job goes red.** Reproduce that file locally with `mix test <file>`, fix it, and push to the
-  same `ci/` branch again. The browser end-to-end job gates like the others: a red spec is a red
+- **Never push to `main` and never force-push**, not even your own `ci/` branch. To update a branch,
+  merge `origin/main` into it and push again.
+- **A job goes red.** Reproduce that file locally with `mix test <file>`, fix it, commit, and push to the
+  same `ci/` branch. The browser end-to-end job gates like the others: a red spec is a red
   run. The `quick` and `integration` jobs each hold several checks; every step name says which
   check it belongs to, and one red check does not stop the others from running.
-- **Dialyzer** is advisory and runs only on pushes to `main`, so a `ci/` run never shows it. Add
+- **Dialyzer** is advisory and runs only on pushes to `main`, so a pull-request run never shows it. Add
   no new warnings: look at main's run of your change.
 - **The shards drift apart.** The `Test suite (all shards)` job rebuilds the shard timings on every
   green run; its summary says how many test files the committed `test/support/ci_timings.json`
   has no timing for. When that grows, or one shard runs far longer than the rest, commit the
   rebuilt file: `gh run download <run-id> -n ci-timings -D test/support`.
-- **Everything is green.** Fetch again. If `main` moved and the rebase touches files you changed,
-  push to `ci/` and wait again. Otherwise:
+- **Everything is green.** If `main` moved and touches files you changed, merge it in, push, and wait
+  again. Otherwise squash-merge; the branch goes with it:
 
 ```bash
-git push origin HEAD:main          # never force-push main
-gh run watch <main's run-id>
-git push origin --delete ci/<name>
+gh pr merge <n> --squash --delete-branch          # never --admin to get past a red or missing check
 ```
 
 With a pull request open on the branch, the push run skips its jobs and the pull-request run is the
-gate (the `route` job in `ci.yml` says why); watch it with `gh pr checks <n> --watch`.
+gate (the `route` job in `ci.yml` says why).
 
 Waiting means blocking on `gh run watch` (or a bounded `until` loop), not checking a log every few
 seconds. A run can sit queued for a while when several branches are in CI at once; that is still far
@@ -125,7 +126,7 @@ The note at the top of `ci.yml` is the reference.
   dependency's usage rules changed, run `mix usage_rules.sync --yes` and commit `AGENTS.md` and
   `.claude/skills` with the lock.
 - **Migration or resource-snapshot conflict.** Drop *your* generated migration and snapshots, finish
-  the rebase, and run `mix ash.codegen <name>` again. Never hand-edit a generated migration.
+  the merge, and run `mix ash.codegen <name>` again. Never hand-edit a generated migration.
 - **Documentation index conflict.** Keep both rows.
 
 ### Pin bumps
@@ -141,7 +142,7 @@ elixir scripts/battery-pins-check.exs --sync      # then `mix deps.get` in batte
 Re-read each moved row's `version` and `stated_status` at the new commit. `scripts/pre-ci` fails while
 a ref is behind; pushed anyway, the site data test turns `main` red for everyone.
 
-After a rebase that touched your area, recompile and rerun your tests before pushing.
+After a merge from `main` that touched your area, recompile and rerun your tests before pushing.
 
 ## 5. Sharing the host
 
@@ -161,7 +162,7 @@ Other sessions, long-running services and their databases run on the same machin
 
 ## 6. The pre-flight gate (opt-in)
 
-`priv/decisions/agent_gate_rules.dmn` holds this page's rules as data: force only your own `ci/`
+`priv/decisions/agent_gate_rules.dmn` holds this page's rules as data: no force-push to any
 branch, `mix` only inside `devenv shell --`, no `ecto.drop` without your own `DB_NAME`, no
 hand-edited migrations, no edits to the vendored CDM corpus, no killing by pattern. Its hook is not
 enabled in `.claude/settings.json`. To check your own calls against it, start

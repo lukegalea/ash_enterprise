@@ -75,23 +75,6 @@ opt-in: see docs/system-one/pre-flight-gate.md.
       <output id="out_rule_id" name="rule_id" label="Rule" typeRef="string"/>
       <output id="out_reason" name="reason" label="Reason" typeRef="string"/>
 
-      <rule id="ae_ci_force_push">
-        <description>CLAUDE.md:57-60 (finished work goes through CI on a ci/&lt;name&gt; branch) and ship-a-change SKILL.md:66 (git push -f origin HEAD:refs/heads/ci/&lt;name&gt;; force only on your own ci/ branch). Only that exact command, with a -C directory spelled as a plain path (no substitution, no variable but $HOME): a compound command, or one whose directory the shell would compute, falls through to the seed's force-push refusal.</description>
-        <inputEntry id="ae_ci_force_push_tool"><text>"bash"</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_repo_kind"><text>"first_party"</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_ci_force_push"><text>true</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_ecto_drop"><text>-</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_own_database"><text>-</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_bare_mix"><text>-</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_phx_server"><text>-</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_vendored_cdm"><text>-</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_generated_migration"><text>-</text></inputEntry>
-        <inputEntry id="ae_ci_force_push_agents_md"><text>-</text></inputEntry>
-        <outputEntry id="ae_ci_force_push_decision"><text>"allow"</text></outputEntry>
-        <outputEntry id="ae_ci_force_push_rule_id"><text>"ae_ci_force_push"</text></outputEntry>
-        <outputEntry id="ae_ci_force_push_reason"><text>"Force-pushing your own ci/ branch is how a change reaches CI."</text></outputEntry>
-      </rule>
-
       <rule id="ae_ecto_drop_shared">
         <description>CLAUDE.md:57-64 and ship-a-change SKILL.md:24 (give each worktree its own DB_NAME) and :106 (drop the test databases it created). Without DB_NAME, config/dev.exs and config/test.exs fall back to the shared ash_enterprise_dev database.</description>
         <inputEntry id="ae_ecto_drop_shared_tool"><text>"bash"</text></inputEntry>
