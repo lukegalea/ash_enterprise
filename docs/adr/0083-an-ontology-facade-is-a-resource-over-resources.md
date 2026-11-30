@@ -333,3 +333,10 @@ test-only `Licence` façade it replaces is removed, and its proofs run against t
 `scripts/vc-explain-demo.sh` walks it on a loopback instance: a correction to `valid_until`, explained down to its
 audit row and the person who made it, and the licence number unreadable to a reader without its grant. Still not built: the overlay's hop chain (ADR 0081) and a source
 transaction around a façade write.
+
+Amended 2026-11-30: the credential now records who issued it (`Credential.issuer`, the licensing board or
+certifying body, by name), and the façade maps VC 2.0 `issuer` from it. It is a name, where the specification asks for a
+URL or an object with an `id`. `registry_reference` stays hidden: it is the registry's reference for the clinic's
+activation, not the issuer. The façade's `correct` accepts `valid_until`, `issuer` or both, and sends only what the
+caller supplies. A credential recorded before the column existed reads `issuer` as `nil`, and explaining it is a gap.
+`valid_from` is still not offered.

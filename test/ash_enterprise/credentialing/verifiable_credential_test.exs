@@ -24,6 +24,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
 
   @number_key "AshEnterprise.Credentialing.Credential#number"
   @token "verifiable_credential"
+  @issuer "Example Nursing and Midwifery Board"
 
   setup do
     admin = tenant!()
@@ -41,6 +42,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
       assert %Ash.ForbiddenField{field: :licence_number} = row.licence_number
       assert row.id == ctx.credential.id
       assert row.type == :licence
+      assert row.issuer == @issuer
       assert row.valid_until == ~D[2030-01-31]
       assert row.credential_status == :pending
       assert row.credential_subject_id == ctx.credential.clinician_id
@@ -106,6 +108,18 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
       assert mask(seen) == mask(unseen)
     end
 
+    test "cannot read or explain this tenant's issuer, and an unknown id refuses the same way",
+         ctx do
+      other = tenant!()
+
+      assert {:error, _} = Credentialing.get_verifiable_credential(ctx.credential.id, as(other))
+
+      assert {:error, seen} = explain(other, ctx.credential.id, "issuer")
+      assert {:error, unseen} = explain(other, Ash.UUID.generate(), "issuer")
+      assert mask(seen) == mask(unseen)
+      refute inspect(seen) =~ @issuer
+    end
+
     test "a read with no tenant is refused", ctx do
       assert {:error, _} = Ash.read(VerifiableCredential, actor: ctx.admin.actor)
     end
@@ -161,13 +175,14 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
       corrected =
         Credentialing.correct_verifiable_credential!(
           ctx.credential.id,
-          ~D[2031-06-30],
+          %{valid_until: ~D[2031-06-30]},
           as(ctx.admin)
         )
 
       assert corrected.valid_until == ~D[2031-06-30]
+      assert corrected.issuer == @issuer
 
-      assert %{expires_on: ~D[2031-06-30]} =
+      assert %{expires_on: ~D[2031-06-30], issuer: @issuer} =
                Ash.get!(Credential, ctx.credential.id, as(ctx.admin))
 
       assert [event] = events_for(ctx.credential, ctx.admin) -- before
@@ -181,12 +196,61 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
       assert {:error, _} =
                Credentialing.correct_verifiable_credential(
                  ctx.credential.id,
-                 ~D[2031-06-30],
+                 %{valid_until: ~D[2031-06-30], issuer: "Someone else"},
                  as(reader)
                )
 
-      assert %{expires_on: ~D[2030-01-31]} =
+      assert %{expires_on: ~D[2030-01-31], issuer: @issuer} =
                Ash.get!(Credential, ctx.credential.id, as(ctx.admin))
+    end
+
+    test "an issuer correction is the credential's own correct, and keeps the expiry date",
+         ctx do
+      before = events_for(ctx.credential, ctx.admin)
+
+      corrected =
+        Credentialing.correct_verifiable_credential!(
+          ctx.credential.id,
+          %{issuer: "Example Allied Health Council"},
+          as(ctx.admin)
+        )
+
+      assert corrected.issuer == "Example Allied Health Council"
+      assert corrected.valid_until == ~D[2030-01-31]
+
+      assert %{issuer: "Example Allied Health Council", expires_on: ~D[2030-01-31]} =
+               Ash.get!(Credential, ctx.credential.id, as(ctx.admin))
+
+      assert [event] = events_for(ctx.credential, ctx.admin) -- before
+      assert to_string(event.action) == "correct"
+      assert to_string(event.resource) =~ "Credentialing.Credential"
+    end
+
+    test "an issuer longer than the credential takes is refused, and nothing is written", ctx do
+      before = events_for(ctx.credential, ctx.admin)
+
+      assert {:error, %Ash.Error.Invalid{}} =
+               Credentialing.correct_verifiable_credential(
+                 ctx.credential.id,
+                 %{issuer: String.duplicate("x", 201)},
+                 as(ctx.admin)
+               )
+
+      assert %{issuer: @issuer} = Ash.get!(Credential, ctx.credential.id, as(ctx.admin))
+      assert events_for(ctx.credential, ctx.admin) == before
+    end
+
+    test "another tenant's issuer correction finds no credential, and changes nothing", ctx do
+      other = tenant!()
+
+      assert {:error, _} =
+               Credentialing.correct_verifiable_credential(
+                 ctx.credential.id,
+                 %{issuer: "Someone else"},
+                 as(other)
+               )
+
+      assert %{issuer: @issuer} = Ash.get!(Credential, ctx.credential.id, as(ctx.admin))
     end
   end
 
@@ -194,7 +258,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
     test "valid_until is derived from expires_on, and on to the correction that set it", ctx do
       Credentialing.correct_verifiable_credential!(
         ctx.credential.id,
-        ~D[2031-06-30],
+        %{valid_until: ~D[2031-06-30]},
         as(ctx.admin)
       )
 
@@ -223,6 +287,97 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
     end
   end
 
+  describe "the issuer" do
+    setup ctx do
+      auditor =
+        member!(ctx.admin, "Auditor", [
+          {Credential, :read, :global},
+          {EventLog, :read, :global},
+          {User, :read, :global}
+        ])
+
+      %{auditor: auditor}
+    end
+
+    test "is derived from the credential's issuer, and on to the record that set it", ctx do
+      {:ok, %{explanation: explanation}} = explain(ctx.auditor, ctx.credential.id, "issuer")
+
+      base = Provenance.base()
+      source = "#{base}/credential/#{ctx.credential.id}#issuer"
+
+      derived = Enum.find(explanation.steps, &(&1.relation == :was_derived_from))
+      assert iri(derived.entity) == "#{base}/#{@token}/#{ctx.credential.id}#issuer"
+      assert iri(derived.antecedent) == source
+      assert derived.value == {:value, @issuer}
+      assert derived.plan.key == @token
+
+      generated = Enum.find(explanation.steps, &(&1.relation == :was_generated_by))
+      assert iri(generated.entity) == source
+      assert generated.value == {:value, @issuer}
+      assert generated.summary =~ "record"
+      assert "audit_event:" <> _ = generated.activity
+
+      assert Enum.any?(
+               explanation.steps,
+               &(&1.relation == :was_associated_with and &1.activity == generated.activity)
+             )
+
+      assert explanation.gaps == []
+    end
+
+    test "after a correction through the vocabulary, traces to that correction", ctx do
+      before = events_for(ctx.credential, ctx.admin)
+
+      Credentialing.correct_verifiable_credential!(
+        ctx.credential.id,
+        %{issuer: "Example Allied Health Council"},
+        as(ctx.admin)
+      )
+
+      [event] = events_for(ctx.credential, ctx.admin) -- before
+
+      {:ok, %{explanation: explanation}} = explain(ctx.auditor, ctx.credential.id, "issuer")
+
+      generated = Enum.find(explanation.steps, &(&1.relation == :was_generated_by))
+
+      assert iri(generated.entity) ==
+               "#{Provenance.base()}/credential/#{ctx.credential.id}#issuer"
+
+      assert generated.activity == "audit_event:#{event.id}"
+      assert generated.summary =~ "correct"
+      assert generated.value == {:value, "Example Allied Health Council"}
+      assert explanation.gaps == []
+    end
+
+    test "a credential recorded without one reads nil, and explains as a not-recorded gap",
+         ctx do
+      credential =
+        Credentialing.record_credential!(
+          %{
+            kind: :certification,
+            number: "SYN-#{System.unique_integer([:positive])}",
+            expires_on: ~D[2030-01-31],
+            clinician_id: ctx.clinician.id
+          },
+          as(ctx.admin)
+        )
+
+      assert %{issuer: nil} =
+               Credentialing.get_verifiable_credential!(credential.id, as(ctx.admin))
+
+      assert {:ok, %{explanation: explanation}} = explain(ctx.auditor, credential.id, "issuer")
+
+      refute Enum.any?(explanation.steps, &(&1.relation == :was_generated_by))
+      assert explanation.gaps != []
+      source = "#{Provenance.base()}/credential/#{credential.id}#issuer"
+
+      for gap <- explanation.gaps do
+        assert gap.kind == :not_recorded
+        assert iri(gap.of) == source
+      end
+    end
+  end
+
   describe "the profile" do
     test "sets every opt-out, adds no system column, and declares no rule of its own" do
       assert Ash.DataLayer.data_layer(VerifiableCredential) == Ash.DataLayer.Simple
@@ -236,6 +391,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
                Enum.sort([
                  :id,
                  :type,
+                 :issuer,
                  :credential_subject_id,
                  :valid_until,
                  :credential_status,
@@ -259,11 +415,17 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
 
     credential =
       Credentialing.record_credential!(
-        %{kind: :licence, number: number, expires_on: ~D[2030-01-31], clinician_id: clinician.id},
+        %{
+          kind: :licence,
+          number: number,
+          issuer: @issuer,
+          expires_on: ~D[2030-01-31],
+          clinician_id: clinician.id
+        },
         as(admin)
       )
 
-    %{credential: credential, number: number}
+    %{credential: credential, number: number, clinician: clinician}
   end
 
   defp as(member), do: [actor: member.actor, tenant: member.tenant]
