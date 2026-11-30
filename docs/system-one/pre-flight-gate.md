@@ -32,7 +32,6 @@ This repository's rules:
 
 | Rule | Answer | Source |
 |---|---|---|
-| `ae_ci_force_push` | allow `git push -f origin HEAD:refs/heads/ci/<name>`, exactly, with a `-C` directory spelled as a plain path | CLAUDE.md:57-60, ship-a-change:66 |
 | `ae_ecto_drop_shared` | deny `mix ecto.drop`/`ecto.reset` without `DB_NAME` | ship-a-change:24, :106 |
 | `ae_ecto_drop_own` | ask before dropping a database the command names | ship-a-change:106 |
 | `ae_bare_mix` | deny `mix` run as a command outside quotes, which is outside `devenv shell --` | CLAUDE.md:13-14 |
@@ -41,9 +40,9 @@ This repository's rules:
 | `ae_generated_migration` | deny edits to migrations and resource snapshots | CLAUDE.md:52, 43-44 |
 | `ae_agents_md` | ask before editing `AGENTS.md` | CLAUDE.md:86-87 |
 
-Force to `main` or any other branch, a compound command that hides a
-second push, and a `-C` directory the shell would compute (`$(...)`, a
-backtick), fall through to the seed's `gate_force_push` and are denied.
+No rule here allows a force-push, so every one, to a `ci/` branch as much as to `main`,
+falls through to the seed's `gate_force_push` and is denied. Branches are updated by
+merging `origin/main` into them.
 
 The tables read the command with the shell's other spellings of a plain
 command written plainly (`$IFS` as a space, an unquoted newline as `;`,

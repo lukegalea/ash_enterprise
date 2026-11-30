@@ -22,7 +22,11 @@ defmodule AshEnterprise.Mdm do
     resource AshEnterprise.Mdm.MatchRuleSet
     resource AshEnterprise.Mdm.MatchCandidate
     resource AshEnterprise.Mdm.SourceIdentity
-    resource AshEnterprise.Mdm.AttributeAssertion
+
+    resource AshEnterprise.Mdm.AttributeAssertion do
+      define :list_statements, action: :read
+    end
+
     resource AshEnterprise.Mdm.MappingProposal
 
     resource AshEnterprise.Mdm.MatchRuleProposal do

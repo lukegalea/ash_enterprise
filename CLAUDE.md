@@ -56,11 +56,13 @@ That is why `processes.phoenix` is deliberately absent from `devenv.nix`.
 
 ## Shipping a change
 
-Finished work goes straight to `main`, through CI. Work in your own worktree, run the local checks
-and the tests you touched, push to a `ci/<name>` branch, and wait for CI there. It runs the whole
-suite and every blocking check in about 25 minutes, where the whole suite run locally takes about
-two hours. Then rebase and push to `main`. Do not run the whole suite locally to prove a change. The
-worktree pre-flight, the rebase rules and how to share the host are in the `ship-a-change` skill
+Every change reaches `main` through a pull request, never a direct push, and nothing is ever
+force-pushed. Work in your own worktree, run the local checks and the tests you touched, push to a
+`ci/<name>` branch and open a pull request from it. CI on the pull request runs the whole suite and every
+blocking check in about 25 minutes, where the whole suite run locally takes about two hours. When it is
+green, squash-merge the pull request. To bring in other work, merge `origin/main` into your branch;
+do not rebase a pushed branch. Do not run the whole suite locally to prove a change. The worktree
+pre-flight, the merge rules and how to share the host are in the `ship-a-change` skill
 (`.claude/skills/ship-a-change/SKILL.md`).
 
 ## Adding or changing a dependency

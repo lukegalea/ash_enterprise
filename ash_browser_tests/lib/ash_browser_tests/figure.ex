@@ -30,12 +30,19 @@ defmodule AshBrowserTests.Figure do
 
   # Applied by Playwright for the capture only, through shadow roots and into
   # frames: no caret, no transition or animation mid-flight, no smooth scroll.
+  # Playwright paints each mask as an `x-pw-glass` element it never defines, so a
+  # host's first-paint rule for undefined custom elements
+  # (`:not(:defined) { visibility: hidden }`) would hide every mask; the last rule
+  # outranks such a rule, even an `!important` one.
   @freeze_css """
   *, *::before, *::after {
     caret-color: transparent !important;
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+  x-pw-glass, x-pw-glass:not(:defined) {
+    visibility: visible !important;
   }
   """
 
@@ -85,6 +92,8 @@ defmodule AshBrowserTests.Figure do
     * `:mask` - regions painted over, each a selector or `{selector, width}`.
       A width fixes the element's width (a CSS length) for the capture, so
       text of another length under the mask cannot move the layout around it.
+      A selector that matches no element fails the capture: it would paint
+      nothing. No host stylesheet can hide a mask (see `freeze_css/0`).
     * `:scale` - `"css"` (default) or `"device"`.
     * `:timeout` - the capture's, default the configured Playwright timeout.
     * `:settle` - options for `AshBrowserTests.Settle.wait!/2`.
@@ -94,10 +103,12 @@ defmodule AshBrowserTests.Figure do
     %{page_id: page_id, frame_id: frame_id} = Settle.ids(conn)
     {conn, settled} = Settle.wait!(conn, Keyword.get(opts, :settle, []))
     masks = Enum.map(Keyword.get(opts, :mask, []), &mask/1)
+    timeout = Keyword.get_lazy(opts, :timeout, fn -> Config.global(:timeout) end)
+    Enum.each(masks, &assert_matches!(&1, frame_id, timeout, path))
 
     params =
       [
-        timeout: Keyword.get_lazy(opts, :timeout, fn -> Config.global(:timeout) end),
+        timeout: timeout,
         animations: "disabled",
         caret: "hide",
         scale: Keyword.get(opts, :scale, "css"),
@@ -148,6 +159,27 @@ defmodule AshBrowserTests.Figure do
 
   defp mask({selector, width}), do: {selector, width}
   defp mask(selector) when is_binary(selector), do: {selector, nil}
+
+  # A mask whose selector matches nothing paints nothing, and the figure would show
+  # what it was meant to hide. Playwright's own selector engine finds the element,
+  # as the mask does, through open shadow roots.
+  defp assert_matches!({selector, _width}, frame_id, timeout, path) do
+    case Frame.wait_for_selector(frame_id,
+           selector: selector,
+           state: "attached",
+           strict: false,
+           timeout: timeout
+         ) do
+      {:ok, _element} ->
+        :ok
+
+      other ->
+        raise ExUnit.AssertionError,
+          message:
+            "figure #{path}: mask #{inspect(selector)} matches no element, so it would paint " <>
+              "nothing over what it is meant to hide: #{inspect(other, limit: 5)}"
+    end
+  end
 
   defp width_css({_selector, nil}), do: ""
 

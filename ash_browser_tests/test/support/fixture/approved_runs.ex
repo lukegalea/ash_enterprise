@@ -3,10 +3,11 @@ defmodule AshBrowserTests.Fixture.ApprovedRuns do
   # Approved runs of the fixture's journeys under a fresh project root, written
   # the way the runner writes a passing run and published by
   # `AshJourneys.Approval.approve/4`, the function `mix ash_journeys.approve`
-  # calls. The documentation ledger is then tested against a real lock, with no
-  # browser.
+  # calls, from a CI job that passed on its first attempt (a run id is
+  # `ci-<CI run id>`). The documentation ledger is then tested against a real
+  # lock, with no browser.
 
-  alias AshJourneys.{Approval, Json, L10n, Lock, Manifest, Raster, Run}
+  alias AshJourneys.{Approval, CiJob, Json, L10n, Lock, Manifest, Raster, Run}
   alias AshJourneys.Manifest.{Figure, Step}
 
   @browser %{name: "chromium", version: "158.0.8127.18", executable: "/opt/chromium/chrome"}
@@ -40,8 +41,43 @@ defmodule AshBrowserTests.Fixture.ApprovedRuns do
           do: File.write!(Path.join(dir, figure.file), Raster.encode(raster()))
     end
 
-    {:ok, _} = Approval.approve(root, run_id, declared, manifest_opts: @manifest_opts)
+    {:ok, _} =
+      Approval.approve(root, run_id, declared, manifest_opts: @manifest_opts, ci: &ci_job/2)
+
     :ok
+  end
+
+  # The CI job of any run: one that passed on its first attempt.
+  defp ci_job(run_id, _commit) do
+    {:ok,
+     %CiJob{
+       run_id: run_id,
+       job: "Journeys",
+       job_id: 1,
+       conclusion: "success",
+       attempt: 1,
+       tree: String.duplicate("e", 40)
+     }}
+  end
+
+  @doc """
+  Rewrites the lock under `root` as format 1 wrote it, before the lock recorded
+  each approved run's CI job.
+  """
+  def unrecord!(root) do
+    {:ok, lock} = Lock.read(root)
+
+    old =
+      lock
+      |> Lock.to_json()
+      |> Map.put("format", 1)
+      |> Map.update!("journeys", fn journeys ->
+        Map.new(journeys, fn {id, locales} ->
+          {id, Map.new(locales, fn {locale, entry} -> {locale, Map.delete(entry, "ci")} end)}
+        end)
+      end)
+
+    File.write!(Lock.path(root), Json.encode!(old))
   end
 
   defp raster do

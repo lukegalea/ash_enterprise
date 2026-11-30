@@ -280,11 +280,27 @@ defmodule AshBrowserTests.LedgerTest do
              ]
     end
 
+    test "a journey whose approved run has no recorded CI job walks nothing, and says why" do
+      root = ApprovedRuns.root()
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
+      ApprovedRuns.unrecord!(root)
+
+      assert {:ok, %{documented: [], unproven: unproven}} =
+               Journeys.proven([FixtureJourneys], root, @opts)
+
+      assert [
+               {"activate_a_widget", "en", :unrecorded, [reason]},
+               {"remove_a_widget", "en", :unapproved, []}
+             ] = unproven
+
+      assert reason =~ "CI provenance unrecorded"
+    end
+
     test "a journey names its surfaces and row actions as the generator does" do
       root = ApprovedRuns.root()
 
       :ok =
-        ApprovedRuns.approve!(root, [FixtureJourneys], "r1", [
+        ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", [
           "activate_a_widget",
           "remove_a_widget"
         ])
@@ -303,7 +319,7 @@ defmodule AshBrowserTests.LedgerTest do
 
     test "an approved, current journey walks its surfaces and row actions; the others do not" do
       root = ApprovedRuns.root()
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r1", ["activate_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
 
       assert {:ok, %{documented: documented, unproven: unproven}} =
                Journeys.proven([FixtureJourneys], root, @opts)
@@ -318,7 +334,7 @@ defmodule AshBrowserTests.LedgerTest do
 
     test "a stale run walks nothing: the lock's pinned build moved after approval" do
       root = ApprovedRuns.root()
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r1", ["activate_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
       {:ok, lock} = Lock.read(root)
       Lock.write!(%{lock | browser: %{name: "chromium", version: "999.0.0.0"}}, root)
 
@@ -333,7 +349,7 @@ defmodule AshBrowserTests.LedgerTest do
 
     test "an altered approved run walks nothing" do
       root = ApprovedRuns.root()
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r1", ["activate_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
       dir = Lock.approved_dir(root, "en", "activate_a_widget")
       File.write!(Path.join(dir, "activate.activated.png"), "not the approved bytes")
 
@@ -353,7 +369,7 @@ defmodule AshBrowserTests.LedgerTest do
 
     test "assert_documented!/3 passes when the rest is waived by hand" do
       root = ApprovedRuns.root()
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r1", ["activate_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
       host = host([plain_waiver(), remove_waiver()])
 
       assert :ok = Journeys.assert_documented!(host, [FixtureJourneys], [root: root] ++ @opts)
@@ -361,7 +377,7 @@ defmodule AshBrowserTests.LedgerTest do
 
     test "assert_documented!/3 fails on what an unapproved journey would walk, and says why" do
       root = ApprovedRuns.root()
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r1", ["activate_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
       host = host([plain_waiver()])
 
       error =
@@ -377,11 +393,11 @@ defmodule AshBrowserTests.LedgerTest do
 
     test "a waiver of what an unapproved journey walks is not stale until the journey is approved" do
       root = ApprovedRuns.root()
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r1", ["activate_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
       host = host([plain_waiver(), remove_waiver()])
       assert :ok = Journeys.assert_documented!(host, [FixtureJourneys], [root: root] ++ @opts)
 
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r2", ["remove_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-2", ["remove_a_widget"])
 
       assert_raise ExUnit.AssertionError,
                    ~r/excuses what journey remove_a_widget walks; remove it/,
@@ -392,7 +408,7 @@ defmodule AshBrowserTests.LedgerTest do
 
     test "assert_documented!/3 refuses a waiver without a reason, a stale one, a duplicate and a stock reason" do
       root = ApprovedRuns.root()
-      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "r1", ["activate_a_widget"])
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
 
       refused = [
         {[{:undocumented, :surface, "plain", " "}, remove_waiver()], ~r/has no reason/},

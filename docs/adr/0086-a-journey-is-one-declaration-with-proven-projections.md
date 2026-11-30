@@ -106,7 +106,8 @@ sense of section 2. `mix ash_journeys.impact <run>` compares a later run with th
 figure is a change for a person to review, read as a hash diff.
 
 Here, figures are approved only from the artifact of CI's "Journeys" job, which runs on the Chromium bundled with the
-pinned Playwright release; the lock records that build.
+pinned Playwright release; the lock records that build. That job must have passed on its first attempt, and the lock
+records which job it was (amendment of 2026-11-30, below).
 
 `mix ash_journeys.lock --check` runs in `check`, `scripts/pre-ci` and CI, with no browser. It reads each approved run
 through `AshJourneys.Lock.verify/6`, the gate every projection also passes through, and fails when the documentation
@@ -273,3 +274,38 @@ or a bypass.
 - **Replacing the DSL with another source** (for example Gherkin) means writing a compiler from that source to the
   same IR. Every projection reads the IR, so none of them changes; the verifiers would have to be rebuilt over the new
   source's bindings.
+
+## Amendment, 2026-11-30 — a run is approved only from a CI job that passed on its first attempt
+
+**Why.** The Phase 2 evidence review found both approved offboarding runs came from CI runs whose overall conclusion
+was `cancelled`, on `ci/` commits that are not on `main`. The Journeys job itself had passed on its first attempt in
+both, which met the rule as written, but neither `approve` nor the lock check looked at CI at all: a run walked
+anywhere and named `ci-…` could have been approved, and nothing in the lock said which CI verdict stood behind it.
+
+**Decision.**
+
+- `mix ash_journeys.approve` takes a run only from CI. The run id is `ci-<CI run id>`, and the task looks up, with
+  `gh api`, the job named by `config :ash_journeys, ci_job:` (here `"Journeys (advisory)"`, the `journeys` job in
+  `.github/workflows/ci.yml`). The job must have concluded `success` on attempt 1. Other jobs of the run and the
+  run's overall conclusion do not count: a cancelled sibling job or a cancelled run is fine. A job that was run again
+  is refused even when it passed, as is any lookup that fails or cannot be read. Missing evidence is never a pass.
+- The commit the run's manifests record must have the tree of the commit the CI run tested.
+- The lock (format 2) records, for each approved run, the CI run id, the job's name and id, its conclusion, the attempt
+  it concluded on, and the tested tree (`AshJourneys.CiJob`). `lock --check` reads an entry with no CI record as
+  "CI provenance unrecorded": reported, never current, and proven by no projection. A recorded job that approval
+  would refuse is `altered`.
+- **Trees, not commits.** `main` takes squash merges, which rewrite commits and keep trees, so the commit an approved
+  run names is usually not on `main`. Anything that compares an approved run with a branch compares trees, never
+  whether a commit is reachable.
+
+**Applied.** Both existing approvals qualified. CI run 45796414469 (`ci/jrn-fix`, overall `cancelled`) has the job
+"Journeys (advisory)" 139828092509, `success` on attempt 1, tree `ca123acd`. CI run 45994932434 (`ci/jrn-p2-H3`,
+overall `cancelled`) has job 140491868389, `success` on attempt 1, tree `4f1c9165`. Both were approved again from
+their own CI artifacts with the new `approve`, in the order they were first approved: the first run's English
+candidate (its French, approved from the second run since, was left out), then the whole second run, whose English
+was kept and whose French was approved. The approved manifests and figures did not change by a byte, and the
+offboarding journey's declaration hash is the same.
+
+**Placement.** The lock, `approve` and the GitHub Actions lookup live in `ash_journeys`, where approving from the CI
+artifact already lived (ADR 0070, rung 2: general, no product noun). The host keeps one line of configuration, the
+job's name.
