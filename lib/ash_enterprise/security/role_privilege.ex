@@ -48,10 +48,6 @@ defmodule AshEnterprise.Security.RolePrivilege do
     end
   end
 
-  events do
-    ignore_actions [:seed]
-  end
-
   attributes do
     uuid_primary_key :id
 
@@ -108,14 +104,13 @@ defmodule AshEnterprise.Security.RolePrivilege do
     end
 
     # The seeder's path: a role's grants in bulk, outside the event log
-    # (`ignore_actions` below). Depths come from the catalogue's widest_depth/1,
-    # so :create's two validations do not run here.
-    create :seed do
-      upsert? true
+    # (the section registers :seed in ignore_actions). Depths come from the
+    # catalogue's widest_depth/1, so :create's two validations do not run here.
+    seeder do
       upsert_identity :unique_grant
       accept [:role_id, :privilege_id, :depth]
       upsert_fields [:depth, :archived_at]
-      change set_attribute(:archived_at, nil)
+      changes([{Ash.Resource.Change.SetAttribute, [attribute: :archived_at, value: nil]}])
     end
 
     update :update do
