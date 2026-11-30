@@ -597,6 +597,34 @@
         {"file": "test/ash_enterprise/platform/seeder_test.exs", "test": "seed_tenant/1 provisions a confirmed administrator who can sign in, and sends nothing"},
         {"file": "test/ash_enterprise/ai/models_test.exs", "test": "on: an in-zone call passes, pinned to the profile's host and key"}
       ]
+    },
+    {
+      "id": "value-provenance",
+      "area": "enterprise",
+      "capability": "Where a value came from",
+      "status": "partial",
+      "summary": "Any value a person can read can be asked to explain itself: PROV-DM steps and typed gaps, read as that person, where a hidden value is masked, an unreadable source is a gap with no identifier, and the assistant names no person to a caller outside the zone.",
+      "gap": "Explainers for master data, planning, the ledger and strangler observations, and the ledger and signature integrity anchors, are not built (ADR 0078, 2026-11-30 amendment).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a title a person set names the write, its actor and its correlation id"},
+        {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a writer the reader may not read is a person, never an id"},
+        {"file": "test/ash_enterprise_web/mcp_explain_test.exs", "test": "a caller with no in-zone agent run is told only that a person acted"}
+      ]
+    },
+    {
+      "id": "ontology-facades",
+      "area": "enterprise",
+      "capability": "Ontology façades over existing resources",
+      "status": "partial",
+      "summary": "A resource with no storage renames a source resource's rows, reads them as the viewer through the source's read, writes through named source actions with one audit row on the source, and explains its values down to the source.",
+      "gap": "This application registers no façade of its own under an address, and the generated ontology view a façade would appear in is not built (ADR 0083, 2026-11-30 amendment).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "a viewer reads the rows the source would give them, and no others"},
+        {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "finishing a work item completes the source task: one audit row, on the source"},
+        {"file": "test/ash_enterprise/provenance/facade_test.exs", "test": "is derived from the source value, which the source's own explainers then answer"}
+      ]
     }
   ]
 }

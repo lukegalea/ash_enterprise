@@ -3,9 +3,8 @@
 > The honest list. A reference architecture that hides its gaps is marketing, not engineering.
 
 Read this one before committing to the stack. Everything below was verified in August 2026 and re-verified on
-2026-08-18; each entry says what is missing, how much it costs, and what to do about it. Five of the thirteen entries now
-have a decision recorded in [`docs/adr/`](../adr/README.md) and say so at the end; the rest are still open, and say that
-too.
+2026-08-18; each entry says what is missing, how much it costs, and what to do about it. Entries with a decision recorded
+in [`docs/adr/`](../adr/README.md) say so at the end; the rest are still open, and say that too.
 
 ---
 
@@ -399,6 +398,30 @@ data's own declared zone and no hosted model is used.
 **→ Roadmap.** The decisions are taken ([ADR 0038](../adr/0038-models-observe-declarations-decide.md)–[0047](../adr/0047-learning-produces-proposals.md));
 the loop is built and used, and what is listed above as missing is open, tracked in
 [`../plans/system-one.md`](../plans/system-one.md).
+
+## 14. Value provenance and ontology façades
+
+*Added 2026-11-30.* Two pieces of an ontology layer are built, each in part, and each record says what is not.
+
+**What exists.**
+- *Where a value came from* ([ADR 0078](../adr/0078-values-explain-themselves.md)). A value has an address, and asking
+  it to explain itself returns PROV-DM steps and typed gaps, read as the person asking: a value they may not see is
+  masked, a source they may not read is a gap with no identifier, and an erased, unrecorded or failed hop says so. The
+  Why page and the assistant's value form are behind the `ont_why` flag. The assistant's form names no person to a
+  caller that is not an agent run on the in-zone model.
+- *Ontology façades* ([ADR 0083](../adr/0083-an-ontology-facade-is-a-resource-over-resources.md)). A façade is a
+  resource with no storage that renames a source resource's rows, reads them as the viewer through the source's own
+  read and writes through named source actions. It adds no rule of its own, and its domain may not authorize less than
+  its source's. The mechanism is in `ash_strangler`; this repository supplies the `facade?: true` profile and the
+  façade explainer.
+
+**What does not exist.** Explainers for master data, planning, the ledger and strangler observations; the ledger and
+signature integrity anchors; the generated ontology view a façade would appear in
+([ADR 0081](../adr/0081-the-ontology-view-is-derived.md), proposed); and a façade of this application's own under an
+address, so the façade explainer is exercised only by test façades here.
+
+**→ Decided, 2026-11-30.** ADR 0078 and ADR 0083 are accepted and built in part; their 2026-11-30 amendments list what
+is open.
 
 ---
 
