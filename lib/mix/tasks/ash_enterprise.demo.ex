@@ -51,6 +51,8 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
   (`AshEnterprise.Provenance.DemoData`): a task a person captured and planned, two
   judged facts (one whose cited document has been erased) and a task a recipe's steps
   wrote under a standing grant. `scripts/provenance-demo.sh` walks the demo steps over it.
+  `AshEnterprise.Mdm.WhyDemoData` adds golden people (a competing source, a merge) and a
+  match candidate waiting for a steward, which `scripts/mdm-why-demo.sh` asks about.
 
   Everything is created through the application's own actions, and it is
   idempotent by name, so re-running it changes nothing.
