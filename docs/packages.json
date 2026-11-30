@@ -692,10 +692,10 @@
       "upstream_hex": "0.8.2",
       "fork": "https://github.com/lukegalea/ash_events",
       "branch": "main-no-rollback",
-      "ref": "bd5f4970a4602b872ffe4ee8b5700f6412d3fc65",
+      "ref": "763d042fcde7c9789b0b910e4741cab9667ed21b",
       "declared": "direct",
       "override": true,
-      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus one fix of ours: a data layer's no_rollback error reaches the caller instead of crashing the action wrapper.",
+      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus the no_rollback fix (a data layer's no_rollback error reaches the caller instead of crashing the action wrapper) and the seeder section — a bulk-upsert seed path whose generated action is ignored by the event log.",
       "path_back": "Propose the no_rollback fix upstream; when a release carries both, point every declaring package at Hex and drop the override."
     },
     {
