@@ -269,8 +269,10 @@ defmodule AshBrowserTests.Surfaces do
             "no row to act on for #{surface.id} / #{row_action.id}; seed one in row_for/3 " <>
               "or waive the action"
 
+      # The host's own keys stay on the row: its assert_audit/2 reads them back.
       %{id: id} when id != nil ->
-        Map.put(context, :row, %{id: to_string(id), text: row[:text], inputs: row[:inputs] || %{}})
+        row = Map.merge(row, %{id: to_string(id), text: row[:text], inputs: row[:inputs] || %{}})
+        Map.put(context, :row, row)
 
       _no_id ->
         raise ExUnit.AssertionError,
