@@ -617,10 +617,13 @@
       "area": "enterprise",
       "capability": "Ontology façades over existing resources",
       "status": "partial",
-      "summary": "A resource with no storage renames a source resource's rows, reads them as the viewer through the source's read, writes through named source actions with one audit row on the source, and explains its values down to the source.",
-      "gap": "This application registers no façade of its own under an address, and the generated ontology view a façade would appear in is not built (ADR 0083, 2026-11-30 amendment).",
+      "summary": "A resource with no storage renames a source resource's rows, reads them as the viewer through the source's read, writes through named source actions with one audit row on the source, and explains its values down to the source. The application's own: a credential in the W3C Verifiable Credentials 2.0 vocabulary.",
+      "gap": "The generated ontology view a façade would appear in is not built (ADR 0081; ADR 0083, 2026-11-30 amendments).",
       "deps": [],
       "tests": [
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "reads the licence number as hidden, and the rest in the vocabulary's words"},
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "a status is refused by the route with its reason, before the credential is touched"},
+        {"file": "test/ash_enterprise/credentialing/verifiable_credential_test.exs", "test": "valid_until is derived from expires_on, and on to the correction that set it"},
         {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "a viewer reads the rows the source would give them, and no others"},
         {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "finishing a work item completes the source task: one audit row, on the source"},
         {"file": "test/ash_enterprise/provenance/facade_test.exs", "test": "is derived from the source value, which the source's own explainers then answer"}

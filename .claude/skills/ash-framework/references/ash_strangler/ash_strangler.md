@@ -562,6 +562,11 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
   and a difference in either direction fails the compile. Declaring
   sensitivity the source does not claim hides data the caller may filter on;
   missing it publishes a secret the source had decided to protect.
+- To let a caller write a value rather than name an action (a status, say),
+  declare a `write` per value and a `route` over them with `because:`. A value
+  no write sets is then refused with that reason, naming the attribute and
+  value, before any source action runs. Do not add a write for a value the
+  source should not take through the vocabulary just to avoid the refusal.
 - A facade's estate check is the same rule as rule 9, one level up: every
   attribute of the source is exposed, `hide ... because:`d, or `defer`red —
   one the facade does not name goes silently unanswered, which is the failure
