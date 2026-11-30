@@ -359,6 +359,29 @@ correlation id in their `origin_ref`.
 Not built yet: the match-candidate explainer (`AshMdm.Explain.match/3`), whose compared-value digests need a key under
 the golden person's erasure scope and a record of the rule set a candidate was scored under.
 
+## Amendment, 2026-11-30 — why two records matched, and the steward's way in
+
+Built: the MDM package explainer for `Mdm.MatchCandidate`'s `score` (`Provenance.Explainers.MatchScore`), on
+`ash_mdm`'s `AshMdm.Explain.match/3`, under the type token `match_candidate`. It answers with the scoring the candidate
+records and each value a rule compared, on either side of the pair, named by a keyed digest and never shown.
+
+- **The rule set is the batch's.** A candidate does not name the rule set it was scored under; its staged record's
+  import batch pinned one when it opened (`rule_set_id`, `rule_set_content_hash`). That rule set is the plan while its
+  content hash is still the pinned one. A rule set that changed since, and a pair of goldens (no batch scored it), are a
+  `:not_recorded` gap, and the compared values are not listed. No column was added.
+- **Digests are keyed under the golden person's erasure scope**, as section 2 requires: an HMAC under a subkey of the
+  scope's data key (`Erasure.Crypto.derive_key/2`, its own label), on both sides of the pair, so equal compared values
+  show equal digests. Once the scope is shredded the digests cannot be recomputed, and every compared value is
+  `:erased`, with the receipt for a reader who may read it. A golden the reader may not read lends no key.
+- **Every record is read as the reader**: the staged record, its batch, the rule set and each golden. One the reader
+  may not read, hidden or gone, is `:unreadable` and names nothing; an erased golden is `:erased`.
+- **The steward's way in.** The golden-record detail links the name and the email, and the steward queue's detail links
+  the score, to the Why page opened on that value's answer. The link uses `ash_a2ui`'s report deep link
+  (`/app/why?report[why][address]=<address>`). It is offered only behind a second flag, `ont_steward_why`, and only
+  while `ont_why` opens the page. Like `ont_why`, it offers and authorizes nothing.
+- **Competitors stay sources and dates.** The golden-value answer already lists competing statements by source
+  and date only; the match answer shows no compared value at all.
+
 ## Manifesto amendment
 
 Thesis 3 carries this record's rule for explanations as a dated amendment:

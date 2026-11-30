@@ -1,0 +1,430 @@
+defmodule AshEnterprise.Provenance.MatchScoreTest do
+  @moduledoc """
+  Why two records matched (ADR 0078, section 4): a match candidate's `score`
+  explains itself with the scoring it records, under the rule set its batch
+  pinned, and each value a rule compared, named by a digest keyed under the
+  golden person's erasure scope and never shown.
+
+  The negative cases come first: a candidate the reader cannot read, a golden,
+  a staged record or a rule set the reader cannot read, an erased golden (with
+  and without the receipt grant), and a pair no batch scored.
+
+  SYNTHETIC data only.
+  """
+
+  use AshEnterprise.DataCase, async: false
+
+  import AshEnterprise.Mdm.TestSupport, only: [draft_host_mapping!: 2, activate_host_mapping!: 3]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 1, member!: 3]
+
+  alias AshEnterprise.Canonical.Person
+  alias AshEnterprise.Erasure
+  alias AshEnterprise.Erasure.PersonErasure
+  alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate, MatchRuleSet, StagedRecord}
+  alias AshEnterprise.Platform.Correlation
+  alias AshEnterprise.Provenance
+
+  @domain "match-score.synthetic.test"
+  @rules [
+    %{"name" => "email_exact", "kind" => "exact", "fields" => ["email"], "weight" => 1.0},
+    %{
+      "name" => "name_fuzzy",
+      "kind" => "fuzzy",
+      "field" => "name",
+      "algorithm" => "levenshtein",
+      "weight" => 0.5
+    }
+  ]
+
+  setup do
+    Correlation.start_new()
+    operator = tenant!(operator?: true)
+    rule_set = rule_set!(operator)
+    %{operator: operator, rule_set: rule_set}
+  end
+
+  defp grants do
+    [
+      {MatchCandidate, :read, :global},
+      {StagedRecord, :read, :global},
+      {ImportBatch, :read, :global},
+      {MatchRuleSet, :read, :global},
+      {Person, :read, :basic}
+    ]
+  end
+
+  defp reader!(operator, grants) do
+    member!(operator, "Steward #{System.unique_integer([:positive])}", grants)
+  end
+
+  defp email(label), do: "#{label}-#{System.unique_integer([:positive])}@#{@domain}"
+
+  defp rule_set!(%{tenant: tenant, actor: actor}) do
+    MatchRuleSet
+    |> Ash.Changeset.for_create(
+      :draft,
+      %{golden_resource: "AshEnterprise.Canonical.Person", rules: @rules},
+      tenant: tenant,
+      actor: actor
+    )
+    |> Ash.create!()
+    |> Ash.Changeset.for_update(:activate, %{}, tenant: tenant, actor: actor)
+    |> Ash.update!()
+  end
+
+  # A golden person `owner` owns (Person is owner-only), with an address, so
+  # it has an erasure scope to key the digests under.
+  defp golden!(operator, owner, name, address) do
+    Person
+    |> Ash.Changeset.for_create(:upsert_from_source, %{
+      name: name,
+      email: address,
+      owner_id: owner.user.id,
+      owning_business_unit_id: owner.user.owning_business_unit_id
+    })
+    |> Ash.create!(tenant: operator.tenant, authorize?: false)
+  end
+
+  # A staged row in a batch opened under the active rule set, and its
+  # candidate against `golden`.
+  defp candidate!(operator, golden, staged_name, staged_email) do
+    tenant = operator.tenant
+
+    {:ok, source_record} =
+      AshEnterprise.Mdm.Landing.land_row(
+        tenant,
+        "acme_contacts",
+        %{"Full Name" => staged_name, "Email" => staged_email},
+        row_key: "match-score-#{System.unique_integer([:positive])}"
+      )
+
+    mapping = activate_host_mapping!(draft_host_mapping!(tenant, []), tenant, operator.user)
+
+    batch =
+      ImportBatch
+      |> Ash.Changeset.for_create(:open, %{mapping_id: mapping.id, source_slug: "acme_contacts"},
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+    staged =
+      StagedRecord
+      |> Ash.Changeset.for_create(
+        :stage,
+        %{
+          batch_id: batch.id,
+          source_record_id: source_record.id,
+          mapped: %{"name" => staged_name, "email" => staged_email}
+        },
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+    MatchCandidate
+    |> Ash.Changeset.for_create(
+      :create,
+      %{
+        staged_record_id: staged.id,
+        golden_resource: "AshEnterprise.Canonical.Person",
+        golden_id: golden.id,
+        score: Decimal.new("0.83"),
+        explanation: %{
+          "email_exact" => %{"c" => "1", "w" => "1.0"},
+          "name_fuzzy" => %{"c" => "0.67", "w" => "0.5"}
+        }
+      },
+      tenant: tenant,
+      authorize?: false
+    )
+    |> Ash.create!()
+    |> then(&{&1, staged, batch})
+  end
+
+  defp explain(reader, candidate) do
+    Provenance.explain("#{Provenance.base()}/match_candidate/#{candidate.id}#score",
+      actor: reader.actor,
+      tenant: reader.tenant
+    )
+  end
+
+  defp explanation!(reader, candidate) do
+    assert {:ok, %{explanation: explanation} = result} = explain(reader, candidate)
+    {explanation, result}
+  end
+
+  defp gaps(explanation, kind), do: Enum.filter(explanation.gaps, &(&1.kind == kind))
+
+  defp compared(explanation) do
+    Enum.filter(
+      explanation.steps,
+      &(&1.relation == :used and
+          match?(%AshProvenance.EntityRef{resource: "compared_value"}, &1.entity))
+    )
+  end
+
+  defp scored?(explanation) do
+    Enum.any?(
+      explanation.steps,
+      &(&1.relation == :was_generated_by and is_binary(&1.activity) and
+          String.starts_with?(&1.activity, "match_candidate:"))
+    )
+  end
+
+  defp erase!(operator, address) do
+    assert {:ok, _receipt} =
+             Erasure.erase_person(address, address, "match score test",
+               actor: operator.actor,
+               tenant: operator.tenant
+             )
+  end
+
+  describe "what the reader may not read" do
+    test "a candidate the reader cannot read is not found, like no candidate at all", %{
+      operator: operator
+    } do
+      owner = reader!(operator, grants())
+      outsider = reader!(operator, grants() -- [{MatchCandidate, :read, :global}])
+      golden = golden!(operator, owner, "Ann Golden", email("ann"))
+      {candidate, _staged, _batch} = candidate!(operator, golden, "Ann Staged", email("ann-s"))
+
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} =
+               explain(outsider, candidate)
+
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} =
+               explain(outsider, %{candidate | id: Ash.UUID.generate()})
+    end
+
+    test "a golden the reader cannot read is unreadable, and named nowhere", %{
+      operator: operator
+    } do
+      owner = reader!(operator, grants())
+      reader = reader!(operator, grants())
+      address = email("theirs")
+      golden = golden!(operator, owner, "Their Golden", address)
+      {candidate, _staged, _batch} = candidate!(operator, golden, "Their Staged", address)
+
+      {explanation, result} = explanation!(reader, candidate)
+
+      assert scored?(explanation)
+      assert [_ | _] = gaps(explanation, :unreadable)
+      assert Enum.all?(gaps(explanation, :unreadable), &is_nil(&1.summary))
+      refute inspect(result) =~ golden.id
+      refute inspect(result) =~ "Their Golden"
+      refute inspect(result) =~ address
+      # A golden the reader cannot read lends no key: no digest is offered.
+      assert Enum.all?(compared(explanation), &is_nil(&1.entity.content_digest))
+    end
+
+    test "a staged record the reader cannot read: one unreadable gap, no score", %{
+      operator: operator
+    } do
+      reader = reader!(operator, grants() -- [{StagedRecord, :read, :global}])
+      golden = golden!(operator, reader, "Bob Golden", email("bob"))
+      {candidate, staged, _batch} = candidate!(operator, golden, "Bob Staged", email("bob-s"))
+
+      {explanation, result} = explanation!(reader, candidate)
+
+      refute scored?(explanation)
+      assert compared(explanation) == []
+      assert [%{summary: nil}] = gaps(explanation, :unreadable)
+      refute inspect(result) =~ staged.id
+      refute inspect(result) =~ "Bob Staged"
+    end
+
+    test "without a grant on the rule set: one unreadable gap, no compared value", %{
+      operator: operator
+    } do
+      reader = reader!(operator, grants() -- [{MatchRuleSet, :read, :global}])
+      golden = golden!(operator, reader, "Cy Golden", email("cy"))
+      {candidate, _staged, _batch} = candidate!(operator, golden, "Cy Staged", email("cy-s"))
+
+      {explanation, _result} = explanation!(reader, candidate)
+
+      refute scored?(explanation)
+      assert compared(explanation) == []
+      assert [%{summary: nil}] = gaps(explanation, :unreadable)
+    end
+
+    test "without a grant on the batch: the same", %{operator: operator} do
+      reader = reader!(operator, grants() -- [{ImportBatch, :read, :global}])
+      golden = golden!(operator, reader, "Di Golden", email("di"))
+      {candidate, _staged, _batch} = candidate!(operator, golden, "Di Staged", email("di-s"))
+
+      {explanation, _result} = explanation!(reader, candidate)
+
+      refute scored?(explanation)
+      assert compared(explanation) == []
+      assert [_] = gaps(explanation, :unreadable)
+    end
+  end
+
+  describe "erased" do
+    test "an erased golden is erased with the receipt, and so is every compared value", %{
+      operator: operator
+    } do
+      reader = reader!(operator, grants() ++ [{PersonErasure, :read, :global}])
+      address = email("erased")
+      golden = golden!(operator, reader, "Erased Golden", address)
+      # A staged address of its own, so the erase leaves the staged row.
+      {candidate, _staged, _batch} =
+        candidate!(operator, golden, "Erased Staged", email("erased-s"))
+
+      erase!(operator, address)
+
+      receipt =
+        PersonErasure
+        |> Ash.Query.sort(inserted_at: :desc)
+        |> Ash.read_first!(tenant: operator.tenant, authorize?: false)
+
+      {explanation, result} = explanation!(reader, candidate)
+
+      assert scored?(explanation)
+      # The scope's key is gone: nothing compared can be named by a digest.
+      assert compared(explanation) == []
+      # The golden, and both values compared on the staged side.
+      erased = gaps(explanation, :erased)
+      assert length(erased) == 3
+      assert Enum.all?(erased, &(&1.receipt == "person_erasure:" <> receipt.id))
+      refute inspect(result) =~ address
+      refute inspect(result) =~ "Erased Golden"
+      refute inspect(result) =~ "Erased Staged"
+    end
+
+    test "without the receipt grant, erased and nothing more", %{operator: operator} do
+      reader = reader!(operator, grants())
+      address = email("erased-noreceipt")
+      golden = golden!(operator, reader, "Gone Golden", address)
+      {candidate, _staged, _batch} = candidate!(operator, golden, "Gone Staged", email("gone-s"))
+
+      erase!(operator, address)
+
+      {explanation, result} = explanation!(reader, candidate)
+
+      assert [_ | _] = erased = gaps(explanation, :erased)
+      assert Enum.all?(erased, &is_nil(&1.receipt))
+      refute inspect(result) =~ "person_erasure:"
+      refute inspect(result) =~ address
+    end
+
+    test "a staged row the erase deleted with the golden's address: one erased gap", %{
+      operator: operator
+    } do
+      reader = reader!(operator, grants() ++ [{PersonErasure, :read, :global}])
+      address = email("erased-both")
+      golden = golden!(operator, reader, "Both Golden", address)
+      {candidate, staged, _batch} = candidate!(operator, golden, "Both Staged", address)
+
+      erase!(operator, address)
+
+      assert {:error, _gone} =
+               StagedRecord.by_id(staged.id, tenant: operator.tenant, authorize?: false)
+
+      {explanation, result} = explanation!(reader, candidate)
+
+      refute scored?(explanation)
+      assert compared(explanation) == []
+      assert [%{receipt: "person_erasure:" <> _}] = gaps(explanation, :erased)
+      assert gaps(explanation, :unreadable) == []
+      refute inspect(result) =~ address
+    end
+  end
+
+  test "a pair no batch scored names no rule set and lists no compared value", %{
+    operator: operator
+  } do
+    reader = reader!(operator, grants())
+
+    [first, second] =
+      [
+        golden!(operator, reader, "Eve One", email("eve1")),
+        golden!(operator, reader, "Eve Two", email("eve2"))
+      ]
+      |> Enum.sort_by(& &1.id)
+
+    candidate =
+      MatchCandidate
+      |> Ash.Changeset.for_create(
+        :create_golden_pair,
+        %{
+          golden_resource: "AshEnterprise.Canonical.Person",
+          golden_id: first.id,
+          other_golden_id: second.id,
+          score: Decimal.new("0.70"),
+          explanation: %{}
+        },
+        tenant: operator.tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+    {explanation, _result} = explanation!(reader, candidate)
+
+    assert scored?(explanation)
+    assert compared(explanation) == []
+    assert [gap] = gaps(explanation, :not_recorded)
+    assert gap.summary =~ "rule set"
+  end
+
+  test "the scoring, under the batch's rule set, and each compared value by keyed digest", %{
+    operator: operator,
+    rule_set: rule_set
+  } do
+    reader = reader!(operator, grants())
+    address = email("fay")
+    golden = golden!(operator, reader, "Fay Golden", address)
+    {candidate, staged, batch} = candidate!(operator, golden, "Fay Staged", address)
+
+    assert batch.rule_set_id == rule_set.id
+
+    {explanation, result} = explanation!(reader, candidate)
+
+    assert explanation.gaps == []
+
+    assert [scoring] =
+             Enum.filter(explanation.steps, &(&1.relation == :was_generated_by))
+
+    assert scoring.activity == "match_candidate:" <> candidate.id
+    assert scoring.plan.key == "AshEnterprise.Canonical.Person"
+    assert scoring.plan.version == to_string(rule_set.version)
+    assert scoring.summary =~ "email_exact 1 of weight 1"
+
+    # Both rules, on both sides: four compared values, each a keyed digest
+    # under the golden's erasure scope.
+    used = compared(explanation)
+    assert length(used) == 4
+
+    for step <- used do
+      assert %{scope: scope, digest: digest} = step.entity.content_digest
+      assert scope == golden.erasure_scope_id
+      assert digest =~ ~r/\A[0-9a-f]{64}\z/
+    end
+
+    # Equal compared values show equal digests across the pair; different
+    # ones do not.
+    digest_of = fn side, field ->
+      Enum.find_value(used, fn step ->
+        id = Map.new(step.entity.id)
+        if id["side"] == side and id["field"] == field, do: step.entity.content_digest.digest
+      end)
+    end
+
+    assert digest_of.("staged", "email") == digest_of.("golden", "email")
+    refute digest_of.("staged", "name") == digest_of.("golden", "name")
+
+    # Each compared value is derived from its record's field, as the reader reads it.
+    antecedents =
+      for %{relation: :was_derived_from, antecedent: %AshProvenance.Address{} = a} <-
+            explanation.steps,
+          do: {a.type, a.id, a.attribute}
+
+    assert {"staged_record", staged.id, "email"} in antecedents
+    assert {"person", golden.id, "email"} in antecedents
+
+    # No compared value, and no competitor's value, is in the answer.
+    for value <- [address, String.downcase(address), "Fay Golden", "fay golden", "fay staged"] do
+      refute inspect(result) =~ value
+    end
+  end
+end

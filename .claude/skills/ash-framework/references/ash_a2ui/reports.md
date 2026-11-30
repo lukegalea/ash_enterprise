@@ -42,6 +42,11 @@ actions) and `export` blocks (server-generated CSV via a
   `ashAction` call) carries `"result": {"count": n}`.
 - Reports cannot carry table/form options (`query`, `row_actions`,
   `read_action`, `sections`, `editable`, …) — compile-time verified.
+- A link can open a report already answered:
+  `?report[<report>][<param>]=<value>` on a LiveRenderer page fills in
+  those params and runs it once the surface is built (see the liveview
+  rules, "Deep links"). Keep report actions free of writes: a URL runs
+  them.
 - Multiple reports per surface are fine (name them:
   `component :report, :usage do ... end`); the Run buttons carry
   `"component"` so the handler targets the right one.

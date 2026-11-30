@@ -250,6 +250,23 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       description "The matcher's per-rule explanation, one rule per line."
     end
 
+    # The steward's way to the Why page for the score (ADR 0078): nil, so no
+    # link, unless the reader has it turned on.
+    calculate :score_why,
+              :string,
+              {AshEnterprise.Provenance.Calculations.WhyLink,
+               field: :score, text: "Why it scored this"} do
+      public? true
+      description "The text of the link to why the pair matched, when it is offered."
+    end
+
+    calculate :score_why_url,
+              :string,
+              {AshEnterprise.Provenance.Calculations.WhyLink, field: :score} do
+      public? true
+      description "The Why page answering why the pair matched, when it is offered."
+    end
+
     calculate :waiting_since,
               :string,
               {AshEnterprise.Platform.Calculations.LocalStamp,

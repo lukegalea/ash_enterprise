@@ -3955,6 +3955,18 @@ msgstr "Pourquoi c'est demandé"
 msgid "Why it matched"
 msgstr "Pourquoi cela correspond"
 
+#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+msgid "Why they matched"
+msgstr "Pourquoi ils correspondent"
+
+#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
+msgid "Why this email"
+msgstr "Pourquoi ce courriel"
+
+#: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
+msgid "Why this name"
+msgstr "Pourquoi ce nom"
+
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Window"
 msgstr "Fenêtre"

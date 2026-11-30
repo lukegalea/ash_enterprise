@@ -136,6 +136,13 @@ Don't rename these events or bypass the handler in a custom
 - The connected mount reads `?ctx[<context>]=<id>` (validated through
   authorized reads, labels derived server-side) and `?q[...]` (the
   `/query` state, allowlist-validated) into the bootstrap.
+- `?report[<report>][<param>]=<value>` fills in a `:report` component's
+  declared params once the surface is built and runs the report, as a Run
+  click with those values: same allowlist, same cast, as the actor.
+  Unknown reports and params are dropped; a blank value is no value. Link
+  to a report's answer this way instead of reading the URL in a host
+  `handle_params/3`. A report's action is a read: it runs whenever the URL
+  names it.
 - `deep_link: true` injects `handle_params/3` (router-mounted LiveViews
   only): context changes `push_patch` the `ctx` params (other params
   kept) and back/forward re-applies them. Hosts that wrap
