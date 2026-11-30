@@ -92,6 +92,16 @@ config :ash, warn_on_transaction_hooks?: false
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
 # See config/dev.exs for why host and port are read from the environment.
+#
+# Each of the two repos below opens TEST_POOL_SIZE connections, twice the scheduler count when it
+# is unset (what CI uses). Lanes sharing one host share the cluster's max_connections, and one
+# suite at the default held 97 of 200, so set it on a shared host (the ship-a-change skill).
+test_pool_size =
+  case System.get_env("TEST_POOL_SIZE", "") do
+    "" -> System.schedulers_online() * 2
+    size -> String.to_integer(size)
+  end
+
 config :ash_enterprise, AshEnterprise.Repo,
   username: System.get_env("DB_USER", "postgres"),
   password: System.get_env("DB_PASSWORD", "postgres"),
@@ -99,7 +109,7 @@ config :ash_enterprise, AshEnterprise.Repo,
   port: String.to_integer(System.get_env("PGPORT", "5432")),
   database: "ash_enterprise_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: test_pool_size
 
 # The evidence substrate's repo rides the SAME test database (the adjudication
 # orchestrator joins its packets to the host's ledger rows in one sandbox), so
@@ -112,7 +122,7 @@ config :ash_evidence, AshEvidence.Repo,
   port: String.to_integer(System.get_env("PGPORT", "5432")),
   database: "ash_enterprise_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: test_pool_size
 
 # The hosted-schema knobs, mirroring config/dev.exs: when this application runs
 # inside somebody else's database (ASH_SCHEMA set), that database may install

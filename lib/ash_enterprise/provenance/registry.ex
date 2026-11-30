@@ -12,8 +12,11 @@ defmodule AshEnterprise.Provenance.Registry do
   explainers declared for the resource and field first, then the
   ontology-facade explainer for a resource that carries `AshStrangler.Facade`,
   then the derived-value explainer, the audit explainer and the record columns.
-  Package explainers (judged facts so far) are the `@package_explainers` list. A
-  facade needs no entry of its own to be explained, only a type token in `@pairs`.
+  Package explainers (judged facts, and a person's folded MDM values) are the
+  `@package_explainers` list. A facade needs no entry of its own to be explained,
+  only a type token in `@pairs`. The MDM records an explanation names (a
+  statement and the source, landing and staged rows behind it) have tokens of
+  their own, so an address the answer gives can be followed.
   """
 
   @pairs [
@@ -26,7 +29,11 @@ defmodule AshEnterprise.Provenance.Registry do
     {"person_erasure", AshEnterprise.Erasure.PersonErasure},
     {"dispatch", AshEnterprise.Bpmn.Dispatch},
     {"agent_start_grant", AshEnterprise.Security.AgentStartGrant},
-    {"fact", AshEnterprise.SystemOne.Fact}
+    {"fact", AshEnterprise.SystemOne.Fact},
+    {"attribute_assertion", AshEnterprise.Mdm.AttributeAssertion},
+    {"source_object", AshEnterprise.Ingestion.SourceObject},
+    {"source_record", AshEnterprise.Mdm.SourceRecord},
+    {"staged_record", AshEnterprise.Mdm.StagedRecord}
   ]
 
   # One token for two resources would answer one address two ways; two tokens
@@ -48,11 +55,13 @@ defmodule AshEnterprise.Provenance.Registry do
   @tokens Map.new(@pairs)
   @resources Map.new(@pairs, fn {token, resource} -> {resource, token} end)
 
-  # Package explainers declared for a resource and field (MDM statements,
-  # decisions still to come). Each entry is `{resource, field, module}` and
-  # runs before the generic explainers.
+  # Package explainers declared for a resource and field (decisions still to
+  # come). Each entry is `{resource, field, module}` and runs before the generic
+  # explainers.
   @package_explainers [
-    {AshEnterprise.SystemOne.Fact, :value, AshEnterprise.Provenance.Explainers.JudgedFact}
+    {AshEnterprise.SystemOne.Fact, :value, AshEnterprise.Provenance.Explainers.JudgedFact},
+    {AshEnterprise.Canonical.Person, :name, AshEnterprise.Provenance.Explainers.GoldenValue},
+    {AshEnterprise.Canonical.Person, :email, AshEnterprise.Provenance.Explainers.GoldenValue}
   ]
 
   @doc "The resource a type token addresses."

@@ -359,6 +359,15 @@ defmodule AshEnterprise.Canonical.Person do
         description "The source object's own modified time. Never the read time: a replay must be the same statement."
       end
 
+      argument :statement_source_object_id, :uuid do
+        description "The landed source object the projector read, named by the statements this write makes."
+      end
+
+      argument :statement_projector, :string do
+        constraints max_length: 128
+        description "The projector's name, named by the statements this write makes."
+      end
+
       change AshEnterprise.Mdm.Changes.AssertFromSource
 
       upsert? true

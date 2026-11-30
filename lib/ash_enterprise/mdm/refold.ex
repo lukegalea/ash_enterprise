@@ -56,15 +56,32 @@ defmodule AshEnterprise.Mdm.Refold do
   """
   @spec governing(term()) :: %{rule_set: struct() | nil, policy: map()}
   def governing(tenant) do
-    rule_set = plain_rule_set(tenant) || People.rule_set(tenant)
-    %{rule_set: rule_set, policy: (rule_set && rule_set.survivorship) || @default_policy}
+    {:ok, rule_set} = governing_rule_set(tenant: tenant, authorize?: false)
+    %{rule_set: rule_set, policy: policy(rule_set)}
   end
 
-  defp plain_rule_set(tenant) do
-    MatchRuleSet
-    |> Ash.Query.filter(golden_resource == ^@golden_resource and status == :active)
-    |> Ash.read_one!(tenant: tenant, authorize?: false)
+  @doc """
+  The rule set governing every person in the tenant, read with `opts` (the
+  fold's machinery reads it with `authorize?: false`; an explanation reads it as
+  the reader): the active rule set for the plain Person key, else the people
+  flow's, else nil.
+  """
+  @spec governing_rule_set(keyword()) :: {:ok, struct() | nil} | {:error, term()}
+  def governing_rule_set(opts) do
+    with {:ok, nil} <- active_rule_set(@golden_resource, opts) do
+      active_rule_set(People.rule_set_key(), opts)
+    end
   end
+
+  defp active_rule_set(key, opts) do
+    MatchRuleSet
+    |> Ash.Query.filter(golden_resource == ^key and status == :active)
+    |> Ash.read_one(opts)
+  end
+
+  @doc "The survivorship policy a rule set (or none) gives the fold."
+  @spec policy(struct() | nil) :: map()
+  def policy(rule_set), do: (rule_set && rule_set.survivorship) || @default_policy
 
   @doc """
   Records what an origin says about a person. `values` maps attribute to value;
@@ -84,9 +101,15 @@ defmodule AshEnterprise.Mdm.Refold do
   What a projector just wrote, under its own source name, then a refold.
   Nothing is written when this source has already said it, so a replay and a
   person seen in many threads cost one read.
+
+  `origin` names what said it, in the `AshMdm.OriginRef` keys an explanation
+  reads: `:source_object_id`, the landed source object the projector read, and
+  `:projector`, the projector's name. The write's correlation id is recorded
+  beside them, so the statement joins the audit events of the write that made
+  it. A replay writes nothing, so the first write's origin stands.
   """
-  @spec assert_from_source!(term(), Ash.UUID.t(), map(), String.t(), DateTime.t()) :: :ok
-  def assert_from_source!(tenant, golden_id, values, source, observed_at) do
+  @spec assert_from_source!(term(), Ash.UUID.t(), map(), String.t(), DateTime.t(), map()) :: :ok
+  def assert_from_source!(tenant, golden_id, values, source, observed_at, origin \\ %{}) do
     existing = source_statements(tenant, golden_id, source)
 
     new =
@@ -98,7 +121,7 @@ defmodule AshEnterprise.Mdm.Refold do
       assert!(tenant, golden_id, Map.new(new), %{
         origin_kind: :import,
         source: source,
-        origin_ref: %{"source" => source},
+        origin_ref: source_origin_ref(source, origin),
         observed_at: observed_at
       })
 
@@ -192,11 +215,14 @@ defmodule AshEnterprise.Mdm.Refold do
     Map.put(standing, :golden, written)
   end
 
-  # The materialized held value, and only that: it ranks after a person and
-  # before the oldest-first order, so history dated before the column's value
-  # cannot replace it, while a steward still can.
-  defp held?(%{source: @held_source, origin_ref: %{"held" => true}}), do: true
-  defp held?(_statement), do: false
+  @doc """
+  Whether a statement is the materialized held value: the fold's `incumbent`. It
+  ranks after a person and before the oldest-first order, so history dated
+  before the column's value cannot replace it, while a steward still can.
+  """
+  @spec held?(map()) :: boolean()
+  def held?(%{source: @held_source, origin_ref: %{"held" => true}}), do: true
+  def held?(_statement), do: false
 
   defp materialize_held!(tenant, golden, statements) do
     for attribute <- @attributes,
@@ -321,6 +347,16 @@ defmodule AshEnterprise.Mdm.Refold do
   defp newest_says?(statements, attribute, value) do
     newest = Enum.max_by(statements, &DateTime.to_unix(&1.observed_at, :microsecond))
     normal(attribute, Assertions.unwrap_value(newest.value)) == normal(attribute, value)
+  end
+
+  defp source_origin_ref(source, origin) do
+    %{
+      "source" => source,
+      "source_object_id" => origin[:source_object_id],
+      "projector" => origin[:projector],
+      "correlation_id" => AshEnterprise.Platform.Correlation.id()
+    }
+    |> Map.reject(fn {_key, value} -> is_nil(value) end)
   end
 
   defp present(values) do
