@@ -558,6 +558,7 @@ config :ash_judgments, :families, %{
   commenting: %{low_band: :admit_no},
   house_style: %{low_band: :admit_no},
   model_call_location: %{low_band: :admit_no},
+  query_strategy: %{low_band: :admit_no},
   agent_reply_style: %{low_band: :admit_no},
   # The pre-flight gate's System One questions (AST-79): a confident no is
   # what lets the gate's banding table allow a deferred call.

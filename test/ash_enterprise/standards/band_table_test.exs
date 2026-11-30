@@ -42,7 +42,10 @@ defmodule AshEnterprise.Standards.BandTableTest do
     assert length(inputs) == 8
     assert "hs1_lead_with_outcome_or_ask__p_true" in inputs
     refute Enum.any?(inputs, &String.starts_with?(&1, "hs9_"))
-    assert Questions.score_inputs(:query_strategy) == []
+
+    assert Questions.score_inputs(:query_strategy) == [
+             "association_queries_follow_law_06__p_true"
+           ]
   end
 
   test "the rendered table bands every question of the family, one answer at a time", ctx do
