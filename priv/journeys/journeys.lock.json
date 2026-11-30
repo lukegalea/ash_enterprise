@@ -3,13 +3,21 @@
     "name": "chromium",
     "version": "158.0.8127.18"
   },
-  "format": 1,
+  "format": 2,
   "journeys": {
     "revoke_a_leavers_access": {
       "en": {
         "browser": {
           "name": "chromium",
           "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 139828092509,
+          "run_id": 45796414469,
+          "tree": "ca123acdf5e2ef2980373dc131f4531b32238d86"
         },
         "commit": "9bd2f0b1523fe9fcd85629806d01283d68f8efcb",
         "environment": "test",
@@ -52,6 +60,14 @@
         "browser": {
           "name": "chromium",
           "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 140491868389,
+          "run_id": 45994932434,
+          "tree": "4f1c916510304ce33aa0439f62d908dc8cea090e"
         },
         "commit": "7337b7a8cb7f262496ed258fa8c075f0e3e65486",
         "environment": "test",

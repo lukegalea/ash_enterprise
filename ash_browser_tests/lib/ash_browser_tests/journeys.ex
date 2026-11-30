@@ -179,8 +179,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     What the journeys `modules` declare walk, for the documentation ledger
     (`AshBrowserTests.Ledger.documentation_problems/3`), counting only the
     journeys the lock under the project root `root` holds current in every
-    locale they declare (`AshJourneys.Lock.check/4`: approved, and not stale,
-    altered or drifted). A counted journey walks each surface a step is on, as
+    locale they declare (`AshJourneys.Lock.check/4`: approved from a recorded CI
+    job, and not stale, altered or drifted). A counted journey walks each surface a step is on, as
     `{:journey, id, {:surface, surface_id}}`, and each row action a step
     performs, as `{:journey, id, {:action, surface_id, "row:" <> row_action_id}}`.
     The others are `unproven`, one entry per locale that is not current, with
@@ -199,7 +199,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           Enum.sort(
             for({id, locale} <- status.unapproved, do: {id, locale, :unapproved, []}) ++
               for(
-                refusal <- [:stale, :altered, :drifted],
+                refusal <- [:unrecorded, :stale, :altered, :drifted],
                 {id, locale, reasons} <- Map.fetch!(status, refusal),
                 do: {id, locale, refusal, reasons}
               )

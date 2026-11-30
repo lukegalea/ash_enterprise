@@ -145,7 +145,7 @@
         "dev",
         "test"
       ],
-      "ref": "e1dbf9b7375e4fd823ce9d1e2a8022ec22c832af",
+      "ref": "e90d058f4b51e2c2630c3d2b7d13bfe0450bc4ff",
       "version": "0.1.0",
       "stated_status": null,
       "maturity": "tooling",
@@ -158,10 +158,12 @@
         "ash_rules",
         "ash_bpmn",
         "ash_decisions",
-        "ash_judgments"
+        "ash_judgments",
+        "ash_journeys",
+        "ash_a2ui"
       ],
       "hex_name": "taken: an unrelated package of the same name (hex.pm/packages/ash_agent_tools).",
-      "hex_path": "After its optional dependencies (ash_rules, ash_bpmn, ash_decisions, ash_judgments) reach Hex; the name is taken there.",
+      "hex_path": "After its optional dependencies (ash_rules, ash_bpmn, ash_decisions, ash_judgments, ash_journeys, ash_a2ui) reach Hex; the name is taken there.",
       "carry": "Nothing in a release. Dropping it removes the agent tooling and the standards' code subjects, which compile only when it is loaded."
     },
     {
@@ -526,7 +528,7 @@
       "adr": null,
       "declared": "direct",
       "only": null,
-      "ref": "e4f91c3a40f4a655ed70cd757e4fc900226a277d",
+      "ref": "51ecd258a577f6cfe94ee732a36ceab75fac82ac",
       "version": "0.1.0",
       "stated_status": "Early: the API will change.",
       "maturity": "used-and-tested-here",
@@ -539,7 +541,7 @@
       ],
       "hex_name": "free (checked on hex.pm 2026-11-26).",
       "hex_path": "After ash_a2ui, an optional dependency, reaches Hex.",
-      "carry": "Pinned by `ref:`; the declarations live in lib/ash_enterprise/journeys/, and `mix ash_journeys.lock --check` fails when a journey is newer than its approved run (its declaration, the pinned browser build, or a text or label of the surface it walks), so such a change needs a re-approved run."
+      "carry": "Pinned by `ref:`; the declarations live in lib/ash_enterprise/journeys/, and `mix ash_journeys.lock --check` fails when a journey is newer than its approved run (its declaration, the pinned browser build, or a text or label of the surface it walks), so such a change needs a re-approved run, taken only from a CI job that passed on its first attempt (`config :ash_journeys, ci_job:`)."
     },
     {
       "name": "ash_planning",

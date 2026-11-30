@@ -256,7 +256,9 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash_agent.gate` - Explains a pre-flight gate decision, or verifies the gate's tables, as JSON
 - `mix ash_agent.graph` - Prints one BPMN definition's compiled graph as JSON
 - `mix ash_agent.instance` - Shows in-flight BPMN instances, tokens, and open tasks as JSON
+- `mix ash_agent.journeys` - Lists the declared journeys and their proof, or the journeys a change touches, as JSON
 - `mix ash_agent.laws` - Judges code against the codified iron laws as JSON
+- `mix ash_agent.manifest` - Writes the semantic manifest of the compiled application as JSON
 - `mix ash_agent.processes` - Lists BPMN process definitions per key as JSON
 - `mix ash_agent.rules` - Lists AshRules rule sets and dry-evaluates them as JSON
 - `mix ash_agent.runtime` - BEAM runtime snapshot, top processes, or supervision tree as JSON

@@ -833,6 +833,12 @@ config :ash_a2ui, catalog: :admin_v1
 # `journey:` references in docs/controls.json.
 config :ash_journeys, journeys: [AshEnterprise.Journeys.Offboarding]
 
+# The CI job that walks the journeys (.github/workflows/ci.yml, `journeys`). `mix
+# ash_journeys.approve ci-<run id>` approves a run only when this job of that CI
+# run concluded success on its first attempt, and the lock records the job
+# (docs/adr/0086, amendment of 2026-11-30).
+config :ash_journeys, ci_job: "Journeys (advisory)"
+
 # `journey:<id>` in docs/controls.json resolves only while the journey's approved run
 # proves it, and as a producer proves the criteria its metadata names
 # (`mix ash_compliance.controls.check`).
