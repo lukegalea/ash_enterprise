@@ -93,6 +93,19 @@ erased, a viewer who may not read the source, and a task a recipe's steps wrote.
 step waits for the Why surface and prints PENDING until then. The clinic's scenario-apply guard
 and per-run rows close the run. Its environment is `PROV_PORT`, `PROV_DB` and `PROV_KEEP`.
 
+## The MDM why demo
+
+```bash
+devenv shell -- scripts/mdm-why-demo.sh
+```
+
+Seeds the demo tenant (`mix ash_enterprise.demo`, which includes `AshEnterprise.Mdm.WhyDemoData`)
+on a loopback instance of its own, fills it a second time to show the seed changes nothing, and
+asks "where did this person's value come from" as the person each step names: a golden name with
+a competing source, the same for the address with and without the rule-set grant, a name that came
+from a merged record, and a match candidate's score. The steward's links to the Why page and the
+assistant's explain tool close the run. Its environment is `WHY_PORT`, `WHY_DB` and `WHY_KEEP`.
+
 ## The agent console needs a key
 
 `/agent` interprets natural language with an LLM. Without `ANTHROPIC_API_KEY` (or

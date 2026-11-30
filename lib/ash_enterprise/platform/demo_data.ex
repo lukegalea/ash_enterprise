@@ -109,6 +109,19 @@ defmodule AshEnterprise.Platform.DemoData do
     }
   end
 
+  @doc """
+  The platform privileges for `rights`, each `{resource_module, access_right}`: what a demo
+  role is granted (`ensure_role!/7`).
+  """
+  @spec privileges_for([{module(), atom()}]) :: [Security.Privilege.t()]
+  def privileges_for(rights) do
+    wanted = MapSet.new(rights, fn {resource, right} -> {inspect(resource), right} end)
+
+    Security.Privilege
+    |> Ash.read!(actor: SystemActor.seed())
+    |> Enum.filter(&MapSet.member?(wanted, {&1.resource_name, &1.access_right}))
+  end
+
   @doc "The tenant's root business unit."
   @spec root_business_unit!(Ash.UUID.t(), term()) :: Accounts.BusinessUnit.t()
   def root_business_unit!(tenant, actor) do
