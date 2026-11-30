@@ -17,6 +17,16 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
       the same commit as retries (`AshBrowserTests.Journeys.Candidates`); a second claim
       of one journey in the same VM is an independent first attempt, and counts;
     * it errored: it never reached a verdict;
+    * it says passed but did not measure the journey as declared
+      (`AshJourneys.Approval.steps_problems/3`): a declared step not recorded, or out
+      of order, run as another persona, with no cursor window, or with no correlation
+      id and span ids where it expects a trace; for a run that is not `:operated`, a
+      declared figure not captured, unsettled or unmeasured, from what the manifest
+      records (the sink reads no files);
+    * it passed, and is already recorded: a run counts once. Its run id, journey and
+      locale are those of an artifact this producer already recorded for one of the
+      journey's controls, hot or archived, so recording it again (later, or relabelled)
+      never makes a control fresh;
     * it is stale or from another build: `AshJourneys.Lock.verify/6` refuses the journey's
       approved run (none approved, a newer declaration than the approved one, a lock whose
       pin moved), or the run itself proves another declaration or version than the
@@ -24,6 +34,10 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
     * its manifest does not read back (`AshJourneys.Manifest.decode/1`), including an
       `:operated` run that recorded figures: an operated run records the manifest and
       never figures;
+    * it says it was `:operated` in an audited deployment, but it is a run the lock
+      approved (a sandbox run), or it ran at another commit than this deployment
+      names with `DEPLOYMENT_COMMIT` (`config :ash_enterprise, :deployment_commit`),
+      or this deployment names none: the claim is not tied to where it ran;
     * the journey names no controls.
 
   ## What it writes
@@ -36,8 +50,13 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
 
   A failure files a finding for each control, status `:noncompliant` and severity `:high`,
   at the grain `{organization, control, "journey", "<id>/<locale>/<class>"}`, naming the
-  step that failed. Production and non-production failures are separate findings, so a
-  test run that passes never closes what a production run found.
+  step that failed, with `producer` `"journey:<id>"`. Production and non-production
+  failures are separate findings, so a test run that passes never closes what a
+  production run found. While any such finding is open, the freshness sweep counts none
+  of the journey's evidence for the control (`AshCompliance.Ownership.Freshness`): an
+  earlier pass never outlives a newer failure.
+
+  The manifest records no clock, so an artifact is dated when it is recorded (`:now`).
 
   ## The environment class
 
@@ -46,7 +65,8 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
   reads. Only an `:operated` run in an audited deployment
   (`AshEnterprise.Security.AuditedDeployment`) is `:production`; every other run is
   `:non_production`, recorded and never counted toward freshness. A run in the seeded
-  world proves the code, not that the control operates.
+  world proves the code, not that the control operates. An `:operated` run in an audited
+  deployment must also be tied to it (see above), or it is refused.
 
   Options: `:organization_id` (required: the tenant the run ran in, which the manifest
   does not record) and `:now`.
@@ -86,13 +106,10 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
 
     with {:ok, manifest, bytes} <- read_back(manifest),
          {:ok, controls} <- controls(ir),
-         [] <- refusals(manifest, ir) do
-      class =
-        environment_class(
-          manifest.environment,
-          Application.get_env(:ash_enterprise, :deployment_class)
-        )
-
+         deployment = Application.get_env(:ash_enterprise, :deployment_class),
+         class = environment_class(manifest.environment, deployment),
+         [] <- refusals(manifest, ir, class),
+         [] <- recorded(manifest, organization_id, controls) do
       run = %{
         org: organization_id,
         manifest: manifest,
@@ -132,10 +149,18 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
     {:error, {:not_evidence, reasons}}
   end
 
-  defp refusals(manifest, ir) do
+  defp refusals(manifest, ir, class) do
     case identity(manifest, ir) do
-      [] -> attempts(manifest) ++ verdict(manifest) ++ current(manifest, ir)
-      mismatched -> mismatched
+      [] ->
+        # Measurement is asked of a run that passed on its first attempt; anything else is
+        # already refused, for that.
+        case attempts(manifest) ++ verdict(manifest) do
+          [] -> measured(manifest, ir) ++ current(manifest, ir, class)
+          refused -> refused ++ current(manifest, ir, class)
+        end
+
+      mismatched ->
+        mismatched
     end
   end
 
@@ -175,9 +200,61 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
 
   defp verdict(%Manifest{status: :failed}), do: []
 
+  # A pass must have measured every declared step, as approval requires. An operated run
+  # records no figures, so its figures are not asked for. A failure files its finding
+  # whatever it measured.
+  defp measured(%Manifest{status: :passed} = manifest, ir) do
+    figures = if manifest.environment == :operated, do: :none, else: :recorded
+
+    case Approval.steps_problems(manifest, ir, figures) do
+      [] ->
+        []
+
+      problems ->
+        ["the run did not measure the journey as declared: " <> Enum.join(problems, "; ")]
+    end
+  end
+
+  defp measured(_manifest, _ir), do: []
+
+  # A pass counts once: its run id, journey and locale must not be those of an artifact
+  # this producer already recorded for any of the journey's controls, hot or archived.
+  defp recorded(%Manifest{status: :passed} = manifest, org, controls) do
+    collector = producer(manifest.journey)
+
+    Enum.flat_map(controls, fn control ->
+      case Evidence.for_control(org, control, authorize?: false) do
+        {:ok, artifacts} ->
+          recorded_for(control, artifacts, collector, manifest)
+
+        {:error, error} ->
+          ["the evidence recorded for #{control} could not be read: #{inspect(error)}"]
+      end
+    end)
+  end
+
+  defp recorded(_manifest, _org, _controls), do: []
+
+  defp recorded_for(control, artifacts, collector, manifest) do
+    if Enum.any?(artifacts, &(&1.collector == collector and same_run?(&1, manifest))),
+      do: ["run #{manifest.run_id} is already recorded for #{control}; a run counts once"],
+      else: []
+  end
+
+  defp same_run?(artifact, manifest) do
+    case Jason.decode(artifact.content || "") do
+      {:ok, %{"run_id" => run, "journey" => journey, "locale" => locale}} ->
+        {run, journey, locale} == {manifest.run_id, manifest.journey, manifest.locale}
+
+      _other ->
+        false
+    end
+  end
+
   # The journey's approved run must still prove it (`Lock.verify/6`), and this run must be
-  # of the declaration and the browser build that approval is of.
-  defp current(manifest, ir) do
+  # of the declaration and the browser build that approval is of. A production claim must
+  # be tied to this deployment.
+  defp current(manifest, ir, class) do
     root = Application.app_dir(:ash_enterprise)
     journey = %{ir: ir, hash: Ir.hash(ir)}
 
@@ -195,11 +272,36 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
             "#{Approval.describe(entry.browser)}"
       ]
       |> Enum.filter(&is_binary/1)
+      |> Kernel.++(if class == :production, do: deployed(manifest, lock), else: [])
     else
       {:error, _refusal, reasons} -> Enum.map(reasons, &("the approved run: " <> &1))
       {:error, problems} -> Enum.map(problems, &("the lock: " <> &1))
     end
   end
+
+  # An operated run is production evidence only when it ran here: not a run the lock
+  # approved (those ran in the seeded world), and at the commit this deployment runs.
+  defp deployed(manifest, lock) do
+    approved = for {_id, locales} <- lock.journeys, {_locale, entry} <- locales, do: entry.run
+
+    [
+      manifest.run_id in approved &&
+        "run #{manifest.run_id} is a run the lock approved, in the seeded world; it is not an " <>
+          "operated run",
+      deployed_problem(manifest.commit, Application.get_env(:ash_enterprise, :deployment_commit))
+    ]
+    |> Enum.filter(&is_binary/1)
+  end
+
+  defp deployed_problem(_commit, deployed) when deployed in [nil, ""],
+    do:
+      "this deployment names no commit (DEPLOYMENT_COMMIT), so an operated run cannot be " <>
+        "tied to it"
+
+  defp deployed_problem(commit, commit), do: nil
+
+  defp deployed_problem(commit, deployed),
+    do: "the run is of commit #{short(commit)}, but this deployment runs #{short(deployed)}"
 
   defp controls(ir) do
     case get_in(ir, ["metadata", "controls"]) do
@@ -255,6 +357,7 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
             {:set, :status, :noncompliant},
             {:set, :severity, :high},
             {:set, :gap, @failed_gap},
+            {:set, :producer, producer(run.manifest.journey)},
             {:set, :last_seen_at, run.now},
             {:set, :resolved_at, nil},
             {:set, :explanation, String.slice(failure(run), 0, 1_000)}
