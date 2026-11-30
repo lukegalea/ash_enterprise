@@ -35,10 +35,14 @@ defmodule AshEnterprise.Provenance.ArchiveTest do
 
     reader =
       member!(admin, "Archived reader #{unique}", [
-        {Task, :read, :global},
+        {Task, :read, :basic},
         {EventLog, :read, :global},
         {User, :read, :global}
       ])
+
+    # Action items are owner-only: the reader explains their own. The row is
+    # written before the tenant, so it changes hands once the reader exists.
+    own!(task, reader)
 
     %{admin: admin, reader: reader, task: task, planted: planted, org: org}
   end
@@ -109,8 +113,10 @@ defmodule AshEnterprise.Provenance.ArchiveTest do
 
     reader =
       member!(admin, "No audit #{System.unique_integer([:positive])}", [
-        {Task, :read, :global}
+        {Task, :read, :basic}
       ])
+
+    own!(task, reader)
 
     {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "title")
 
@@ -134,6 +140,14 @@ defmodule AshEnterprise.Provenance.ArchiveTest do
   end
 
   defp step(explanation, relation), do: Enum.find(explanation.steps, &(&1.relation == relation))
+
+  # Gives the task to `member`, directly: no audit event of its own either.
+  defp own!(task, member) do
+    Repo.query!("UPDATE canonical_tasks SET owner_id = $1 WHERE id = $2", [
+      Ecto.UUID.dump!(member.user.id),
+      Ecto.UUID.dump!(task.id)
+    ])
+  end
 
   # A real task row, written directly: no audit event of its own, so the one
   # this test plants is the newest that changed `title`.

@@ -25,17 +25,17 @@ defmodule AshEnterpriseWeb.McpExplainTest do
 
   setup do
     admin = tenant!()
-    writer = member!(admin, "Writer", [])
 
     reader =
       member!(admin, "Reader", [
-        {Task, :read, :global},
+        {Task, :read, :basic},
         {EventLog, :read, :global},
         {User, :read, :global}
       ])
 
     outsider = member!(admin, "Outsider", [{EventLog, :read, :global}, {User, :read, :global}])
-    task = Task.capture!(@title, %{}, actor: writer.actor, tenant: admin.tenant)
+    # Action items are owner-only: the reader asks about their own.
+    task = Task.capture!(@title, %{}, actor: reader.actor, tenant: admin.tenant)
 
     %{admin: admin, reader: reader, outsider: outsider, task: task}
   end

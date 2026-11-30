@@ -64,7 +64,7 @@ defmodule AshEnterprise.Provenance.FacadeTest do
     end
 
     test "a reader without the audit grant gets the lens and the record columns", %{admin: admin} do
-      reader = member!(admin, "No audit", [{Task, :read, :global}, {User, :read, :global}])
+      reader = member!(admin, "No audit", [{Task, :read, :basic}, {User, :read, :global}])
       task = capture!(reader, "Book the venue")
 
       {:ok, %{explanation: explanation}} = explain(reader, "work_item", task.id, "name")
@@ -238,7 +238,7 @@ defmodule AshEnterprise.Provenance.FacadeTest do
 
   defp auditor(admin) do
     member!(admin, "Auditor #{System.unique_integer([:positive])}", [
-      {Task, :read, :global},
+      {Task, :read, :basic},
       {EventLog, :read, :global},
       {User, :read, :global}
     ])

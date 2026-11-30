@@ -48,45 +48,16 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
   """
 
   describe "impersonation" do
-    setup do
-      admin = tenant!()
-      unique = System.unique_integer([:positive])
-
-      subject = member!(admin, "Subject #{unique}", [])
-      operator = member!(admin, "Operator #{unique}", [])
-
-      # The subject's write, made while the operator held the keyboard.
-      actor = Impersonation.acting_as(subject.actor, operator.user.id)
-
-      task =
-        Task.capture!("Cover the desk #{unique}", %{},
-          actor: actor,
-          tenant: admin.tenant,
-          authorize?: false
-        )
-
-      %{
-        admin: admin,
-        subject: subject,
-        operator: operator,
-        task: task
-      }
-    end
-
-    test "the activity names the subject, and the operator acted on their behalf", %{
-      admin: admin,
-      subject: subject,
-      operator: operator,
-      task: task
-    } do
-      reader =
-        member!(admin, "Audit reader #{System.unique_integer([:positive])}", [
-          {Task, :read, :global},
+    # Action items are owner-only, so the subject, whose task it is, is the reader.
+    test "the activity names the subject, and the operator acted on their behalf" do
+      %{subject: subject, operator: operator, task: task} =
+        impersonated!([
+          {Task, :read, :basic},
           {EventLog, :read, :global},
           {AshEnterprise.Accounts.User, :read, :global}
         ])
 
-      {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "title")
+      {:ok, %{explanation: explanation}} = explain(subject, "task", task.id, "title")
 
       associated = step(explanation, :was_associated_with)
       assert associated.agent_label == subject.email
@@ -96,26 +67,45 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
       assert behalf.on_behalf_of == subject.email
     end
 
-    test "a reader who may not read users learns only that persons acted", %{
-      admin: admin,
-      subject: subject,
-      task: task
-    } do
-      reader =
-        member!(admin, "Blind reader #{System.unique_integer([:positive])}", [
-          {Task, :read, :global},
-          {EventLog, :read, :global}
-        ])
+    test "a reader who may not read users learns only that persons acted" do
+      %{subject: subject, operator: operator, task: task} =
+        impersonated!([{Task, :read, :basic}, {EventLog, :read, :global}])
 
-      {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "title")
-
-      assert step(explanation, :was_associated_with).agent_label == "a person"
+      {:ok, %{explanation: explanation}} = explain(subject, "task", task.id, "title")
 
       assert [behalf] = Enum.filter(explanation.steps, &(&1.relation == :acted_on_behalf_of))
       assert behalf.agent_label == "a person"
-      assert behalf.on_behalf_of == "a person"
-      refute inspect(explanation) =~ subject.email
+      refute inspect(explanation) =~ operator.email
     end
+  end
+
+  # Gives the task to `member`, directly, so the recipe step's write stays the
+  # newest that set its title.
+  defp own!(task, member) do
+    AshEnterprise.Repo.query!("UPDATE canonical_tasks SET owner_id = $1 WHERE id = $2", [
+      Ecto.UUID.dump!(member.user.id),
+      Ecto.UUID.dump!(task.id)
+    ])
+  end
+
+  # The subject's task, written while an operator held the keyboard.
+  defp impersonated!(subject_grants) do
+    admin = tenant!()
+    unique = System.unique_integer([:positive])
+
+    subject = member!(admin, "Subject #{unique}", subject_grants)
+    operator = member!(admin, "Operator #{unique}", [])
+
+    actor = Impersonation.acting_as(subject.actor, operator.user.id)
+
+    task =
+      Task.capture!("Cover the desk #{unique}", %{},
+        actor: actor,
+        tenant: admin.tenant,
+        authorize?: false
+      )
+
+    %{subject: subject, operator: operator, task: task}
   end
 
   describe "a recipe step" do
@@ -207,12 +197,15 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
     } do
       reader =
         member!(admin, "Recipe reader #{System.unique_integer([:positive])}", [
-          {Task, :read, :global},
+          {Task, :read, :basic},
           {EventLog, :read, :global},
           {Dispatch, :read, :global},
           {AgentStartGrant, :read, :global},
           {AshEnterprise.Accounts.User, :read, :global}
         ])
+
+      # Action items are owner-only: the step's task is given to whoever explains it.
+      own!(task, reader)
 
       {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "title")
 
@@ -241,9 +234,12 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
     } do
       reader =
         member!(admin, "Unreadable reader #{System.unique_integer([:positive])}", [
-          {Task, :read, :global},
+          {Task, :read, :basic},
           {EventLog, :read, :global}
         ])
+
+      # Action items are owner-only: the step's task is given to whoever explains it.
+      own!(task, reader)
 
       result = explain(reader, "task", task.id, "title")
       assert {:ok, %{explanation: explanation}} = result
@@ -271,12 +267,15 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
 
       reader =
         member!(admin, "Rows reader #{System.unique_integer([:positive])}", [
-          {Task, :read, :global},
+          {Task, :read, :basic},
           {EventLog, :read, :global},
           {Dispatch, :read, :global},
           {AgentStartGrant, :read, :global},
           {AshEnterprise.Accounts.User, :read, :global}
         ])
+
+      # Action items are owner-only: the step's task is given to whoever explains it.
+      own!(task, reader)
 
       {:ok, %{explanation: explanation, correlation_ids: correlation_ids}} =
         explain(reader, "task", task.id, "title")
