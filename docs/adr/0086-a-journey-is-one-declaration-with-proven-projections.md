@@ -156,20 +156,29 @@ in-app help ship in a release while the browser runner stays test-only.
    counts toward neither documentation nor a control. A retry is an earlier attempt of the same run: CI passes its
    attempt number (`JOURNEYS_RUN_ATTEMPT`), and a local run is keyed on its commit, so a re-run job or a second
    `mix test` at one commit is a retry. A step's browser failures (a console error, page error or 5xx in any
-   persona's context) fail the step, so a run the browser failed is never recorded as passed.
+   persona's context) fail the step, so a run the browser failed is never recorded as passed. A failure reported
+   after the last step is judged once: when the test exits, the runner reaches each page, closes each capture and
+   rewrites a passed manifest as failed if any capture holds a failure, so the test and its manifest always agree.
 3. **Only `:operated` runs count toward a control's freshness.** A run against the test sandbox and fakes proves the
-   code, not that the control operates in a deployment we run. The compliance store has no environment class today;
-   it is added there and in the host's sink before any run is counted.
+   code, not that the control operates in a deployment we run. Evidence records its environment class, and only an
+   `:operated` run in an audited deployment is production evidence, and only when it is tied to that deployment: it
+   is not a run the lock approved, and it ran at the commit the deployment names (`DEPLOYMENT_COMMIT`). A run counts
+   once: a run already recorded is refused, so recording it again never freshens a control. A failure stops
+   freshness: while a journey's failure finding is open, none of its evidence counts for the control.
 4. **Figures come only from the seeded world.** An `:operated` run records its manifest and never screenshots, until
    the erasure path (ADR 0024) covers figure bytes. No published figure shows a real person's data.
 5. **Figure bytes are stored once, by hash.** The approved files are under `priv/journeys/`, named in the lock. The
    host's `FigureStore` (`AshEnterprise.Journeys.FigureStore`) keeps the audit copy: each figure as an immutable
    document version of kind `journey-figure`, each execution of it as one `playwright` run record, and its highlight
-   as a region of that run; the stored bytes are the record (ADR 0067). It stores only bytes that hash to the lock's
-   `file_sha256`. Playwright trace files are kept as hashes only.
+   as a region of that run; the stored bytes are the record (ADR 0067). It archives figures after approval, never at
+   capture: it stores only bytes of an approved run that still proves the journey, named by journey, locale, run,
+   step and figure, that hash to the lock's `file_sha256`, and records the build and highlight that run recorded,
+   never the caller's. Anything else is refused with an error. Playwright trace files are kept as hashes only.
 6. **Verdicts reach compliance only through the host's sink**, on the template of `Audit.ChainVerifyWorker`: a pass
    records evidence with `method: :test` and `producer: "journey:<id>"`, and a failure upserts a `:noncompliant`
-   finding. The host's sink is `AshEnterprise.Journeys.EvidenceSink`; nothing calls it yet, so no journey run is
+   finding that names that producer. A pass is recorded only when it measured the journey as declared, by the step
+   checks approval makes (every declared step in order, as its persona, with its cursor window and, where expected,
+   its trace). The host's sink is `AshEnterprise.Journeys.EvidenceSink`; nothing calls it yet, so no journey run is
    evidence yet.
 7. **A step is proved by its audit rows, not by its spans.** Spans link a step to the audit rows its correlation id
    names; the audit row is the proof. The [ADR 0065 amendment](0065-signoz-and-glitchtip-observability-backends.md)

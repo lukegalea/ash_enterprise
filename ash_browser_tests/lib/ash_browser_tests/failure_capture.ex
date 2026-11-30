@@ -40,6 +40,14 @@ defmodule AshBrowserTests.FailureCapture do
   @spec stop(pid()) :: [failure()]
   def stop(capture), do: GenServer.call(capture, :stop)
 
+  @doc """
+  Stops recording and returns the failures the capture holds. A failure the browser
+  reports after this is ignored, so whoever reads the capture later (`stop/1`) sees
+  exactly these: a verdict made from them is the final one.
+  """
+  @spec close(pid()) :: [failure()]
+  def close(capture), do: GenServer.call(capture, :close)
+
   @doc "Whether a failure's text or URL matches `pattern`."
   @spec matches?(failure(), Regex.t()) :: boolean()
   def matches?(failure, %Regex{} = pattern) do
@@ -67,7 +75,7 @@ defmodule AshBrowserTests.FailureCapture do
     {:ok, _ack} =
       Page.update_subscription(conn.page_id, event: :response, enabled: true, timeout: timeout)
 
-    {:ok, %{failures: [], connection: nil}}
+    {:ok, %{failures: [], connection: nil, closed?: false}}
   end
 
   @impl GenServer
@@ -78,11 +86,16 @@ defmodule AshBrowserTests.FailureCapture do
     {:reply, Enum.reverse(taken), %{state | failures: kept}}
   end
 
+  def handle_call(:close, _from, state),
+    do: {:reply, Enum.reverse(state.failures), %{state | closed?: true}}
+
   def handle_call(:stop, _from, state) do
     {:stop, :normal, Enum.reverse(state.failures), state}
   end
 
   @impl GenServer
+  def handle_info({:playwright_msg, _msg}, %{closed?: true} = state), do: {:noreply, state}
+
   def handle_info({:playwright_msg, msg}, state) do
     {:noreply, record(state, msg)}
   rescue
