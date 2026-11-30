@@ -232,11 +232,14 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
     setup :tenant
 
     setup do
+      # Shrunk with min_n: at n 2 no admitted yes meets the default bound.
       AshEnterprise.SystemOne.Support.put_family!(@family, %{
         min_n: 2,
         min_n_per_class: nil,
         alpha: 0.016,
-        max_age_days: 90
+        max_age_days: 90,
+        max_admitted_yes_risk: 1.0,
+        min_n_yes: 1
       })
     end
 
@@ -353,11 +356,14 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
     setup :tenant
 
     setup do
+      # Shrunk with min_n: at n 2 no admitted yes meets the default bound.
       AshEnterprise.SystemOne.Support.put_family!(@family, %{
         min_n: 2,
         min_n_per_class: nil,
         alpha: 0.016,
-        max_age_days: 90
+        max_age_days: 90,
+        max_admitted_yes_risk: 1.0,
+        min_n_yes: 1
       })
     end
 
@@ -540,11 +546,14 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
     setup :tenant
 
     setup do
+      # Shrunk with min_n: at n 2 no admitted yes meets the default bound.
       AshEnterprise.SystemOne.Support.put_family!(@family, %{
         min_n: 2,
         min_n_per_class: nil,
         alpha: 0.016,
-        max_age_days: 90
+        max_age_days: 90,
+        max_admitted_yes_risk: 1.0,
+        min_n_yes: 1
       })
     end
 
@@ -694,11 +703,14 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
     setup :tenant
 
     setup do
+      # Shrunk with min_n: at n 2 no admitted yes meets the default bound.
       AshEnterprise.SystemOne.Support.put_family!(@family, %{
         min_n: 2,
         min_n_per_class: nil,
         alpha: 0.016,
-        max_age_days: 90
+        max_age_days: 90,
+        max_admitted_yes_risk: 1.0,
+        min_n_yes: 1
       })
     end
 
@@ -840,11 +852,14 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
     setup :tenant
 
     setup do
+      # Shrunk with min_n: at n 2 no admitted yes meets the default bound.
       AshEnterprise.SystemOne.Support.put_family!(@family, %{
         min_n: 2,
         min_n_per_class: nil,
         alpha: 0.016,
-        max_age_days: 90
+        max_age_days: 90,
+        max_admitted_yes_risk: 1.0,
+        min_n_yes: 1
       })
     end
 
@@ -1081,12 +1096,21 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
           runtime_version: "ollaya-0.9.0",
           eval_set_hash: "sha256:" <> String.duplicate("c", 64),
           region: "ca",
-          n: 2,
+          n: 5,
           n_per_class: %{},
           metrics: %{},
           ece: "0.03",
           brier: "0.08",
-          conformal_thresholds: %{"0.016" => %{"threshold" => "0.9", "coverage" => "0.8"}},
+          # The table admits 4 of the 5 items, all yes: coverage 0.8.
+          conformal_thresholds: %{
+            "0.016" => %{
+              "threshold" => "0.9",
+              "coverage" => "0.8",
+              "admitted_yes" => "4",
+              "admitted_yes_false" => "0",
+              "n_yes" => "4"
+            }
+          },
           source: :eval_set,
           created_by: "calibration-harness",
           observations_digest: "sha256:" <> String.duplicate("d", 64),
