@@ -206,6 +206,17 @@ missing dep is a structured error, never a crash:
   `false`, `:omit` drops it. Pass `low_band: FamilyConfig.low_band(family)` to
   `ProposalDmn.render/2` wherever you render a proposal. A lower threshold at or above the
   upper one is refused (`:thresholds_overlap`), never rendered.
+- λ̂ budgets its errors over all n items, so a question with few yeses can meet α while
+  most of its admitted yeses are false. The trigger and the publish verifier also refuse
+  a run whose yeses are below the family's `min_n_yes` (`:n_per_class_below_min`,
+  `class: "yes"`) or whose admitted yeses have a false share above
+  `max_admitted_yes_risk` at its upper confidence bound (`:admitted_yes_risk`; defaults
+  0.1 at `admitted_yes_level` 0.05, floor 29). Record runs with the thresholds
+  `Calibration.conformal_thresholds/2` returns: they carry the admitted counts, and a run
+  without them is refused (`reason: :counts_missing`). Never loosen these keys to make a
+  family propose; record more yeses instead.
+- Every gold in the conformal pairs is a boolean. An unknown or missing label is never a
+  yes or a no: a list holding one earns no thresholds.
 - `mix ash_judgments.calibrate <family>` runs the harness. The labelled pairs come from
   the host's `:calibration_input` MFA and the run is recorded through the host's
   `:calibration_store` resource; `--dry-run` records nothing.

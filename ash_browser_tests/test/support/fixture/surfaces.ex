@@ -3,6 +3,7 @@ defmodule AshBrowserTests.Fixture.Manifest do
   use AshBrowserTests.A2uiManifest.Static,
     manifests: %{
       "widgets" => %{
+        version: 3,
         surface_id: "widgets",
         row_actions: [%{id: "activate", label: "Activate", ash_action: :activate}]
       }
