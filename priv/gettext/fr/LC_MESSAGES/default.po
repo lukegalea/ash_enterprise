@@ -742,7 +742,7 @@ msgstr "Vos comptes liés et l’état de leurs synchronisations."
 msgid "Your morning brief, today's agenda and the day's pulse."
 msgstr "Votre synthèse du matin, l’ordre du jour d’aujourd’hui et le pouls de la journée."
 
-#: lib/ash_enterprise/surfaces.ex:1445
+#: lib/ash_enterprise/surfaces.ex:1462
 #, elixir-autogen, elixir-format
 msgid "Builders"
 msgstr "Constructeurs"
@@ -762,7 +762,7 @@ msgstr "Appuyer sur Entrée sur un numéro de licence ou un identifiant d’exé
 msgid "Everyone"
 msgstr "Tout le monde"
 
-#: lib/ash_enterprise/surfaces.ex:1443
+#: lib/ash_enterprise/surfaces.ex:1460
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr "Membres"
@@ -772,7 +772,7 @@ msgstr "Membres"
 msgid "No app or record matches “%{query}”."
 msgstr "Aucune application ou enregistrement ne correspond à « %{query} »."
 
-#: lib/ash_enterprise/surfaces.ex:1446
+#: lib/ash_enterprise/surfaces.ex:1463
 #, elixir-autogen, elixir-format
 msgid "Operators"
 msgstr "Opérateurs"
@@ -782,7 +782,7 @@ msgstr "Opérateurs"
 msgid "Records"
 msgstr "Enregistrements"
 
-#: lib/ash_enterprise/surfaces.ex:1444
+#: lib/ash_enterprise/surfaces.ex:1461
 #, elixir-autogen, elixir-format
 msgid "Reviewers"
 msgstr "Réviseurs"
@@ -1793,3 +1793,13 @@ msgstr "Ce guide ne peut pas être affiché tant qu'aucune exécution n'en est a
 msgctxt "sign-in divider between the password form and other ways in"
 msgid "or"
 msgstr "ou"
+
+#: lib/ash_enterprise/surfaces.ex:1444
+#, elixir-autogen, elixir-format
+msgid "A new team is set up, under the name it should have."
+msgstr "Une nouvelle équipe est créée, sous le nom qu'elle doit porter."
+
+#: lib/ash_enterprise/surfaces.ex:1443
+#, elixir-autogen, elixir-format
+msgid "Create a team and rename it"
+msgstr "Créer une équipe et la renommer"

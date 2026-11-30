@@ -2,8 +2,17 @@ defmodule AshBrowserTests.Fixture.JourneySurfaces do
   @moduledoc false
   @behaviour AshJourneys.SurfaceRegistry
 
+  # The gadgets surface with one anchor left out (`JourneyGadgetsLive`).
+  @without ~w(start_create next back submit primary search field_note)a
+           |> Enum.map(&:"gadgets_without_#{&1}")
+
+  @doc false
+  def without, do: @without
+
   @impl true
   def surface(:widgets), do: %{ui: AshBrowserTests.Fixture.Widget}
+  def surface(:gadgets), do: %{ui: AshBrowserTests.Fixture.Gadget}
+  def surface(id) when id in @without, do: %{ui: AshBrowserTests.Fixture.Gadget}
   def surface(:whoami), do: %{ui: nil}
   def surface(:console_error), do: %{ui: nil}
   def surface(_id), do: nil
@@ -19,21 +28,25 @@ end
 
 defmodule AshBrowserTests.Fixture.JourneyWorld do
   @moduledoc false
-  # Every binding is a widget, created under the name its reference gives.
+  # Every binding is a widget or a gadget, created under the name its reference
+  # gives.
   @behaviour AshJourneys.World
 
+  alias AshBrowserTests.Fixture.Gadget
   alias AshBrowserTests.Fixture.Widget
 
   @impl true
   def seed(world, _opts) do
     {:ok,
-     Map.new(world.bind, fn {binding, {:widget, name}} ->
-       widget =
-         Widget
+     Map.new(world.bind, fn {binding, {kind, name}} ->
+       resource = if kind == :gadget, do: Gadget, else: Widget
+
+       record =
+         resource
          |> Ash.Changeset.for_create(:create, %{name: name})
          |> Ash.create!(authorize?: false)
 
-       {binding, widget}
+       {binding, record}
      end)}
   end
 
@@ -45,13 +58,24 @@ defmodule AshBrowserTests.Fixture.JourneyHost do
   @moduledoc false
   @behaviour AshBrowserTests.Journeys.Host
 
+  import ExUnit.Assertions
+
+  require Ash.Query
+
   alias AshBrowserTests.Browser
   alias AshBrowserTests.Fixture.Endpoint
+  alias AshBrowserTests.Fixture.Gadget
 
   @impl true
   def path(:widgets, _bindings), do: "/journey/widgets"
+  def path(:gadgets, _bindings), do: "/journey/gadgets"
   def path(:whoami, _bindings), do: "/whoami"
   def path(:console_error, _bindings), do: "/console-error"
+
+  def path(surface, _bindings) do
+    "gadgets_without_" <> anchor = Atom.to_string(surface)
+    "/journey/gadgets?omit=#{anchor}"
+  end
 
   @impl true
   def sign_in(conn, actor, _context) do
@@ -70,6 +94,15 @@ defmodule AshBrowserTests.Fixture.JourneyHost do
   def assert_audit(correlation_id, acted, _context) do
     send(self(), {:audit_asserted, correlation_id, acted})
     :ok
+  end
+
+  # The gadget the step created: the test's sandbox holds no other test's rows.
+  @impl true
+  def created(%{resource: Gadget, action: :create, since: since}, _context) do
+    case Gadget |> Ash.Query.filter(inserted_at >= ^since) |> Ash.read!(authorize?: false) do
+      [gadget] -> gadget
+      gadgets -> flunk("expected one gadget created since #{since}, found #{length(gadgets)}")
+    end
   end
 end
 
@@ -139,6 +172,77 @@ defmodule AshBrowserTests.Fixture.Journeys do
       say("Choose %{action} and confirm.", action: ui({:row_action, "widgets.remove"}))
       expect(trace: [:handle_event, {:ash_action, :remove}])
       figure(:removed, mask: [{:as_of, width: "6rem"}])
+    end
+  end
+end
+
+defmodule AshBrowserTests.Fixture.FormJourneys do
+  @moduledoc false
+  # Journeys over a stepped form, a search box and a row's primary action that
+  # pass: the generated suite runs them beside `Journeys`. A module of their own
+  # so the ledger tests' approved runs of `Journeys` stay as they are.
+  use AshJourneys.Journeys,
+    surfaces: AshBrowserTests.Fixture.JourneySurfaces,
+    personas: AshBrowserTests.Fixture.JourneyPersonas,
+    world: AshBrowserTests.Fixture.JourneyWorld
+
+  journey :create_a_gadget_step_by_step do
+    version(1)
+    kind(:how_to)
+    title("Create a gadget step by step")
+    goal("A gadget is created through the stepped form.")
+    outcome("The gadget exists, of the kind chosen.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :create, as: :admin do
+      open(:gadgets)
+      fill("form.create", name: "Ratchet")
+      next_step("form.create")
+      fill("form.create", kind: :toy, note: "Clicks.")
+      back("form.create")
+      expect(shows: [{:field, "form.create", :name}])
+      next_step("form.create")
+
+      say("Name the gadget, then choose its %{kind}.",
+        kind: ui({:field, "form.create", :kind})
+      )
+
+      figure(:how, frame: {:form, "form.create"})
+      submit("form.create", as: :gadget)
+      expect(trace: [:handle_event, {:ash_action, :create}], audit: true)
+      expect(record: {:gadget, name: "Ratchet", kind: :toy, note: "Clicks."})
+    end
+  end
+
+  journey :find_and_rename_a_gadget do
+    version(1)
+    kind(:how_to)
+    title("Find a gadget and rename it")
+    goal("The gadget found by searching is renamed.")
+    outcome("The gadget has its new name.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [sprocket: {:gadget, "Sprocket"}, gizmo: {:gadget, "Gizmo"}])
+
+    step :find, as: :admin do
+      open(:gadgets)
+      search("gadgets", "Spro")
+      say("Search for the gadget.")
+      expect(trace: [:handle_event, {:ash_action, :read}])
+      figure(:found, frame: {:table, "gadgets"}, highlight: {:row, :sprocket})
+    end
+
+    step :rename, as: :admin do
+      open_row("gadgets", on: :sprocket)
+      fill("form.update", name: "Sprocket II")
+      say("Open it, and change its %{name}.", name: ui({:field, "form.update", :name}))
+      next_step("form.update")
+      submit("form.update")
+      expect(trace: [:handle_event, {:ash_action, :update}], audit: true)
+      expect(record: {:sprocket, name: "Sprocket II"})
     end
   end
 end
@@ -261,6 +365,191 @@ defmodule AshBrowserTests.Fixture.MoreJourneys do
       open(:widgets)
       say("The viewer sees the widgets.")
       expect(trace: [:live_mount, {:ash_action, :read}])
+    end
+  end
+
+  journey :misses_a_field do
+    version(1)
+    kind(:how_to)
+    title("Misses a field")
+    goal("The step that needs the missing control fails, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets_without_field_note)
+      fill("form.create", name: "Ratchet")
+      next_step("form.create")
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      fill("form.create", note: "Clicks.")
+      say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :misses_a_next_control do
+    version(1)
+    kind(:how_to)
+    title("Misses a Next control")
+    goal("The step that needs the missing control fails, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets_without_next)
+      fill("form.create", name: "Ratchet")
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      next_step("form.create")
+      say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :misses_a_back_control do
+    version(1)
+    kind(:how_to)
+    title("Misses a Back control")
+    goal("The step that needs the missing control fails, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets_without_back)
+      fill("form.create", name: "Ratchet")
+      next_step("form.create")
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      back("form.create")
+      say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :misses_a_submit_control do
+    version(1)
+    kind(:how_to)
+    title("Misses a submit control")
+    goal("The step that needs the missing control fails, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets_without_submit)
+      fill("form.create", name: "Ratchet")
+      next_step("form.create")
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      submit("form.create")
+      say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :misses_a_primary_action do
+    version(1)
+    kind(:how_to)
+    title("Misses a primary action")
+    goal("The step that needs the missing control fails, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [sprocket: {:gadget, "Sprocket"}])
+
+    step :start, as: :admin do
+      open(:gadgets_without_primary)
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      open_row("gadgets", on: :sprocket)
+      say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :misses_a_search_box do
+    version(1)
+    kind(:how_to)
+    title("Misses a search box")
+    goal("The step that needs the missing control fails, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets_without_search)
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      search("gadgets", "Spro")
+      say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :is_refused_a_value do
+    version(1)
+    kind(:how_to)
+    title("Is refused a value")
+    goal("A value the server refuses fails the submit, with the field's error.")
+    outcome("No gadget is created.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets)
+      fill("form.create", name: "ratchet")
+      next_step("form.create")
+      say("The administrator types a name in lower case.")
+    end
+
+    step :create_it, as: :admin do
+      submit("form.create")
+      say("The administrator creates it.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
     end
   end
 end
