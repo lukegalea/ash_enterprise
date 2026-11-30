@@ -179,7 +179,8 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
           user |> Ash.Changeset.for_update(:deactivate, %{}, authorize?: false) |> Ash.update!(),
         else: user
 
-    %{text: to_string(user.email), id: user.id, action: action, admin: admin}
+    # :id finds the row in the browser; :record_id is the record its audit row names.
+    %{text: to_string(user.email), id: user.id, record_id: user.id, action: action, admin: admin}
   end
 
   @impl true
@@ -187,7 +188,7 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
     do: [Trace.handle_event(), Trace.ash_action(action: action)]
 
   @impl true
-  def assert_audit(correlation_id, %{row: %{id: record_id, action: action}}) do
+  def assert_audit(correlation_id, %{row: %{record_id: record_id, action: action}}) do
     assert is_binary(correlation_id), "the handle_event span carries no ash.correlation_id"
 
     events =
