@@ -162,7 +162,7 @@ msgstr ""
 msgid "Something went wrong!"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:184
+#: lib/ash_enterprise/surfaces.ex:185
 #: lib/ash_enterprise_web/components/layouts.ex:95
 #, elixir-autogen, elixir-format
 msgid "Today"
@@ -198,551 +198,551 @@ msgstr ""
 msgid "close"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1364
+#: lib/ash_enterprise/surfaces.ex:1365
 #, elixir-autogen, elixir-format
 msgid "A guided tour of governed activation: ask, approve, and what happens when the world changes in between."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:123
+#: lib/ash_enterprise/surfaces.ex:124
 #, elixir-autogen, elixir-format
 msgid "A synthetic clinic activating its clinicians' credentials through governed requests, an agent reading their licence documents, and the tour over it."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:400
+#: lib/ash_enterprise/surfaces.ex:401
 #, elixir-autogen, elixir-format
 msgid "Accounts & syncs"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:327
+#: lib/ash_enterprise/surfaces.ex:328
 #, elixir-autogen, elixir-format
 msgid "Action items"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:214
+#: lib/ash_enterprise/surfaces.ex:215
 #: lib/ash_enterprise_web/live/explorer_live.ex:689
 #, elixir-autogen, elixir-format
 msgid "Agent"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:362
+#: lib/ash_enterprise/surfaces.ex:363
 #, elixir-autogen, elixir-format
 msgid "Approvals"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:216
+#: lib/ash_enterprise/surfaces.ex:217
 #, elixir-autogen, elixir-format
 msgid "Ask about your calendar, mail, Slack, people and approvals. Answers cite the records they came from; the model runs in the zone."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:597
+#: lib/ash_enterprise/surfaces.ex:598
 #, elixir-autogen, elixir-format
 msgid "Audit trail"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1126
+#: lib/ash_enterprise/surfaces.ex:1127
 #, elixir-autogen, elixir-format
 msgid "Band tables a calibration run earned, awaiting a person's certification."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1124
+#: lib/ash_enterprise/surfaces.ex:1125
 #, elixir-autogen, elixir-format
 msgid "Band tables to certify"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:745
+#: lib/ash_enterprise/surfaces.ex:746
 #, elixir-autogen, elixir-format
 msgid "Brief approvals in flight"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1039
+#: lib/ash_enterprise/surfaces.ex:1040
 #, elixir-autogen, elixir-format
 msgid "Business units"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:230
+#: lib/ash_enterprise/surfaces.ex:231
 #, elixir-autogen, elixir-format
 msgid "Calendar"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1154
+#: lib/ash_enterprise/surfaces.ex:1155
 #, elixir-autogen, elixir-format
 msgid "Calibration"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:961
+#: lib/ash_enterprise/surfaces.ex:962
 #, elixir-autogen, elixir-format
 msgid "Catalogs"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1141
+#: lib/ash_enterprise/surfaces.ex:1142
 #, elixir-autogen, elixir-format
 msgid "Certified band tables"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:948
+#: lib/ash_enterprise/surfaces.ex:949
 #, elixir-autogen, elixir-format
 msgid "Compiled bundles: which is active for whom, and since when."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:110
+#: lib/ash_enterprise/surfaces.ex:111
 #, elixir-autogen, elixir-format
 msgid "Compliance"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:963
+#: lib/ash_enterprise/surfaces.ex:964
 #, elixir-autogen, elixir-format
 msgid "Compliance catalogs, and the OSCAL documents they came from."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:120
+#: lib/ash_enterprise/surfaces.ex:121
 #, elixir-autogen, elixir-format
 msgid "Credentialing"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1362
+#: lib/ash_enterprise/surfaces.ex:1363
 #, elixir-autogen, elixir-format
 msgid "Credentialing tour"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1339
+#: lib/ash_enterprise/surfaces.ex:1340
 #, elixir-autogen, elixir-format
 msgid "Credentials"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:159
+#: lib/ash_enterprise/surfaces.ex:160
 #, elixir-autogen, elixir-format
 msgid "Customer files imported, matched into golden records, and the matches a person decides."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:176
+#: lib/ash_enterprise/surfaces.ex:177
 #, elixir-autogen, elixir-format
 msgid "Data"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:794
+#: lib/ash_enterprise/surfaces.ex:795
 #, elixir-autogen, elixir-format
 msgid "Decisions"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1056
+#: lib/ash_enterprise/surfaces.ex:1057
 #, elixir-autogen, elixir-format
 msgid "Directory"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:430
+#: lib/ash_enterprise/surfaces.ex:431
 #, elixir-autogen, elixir-format
 msgid "Erasure scopes"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:432
+#: lib/ash_enterprise/surfaces.ex:433
 #, elixir-autogen, elixir-format
 msgid "Erasure scopes and the irreversible, typed-confirmation shred."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:913
+#: lib/ash_enterprise/surfaces.ex:914
 #, elixir-autogen, elixir-format
 msgid "Evaluations"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:778
+#: lib/ash_enterprise/surfaces.ex:779
 #, elixir-autogen, elixir-format
 msgid "Every BPMN process this tenant can run: baselines and its own customizations."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1156
+#: lib/ash_enterprise/surfaces.ex:1157
 #, elixir-autogen, elixir-format
 msgid "Every calibration run: what it measured and the threshold it earned."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1319
+#: lib/ash_enterprise/surfaces.ex:1320
 #, elixir-autogen, elixir-format
 msgid "Every import by status, with its counts and its staged rows."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:762
+#: lib/ash_enterprise/surfaces.ex:763
 #, elixir-autogen, elixir-format
 msgid "Every match under steward review, on the step it is on now."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:641
+#: lib/ash_enterprise/surfaces.ex:642
 #, elixir-autogen, elixir-format
 msgid "Every process task routed to you: claim it, complete it, or hand it on."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:599
+#: lib/ash_enterprise/surfaces.ex:600
 #, elixir-autogen, elixir-format
 msgid "Every recorded change, newest first, each linked to the run that made it."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:746
+#: lib/ash_enterprise/surfaces.ex:747
 #, elixir-autogen, elixir-format
 msgid "Every running morning brief, on the step it is on now."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:303
+#: lib/ash_enterprise/surfaces.ex:304
 #, elixir-autogen, elixir-format
 msgid "Everyone you correspond and meet with, and their events."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:329
+#: lib/ash_enterprise/surfaces.ex:330
 #, elixir-autogen, elixir-format
 msgid "Everything you have to do: captured items in Inbox, Today, Later and Done, with the process tasks waiting on you beside them."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1171
+#: lib/ash_enterprise/surfaces.ex:1172
 #, elixir-autogen, elixir-format
 msgid "Facts"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:899
+#: lib/ash_enterprise/surfaces.ex:900
 #, elixir-autogen, elixir-format
 msgid "Findings"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:113
+#: lib/ash_enterprise/surfaces.ex:114
 #, elixir-autogen, elixir-format
 msgid "Findings, the evaluations behind them, and the rules they are judged against."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:725
+#: lib/ash_enterprise/surfaces.ex:726
 #, elixir-autogen, elixir-format
 msgid "Flight view"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:258
+#: lib/ash_enterprise/surfaces.ex:259
 #, elixir-autogen, elixir-format
 msgid "Gmail threads, newest first."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1240
+#: lib/ash_enterprise/surfaces.ex:1241
 #, elixir-autogen, elixir-format
 msgid "Golden records"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1223
+#: lib/ash_enterprise/surfaces.ex:1224
 #, elixir-autogen, elixir-format
 msgid "Import CSV"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1317
+#: lib/ash_enterprise/surfaces.ex:1318
 #, elixir-autogen, elixir-format
 msgid "Import batches"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:257
+#: lib/ash_enterprise/surfaces.ex:258
 #, elixir-autogen, elixir-format
 msgid "Inbox"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:89
+#: lib/ash_enterprise/surfaces.ex:90
 #, elixir-autogen, elixir-format
 msgid "Judgments"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1109
+#: lib/ash_enterprise/surfaces.ex:1110
 #, elixir-autogen, elixir-format
 msgid "Judgments the band table sent to review, awaiting your verdict."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:166
+#: lib/ash_enterprise/surfaces.ex:167
 #, elixir-autogen, elixir-format
 msgid "Legacy"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1398
+#: lib/ash_enterprise/surfaces.ex:1399
 #, elixir-autogen, elixir-format
 msgid "Legacy users"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:456
+#: lib/ash_enterprise/surfaces.ex:457
 #, elixir-autogen, elixir-format
 msgid "Lineage"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:72
+#: lib/ash_enterprise/surfaces.ex:73
 #, elixir-autogen, elixir-format
 msgid "Linked accounts, their syncs, erasure, lineage and the audit trail."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1278
+#: lib/ash_enterprise/surfaces.ex:1279
 #, elixir-autogen, elixir-format
 msgid "MDM mappings"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:156
+#: lib/ash_enterprise/surfaces.ex:157
 #, elixir-autogen, elixir-format
 msgid "Master data"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:62
-#: lib/ash_enterprise/surfaces.ex:173
+#: lib/ash_enterprise/surfaces.ex:63
+#: lib/ash_enterprise/surfaces.ex:174
 #, elixir-autogen, elixir-format
 msgid "My day"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:639
+#: lib/ash_enterprise/surfaces.ex:640
 #, elixir-autogen, elixir-format
 msgid "My tasks"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1026
+#: lib/ash_enterprise/surfaces.ex:1027
 #, elixir-autogen, elixir-format
 msgid "Named bundles of privileges a user can hold."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:727
+#: lib/ash_enterprise/surfaces.ex:728
 #, elixir-autogen, elixir-format
 msgid "One process run on its diagram, with a marker on the step it is on now."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:69
+#: lib/ash_enterprise/surfaces.ex:70
 #, elixir-autogen, elixir-format
 msgid "Operator"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:140
-#: lib/ash_enterprise/surfaces.ex:175
+#: lib/ash_enterprise/surfaces.ex:141
+#: lib/ash_enterprise/surfaces.ex:176
 #, elixir-autogen, elixir-format
 msgid "Organization"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:302
+#: lib/ash_enterprise/surfaces.ex:303
 #, elixir-autogen, elixir-format
 msgid "People"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:995
+#: lib/ash_enterprise/surfaces.ex:996
 #, elixir-autogen, elixir-format
 msgid "People with accounts in this application."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:946
+#: lib/ash_enterprise/surfaces.ex:947
 #, elixir-autogen, elixir-format
 msgid "Policy bundles"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:79
-#: lib/ash_enterprise/surfaces.ex:776
+#: lib/ash_enterprise/surfaces.ex:80
+#: lib/ash_enterprise/surfaces.ex:777
 #, elixir-autogen, elixir-format
 msgid "Processes"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:977
+#: lib/ash_enterprise/surfaces.ex:978
 #, elixir-autogen, elixir-format
 msgid "Profiles"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:150
+#: lib/ash_enterprise/surfaces.ex:151
 #, elixir-autogen, elixir-format
 msgid "Projections"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1207
+#: lib/ash_enterprise/surfaces.ex:1208
 #, elixir-autogen, elixir-format
 msgid "Review-banded matches awaiting a person's confirm, reject or unsure."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1025
+#: lib/ash_enterprise/surfaces.ex:1026
 #, elixir-autogen, elixir-format
 msgid "Roles"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:933
+#: lib/ash_enterprise/surfaces.ex:934
 #, elixir-autogen, elixir-format
 msgid "Rule set revisions: their layer, lifecycle and content hash."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:931
+#: lib/ash_enterprise/surfaces.ex:932
 #, elixir-autogen, elixir-format
 msgid "Rule sets"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:280
+#: lib/ash_enterprise/surfaces.ex:281
 #, elixir-autogen, elixir-format
 msgid "Slack"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:281
+#: lib/ash_enterprise/surfaces.ex:282
 #, elixir-autogen, elixir-format
 msgid "Slack channels, group DMs and DMs, newest first."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1205
+#: lib/ash_enterprise/surfaces.ex:1206
 #, elixir-autogen, elixir-format
 msgid "Steward queue"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:760
+#: lib/ash_enterprise/surfaces.ex:761
 #, elixir-autogen, elixir-format
 msgid "Stewardship in flight"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:152
+#: lib/ash_enterprise/surfaces.ex:153
 #, elixir-autogen, elixir-format
 msgid "Tables this application owns, projected from elsewhere."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:979
+#: lib/ash_enterprise/surfaces.ex:980
 #, elixir-autogen, elixir-format
 msgid "Tailoring profiles: who tailored what, against which catalog."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1010
+#: lib/ash_enterprise/surfaces.ex:1011
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1011
+#: lib/ash_enterprise/surfaces.ex:1012
 #, elixir-autogen, elixir-format
 msgid "Teams, which own records alongside users."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:796
+#: lib/ash_enterprise/surfaces.ex:797
 #, elixir-autogen, elixir-format
 msgid "The DMN decisions processes route on, resolved when they are asked."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:915
+#: lib/ash_enterprise/surfaces.ex:916
 #, elixir-autogen, elixir-format
 msgid "The append-only log of what the engine decided, and on what facts."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1142
+#: lib/ash_enterprise/surfaces.ex:1143
 #, elixir-autogen, elixir-format
 msgid "The band tables in force, with who certified them."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1341
+#: lib/ash_enterprise/surfaces.ex:1342
 #, elixir-autogen, elixir-format
 msgid "The clinic's credentials: ask to activate one, and see what the registry holds."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1173
+#: lib/ash_enterprise/surfaces.ex:1174
 #, elixir-autogen, elixir-format
 msgid "The facts current now, per subject, with the admission behind each."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1040
+#: lib/ash_enterprise/surfaces.ex:1041
 #, elixir-autogen, elixir-format
 msgid "The hierarchy that authorization depth expands over."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1058
+#: lib/ash_enterprise/surfaces.ex:1059
 #, elixir-autogen, elixir-format
 msgid "The legacy estate's people, projected into a table this application owns."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1279
+#: lib/ash_enterprise/surfaces.ex:1280
 #, elixir-autogen, elixir-format
 msgid "The mapping version chain: no-deploy onboarding."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1241
+#: lib/ash_enterprise/surfaces.ex:1242
 #, elixir-autogen, elixir-format
 msgid "The merged view of the customer, with merge lineage."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1400
+#: lib/ash_enterprise/surfaces.ex:1401
 #, elixir-autogen, elixir-format
 msgid "The old system's people, read live through a compatibility view."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:168
+#: lib/ash_enterprise/surfaces.ex:169
 #, elixir-autogen, elixir-format
 msgid "The old system, read live through compatibility views."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:82
+#: lib/ash_enterprise/surfaces.ex:83
 #, elixir-autogen, elixir-format
 msgid "The processes this tenant runs, the decisions they consult, and what starts them."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:363
+#: lib/ash_enterprise/surfaces.ex:364
 #, elixir-autogen, elixir-format
 msgid "The tasks waiting on your decision."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1261
+#: lib/ash_enterprise/surfaces.ex:1262
 #, elixir-autogen, elixir-format
 msgid "Time travel"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:812
+#: lib/ash_enterprise/surfaces.ex:813
 #, elixir-autogen, elixir-format
 msgid "Triggers"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1225
+#: lib/ash_enterprise/surfaces.ex:1226
 #, elixir-autogen, elixir-format
 msgid "Upload a customer file, map its columns onto the golden record, run the import."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:994
+#: lib/ash_enterprise/surfaces.ex:995
 #, elixir-autogen, elixir-format
 msgid "Users"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1107
+#: lib/ash_enterprise/surfaces.ex:1108
 #, elixir-autogen, elixir-format
 msgid "Verdicts"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:458
+#: lib/ash_enterprise/surfaces.ex:459
 #, elixir-autogen, elixir-format
 msgid "What ran, what it read and wrote, and what failed, drawn as a live graph."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:814
+#: lib/ash_enterprise/surfaces.ex:815
 #, elixir-autogen, elixir-format
 msgid "What starts a process: a watched write, a guard, and what it starts."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:92
+#: lib/ash_enterprise/surfaces.ex:93
 #, elixir-autogen, elixir-format
 msgid "What the judgment loop leaves for a person: verdicts, band tables to certify, and what calibration earned."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1263
+#: lib/ash_enterprise/surfaces.ex:1264
 #, elixir-autogen, elixir-format
 msgid "Who a person resolved to, and what was true about them, at any moment."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:143
+#: lib/ash_enterprise/surfaces.ex:144
 #, elixir-autogen, elixir-format
 msgid "Who can sign in, the teams and units they belong to, and their roles."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:900
+#: lib/ash_enterprise/surfaces.ex:901
 #, elixir-autogen, elixir-format
 msgid "Who is breaching which control, and why."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:174
+#: lib/ash_enterprise/surfaces.ex:175
 #, elixir-autogen, elixir-format
 msgid "Work"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:65
+#: lib/ash_enterprise/surfaces.ex:66
 #, elixir-autogen, elixir-format
 msgid "Your calendar, mail, people and the approvals waiting on you."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:232
+#: lib/ash_enterprise/surfaces.ex:233
 #, elixir-autogen, elixir-format
 msgid "Your events on a month or week grid, with today, tomorrow, this week and the next two weeks as quick ranges."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:401
+#: lib/ash_enterprise/surfaces.ex:402
 #, elixir-autogen, elixir-format
 msgid "Your linked accounts and how their syncs are doing."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:185
+#: lib/ash_enterprise/surfaces.ex:186
 #, elixir-autogen, elixir-format
 msgid "Your morning brief, today's agenda and the day's pulse."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1445
+#: lib/ash_enterprise/surfaces.ex:1425
 #, elixir-autogen, elixir-format
 msgid "Builders"
 msgstr ""
@@ -762,7 +762,7 @@ msgstr ""
 msgid "Everyone"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1443
+#: lib/ash_enterprise/surfaces.ex:1423
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr ""
@@ -772,7 +772,7 @@ msgstr ""
 msgid "No app or record matches “%{query}”."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1446
+#: lib/ash_enterprise/surfaces.ex:1426
 #, elixir-autogen, elixir-format
 msgid "Operators"
 msgstr ""
@@ -782,7 +782,7 @@ msgstr ""
 msgid "Records"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1444
+#: lib/ash_enterprise/surfaces.ex:1424
 #, elixir-autogen, elixir-format
 msgid "Reviewers"
 msgstr ""
@@ -872,12 +872,12 @@ msgstr ""
 msgid "unknown"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:559
+#: lib/ash_enterprise/surfaces.ex:560
 #, elixir-autogen, elixir-format
 msgid "Recovery"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:561
+#: lib/ash_enterprise/surfaces.ex:562
 #, elixir-autogen, elixir-format
 msgid "Settle an uncertain outcome, simulate or rerun a request, or cancel one, saying why."
 msgstr ""
@@ -1030,7 +1030,7 @@ msgstr ""
 msgid "Evidence cited"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:621
+#: lib/ash_enterprise/surfaces.ex:622
 #, elixir-autogen, elixir-format
 msgid "Execution explorer"
 msgstr ""
@@ -1111,7 +1111,7 @@ msgstr ""
 msgid "Observation"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:623
+#: lib/ash_enterprise/surfaces.ex:624
 #, elixir-autogen, elixir-format
 msgid "One piece of work, followed through its process, runs, decisions, approvals and calls, on one timeline."
 msgstr ""
@@ -1433,27 +1433,27 @@ msgstr ""
 msgid "sensitive, not shown"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:834
+#: lib/ash_enterprise/surfaces.ex:835
 #, elixir-autogen, elixir-format
 msgid "Artifacts"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:836
+#: lib/ash_enterprise/surfaces.ex:837
 #, elixir-autogen, elixir-format
 msgid "Every version of what is authored here, what it references, whether it checks out and what changed."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:683
+#: lib/ash_enterprise/surfaces.ex:684
 #, elixir-autogen, elixir-format
 msgid "Stalled reviews"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:581
+#: lib/ash_enterprise/surfaces.ex:582
 #, elixir-autogen, elixir-format
 msgid "Model profiles"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:583
+#: lib/ash_enterprise/surfaces.ex:584
 #, elixir-autogen, elixir-format
 msgid "Which model each profile runs, what it may be used for, whether it is known to answer, and what it is restricted from."
 msgstr ""
@@ -1493,32 +1493,32 @@ msgstr ""
 msgid "Read again"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:100
+#: lib/ash_enterprise/surfaces.ex:101
 #, elixir-autogen, elixir-format
 msgid "Agent quality"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1085
+#: lib/ash_enterprise/surfaces.ex:1086
 #, elixir-autogen, elixir-format
 msgid "Compare candidates"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1087
+#: lib/ash_enterprise/surfaces.ex:1088
 #, elixir-autogen, elixir-format
 msgid "Evaluation runs side by side, case by case, with safety in a lane of its own."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:103
+#: lib/ash_enterprise/surfaces.ex:104
 #, elixir-autogen, elixir-format
 msgid "How agent versions did on the same evaluation cases, with safety kept apart from quality."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:490
+#: lib/ash_enterprise/surfaces.ex:491
 #, elixir-autogen, elixir-format
 msgid "Webhook deliveries"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:492
+#: lib/ash_enterprise/surfaces.ex:493
 #, elixir-autogen, elixir-format
 msgid "What providers have sent, with the signature verdict and whether anyone followed up."
 msgstr ""
@@ -1633,22 +1633,22 @@ msgstr ""
 msgid "Your session has ended. Sign in again."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:539
+#: lib/ash_enterprise/surfaces.ex:540
 #, elixir-autogen, elixir-format
 msgid "Each event sent to a webhook endpoint, with its attempts and the receiver's last answer."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:537
+#: lib/ash_enterprise/surfaces.ex:538
 #, elixir-autogen, elixir-format
 msgid "Outbound deliveries"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:514
+#: lib/ash_enterprise/surfaces.ex:515
 #, elixir-autogen, elixir-format
 msgid "Webhook endpoints"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:516
+#: lib/ash_enterprise/surfaces.ex:517
 #, elixir-autogen, elixir-format
 msgid "Where this organization's events are sent, what each endpoint is sent, and whether it is working."
 msgstr ""
@@ -1663,7 +1663,7 @@ msgstr ""
 msgid "%{title}, version %{version}"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:659
+#: lib/ash_enterprise/surfaces.ex:660
 #, elixir-autogen, elixir-format
 msgid "Acknowledgements"
 msgstr ""
@@ -1683,107 +1683,97 @@ msgstr ""
 msgid "Open the documents to read them."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:661
+#: lib/ash_enterprise/surfaces.ex:662
 #, elixir-autogen, elixir-format
 msgid "The policies you have been asked to read and acknowledge, and the ones you already have."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:881
+#: lib/ash_enterprise/surfaces.ex:882
 #, elixir-autogen, elixir-format
 msgid "Clause tables"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:849
+#: lib/ash_enterprise/surfaces.ex:850
 #, elixir-autogen, elixir-format
 msgid "Document questions"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:865
+#: lib/ash_enterprise/surfaces.ex:866
 #, elixir-autogen, elixir-format
 msgid "Document wording"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:867
+#: lib/ash_enterprise/surfaces.ex:868
 #, elixir-autogen, elixir-format
 msgid "The clauses documents may carry, and what admitting a draft would change in documents already issued."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:883
+#: lib/ash_enterprise/surfaces.ex:884
 #, elixir-autogen, elixir-format
 msgid "The tables that put clauses in documents, and which issued documents a draft would gain or lose them for."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:851
+#: lib/ash_enterprise/surfaces.ex:852
 #, elixir-autogen, elixir-format
 msgid "What a requirement still needs you to answer before one of your documents can be issued."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1188
+#: lib/ash_enterprise/surfaces.ex:1189
 #, elixir-autogen, elixir-format
 msgid "Question proposals"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1190
+#: lib/ash_enterprise/surfaces.ex:1191
 #, elixir-autogen, elixir-format
 msgid "Questions drafted from policy text, awaiting a person's confirmation."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1381
+#: lib/ash_enterprise/surfaces.ex:1382
 #, elixir-autogen, elixir-format
 msgid "Search invented clinicians and see what is in, what is out, and what is unknown, with the reason for each unknown."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1379
+#: lib/ash_enterprise/surfaces.ex:1380
 #, elixir-autogen, elixir-format
 msgid "Three-valued search"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1297
+#: lib/ash_enterprise/surfaces.ex:1298
 #, elixir-autogen, elixir-format
 msgid "Match-rule weights learned from steward verdicts, replayed over them, for a person to activate."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1295
+#: lib/ash_enterprise/surfaces.ex:1296
 #, elixir-autogen, elixir-format
 msgid "Proposed match rules"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:685
+#: lib/ash_enterprise/surfaces.ex:686
 #, elixir-autogen, elixir-format
 msgid "Reviews and other process tasks you can see that are past their due date, or have waited more than two days with none."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:704
+#: lib/ash_enterprise/surfaces.ex:705
 #, elixir-autogen, elixir-format
 msgid "Where a value came from"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:706
+#: lib/ash_enterprise/surfaces.ex:707
 #, elixir-autogen, elixir-format
 msgid "Who set a value, when, and where the record of it stops, for an address you hold."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:130
+#: lib/ash_enterprise/surfaces.ex:131
 #, elixir-autogen, elixir-format
 msgid "Guides"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:133
+#: lib/ash_enterprise/surfaces.ex:134
 #, elixir-autogen, elixir-format
 msgid "How to do a task here, step by step, as a passing run of it in the browser showed it."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces.ex:1426
-#, elixir-autogen, elixir-format
-msgid "Revoke a leaver's access"
-msgstr ""
-
-#: lib/ash_enterprise/surfaces.ex:1427
-#, elixir-autogen, elixir-format
-msgid "The person who is leaving can no longer use the app."
-msgstr ""
-
-#: lib/ash_enterprise/guides.ex:251
+#: lib/ash_enterprise/guides.ex:267
 #, elixir-autogen, elixir-format
 msgid "This guide cannot be shown until a run of it is approved."
 msgstr ""

@@ -10,7 +10,9 @@ defmodule AshEnterprise.Guides do
   (`AshJourneys.Lock.verify/6`: none approved, a newer declaration or browser
   pin, approved files or a lock entry that are not what approval wrote, or text
   and labels that resolve differently than the run recorded) is not shown: the
-  page says so, and the reason is logged.
+  page says so, and the reason is logged. The verdict, the figures and who may read
+  them are the guide's `AshEnterprise.Journeys.JourneyGuide` record, read as the
+  reader.
 
   The page is the steps, numbered, each with its narration (every `ui/1` label in
   bold, in the reader's locale), its figures and its notes, then the outcome. The
@@ -38,7 +40,7 @@ defmodule AshEnterprise.Guides do
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
 
   alias AshEnterprise.Guides.Schema
-  alias AshJourneys.{Export, Info, L10n, Lock, Manifest, Raster}
+  alias AshJourneys.{Export, Info, L10n, Lock, Raster}
 
   @catalog "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
   @figures "/app/guide/figures/"
@@ -48,12 +50,14 @@ defmodule AshEnterprise.Guides do
 
   @doc """
   The guide's messages for the renderer (`AshA2ui.LiveRenderer`'s `:surface_fn`,
-  whose `ui` is the journey), in `opts[:locale]`. A guide that cannot be shown is
-  one message saying so.
+  whose `ui` is the journey), in `opts[:locale]`, read as `opts[:actor]`. A guide
+  that cannot be shown is one message saying so.
   """
   @spec surface(journey(), keyword()) :: [map()]
   def surface({_module, id} = journey, opts) do
-    case messages(journey, opts[:locale] || AshEnterpriseWeb.Locale.default()) do
+    locale = opts[:locale] || AshEnterpriseWeb.Locale.default()
+
+    case messages(journey, locale, actor: opts[:actor]) do
       {:ok, messages} ->
         messages
 
@@ -65,14 +69,17 @@ defmodule AshEnterprise.Guides do
 
   @doc """
   The guide's messages in `locale` (the journey's first locale when it declares
-  none for it), or every reason it cannot be shown.
+  none for it), or every reason it cannot be shown. The guide is its
+  `AshEnterprise.Journeys.JourneyGuide`, read with `opts` (`:actor`, or
+  `authorize?: false`): one the reader may not read, or that no approved run proves
+  now, is not shown.
   """
-  @spec messages(journey(), String.t()) :: {:ok, [map()]} | {:error, [String.t()]}
-  def messages({module, id}, locale) do
-    with {:ok, %{ir: ir} = journey} <- declared(module, id),
+  @spec messages(journey(), String.t(), keyword()) :: {:ok, [map()]} | {:error, [String.t()]}
+  def messages({module, id}, locale, opts) do
+    with {:ok, %{ir: ir}} <- declared(module, id),
          locale = if(locale in ir["locales"], do: locale, else: hd(ir["locales"])),
-         {:ok, entry} <- approved(journey, locale),
-         {:ok, components} <- components(module, ir, entry, locale) do
+         {:ok, guide} <- proven(ir["id"], locale, opts),
+         {:ok, components} <- components(module, ir, guide, locale) do
       messages = [create(id, components)]
 
       case Schema.validate(messages) do
@@ -117,15 +124,18 @@ defmodule AshEnterprise.Guides do
     end
   end
 
-  defp approved(%{ir: ir} = journey, locale) do
-    with {:ok, lock} <- Lock.read(root()) do
-      case Lock.verify(root(), lock, ir["id"], journey, locale) do
-        {:ok, entry, _manifest} ->
-          {:ok, entry}
+  # The guide as the reader may read it (`JourneyGuide`'s `:get`), proven now.
+  defp proven(id, locale, opts) do
+    case AshEnterprise.Assistant.get_journey(id, locale, opts) do
+      {:ok, %{status: :proven} = guide} ->
+        {:ok, guide}
 
-        {:error, _refusal, reasons} ->
-          {:error, Enum.map(reasons, &"#{ir["id"]} (#{locale}): #{&1}")}
-      end
+      {:ok, %{reasons: reasons}} ->
+        {:error, Enum.map(reasons, &"#{id} (#{locale}): #{&1}")}
+
+      {:error, error} ->
+        {:error,
+         ["#{id} (#{locale}) is not a guide this reader may read: #{Exception.message(error)}"]}
     end
   end
 
@@ -147,7 +157,13 @@ defmodule AshEnterprise.Guides do
 
   # -- the page --------------------------------------------------------------------
 
-  defp components(module, ir, entry, locale) do
+  defp components(module, ir, guide, locale) do
+    digests =
+      for step <- guide.steps,
+          figure <- step.figures,
+          into: %{},
+          do: {{step.name, figure.name}, figure.digest}
+
     backend = Info.gettext(module)
     registry = Info.surface_registry(module)
     text = &L10n.text(backend, &1, &2, locale)
@@ -156,7 +172,7 @@ defmodule AshEnterprise.Guides do
     steps =
       ir["steps"]
       |> Enum.with_index(1)
-      |> Enum.map(fn {step, number} -> step(step, number, entry, text, label) end)
+      |> Enum.map(fn {step, number} -> step(step, number, digests, text, label) end)
 
     with {:ok, steps} <- collect(steps),
          {:ok, outcome} <- text.(ir["outcome"], %{}) do
@@ -168,7 +184,7 @@ defmodule AshEnterprise.Guides do
     end
   end
 
-  defp step(step, number, entry, text, label) do
+  defp step(step, number, digests, text, label) do
     name = step["name"]
 
     with {:ok, says} <-
@@ -181,7 +197,7 @@ defmodule AshEnterprise.Guides do
 
       figures =
         for %{"type" => "figure"} = figure <- step["body"] do
-          file = Map.fetch!(entry.figures, Manifest.figure_key(name, figure["name"])).file_sha256
+          file = Map.fetch!(digests, {name, figure["name"]})
 
           id = "figure_#{name}_#{figure["name"]}"
 
