@@ -21,6 +21,7 @@ defmodule AshEnterprise.Provenance.Registry do
     {"person", AshEnterprise.Canonical.Person},
     {"account", AshEnterprise.Canonical.Account},
     {"credential", AshEnterprise.Credentialing.Credential},
+    {"verifiable_credential", AshEnterprise.Credentialing.VerifiableCredential},
     {"audit_event", AshEnterprise.Audit.EventLog},
     {"person_erasure", AshEnterprise.Erasure.PersonErasure},
     {"dispatch", AshEnterprise.Bpmn.Dispatch},
