@@ -8,8 +8,9 @@ defmodule AshEnterprise.Provenance.Explainer do
   The subject is `%{address, resource, record, field, value}` — the record was
   read as the reader, and `value` is what the reader got for the field, possibly
   `%Ash.ForbiddenField{}`. The context is `%{actor, tenant, base, registry,
-  cache}`; `cache` is the walk's per-call memo of labels, keyed by the walk, so
-  one read of one person serves every step that names them.
+  names?, cache}`; `cache` is the walk's per-call memo of labels, keyed by the
+  walk, so one read of one person serves every step that names them, and
+  `names?: false` says the answer names no person (`AshEnterprise.Provenance.Labels`).
 
   Every read an explainer makes is the reader's own, through the record's own
   read action, with their actor and tenant (ADR 0078, section 5). An explainer
@@ -29,6 +30,7 @@ defmodule AshEnterprise.Provenance.Explainer do
           required(:tenant) => term(),
           required(:base) => String.t(),
           required(:registry) => module(),
+          optional(:names?) => boolean(),
           required(:cache) => map()
         }
 

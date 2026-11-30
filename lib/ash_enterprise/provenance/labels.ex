@@ -8,6 +8,12 @@ defmodule AshEnterprise.Provenance.Labels do
   and never carries an identifier. A system actor is named by its name ("the
   nightly job did this" stays distinct from "not recorded"), and an automation
   principal as one.
+
+  A walk asked with `names?: false` names no person at all, whatever the reader
+  may read: every person is "a person". `AshEnterprise.Assistant.Lookups.Work`
+  asks so for a caller with no in-zone agent run, because a person's name is
+  content the zone gate keeps (ADR 0078's 2026-11-30 amendment). System actors
+  and automation principals are still named; they are not people.
   """
 
   use Gettext, backend: AshEnterpriseWeb.Gettext
@@ -41,11 +47,14 @@ defmodule AshEnterprise.Provenance.Labels do
 
   @doc """
   The label of a person by user id: their email when the reader may read the
-  user record, "a person" when they may not, `:not_recorded` for no id.
+  user record and the walk names people, "a person" when either is not so,
+  `:not_recorded` for no id.
   """
   @spec user_label(term(), AshEnterprise.Provenance.Explainer.ctx()) ::
           {:ok, String.t()} | :not_recorded
   def user_label(nil, _ctx), do: :not_recorded
+
+  def user_label(_user_id, %{names?: false}), do: {:ok, a_person()}
 
   def user_label(user_id, ctx) do
     # The cache holds the raw result (`{:ok, label}` or `:not_recorded`), as
@@ -58,8 +67,10 @@ defmodule AshEnterprise.Provenance.Labels do
       :error ->
         case Accounts.get_user(user_id, actor: ctx.actor, tenant: ctx.tenant) do
           {:ok, user} -> {:ok, to_string(user.email)}
-          {:error, _not_readable} -> {:ok, dgettext("provenance", "a person")}
+          {:error, _not_readable} -> {:ok, a_person()}
         end
     end
   end
+
+  defp a_person, do: dgettext("provenance", "a person")
 end

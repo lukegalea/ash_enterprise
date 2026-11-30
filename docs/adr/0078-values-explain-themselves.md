@@ -1,6 +1,6 @@
 # ADR 0078 — Values explain themselves
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted (2026-11-30), built in part; see the 2026-11-30 amendments
 - **Date:** 2026-11-19
 - **Related:** [ADR 0012](0012-openlineage-and-marquez.md) (OpenLineage carries jobs and datasets, never values),
   [ADR 0023](0023-impersonation-is-attribution.md) (provenance columns and impersonation),
@@ -307,6 +307,35 @@ Each is now a typed gap or a shown field:
   `on_behalf_of` and `from`, so a recipe-written value names its accountable publisher and the standing grant
   (`agent_start_grant:<id>`), and an impersonated write names both the operator and the person whose authority it ran
   on.
+
+## Amendment, 2026-11-30 — the tool's value form names no person outside the zone
+
+The 2026-11-26 amendment said the tool's value rows carry structure only. They did not: `by` and `on_behalf_of` are
+person labels (decision 6), a person's email when the reader may read their user record, and the zone gate (ADR 0042)
+counts names as content. A caller with no in-zone agent run, such as an MCP client, got writers' emails from the
+address form while the `ref` form refused it.
+
+- **The address form stays outside the zone gate, and names nobody to a caller the gate would refuse.** The
+  assistant's value lookup asks the gate whether its caller is an agent run on the in-zone model and passes the answer
+  to `explain` in the action context (`provenance: %{names?: boolean}`). With `names?: false` every person label in the
+  answer, in `by` and in `on_behalf_of` alike, is "a person", whatever the reader may read. A system actor and an
+  automation principal are still named: they are not people.
+- **An agent run on the in-zone model is told who**, as far as the reader may read them, as before.
+- **The Why page is unchanged.** It is no model, so it names people as decision 6 allows.
+
+With this, the address form's rows carry structure only, as the 2026-11-26 amendment said.
+
+## Amendment, 2026-11-30 — what is built
+
+Accepted, and built in part. Built: the address and its parser, the `ash_provenance` contract with its PROV-O export,
+the dispatch and its bounds, the five gap kinds, the judged-fact package explainer, the ontology-façade explainer
+(ADR 0083), the derived-value, audit and record-column explainers, the agent mapping for impersonation and recipe
+steps, decision 6's disclosure rules, the `:audit_chain` integrity anchor, the Why page and the assistant's value form.
+
+Not built yet: package explainers for MDM statements and matches, planning, ledger events and strangler observations;
+the `:ledger_chain` and `:signature_record` integrity anchors; a keyed `content_digest` (no explainer emits one, which
+the decision allows); and a record page that links to the Why page. Execution context reads "not recorded" on every
+step written before it is stamped, as the Consequences say.
 
 ## Manifesto amendment
 

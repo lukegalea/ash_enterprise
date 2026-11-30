@@ -55,7 +55,8 @@ defmodule AshEnterprise.Provenance.Walk do
 
   `:max_depth` and `:max_steps` shrink the declared bounds, and `:registry`
   swaps the explainer registry — both for the walk's own tests; nothing may
-  raise the bounds.
+  raise the bounds. `names?: false` names no person in the answer
+  (`AshEnterprise.Provenance.Labels`); it defaults to true.
   """
   @spec explain(binary(), keyword()) ::
           {:ok, %{explanation: Answer.t(), correlation_ids: map()}}
@@ -73,6 +74,7 @@ defmodule AshEnterprise.Provenance.Walk do
       tenant: opts[:tenant],
       base: base,
       registry: Keyword.get(opts, :registry, Registry),
+      names?: Keyword.get(opts, :names?, true),
       cache: %{}
     }
 

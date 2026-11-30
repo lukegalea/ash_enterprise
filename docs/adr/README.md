@@ -114,12 +114,12 @@ change its status in the same commit.
 | [0075](0075-outbound-webhooks-are-a-declared-operation.md) | Outbound webhooks are a declared operation: a signed CloudEvent nudge per audited write | accepted (2026-11-17), built |
 | [0076](0076-what-to-ask-is-what-a-requirement-cannot-yet-decide.md) | What to ask is what a requirement cannot yet decide | accepted, not built (2026-11-18) |
 | [0077](0077-a-candidate-is-judged-against-recorded-history.md) | A candidate is judged against recorded history | accepted, not built (2026-11-18) |
-| [0078](0078-values-explain-themselves.md) | Values explain themselves: an address per value, PROV-DM steps and typed gaps, read as the reader (amends thesis 3) | proposed (2026-11-19) |
+| [0078](0078-values-explain-themselves.md) | Values explain themselves: an address per value, PROV-DM steps and typed gaps, read as the reader (amends thesis 3) | accepted (2026-11-30), built in part |
 | [0079](0079-a-proposal-is-fenced-checked-and-remembered.md) | A proposal is fenced, checked and remembered | proposed (2026-11-19) |
 | [0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md) | What-if is a scenario on the simulation twin, and every act carries its execution context | proposed (2026-11-19) |
 | [0081](0081-the-ontology-view-is-derived.md) | The ontology view is derived: a generated overlay keyed by a manifest digest, a backing facet per resource, one dataset name per relation | proposed (2026-11-19) |
 | [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | proposed (2026-11-19) |
-| [0083](0083-an-ontology-facade-is-a-resource-over-resources.md) | An ontology façade is a resource over resources: a computed resource that renames, reads as the viewer and writes through named source actions | proposed (2026-11-19) |
+| [0083](0083-an-ontology-facade-is-a-resource-over-resources.md) | An ontology façade is a resource over resources: a computed resource that renames, reads as the viewer and writes through named source actions | accepted (2026-11-30), built in part |
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
@@ -129,8 +129,12 @@ Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a me
 document, asking a person only what a requirement cannot yet decide, and measuring a wording or decision-table change
 against the documents already issued before a second person admits it. This repository does not issue documents yet,
 so both land with document issue.
-0078–0084 are `proposed (2026-11-19)` and none of them is built. They are one set for the ontology work: how a
-value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
+0078 and 0083 are `accepted (2026-11-30), built in part`; each says in a dated amendment what is built and what is
+not. 0078: values explain themselves at an address, through one dispatch, as the reader; the Why page and the
+assistant's value form are behind the `ont_why` flag, and that form names no person to a caller outside the zone.
+0083: ontology façades are built in `ash_strangler` with the platform profile here, and a façade's domain may not
+authorize less than its source's. 0079–0082 and 0084 are `proposed (2026-11-19)` and none of them is built.
+0078–0084 are one set for the ontology work: how a value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
 scenarios and the execution context every act carries (0080), the generated ontology view (0081, with an amendment to
 0034), an effect described as an edit set (0082), ontology façades over existing resources (0083), and
 information-flow labels as a conjunct inside every grant (0084). 0012 carries a dated note of the same day: lineage is

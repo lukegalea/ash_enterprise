@@ -23,6 +23,7 @@ defmodule AshEnterprise.Assistant.Lookups.Work do
 
   alias AshEnterprise.Assistant.Lookup.WorkEntry
   alias AshEnterprise.Assistant.Lookups.Support
+  alias AshEnterprise.Assistant.ZoneGate
   alias AshEnterprise.Execution
   alias AshEnterprise.Flags
   alias AshEnterprise.Platform.LocalTime
@@ -39,16 +40,21 @@ defmodule AshEnterprise.Assistant.Lookups.Work do
 
   @impl true
   def read(
-        %{arguments: %{address: address} = arguments},
+        %{arguments: %{address: address} = arguments} = query,
         _data_layer_query,
         [op: :explain],
         context
       )
       when is_binary(address) do
     case {blank(arguments[:ref]), blank(address)} do
-      {nil, address} when is_binary(address) -> why(address, Support.read_opts(context))
-      {nil, nil} -> Support.refused("Give ref or address.")
-      {_ref, _address} -> Support.refused("Give ref or address, not both.")
+      {nil, address} when is_binary(address) ->
+        why(address, Support.read_opts(context), ZoneGate.check_context(query.context) == :ok)
+
+      {nil, nil} ->
+        Support.refused("Give ref or address.")
+
+      {_ref, _address} ->
+        Support.refused("Give ref or address, not both.")
     end
   end
 
@@ -83,14 +89,20 @@ defmodule AshEnterprise.Assistant.Lookups.Work do
 
   # -- where a value came from --------------------------------------------------------
 
-  # A value's answer is structure: who, when, how and where it stops, with a value
-  # shown only as the masked text. It is the reader's own `Provenance.explain`, so the
-  # zone gate, which keeps the record answer's content from a model outside the zone,
-  # has no content to keep; the flag decides only whether the answer is offered, and
-  # grants nothing (ADR 0072).
-  defp why(address, read_opts) do
+  # A value's answer is structure: when, how and where it stops, with a value shown
+  # only as the masked text. It is the reader's own `Provenance.explain`. A person's
+  # name is content, so a caller the zone gate would refuse (no agent run on the
+  # in-zone model) gets an answer that names no person: `by` and `on_behalf_of` say
+  # "a person" (ADR 0078's 2026-11-30 amendment). The flag decides only whether the
+  # answer is offered, and grants nothing (ADR 0072).
+  defp why(address, read_opts, names?) do
     if Flags.enabled?(read_opts[:actor], @flag) do
-      case Provenance.explain(address, Keyword.take(read_opts, [:actor, :tenant])) do
+      opts =
+        read_opts
+        |> Keyword.take([:actor, :tenant])
+        |> Keyword.put(:context, %{provenance: %{names?: names?}})
+
+      case Provenance.explain(address, opts) do
         {:ok, %{explanation: explanation, correlation_ids: correlation_ids}} ->
           {:ok, Enum.map(Why.rows(explanation, correlation_ids), &why_row/1)}
 
