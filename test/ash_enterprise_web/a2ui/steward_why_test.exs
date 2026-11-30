@@ -14,12 +14,13 @@ defmodule AshEnterpriseWeb.A2ui.StewardWhyTest do
   use AshEnterpriseWeb.ConnCase, async: false
 
   import AshEnterprise.Mdm.TestSupport, only: [staged_candidate!: 4]
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, actor: 1]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1, member!: 3, actor: 1]
   import Phoenix.LiveViewTest
 
+  alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Flags
-  alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate, StagedRecord}
+  alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate, MatchRuleSet, StagedRecord}
   alias AshEnterprise.Provenance
   alias AshEnterpriseWeb.A2ui.{MdmGoldenUI, MdmStewardUI}
 
@@ -61,6 +62,25 @@ defmodule AshEnterpriseWeb.A2ui.StewardWhyTest do
       |> Ash.create!(tenant: admin.tenant, authorize?: false)
 
     %{admin: admin, steward: steward, candidate: candidate, golden: golden}
+  end
+
+  # The projector's write path: the upsert states what the source said.
+  defp project!(owner, email, name, source, observed_at) do
+    Person
+    |> Ash.Changeset.for_create(
+      :upsert_from_source,
+      %{
+        email: email,
+        name: name,
+        statement_source: source,
+        statement_observed_at: observed_at,
+        owner_id: owner.user.id,
+        owning_business_unit_id: owner.user.owning_business_unit_id
+      },
+      tenant: owner.tenant,
+      authorize?: false
+    )
+    |> Ash.create!(upsert?: true, upsert_identity: :unique_email_bidx, upsert_fields: [])
   end
 
   defp turn_on!(admin, key),
@@ -227,6 +247,34 @@ defmodule AshEnterpriseWeb.A2ui.StewardWhyTest do
       rows = follow(steward.user, href(candidate_detail(steward, candidate), "score_why"))
       assert rows != []
       assert Enum.any?(rows, &(&1["what"] == "set by"))
+    end
+
+    test "competing statements are listed by source and date, never by value" do
+      operator = tenant!(operator?: true)
+      turn_on!(operator, "ont_why")
+      turn_on!(operator, "ont_steward_why")
+
+      steward =
+        member!(operator, "Golden steward", [
+          {Person, :read, :basic},
+          {MatchRuleSet, :read, :global},
+          {EventLog, :read, :global}
+        ])
+
+      address = "competing-#{System.unique_integer([:positive])}@example.test"
+      golden = project!(steward, address, "First Statement", "gmail", ~U[2026-01-01 00:00:00Z])
+      project!(steward, address, "Second Statement", "slack", ~U[2026-02-01 00:00:00Z])
+
+      rows = follow(steward.user, href(golden_detail(steward, golden), "name_why"))
+
+      competed = Enum.filter(rows, &String.starts_with?(&1["summary"] || "", "competed:"))
+
+      assert [%{"what" => "used", "at" => at, "value" => nil} = row] = competed
+      assert at != nil
+      assert row["summary"] =~ ~r/gmail|slack/
+      # One statement stands and is the value; the other is named only by its
+      # source and date.
+      refute inspect(rows) =~ "First Statement" and inspect(rows) =~ "Second Statement"
     end
 
     test "a link followed by a person who may not read the record answers nothing", %{
