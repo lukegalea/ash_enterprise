@@ -24,15 +24,15 @@ defmodule AshEnterprise.Provenance.ExplainTest do
 
   describe "the audit answer" do
     test "a title a person set names the write, its actor and its correlation id", %{admin: admin} do
-      writer = member!(admin, "Writer", [])
-
-      reader =
-        member!(admin, "Reader", [
-          {Task, :read, :global},
+      # Action items are owner-only: the person who wrote the title explains it.
+      writer =
+        member!(admin, "Writer", [
+          {Task, :read, :basic},
           {EventLog, :read, :global},
           {User, :read, :global}
         ])
 
+      reader = writer
       task = capture!(writer, "Send Dana the Q3 deck")
 
       {:ok, %{explanation: explanation, correlation_ids: correlation_ids}} =
@@ -58,7 +58,7 @@ defmodule AshEnterprise.Provenance.ExplainTest do
       # The task grant is the reader's own reading of the row and the user
       # grant labels the creator; the point is that no audit grant reaches
       # the log.
-      me = member!(admin, "No audit", [{Task, :read, :global}, {User, :read, :global}])
+      me = member!(admin, "No audit", [{Task, :read, :basic}, {User, :read, :global}])
       task = capture!(me, "Book the venue")
 
       {:ok, %{explanation: explanation, correlation_ids: correlation_ids}} =
@@ -81,15 +81,21 @@ defmodule AshEnterprise.Provenance.ExplainTest do
     end
 
     test "a writer the reader may not read is a person, never an id", %{admin: admin} do
-      writer = member!(admin, "Writer", [])
-      task = capture!(writer, "Two tickets for Friday")
-
       # The audit grant reaches the log; without a grant on users the label is
       # all the reader gets.
       reader =
-        member!(admin, "Auditor", [{Task, :read, :global}, {EventLog, :read, :global}])
+        member!(admin, "Auditor", [{Task, :read, :basic}, {EventLog, :read, :global}])
 
-      {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "title")
+      # Action items are owner-only, so the task is the reader's own; someone
+      # else wrote its plan.
+      writer = member!(admin, "Writer", [])
+      task = capture!(reader, "Two tickets for Friday")
+
+      task
+      |> Ash.Changeset.for_update(:plan_today, %{}, actor: writer.actor, tenant: writer.tenant)
+      |> Ash.update!(authorize?: false)
+
+      {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "plan")
 
       assert step(explanation, :was_associated_with).agent_label == "a person"
       refute inspect(explanation) =~ writer.user.id
@@ -269,7 +275,7 @@ defmodule AshEnterprise.Provenance.ExplainTest do
     test "lane names its same-record sources, and they are explained in turn", %{admin: admin} do
       me =
         member!(admin, "Reader", [
-          {Task, :read, :global},
+          {Task, :read, :basic},
           {EventLog, :read, :global},
           {User, :read, :global}
         ])
@@ -296,7 +302,7 @@ defmodule AshEnterprise.Provenance.ExplainTest do
     end
 
     test "a module calculation names what its load reads", %{admin: admin} do
-      me = member!(admin, "Reader", [{Task, :read, :global}])
+      me = member!(admin, "Reader", [{Task, :read, :basic}])
       task = capture!(me, "Send Dana the Q3 deck")
 
       {:ok, %{explanation: explanation}} = explain(me, "task", task.id, "label")

@@ -64,7 +64,8 @@ defmodule ProvenanceDemo do
     expect!(generated.summary == "create capture", "the title's write", "create capture", generated.summary)
 
     associated = step!(explanation, :was_associated_with)
-    writer = DemoData.writer_email()
+    # Action items are owner-only: the reader captured the task they ask about.
+    writer = DemoData.reader_email()
     expect!(associated.agent_label == writer, "the title's writer", writer, associated.agent_label)
 
     expect!(
@@ -181,7 +182,7 @@ defmodule ProvenanceDemo do
 
     expect!(named == [], "the /mcp rows name no person", [], named)
     expect!(Enum.any?(entries, &(&1["by"] == "a person")), "the writer reads as a person", "a person", Enum.map(entries, & &1["by"]))
-    refute!(JSON.encode!(rows) =~ DemoData.writer_email(), "the writer's email is in the /mcp answer")
+    refute!(JSON.encode!(rows) =~ DemoData.reader_email(), "the writer's email is in the /mcp answer")
 
     {:rows, [hidden]} = call_explain(viewer, address)
     {:rows, [absent]} = call_explain(viewer, "#{Provenance.base()}/task/#{Ash.UUID.generate()}#title")
@@ -205,7 +206,8 @@ defmodule ProvenanceDemo do
 
     behalf = step!(explanation, :acted_on_behalf_of)
     expect!(behalf.agent_label == "an automation principal (recipe_runner)", "the runner", "recipe_runner", behalf.agent_label)
-    publisher = DemoData.publisher_email()
+    # The reader published the recipe, so the task its step wrote is theirs to ask about.
+    publisher = DemoData.reader_email()
     expect!(behalf.on_behalf_of == publisher, "who the recipe acted for", publisher, behalf.on_behalf_of)
     expect!(behalf.activity == "dispatch:" <> handles.dispatch, "the dispatch", handles.dispatch, behalf.activity)
 
