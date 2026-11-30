@@ -56,8 +56,10 @@ run it one at a time.
 Do not run the whole `mix test` or the whole `mix test.durability` locally to prove a change. CI does
 that faster, and on a shared host a whole-suite run holds the machine for hours.
 
-When several worktrees test at once, they share the cluster's connection limit. The test pool size is
-twice the scheduler count, so keep runs modest: `ELIXIR_ERL_OPTIONS="+S 4"` and `--max-cases 4`.
+When several worktrees test at once, they share the cluster's connection limit. Each of the two test
+repos opens `TEST_POOL_SIZE` connections, twice the scheduler count when it is unset, and one suite at
+the default has held 97 of the cluster's 200. On a shared host, cap it and keep runs modest:
+`TEST_POOL_SIZE=8`, `ELIXIR_ERL_OPTIONS="+S 4"` and `--max-cases 4`. CI leaves it unset.
 
 ## 3. Let CI run on a `ci/**` branch
 
@@ -86,6 +88,9 @@ git push origin HEAD:main          # never force-push main
 gh run watch <main's run-id>
 git push origin --delete ci/<name>
 ```
+
+With a pull request open on the branch, the push run skips its jobs and the pull-request run is the
+gate (the `route` job in `ci.yml` says why); watch it with `gh pr checks <n> --watch`.
 
 Waiting means blocking on `gh run watch` (or a bounded `until` loop), not checking a log every few
 seconds. A run can sit queued for a while when several branches are in CI at once; that is still far
@@ -123,6 +128,19 @@ The note at the top of `ci.yml` is the reference.
   the rebase, and run `mix ash.codegen <name>` again. Never hand-edit a generated migration.
 - **Documentation index conflict.** Keep both rows.
 
+### Pin bumps
+
+A pin bump (`mix deps.update` of one of our own packages or a fork) moves what every other branch
+builds against, so it lands through a pull request, never a direct push to `main`. In the same commit:
+
+```bash
+mix ash_enterprise.package_refs                   # docs/packages.json refs from mix.lock
+elixir scripts/battery-pins-check.exs --sync      # then `mix deps.get` in battery/
+```
+
+Re-read each moved row's `version` and `stated_status` at the new commit. `scripts/pre-ci` fails while
+a ref is behind; pushed anyway, the site data test turns `main` red for everyone.
+
 After a rebase that touched your area, recompile and rerun your tests before pushing.
 
 ## 5. Sharing the host
@@ -133,6 +151,13 @@ Other sessions, long-running services and their databases run on the same machin
   (`pkill`, `killall`).
 - Never stop services you did not create.
 - Remove your worktree when your work has landed, and drop the test databases it created.
+- Cap your test pool (`TEST_POOL_SIZE`, section 2).
+- **A PR blocked by its own branch's cancelled push run.** A cancelled run marks its required checks
+  `cancelled`, and that blocks the merge even when the PR run passed. Rerun that push run
+  (`gh run rerun <id>`) until the `route` job has shown it prevents this on `main`.
+- **`main` is red.** One session owns the fix: the first to see it says so where the sessions
+  coordinate, and the others wait for that fix instead of opening their own. Parallel unblock PRs
+  overlap and conflict with each other.
 
 ## 6. The pre-flight gate (opt-in)
 
