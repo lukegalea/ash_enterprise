@@ -93,7 +93,9 @@ const capabilityAreas = capabilitiesData.areas.map((area) => ({
 // ---------------------------------------------------------------------------
 
 const gates = describe<string>({
-  test: 'Everything except the suite: compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems and check for retired Hex packages.',
+  route:
+    'Decides which run is a commit’s gate. A push to a ci/ branch with an open pull request at the same commit skips every other job, and the pull request’s run, which tests the merge with main, counts instead. A skipped check passes and a cancelled one blocks, so the push run is skipped rather than cancelled. Every other push and every pull request runs everything.',
+  test:'Everything except the suite: compile with warnings as errors, lint, check that generated code and catalogs are committed, scan for security problems and check for retired Hex packages.',
   'test-shards': 'The main suite, split by file across 26 runners, each shard on a database of its own.',
   'migrations-and-docs':
     'The migration round-trip and its Squawk SQL lint, the Gettext catalog check and the agent docs build, moved off the suite’s critical path into a job of their own.',

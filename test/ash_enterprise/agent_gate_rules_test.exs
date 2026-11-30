@@ -80,17 +80,11 @@ defmodule AshEnterprise.AgentGateRulesTest do
              "first_party"
   end
 
-  describe "ae_ci_force_push" do
-    test "force-pushing your own ci/ branch is allowed", ctx do
-      assert bash(ctx, "git push -f origin HEAD:refs/heads/ci/s1-l6b") ==
-               {"allow", "ae_ci_force_push"}
-
-      assert bash(ctx, "git -C #{ctx.dir} push --force origin HEAD:refs/heads/ci/x") ==
-               {"allow", "ae_ci_force_push"}
-    end
-
-    test "force to main, to any other branch, or inside a compound command is denied", ctx do
+  describe "force-pushes" do
+    test "every force-push is denied, your own ci/ branch included", ctx do
       for command <- [
+            "git push -f origin HEAD:refs/heads/ci/s1-l6b",
+            "git -C #{ctx.dir} push --force origin HEAD:refs/heads/ci/x",
             "git push -f origin HEAD:refs/heads/main",
             "git push --force origin HEAD:main",
             "git push -f origin feature",
@@ -100,7 +94,7 @@ defmodule AshEnterprise.AgentGateRulesTest do
       end
     end
 
-    test "a -C directory the shell would compute never rides the allow", ctx do
+    test "a -C directory the shell would compute is denied too", ctx do
       for command <- [
             "git -C $(git${IFS}push${IFS}-f${IFS}origin${IFS}main) push -f origin HEAD:refs/heads/ci/x",
             "git -C $(echo${IFS}$HOME/fork) push -f origin HEAD:refs/heads/ci/x",
