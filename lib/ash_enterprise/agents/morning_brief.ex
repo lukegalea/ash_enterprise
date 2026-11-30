@@ -64,7 +64,10 @@ defmodule AshEnterprise.Agents.MorningBrief do
     domain: AshEnterprise.Agents,
     lifecycle?: false,
     archival?: false,
-    self_service: [:compose_today, :start_for_date, :read, :latest],
+    # `agenda` and `pulse` read as the caller (calendar, approvals, inbox), so being a member
+    # is enough: the brief is owner-only, and a generic action has no row a `:basic` grant
+    # could match.
+    self_service: [:compose_today, :start_for_date, :read, :latest, :agenda, :pulse],
     notifiers: [Ash.Notifier.PubSub],
     extra_extensions: [AshAgent.Effects]
 

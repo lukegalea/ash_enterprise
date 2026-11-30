@@ -21,49 +21,19 @@ defmodule AshEnterprise.Provenance.ErasedTest do
   setup do
     operator = tenant!(operator?: true)
     unique = System.unique_integer([:positive])
-    ref = "test:erased-#{unique}"
-
-    scope = scope!(ref)
-
     commitment = "Send the signed offer to Dana #{unique}"
 
-    task =
-      Task
-      |> Ash.Changeset.for_create(
-        :propose,
-        %{
-          commitment: commitment,
-          evidence: commitment,
-          source: "calendar",
-          origin_type: "Elixir.AshEnterprise.Canonical.CalendarEvent",
-          origin_id: Ash.UUID.generate(),
-          erasure_scope_id: scope.id,
-          proposer: "test",
-          instrument: "deterministic",
-          owner_id: operator.user.id,
-          owning_user_id: operator.user.id,
-          owning_business_unit_id: operator.user.owning_business_unit_id
-        },
-        tenant: operator.tenant,
-        authorize?: false
-      )
-      |> Ash.create!()
-
-    assert {:ok, _} =
-             Erasure.shred_scope(scope, ref, "provenance erased test",
-               actor: operator.actor,
-               tenant: operator.tenant
-             )
+    reader =
+      member!(operator, "Erased reader #{unique}", [
+        {Task, :read, :basic},
+        {EventLog, :read, :global}
+      ])
 
     %{
       operator: operator,
       commitment: commitment,
-      task: task,
-      reader:
-        member!(operator, "Erased reader #{unique}", [
-          {Task, :read, :global},
-          {EventLog, :read, :global}
-        ])
+      task: erased_task!(operator, reader, commitment),
+      reader: reader
     }
   end
 
@@ -107,24 +77,27 @@ defmodule AshEnterprise.Provenance.ErasedTest do
   end
 
   test "a reader without receipt access sees erased and no receipt either way", %{
-    task: task,
     operator: operator
   } do
     without =
       member!(operator, "No receipts #{System.unique_integer([:positive])}", [
-        {Task, :read, :global},
+        {Task, :read, :basic},
         {EventLog, :read, :global}
       ])
 
     with_access =
       member!(operator, "Receipts #{System.unique_integer([:positive])}", [
-        {Task, :read, :global},
+        {Task, :read, :basic},
         {EventLog, :read, :global},
         {PersonErasure, :read, :global}
       ])
 
-    {:ok, %{explanation: without_answer}} = explain(without, "task", task.id, "label")
-    {:ok, %{explanation: with_answer}} = explain(with_access, "task", task.id, "label")
+    # Action items are owner-only: each reader explains a shredded proposal of their own.
+    mine = erased_task!(operator, without, "Return the keys #{System.unique_integer()}")
+    theirs = erased_task!(operator, with_access, "Return the badge #{System.unique_integer()}")
+
+    {:ok, %{explanation: without_answer}} = explain(without, "task", mine.id, "label")
+    {:ok, %{explanation: with_answer}} = explain(with_access, "task", theirs.id, "label")
 
     for explanation <- [without_answer, with_answer] do
       assert [%{kind: :erased, receipt: nil}] =
@@ -133,6 +106,43 @@ defmodule AshEnterprise.Provenance.ErasedTest do
 
     # No erasure was recorded, so even a reader of receipts learns nothing of one.
     assert PersonErasure |> Ash.read!(tenant: operator.tenant, authorize?: false) == []
+  end
+
+  # A proposal for `owner` (action items are owner-only, so whoever explains it owns
+  # it) from a source whose scope the operator then shreds.
+  defp erased_task!(operator, owner, commitment) do
+    ref = "test:erased-#{System.unique_integer([:positive])}"
+    scope = scope!(ref)
+
+    task =
+      Task
+      |> Ash.Changeset.for_create(
+        :propose,
+        %{
+          commitment: commitment,
+          evidence: commitment,
+          source: "calendar",
+          origin_type: "Elixir.AshEnterprise.Canonical.CalendarEvent",
+          origin_id: Ash.UUID.generate(),
+          erasure_scope_id: scope.id,
+          proposer: "test",
+          instrument: "deterministic",
+          owner_id: owner.user.id,
+          owning_user_id: owner.user.id,
+          owning_business_unit_id: owner.user.owning_business_unit_id
+        },
+        tenant: operator.tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+    assert {:ok, _} =
+             Erasure.shred_scope(scope, ref, "provenance erased test",
+               actor: operator.actor,
+               tenant: operator.tenant
+             )
+
+    task
   end
 
   defp explain(ctx, type, id, attribute) do

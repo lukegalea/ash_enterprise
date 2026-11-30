@@ -28,15 +28,17 @@ defmodule AshEnterprise.Provenance.AuditEvidenceTest do
     org = Ash.UUID.generate()
     unique = System.unique_integer([:positive])
 
-    task = task!(org, "Task #{unique}")
     admin = tenant!(organization_id: org)
 
     reader =
       member!(admin, "Auditor #{unique}", [
-        {Task, :read, :global},
+        {Task, :read, :basic},
         {EventLog, :read, :global},
         {User, :read, :global}
       ])
+
+    # Action items are owner-only: the auditor explains their own.
+    task = task!(org, reader.user.id, "Task #{unique}")
 
     %{admin: admin, org: org, reader: reader, task: task, unique: unique}
   end
@@ -110,10 +112,11 @@ defmodule AshEnterprise.Provenance.AuditEvidenceTest do
 
   test "a reader without the audit grant gets no such gap", %{
     admin: admin,
-    task: task,
+    org: org,
     unique: unique
   } do
-    reader = member!(admin, "No audit #{unique}", [{Task, :read, :global}])
+    reader = member!(admin, "No audit #{unique}", [{Task, :read, :basic}])
+    task = task!(org, reader.user.id, "Task #{unique}")
 
     {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "title")
 
@@ -132,10 +135,10 @@ defmodule AshEnterprise.Provenance.AuditEvidenceTest do
 
   defp step(explanation, relation), do: Enum.find(explanation.steps, &(&1.relation == relation))
 
-  # A real task row, written directly: no audit event of its own, so the one
-  # this test plants is the newest that changed `title`.
-  defp task!(org, title) do
-    owner = Ecto.UUID.dump!(Ash.UUID.generate())
+  # A real task row owned by `owner_id`, written directly: no audit event of its
+  # own, so the one this test plants is the newest that changed `title`.
+  defp task!(org, owner_id, title) do
+    owner = Ecto.UUID.dump!(owner_id)
 
     [[id]] =
       Repo.query!(
