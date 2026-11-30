@@ -15,6 +15,25 @@ defmodule AshBrowserTests.Fixture.Migration do
   def down, do: :ok
 end
 
+defmodule AshBrowserTests.Fixture.GadgetMigration do
+  @moduledoc false
+  # A migration of its own, so a database the first one already built gains the
+  # table too.
+  use Ecto.Migration
+
+  def up do
+    create table(:gadgets, primary_key: false) do
+      add(:id, :uuid, primary_key: true)
+      add(:name, :text, null: false)
+      add(:kind, :text, null: false)
+      add(:note, :text)
+      add(:inserted_at, :utc_datetime_usec, null: false)
+    end
+  end
+
+  def down, do: :ok
+end
+
 defmodule AshBrowserTests.Fixture.Repo do
   @moduledoc false
   use AshPostgres.Repo, otp_app: :ash_browser_tests, warn_on_missing_ash_functions?: false
@@ -81,6 +100,89 @@ defmodule AshBrowserTests.Fixture.Widget do
 
     action :activate do
       visible_when(active: false)
+    end
+  end
+end
+
+defmodule AshBrowserTests.Fixture.Gadget do
+  @moduledoc false
+  # The surface the form journeys act on: a searched table whose rows open by a
+  # primary action, and a stepped form that creates and edits a gadget.
+  # `JourneyGadgetsLive` draws what its manifest names.
+  use Ash.Resource,
+    domain: AshBrowserTests.Fixture.Domain,
+    data_layer: AshPostgres.DataLayer,
+    extensions: [AshA2ui]
+
+  postgres do
+    table("gadgets")
+    repo(AshBrowserTests.Fixture.Repo)
+  end
+
+  attributes do
+    uuid_primary_key(:id)
+
+    attribute(:name, :string,
+      allow_nil?: false,
+      public?: true,
+      constraints: [max_length: 20]
+    )
+
+    attribute(:kind, :atom,
+      allow_nil?: false,
+      public?: true,
+      default: :tool,
+      constraints: [one_of: [:tool, :toy]]
+    )
+
+    attribute(:note, :string, public?: true)
+    create_timestamp(:inserted_at)
+  end
+
+  actions do
+    defaults([:read])
+
+    create :create do
+      primary?(true)
+      accept([:name, :kind, :note])
+
+      # A rule only the server knows: what a journey's fill casts, it refuses.
+      validate(match(:name, ~r/^[A-Z]/), message: "must start with a capital letter")
+    end
+
+    update :update do
+      primary?(true)
+      accept([:name, :kind, :note])
+    end
+  end
+
+  a2ui do
+    surface_id("gadgets")
+    title("Gadgets")
+
+    query :gadgets_query do
+      search_fields([:name])
+    end
+
+    component :table, :gadgets do
+      fields([:name, :kind])
+      query(:gadgets_query)
+
+      primary_action do
+        label("Open")
+      end
+    end
+
+    component :form do
+      fields([:name, :kind, :note])
+
+      step :what do
+        fields([:name])
+      end
+
+      step :how do
+        fields([:kind, :note])
+      end
     end
   end
 end
@@ -292,6 +394,219 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
   end
 end
 
+defmodule AshBrowserTests.Fixture.JourneyGadgetsLive do
+  @moduledoc false
+  # The gadgets as the admin catalog would draw them, with the anchors their
+  # manifest names: a search box that applies on Enter, rows that open by their
+  # primary action and carry an Edit control, a create control, and a stepped
+  # form whose current step alone renders, with Next, Back and submit controls.
+  # A value the server refuses marks its input `aria-invalid` and names the
+  # error, on the step that owns the field.
+  #
+  # `?omit=<anchor>` leaves one anchor out (`start_create`, `next`, `back`,
+  # `submit`, `primary`, `search` or `field_note`), so a journey can be shown
+  # failing at the step that needs it.
+  use Phoenix.LiveView
+
+  require Ash.Query
+
+  alias AshBrowserTests.Fixture.Gadget
+
+  @impl true
+  def mount(params, _session, socket) do
+    manifest = AshA2ui.Manifest.for_surface(Gadget, catalog: :admin_v1)
+
+    {:ok,
+     assign(socket,
+       table: hd(manifest.tables),
+       forms: Map.new(manifest.forms, &{&1.mode, &1}),
+       omit: params["omit"],
+       search: "",
+       gadgets: if(connected?(socket), do: read_gadgets(""), else: []),
+       opened: nil,
+       form: nil
+     )}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <h1 id="title">Gadgets</h1>
+    <form :if={@omit != "search"} id="search" phx-submit="search">
+      <div {anchor(@table.search.selector)}>
+        <label for="search-box">{@table.search.label}</label>
+        <input id="search-box" name="q" value={@search} />
+      </div>
+    </form>
+    <span :if={@omit != "start_create"} {anchor(@forms.create.open_selector)}>
+      <button type="button" phx-click="start_create">{@forms.create.open_label}</button>
+    </span>
+    <table data-a2ui-id={@table.component_id}>
+      <tbody>
+        <tr :for={gadget <- @gadgets} data-a2ui-row-id={gadget.id}>
+          <td>{gadget.name}</td>
+          <td>{gadget.kind}</td>
+          <td>
+            <span :if={@omit != "primary"} {anchor(@table.primary_action.selector)}>
+              <button type="button" phx-click="open" phx-value-id={gadget.id}>
+                {@table.primary_action.label}
+              </button>
+            </span>
+            <span {anchor(@forms.update.open_selector)}>
+              <button type="button" phx-click="start_edit" phx-value-id={gadget.id}>
+                {@forms.update.open_label}
+              </button>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p :if={@opened} id="opened">Opened {@opened.name}</p>
+    <section :if={@form} id="gadget-form">
+      <% spec = @forms[@form.mode] %>
+      <% step = Enum.at(spec.steps, @form.step) %>
+      <div {anchor(step.selector)}>
+        <h2>{step.title}</h2>
+        <form id="gadget-fields" phx-change="change" phx-submit="noop">
+          <div
+            :for={field <- Enum.filter(spec.fields, &(&1.name in step.fields))}
+            {if(@omit == "field_" <> to_string(field.name), do: [], else: anchor(field.selector))}
+          >
+            <label for={"gadget-" <> to_string(field.name)}>{field.label}</label>
+            <select
+              :if={field.widget == :choice_picker}
+              id={"gadget-" <> to_string(field.name)}
+              name={field.name}
+              {invalid(@form.errors, field.name)}
+            >
+              <option
+                :for={option <- field.options}
+                value={option.value}
+                selected={option.value == @form.values[to_string(field.name)]}
+              >
+                {option.label}
+              </option>
+            </select>
+            <input
+              :if={field.widget != :choice_picker}
+              id={"gadget-" <> to_string(field.name)}
+              name={field.name}
+              value={@form.values[to_string(field.name)]}
+              {invalid(@form.errors, field.name)}
+            />
+            <div
+              :if={@form.errors[to_string(field.name)]}
+              id={"gadget-" <> to_string(field.name) <> "-error"}
+            >
+              {@form.errors[to_string(field.name)]}
+            </div>
+          </div>
+        </form>
+      </div>
+      <span :if={step.back_selector && @omit != "back"} {anchor(step.back_selector)}>
+        <button type="button" phx-click="back">{step.back_label}</button>
+      </span>
+      <span :if={step.next_selector && @omit != "next"} {anchor(step.next_selector)}>
+        <button type="button" phx-click="next">{step.next_label}</button>
+      </span>
+      <span :if={is_nil(step.next_selector) && @omit != "submit"} {anchor(spec.submit_selector)}>
+        <button type="button" phx-click="submit">{spec.submit_label}</button>
+      </span>
+    </section>
+    """
+  end
+
+  # `[name="value"]`, a manifest selector, as the attribute it names.
+  defp anchor(selector) do
+    case Regex.run(~r/^\[([a-z0-9-]+)(?:="([^"]*)")?\]$/, selector, capture: :all_but_first) do
+      [name, value] -> [{name, value}]
+      [name] -> [{name, true}]
+    end
+  end
+
+  defp invalid(errors, name) do
+    if errors[to_string(name)],
+      do: [{"aria-invalid", "true"}, {"aria-describedby", "gadget-#{name}-error"}],
+      else: []
+  end
+
+  @impl true
+  def handle_event("search", %{"q" => text}, socket),
+    do: {:noreply, assign(socket, search: text, gadgets: read_gadgets(text))}
+
+  def handle_event("open", %{"id" => id}, socket),
+    do: {:noreply, assign(socket, :opened, Ash.get!(Gadget, id, authorize?: false))}
+
+  def handle_event("start_create", _params, socket),
+    do: {:noreply, assign(socket, :form, new_form(:create, nil, %{"kind" => "tool"}))}
+
+  def handle_event("start_edit", %{"id" => id}, socket) do
+    gadget = Ash.get!(Gadget, id, authorize?: false)
+    values = %{"name" => gadget.name, "kind" => to_string(gadget.kind), "note" => gadget.note}
+    {:noreply, assign(socket, :form, new_form(:update, gadget, values))}
+  end
+
+  def handle_event("change", params, socket) do
+    values = Map.merge(socket.assigns.form.values, Map.take(params, ["name", "kind", "note"]))
+    {:noreply, update(socket, :form, &%{&1 | values: values})}
+  end
+
+  def handle_event("noop", _params, socket), do: {:noreply, socket}
+  def handle_event("next", _params, socket), do: {:noreply, move(socket, 1)}
+  def handle_event("back", _params, socket), do: {:noreply, move(socket, -1)}
+
+  def handle_event("submit", _params, socket) do
+    %{mode: mode, record: record, values: values} = socket.assigns.form
+
+    changeset =
+      case mode do
+        :create -> Ash.Changeset.for_create(Gadget, :create, values, authorize?: false)
+        :update -> Ash.Changeset.for_update(record, :update, values, authorize?: false)
+      end
+
+    case save(changeset, mode) do
+      {:ok, _gadget} ->
+        {:noreply, assign(socket, form: nil, gadgets: read_gadgets(socket.assigns.search))}
+
+      {:error, error} ->
+        {:noreply, refuse(socket, error)}
+    end
+  end
+
+  defp save(changeset, :create), do: Ash.create(changeset)
+  defp save(changeset, :update), do: Ash.update(changeset)
+
+  # The refused fields, on the earliest step that owns one of them.
+  defp refuse(socket, error) do
+    errors =
+      for %{field: field} = error <- Ash.Error.to_error_class(error).errors,
+          field != nil,
+          into: %{},
+          do: {to_string(field), error.message}
+
+    steps = socket.assigns.forms[socket.assigns.form.mode].steps
+
+    step =
+      Enum.find_index(steps, fn step ->
+        Enum.any?(step.fields, &Map.has_key?(errors, to_string(&1)))
+      end) || socket.assigns.form.step
+
+    update(socket, :form, &%{&1 | errors: errors, step: step})
+  end
+
+  defp move(socket, by), do: update(socket, :form, &%{&1 | step: &1.step + by, errors: %{}})
+
+  defp new_form(mode, record, values),
+    do: %{mode: mode, record: record, values: values, step: 0, errors: %{}}
+
+  defp read_gadgets(text) do
+    Gadget
+    |> Ash.Query.filter(contains(name, ^text))
+    |> Ash.Query.sort(:name)
+    |> Ash.read!(authorize?: false)
+  end
+end
+
 defmodule AshBrowserTests.Fixture.BusyLive do
   @moduledoc false
   # A page that never settles: something on it stays busy.
@@ -352,6 +667,7 @@ defmodule AshBrowserTests.Fixture.Router do
 
     live("/widgets", WidgetsLive)
     live("/journey/widgets", JourneyWidgetsLive)
+    live("/journey/gadgets", JourneyGadgetsLive)
     live("/busy", BusyLive)
     live("/whoami", WhoamiLive)
     live("/plain", PlainLive)

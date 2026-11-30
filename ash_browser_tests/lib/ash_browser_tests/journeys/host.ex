@@ -38,11 +38,12 @@ defmodule AshBrowserTests.Journeys.Host do
 
   @doc """
   Asserts, for `expect audit: true`, the audit row one of the step's row actions
-  wrote: by `acted.action` of `acted.resource`, about `acted.record` (the bound
-  record the row action was performed on), under the step's correlation id
-  `correlation_id`, and written no earlier than `acted.since`, when the step
-  began. Called once per row action of the step. Raises
-  `ExUnit.AssertionError` when there is no such row.
+  or form submits wrote: by `acted.action` of `acted.resource`, about
+  `acted.record` (the bound record the row action was performed on, or the
+  record the form wrote), under the step's correlation id `correlation_id`, and
+  written no earlier than `acted.since`, when the step began. Called once per
+  row action and form submit of the step. Raises `ExUnit.AssertionError` when
+  there is no such row.
 
   A correlation id can outlive a step (a LiveView may keep one for its whole
   life), so a row is the proof only when its action, its record and its time
@@ -60,6 +61,20 @@ defmodule AshBrowserTests.Journeys.Host do
             ) :: any()
 
   @doc """
+  The record a create form's submit wrote, for `submit … as:` and for `expect
+  audit: true` on that submit: by `acted.action` of `acted.resource`, written no
+  earlier than `acted.since`, when the step began. A page shows no record's id,
+  so only the host can find it (by its audit row, say). Raises
+  `ExUnit.AssertionError` when there is not exactly one such record.
+
+  An edit form's record needs no lookup: it is the row the step opened.
+  """
+  @callback created(
+              acted :: %{resource: module(), action: atom(), since: DateTime.t()},
+              context :: map()
+            ) :: struct()
+
+  @doc """
   The strings a figured region shows that are data, not interface copy: what the
   world's records say (`bindings`, by binding name) and the product's own name.
   The pseudo-locale run (`AshBrowserTests.Journeys`) does not count them as
@@ -67,5 +82,5 @@ defmodule AshBrowserTests.Journeys.Host do
   """
   @callback visible_data(bindings :: %{atom() => term()}) :: [String.t()]
 
-  @optional_callbacks mask: 1, assert_audit: 3, visible_data: 1
+  @optional_callbacks mask: 1, assert_audit: 3, created: 2, visible_data: 1
 end

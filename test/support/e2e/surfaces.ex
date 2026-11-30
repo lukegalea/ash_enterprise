@@ -23,7 +23,8 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
 
   ## Documented by a journey
 
-  The same surfaces and row actions have a second account
+  The same surfaces, their row actions, and the forms and primary actions of
+  their A2UI manifests have a second account
   (`AshBrowserTests.Journeys.assert_documented!/3`, run by
   `AshEnterprise.JourneyLedgerTest`): each is walked by a journey whose approved
   run the lock still holds current, or carries an `:undocumented` waiver below
@@ -43,8 +44,8 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
 
   ## Row actions and their audit rows
 
-  The A2UI row actions of `@row_actions_adopted` are generated tests too, and the
-  ledger holds them. Each asserts the chain from the server's `handle_event` to the
+  The A2UI row actions of the surfaces in `@manifests_adopted` are generated tests
+  too, and the ledger holds them. Each asserts the chain from the server's `handle_event` to the
   Ash action (there is no browser span to root it at), then `assert_audit/2`: an
   `audit_events` row for the record the action changed, with the action's name,
   carrying that `handle_event` span's correlation id. The span shows the request
@@ -66,18 +67,26 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
-  # The adopted set, by registry key: the day surfaces a seeded tenant admin can
+  # The adopted set, by registry key: the surfaces a seeded tenant admin can
   # open with no further fixtures, because `DailyFixtures` already furnishes
-  # them.
+  # them (the day surfaces), or because they list the organization's own setup
+  # (teams, roles, business units).
   #
   # `/app` (the launcher) is deliberately absent: it is a plain route, not a
   # registry surface, so there is no key to name it by.
-  @adopted [:today, :calendar, :inbox, :users]
+  @adopted [:today, :calendar, :inbox, :users, :teams, :roles, :business_units]
 
-  # The adopted surfaces whose row actions are adopted too. Today's and the inbox's
-  # approvals are not yet: adopting them needs a seeded approval per action, so their
-  # row actions are left out of the manifest rather than generated and failing.
-  @row_actions_adopted %{"users" => AshEnterpriseWeb.A2ui.UserUI}
+  # The adopted surfaces whose A2UI manifests are adopted too: their row actions
+  # are generated tests, and their row actions, forms and primary actions are in
+  # the documentation account. Today's and the inbox's approvals are not yet:
+  # adopting them needs a seeded approval per action, so their row actions are
+  # left out of the manifest rather than generated and failing.
+  @manifests_adopted %{
+    "users" => AshEnterpriseWeb.A2ui.UserUI,
+    "teams" => AshEnterpriseWeb.A2ui.TeamUI,
+    "roles" => AshEnterpriseWeb.A2ui.RoleUI,
+    "business_units" => AshEnterpriseWeb.A2ui.BusinessUnitUI
+  }
 
   # The generator's default surface chain is `[browser_connect(), live_mount()]`
   # — rooted at a span the *browser* emits. This application has no browser
@@ -141,7 +150,32 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
       {:undocumented, :action, {"users", "row:table.activate"},
        "Activating brings back someone who was deactivated, such as a returning " <>
          "contractor. The offboarding journey ends once access is revoked; bringing " <>
-         "a person back is a goal of its own, and no journey is written for it yet."}
+         "a person back is a goal of its own, and no journey is written for it yet."},
+      {:undocumented, :surface, "teams",
+       "The teams journey (create_and_rename_a_team) is declared but has no approved " <>
+         "run yet: it is approved from the Journeys job of this change's CI run, and " <>
+         "this waiver goes in the same change as that approval."},
+      {:undocumented, :surface, "roles",
+       "A role is a named bundle of privileges, and what a new one allows only shows " <>
+         "once someone holds it and opens what it grants. Setting one up is a goal " <>
+         "that spans roles and people, and no journey is written for it yet."},
+      {:undocumented, :action, {"roles", "form:form.create"},
+       "Creating a role belongs to that access-setup goal: a role nobody holds " <>
+         "changes nothing a reader could see in a figure."},
+      {:undocumented, :action, {"roles", "form:form.update"},
+       "Renaming or redescribing a role changes it for everyone who holds it, which " <>
+         "a guide should show from a holder's side; the world seeds no holder of a " <>
+         "custom role."},
+      {:undocumented, :surface, "business_units",
+       "Business units are the hierarchy that authorization depth expands over. " <>
+         "What a new unit changes is who sees whose records, which needs people " <>
+         "placed in it; the journey world places everyone in the root unit."},
+      {:undocumented, :action, {"business_units", "form:form.create"},
+       "Adding a unit under the root only matters once people and records move into " <>
+         "it, and no journey moves anyone between units yet."},
+      {:undocumented, :action, {"business_units", "form:form.update"},
+       "Editing a unit's division name or cost center is bookkeeping with no visible " <>
+         "effect elsewhere in the app, so a guide for it would only repeat the form."}
     ]
   end
 
@@ -160,7 +194,7 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
   # admin signs in with.
   @impl AshBrowserTests.A2uiManifest
   def manifest(surface_id) do
-    case Map.fetch(@row_actions_adopted, surface_id) do
+    case Map.fetch(@manifests_adopted, surface_id) do
       {:ok, ui} -> Manifest.for_surface(ui, AshEnterpriseWeb.Locale.a2ui_opts("en"))
       :error -> nil
     end

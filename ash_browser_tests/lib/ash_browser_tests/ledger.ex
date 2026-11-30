@@ -22,6 +22,10 @@ defmodule AshBrowserTests.Ledger do
   same waiver list as the exercise waivers, and each account reads only its own
   kind. A journey names a surface by its registry id (`:people` is `"people"`)
   and a row action by its manifest id, as the generator does (`"row:<id>"`).
+  The account also holds what a surface's A2UI manifest declares beyond row
+  actions (`AshBrowserTests.Journeys.manifest_actions/1`): each form, walked
+  by filling, stepping through or submitting it (`"form:<form id>"`), and each
+  table's primary action, walked by opening a row (`"primary:<table id>"`).
 
   An `:undocumented` waiver goes stale like any other: when it names nothing
   declared, or something a journey now walks.

@@ -309,7 +309,7 @@ end
 test-only, beside its journeys. `AshBrowserTests.Journeys.Host` is the browser half
 of the host's side: the path that opens each surface, sign-in, the manifest options a
 surface renders with in a locale, the selector of each masked region, the data its
-figures show, and the audit assertion. The surface registry, personas and world come from the journey module.
+figures show, the audit assertion, and the record a create form wrote. The surface registry, personas and world come from the journey module.
 
 Each test checks the journey against its surfaces, seeds its world, and signs every
 persona in on a browser context of its own (one sandbox, one test key, a failure
@@ -320,14 +320,26 @@ capture per context). Then, step by step, as the step's persona:
   never the next;
 - row actions go through `RowActions.perform/4` on the bound record's
   `data-a2ui-row-id`; a confirmation stays open while the step captures it;
+- the form kinds go through `AshBrowserTests.Forms`, by the anchors the surface's
+  manifest names (its `forms`, `tables` and `locators`), through shadow roots, on a
+  settled page: `fill` opens the form if it is not open (an edit form in the row
+  `open_row` opened) and fills each field by its widget; `next_step` and `back` move a
+  stepped form by the current step's Next and Back controls; `submit` presses the
+  form's submit control and fails, with the field and its error, when the server
+  refuses a value; `open_row` opens the bound record's row by the table's primary
+  action, or by clicking it; `search` types into the table's search box and presses
+  Enter; `expect shows:` waits for each section or field. An anchor that never renders
+  fails the step that needed it, naming it;
+- `submit … as:` binds the record a create form wrote, which the host finds
+  (`created/2`, by its audit row, say): a page shows no record's id;
 - every figure and every expectation first waits for the page to settle
   (`Settle.wait!/2`); a page that does not settle fails the step with the state it saw,
   and is never captured;
 - a figure is captured under one fixed framing (`Journeys.framing/1`), masked, with its
   file and raster hashes and the highlighted row's box;
 - `expect audit: true` asks the host's `assert_audit/3` for the row each of the step's
-  row actions wrote: that action, about that record, under the step's correlation id,
-  since the step began;
+  row actions and form submits wrote: that action, about that record, under the step's
+  correlation id, since the step began;
 - when the step is done, a console error, page error or 5xx that any persona's context
   reported during it fails the step (unless the test is tagged
   `allow_browser_failures: true`).
@@ -360,7 +372,11 @@ env:
 The ledger has a second account for them: every surface and action is walked by a
 journey whose approved run the lock still holds current in every locale
 (`AshJourneys.Lock.check/4`), or carries an `{:undocumented, …}` waiver with a reason of
-its own. A journey that is unapproved, stale, altered or drifted walks nothing, and the
+its own. Beside its row actions, a surface's actions here are the forms and table
+primary actions of its manifest (`"form:<id>"` and `"primary:<table id>"`,
+`AshBrowserTests.Journeys.manifest_actions/1`), which a journey walks by filling or
+submitting the form and by opening a row. A journey that is unapproved, stale,
+altered or drifted walks nothing, and the
 failure names it. Two waivers of one thing fail, and so do waivers that share a reason,
 so a waiver list cannot be mapped from a registry. It needs no browser.
 

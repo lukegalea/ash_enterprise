@@ -833,7 +833,8 @@ config :ash_a2ui, catalog: :admin_v1
 # ash_journeys.lock --check` and `mix ash_journeys.gettext.extract
 # --check-up-to-date` in `check`, `approve`, `impact` and `export`; and for
 # `journey:` references in docs/controls.json.
-config :ash_journeys, journeys: [AshEnterprise.Journeys.Offboarding]
+config :ash_journeys,
+  journeys: [AshEnterprise.Journeys.Offboarding, AshEnterprise.Journeys.Teams]
 
 # The CI job that walks the journeys (.github/workflows/ci.yml, `journeys`). `mix
 # ash_journeys.approve ci-<run id>` approves a run only when this job of that CI
