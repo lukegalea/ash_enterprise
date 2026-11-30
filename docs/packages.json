@@ -526,7 +526,7 @@
       "adr": null,
       "declared": "direct",
       "only": null,
-      "ref": "e4f91c3a40f4a655ed70cd757e4fc900226a277d",
+      "ref": "51ecd258a577f6cfe94ee732a36ceab75fac82ac",
       "version": "0.1.0",
       "stated_status": "Early: the API will change.",
       "maturity": "used-and-tested-here",
@@ -539,7 +539,7 @@
       ],
       "hex_name": "free (checked on hex.pm 2026-11-26).",
       "hex_path": "After ash_a2ui, an optional dependency, reaches Hex.",
-      "carry": "Pinned by `ref:`; the declarations live in lib/ash_enterprise/journeys/, and `mix ash_journeys.lock --check` fails when a journey is newer than its approved run (its declaration, the pinned browser build, or a text or label of the surface it walks), so such a change needs a re-approved run."
+      "carry": "Pinned by `ref:`; the declarations live in lib/ash_enterprise/journeys/, and `mix ash_journeys.lock --check` fails when a journey is newer than its approved run (its declaration, the pinned browser build, or a text or label of the surface it walks), so such a change needs a re-approved run, taken only from a CI job that passed on its first attempt (`config :ash_journeys, ci_job:`)."
     },
     {
       "name": "ash_planning",
