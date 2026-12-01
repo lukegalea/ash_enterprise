@@ -28,6 +28,10 @@ defmodule AshEnterprise.Journeys.ApprovedHashesTest do
     # version 2's when that was approved.
     {"revoke_a_leavers_access", 1} =>
       "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
+    # Approved from CI run 46721651124 (2026-12-01), en and fr: the deactivate step
+    # also expects the offboarding review to wait.
+    {"revoke_a_leavers_access", 2} =>
+      "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
     # First approved in #193 (2026-11-30), en and fr.
     {"create_and_rename_a_team", 1} =>
       "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137"

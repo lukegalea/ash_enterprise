@@ -117,11 +117,11 @@
           "attempt": 1,
           "conclusion": "success",
           "job": "Journeys (advisory)",
-          "job_id": 139828092509,
-          "run_id": 45796414469,
-          "tree": "ca123acdf5e2ef2980373dc131f4531b32238d86"
+          "job_id": 142909342101,
+          "run_id": 46721651124,
+          "tree": "f412133a3aab06a9d80e50f04ced4ec40c19dd51"
         },
-        "commit": "9bd2f0b1523fe9fcd85629806d01283d68f8efcb",
+        "commit": "febf401a0a9707bb8c30542427ae6abdad739adf",
         "environment": "test",
         "figures": {
           "deactivate.confirm": {
@@ -153,10 +153,10 @@
             "width": 1280
           }
         },
-        "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
-        "manifest_sha256": "7860092c0d6c748801508263f3cb72b9008be32cec2d682ac4aa71c6ef9322be",
-        "run": "ci-45796414469",
-        "version": 1
+        "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+        "manifest_sha256": "04d58f18fd85220c6d7075914bf012149055d2c8e954291fc734fac15c319a34",
+        "run": "ci-46721651124",
+        "version": 2
       },
       "fr": {
         "browser": {
@@ -167,11 +167,11 @@
           "attempt": 1,
           "conclusion": "success",
           "job": "Journeys (advisory)",
-          "job_id": 140491868389,
-          "run_id": 45994932434,
-          "tree": "4f1c916510304ce33aa0439f62d908dc8cea090e"
+          "job_id": 142909342101,
+          "run_id": 46721651124,
+          "tree": "f412133a3aab06a9d80e50f04ced4ec40c19dd51"
         },
-        "commit": "7337b7a8cb7f262496ed258fa8c075f0e3e65486",
+        "commit": "febf401a0a9707bb8c30542427ae6abdad739adf",
         "environment": "test",
         "figures": {
           "deactivate.confirm": {
@@ -203,10 +203,10 @@
             "width": 1280
           }
         },
-        "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
-        "manifest_sha256": "19589dcc1f9089b361b7d3f53e28b7b2d34109b6456e6b857b667c7433baa710",
-        "run": "ci-45994932434",
-        "version": 1
+        "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+        "manifest_sha256": "fc04839068fc7423a0d5c54fea7b1b44e1dc1f049af54fd6d90ea0e4b863ef10",
+        "run": "ci-46721651124",
+        "version": 2
       }
     }
   },

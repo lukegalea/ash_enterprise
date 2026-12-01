@@ -4,8 +4,8 @@
     "name": "chromium",
     "version": "158.0.8127.18"
   },
-  "commit": "9bd2f0b1523fe9fcd85629806d01283d68f8efcb",
-  "declaration_hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
+  "commit": "febf401a0a9707bb8c30542427ae6abdad739adf",
+  "declaration_hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
   "environment": "test",
   "format": 2,
   "framing": {
@@ -22,7 +22,7 @@
   "journey": "revoke_a_leavers_access",
   "locale": "en",
   "retries": 0,
-  "run_id": "ci-45796414469",
+  "run_id": "ci-46721651124",
   "status": "passed",
   "steps": [
     {
@@ -30,8 +30,8 @@
       "attempts": 1,
       "correlation_id": null,
       "cursor": {
-        "from": 5,
-        "to": 66
+        "from": 0,
+        "to": 0
       },
       "error": null,
       "figures": [],
@@ -45,8 +45,8 @@
       "attempts": 1,
       "correlation_id": null,
       "cursor": {
-        "from": 66,
-        "to": 131
+        "from": 0,
+        "to": 0
       },
       "error": null,
       "figures": [
@@ -74,10 +74,10 @@
     {
       "actor": "admin",
       "attempts": 1,
-      "correlation_id": "5f0f2860-ed2f-4b16-9d19-c3a9909e43a6",
+      "correlation_id": "49c2d403-177d-4d4b-8807-38c9cd04498c",
       "cursor": {
-        "from": 131,
-        "to": 186
+        "from": 0,
+        "to": 81
       },
       "error": null,
       "figures": [
@@ -105,67 +105,76 @@
       "label": "03-deactivate",
       "name": "deactivate",
       "span_ids": [
-        "65e9d0231d67303e",
-        "e134abbcfa7792d5",
-        "48359f5eaa75a757",
-        "cd16b4e11a048334",
-        "e3dc9442a93d557d",
-        "fd0ac8171ad591ad",
-        "c35be38f2781be9e",
-        "b8e0737b4447c8d0",
-        "cda9f75ee0b014fd",
-        "01ddbc47248276cf",
-        "532b4e3e360b2895",
-        "aec3301a0e45fbf4",
-        "752670d75ce7c876",
-        "e0ae6164592b8897",
-        "ac456c5f24552363",
-        "87add231555d2238",
-        "7f7cf153c32010eb",
-        "9cd84a75ed2c38fa",
-        "863b3137040535b9",
-        "4f9d43ec8efa9c02",
-        "0f2ec1d07695d155",
-        "73e20686a652f0bc",
-        "1a1767fd9d870362",
-        "e3651cb40c5e526e",
-        "be97c42305068579",
-        "1bd37ca0e084aa22",
-        "c72ce6b6f1e6e6d7",
-        "12c59511a33c71fd",
-        "4d7ec860c829aa2e",
-        "ebbc1486fb0bae45",
-        "8554db59f822819b",
-        "b7104c9b3dd67cae",
-        "9e56addc2618cd12",
-        "c6a2871bc0e12c0c",
-        "fb26e3036e682ece",
-        "ac0b7fdd89afcfd2",
-        "eae9d78fe4802a4e",
-        "591d848b097365d8",
-        "8bdff2493aa24f08",
-        "8e89f84c50aa293a",
-        "49113d0619426f44",
-        "c8f2188a8e7d4543",
-        "2fbb0fa7ef38c32a",
-        "a662a8be3f0abbdd",
-        "3dfa0b64bc5bb288",
-        "5895e686c3bb2514",
-        "fdc62257b0d092ea",
-        "e2e036b9c2c2f908",
-        "24c3533b8b7df80d",
-        "e00d75326b5546f3",
-        "e8dc774f11cf218e"
+        "90d95d5bf3e519dc",
+        "055d603be9930103",
+        "5e6a33da118268e5",
+        "0c856d139324678e",
+        "82f18d45642cf4de",
+        "0b40c01bd652cd25",
+        "a910e89582203a56",
+        "ef5c19ebaca18ebc",
+        "2e93af02519b0a14",
+        "b01305c456849dc3",
+        "562e7ec0f8a932b9",
+        "9bf11020a58fd568",
+        "413f99c7186bc603",
+        "1f60ac4bfafb1ed5",
+        "64c33e32d1111159",
+        "963596aa2cfdb363",
+        "8e3f0488f624df06",
+        "60a45b1a41ac4139",
+        "27e9fd66aca72a8c",
+        "35166ddbf5543e7e",
+        "86e34cb492c9321a",
+        "ea04bb2f971cd904",
+        "254f6e9fe7fa4c7d",
+        "68d09123eddc492d",
+        "eafbd79ae492f573",
+        "7f73067c26c0a318",
+        "0555f429f7b89b4c",
+        "0bf696083b27bf03",
+        "ca478942f77ad393",
+        "7060c876a6cc876c",
+        "ef13d12387b90cca",
+        "11cc0aa6bb0b840f",
+        "97b7f79a9a868a2f",
+        "4e47d19f49e14c6e",
+        "35a0df329b769847",
+        "04078ed05ad0cb98",
+        "47d26f36b79aea7f",
+        "8a63de1476c7a3b7",
+        "46be1f28dc781537",
+        "6cddbb516b8301dd",
+        "3211b7b4904fc5ad",
+        "a37db693ec779ab5",
+        "18af914602285c4d",
+        "22e17e10a0424fd6",
+        "65194a681a352bd9",
+        "5f2167e41119d39d",
+        "688a7221bb00b47e",
+        "080a9b5b7741aebd",
+        "a3681aa2bff92f65",
+        "bf89c4cc1459095d",
+        "c23a6da746f55ff7"
       ],
-      "status": "passed"
+      "status": "passed",
+      "tasks": [
+        {
+          "instance": "7b701b66-623a-495a-9a75-801a5f56ba62",
+          "process": "accounts.offboard_leaver",
+          "state": "waiting",
+          "subject": "leaver",
+          "task": "Review"
+        }
+      ]
     },
     {
       "actor": "leaver",
       "attempts": 1,
       "correlation_id": null,
       "cursor": {
-        "from": 186,
-        "to": 196
+        "from": 81,
+        "to": 91
       },
       "error": null,
       "figures": [
@@ -189,6 +198,7 @@
   "texts": {
     "deactivate.narration.1": "Choose Deactivate on their row, and confirm.",
     "deactivate.narration.2": "The next thing they do in the app sends them to sign in.",
+    "deactivate.narration.3": "An administrator then reviews what they held.",
     "deactivate.ui.action": "Deactivate",
     "find_the_person.narration.1": "Open Users and find the person who is leaving.",
     "find_the_person.ui.surface": "Users",
@@ -198,5 +208,5 @@
     "their_next_action_signs_them_out.narration.1": "The next time they open the app, they are sent to sign in.",
     "title": "Revoke a leaver's access"
   },
-  "version": 1
+  "version": 2
 }
