@@ -24,8 +24,8 @@ defmodule AshBrowserTests.Ledger do
   and a row action by its manifest id, as the generator does (`"row:<id>"`).
   The account also holds what a surface's A2UI manifest declares beyond row
   actions (`AshBrowserTests.Journeys.manifest_actions/1`): each form, walked
-  by filling, stepping through or submitting it (`"form:<form id>"`), and each
-  table's primary action, walked by opening a row (`"primary:<table id>"`).
+  by submitting it (`"form:<form id>"`), and each table's primary action,
+  walked by opening a row (`"primary:<table id>"`).
 
   An `:undocumented` waiver goes stale like any other: when it names nothing
   declared, or something a journey now walks.

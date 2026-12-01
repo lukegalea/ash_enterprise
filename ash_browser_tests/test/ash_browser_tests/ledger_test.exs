@@ -243,7 +243,9 @@ defmodule AshBrowserTests.LedgerTest do
     end
 
     alias AshBrowserTests.Fixture.ApprovedRuns
+    alias AshBrowserTests.Fixture.FormJourneys
     alias AshBrowserTests.Fixture.Journeys, as: FixtureJourneys
+    alias AshBrowserTests.Fixture.MoreJourneys
     alias AshBrowserTests.Journeys
     alias AshJourneys.Lock
 
@@ -327,6 +329,24 @@ defmodule AshBrowserTests.LedgerTest do
       assert {:journey, "remove_a_widget", {:action, "widgets", "row:widgets.remove"}} in documented
 
       assert length(documented) == length(Enum.uniq(documented))
+    end
+
+    test "a form a journey submits is walked" do
+      root = ApprovedRuns.root()
+      :ok = ApprovedRuns.approve!(root, [FormJourneys], "ci-1", ["find_and_rename_a_gadget"])
+
+      {:ok, %{documented: documented}} = Journeys.proven([FormJourneys], root, @opts)
+
+      assert {:journey, "find_and_rename_a_gadget", {:action, "gadgets", "form:form.update"}} in documented
+    end
+
+    test "a form a journey fills, steps through and leaves without submitting is not walked" do
+      root = ApprovedRuns.root()
+      :ok = ApprovedRuns.approve!(root, [MoreJourneys], "ci-1", ["fills_a_form_and_leaves"])
+
+      {:ok, %{documented: documented}} = Journeys.proven([MoreJourneys], root, @opts)
+
+      assert documented == [{:journey, "fills_a_form_and_leaves", {:surface, "gadgets"}}]
     end
 
     test "an approved, current journey walks its surfaces and row actions; the others do not" do
@@ -606,7 +626,9 @@ defmodule AshBrowserTests.LedgerTest do
 
   describe "the process accounts against a host" do
     alias AshBrowserTests.Fixture.ApprovedRuns
+    alias AshBrowserTests.Fixture.FormJourneys
     alias AshBrowserTests.Fixture.Journeys, as: FixtureJourneys
+    alias AshBrowserTests.Fixture.MoreJourneys
     alias AshBrowserTests.Journeys
 
     @opts [manifest_opts: ApprovedRuns.manifest_opts()]

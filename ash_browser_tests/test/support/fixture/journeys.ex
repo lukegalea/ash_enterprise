@@ -249,11 +249,33 @@ end
 
 defmodule AshBrowserTests.Fixture.MoreJourneys do
   @moduledoc false
-  # Journeys the tests run by hand: ones that must fail, and one run as a retry.
+  # Journeys the tests run by hand: ones that must fail, one run as a retry, and
+  # one the ledger tests approve.
   use AshJourneys.Journeys,
     surfaces: AshBrowserTests.Fixture.JourneySurfaces,
     personas: AshBrowserTests.Fixture.JourneyPersonas,
     world: AshBrowserTests.Fixture.JourneyWorld
+
+  # The documentation ledger's: it fills the create form, steps through it and
+  # back, and never submits it, so the form is not documented by it.
+  journey :fills_a_form_and_leaves do
+    version(1)
+    kind(:how_to)
+    title("Fills a form and leaves")
+    goal("The create form is filled in and never submitted.")
+    outcome("No gadget is created.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :fill, as: :admin do
+      open(:gadgets)
+      fill("form.create", name: "Ratchet")
+      next_step("form.create")
+      back("form.create")
+      say("Name the gadget, then go back.")
+    end
+  end
 
   journey :stops_at_a_failing_step do
     version(1)
