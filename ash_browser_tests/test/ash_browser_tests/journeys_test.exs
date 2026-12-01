@@ -299,7 +299,7 @@ defmodule AshBrowserTests.JourneysRunTest do
   end
 
   # The form kinds, against a surface that draws what its manifest names: a
-  # stepped form, a search box that applies on Enter, rows with a primary action.
+  # stepped form, a search box its Apply control applies, rows with a primary action.
   describe "a form journey" do
     @tag browser_context_opts: Journeys.framing("en")
     test "a stepped form is filled, walked forward and back, submitted and bound", context do
@@ -312,6 +312,9 @@ defmodule AshBrowserTests.JourneysRunTest do
       created = gadget("Ratchet")
       assert {created.kind, created.note} == {:toy, "Clicks."}
       assert step.bound == %{"gadget" => created.id}
+
+      # What its `expect shows:` found, so approval sees the check was made.
+      assert step.shown == [%{"type" => "field", "in" => "form.create", "field" => "name"}]
 
       # The submit is what the step's audit expectation asked about: its action,
       # and the record the host found it created.
@@ -364,7 +367,12 @@ defmodule AshBrowserTests.JourneysRunTest do
             ~s|the submit control of form "form.create": | <>
               ~s|nothing shown matches [data-a2ui-action="submit_form"]|,
           misses_a_primary_action: ~s|the primary action of row "|,
-          misses_a_search_box: ~s|search "gadgets" ([data-a2ui-field="/query/search"])|
+          misses_a_search_box: ~s|search "gadgets" ([data-a2ui-field="/query/search"])|,
+          misses_an_apply_control:
+            ~s|the control that applies the search of "gadgets": | <>
+              ~s|nothing shown matches [data-a2ui-apply=|,
+          searches_a_table_that_never_reads:
+            ~s|search "gadgets": the table did not read again for the search|
         ] do
       @tag browser_context_opts: Journeys.framing("en")
       test "#{journey}: that step fails, not a later one", context do
