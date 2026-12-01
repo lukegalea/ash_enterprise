@@ -73,6 +73,10 @@ apply (a wrong `version`, say) shows a `role="alert"` element with
   create, Edit, View and submit controls, `data-a2ui-primary-action`,
   `data-a2ui-page-header` and `data-a2ui-section`. `locators` lists the
   attributes the catalog draws and whether they sit in a shadow root.
+- Typing in a table's search box applies nothing. Click its `search.apply_selector`
+  (the query's Apply button, `data-a2ui-apply="<query path>"`), or, when it is
+  `nil` (an `apply_on_change` query), wait for the search to apply itself, then
+  for the read it runs to answer.
 - A component you draw in place of the catalog's (your own grid, page or
   input) carries the same attributes, or those selectors find nothing.
 

@@ -397,15 +397,17 @@ end
 defmodule AshBrowserTests.Fixture.JourneyGadgetsLive do
   @moduledoc false
   # The gadgets as the admin catalog would draw them, with the anchors their
-  # manifest names: a search box that applies on Enter, rows that open by their
-  # primary action and carry an Edit control, a create control, and a stepped
-  # form whose current step alone renders, with Next, Back and submit controls.
-  # A value the server refuses marks its input `aria-invalid` and names the
-  # error, on the step that owns the field.
+  # manifest names: a search box that its Apply control applies (typing and
+  # Enter apply nothing, as in the catalogs), rows that open by their primary
+  # action and carry an Edit control, a create control, and a stepped form
+  # whose current step alone renders, with Next, Back and submit controls. A
+  # value the server refuses marks its input `aria-invalid` and names the error,
+  # on the step that owns the field.
   #
   # `?omit=<anchor>` leaves one anchor out (`start_create`, `next`, `back`,
-  # `submit`, `primary`, `search` or `field_note`), so a journey can be shown
-  # failing at the step that needs it.
+  # `submit`, `primary`, `search`, `apply` or `field_note`), so a journey can be
+  # shown failing at the step that needs it. `?omit=search_read` keeps the Apply
+  # control but has it read nothing: a search the table never applies.
   use Phoenix.LiveView
 
   require Ash.Query
@@ -422,6 +424,7 @@ defmodule AshBrowserTests.Fixture.JourneyGadgetsLive do
        forms: Map.new(manifest.forms, &{&1.mode, &1}),
        omit: params["omit"],
        search: "",
+       typed: "",
        gadgets: if(connected?(socket), do: read_gadgets(""), else: []),
        opened: nil,
        form: nil
@@ -432,11 +435,16 @@ defmodule AshBrowserTests.Fixture.JourneyGadgetsLive do
   def render(assigns) do
     ~H"""
     <h1 id="title">Gadgets</h1>
-    <form :if={@omit != "search"} id="search" phx-submit="search">
+    <form :if={@omit != "search"} id="search" phx-change="type" phx-submit="noop">
       <div {anchor(@table.search.selector)}>
         <label for="search-box">{@table.search.label}</label>
-        <input id="search-box" name="q" value={@search} />
+        <input id="search-box" name="q" value={@typed} />
       </div>
+      <span :if={@omit != "apply"} {anchor(@table.search.apply_selector)}>
+        <button type="button" phx-click={if @omit == "search_read", do: "noop", else: "search"}>
+          Apply
+        </button>
+      </span>
     </form>
     <span :if={@omit != "start_create"} {anchor(@forms.create.open_selector)}>
       <button type="button" phx-click="start_create">{@forms.create.open_label}</button>
@@ -531,8 +539,12 @@ defmodule AshBrowserTests.Fixture.JourneyGadgetsLive do
   end
 
   @impl true
-  def handle_event("search", %{"q" => text}, socket),
-    do: {:noreply, assign(socket, search: text, gadgets: read_gadgets(text))}
+  def handle_event("type", %{"q" => text}, socket), do: {:noreply, assign(socket, :typed, text)}
+
+  def handle_event("search", _params, socket) do
+    text = socket.assigns.typed
+    {:noreply, assign(socket, search: text, gadgets: read_gadgets(text))}
+  end
 
   def handle_event("open", %{"id" => id}, socket),
     do: {:noreply, assign(socket, :opened, Ash.get!(Gadget, id, authorize?: false))}

@@ -256,7 +256,12 @@ defmodule AshBrowserTests.Forms do
     end
   end
 
-  @doc "Types `text` into `table`'s search box and presses Enter."
+  @doc """
+  Types `text` into `table`'s search box and applies it: clicks the control the
+  manifest names (`search.apply_selector`), or, when it names none (an
+  `apply_on_change` query), leaves it to the pause in typing that applies it.
+  Typing alone applies nothing, and neither does Enter.
+  """
   @spec search(struct(), map(), String.t()) :: struct()
   def search(_conn, %{search: nil} = table, _text) do
     raise ExUnit.AssertionError,
@@ -269,17 +274,21 @@ defmodule AshBrowserTests.Forms do
     selector =
       ":is(#{table.search.selector}) input, input:is(#{table.search.selector}) >> visible=true"
 
-    with {:ok, _} <- Frame.fill(conn.frame_id, selector: selector, value: text, timeout: @wait_ms),
-         {:ok, _} <-
-           Frame.press(conn.frame_id, selector: selector, key: "Enter", timeout: @wait_ms) do
-      conn
-    else
+    case Frame.fill(conn.frame_id, selector: selector, value: text, timeout: @wait_ms) do
+      {:ok, _} ->
+        apply_search(conn, table)
+
       {:error, error} ->
         raise ExUnit.AssertionError,
           message:
             "search #{inspect(table.id)} (#{table.search.selector}): " <> error_message(error)
     end
   end
+
+  defp apply_search(conn, %{search: %{apply_selector: nil}}), do: conn
+
+  defp apply_search(conn, %{search: %{apply_selector: selector}} = table),
+    do: click!(conn, nil, selector, "the control that applies the search of #{inspect(table.id)}")
 
   # --- What the page shows ---------------------------------------------------------
 

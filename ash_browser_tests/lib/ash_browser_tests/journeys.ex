@@ -49,7 +49,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         `c:AshBrowserTests.Journeys.Host.created/2` finds;
       * `open_row` opens a bound record's row (the table's primary action, or a
         click on the row when it draws none), and `search` types into a table's
-        search box and presses Enter;
+        search box and applies it (`AshBrowserTests.Forms.search/3`), then
+        waits for a LiveView event that read the table's resource again: a
+        search the table never applied fails its step;
       * every `figure` and every `expect` first waits for the page to settle
         (`AshBrowserTests.Settle`); a page that does not settle fails the step
         with the state it saw, and is never shot anyway;
@@ -61,9 +63,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         each of the step's row actions and form submits wrote
         (`c:AshBrowserTests.Journeys.Host.assert_audit/3`), a bound record's
         attributes, the surface the persona landed on, what the page shows
-        (`AshBrowserTests.Forms.assert_shows!/3`), or that the process instance
-        of a bound record waits at, or has completed, a user task (`task!/6`,
-        through `c:AshBrowserTests.Journeys.Host.task/2`, recorded in the step's
+        (`AshBrowserTests.Forms.assert_shows!/3`, each section or field it found
+        recorded in the step's `shown`), or that the process instance of a bound
+        record waits at, or has completed, a user task (`task!/6`, through
+        `c:AshBrowserTests.Journeys.Host.task/2`, recorded in the step's
         `tasks`);
       * when the step is done, a console error, page error or 5xx that any
         persona's browser context reported during it fails the step, unless the
@@ -826,6 +829,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         acted: [],
         bound: %{},
         tasks: [],
+        shown: [],
         started_at: DateTime.utc_now()
       }
 
@@ -852,6 +856,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         figures: Enum.reverse(acc.figures),
         bound: acc.bound,
         tasks: acc.tasks,
+        shown: acc.shown,
         error: error && Exception.message(elem(error, 0))
       }
 
@@ -996,9 +1001,35 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       acc |> put_conn(conn) |> put_walked(put_in(walked(acc).rows[id], binding))
     end
 
+    # A search counts once the table read again for it: a LiveView event that ran
+    # a read of the table's resource, after the text went in. Typing that applies
+    # nothing fails here, not at a later step.
     defp act(acc, %Dsl.Search{table: id, text: text}) do
       acc = confirm_pending(acc)
-      put_conn(acc, Forms.search(conn(acc), table!(acc, id), text))
+      table = table!(acc, id)
+      cursor = Trace.cursor(acc.run.key, acc.cursor.label)
+      acc = put_conn(acc, Forms.search(conn(acc), table, text))
+      acc = put_conn(acc, Browser.flush_browser_spans(conn(acc)))
+
+      chain =
+        try do
+          Trace.assert_chain(
+            cursor,
+            [Trace.handle_event(), Trace.ash_action(resource: inspect(table.resource))],
+            timeout: Forms.wait_ms()
+          )
+        rescue
+          error in ExUnit.AssertionError ->
+            reraise ExUnit.AssertionError,
+                    [
+                      message:
+                        "search #{inspect(id)}: the table did not read again for the search; " <>
+                          error.message
+                    ],
+                    __STACKTRACE__
+        end
+
+      settle(%{acc | span_ids: Enum.uniq(acc.span_ids ++ Enum.map(chain, & &1.span_id))})
     end
 
     defp act(acc, %Dsl.RowAction{} = row_action) do
@@ -1211,8 +1242,17 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp expect_shows(acc, %Dsl.Expect{shows: []}), do: acc
 
-    defp expect_shows(acc, %Dsl.Expect{shows: shows}),
-      do: put_conn(acc, Forms.assert_shows!(conn(acc), manifest!(acc), shows))
+    # What it checked goes in the run manifest, as the declaration writes it, so
+    # approval can tell a check made from one never made.
+    defp expect_shows(acc, %Dsl.Expect{shows: shows}) do
+      acc = put_conn(acc, Forms.assert_shows!(conn(acc), manifest!(acc), shows))
+      %{acc | shown: acc.shown ++ Enum.map(shows, &shown/1)}
+    end
+
+    defp shown({:section, id}), do: %{"type" => "section", "section" => id}
+
+    defp shown({:field, within, name}),
+      do: %{"type" => "field", "in" => within, "field" => to_string(name)}
 
     defp expect_task(acc, %Dsl.Expect{task: nil}), do: acc
 
@@ -1406,6 +1446,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         figures: [],
         bound: %{},
         tasks: [],
+        shown: [],
         error: nil
       }
     end
@@ -1448,6 +1489,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             figures: result.figures,
             bound: result.bound,
             tasks: result.tasks,
+            shown: result.shown,
             error: result.error
           )
         end)

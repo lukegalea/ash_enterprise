@@ -3,7 +3,7 @@ defmodule AshBrowserTests.Fixture.JourneySurfaces do
   @behaviour AshJourneys.SurfaceRegistry
 
   # The gadgets surface with one anchor left out (`JourneyGadgetsLive`).
-  @without ~w(start_create next back submit primary search field_note)a
+  @without ~w(start_create next back submit primary search apply search_read field_note)a
            |> Enum.map(&:"gadgets_without_#{&1}")
 
   @doc false
@@ -519,6 +519,56 @@ defmodule AshBrowserTests.Fixture.MoreJourneys do
     step :needs_it, as: :admin do
       search("gadgets", "Spro")
       say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :misses_an_apply_control do
+    version(1)
+    kind(:how_to)
+    title("Misses an apply control")
+    goal("The step that needs the missing control fails, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets_without_apply)
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      search("gadgets", "Spro")
+      say("The administrator needs the missing control.")
+    end
+
+    step :after, as: :admin do
+      say("Nothing here runs.")
+    end
+  end
+
+  journey :searches_a_table_that_never_reads do
+    version(1)
+    kind(:how_to)
+    title("Searches a table that never reads")
+    goal("A search the table never applies fails its step, and no later one.")
+    outcome("The step after it never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :start, as: :admin do
+      open(:gadgets_without_search_read)
+      say("The administrator starts.")
+    end
+
+    step :needs_it, as: :admin do
+      search("gadgets", "Spro")
+      say("The administrator searches, and the table does not change.")
     end
 
     step :after, as: :admin do
