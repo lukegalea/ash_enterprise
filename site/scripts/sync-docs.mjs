@@ -75,6 +75,30 @@ const DIRS = [
  */
 const EXPORTED = [{ dir: 'journeys', label: 'Guides', regenerate: 'mix ash_journeys.export' }];
 
+/**
+ * Manuals the site publishes: PDFs `mix ash_journeys.manual` writes under
+ * `priv/journeys/manuals/<id>/<locale>.pdf`, copied to `site/public/docs/manuals/`
+ * and linked from the guides of each locale. Only the ids named here are copied.
+ */
+const MANUALS = [
+  {
+    id: 'administrators',
+    labels: {
+      en: "Download the administrators' manual (PDF)",
+      fr: 'Télécharger le manuel des administrateurs (PDF)',
+    },
+  },
+];
+const MANUALS_SRC = path.join(REPO_ROOT, 'priv', 'journeys', 'manuals');
+const MANUALS_OUT = path.join(SITE_DIR, 'public', 'docs', 'manuals');
+
+/** The manual links of a locale, one line each, or an empty string. */
+function manualLinks(locale) {
+  return MANUALS.filter((m) => m.labels[locale])
+    .map((m) => `[${m.labels[locale]}](${BASE}/docs/manuals/${m.id}/${locale}.pdf)`)
+    .join('\n\n');
+}
+
 /** The locales an exported directory is written in, as the sidebar names them. */
 const LOCALE_LABELS = { en: 'English', fr: 'Français' };
 
@@ -526,6 +550,23 @@ async function main() {
 
   const report = { dead: [], repaired: [], externalised: [] };
 
+  await fs.rm(MANUALS_OUT, { recursive: true, force: true });
+  for (const { id, labels } of MANUALS) {
+    for (const locale of Object.keys(labels)) {
+      const from = path.join(MANUALS_SRC, id, `${locale}.pdf`);
+      if (!(await exists(from))) {
+        report.dead.push({
+          srcRel: 'priv/journeys/manuals',
+          target: `${id}/${locale}.pdf`,
+          reason: 'the manual is not rendered: run mix ash_journeys.manual',
+        });
+        continue;
+      }
+      await fs.mkdir(path.join(MANUALS_OUT, id), { recursive: true });
+      await fs.copyFile(from, path.join(MANUALS_OUT, id, `${locale}.pdf`));
+    }
+  }
+
   for (const entry of entries) {
     let raw = await fs.readFile(path.join(REPO_ROOT, entry.srcRel), 'utf8');
     let exported = null;
@@ -540,7 +581,11 @@ async function main() {
     entry.title = exported?.title ?? title ?? titleFromFilename(entry.srcRel);
     const description = exported?.description ?? extractDescription(lines);
     let body = rewriteLinks(lines.join('\n').replace(/^\n+/, ''), entry.srcRel, srcToOut, report);
-    if (entry.exported) body = alertsToAsides(body);
+    if (entry.exported) {
+      body = alertsToAsides(body);
+      const links = manualLinks(entry.locale);
+      if (links) body = `${body.replace(/\s+$/, '')}\n\n${links}`;
+    }
 
     const fm = [`title: ${yamlString(entry.title)}`];
     if (description) fm.push(`description: ${yamlString(description)}`);
@@ -652,7 +697,10 @@ function exportedIndex(dir, label, regenerate, entries) {
     byLocale.get(e.locale).push(`- [${e.title}](${routeFor(e.outRel)})`);
   }
   const sections = [...byLocale]
-    .map(([locale, rows]) => `## ${LOCALE_LABELS[locale] ?? locale}\n\n${rows.join('\n')}`)
+    .map(([locale, rows]) => {
+      const links = manualLinks(locale);
+      return `## ${LOCALE_LABELS[locale] ?? locale}\n\n${rows.join('\n')}${links ? `\n\n${links}` : ''}`;
+    })
     .join('\n\n');
 
   return `---

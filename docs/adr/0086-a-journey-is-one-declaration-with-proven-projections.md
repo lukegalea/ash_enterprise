@@ -345,3 +345,9 @@ declaration, the theme it names and the CI wiring (ADR 0070, rung 4).
 **Applied.** Both approved journeys are in it, in both locales; no journey was approved again and the journeys lock
 is unchanged (format 2). Moving ash_paper from `e14889c` to `dd2b7cd` rendered every `paper.impact` sample
 (`AshEnterprise.Test.PaperSamples`) to the same bytes, document id and pins as before.
+
+**Amended 2026-12-01 (figures).** The manual now prints each step's approved figures under its row, as the site shows
+them, and each figure is read back by its pixels. The manual's layout and schema are at version 2, which
+`priv/paper.lock.json` records with the version 1 hashes in its history; no approved journey moved, and the journeys
+lock is unchanged (format 2). The PDFs are copied to the site by `site/scripts/sync-docs.mjs`, which links each
+locale's manual from that locale's guides.
