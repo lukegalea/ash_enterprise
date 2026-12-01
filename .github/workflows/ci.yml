@@ -233,12 +233,18 @@ jobs:
       # since its run was approved (priv/journeys/journeys.lock.json), and for
       # nothing else. Re-run the journey and approve it from the `journeys` job's
       # artifact. Every text a journey says has a translation in each of its
-      # locales, or its page publishes in English, silently.
-      - name: Check the journeys catalog is extracted, translated and the journeys are approved
+      # locales, or its page publishes in English, silently. The administrators'
+      # manual is derived from the approved runs, never approved: its check
+      # renders each PDF again and fails when a journey was approved again, or
+      # the manual, its theme, layout, schema or ash_paper's pins moved, or a
+      # PDF or priv/journeys/manuals.lock.json was edited (ADR 0086, amendment
+      # of 2026-12-01). Re-run `mix ash_journeys.manual` and commit the result.
+      - name: Check the journeys catalog is extracted, translated and the journeys and manual are current
         run: |
           mix ash_journeys.gettext.extract --check-up-to-date
           mix ash_journeys.gettext.extract --check-translated
           mix ash_journeys.lock --check
+          mix ash_journeys.manual --check
 
       # docs/roadmap.json is the single source for every status table in the
       # README and in docs/. Same reasoning as the gate above: a derived artifact

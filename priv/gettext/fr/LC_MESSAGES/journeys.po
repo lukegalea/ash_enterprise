@@ -15,6 +15,14 @@ msgstr ""
 msgid "A new team is set up, under the name it should have."
 msgstr "Une nouvelle équipe est créée, sous le nom qu'elle doit porter."
 
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Administering people and teams"
+msgstr "Administration des personnes et des équipes"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Administrator"
+msgstr "Administrateur"
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Choose %{action} on their row, and confirm."
 msgstr "Choisissez %{action} sur sa ligne, puis confirmez."
@@ -22,6 +30,14 @@ msgstr "Choisissez %{action} sur sa ligne, puis confirmez."
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "Create a team and rename it"
 msgstr "Créer une équipe et la renommer"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Every step passed on its first attempt in run %{run}, at commit %{commit}."
+msgstr "Chaque étape a réussi dès la première tentative lors de l'exécution %{run}, au commit %{commit}."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Note"
+msgstr "Remarque"
 
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Open %{surface} and find the person who is leaving."
@@ -39,6 +55,10 @@ msgstr "Ouvrez la ligne de l'équipe, modifiez le champ %{name}, puis enregistre
 msgid "Revoke a leaver's access"
 msgstr "Révoquer l'accès d'une personne qui s'en va"
 
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Step"
+msgstr "Étape"
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The next thing they do in the app sends them to sign in."
 msgstr "Sa prochaine action dans l'application la renvoie vers la page de connexion."
@@ -46,6 +66,10 @@ msgstr "Sa prochaine action dans l'application la renvoie vers la page de connex
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The next time they open the app, they are sent to sign in."
 msgstr "La prochaine fois que cette personne ouvre l'application, elle est renvoyée vers la page de connexion."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "The person leaving"
+msgstr "La personne qui s'en va"
 
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The person who is leaving can no longer use the app."
@@ -62,3 +86,19 @@ msgstr "L'équipe apparaît dans la liste sous son nouveau nom."
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Their account is inactive, and the next thing they do in the app sends them to sign in."
 msgstr "Son compte est inactif, et sa prochaine action dans l'application la renvoie vers la page de connexion."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Tip"
+msgstr "Conseil"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Warning"
+msgstr "Attention"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "What to do"
+msgstr "Que faire"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Who"
+msgstr "Qui"

@@ -89,7 +89,7 @@ sentence is a sentence the run's declaration held.
 |---|---|---|---|
 | walked | a test, with trace and audit proof per step | `ash_browser_tests` (`AshBrowserTests.Journeys`) | yes |
 | sealed | a run manifest; figures as stored bytes; a pass is evidence and a failure a finding | the host's sinks | the manifest; not the sinks |
-| narrated | how-to and tutorial pages per locale, on the docs site and in a printed manual | `mix ash_journeys.export`; the site | the site pages; not the manual |
+| narrated | how-to and tutorial pages per locale, on the docs site and in a printed manual | `mix ash_journeys.export`; the site; `mix ash_journeys.manual` | the site pages; the manual as text (amendment of 2026-12-01) |
 | shown in context | `/guide <journey>` in the Shell, the launcher and ACP | the host, through A2UI (`AshEnterprise.Guides`) | yes |
 | answered | agent tools that list and cite journeys as "proven at commit X" | the host's tool surface | no |
 | subtracted from the map | coverage: each surface and row action is documented, or waived with a reason | `AshBrowserTests.Ledger` | yes |
@@ -309,3 +309,39 @@ offboarding journey's declaration hash is the same.
 **Placement.** The lock, `approve` and the GitHub Actions lookup live in `ash_journeys`, where approving from the CI
 artifact already lived (ADR 0070, rung 2: general, no product noun). The host keeps one line of configuration, the
 job's name.
+
+## Amendment, 2026-12-01 — the manual is a derived projection: checked, never approved
+
+**Why.** Section 2 lists a printed manual among the narrated projections, and nothing built it. A manual is a second
+reading of the same approved runs, so it needs the same rule as the pages: it may show only what those runs recorded.
+The open question was whether a person approves it as well.
+
+**Decision.**
+
+- One manual, `AshEnterprise.Journeys.Manuals` (`:administrators`, "Administering people and teams"), holds every
+  journey this application declares, in the order `config :ash_journeys, journeys:` lists them, for the people who
+  administer an organization. Each persona its journeys name gets a reader-facing label there, never on the journey,
+  so no journey's declaration hash moves. It is made in English and French. Its title, labels and fixed strings
+  (column headers, the word for each kind of note, the proof line) are msgids in the `journeys` domain, so
+  `--check-translated` covers them.
+- `mix ash_journeys.manual` renders it with ash_paper, in the carlito theme (`AshEnterprise.Documents.Paper`), to
+  `priv/journeys/manuals/administrators/<locale>.pdf`. A PDF is written only when ash_paper reads every block back as
+  it was rendered and each step, heading and goal it reads back equals what the declaration resolves to now; it is a
+  PDF only, with no HTML version beside the existing pages.
+- **The manual is derived, never approved.** The journeys' approvals stay the only human sign-off: everything the
+  manual says is text an approved run recorded, and the manual adds only layout. `priv/journeys/manuals.lock.json`
+  records what each PDF was made from (its SHA-256, document id and page count, the manual's hash, the layout, schema
+  and theme hashes, ash_paper's pins, and each journey's declaration hash and approved `manifest_sha256`).
+  `mix ash_journeys.manual --check` runs beside `mix ash_journeys.lock --check` in `check`, `scripts/pre-ci` and CI, and
+  fails when any of them moved: a journey approved again, the manual's declaration, the theme, the layout, the
+  schema, ash_paper's pins, or a PDF or the lock edited by hand. The fix is to render again and commit the result.
+- The manual's layout and schema (`AshJourneys.Manual.Paper.Layout` and `.Schema`) are in `config :ash_paper`'s lock
+  lists, so a change to either shows as `priv/paper.lock.json` drift for a person to review, as the letter's does.
+
+**Placement.** The declaration, its content as plain data, the lock and the task are `ash_journeys`'; the renderer
+adapter is the optional module section 4 allows, compiled only when ash_paper is present. The host keeps the manual's
+declaration, the theme it names and the CI wiring (ADR 0070, rung 4).
+
+**Applied.** Both approved journeys are in it, in both locales; no journey was approved again and the journeys lock
+is unchanged (format 2). Moving ash_paper from `e14889c` to `dd2b7cd` rendered every `paper.impact` sample
+(`AshEnterprise.Test.PaperSamples`) to the same bytes, document id and pins as before.

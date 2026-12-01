@@ -504,7 +504,7 @@
       "adr": "0067",
       "declared": "direct",
       "only": null,
-      "ref": "e14889c94d64da0198ea21fc854201b0368f7f42",
+      "ref": "dd2b7cdda9e66880704b2d151ac8a964bec2a893",
       "version": "0.1.0-dev",
       "stated_status": "Early: the API may change.",
       "maturity": "used-and-tested-here",
@@ -524,11 +524,11 @@
       "module": "AshJourneys",
       "repo": "https://github.com/lukegalea/ash_journeys",
       "purpose": "User journeys declared once against what the application already declares (surfaces, actions, row actions): a versioned IR and content hash, gettext narration, approved runs locked by hash, and documentation pages exported from them.",
-      "used_for": "The offboarding journey (`AshEnterprise.Journeys`), walked in English and French by the browser tier, with its approved figures in priv/journeys/.",
+      "used_for": "The offboarding and team journeys (`AshEnterprise.Journeys`), walked in English and French by the browser tier, with their approved figures in priv/journeys/, and the administrators' manual rendered from them as a PDF per locale (`AshEnterprise.Journeys.Manuals`).",
       "adr": null,
       "declared": "direct",
       "only": null,
-      "ref": "e5b044f0e9d4cafb11c8789a2af80766ed16d072",
+      "ref": "3290d87b4800bdd216397fd70b41d2bf55cc2df9",
       "version": "0.1.0",
       "stated_status": "Early: the API will change.",
       "maturity": "used-and-tested-here",
@@ -537,11 +537,12 @@
       "builds_on": [
         "ash",
         "spark",
-        "ash_a2ui"
+        "ash_a2ui",
+        "ash_paper"
       ],
       "hex_name": "free (checked on hex.pm 2026-11-26).",
-      "hex_path": "After ash_a2ui, an optional dependency, reaches Hex.",
-      "carry": "Pinned by `ref:`; the declarations live in lib/ash_enterprise/journeys/, and `mix ash_journeys.lock --check` fails when a journey is newer than its approved run (its declaration, the pinned browser build, or a text or label of the surface it walks), so such a change needs a re-approved run, taken only from a CI job that passed on its first attempt (`config :ash_journeys, ci_job:`)."
+      "hex_path": "After ash_a2ui and ash_paper, optional dependencies, reach Hex.",
+      "carry": "Pinned by `ref:`; the declarations live in lib/ash_enterprise/journeys/, and `mix ash_journeys.lock --check` fails when a journey is newer than its approved run (its declaration, the pinned browser build, or a text or label of the surface it walks), so such a change needs a re-approved run, taken only from a CI job that passed on its first attempt (`config :ash_journeys, ci_job:`); `mix ash_journeys.manual --check` fails when the manual's PDFs or priv/journeys/manuals.lock.json are not what the approved runs make now."
     },
     {
       "name": "ash_planning",
