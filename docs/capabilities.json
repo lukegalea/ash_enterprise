@@ -603,13 +603,15 @@
       "area": "enterprise",
       "capability": "Where a value came from",
       "status": "partial",
-      "summary": "Any value a person can read can be asked to explain itself: PROV-DM steps and typed gaps, read as that person, where a hidden value is masked, an unreadable source is a gap with no identifier, and the assistant names no person to a caller outside the zone.",
-      "gap": "Explainers for master data, planning, the ledger and strangler observations, and the ledger and signature integrity anchors, are not built (ADR 0078, 2026-11-30 amendment).",
+      "summary": "Any value a person can read can be asked to explain itself: PROV-DM steps and typed gaps, read as that person, where a hidden value is masked, an unreadable source is a gap with no identifier, the assistant names no person to a caller outside the zone, and a golden person's name and email and a match's score explain themselves from their statements and rule set, showing no competitor's value and no compared value.",
+      "gap": "Explainers for planning, the ledger and strangler observations, and the ledger and signature integrity anchors, are not built (ADR 0078, 2026-11-30 amendments).",
       "deps": [],
       "tests": [
         {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a title a person set names the write, its actor and its correlation id"},
         {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a writer the reader may not read is a person, never an id"},
-        {"file": "test/ash_enterprise_web/mcp_explain_test.exs", "test": "a caller with no in-zone agent run is told only that a person acted"}
+        {"file": "test/ash_enterprise_web/mcp_explain_test.exs", "test": "a caller with no in-zone agent run is told only that a person acted"},
+        {"file": "test/ash_enterprise/provenance/golden_value_test.exs", "test": "a merged record the reader cannot read lost: answered, with one unreadable gap"},
+        {"file": "test/ash_enterprise/provenance/match_score_test.exs", "test": "a golden the reader cannot read hides the candidate: not found, like no candidate"}
       ]
     },
     {

@@ -356,8 +356,7 @@ correlation id in their `origin_ref`.
   answers at `:record` granularity and the erased answer still carries the receipt. A merged record that was erased is
   an `:erased` gap with the erase's receipt, for a reader who may read one.
 
-Not built yet: the match-candidate explainer (`AshMdm.Explain.match/3`), whose compared-value digests need a key under
-the golden person's erasure scope and a record of the rule set a candidate was scored under.
+The match-candidate explainer (`AshMdm.Explain.match/3`) followed the same day; see the amendment below.
 
 ## Amendment, 2026-11-30 — why two records matched, and the steward's way in
 
