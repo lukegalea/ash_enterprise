@@ -470,7 +470,7 @@
       "area": "enterprise",
       "capability": "Visual authoring",
       "status": "existing",
-      "summary": "A process designer and a decision-table editor in the browser, each offering the platform's actions or decisions as a catalogue; a tenant forks the platform baseline into its own draft, and the designer saves, publishes and discards it.",
+      "summary": "A process designer and a decision-table editor in the browser, each offering the platform's actions or decisions as a catalogue; a tenant forks the platform baseline into its own draft, and the designer saves, publishes and discards it, authorizing each write as the signed-in actor.",
       "deps": ["ash_bpmn"],
       "tests": [
         {"file": "test/ash_enterprise_web/live/bpmn/baseline_editors_test.exs", "test": "Customize forks the baseline into the tenant's own draft"},
