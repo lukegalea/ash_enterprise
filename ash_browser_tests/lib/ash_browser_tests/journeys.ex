@@ -211,8 +211,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     job, and not stale, altered or drifted). A counted journey walks each surface a step is on, as
     `{:journey, id, {:surface, surface_id}}`; each row action a step performs, as
     `{:journey, id, {:action, surface_id, "row:" <> row_action_id}}`; each form a
-    step fills, steps through or submits, as `{:action, surface_id, "form:" <>
-    form_id}`; and each table a step opens a row of, as `{:action, surface_id,
+    step submits, as `{:action, surface_id, "form:" <> form_id}` (a form a
+    journey only fills or steps through is not walked); and each table a step opens a row of, as `{:action, surface_id,
     "primary:" <> table_id}`.
     The others are `unproven`, one entry per locale that is not current, with
     the lock's reasons. `opts` are `AshJourneys.Lock.verify/6`'s.
@@ -496,9 +496,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp action_id(%Dsl.RowAction{id: id}), do: "row:" <> id
 
-    defp action_id(%entity{form: id})
-         when entity in [Dsl.Fill, Dsl.NextStep, Dsl.Back, Dsl.Submit],
-         do: "form:" <> id
+    # A form is documented by the step that submits it: filling it, or stepping
+    # through it and back, shows how to use it but never what submitting does.
+    defp action_id(%Dsl.Submit{form: id}), do: "form:" <> id
 
     defp action_id(%Dsl.OpenRow{table: id}), do: "primary:" <> id
     defp action_id(_entity), do: nil
@@ -527,8 +527,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     What a surface's A2UI manifest adds to the documentation account, as
     actions: each form, as `"form:<form id>"`, and each table's primary action
     where the manifest's catalog draws one, as `"primary:<table id>"`. A journey
-    walks a form by filling, stepping through or submitting it, and a primary
-    action by opening a row of its table (`open_row`).
+    walks a form by submitting it, and a primary action by opening a row of its
+    table (`open_row`).
     """
     @spec manifest_actions(map() | nil) :: [AshBrowserTests.Action.t()]
     def manifest_actions(nil), do: []
