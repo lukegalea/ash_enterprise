@@ -11,11 +11,18 @@ defmodule AshEnterprise.JourneyLedgerTest do
   and the row actions, forms and primary actions of each surface's A2UI
   manifest) the journeys walk.
   Waivers do not count toward that number.
+
+  Two more accounts hold the transitions people can trigger on those surfaces
+  (a row action or form that runs a state-machine transition) and the user
+  tasks of the processes this application ships for a person to publish: each
+  is documented by an approved journey that performs or expects it, or waived
+  by hand. Each is reported as its own number.
   """
 
   use ExUnit.Case, async: true
 
   alias AshBrowserTests.{Action, Journeys, Ledger, Surface}
+  alias AshEnterprise.Accounts.User
   alias AshEnterpriseWeb.E2E.Surfaces, as: Host
   alias AshJourneys.Lock
 
@@ -23,6 +30,29 @@ defmodule AshEnterprise.JourneyLedgerTest do
 
   test "every adopted surface and its actions are walked by an approved journey or waived by hand" do
     assert :ok = Journeys.assert_documented!(Host, journeys())
+  end
+
+  test "every transition people can trigger and every user task is documented or waived by hand" do
+    assert :ok = Journeys.assert_processes_documented!(Host, journeys())
+  end
+
+  test "the process accounts: the users surface's lifecycle row actions and the packs' user tasks" do
+    assert {User, :deactivate} in Journeys.transitions(Host)
+    assert {User, :activate} in Journeys.transitions(Host)
+    assert {"accounts.offboard_leaver", "Review"} in Journeys.user_tasks(Host)
+
+    {:ok, %{documented: documented}} = Journeys.proven_processes(journeys(), File.cwd!())
+    transitions = Ledger.account_coverage(:transition, Journeys.transitions(Host), documented)
+    tasks = Ledger.account_coverage(:task, Journeys.user_tasks(Host), documented)
+
+    IO.puts(
+      "[journeys] documented by an approved journey: " <>
+        "transitions #{transitions.documented} of #{transitions.of}, " <>
+        "user tasks #{tasks.documented} of #{tasks.of}"
+    )
+
+    # Offboarding deactivates its leaver from the users surface.
+    assert {:journey, "revoke_a_leavers_access", {:transition, {User, :deactivate}}} in documented
   end
 
   test "the waivers here pass the ledger's own refusals" do
