@@ -131,7 +131,8 @@ against the documents already issued before a second person admits it. This repo
 so both land with document issue.
 0078 and 0083 are `accepted (2026-11-30), built in part`; each says in a dated amendment what is built and what is
 not. 0078: values explain themselves at an address, through one dispatch, as the reader; the Why page and the
-assistant's value form are behind the `ont_why` flag, and that form names no person to a caller outside the zone.
+assistant's value form are behind the `ont_why` flag, and that form names no person to a caller outside the zone. A golden person's name and email and a match's score
+explain themselves from the master data statements and rule set; a steward reaches them behind `ont_steward_why`.
 0083: ontology façades are built in `ash_strangler` with the platform profile here, and a façade's domain may not
 authorize less than its source's. 0079–0082 and 0084 are `proposed (2026-11-19)` and none of them is built.
 0078–0084 are one set for the ontology work: how a value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
