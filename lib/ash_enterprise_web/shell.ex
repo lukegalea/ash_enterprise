@@ -23,6 +23,14 @@ defmodule AshEnterpriseWeb.Shell do
 
   The lists are read when the shell first opens on a page, not on mount.
 
+  ## How do I…
+
+  On a surface, the palette leads with a "How do I…" group: the guides whose
+  journey walks that surface, that the person may read and that an approved run
+  proves now (`here/2`, `AshA2ui.Shell`'s `here` entries). A surface no proven
+  journey walks has no such group. The layout passes the surface in the
+  component's `context` (`context/2`); every callback takes the person from it.
+
   ## What each invocation does
 
   | Invocation | Web |
@@ -45,7 +53,10 @@ defmodule AshEnterpriseWeb.Shell do
 
   use AshEnterpriseWeb, :verified_routes
 
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
   alias AshEnterprise.Acp.ExtMethods
+  alias AshEnterprise.Guides
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.{Records, Surface}
@@ -54,7 +65,53 @@ defmodule AshEnterpriseWeb.Shell do
 
   @impl true
   def entries(nil), do: %{commands: [], surfaces: []}
+
+  def entries(%{actor: actor, surface: surface} = context) when not is_struct(context),
+    do: actor |> entries() |> Map.merge(here(actor, surface))
+
   def entries(actor), do: %{commands: commands(actor), surfaces: surfaces(actor)}
+
+  @doc """
+  The palette's context for the page: the person, and the registry key of the
+  surface they are on (`nil` on a page that is not one). The app layout passes it as
+  the component's `context`, so each surface reads its own "How do I…" group.
+  """
+  @spec context(term(), AshEnterprise.Surfaces.Surface.t() | nil) :: map() | nil
+  def context(nil, _surface), do: nil
+  def context(actor, surface), do: %{actor: actor, surface: surface && surface.key}
+
+  @doc """
+  The "How do I…" group for `surface`: the guides `actor` may read whose journey
+  walks it and that an approved run proves now (`AshEnterprise.Guides.for_surface/3`),
+  titled in the person's locale. Absent, not empty, when there are none.
+  """
+  @spec here(term(), atom() | nil) :: %{optional(:here) => map()}
+  def here(_actor, nil), do: %{}
+
+  def here(actor, surface) do
+    locale = Gettext.get_locale(AshEnterpriseWeb.Gettext)
+
+    case Guides.for_surface(surface, locale, actor) do
+      [] ->
+        %{}
+
+      offers ->
+        groups = Map.new(Surfaces.groups(), &{&1.key, &1.label})
+
+        # `_ash/surfaces/list`'s shape (`ExtMethods.entries/2`), titled in the locale.
+        surfaces =
+          for %{surface: entry, title: title, goal: goal} <- offers do
+            %{
+              "id" => Atom.to_string(entry.key),
+              "title" => title,
+              "description" => goal,
+              "group" => Surfaces.translate(groups[entry.group])
+            }
+          end
+
+        %{here: %{title: gettext("How do I…"), surfaces: surfaces}}
+    end
+  end
 
   @doc "The palette's commands for `actor`: ACP's, pruned the way ACP prunes them."
   @spec commands(term()) :: [map()]
@@ -73,9 +130,16 @@ defmodule AshEnterpriseWeb.Shell do
   @doc "What `actor` may search by a business reference or a run id (`AshEnterprise.Surfaces.Search`)."
   @impl true
   def searchable(nil), do: []
+
+  def searchable(%{actor: actor} = context) when not is_struct(context),
+    do: searchable(actor)
+
   def searchable(actor), do: Surfaces.Search.entries(actor)
 
   @impl true
+  def invoke(invocation, %{actor: actor} = context, socket) when not is_struct(context),
+    do: invoke(invocation, actor, socket)
+
   def invoke({:open_surface, %{"id" => id}, target}, actor, socket) do
     with {:ok, surface} <- Records.surface_for(id, actor),
          true <- Surfaces.readable?(surface, actor) do

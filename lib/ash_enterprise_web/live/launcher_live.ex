@@ -22,6 +22,16 @@ defmodule AshEnterpriseWeb.LauncherLive do
   socket connects (the dead render shows the grid without them), and re-read
   when a brief or a task changes.
 
+  ## How do I…
+
+  A card whose surface a proven journey walks carries a "How do I…" line under
+  it: a link to each guide the viewer may read whose journey opens, lands on or
+  acts on that surface, and that an approved run proves now
+  (`AshEnterprise.Guides.by_surface/2`, one read as the viewer, off the LiveView
+  process once the socket connects, like the signals). A stale guide is on no
+  card. The line sits under the card, not in it, because the card is
+  itself a link.
+
   Under the registry's groups, the viewer's own pinned apps ("My apps"):
   surfaces they composed in the agent chat and pinned
   (`AshEnterprise.Assistant.PinnedApp`, owner-only), read as them once the
@@ -53,6 +63,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   alias AshEnterprise.Assistant.PinnedApp
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Canonical.Task
+  alias AshEnterprise.Guides
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Search
@@ -86,6 +97,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
         signals: %{},
         pins: [],
         entries: Shell.surfaces(actor),
+        guides: %{},
         filter: to_form(%{"q" => ""}, as: :launch),
         shown: nil,
         dev_routes?: Application.get_env(:ash_enterprise, :dev_routes, false)
@@ -97,7 +109,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
         Phoenix.PubSub.subscribe(AshEnterprise.PubSub, topic)
       end
 
-      {:ok, socket |> load_signals() |> load_pins()}
+      {:ok, socket |> load_signals() |> load_pins() |> load_guides()}
     else
       {:ok, socket}
     end
@@ -150,6 +162,11 @@ defmodule AshEnterpriseWeb.LauncherLive do
 
   def handle_async(:pins, {:ok, {:ok, pins}}, socket), do: {:noreply, assign(socket, :pins, pins)}
   def handle_async(:pins, _failed, socket), do: {:noreply, socket}
+
+  def handle_async(:guides, {:ok, guides}, socket),
+    do: {:noreply, assign(socket, :guides, guides)}
+
+  def handle_async(:guides, {:exit, _reason}, socket), do: {:noreply, socket}
 
   # Narrow the grid as the launcher's input narrows its list. `shown` is the
   # matching surface keys, or nil for all of them.
@@ -205,6 +222,15 @@ defmodule AshEnterpriseWeb.LauncherLive do
     actor = socket.assigns[:current_user]
     opts = [actor: actor, tenant: ActorContext.tenant(actor), authorize?: true]
     start_async(socket, :pins, fn -> PinnedApp.mine(opts) end)
+  end
+
+  # The guides verify the lock and the approved runs on every read, so they are
+  # read off the LiveView process once the socket connects, in the locale the page
+  # is drawn in (a spawned task does not inherit it).
+  defp load_guides(socket) do
+    actor = socket.assigns[:current_user]
+    locale = Gettext.get_locale(AshEnterpriseWeb.Gettext)
+    start_async(socket, :guides, fn -> Guides.by_surface(locale, actor) end)
   end
 
   defp load_signals(socket) do
@@ -392,17 +418,21 @@ defmodule AshEnterpriseWeb.LauncherLive do
             <p class="text-sm text-foreground/60">{Surfaces.translate(group.blurb)}</p>
           </div>
           <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <li :for={surface <- group.surfaces} :if={shown?(surface, @shown)}>
+            <li
+              :for={surface <- group.surfaces}
+              :if={shown?(surface, @shown)}
+              class="flex min-w-0 flex-col gap-2"
+            >
               <.link
                 id={"launch-#{surface.key}"}
                 navigate={surface.path}
-                class="group block h-full rounded-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                class="group block flex-1 rounded-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <.card
                   accent={accent(group.key)}
                   class="h-full transition-transform group-hover:-translate-y-0.5"
                 >
-                  <div class="flex items-start justify-between gap-3">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
                     <h3 class="flex items-center gap-2.5 font-heading">
                       <span class="grid size-8 shrink-0 place-items-center rounded-base border-2 border-border bg-background">
                         <.icon name={surface.icon} class="size-4" />
@@ -416,6 +446,21 @@ defmodule AshEnterpriseWeb.LauncherLive do
                   <p class="text-sm text-foreground/75">{Surfaces.translate(surface.blurb)}</p>
                 </.card>
               </.link>
+              <p
+                :if={@guides[Atom.to_string(surface.key)]}
+                id={"launch-#{surface.key}-how"}
+                class="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-1 text-sm"
+              >
+                <span class="font-heading text-foreground/70">{gettext("How do I…")}</span>
+                <.link
+                  :for={guide <- @guides[Atom.to_string(surface.key)]}
+                  id={"launch-#{surface.key}-how-#{guide.surface.key}"}
+                  navigate={guide.surface.path}
+                  class="underline decoration-2 underline-offset-2 hover:text-main"
+                >
+                  {guide.title}
+                </.link>
+              </p>
             </li>
           </ul>
         </section>
