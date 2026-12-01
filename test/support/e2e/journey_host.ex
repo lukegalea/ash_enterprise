@@ -52,10 +52,11 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   @impl true
   def mask(:as_of), do: ~s([id$="-as-of"])
 
-  # GAP: the admin catalog formats a boolean cell as "Yes" or "No" in every
-  # locale (ash_a2ui `formatDisplayValue/2`), so a French figure of a table with
-  # a boolean column shows English. Masked until the catalog takes the labels
-  # from the server's translations; the follow-up is in this change's PR.
+  # GAP: server-translated boolean labels in the admin catalog (lukegalea/ash_a2ui#160).
+  # The catalog formats a boolean cell as "Yes" or "No" in every locale
+  # (`formatDisplayValue/2`), so a French figure of a table with a boolean
+  # column shows English. Masked until the catalog takes the labels from the
+  # server's translations.
   def mask(:yes_no), do: ~s(td[data-a2ui-column="is_default"])
 
   @impl true
