@@ -50,6 +50,18 @@ defmodule AshEnterprise.Assistant do
   the canonical store's zone (`AshEnterprise.Assistant.ZoneGate`). Anything
   else that reaches these tools (an MCP client, a hosted agent) gets a
   refusal, not content.
+
+  ## The guides
+
+  Three more tools read no one's records: `list_journeys`, `journeys_for_surface`
+  and `get_journey` answer "how do I…" from the approved runs of the journeys
+  (`AshEnterprise.Journeys.JourneyGuide`). A guide is a seeded world walked in a
+  browser, not personal content, so they sit outside the zone gate and answer any
+  caller, `/mcp` included. Each answer cites the run that proves it (the commit and
+  run id its manifest recorded), or says why the guide is not proven and gives no
+  steps. A reader sees only the guides whose surfaces they can open
+  (`AshEnterprise.Journeys.Audience`). The agent's version does not take them in its
+  loop yet: a run's tools are its published version's.
   """
 
   use Ash.Domain,
@@ -222,6 +234,37 @@ defmodule AshEnterprise.Assistant do
       action_parameters []
     end
 
+    tool :list_journeys, AshEnterprise.Journeys.JourneyGuide, :read do
+      description """
+      How to do things in this application: every guide in a locale ("en",
+      "fr"). Each has its status. A proven guide has its title, goal, steps and
+      outcome, and the proof: the commit and run id of the passing browser run
+      it was approved from. Any other status has no steps and says why in
+      reasons: tell the person it is not proven and why, never the steps.
+      """
+
+      action_parameters []
+    end
+
+    tool :journeys_for_surface, AshEnterprise.Journeys.JourneyGuide, :for_surface do
+      description """
+      The guides that walk one surface (its id, such as "users"), in a locale:
+      "how do I ... here". The same answer as list_journeys, for one surface.
+      """
+
+      action_parameters []
+    end
+
+    tool :get_journey, AshEnterprise.Journeys.JourneyGuide, :get do
+      description """
+      One guide by its id, in a locale: its steps and the run that proves it, or
+      why it is not proven. Cite the proof's commit and run id when you answer
+      from it.
+      """
+
+      action_parameters []
+    end
+
     tool :draft_reply, AshEnterprise.Assistant.ReplyDraft, :draft do
       description """
       Ask to save a reply draft to one of the person's conversations, by its id
@@ -250,5 +293,11 @@ defmodule AshEnterprise.Assistant do
     resource AshEnterprise.Assistant.Compose
     resource AshEnterprise.Assistant.PinnedApp
     resource AshEnterprise.Assistant.ReplyDraft
+
+    resource AshEnterprise.Journeys.JourneyGuide do
+      define :list_journeys, action: :read, args: [:locale]
+      define :journeys_for_surface, action: :for_surface, args: [:surface, :locale]
+      define :get_journey, action: :get, args: [:id, :locale]
+    end
   end
 end

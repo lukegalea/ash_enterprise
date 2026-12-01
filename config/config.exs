@@ -842,6 +842,11 @@ config :ash_journeys,
 # (docs/adr/0086, amendment of 2026-11-30).
 config :ash_journeys, ci_job: "Journeys (advisory)"
 
+# Where the guides (`AshEnterprise.Journeys.JourneyGuide`) read the lock and the
+# approved runs: `priv/journeys/` in this application's directory, as a release
+# ships it.
+config :ash_journeys, root: :ash_enterprise
+
 # `journey:<id>` in docs/controls.json resolves only while the journey's approved run
 # proves it, and as a producer proves the criteria its metadata names
 # (`mix ash_compliance.controls.check`).

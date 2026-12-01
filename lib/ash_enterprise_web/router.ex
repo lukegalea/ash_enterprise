@@ -600,7 +600,12 @@ defmodule AshEnterpriseWeb.Router do
         # Where a value came from (ADR 0078): the assistant's own `explain`, which
         # answers a value's address for any caller and refuses a record's ref
         # outside an agent run.
-        :explain
+        :explain,
+        # How to do a task here, from the approved journey runs: each answer
+        # cites its run, or says why it is not proven.
+        :list_journeys,
+        :journeys_for_surface,
+        :get_journey
       ],
       # The server implements 2025-03-26, but many clients still negotiate
       # against the older statement. Advertising the older one keeps Claude

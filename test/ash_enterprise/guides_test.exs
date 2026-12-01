@@ -1,7 +1,7 @@
 defmodule AshEnterprise.GuidesTest do
   @moduledoc """
   The in-app guides (`AshEnterprise.Guides`): one registry entry per approved
-  journey, whose label and blurb are the journey's title and goal in every locale it
+  journey, derived and never declared, whose label and blurb are the journey's title and goal in every locale it
   declares, and whose page is built from the approved run alone, checked against the
   A2UI 1.0 schema, with every figure it names served.
   """
@@ -12,6 +12,10 @@ defmodule AshEnterprise.GuidesTest do
   alias AshEnterprise.Guides.Schema
   alias AshEnterprise.Surfaces
   alias AshJourneys.{Info, L10n, Lock}
+
+  # The page content, as no reader in particular: who may read a guide is
+  # AshEnterprise.Journeys.JourneyGuideTest's.
+  @read [authorize?: false]
 
   defp locked do
     {:ok, lock} = Lock.read(File.cwd!())
@@ -53,7 +57,7 @@ defmodule AshEnterprise.GuidesTest do
   describe "a guide's page" do
     test "holds each numbered step, its figures and the outcome, in each locale" do
       for guide <- Surfaces.guides(), ir = journey(guide), locale <- ir["locales"] do
-        assert {:ok, [message]} = Guides.messages(guide.journey, locale)
+        assert {:ok, [message]} = Guides.messages(guide.journey, locale, @read)
         assert Schema.validate([message]) == :ok
 
         components = message["createSurface"]["components"]
@@ -92,8 +96,8 @@ defmodule AshEnterprise.GuidesTest do
 
     test "names its labels in the reader's locale" do
       guide = Surfaces.fetch!(:guide_revoke_a_leavers_access)
-      {:ok, [en]} = Guides.messages(guide.journey, "en")
-      {:ok, [fr]} = Guides.messages(guide.journey, "fr")
+      {:ok, [en]} = Guides.messages(guide.journey, "en", @read)
+      {:ok, [fr]} = Guides.messages(guide.journey, "fr", @read)
 
       assert JSON.encode!(en) =~ "**Deactivate**"
       assert JSON.encode!(fr) =~ "**Désactiver**"
@@ -101,12 +105,14 @@ defmodule AshEnterprise.GuidesTest do
 
     test "is in the journey's first locale for a reader in one it does not declare" do
       guide = Surfaces.fetch!(:guide_revoke_a_leavers_access)
-      assert Guides.messages(guide.journey, "de") == Guides.messages(guide.journey, "en")
+
+      assert Guides.messages(guide.journey, "de", @read) ==
+               Guides.messages(guide.journey, "en", @read)
     end
 
     test "is one message saying it cannot be shown for a journey with no approved run" do
       assert {:error, [_ | _]} =
-               Guides.messages({AshEnterprise.Journeys.Offboarding, :none}, "en")
+               Guides.messages({AshEnterprise.Journeys.Offboarding, :none}, "en", @read)
 
       [message] = Guides.surface({AshEnterprise.Journeys.Offboarding, :none}, locale: "en")
       assert Schema.validate([message]) == :ok
@@ -116,7 +122,7 @@ defmodule AshEnterprise.GuidesTest do
 
   test "the schema refuses a message the browser could not apply" do
     guide = Surfaces.fetch!(:guide_revoke_a_leavers_access)
-    {:ok, [message]} = Guides.messages(guide.journey, "en")
+    {:ok, [message]} = Guides.messages(guide.journey, "en", @read)
 
     assert {:error, reason} = Schema.validate([%{message | "version" => "v1.0"}])
     assert reason =~ ~s(value should be "1.0")
