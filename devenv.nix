@@ -338,6 +338,7 @@ in
       mix ash_journeys.gettext.extract --check-up-to-date
       mix ash_journeys.gettext.extract --check-translated
       mix ash_journeys.lock --check
+      mix ash_journeys.manual --check
       mix ash_enterprise.data_inventory --check
       mix test
       mix test.durability

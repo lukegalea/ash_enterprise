@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "manuals": {
+    "administrators": {
+      "en": {
+        "document_id": "fdb72d310609c73e051cab253b8c8bc5",
+        "file": "manuals/administrators/en.pdf",
+        "journeys": {
+          "create_and_rename_a_team": {
+            "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+            "manifest_sha256": "8b36b75bfc9ac871056390ddfadb222eccb8bc6167175e6e3e23cb5d7c02cff3"
+          },
+          "revoke_a_leavers_access": {
+            "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
+            "manifest_sha256": "7860092c0d6c748801508263f3cb72b9008be32cec2d682ac4aa71c6ef9322be"
+          }
+        },
+        "layout": {
+          "hash": "7ea34f47073ea62d15ef360be1a5595d90d6983298b4a01e9143dfd752a821f2",
+          "key": "ash_journeys_manual",
+          "version": 1
+        },
+        "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
+        "pages": 1,
+        "pdf_sha256": "3149295d1494d17753419af99892d077727cc84d8bd49c95f26176c1a35818f5",
+        "pins": {
+          "ash_typst": "0.6.1",
+          "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
+          "paper_lib": "dcdb860510d7fdc73a8b755b9aee1ee785fe3d2b5991d905ce45eec2df80706e",
+          "paper_lib:paper-exact.typ": "0cb30c4970f363943cacc286b3e32a15e7140f870d2a0571164c886426100a33",
+          "paper_lib:paper-sections.typ": "a875365efd2d77e5eb45fd8be1ad89e0b6cb663a7178bd8a341110fc62153e25",
+          "typst": "0.15.1"
+        },
+        "schema": {
+          "hash": "a4e739f39032ee394697409dbdd2f31dea27b9b12bb0cb19d8c8b50c0b688b1c",
+          "key": "ash_journeys_manual",
+          "version": 1
+        },
+        "theme": {
+          "hash": "fa82fea2c6677ea4c0156a563cf6376d3f536724730acf2ebecf74f2e39e34d6",
+          "key": "ash-enterprise-carlito",
+          "version": 1
+        }
+      },
+      "fr": {
+        "document_id": "adbc3a4f03262321c1198d2d1df3de05",
+        "file": "manuals/administrators/fr.pdf",
+        "journeys": {
+          "create_and_rename_a_team": {
+            "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+            "manifest_sha256": "563f3be82d03d5f5456b48b5d032442ac31d21831807a8f041874743af0b833e"
+          },
+          "revoke_a_leavers_access": {
+            "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
+            "manifest_sha256": "19589dcc1f9089b361b7d3f53e28b7b2d34109b6456e6b857b667c7433baa710"
+          }
+        },
+        "layout": {
+          "hash": "7ea34f47073ea62d15ef360be1a5595d90d6983298b4a01e9143dfd752a821f2",
+          "key": "ash_journeys_manual",
+          "version": 1
+        },
+        "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
+        "pages": 1,
+        "pdf_sha256": "46084c843e607c24cf899e118ecf24cad49e689a311234ced4c6936dac16a78f",
+        "pins": {
+          "ash_typst": "0.6.1",
+          "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
+          "paper_lib": "dcdb860510d7fdc73a8b755b9aee1ee785fe3d2b5991d905ce45eec2df80706e",
+          "paper_lib:paper-exact.typ": "0cb30c4970f363943cacc286b3e32a15e7140f870d2a0571164c886426100a33",
+          "paper_lib:paper-sections.typ": "a875365efd2d77e5eb45fd8be1ad89e0b6cb663a7178bd8a341110fc62153e25",
+          "typst": "0.15.1"
+        },
+        "schema": {
+          "hash": "a4e739f39032ee394697409dbdd2f31dea27b9b12bb0cb19d8c8b50c0b688b1c",
+          "key": "ash_journeys_manual",
+          "version": 1
+        },
+        "theme": {
+          "hash": "fa82fea2c6677ea4c0156a563cf6376d3f536724730acf2ebecf74f2e39e34d6",
+          "key": "ash-enterprise-carlito",
+          "version": 1
+        }
+      }
+    }
+  }
+}
