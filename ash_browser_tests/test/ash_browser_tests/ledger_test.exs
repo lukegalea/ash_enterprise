@@ -448,4 +448,281 @@ defmodule AshBrowserTests.LedgerTest do
       end
     end
   end
+
+  describe "the transition and task accounts" do
+    # Resource modules only name a transition here; nothing is called on them.
+    @deactivate {AshBrowserTests.Fixture.Account, :deactivate}
+    @activate {AshBrowserTests.Fixture.Account, :activate}
+    @review {"accounts.offboard", "Review"}
+    @approve {"accounts.offboard", "Approve"}
+
+    defp transitions, do: [@activate, @deactivate]
+    defp tasks, do: [@approve, @review]
+
+    defp documents do
+      [
+        {:journey, "offboard", {:surface, "users"}},
+        {:journey, "offboard", {:transition, @deactivate}},
+        {:journey, "offboard", {:task, @review}}
+      ]
+    end
+
+    defp activate_waiver,
+      do: {:undocumented, :transition, @activate, "reactivating is an operator's repair"}
+
+    defp approve_waiver,
+      do: {:undocumented, :task, @approve, "approval waits on a second administrator"}
+
+    test "complete when every transition and task is documented or waived as undocumented" do
+      waivers = [activate_waiver(), approve_waiver()]
+      assert Ledger.account_problems(:transition, transitions(), waivers, documents()) == []
+      assert Ledger.account_problems(:task, tasks(), waivers, documents()) == []
+    end
+
+    test "a missing waiver fails, naming what no journey documents" do
+      assert [{:undocumented_transition, @activate}] =
+               problems = Ledger.account_problems(:transition, transitions(), [], documents())
+
+      assert Enum.map(problems, &Ledger.format_problem/1) == [
+               "  transition AshBrowserTests.Fixture.Account.activate is in no journey " <>
+                 "and has no :undocumented waiver"
+             ]
+
+      assert [{:undocumented_task, @approve}] =
+               problems = Ledger.account_problems(:task, tasks(), [], documents())
+
+      assert Enum.map(problems, &Ledger.format_problem/1) == [
+               ~s(  task "Approve" of process "accounts.offboard" is in no journey ) <>
+                 "and has no :undocumented waiver"
+             ]
+    end
+
+    test "each account reads only its own waivers, and the other accounts ignore them" do
+      # A task waiver does not excuse a transition, nor a transition waiver a task.
+      assert [{:undocumented_transition, @activate}] =
+               Ledger.account_problems(
+                 :transition,
+                 transitions(),
+                 [approve_waiver()],
+                 documents()
+               )
+
+      assert [{:undocumented_task, @approve}] =
+               Ledger.account_problems(:task, tasks(), [activate_waiver()], documents())
+
+      # The surface account and the exercise account read neither.
+      waivers = [{:surface, "b", "no ui"}, activate_waiver(), approve_waiver()]
+
+      assert [{:undocumented_surface, "b"}, {:undocumented_action, {"b", "nope"}}] =
+               Ledger.documentation_problems(surfaces(), waivers, walked_a())
+
+      assert Ledger.problems(surfaces(), waivers, exercised()) == []
+    end
+
+    defp walked_a,
+      do: [{:journey, "j", {:surface, "a"}}, {:journey, "j", {:action, "a", "go"}}]
+
+    test "a blank reason, a stale waiver and a waiver of what a journey documents fail" do
+      for {kind, ids, blank, gone, documented} <- [
+            {:transition, transitions(), @activate, {AshBrowserTests.Fixture.Account, :purge},
+             @deactivate},
+            {:task, tasks(), @approve, {"accounts.offboard", "Archive"}, @review}
+          ] do
+        waivers = [
+          {:undocumented, kind, blank, "  "},
+          {:undocumented, kind, gone, "it was removed last year"},
+          {:undocumented, kind, documented, "kept out of the docs for now"}
+        ]
+
+        assert [
+                 {:waiver_without_reason, {:undocumented, ^kind, ^blank, "  "}},
+                 {:stale_waiver, {:undocumented, ^kind, ^gone, _}},
+                 {:documented_waiver, {{:undocumented, ^kind, ^documented, _}, "offboard"}}
+               ] = Ledger.account_problems(kind, ids, waivers, documents())
+      end
+    end
+
+    test "two waivers of one thing, or one reason given twice, fail" do
+      for {kind, ids, first} <- [
+            {:transition, transitions(), @activate},
+            {:task, tasks(), @approve}
+          ] do
+        duplicated = [
+          {:undocumented, kind, first, "an operator's repair"},
+          {:undocumented, kind, first, "a second decision about the same thing"}
+        ]
+
+        assert [{:duplicate_waiver, {:undocumented, ^kind, ^first, "a second decision" <> _}}] =
+                 Ledger.account_problems(kind, ids, duplicated, documents())
+      end
+
+      # Every transition and task waived with one reason, each id spliced in.
+      waivers =
+        for {resource, action} = id <- transitions(),
+            do: {:undocumented, :transition, id, "#{inspect(resource)} #{action}: not yet"}
+
+      assert [{:repeated_reason, ^waivers}] =
+               Ledger.account_problems(:transition, transitions(), waivers, [])
+
+      waivers =
+        for {process, task} = id <- tasks(),
+            do: {:undocumented, :task, id, "#{process}/#{task} -- not yet"}
+
+      assert [{:repeated_reason, ^waivers}] = Ledger.account_problems(:task, tasks(), waivers, [])
+    end
+
+    test "an :undocumented waiver of no account, or of another shape, fails" do
+      typo = {:undocumented, :transtion, @activate, "reactivating is an operator's repair"}
+      short = {:undocumented, :task, @approve}
+
+      assert [{:unknown_waiver, ^typo}, {:unknown_waiver, ^short}] =
+               problems = Ledger.documentation_problems(surfaces(), [typo, short], walked_ab())
+
+      assert [line, _] = Enum.map(problems, &Ledger.format_problem/1)
+      assert line =~ "so no account reads it"
+
+      # The kinds the accounts read are not refused here.
+      assert Ledger.documentation_problems(
+               surfaces(),
+               [activate_waiver(), approve_waiver()],
+               walked_ab()
+             ) == []
+    end
+
+    defp walked_ab do
+      for %Surface{id: id, actions: actions} <- surfaces(),
+          key <- [{:surface, id} | Enum.map(actions, &{:action, id, &1.id})],
+          do: {:journey, "j", key}
+    end
+
+    test "coverage counts what journeys document, and never a waiver" do
+      assert Ledger.account_coverage(:transition, transitions(), documents()) ==
+               %{documented: 1, of: 2}
+
+      assert Ledger.account_coverage(:task, tasks(), documents()) == %{documented: 1, of: 2}
+      assert Ledger.account_coverage(:task, [], documents()) == %{documented: 0, of: 0}
+    end
+  end
+
+  describe "the process accounts against a host" do
+    alias AshBrowserTests.Fixture.ApprovedRuns
+    alias AshBrowserTests.Fixture.Journeys, as: FixtureJourneys
+    alias AshBrowserTests.Journeys
+
+    @opts [manifest_opts: ApprovedRuns.manifest_opts()]
+    @review {"widgets.retire", "Review"}
+
+    defp process_host(waivers, tasks) do
+      host = Module.concat(__MODULE__, "ProcessHost#{System.unique_integer([:positive])}")
+
+      Module.create(
+        host,
+        quote do
+          def surfaces,
+            do: [%AshBrowserTests.Surface{id: "widgets", path: "/journey/widgets"}]
+
+          def waivers, do: unquote(Macro.escape(waivers))
+          def user_tasks, do: unquote(Macro.escape(tasks))
+        end,
+        Macro.Env.location(__ENV__)
+      )
+
+      host
+    end
+
+    test "a host's user tasks are the task account; a host without them has none" do
+      assert Journeys.user_tasks(process_host([], [@review, @review])) == [@review]
+      assert Journeys.user_tasks(Ledger) == []
+      # No A2UI manifest, and no state machine loaded here: no transitions.
+      assert Journeys.transitions(process_host([], [])) == []
+    end
+
+    test "an approved journey that expects no task documents none; the task needs a waiver" do
+      root = ApprovedRuns.root()
+      :ok = ApprovedRuns.approve!(root, [FixtureJourneys], "ci-1", ["activate_a_widget"])
+
+      assert {:ok, %{documented: [], unproven: [{"remove_a_widget", "en", :unapproved, []}]}} =
+               Journeys.proven_processes([FixtureJourneys], root, @opts)
+
+      error =
+        assert_raise ExUnit.AssertionError, fn ->
+          Journeys.assert_processes_documented!(
+            process_host([], [@review]),
+            [FixtureJourneys],
+            [root: root] ++ @opts
+          )
+        end
+
+      assert error.message =~ ~s(task "Review" of process "widgets.retire" is in no journey)
+      assert error.message =~ "journey remove_a_widget walks nothing yet: en is unapproved"
+
+      waiver = {:undocumented, :task, @review, "retiring a widget has no reviewer yet"}
+
+      assert :ok =
+               Journeys.assert_processes_documented!(
+                 process_host([waiver], [@review]),
+                 [FixtureJourneys],
+                 [root: root] ++ @opts
+               )
+
+      assert_raise ExUnit.AssertionError, ~r/names nothing declared/, fn ->
+        Journeys.assert_processes_documented!(
+          process_host([waiver], []),
+          [FixtureJourneys],
+          [root: root] ++ @opts
+        )
+      end
+    end
+
+    test "a row action or form whose resource does not load is an error, never left out" do
+      manifests = Module.concat(__MODULE__, "Manifests#{System.unique_integer([:positive])}")
+
+      Module.create(
+        manifests,
+        quote do
+          use AshBrowserTests.A2uiManifest.Static,
+            manifests: %{
+              "widgets" => %{
+                version: 3,
+                surface_id: "widgets",
+                row_actions: [
+                  %{
+                    id: "retire",
+                    label: "Retire",
+                    ash_action: :retire,
+                    resource: "AshBrowserTests.NoSuchResource"
+                  }
+                ]
+              }
+            }
+        end,
+        Macro.Env.location(__ENV__)
+      )
+
+      host = process_host([], [])
+      with_manifest = Module.concat(host, "WithManifest")
+
+      Module.create(
+        with_manifest,
+        quote do
+          def surfaces, do: unquote(host).surfaces()
+          def waivers, do: []
+          def a2ui_manifest, do: unquote(manifests)
+        end,
+        Macro.Env.location(__ENV__)
+      )
+
+      assert_raise ArgumentError, ~r/"retire" runs :retire on .*whether it is a transition/, fn ->
+        Journeys.transitions(with_manifest)
+      end
+    end
+
+    test "fails when the journeys or the lock do not read" do
+      assert_raise ExUnit.AssertionError, ~r/do not read/, fn ->
+        Journeys.assert_processes_documented!(process_host([], []), [Ledger],
+          root: ApprovedRuns.root()
+        )
+      end
+    end
+  end
 end

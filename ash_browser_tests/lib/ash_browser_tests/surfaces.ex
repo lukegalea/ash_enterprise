@@ -99,7 +99,19 @@ defmodule AshBrowserTests.Surfaces do
     """
     @callback row_action_chain(A2uiManifest.row_action()) :: [AshBrowserTests.Span.matcher()]
 
-    @optional_callbacks a2ui_manifest: 0, row_for: 3, assert_audit: 2, row_action_chain: 1
+    @doc """
+    The user tasks of the BPMN processes the host publishes, as `{process_key,
+    task_id}`: what the documentation ledger's `:task` account holds it to
+    (`AshBrowserTests.Journeys.assert_processes_documented!/3`). Without it the
+    account is empty.
+    """
+    @callback user_tasks() :: [{String.t(), String.t()}]
+
+    @optional_callbacks a2ui_manifest: 0,
+                        row_for: 3,
+                        assert_audit: 2,
+                        row_action_chain: 1,
+                        user_tasks: 0
   end
 
   defmacro __using__(opts) do

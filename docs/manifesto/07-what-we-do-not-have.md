@@ -408,14 +408,18 @@ the loop is built and used, and what is listed above as missing is open, tracked
   it to explain itself returns PROV-DM steps and typed gaps, read as the person asking: a value they may not see is
   masked, a source they may not read is a gap with no identifier, and an erased, unrecorded or failed hop says so. The
   Why page and the assistant's value form are behind the `ont_why` flag. The assistant's form names no person to a
-  caller that is not an agent run on the in-zone model.
+  caller that is not an agent run on the in-zone model. A golden person's name and email, and a match candidate's
+  score, explain themselves from their statements and rule set (the `ash_mdm` explainers): competing statements are
+  shown by source and date only, a compared value is shown only as a keyed digest, and a person's erased or hidden
+  records stay erased and hidden. A steward reaches these from the golden record and the review queue behind the
+  `ont_steward_why` flag.
 - *Ontology façades* ([ADR 0083](../adr/0083-an-ontology-facade-is-a-resource-over-resources.md)). A façade is a
   resource with no storage that renames a source resource's rows, reads them as the viewer through the source's own
   read and writes through named source actions. It adds no rule of its own, and its domain may not authorize less than
   its source's. The mechanism is in `ash_strangler`; this repository supplies the `facade?: true` profile and the
   façade explainer.
 
-**What does not exist.** Explainers for master data, planning, the ledger and strangler observations; the ledger and
+**What does not exist.** Explainers for planning, the ledger and strangler observations; the ledger and
 signature integrity anchors; the generated ontology view a façade would appear in
 ([ADR 0081](../adr/0081-the-ontology-view-is-derived.md), proposed); and a façade of this application's own under an
 address, so the façade explainer is exercised only by test façades here.
