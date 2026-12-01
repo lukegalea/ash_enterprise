@@ -5,6 +5,108 @@
   },
   "format": 2,
   "journeys": {
+    "create_and_rename_a_team": {
+      "en": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 142167688257,
+          "run_id": 46508669738,
+          "tree": "3dfff380c53ce71dd0cf19f7f06dd8c3d57e790a"
+        },
+        "commit": "b40a596bcef149a63601abed5bb0bad9c986de61",
+        "environment": "test",
+        "figures": {
+          "create_the_team.created": {
+            "file": "create_the_team.created.png",
+            "file_sha256": "5025f3698498dd401852c4abcc425911c24878fb64b081f1600560f3c914647a",
+            "height": 147,
+            "raster_sha256": "199a17bee60f2d414899290fda0f6eca665797cbaa5d992c7edd128d72ae9f49",
+            "width": 1216
+          },
+          "create_the_team.filled": {
+            "file": "create_the_team.filled.png",
+            "file_sha256": "4facd5dca9829092f1eadee4d21e16f3d87416422fcc1a55f122a8842c3019f8",
+            "height": 283,
+            "raster_sha256": "eaeb23fb151b6c731144b576580941a75c075bb56f25db947c7b1c572f0bdd4a",
+            "width": 846
+          },
+          "rename_the_team.renamed": {
+            "file": "rename_the_team.renamed.png",
+            "file_sha256": "8c5912b7935580ec4862b3e91c0da24e740b6dae177bad4c70afc736c10a0326",
+            "height": 147,
+            "raster_sha256": "220723d7d25481ccc1aa7fc38e412a0716f0b43b5f5bce5605702c0e3418e322",
+            "width": 1216
+          },
+          "rename_the_team.renamed_form": {
+            "file": "rename_the_team.renamed_form.png",
+            "file_sha256": "7664bce42d40026572ceb8b71a23bd3ad8c5247514ae2d3acb35f9343512878e",
+            "height": 283,
+            "raster_sha256": "f536824247bd7b3c36861923fa21875e514b21f1d6657b6d82524bbaa6788394",
+            "width": 846
+          }
+        },
+        "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+        "manifest_sha256": "8b36b75bfc9ac871056390ddfadb222eccb8bc6167175e6e3e23cb5d7c02cff3",
+        "run": "ci-46508669738",
+        "version": 1
+      },
+      "fr": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 142167688257,
+          "run_id": 46508669738,
+          "tree": "3dfff380c53ce71dd0cf19f7f06dd8c3d57e790a"
+        },
+        "commit": "b40a596bcef149a63601abed5bb0bad9c986de61",
+        "environment": "test",
+        "figures": {
+          "create_the_team.created": {
+            "file": "create_the_team.created.png",
+            "file_sha256": "486f1179b41f2f8453faadb747917ad4401bb562198bf53c65288058e50129c1",
+            "height": 148,
+            "raster_sha256": "309f3bebd0bc1b08867b2fd665774674202d62638f4e8fef162a509543f7bdf7",
+            "width": 1216
+          },
+          "create_the_team.filled": {
+            "file": "create_the_team.filled.png",
+            "file_sha256": "1f9e32053333738516809bb806f3e17e947752cd12b76023ba0c8beb94a9d935",
+            "height": 283,
+            "raster_sha256": "0fc7c5a8a61f5658d232dd6c01ffddd7edcce12641b0109e78b45ce888146e22",
+            "width": 846
+          },
+          "rename_the_team.renamed": {
+            "file": "rename_the_team.renamed.png",
+            "file_sha256": "f8091dbf8118f9309460643484ba5cc9093ff27aacc5607d237d25e0c02ad3d2",
+            "height": 148,
+            "raster_sha256": "eb700d42a32122fd6156efa1945cddcf1e7efc29fdaa502ebbbccf7522fb8a2b",
+            "width": 1216
+          },
+          "rename_the_team.renamed_form": {
+            "file": "rename_the_team.renamed_form.png",
+            "file_sha256": "131b616194da3a64b20648e1dc000155f3ab0f3199054ee90b011fd17735dcc5",
+            "height": 283,
+            "raster_sha256": "8cae55c87329b98b63a932be559b8995ca65cccd322137bcf834e28d0f6bf17a",
+            "width": 846
+          }
+        },
+        "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+        "manifest_sha256": "563f3be82d03d5f5456b48b5d032442ac31d21831807a8f041874743af0b833e",
+        "run": "ci-46508669738",
+        "version": 1
+      }
+    },
     "revoke_a_leavers_access": {
       "en": {
         "browser": {

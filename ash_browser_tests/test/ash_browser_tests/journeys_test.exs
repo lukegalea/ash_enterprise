@@ -3,7 +3,7 @@ defmodule AshBrowserTests.JourneysTest do
   # The generated suite: one test per journey and locale the fixture declares.
   use AshBrowserTests.Journeys,
     host: AshBrowserTests.Fixture.JourneyHost,
-    journeys: [AshBrowserTests.Fixture.Journeys],
+    journeys: [AshBrowserTests.Fixture.Journeys, AshBrowserTests.Fixture.FormJourneys],
     async: true
 end
 
@@ -18,6 +18,8 @@ defmodule AshBrowserTests.JourneysRunTest do
   require Ash.Query
 
   alias AshBrowserTests.Figure
+  alias AshBrowserTests.Fixture.FormJourneys
+  alias AshBrowserTests.Fixture.Gadget
   alias AshBrowserTests.Fixture.JourneyHost
   alias AshBrowserTests.Fixture.Journeys, as: Passing
   alias AshBrowserTests.Fixture.MoreJourneys
@@ -64,6 +66,10 @@ defmodule AshBrowserTests.JourneysRunTest do
 
   defp widget(name) do
     Widget |> Ash.Query.filter(name == ^name) |> Ash.read_one!(authorize?: false)
+  end
+
+  defp gadget(name) do
+    Gadget |> Ash.Query.filter(name == ^name) |> Ash.read_one!(authorize?: false)
   end
 
   describe "a passing journey" do
@@ -283,6 +289,106 @@ defmodule AshBrowserTests.JourneysRunTest do
 
       # Registered after the run: it runs before the seal.
       on_exit(fn -> console_error(capture, "before the seal") end)
+    end
+  end
+
+  # The form kinds, against a surface that draws what its manifest names: a
+  # stepped form, a search box that applies on Enter, rows with a primary action.
+  describe "a form journey" do
+    @tag browser_context_opts: Journeys.framing("en")
+    test "a stepped form is filled, walked forward and back, submitted and bound", context do
+      manifest =
+        Journeys.run!(JourneyHost, {FormJourneys, :create_a_gadget_step_by_step, "en"}, context)
+
+      assert %Manifest{status: :passed, retries: 0} = manifest
+      assert [%{status: :passed, attempts: 1, figures: [figure]} = step] = manifest.steps
+
+      created = gadget("Ratchet")
+      assert {created.kind, created.note} == {:toy, "Clicks."}
+      assert step.bound == %{"gadget" => created.id}
+
+      # The submit is what the step's audit expectation asked about: its action,
+      # and the record the host found it created.
+      assert_received {:audit_asserted, id, acted}
+      assert id == step.correlation_id
+      assert %{resource: Gadget, action: :create, since: %DateTime{}} = acted
+      assert acted.record.id == created.id
+
+      # Framed on the form: its last step, not the page.
+      assert figure.file == "create.how.png"
+      assert figure.settled and figure.width < 1280
+
+      assert approval_problems(manifest, [FormJourneys]) == []
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "a search applies, a row opens by its primary action, and its edit form saves",
+         context do
+      manifest =
+        Journeys.run!(JourneyHost, {FormJourneys, :find_and_rename_a_gadget, "en"}, context)
+
+      assert %Manifest{status: :passed, retries: 0} = manifest
+      assert [find, rename] = manifest.steps
+      assert [%{name: "found", highlight: %{height: height}}] = find.figures
+      assert height > 0
+
+      assert gadget("Sprocket") == nil
+      renamed = gadget("Sprocket II")
+      assert_received {:audit_asserted, _id, %{action: :update, record: %{id: id}}}
+      assert id == renamed.id
+      assert rename.bound == %{}
+
+      assert approval_problems(manifest, [FormJourneys]) == []
+    end
+  end
+
+  # One per step kind: the surface leaves out the anchor the second step needs
+  # (`JourneyGadgetsLive`'s `?omit=`), so that step fails, naming it, and the
+  # third never runs.
+  describe "a form journey missing an anchor" do
+    for {journey, message} <- [
+          misses_a_field: ~s|fill "form.create": field :note ([data-a2ui-field="/form/note"])|,
+          misses_a_next_control:
+            ~s|next_step "form.create": the Next control of step "what": | <>
+              ~s|nothing shown matches [data-a2ui-step="what.next"]|,
+          misses_a_back_control:
+            ~s|back "form.create": the Back control of step "how": | <>
+              ~s|nothing shown matches [data-a2ui-step="how.back"]|,
+          misses_a_submit_control:
+            ~s|the submit control of form "form.create": | <>
+              ~s|nothing shown matches [data-a2ui-action="submit_form"]|,
+          misses_a_primary_action: ~s|the primary action of row "|,
+          misses_a_search_box: ~s|search "gadgets" ([data-a2ui-field="/query/search"])|
+        ] do
+      @tag browser_context_opts: Journeys.framing("en")
+      test "#{journey}: that step fails, not a later one", context do
+        error =
+          assert_raise ExUnit.AssertionError, fn ->
+            Journeys.run!(JourneyHost, {MoreJourneys, unquote(journey), "en"}, context)
+          end
+
+        assert error.message =~ "step 02-needs_it (as admin): "
+        assert error.message =~ unquote(message)
+
+        manifest = written(unquote(journey))
+        assert Enum.map(manifest.steps, & &1.status) == [:passed, :failed, :skipped]
+      end
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "a value the server refuses fails the submit with the field's error", context do
+      error =
+        assert_raise ExUnit.AssertionError, fn ->
+          Journeys.run!(JourneyHost, {MoreJourneys, :is_refused_a_value, "en"}, context)
+        end
+
+      assert error.message =~
+               ~s|step 02-create_it (as admin): submit "form.create": the server refused it: | <>
+                 "name (Name): must start with a capital letter"
+
+      manifest = written(:is_refused_a_value)
+      assert Enum.map(manifest.steps, & &1.status) == [:passed, :failed, :skipped]
+      assert gadget("ratchet") == nil
     end
   end
 

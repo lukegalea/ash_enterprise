@@ -230,6 +230,18 @@ defmodule AshBrowserTests.LedgerTest do
   end
 
   describe "documented by an approved journey" do
+    test "a manifest's forms and primary actions are actions of the account" do
+      manifest =
+        AshBrowserTests.Fixture.Gadget
+        |> AshA2ui.Manifest.for_surface(catalog: :admin_v1)
+        |> AshBrowserTests.A2uiManifest.check!()
+
+      assert Enum.map(AshBrowserTests.Journeys.manifest_actions(manifest), & &1.id) ==
+               ["form:form.create", "form:form.update", "primary:gadgets"]
+
+      assert AshBrowserTests.Journeys.manifest_actions(nil) == []
+    end
+
     alias AshBrowserTests.Fixture.ApprovedRuns
     alias AshBrowserTests.Fixture.Journeys, as: FixtureJourneys
     alias AshBrowserTests.Journeys

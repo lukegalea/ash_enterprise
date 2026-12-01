@@ -38,16 +38,30 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         action on the bound record's row (`AshBrowserTests.RowActions`), leaving
         a declared confirmation open until the step's next entry that is not a
         `:dialog` figure;
+      * `fill`, `next_step`, `back` and `submit` drive a form by its manifest
+        anchors (`AshBrowserTests.Forms`), opening it first when the persona
+        has not: a create form from the control that opens it, an edit form from
+        its control in the row the persona last opened with `open_row` on its
+        table. A field the server refuses fails the `submit`, with the field and
+        its error. `submit … as:` binds the record the form wrote, for later
+        steps and the run manifest's `bound`: an edit form's is the opened row's
+        record, a create form's is the one
+        `c:AshBrowserTests.Journeys.Host.created/2` finds;
+      * `open_row` opens a bound record's row (the table's primary action, or a
+        click on the row when it draws none), and `search` types into a table's
+        search box and presses Enter;
       * every `figure` and every `expect` first waits for the page to settle
         (`AshBrowserTests.Settle`); a page that does not settle fails the step
         with the state it saw, and is never shot anyway;
-      * `figure` captures the page, the confirmation dialog, a table or a bound
-        record's row under `framing/1`, with its masks, and records the file and
-        raster hashes and the highlighted row's box;
+      * `figure` captures the page, the confirmation dialog, a table, a bound
+        record's row, an open form or a section under `framing/1`, with its
+        masks, and records the file and raster hashes and the highlighted row's
+        box;
       * `expect` asserts the trace chain (and one correlation id), the audit row
-        each of the step's row actions wrote
+        each of the step's row actions and form submits wrote
         (`c:AshBrowserTests.Journeys.Host.assert_audit/3`), a bound record's
-        attributes, or the surface the persona landed on;
+        attributes, the surface the persona landed on, or what the page shows
+        (`AshBrowserTests.Forms.assert_shows!/3`);
       * when the step is done, a console error, page error or 5xx that any
         persona's browser context reported during it fails the step, unless the
         test is tagged `allow_browser_failures: true`. So a run whose browser
@@ -92,6 +106,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshBrowserTests.Browser
     alias AshBrowserTests.FailureCapture
     alias AshBrowserTests.Figure
+    alias AshBrowserTests.Forms
     alias AshBrowserTests.Journeys.Candidates
     alias AshBrowserTests.Journeys.Untranslated
     alias AshBrowserTests.Ledger
@@ -181,8 +196,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     journeys the lock under the project root `root` holds current in every
     locale they declare (`AshJourneys.Lock.check/4`: approved from a recorded CI
     job, and not stale, altered or drifted). A counted journey walks each surface a step is on, as
-    `{:journey, id, {:surface, surface_id}}`, and each row action a step
-    performs, as `{:journey, id, {:action, surface_id, "row:" <> row_action_id}}`.
+    `{:journey, id, {:surface, surface_id}}`; each row action a step performs, as
+    `{:journey, id, {:action, surface_id, "row:" <> row_action_id}}`; each form a
+    step fills, steps through or submits, as `{:action, surface_id, "form:" <>
+    form_id}`; and each table a step opens a row of, as `{:action, surface_id,
+    "primary:" <> table_id}`.
     The others are `unproven`, one entry per locale that is not current, with
     the lock's reasons. `opts` are `AshJourneys.Lock.verify/6`'s.
     """
@@ -219,8 +237,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     @doc """
-    The documentation ledger of a host's declared surfaces
-    (`AshBrowserTests.Surfaces.declared/1` of `surfaces_host`, and its waivers),
+    The documentation ledger of a host's declared surfaces, with their forms and
+    primary actions (`documented_surfaces/1` of `surfaces_host`, and its waivers),
     walked by the journeys `modules` declare that the lock proves (`proven/3`).
     Raises `ExUnit.AssertionError` on any problem of
     `AshBrowserTests.Ledger.documentation_problems/3`. The message names every
@@ -246,7 +264,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       problems =
         Ledger.documentation_problems(
-          AshBrowserTests.Surfaces.declared(surfaces_host),
+          documented_surfaces(surfaces_host),
           surfaces_host.waivers(),
           documented
         )
@@ -270,14 +288,61 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp walks(journey) do
       for {step, surface} <- Ir.step_surfaces(journey),
           surface != nil,
-          key <- [{:surface, Atom.to_string(surface)} | row_actions(step, surface)],
+          key <- [{:surface, Atom.to_string(surface)} | actions(step, surface)],
           uniq: true,
           do: {:journey, Atom.to_string(journey.name), key}
     end
 
-    defp row_actions(step, surface) do
-      for %Dsl.RowAction{id: id} <- step.body,
-          do: {:action, Atom.to_string(surface), "row:" <> id}
+    defp actions(step, surface) do
+      for entity <- step.body,
+          id = action_id(entity),
+          id != nil,
+          do: {:action, Atom.to_string(surface), id}
+    end
+
+    defp action_id(%Dsl.RowAction{id: id}), do: "row:" <> id
+
+    defp action_id(%entity{form: id})
+         when entity in [Dsl.Fill, Dsl.NextStep, Dsl.Back, Dsl.Submit],
+         do: "form:" <> id
+
+    defp action_id(%Dsl.OpenRow{table: id}), do: "primary:" <> id
+    defp action_id(_entity), do: nil
+
+    @doc """
+    The surfaces the documentation account holds a host to: its declared
+    surfaces (`AshBrowserTests.Surfaces.declared/1`, with their row actions),
+    each with the forms and primary actions of its A2UI manifest added
+    (`manifest_actions/1`). The generated suite has no test for those: a journey
+    documents them, or an `:undocumented` waiver says why none does.
+    """
+    @spec documented_surfaces(module()) :: [AshBrowserTests.Surface.t()]
+    def documented_surfaces(surfaces_host) do
+      for surface <- AshBrowserTests.Surfaces.declared(surfaces_host) do
+        manifest =
+          if function_exported?(surfaces_host, :a2ui_manifest, 0),
+            do:
+              surfaces_host.a2ui_manifest().manifest(surface.id)
+              |> AshBrowserTests.A2uiManifest.check!()
+
+        %{surface | actions: surface.actions ++ manifest_actions(manifest)}
+      end
+    end
+
+    @doc """
+    What a surface's A2UI manifest adds to the documentation account, as
+    actions: each form, as `"form:<form id>"`, and each table's primary action
+    where the manifest's catalog draws one, as `"primary:<table id>"`. A journey
+    walks a form by filling, stepping through or submitting it, and a primary
+    action by opening a row of its table (`open_row`).
+    """
+    @spec manifest_actions(map() | nil) :: [AshBrowserTests.Action.t()]
+    def manifest_actions(nil), do: []
+
+    def manifest_actions(manifest) do
+      Enum.map(manifest[:forms] || [], &%AshBrowserTests.Action{id: "form:" <> &1.id}) ++
+        for %{primary_action: %{}} = table <- manifest[:tables] || [],
+            do: %AshBrowserTests.Action{id: "primary:" <> table.id}
     end
 
     @doc """
@@ -314,6 +379,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         bindings: %{},
         conns: %{},
         captures: %{},
+        walked: %{},
         texts: nil
       }
 
@@ -488,6 +554,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         span_ids: [],
         unconfirmed: nil,
         acted: [],
+        bound: %{},
         started_at: DateTime.utc_now()
       }
 
@@ -512,6 +579,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         correlation_id: acc.correlation_id,
         span_ids: acc.span_ids,
         figures: Enum.reverse(acc.figures),
+        bound: acc.bound,
         error: error && Exception.message(elem(error, 0))
       }
 
@@ -614,7 +682,51 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp act(acc, %Dsl.Open{surface: surface}) do
       acc = confirm_pending(acc)
-      put_conn(acc, PhoenixTest.visit(conn(acc), acc.run.host.path(surface, acc.run.bindings)))
+      conn = PhoenixTest.visit(conn(acc), acc.run.host.path(surface, acc.run.bindings))
+      acc |> put_conn(conn) |> put_walked(%{rows: %{}, forms: %{}})
+    end
+
+    defp act(acc, %Dsl.Fill{form: id, values: values}) do
+      acc = acc |> confirm_pending() |> open_form(id)
+      put_conn(acc, Forms.fill(conn(acc), form!(acc, id), values))
+    end
+
+    defp act(acc, %Dsl.NextStep{form: id}), do: walk_steps(acc, id, 1, &Forms.next_step/4)
+    defp act(acc, %Dsl.Back{form: id}), do: walk_steps(acc, id, -1, &Forms.back/4)
+
+    defp act(acc, %Dsl.Submit{form: id, as: as}) do
+      acc = acc |> confirm_pending() |> open_form(id)
+      form = form!(acc, id)
+      subject = walked(acc).rows[form.table]
+      acc = put_conn(acc, Forms.submit(conn(acc), form))
+      record = submitted(acc, form, subject, as)
+
+      acc =
+        acc
+        |> put_walked(update_in(walked(acc).forms, &Map.delete(&1, id)))
+        |> Map.update!(
+          :acted,
+          &(&1 ++ [%{resource: form.resource, action: form.ash_action, record: record}])
+        )
+
+      if as,
+        do: %{
+          put_in(acc.run.bindings[as], record)
+          | bound: Map.put(acc.bound, Atom.to_string(as), to_string(record.id))
+        },
+        else: acc
+    end
+
+    defp act(acc, %Dsl.OpenRow{table: id, on: binding}) do
+      acc = confirm_pending(acc)
+      record = binding!(acc.run, binding)
+      conn = Forms.open_row(conn(acc), table!(acc, id), to_string(record.id), manifest!(acc))
+      acc |> put_conn(conn) |> put_walked(put_in(walked(acc).rows[id], binding))
+    end
+
+    defp act(acc, %Dsl.Search{table: id, text: text}) do
+      acc = confirm_pending(acc)
+      put_conn(acc, Forms.search(conn(acc), table!(acc, id), text))
     end
 
     defp act(acc, %Dsl.RowAction{} = row_action) do
@@ -645,6 +757,65 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       |> expect_trace(expect)
       |> expect_audit(expect)
       |> expect_record(expect)
+      |> expect_shows(expect)
+    end
+
+    # The form as the persona has it open, opening it first when it is not.
+    defp open_form(acc, id) do
+      if Map.has_key?(walked(acc).forms, id) do
+        acc
+      else
+        form = form!(acc, id)
+
+        row_id =
+          if form.mode == :update do
+            binding =
+              walked(acc).rows[form.table] ||
+                raise ArgumentError,
+                      "form #{inspect(id)} edits a row of table #{inspect(form.table)}; " <>
+                        "open that row with open_row first"
+
+            to_string(binding!(acc.run, binding).id)
+          end
+
+        conn = Forms.open(conn(acc), form, row_id, manifest!(acc))
+        acc |> put_conn(conn) |> put_walked(put_in(walked(acc).forms[id], 0))
+      end
+    end
+
+    defp walk_steps(acc, id, by, fun) do
+      acc = confirm_pending(acc)
+      form = form!(acc, id)
+
+      at =
+        Map.get(walked(acc).forms, id) ||
+          raise ArgumentError, "form #{inspect(id)} is not open; fill it first"
+
+      to = if at + by >= 0, do: Enum.at(form.steps, at + by)
+      conn = fun.(conn(acc), form, Enum.at(form.steps, at), to)
+      acc |> put_conn(conn) |> put_walked(put_in(walked(acc).forms[id], at + by))
+    end
+
+    # The record a submit wrote: an edit form's is the opened row's; a create
+    # form's is the one the host finds, when it is bound or audited.
+    defp submitted(acc, %{mode: :update}, subject, _as), do: binding!(acc.run, subject)
+
+    defp submitted(acc, form, _subject, as) do
+      host = acc.run.host
+      acted = %{resource: form.resource, action: form.ash_action, since: acc.started_at}
+
+      cond do
+        function_exported?(host, :created, 2) ->
+          host.created(acted, host_context(acc.run, acc.step.as))
+
+        as != nil ->
+          raise ArgumentError,
+                "#{inspect(host)} implements no created/2, so `submit #{inspect(form.id)}, " <>
+                  "as: #{inspect(as)}` cannot bind the record it created"
+
+        true ->
+          nil
+      end
     end
 
     defp confirm_pending(%{unconfirmed: nil} = acc), do: acc
@@ -712,7 +883,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp expect_audit(%{acted: []}, %Dsl.Expect{audit: true}) do
       raise ExUnit.AssertionError,
         message:
-          "expect audit: the step performed no row action, so there is no action whose audit row to find"
+          "expect audit: the step performed no row action or form submit, " <>
+            "so there is no action whose audit row to find"
     end
 
     # Every row action of the step wrote its own row: by its action, about its
@@ -726,6 +898,12 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       end
 
       for acted <- acc.acted do
+        if acted.record == nil do
+          raise ArgumentError,
+                "expect audit: #{inspect(host)} implements no created/2, so the record " <>
+                  "#{inspect(acted.resource)}.#{acted.action} created is unknown"
+        end
+
         host.assert_audit(
           acc.correlation_id,
           Map.put(acted, :since, acc.started_at),
@@ -758,6 +936,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       acc
     end
 
+    defp expect_shows(acc, %Dsl.Expect{shows: []}), do: acc
+
+    defp expect_shows(acc, %Dsl.Expect{shows: shows}),
+      do: put_conn(acc, Forms.assert_shows!(conn(acc), manifest!(acc), shows))
+
     # --- Figures -----------------------------------------------------------------------
 
     defp capture(acc, %Dsl.Figure{} = figure) do
@@ -766,7 +949,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       file =
         Manifest.figure_key(Atom.to_string(acc.step.name), Atom.to_string(figure.name)) <> ".png"
 
-      selector = frame_selector(acc, figure.frame)
+      selector = frame_selector(acc, figure.frame, Path.rootname(file))
 
       masks =
         Enum.map(figure.mask, fn
@@ -813,11 +996,21 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       Untranslated.assert_translated!(conn, selector, Enum.map(masks, &elem(&1, 0)), data, where)
     end
 
-    defp frame_selector(_acc, :page), do: nil
-    defp frame_selector(_acc, :dialog), do: @dialog
-    defp frame_selector(acc, {:row, binding}), do: row_selector(acc, binding)
+    defp frame_selector(_acc, :page, _key), do: nil
+    defp frame_selector(_acc, :dialog, _key), do: @dialog
+    defp frame_selector(acc, {:row, binding}, _key), do: row_selector(acc, binding)
 
-    defp frame_selector(acc, {:table, table_id}) do
+    defp frame_selector(acc, {:form, id}, key),
+      do: Forms.frame_selector(conn(acc), form!(acc, id), key)
+
+    defp frame_selector(acc, {:section, id}, _key) do
+      case Enum.find(manifest!(acc).sections, &(&1.id == id)) do
+        %{selector: selector} -> selector <> " >> visible=true"
+        nil -> raise ArgumentError, "surface #{acc.surface} draws no section #{inspect(id)}"
+      end
+    end
+
+    defp frame_selector(acc, {:table, table_id}, _key) do
       manifest = manifest!(acc)
 
       case Enum.find(manifest.tables, &(&1.id == table_id)) do
@@ -836,7 +1029,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # layout's card), only one of them shown.
     defp row_selector(acc, binding) do
       record = binding!(acc.run, binding)
-      ~s([data-a2ui-row-id="#{record.id}"] >> visible=true)
+      Forms.row_selector(manifest!(acc), to_string(record.id)) <> " >> visible=true"
     end
 
     # The highlighted row's box in the figure's pixels: relative to the frame
@@ -872,6 +1065,14 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       end
     end
 
+    defp form!(acc, id), do: find!(acc, manifest!(acc).forms, id, "form")
+    defp table!(acc, id), do: find!(acc, manifest!(acc).tables, id, "table")
+
+    defp find!(acc, items, id, kind) do
+      Enum.find(items, &(&1.id == id)) ||
+        raise ArgumentError, "surface #{acc.surface} has no #{kind} #{inspect(id)}"
+    end
+
     defp manifest!(%{run: run, surface: surface}) do
       registry = Info.surface_registry(run.module)
 
@@ -896,6 +1097,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp conn(acc), do: Map.fetch!(acc.run.conns, acc.step.as)
     defp put_conn(acc, conn), do: put_in(acc, [:run, :conns, acc.step.as], conn)
 
+    # What the persona has opened since its last `open`: the binding whose row
+    # it opened in each table, and each open form's current step.
+    defp walked(acc), do: Map.get(acc.run.walked, acc.step.as, %{rows: %{}, forms: %{}})
+    defp put_walked(acc, walked), do: put_in(acc, [:run, :walked, acc.step.as], walked)
+
     # --- The manifest ------------------------------------------------------------------
 
     defp skipped(journey), do: Enum.map(journey.steps, &skipped_step/1)
@@ -910,6 +1116,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         correlation_id: nil,
         span_ids: [],
         figures: [],
+        bound: %{},
         error: nil
       }
     end
@@ -950,6 +1157,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             correlation_id: result.correlation_id,
             span_ids: result.span_ids,
             figures: result.figures,
+            bound: result.bound,
             error: result.error
           )
         end)

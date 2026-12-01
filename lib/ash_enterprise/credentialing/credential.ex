@@ -55,9 +55,17 @@ defmodule AshEnterprise.Credentialing.Credential do
   matches nothing. `document_findings` masks the licence number the reader found the same
   way (`AshEnterprise.Credentialing.Findings`).
 
-  `correct` changes the credential's number or expiry date. A correction while an
-  activation waits for approval moves the credential's version on, so the approval no
-  longer holds (failure scenario F4).
+  ## Who issued it
+
+  `issuer` names the body that issued the credential, the licensing board or certifying
+  body, as the coordinator recorded it. It is the issuer's name, not an identifier a
+  verifier can resolve, and it is not a secured column: a committee member weighing an
+  activation reads who stands behind the licence. Credentials recorded before it existed
+  read `nil` until corrected.
+
+  `correct` changes the credential's number, issuing body or expiry date; a field it is not
+  given keeps its value. A correction while an activation waits for approval moves the
+  credential's version on, so the approval no longer holds (failure scenario F4).
   """
 
   use AshEnterprise.Platform.Resource,
@@ -151,6 +159,12 @@ defmodule AshEnterprise.Credentialing.Credential do
       description "The number the issuing body gave the credential."
     end
 
+    attribute :issuer, :string do
+      public? true
+      constraints max_length: 200
+      description "The body that issued the credential: the licensing board or certifying body."
+    end
+
     attribute :expires_on, :date do
       public? true
     end
@@ -199,7 +213,7 @@ defmodule AshEnterprise.Credentialing.Credential do
 
     create :record do
       description "Record a clinician's credential, pending activation."
-      accept [:kind, :number, :expires_on, :clinician_id]
+      accept [:kind, :number, :issuer, :expires_on, :clinician_id]
       change set_attribute(:owner_id, actor(:id))
       change set_attribute(:owner_type, :user)
       change set_attribute(:owning_user_id, actor(:id))
@@ -207,8 +221,8 @@ defmodule AshEnterprise.Credentialing.Credential do
     end
 
     update :correct do
-      description "Correct the credential's number or expiry date."
-      accept [:number, :expires_on]
+      description "Correct the credential's number, issuing body or expiry date."
+      accept [:number, :issuer, :expires_on]
     end
 
     action :request_activation, :map do

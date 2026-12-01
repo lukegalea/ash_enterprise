@@ -285,6 +285,7 @@ config :ash_enterprise, privilege_sync?: false
 config :ash_enterprise, AshEnterprise.Flags.Catalogue,
   flags: %{
     "ont_why" => "The Why page and explain's value form, which tests turn on (ADR 0078).",
+    "ont_steward_why" => "The steward's Why links, which tests turn on (ADR 0078).",
     "test.alpha" => "A synthetic flag the flag tests turn on and off.",
     "test.beta" => "A second synthetic flag, for isolation between keys."
   }

@@ -1,13 +1,15 @@
 defmodule AshEnterprise.JourneyLedgerTest do
   @moduledoc """
-  The documentation ledger: every surface and row action the browser tier adopts
-  (`AshEnterpriseWeb.E2E.Surfaces`) is walked by a journey whose approved run
+  The documentation ledger: every surface the browser tier adopts
+  (`AshEnterpriseWeb.E2E.Surfaces`), and every row action, form and primary
+  action of its A2UI manifest, is walked by a journey whose approved run
   the lock holds current in every locale, or carries a hand-written
   `:undocumented` waiver there. It runs with no browser, from the declarations
   and `priv/journeys/`.
 
   It also reports how much of the whole registry (`AshEnterprise.Surfaces.all/0`
-  and the row actions of each surface's A2UI manifest) the journeys walk.
+  and the row actions, forms and primary actions of each surface's A2UI
+  manifest) the journeys walk.
   Waivers do not count toward that number.
   """
 
@@ -19,7 +21,7 @@ defmodule AshEnterprise.JourneyLedgerTest do
 
   defp journeys, do: Application.fetch_env!(:ash_journeys, :journeys)
 
-  test "every adopted surface and row action is walked by an approved journey or waived by hand" do
+  test "every adopted surface and its actions are walked by an approved journey or waived by hand" do
     assert :ok = Journeys.assert_documented!(Host, journeys())
   end
 
@@ -85,10 +87,25 @@ defmodule AshEnterprise.JourneyLedgerTest do
     {:ok, %{documented: documented}} = Journeys.proven(journeys(), File.cwd!())
     coverage = Ledger.documentation_coverage(registry(), documented)
 
+    by_kind =
+      for kind <- ["row", "form", "primary"] do
+        of_kind = fn id -> String.starts_with?(id, kind <> ":") end
+
+        kind_coverage =
+          registry()
+          |> Enum.map(fn surface ->
+            %{surface | actions: Enum.filter(surface.actions, &of_kind.(&1.id))}
+          end)
+          |> Ledger.documentation_coverage(documented)
+
+        "#{kind_coverage.actions.documented} of #{kind_coverage.actions.of} #{kind}"
+      end
+
     IO.puts(
       "[journeys] documented by an approved journey: " <>
         "#{coverage.surfaces.documented} of #{coverage.surfaces.of} registry surfaces, " <>
-        "#{coverage.actions.documented} of #{coverage.actions.of} row actions"
+        "#{coverage.actions.documented} of #{coverage.actions.of} actions " <>
+        "(#{Enum.join(by_kind, ", ")})"
     )
 
     # Every surface a current journey walks is in the registry under the same id,
@@ -102,16 +119,20 @@ defmodule AshEnterprise.JourneyLedgerTest do
     assert coverage.actions.documented > 0
   end
 
-  # The whole registry, each surface with the row actions of its manifest, named as
-  # the ledger names them.
+  # The whole registry, each surface with the row actions, forms and primary
+  # actions of its manifest, named as the ledger names them.
   defp registry do
     opts = AshEnterpriseWeb.Locale.a2ui_opts("en")
 
     for %{path: path} = surface <- AshEnterprise.Surfaces.all(), is_binary(path) do
       actions =
         case surface.ui && AshA2ui.Manifest.for_surface(surface.ui, opts) do
-          %{row_actions: row_actions} -> Enum.map(row_actions, &%Action{id: "row:#{&1.id}"})
-          _no_manifest -> []
+          %{row_actions: row_actions} = manifest ->
+            Enum.map(row_actions, &%Action{id: "row:#{&1.id}"}) ++
+              Journeys.manifest_actions(manifest)
+
+          _no_manifest ->
+            []
         end
 
       %Surface{id: to_string(surface.key), path: path, actions: actions}

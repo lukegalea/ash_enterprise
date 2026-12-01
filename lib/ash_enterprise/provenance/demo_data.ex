@@ -36,7 +36,6 @@ defmodule AshEnterprise.Provenance.DemoData do
   alias AshEnterprise.Execution.Identity
   alias AshEnterprise.Platform.{DemoData, Seeder, SystemActor}
   alias AshEnterprise.Process.Resolver
-  alias AshEnterprise.Security
   alias AshEnterprise.Security.{ActorContext, AgentStartGrant}
   alias AshEnterprise.SystemOne.{Banding, Fact, Judgment, ShowcaseSubject}
   alias AshEnterprise.SystemOne.Banding.Resolver, as: BandResolver
@@ -217,13 +216,7 @@ defmodule AshEnterprise.Provenance.DemoData do
     DemoData.ensure_user_role!(user, role, root, tenant, actor)
   end
 
-  defp privileges(rights) do
-    wanted = MapSet.new(rights, fn {resource, right} -> {inspect(resource), right} end)
-
-    Security.Privilege
-    |> Ash.read!(actor: SystemActor.seed())
-    |> Enum.filter(&MapSet.member?(wanted, {&1.resource_name, &1.access_right}))
-  end
+  defp privileges(rights), do: DemoData.privileges_for(rights)
 
   defp as_person(user, tenant),
     do: ActorContext.attach(user, ActorContext.build(user, tenant: tenant))
@@ -446,6 +439,7 @@ defmodule AshEnterprise.Provenance.DemoData do
           %{
             kind: :licence,
             number: "DEMO-RN-PROVENANCE",
+            issuer: "Example Nursing and Midwifery Board",
             expires_on: Date.add(Date.utc_today(), 365),
             clinician_id: clinician.id
           },

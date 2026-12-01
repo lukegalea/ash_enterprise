@@ -255,6 +255,38 @@ defmodule AshEnterprise.Canonical.Person do
       public? true
       description "The next not-cancelled event they organize, on the operator's wall clock."
     end
+
+    # The steward's way to the Why page for the folded name and address
+    # (ADR 0078): nil, so no link, unless the reader has it turned on.
+    calculate :name_why,
+              :string,
+              {AshEnterprise.Provenance.Calculations.WhyLink,
+               field: :name, text: "Where it came from"} do
+      public? true
+      description "The text of the link to where the name came from, when it is offered."
+    end
+
+    calculate :name_why_url,
+              :string,
+              {AshEnterprise.Provenance.Calculations.WhyLink, field: :name} do
+      public? true
+      description "The Why page answering where the name came from, when it is offered."
+    end
+
+    calculate :email_why,
+              :string,
+              {AshEnterprise.Provenance.Calculations.WhyLink,
+               field: :email, text: "Where it came from"} do
+      public? true
+      description "The text of the link to where the address came from, when it is offered."
+    end
+
+    calculate :email_why_url,
+              :string,
+              {AshEnterprise.Provenance.Calculations.WhyLink, field: :email} do
+      public? true
+      description "The Why page answering where the address came from, when it is offered."
+    end
   end
 
   identities do

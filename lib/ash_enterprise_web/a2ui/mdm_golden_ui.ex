@@ -12,6 +12,11 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
   `MatchCandidate` under their own policies. Read-only; goldens change
   through imports and the steward's verdicts.
 
+  Behind the `ont_steward_why` flag (with the Why page's own `ont_why`), the
+  detail links the name and the email to where each came from: the Why page,
+  opened on that value's answer (ADR 0078). The page reads as the steward;
+  with the flag off the rows are not there.
+
   Served at `/app/mdm/golden`; `/app/r/mdm_golden/:id` deep-links one record.
   """
 
@@ -58,7 +63,9 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
 
     component :detail, :person_detail do
       context(:person)
-      fields([:name, :email, :absorbed_by])
+      fields([:name, :name_why, :email, :email_why, :absorbed_by])
+      # Offered only behind the steward's Why flag; otherwise no row at all.
+      hide_empty([:name_why, :email_why])
     end
 
     component :table, :identities do
@@ -79,6 +86,16 @@ defmodule AshEnterpriseWeb.A2ui.MdmGoldenUI do
     field :absorbed_by do
       label("Merged into")
       link({:mdm_golden, [:master, :id]})
+    end
+
+    field :name_why do
+      label("Why this name")
+      link_url(:name_why_url)
+    end
+
+    field :email_why do
+      label("Why this email")
+      link_url(:email_why_url)
     end
 
     field :source do

@@ -201,7 +201,10 @@ defmodule AshEnterprise.Journeys.JourneyGuideTest do
       assert [reason] = guide["reasons"]
       assert reason =~ "stale; the approved run proves 0000"
 
-      assert [listed] = call_tool(conn, reader.user, "list_journeys", %{"locale" => "en"})
+      listed =
+        call_tool(conn, reader.user, "list_journeys", %{"locale" => "en"})
+        |> Enum.find(&(&1["id"] == @offboarding))
+
       assert listed["status"] == "stale" and listed["steps"] == nil
     end
 
@@ -220,7 +223,10 @@ defmodule AshEnterprise.Journeys.JourneyGuideTest do
               {"journeys_for_surface", %{"surface" => "users", "locale" => locale}},
               {"list_journeys", %{"locale" => locale}}
             ] do
-          [guide] = List.wrap(call_tool(conn, reader.user, name, input))
+          guide =
+            call_tool(conn, reader.user, name, input)
+            |> List.wrap()
+            |> Enum.find(&(&1["id"] == @offboarding))
 
           assert %{"status" => "proven", "proof" => proof, "steps" => [_ | _]} = guide
           assert proof["commit"] == manifest.commit

@@ -11,14 +11,21 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       the labels the reader sees.
     * `:as_of` is the page header's "As of" time, the one request-time label on a
       surface page. It cannot be pinned by a seed, so a figure masks it.
+    * `:yes_no` is the teams table's default column, which the catalog writes in
+      English in every locale (see `mask/1`).
     * What the pseudo-locale run does not count as untranslated: the product's
       name, the seeded organization's, the command palette's key hint, and each
-      seeded person's email and creation time.
-    * The audit proof: the `audit_events` row the step's row action wrote, by its
-      action on its resource, about the record it acted on, with the step's
-      correlation id and no earlier than the step began. A LiveView keeps one
-      correlation id for its whole life (`AshEnterprise.Platform.TelemetryCorrelation`),
-      so the correlation id alone would also find an earlier step's rows.
+      seeded person's email and creation time, and the names and descriptions of
+      the teams in the administrator's organization.
+    * The audit proof: the `audit_events` row the step's row action or form
+      submit wrote, by its action on its resource, about the record it acted on,
+      with the step's correlation id and no earlier than the step began. A
+      LiveView keeps one correlation id for its whole life
+      (`AshEnterprise.Platform.TelemetryCorrelation`), so the correlation id alone
+      would also find an earlier step's rows.
+    * The record a create form wrote is found by its audit row too: the one
+      `audit_events` row of that action on that resource since the step began.
+      The browser test's sandbox sees no other test's rows.
   """
 
   @behaviour AshBrowserTests.Journeys.Host
@@ -27,6 +34,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
   require Ash.Query
 
+  alias AshEnterprise.Accounts.Team
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Journeys.Surfaces
   alias AshEnterprise.Journeys.World
@@ -44,6 +52,12 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   @impl true
   def mask(:as_of), do: ~s([id$="-as-of"])
 
+  # GAP: the admin catalog formats a boolean cell as "Yes" or "No" in every
+  # locale (ash_a2ui `formatDisplayValue/2`), so a French figure of a table with
+  # a boolean column shows English. Masked until the catalog takes the labels
+  # from the server's translations; the follow-up is in this change's PR.
+  def mask(:yes_no), do: ~s(td[data-a2ui-column="is_default"])
+
   @impl true
   def visible_data(bindings) do
     [AshEnterprise.Brand.product_name(), World.organization_name(), "ctrl p"] ++
@@ -51,13 +65,28 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   end
 
   # A person is their email, and the instant their row was created, as the
-  # surface formats it: the pseudo-locale has no date formats of its own.
+  # surface formats it: the pseudo-locale has no date formats of its own. The
+  # administrator's organization also shows its teams' names, as named now.
   defp record_data({_binding, %{email: email} = user}) do
-    created = user |> Ash.reload!(authorize?: false) |> Map.fetch!(:created_on)
-    [to_string(email), Calendar.strftime(created, "%b %-d, %Y, %H:%M")]
+    %{created_on: created_on} = Ash.reload!(user, authorize?: false)
+    created = Calendar.strftime(created_on, "%b %-d, %Y, %H:%M")
+    [to_string(email), created | team_names(user)]
+  end
+
+  defp record_data({_binding, %Team{} = team}) do
+    team = Ash.reload!(team, authorize?: false)
+    Enum.reject([team.name, team.description], &is_nil/1)
   end
 
   defp record_data(_other), do: []
+
+  defp team_names(%{__metadata__: %{journey_role: :tenant_admin}} = admin) do
+    Team
+    |> Ash.read!(authorize?: false, tenant: admin.organization_id)
+    |> Enum.map(& &1.name)
+  end
+
+  defp team_names(_member), do: []
 
   @impl true
   def assert_audit(correlation_id, %{record: %{id: record_id}} = acted, _context) do
@@ -76,5 +105,24 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   defp proves?(event, %{resource: resource, action: action, record: %{id: id}, since: since}) do
     event.resource == resource and event.action == action and event.record_id == id and
       DateTime.compare(event.occurred_at, since) != :lt
+  end
+
+  @impl true
+  def created(%{resource: resource, action: action, since: since}, _context) do
+    events =
+      EventLog
+      |> Ash.Query.filter(resource == ^resource and action == ^action and occurred_at >= ^since)
+      |> Ash.read!(authorize?: false)
+
+    case events do
+      [event] ->
+        Ash.get!(resource, event.record_id, authorize?: false, tenant: event.organization_id)
+
+      events ->
+        flunk(
+          "expected one audit row of #{inspect(resource)}.#{action} since " <>
+            "#{DateTime.to_iso8601(since)} to name the record it created, found #{length(events)}"
+        )
+    end
   end
 end
