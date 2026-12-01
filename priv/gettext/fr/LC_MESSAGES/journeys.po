@@ -24,6 +24,10 @@ msgid "Administrator"
 msgstr "Administrateur"
 
 #: lib/ash_enterprise/journeys/offboarding.ex
+msgid "An administrator then reviews what they held."
+msgstr "Un administrateur examine ensuite ce que cette personne détenait."
+
+#: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Choose %{action} on their row, and confirm."
 msgstr "Choisissez %{action} sur sa ligne, puis confirmez."
 

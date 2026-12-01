@@ -26,6 +26,21 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     * The record a create form wrote is found by its audit row too: the one
       `audit_events` row of that action on that resource since the step began.
       The browser test's sandbox sees no other test's rows.
+    * Where a process stands (`expect task:`) is read, never made: the process
+      the journey names must be one the process registry knows
+      (`AshEnterprise.Journeys.Processes`), and its instance is the one about the
+      bound record, in that record's organization, under a definition with that
+      key. An instance is about a record when the record is its subject, or when
+      its subject is an occurrence whose subject is the record: a recipe starts
+      its process with the occurrence that matched as the subject. The task
+      waits while it is open or claimed, and is completed once done. No
+      instance, two instances, a task not reached or cancelled, or an instance
+      that failed before it, is an error naming what was found.
+    * The scheduled work is the trigger sweep of the world's organization, the job
+      the cron runs every minute in production (`AshBpmn.Triggers.CronSweep`). The
+      browser tier runs no job runner, so the runner runs it before each `task/2`
+      ask (`run_scheduled/1`). It starts what a recipe the world published asks
+      for, from the events a step's action recorded, and nothing else.
   """
 
   @behaviour AshBrowserTests.Journeys.Host
@@ -34,8 +49,11 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
   require Ash.Query
 
-  alias AshEnterprise.Accounts.Team
+  alias AshEnterprise.Accounts.{BusinessUnit, Team}
   alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Automation.Occurrence
+  alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance}
+  alias AshEnterprise.Journeys.Processes
   alias AshEnterprise.Journeys.Surfaces
   alias AshEnterprise.Journeys.World
   alias AshEnterpriseWeb.E2E.Login
@@ -124,6 +142,108 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
           "expected one audit row of #{inspect(resource)}.#{action} since " <>
             "#{DateTime.to_iso8601(since)} to name the record it created, found #{length(events)}"
         )
+    end
+  end
+
+  @impl true
+  def task(%{process: process, task: task, subject: subject}, _context) do
+    with {:ok, _xml} <- registered(process),
+         {:ok, tenant} <- tenant_of(subject),
+         {:ok, instance} <- instance(process, subject, tenant) do
+      task_state(instance, task, tenant)
+    end
+  end
+
+  @impl true
+  def run_scheduled(%{bindings: bindings}) do
+    tenants =
+      for {_binding, record} <- bindings,
+          {:ok, tenant} <- [tenant_of(record)],
+          uniq: true,
+          do: tenant
+
+    case tenants do
+      [] -> {:error, "no bound record names an organization to sweep"}
+      tenants -> Enum.each(tenants, &sweep!/1)
+    end
+  end
+
+  # The sweep the trigger cron runs for a tenant, as Oban would run it. It answers
+  # :ok or raises, and a raise fails the step.
+  defp sweep!(tenant) do
+    :ok = AshBpmn.Triggers.SweepWorker.perform(%Oban.Job{args: %{"tenant" => tenant}})
+  end
+
+  defp registered(process) do
+    case Processes.process(process) do
+      nil -> {:error, "the process registry knows no process #{process}"}
+      xml -> {:ok, xml}
+    end
+  end
+
+  defp tenant_of(%{owning_business_unit_id: unit_id}) when is_binary(unit_id) do
+    case Ash.get(BusinessUnit, unit_id, authorize?: false) do
+      {:ok, %{organization_id: tenant}} -> {:ok, tenant}
+      _other -> {:error, "the subject's business unit #{unit_id} does not read"}
+    end
+  end
+
+  defp tenant_of(subject),
+    do: {:error, "#{inspect(subject, limit: 3)} has no business unit to find its organization by"}
+
+  defp instance(process, %{id: subject_id}, tenant) do
+    definitions =
+      Definition
+      |> Ash.Query.filter(key == ^process)
+      |> Ash.read!(authorize?: false, tenant: tenant)
+      |> Enum.map(& &1.id)
+
+    # A process a recipe started from an occurrence has that occurrence as its subject,
+    # and the occurrence names the record it is about.
+    occurrences =
+      Occurrence
+      |> Ash.Query.filter(subject == ^to_string(subject_id))
+      |> Ash.read!(authorize?: false, tenant: tenant)
+      |> Enum.map(& &1.id)
+
+    Instance
+    |> Ash.Query.filter(
+      subject_id in ^[subject_id | occurrences] and definition_id in ^definitions
+    )
+    |> Ash.read!(authorize?: false, tenant: tenant)
+    |> case do
+      [instance] ->
+        {:ok, instance}
+
+      [] ->
+        {:error, "no #{process} instance is about #{subject_id}"}
+
+      instances ->
+        {:error, "#{length(instances)} #{process} instances are about #{subject_id}, not one"}
+    end
+  end
+
+  defp task_state(instance, task, tenant) do
+    instance_id = instance.id
+
+    statuses =
+      HumanTask
+      |> Ash.Query.filter(instance_id == ^instance_id and node_id == ^task)
+      |> Ash.read!(authorize?: false, tenant: tenant)
+      |> Enum.map(& &1.status)
+
+    cond do
+      Enum.any?(statuses, &(&1 in [:open, :claimed])) ->
+        {:ok, %{state: :waiting, instance: instance_id}}
+
+      statuses != [] and Enum.all?(statuses, &(&1 == :completed)) ->
+        {:ok, %{state: :completed, instance: instance_id}}
+
+      statuses != [] ->
+        {:error, "task #{task} of instance #{instance_id} is #{inspect(statuses)}"}
+
+      true ->
+        {:error, "instance #{instance_id} is #{instance.status} and has not reached task #{task}"}
     end
   end
 end

@@ -2,7 +2,8 @@ defmodule AshEnterprise.Provenance.DemoDataTest do
   @moduledoc """
   The demo tenant's provenance seed (`AshEnterprise.Provenance.DemoData`): it runs through the
   application's own actions, a second fill changes nothing, and every address it hands out
-  explains for the reader and is not found for the person who holds no read grant.
+  explains for the reader and is not found for the person who holds no read grant. The recipe's
+  step really runs: the reader and the `recipe_runner` both hold what it does.
   SYNTHETIC data only; `scripts/provenance-demo.sh` walks the demo steps over it.
   """
 
@@ -15,6 +16,7 @@ defmodule AshEnterprise.Provenance.DemoDataTest do
 
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Bpmn.{Dispatch, Instance}
   alias AshEnterprise.Platform.DemoTenant
   alias AshEnterprise.Provenance
   alias AshEnterprise.Provenance.DemoData
@@ -59,6 +61,17 @@ defmodule AshEnterprise.Provenance.DemoDataTest do
 
     assert DemoData.populate(ctx.tenant, ctx.admin) == first
     assert Ash.count!(EventLog, authorize?: false, tenant: ctx.tenant) == events
+  end
+
+  test "the recipe's step runs to the end under the standing grant", ctx do
+    handles = DemoData.populate(ctx.tenant, ctx.admin)
+    dispatch = Ash.get!(Dispatch, handles.dispatch, authorize?: false, tenant: ctx.tenant)
+
+    assert dispatch.status == :started
+    assert dispatch.reason == nil
+
+    instance = Ash.get!(Instance, dispatch.instance_id, authorize?: false, tenant: ctx.tenant)
+    assert instance.status == :completed
   end
 
   test "the reader gets an answer for every address, whose recorded steps come from the log",

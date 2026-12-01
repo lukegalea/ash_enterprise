@@ -11,7 +11,10 @@ defmodule AshEnterprise.Provenance.DemoData do
     * `reader_email/0` holds the read grants the answers draw on and sees every hop. Action
       items are owner-only (no role reads another member's), so both tasks are theirs: they
       captured and planned the one, and they publish the recipe (`publish_granted`) whose steps
-      run as the `recipe_runner` for them and write the other;
+      run as the `recipe_runner` for them and write the other. A standing grant's steps run
+      within what both the runner and the publisher may do, so the reader also holds what the
+      recipe's one step does (`check_licence_expiry`, a read of the credential), and the
+      tenant's administrator gives the `recipe_runner` a role holding the same;
     * `viewer_email/0` holds none, so every address below is not found for them.
 
   `populate/3` finds each row before it makes it, so running it again changes nothing, and
@@ -31,11 +34,12 @@ defmodule AshEnterprise.Provenance.DemoData do
   alias AshEnterprise.Bpmn.Subscription.Authority
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Credentialing
-  alias AshEnterprise.Credentialing.Clinician
+  alias AshEnterprise.Credentialing.{Clinician, Credential}
   alias AshEnterprise.Decisions.{Definition, Evaluation}
   alias AshEnterprise.Execution.Identity
   alias AshEnterprise.Platform.{DemoData, Seeder, SystemActor}
   alias AshEnterprise.Process.Resolver
+  alias AshEnterprise.Security
   alias AshEnterprise.Security.{ActorContext, AgentStartGrant}
   alias AshEnterprise.SystemOne.{Banding, Fact, Judgment, ShowcaseSubject}
   alias AshEnterprise.SystemOne.Banding.Resolver, as: BandResolver
@@ -112,6 +116,11 @@ defmodule AshEnterprise.Provenance.DemoData do
     {Subscription, :write}
   ]
 
+  # What the recipe's one step does, `check_licence_expiry` on the credential the event
+  # recorded: the reader holds it, since a standing grant's steps run within what its
+  # publisher may do, and so does the `recipe_runner`, which runs them.
+  @recipe_step [{Credential, :read}]
+
   @own [{Task, :read}]
 
   @doc "The people this seed adds besides the ones `AshEnterprise.Platform.DemoData` makes."
@@ -172,7 +181,17 @@ defmodule AshEnterprise.Provenance.DemoData do
     actor = SystemActor.seed()
     root = DemoData.root_business_unit!(tenant, actor)
 
-    reader = person!(@reader, "Provenance reader", @readable, root, tenant, password, actor)
+    reader =
+      person!(
+        @reader,
+        "Provenance reader",
+        @readable ++ @recipe_step,
+        root,
+        tenant,
+        password,
+        actor
+      )
+
     own_items!(reader, root, tenant, actor)
     person!(@viewer, nil, [], root, tenant, password, actor)
 
@@ -371,6 +390,7 @@ defmodule AshEnterprise.Provenance.DemoData do
   # step makes: as the recipe's own actor, under the dispatch and the grant it ran on.
   defp recipe!(publisher, admin, tenant) do
     system = [actor: SystemActor.process(), tenant: tenant]
+    runner_role!(admin, tenant)
     subscription = subscription!(publisher, system, tenant)
     dispatch = dispatch!(subscription, admin, tenant)
 
@@ -395,6 +415,38 @@ defmodule AshEnterprise.Provenance.DemoData do
         Task.capture!(@recipe_task_title, %{}, actor: runner, tenant: tenant, authorize?: false)
 
     {dispatch, grant, task}
+  end
+
+  # The tenant's administrator gives the `recipe_runner` a role holding what the recipe's
+  # step does, as a tenant does before a standing grant's steps can run.
+  defp runner_role!(admin, tenant) do
+    actor = SystemActor.seed()
+    root = DemoData.root_business_unit!(tenant, actor)
+
+    role =
+      DemoData.ensure_role!(
+        "Recipe runner (provenance demo)",
+        "What the provenance demo recipe's step does, held by the recipe runner.",
+        privileges(@recipe_step),
+        :global,
+        root,
+        tenant,
+        actor
+      )
+
+    # Found before it is assigned: the assignment is an upsert, which writes an audit event
+    # even when it changes nothing.
+    Security.AutomationRole
+    |> Ash.Query.filter(
+      principal == :recipe_runner and role_id == ^role.id and
+        scoping_business_unit_id == ^root.id
+    )
+    |> Ash.read_one!(authorize?: false, tenant: tenant) ||
+      Security.AutomationRole.assign!(
+        %{principal: :recipe_runner, role_id: role.id, scoping_business_unit_id: root.id},
+        actor: as_person(admin, tenant),
+        tenant: tenant
+      )
   end
 
   defp subscription!(publisher, system, tenant) do

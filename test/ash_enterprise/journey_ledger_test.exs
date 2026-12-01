@@ -51,8 +51,11 @@ defmodule AshEnterprise.JourneyLedgerTest do
         "user tasks #{tasks.documented} of #{tasks.of}"
     )
 
-    # Offboarding deactivates its leaver from the users surface.
+    # Offboarding deactivates its leaver from the users surface, and expects the review
+    # that opens.
     assert {:journey, "revoke_a_leavers_access", {:transition, {User, :deactivate}}} in documented
+
+    assert {:journey, "revoke_a_leavers_access", {:task, {"accounts.offboard_leaver", "Review"}}} in documented
   end
 
   test "the waivers here pass the ledger's own refusals" do

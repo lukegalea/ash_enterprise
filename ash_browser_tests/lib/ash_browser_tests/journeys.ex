@@ -549,11 +549,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     names, stands with `task`, until the answer is `state`, for up to `:timeout`
     milliseconds (#{@task_timeout} by default, which the runner uses), since a
     host's engine may start or move the instance after the step's own action
-    returned. Returns what the run records in the step
+    returned. Before each ask it runs the host's scheduled work once
+    (`c:AshBrowserTests.Journeys.Host.run_scheduled/1`), when the host has any, so
+    an engine that moves only when its scheduler runs is answered without a job
+    runner in the browser tier. Returns what the run records in the step
     (`AshJourneys.Manifest.Step`'s `tasks`).
 
     Raises `ExUnit.AssertionError` when the answer never is `state`, with the last
-    answer, and `ArgumentError` when `host` implements no `task/2`.
+    answer, or when `run_scheduled/1` answers anything but `:ok`, and
+    `ArgumentError` when `host` implements no `task/2`. An exception
+    `run_scheduled/1` raises is not caught.
     """
     @spec task!(
             module(),
@@ -603,6 +608,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp await_task(host, asked, state, context, deadline) do
+      run_scheduled!(host, context)
       answer = host.task(asked, context)
 
       cond do
@@ -616,6 +622,26 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           Process.sleep(@task_poll)
           await_task(host, asked, state, context, deadline)
       end
+    end
+
+    # The host's scheduled work, once. A host without any has nothing to run. An
+    # answer other than `:ok` fails the step: work that did not run never lets a
+    # task be found as though it had.
+    defp run_scheduled!(host, context) do
+      if function_exported?(host, :run_scheduled, 1) do
+        case host.run_scheduled(context) do
+          :ok ->
+            :ok
+
+          other ->
+            raise ExUnit.AssertionError,
+              message:
+                "#{inspect(host)}.run_scheduled/1 answered #{inspect(other)}, not :ok, " <>
+                  "so the work a task expectation waits on did not run"
+        end
+      end
+
+      :ok
     end
 
     @doc """

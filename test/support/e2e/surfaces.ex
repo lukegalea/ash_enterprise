@@ -191,12 +191,8 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
          "above for the same reason: no journey brings a person back yet."},
 
       # User tasks of the processes the packs ship. A journey documents one by
-      # expecting it, which needs the process running in the journey world.
-      {:undocumented, :task, {"accounts.offboard_leaver", "Review"},
-       "The review an administrator does after a deactivation. The journey world " <>
-         "neither publishes the offboarding pack nor runs the trigger engine, so " <>
-         "deactivating the leaver records the occurrence and starts no process; the " <>
-         "offboarding journey stops at sign in until the world can start it."},
+      # expecting it, which needs the process running in the journey world; the
+      # offboarding journey documents the offboarding review.
       {:undocumented, :task, {"access.review_role_change", "Review"},
        "Confirming or challenging a role change follows an assignment made by " <>
          "someone else; the journey world assigns no roles after it is seeded."},

@@ -4,9 +4,9 @@ description: "The person who is leaving can no longer use the app."
 journey: "revoke_a_leavers_access"
 kind: "how-to"
 locale: "en"
-version: 1
-declaration: "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d"
-commit: "9bd2f0b1523fe9fcd85629806d01283d68f8efcb"
+version: 2
+declaration: "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd"
+commit: "febf401a0a9707bb8c30542427ae6abdad739adf"
 ---
 
 # Revoke a leaver's access
@@ -27,6 +27,9 @@ The person who is leaving can no longer use the app.
 
    > [!WARNING]
    > The next thing they do in the app sends them to sign in.
+
+   > [!INFO]
+   > An administrator then reviews what they held.
 
 4. The next time they open the app, they are sent to sign in.
 

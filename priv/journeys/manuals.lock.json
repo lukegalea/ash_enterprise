@@ -3,7 +3,7 @@
   "manuals": {
     "administrators": {
       "en": {
-        "document_id": "f3f7290076e3234b1389282484eb9907",
+        "document_id": "8e5b5f211e23f895c1702f0a16a967bc",
         "file": "manuals/administrators/en.pdf",
         "journeys": {
           "create_and_rename_a_team": {
@@ -23,8 +23,8 @@
               "find_the_person.people": "7081246a8a9d5f06491df0caaf1b430f14f208e25bb27393e6c25e4b7fc55cd2",
               "their_next_action_signs_them_out.sign_in": "2e9a62dd4bd868e88fb30ad5829715b7b46575cb70d224f962010609b662a30a"
             },
-            "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
-            "manifest_sha256": "7860092c0d6c748801508263f3cb72b9008be32cec2d682ac4aa71c6ef9322be"
+            "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+            "manifest_sha256": "04d58f18fd85220c6d7075914bf012149055d2c8e954291fc734fac15c319a34"
           }
         },
         "layout": {
@@ -34,7 +34,7 @@
         },
         "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
         "pages": 3,
-        "pdf_sha256": "98fafdcf5ab4057a4a00508438000584fefe5edc6195dfd67e45d079735444b4",
+        "pdf_sha256": "65c47caa262c57df13b902230228d943e3b6b54931752a4e84b237c2c252325c",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
@@ -56,7 +56,7 @@
         }
       },
       "fr": {
-        "document_id": "fe9b9bdc1b7d1c17f819b7dbf0d5e8e0",
+        "document_id": "bd92333b190abbd896e521b75c753ab4",
         "file": "manuals/administrators/fr.pdf",
         "journeys": {
           "create_and_rename_a_team": {
@@ -76,8 +76,8 @@
               "find_the_person.people": "6a379a6707355e50476fc2a4de6debd892ccb0d90c4fee0262ac3c301ce7a864",
               "their_next_action_signs_them_out.sign_in": "fac4ed33041009168e064c442982cea2a0e314e2c6fedf069ad0c0b544b03bab"
             },
-            "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
-            "manifest_sha256": "19589dcc1f9089b361b7d3f53e28b7b2d34109b6456e6b857b667c7433baa710"
+            "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
+            "manifest_sha256": "fc04839068fc7423a0d5c54fea7b1b44e1dc1f049af54fd6d90ea0e4b863ef10"
           }
         },
         "layout": {
@@ -87,7 +87,7 @@
         },
         "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
         "pages": 3,
-        "pdf_sha256": "a3abe1da3cec04422dbb5732983d1a22de6abed5741a6bf7e587f6b2a5ecd1ad",
+        "pdf_sha256": "bb53f5b994b1c66657a90d33e11ee13883f10e8ce414b9fe81ae783295777863",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",

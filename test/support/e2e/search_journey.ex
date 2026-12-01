@@ -2,8 +2,8 @@ defmodule AshEnterpriseWeb.E2E.SearchJourney do
   @moduledoc """
   A test-only journey that searches the teams table, on the admin catalog the
   application renders, for a name no team has. The browser tier walks it in
-  `test/e2e/journeys/search_test.exs`; it is not configured, so nothing approves
-  or publishes it.
+  `test/e2e/journey_search_test.exs`; it is not configured, so nothing approves
+  or publishes it, and its run is never in the Journeys job's.
   """
 
   use AshJourneys.Journeys,

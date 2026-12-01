@@ -10,15 +10,39 @@ defmodule AshBrowserTests.JourneyTasksTest do
   @subject %{id: "acct-1"}
 
   # A host whose task/2 gives each answer of `answers` in turn, then the last one
-  # for good, and reports each question to the test.
-  defp host(answers) do
+  # for good, and reports each question to the test. With `scheduled:`, it also
+  # has run_scheduled/1, which reports each run and gives that answer (or calls
+  # it, when it is a function).
+  defp host(answers, opts \\ []) do
     host = Module.concat(__MODULE__, "Host#{System.unique_integer([:positive])}")
     {:ok, agent} = Agent.start_link(fn -> answers end)
     test = self()
 
+    scheduled =
+      case Keyword.fetch(opts, :scheduled) do
+        {:ok, answer} ->
+          {:ok, scheduled} = Agent.start_link(fn -> answer end)
+
+          quote do
+            def run_scheduled(context) do
+              send(unquote(test), {:scheduled, context})
+
+              case Agent.get(unquote(scheduled), & &1) do
+                fun when is_function(fun, 0) -> fun.()
+                answer -> answer
+              end
+            end
+          end
+
+        :error ->
+          nil
+      end
+
     Module.create(
       host,
       quote do
+        unquote(scheduled)
+
         def task(asked, context) do
           send(unquote(test), {:asked, asked, context})
 
@@ -95,6 +119,61 @@ defmodule AshBrowserTests.JourneyTasksTest do
       assert_raise ExUnit.AssertionError, message, fn ->
         Journeys.task!(host([answer]), @task, :account, @subject, %{}, timeout: 0)
       end
+    end
+  end
+
+  describe "the host's scheduled work" do
+    test "runs before each ask, so an engine that waits for its scheduler is answered" do
+      host =
+        host(
+          [
+            {:error, "no process instance has this account as its subject"},
+            {:ok, %{state: :waiting, instance: "i-1"}}
+          ],
+          scheduled: :ok
+        )
+
+      assert %{instance: "i-1"} =
+               Journeys.task!(host, @task, :account, @subject, %{persona: :admin}, timeout: 5_000)
+
+      assert_received {:scheduled, %{persona: :admin}}
+      assert_received {:asked, _, _}
+      assert_received {:scheduled, _}
+      assert_received {:asked, _, _}
+    end
+
+    test "an answer other than :ok fails the step, whatever the task would say" do
+      for answer <- [:error, {:error, :sweep_failed}, nil, {:ok, :ran}] do
+        host = host([{:ok, %{state: :waiting, instance: "i-1"}}], scheduled: answer)
+
+        error =
+          assert_raise ExUnit.AssertionError, fn ->
+            Journeys.task!(host, @task, :account, @subject, %{}, timeout: 5_000)
+          end
+
+        assert error.message =~ "run_scheduled/1 answered #{inspect(answer)}, not :ok"
+        refute_received {:asked, _, _}
+      end
+    end
+
+    test "a raise is not caught, and nothing is asked after it" do
+      host =
+        host([{:ok, %{state: :waiting, instance: "i-1"}}],
+          scheduled: fn -> raise "the sweep crashed" end
+        )
+
+      assert_raise RuntimeError, "the sweep crashed", fn ->
+        Journeys.task!(host, @task, :account, @subject, %{}, timeout: 5_000)
+      end
+
+      refute_received {:asked, _, _}
+    end
+
+    test "a host without it is only asked" do
+      host = host([{:ok, %{state: :waiting, instance: "i-1"}}])
+
+      assert %{instance: "i-1"} = Journeys.task!(host, @task, :account, @subject, %{})
+      refute_received {:scheduled, _}
     end
   end
 

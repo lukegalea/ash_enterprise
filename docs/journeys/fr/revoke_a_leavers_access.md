@@ -4,9 +4,9 @@ description: "La personne qui s'en va ne peut plus utiliser l'application."
 journey: "revoke_a_leavers_access"
 kind: "how-to"
 locale: "fr"
-version: 1
-declaration: "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d"
-commit: "7337b7a8cb7f262496ed258fa8c075f0e3e65486"
+version: 2
+declaration: "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd"
+commit: "febf401a0a9707bb8c30542427ae6abdad739adf"
 ---
 
 # Révoquer l'accès d'une personne qui s'en va
@@ -27,6 +27,9 @@ La personne qui s'en va ne peut plus utiliser l'application.
 
    > [!WARNING]
    > Sa prochaine action dans l'application la renvoie vers la page de connexion.
+
+   > [!INFO]
+   > Un administrateur examine ensuite ce que cette personne détenait.
 
 4. La prochaine fois que cette personne ouvre l'application, elle est renvoyée vers la page de connexion.
 

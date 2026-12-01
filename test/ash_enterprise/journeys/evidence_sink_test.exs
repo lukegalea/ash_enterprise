@@ -233,9 +233,10 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
       assert {:error, {:not_evidence, ["the approved run: stale" <> _]}} =
                EvidenceSink.record(ctx.approved, changed, organization_id: ctx.org, now: @now)
 
-      newer_version = %{ctx.approved | version: 2}
+      newer = ctx.approved.version + 1
+      newer_version = %{ctx.approved | version: newer}
       assert {:error, {:not_evidence, [reason]}} = record(newer_version, ctx)
-      assert reason =~ "version 2"
+      assert reason =~ "version #{newer}"
 
       nothing_written!(ctx.org)
     end

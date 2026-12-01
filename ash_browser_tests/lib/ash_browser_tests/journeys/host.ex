@@ -103,5 +103,25 @@ defmodule AshBrowserTests.Journeys.Host do
               {:ok, %{state: :waiting | :completed, instance: term()}}
               | {:error, String.t()}
 
-  @optional_callbacks mask: 1, assert_audit: 3, created: 2, visible_data: 1, task: 2
+  @doc """
+  Runs, once and in the test's process, the work the host's job scheduler would
+  run on its own between a step's action and what it leads to: a cron-driven
+  trigger sweep that starts a process from an event the step's action recorded,
+  say. Before each `task/2` ask, the runner calls it
+  (`AshBrowserTests.Journeys.task!/6`), so a host whose engine only moves when a
+  scheduled job runs needs no job runner in the browser tier.
+
+  It runs what production schedules, as production runs it, and nothing else: it
+  never starts an instance or opens a task by itself. It may run several times
+  for one expectation, so the work must be safe to repeat. Returns `:ok`; any
+  other answer fails the step. Without it the runner only asks.
+  """
+  @callback run_scheduled(context :: map()) :: :ok
+
+  @optional_callbacks mask: 1,
+                      assert_audit: 3,
+                      created: 2,
+                      visible_data: 1,
+                      task: 2,
+                      run_scheduled: 1
 end
