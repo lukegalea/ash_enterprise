@@ -60,8 +60,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       * `expect` asserts the trace chain (and one correlation id), the audit row
         each of the step's row actions and form submits wrote
         (`c:AshBrowserTests.Journeys.Host.assert_audit/3`), a bound record's
-        attributes, the surface the persona landed on, or what the page shows
-        (`AshBrowserTests.Forms.assert_shows!/3`);
+        attributes, the surface the persona landed on, what the page shows
+        (`AshBrowserTests.Forms.assert_shows!/3`), or that the process instance
+        of a bound record waits at, or has completed, a user task (`task!/6`,
+        through `c:AshBrowserTests.Journeys.Host.task/2`, recorded in the step's
+        `tasks`);
       * when the step is done, a console error, page error or 5xx that any
         persona's browser context reported during it fails the step, unless the
         test is tagged `allow_browser_failures: true`. So a run whose browser
@@ -122,7 +125,14 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshJourneys.Preflight
     alias AshJourneys.Raster
 
-    @compile {:no_warn_undefined, [Ash, AshA2ui.Manifest, PhoenixTest.Playwright]}
+    @compile {:no_warn_undefined,
+              [
+                Ash,
+                Ash.Resource.Info,
+                AshA2ui.Manifest,
+                AshStateMachine.Info,
+                PhoenixTest.Playwright
+              ]}
 
     @correlation_id "ash.correlation_id"
     @dialog ~s|:is([role="dialog"], [role="alertdialog"], dialog[open]) >> visible=true|
@@ -208,6 +218,22 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             {:ok, %{documented: [AshBrowserTests.Ledger.documented()], unproven: [unproven()]}}
             | {:error, [String.t()]}
     def proven(modules, root, opts \\ []) do
+      with {:ok, %{current: current, unproven: unproven}} <- current(modules, root, opts) do
+        documented =
+          for module <- modules,
+              journey <- Info.journeys(module),
+              Atom.to_string(journey.name) in current,
+              entry <- walks(journey),
+              uniq: true,
+              do: entry
+
+        {:ok, %{documented: documented, unproven: unproven}}
+      end
+    end
+
+    # The journeys `modules` declare, by id, the ids of those the lock holds
+    # current in every locale they declare, and why each other locale is not.
+    defp current(modules, root, opts) do
       with {:ok, declared} <- Lock.declared(modules),
            {:ok, lock} <- Lock.read(root) do
         status = Lock.check(root, lock, declared, opts)
@@ -223,16 +249,12 @@ if Code.ensure_loaded?(AshJourneys.Info) do
               )
           )
 
-        documented =
-          for module <- modules,
-              journey <- Info.journeys(module),
-              id = Atom.to_string(journey.name),
-              Enum.all?(declared[id].ir["locales"], &MapSet.member?(current, {id, &1})),
-              entry <- walks(journey),
-              uniq: true,
-              do: entry
+        ids =
+          for {id, %{ir: ir}} <- declared,
+              Enum.all?(ir["locales"], &MapSet.member?(current, {id, &1})),
+              do: id
 
-        {:ok, %{documented: documented, unproven: unproven}}
+        {:ok, %{declared: declared, current: Enum.sort(ids), unproven: unproven}}
       end
     end
 
@@ -273,6 +295,175 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         raise ExUnit.AssertionError,
           message:
             "the documentation ledger is not complete:\n" <>
+              Enum.map_join(problems, "\n", &Ledger.format_problem/1) <>
+              Enum.map_join(unproven, "", &uncounted/1)
+      end
+
+      :ok
+    end
+
+    @doc """
+    What the journeys `modules` declare document in the ledger's `:transition`
+    and `:task` accounts (`AshBrowserTests.Ledger.account_problems/4`), counting
+    only the journeys the lock holds current in every locale they declare, as
+    `proven/3` does: each transition a row action a step performs or a form it
+    submits runs, as `{:journey, id, {:transition, {resource, action}}}`, and
+    each process task a step expects, as `{:journey, id, {:task, {process_key,
+    task_id}}}`, both as `AshJourneys.Index.references/1` resolves them. The
+    others are `unproven`, as in `proven/3`. A row action or form a counted
+    journey names that its surface no longer has is an error, never a gap.
+    """
+    @spec proven_processes([module()], Path.t(), keyword()) ::
+            {:ok, %{documented: [AshBrowserTests.Ledger.documented()], unproven: [unproven()]}}
+            | {:error, [String.t()]}
+    def proven_processes(modules, root, opts \\ []) do
+      with {:ok, %{declared: declared, current: current, unproven: unproven}} <-
+             current(modules, root, opts),
+           {:ok, documented} <- process_walks(Enum.map(current, &declared[&1])) do
+        {:ok, %{documented: documented, unproven: unproven}}
+      end
+    end
+
+    defp process_walks(journeys) do
+      Enum.reduce_while(journeys, {:ok, []}, fn %{ir: ir} = journey, {:ok, acc} ->
+        case AshJourneys.Index.references(journey) do
+          {:ok, references} ->
+            id = ir["id"]
+
+            walks =
+              for(
+                edge <- references.transitions,
+                do: {:journey, id, {:transition, {edge.resource, edge.action}}}
+              ) ++
+                for(
+                  task <- references.tasks,
+                  do: {:journey, id, {:task, {task.process, task.task}}}
+                )
+
+            {:cont, {:ok, Enum.uniq(acc ++ walks)}}
+
+          {:error, problems} ->
+            {:halt, {:error, Enum.map(problems, &"journey #{ir["id"]}: #{&1}")}}
+        end
+      end)
+    end
+
+    @doc """
+    The transitions people can trigger on a host's declared surfaces, for the
+    ledger's `:transition` account: each state-machine transition
+    (`AshStateMachine`) that a row action or a form of a declared surface's A2UI
+    manifest runs, as `{resource, action}`, once each. Without ash_state_machine
+    loaded, or without A2UI manifests, there are none.
+    """
+    @spec transitions(module()) :: [AshBrowserTests.Ledger.transition()]
+    def transitions(surfaces_host) do
+      Code.ensure_loaded(surfaces_host)
+
+      if function_exported?(surfaces_host, :a2ui_manifest, 0) do
+        manifests = surfaces_host.a2ui_manifest()
+
+        for surface <- AshBrowserTests.Surfaces.declared(surfaces_host),
+            manifest = AshBrowserTests.A2uiManifest.check!(manifests.manifest(surface.id)),
+            manifest != nil,
+            entry <- manifest.row_actions ++ (manifest[:forms] || []),
+            {resource, action} = runs!(surface.id, entry),
+            transition?(resource, action),
+            uniq: true,
+            do: {resource, action}
+      else
+        []
+      end
+      |> Enum.sort()
+    end
+
+    # The resource and action a row action or form runs. One that names no
+    # resource, or a resource that does not load, cannot be told apart from a
+    # transition, so it is an error rather than a row left out of the account.
+    defp runs!(surface_id, %{ash_action: action} = entry)
+         when is_atom(action) and action != nil do
+      resource =
+        case Map.get(entry, :resource) do
+          resource when is_atom(resource) and resource != nil -> resource
+          "Elixir." <> _ = name -> existing_module(name)
+          name when is_binary(name) and name != "" -> existing_module("Elixir." <> name)
+          _ -> nil
+        end
+
+      if resource && Code.ensure_loaded?(resource) do
+        {resource, action}
+      else
+        raise ArgumentError,
+              "surface #{inspect(surface_id)}: #{inspect(Map.get(entry, :id))} runs " <>
+                "#{inspect(action)} on #{inspect(Map.get(entry, :resource))}, which is no " <>
+                "loaded resource, so whether it is a transition cannot be told"
+      end
+    end
+
+    defp runs!(surface_id, entry) do
+      raise ArgumentError,
+            "surface #{inspect(surface_id)}: #{inspect(Map.get(entry, :id))} names no " <>
+              "Ash action, so whether it is a transition cannot be told"
+    end
+
+    defp existing_module(name) do
+      String.to_existing_atom(name)
+    rescue
+      ArgumentError -> nil
+    end
+
+    defp transition?(resource, action) do
+      Code.ensure_loaded?(AshStateMachine.Info) and
+        AshStateMachine in Ash.Resource.Info.extensions(resource) and
+        AshStateMachine.Info.state_machine_transitions(resource, action) != []
+    end
+
+    @doc """
+    The user tasks of the processes a host publishes, for the ledger's `:task`
+    account: its `user_tasks/0` (`AshBrowserTests.Surfaces.Host`), sorted, once
+    each; none when it has no such callback.
+    """
+    @spec user_tasks(module()) :: [AshBrowserTests.Ledger.task()]
+    def user_tasks(surfaces_host) do
+      Code.ensure_loaded(surfaces_host)
+
+      if function_exported?(surfaces_host, :user_tasks, 0),
+        do: surfaces_host.user_tasks() |> Enum.uniq() |> Enum.sort(),
+        else: []
+    end
+
+    @doc """
+    The ledger's `:transition` and `:task` accounts of a host
+    (`transitions/1`, `user_tasks/1` and its waivers), documented by the
+    journeys `modules` declare that the lock proves (`proven_processes/3`).
+    Raises `ExUnit.AssertionError` on any problem of
+    `AshBrowserTests.Ledger.account_problems/4`, naming every journey that was
+    not counted, and why. `opts` are `assert_documented!/3`'s.
+    """
+    @spec assert_processes_documented!(module(), [module()], keyword()) :: :ok
+    def assert_processes_documented!(surfaces_host, modules, opts \\ []) do
+      {root, opts} = Keyword.pop_lazy(opts, :root, &File.cwd!/0)
+
+      %{documented: documented, unproven: unproven} =
+        case proven_processes(modules, root, opts) do
+          {:ok, proven} ->
+            proven
+
+          {:error, problems} ->
+            raise ExUnit.AssertionError,
+              message:
+                "the journeys or their lock do not read:\n  " <> Enum.join(problems, "\n  ")
+        end
+
+      waivers = surfaces_host.waivers()
+
+      problems =
+        Ledger.account_problems(:transition, transitions(surfaces_host), waivers, documented) ++
+          Ledger.account_problems(:task, user_tasks(surfaces_host), waivers, documented)
+
+      if problems != [] do
+        raise ExUnit.AssertionError,
+          message:
+            "the process ledger is not complete:\n" <>
               Enum.map_join(problems, "\n", &Ledger.format_problem/1) <>
               Enum.map_join(unproven, "", &uncounted/1)
       end
@@ -343,6 +534,85 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       Enum.map(manifest[:forms] || [], &%AshBrowserTests.Action{id: "form:" <> &1.id}) ++
         for %{primary_action: %{}} = table <- manifest[:tables] || [],
             do: %AshBrowserTests.Action{id: "primary:" <> table.id}
+    end
+
+    @task_timeout 15_000
+    @task_poll 250
+
+    @doc """
+    Proves one `expect task: {process, task, state}, subject: binding`, as the
+    runner does for each: asks `host` (`c:AshBrowserTests.Journeys.Host.task/2`)
+    where the process instance whose subject is `record`, the record `binding`
+    names, stands with `task`, until the answer is `state`, for up to `:timeout`
+    milliseconds (#{@task_timeout} by default, which the runner uses), since a
+    host's engine may start or move the instance after the step's own action
+    returned. Returns what the run records in the step
+    (`AshJourneys.Manifest.Step`'s `tasks`).
+
+    Raises `ExUnit.AssertionError` when the answer never is `state`, with the last
+    answer, and `ArgumentError` when `host` implements no `task/2`.
+    """
+    @spec task!(
+            module(),
+            {String.t(), String.t(), :waiting | :completed},
+            atom(),
+            struct(),
+            map(),
+            keyword()
+          ) :: Manifest.Step.task()
+    def task!(host, {process, task, state}, binding, record, context, opts \\ []) do
+      Code.ensure_loaded(host)
+
+      unless function_exported?(host, :task, 2) do
+        raise ArgumentError,
+              "#{inspect(host)} implements no task/2, so `expect task: " <>
+                "{#{inspect(process)}, #{inspect(task)}, #{inspect(state)}}` cannot be proven"
+      end
+
+      asked = %{process: process, task: task, subject: record}
+      timeout = Keyword.get(opts, :timeout, @task_timeout)
+      deadline = System.monotonic_time(:millisecond) + timeout
+
+      case await_task(host, asked, state, context, deadline) do
+        {:ok, %{state: ^state, instance: instance}} when instance not in [nil, ""] ->
+          %{
+            process: process,
+            task: task,
+            state: state,
+            subject: Atom.to_string(binding),
+            instance: to_string(instance)
+          }
+
+        last ->
+          found =
+            case last do
+              {:ok, %{state: ^state}} -> "it gave no instance id"
+              {:ok, %{state: found}} when found in [:waiting, :completed] -> "it is #{found}"
+              {:error, reason} when is_binary(reason) -> reason
+              other -> "the host answered #{inspect(other)}"
+            end
+
+          raise ExUnit.AssertionError,
+            message:
+              "expect task #{task} of #{process} #{state} for #{binding}: #{found}, " <>
+                "after #{timeout} ms"
+      end
+    end
+
+    defp await_task(host, asked, state, context, deadline) do
+      answer = host.task(asked, context)
+
+      cond do
+        match?({:ok, %{state: ^state}}, answer) ->
+          answer
+
+        System.monotonic_time(:millisecond) >= deadline ->
+          answer
+
+        true ->
+          Process.sleep(@task_poll)
+          await_task(host, asked, state, context, deadline)
+      end
     end
 
     @doc """
@@ -555,6 +825,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         unconfirmed: nil,
         acted: [],
         bound: %{},
+        tasks: [],
         started_at: DateTime.utc_now()
       }
 
@@ -580,6 +851,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         span_ids: acc.span_ids,
         figures: Enum.reverse(acc.figures),
         bound: acc.bound,
+        tasks: acc.tasks,
         error: error && Exception.message(elem(error, 0))
       }
 
@@ -758,6 +1030,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       |> expect_audit(expect)
       |> expect_record(expect)
       |> expect_shows(expect)
+      |> expect_task(expect)
     end
 
     # The form as the persona has it open, opening it first when it is not.
@@ -941,6 +1214,21 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp expect_shows(acc, %Dsl.Expect{shows: shows}),
       do: put_conn(acc, Forms.assert_shows!(conn(acc), manifest!(acc), shows))
 
+    defp expect_task(acc, %Dsl.Expect{task: nil}), do: acc
+
+    defp expect_task(acc, %Dsl.Expect{task: task, subject: subject}) do
+      found =
+        task!(
+          acc.run.host,
+          task,
+          subject,
+          binding!(acc.run, subject),
+          host_context(acc.run, acc.step.as)
+        )
+
+      %{acc | tasks: acc.tasks ++ [found]}
+    end
+
     # --- Figures -----------------------------------------------------------------------
 
     defp capture(acc, %Dsl.Figure{} = figure) do
@@ -1117,6 +1405,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         span_ids: [],
         figures: [],
         bound: %{},
+        tasks: [],
         error: nil
       }
     end
@@ -1158,6 +1447,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             span_ids: result.span_ids,
             figures: result.figures,
             bound: result.bound,
+            tasks: result.tasks,
             error: result.error
           )
         end)

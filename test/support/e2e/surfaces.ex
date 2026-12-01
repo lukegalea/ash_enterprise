@@ -33,6 +33,16 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
   from the registry. How much of the whole registry the journeys walk is
   reported by that test, and waivers do not count toward it.
 
+  ## Transitions and user tasks
+
+  Two more accounts (`AshBrowserTests.Journeys.assert_processes_documented!/3`,
+  run by the same test) hold what people do beyond a surface's controls: each
+  state-machine transition a row action or form of these surfaces runs, and each
+  user task of the processes this application ships in `priv/packs` for a person
+  to publish (`user_tasks/0`). A journey documents a transition by performing it
+  and a task by expecting it (`expect task:`); the rest carry `:transition` and
+  `:task` waivers below, written the same way.
+
   ## The actor
 
   One seeded tenant admin (`AshEnterprise.Test.DailyFixtures.tenant!/1`), signed in
@@ -64,6 +74,7 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
   alias AshBrowserTests.Trace
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Bpmn.Packs
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
@@ -171,8 +182,82 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
          "it, and no journey moves anyone between units yet."},
       {:undocumented, :action, {"business_units", "form:form.update"},
        "Editing a unit's division name or cost center is bookkeeping with no visible " <>
-         "effect elsewhere in the app, so a guide for it would only repeat the form."}
+         "effect elsewhere in the app, so a guide for it would only repeat the form."},
+
+      # Transitions people can trigger from these surfaces. Deactivating is
+      # documented by the offboarding journey.
+      {:undocumented, :transition, {User, :activate},
+       "Activating is the way back from a deactivation, the users row action waived " <>
+         "above for the same reason: no journey brings a person back yet."},
+
+      # User tasks of the processes the packs ship. A journey documents one by
+      # expecting it, which needs the process running in the journey world.
+      {:undocumented, :task, {"accounts.offboard_leaver", "Review"},
+       "The review an administrator does after a deactivation. The journey world " <>
+         "neither publishes the offboarding pack nor runs the trigger engine, so " <>
+         "deactivating the leaver records the occurrence and starts no process; the " <>
+         "offboarding journey stops at sign in until the world can start it."},
+      {:undocumented, :task, {"access.review_role_change", "Review"},
+       "Confirming or challenging a role change follows an assignment made by " <>
+         "someone else; the journey world assigns no roles after it is seeded."},
+      {:undocumented, :task, {"incident.triage", "Triage"},
+       "An incident opens from a firing alert, and the journey world has no alert " <>
+         "source and no on-call rota to route the triage to."},
+      {:undocumented, :task, {"incident.triage", "TakeOver"},
+       "Taking over is the escalation path when triage is not done in time, which " <>
+         "a run could only reach by letting a timer fire."},
+      {:undocumented, :task, {"security.review_alert", "Review"},
+       "A security alert is raised by events such as a privileged grant or repeated " <>
+         "sign-in refusals; the world produces none, and a guide would need one staged."},
+      {:undocumented, :task, {"soc2.effective_access_review", "Review"},
+       "The quarterly access review starts when a compliance review falls due, on a " <>
+         "calendar the journey world does not advance."},
+      {:undocumented, :task, {"soc2.log_alert_review", "Review"},
+       "The weekly look at the audit log and alerts reads a week of history, and the " <>
+         "world holds only the minutes of its own seeding."},
+      {:undocumented, :task, {"soc2.policy_review_acknowledgement", "Review"},
+       "Reviewing who acknowledged the policies needs published policies and people " <>
+         "who signed them, neither of which the world seeds."},
+      {:undocumented, :task, {"soc2.restore_test_attestation", "Review"},
+       "Attesting a restore means restoring a real backup first, an operator's job " <>
+         "outside the app's pages."},
+      {:undocumented, :task, {"soc2.risk_register_review", "Review"},
+       "The risk register review records what changed in a register the world " <>
+         "leaves empty, so the task would have nothing to review."},
+      {:undocumented, :task, {"soc2.training_attestation", "Review"},
+       "Training records come from outside the app, and attesting them is a yearly " <>
+         "act no seeded person has a record for."},
+      {:undocumented, :task, {"soc2.vendor_review", "Review"},
+       "Vendor reports arrive as documents from each vendor; the world has no " <>
+         "vendors and no reports to review."},
+      {:undocumented, :task, {"soc2.vulnerability_triage", "Review"},
+       "A vulnerability reaches triage from a scanner's alert, and no scanner feeds " <>
+         "the journey world."}
     ]
+  end
+
+  # Every user task of every process a pack ships, as {process key, task id}. A
+  # pack installs its processes as drafts for a person to publish, so these are
+  # the tasks a published process can put in front of someone. A pack that does
+  # not load, or a process that does not compile, raises: leaving its tasks out
+  # would shrink the account instead of failing it.
+  @impl true
+  def user_tasks do
+    for name <- Packs.names(),
+        pack = loaded_pack!(name),
+        process <- pack.processes,
+        {id, %{"type" => "userTask"}} <- AshBpmn.Compiler.compile!(process.xml)["nodes"],
+        do: {process.key, id}
+  end
+
+  defp loaded_pack!(name) do
+    case Packs.load(name) do
+      {:ok, pack} ->
+        pack
+
+      {:error, reason} ->
+        raise "pack #{name} does not load, so its user tasks are unknown: #{reason}"
+    end
   end
 
   # The host seeds its own actor rather than taking one from the ExUnit context:

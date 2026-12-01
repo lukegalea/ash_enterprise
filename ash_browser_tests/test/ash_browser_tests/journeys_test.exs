@@ -117,6 +117,12 @@ defmodule AshBrowserTests.JourneysRunTest do
 
       assert widget("Sprocket").active
       assert approval_problems(manifest, [Passing]) == []
+
+      # The fixture's host has no task/2 and its journeys expect no task: the
+      # run records none, and its manifest writes no `tasks`, as before them.
+      assert Enum.all?(manifest.steps, &(&1.tasks == []))
+      json = dir(manifest) |> Path.join("manifest.json") |> File.read!() |> Jason.decode!()
+      assert Enum.all?(json["steps"], &(not Map.has_key?(&1, "tasks")))
     end
 
     @tag browser_context_opts: Journeys.framing("en")

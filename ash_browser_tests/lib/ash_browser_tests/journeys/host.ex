@@ -82,5 +82,26 @@ defmodule AshBrowserTests.Journeys.Host do
   """
   @callback visible_data(bindings :: %{atom() => term()}) :: [String.t()]
 
-  @optional_callbacks mask: 1, assert_audit: 3, created: 2, visible_data: 1
+  @doc """
+  Where the process instance whose subject is `asked.subject` stands with user
+  task `asked.task` of the process the host knows as `asked.process`, for
+  `expect task:`: `{:ok, %{state: :waiting, instance: id}}` while the task waits
+  for someone, `{:ok, %{state: :completed, instance: id}}` once it is done, and
+  `{:error, reason}` while there is no such instance or it has not reached the
+  task. `id` is the instance's id, which the run records.
+
+  A journey that expects no task never calls it. The runner asks again until the
+  answer is the expected state or a short timeout passes
+  (`AshBrowserTests.Journeys.task!/6`), so a host whose engine moves the instance
+  after the step's action returned is answered once it has. It only reads: a
+  host never starts an instance or opens a task here.
+  """
+  @callback task(
+              asked :: %{process: String.t(), task: String.t(), subject: struct()},
+              context :: map()
+            ) ::
+              {:ok, %{state: :waiting | :completed, instance: term()}}
+              | {:error, String.t()}
+
+  @optional_callbacks mask: 1, assert_audit: 3, created: 2, visible_data: 1, task: 2
 end
