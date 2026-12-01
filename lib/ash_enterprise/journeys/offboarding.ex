@@ -12,6 +12,9 @@ defmodule AshEnterprise.Journeys.Offboarding do
     * the action is traced from the server's event to the `deactivate` action
       under one correlation id, and that correlation id wrote the audit row;
     * the person's account is inactive afterwards;
+    * deactivating them starts the offboarding process, which waits for an
+      administrator to review what they held (version 2). The world makes the
+      `offboarding` pack live as a tenant does;
     * the next time they open the app, they land on sign in. Nobody is
       disconnected at once: the next thing they do sends them there.
 
@@ -22,10 +25,11 @@ defmodule AshEnterprise.Journeys.Offboarding do
     gettext: AshEnterpriseWeb.Gettext,
     surfaces: AshEnterprise.Journeys.Surfaces,
     personas: AshEnterprise.Journeys.Personas,
-    world: AshEnterprise.Journeys.World
+    world: AshEnterprise.Journeys.World,
+    processes: AshEnterprise.Journeys.Processes
 
   journey :revoke_a_leavers_access do
-    version(1)
+    version(2)
     kind :how_to
     title "Revoke a leaver's access"
     goal("The person who is leaving can no longer use the app.")
@@ -41,6 +45,7 @@ defmodule AshEnterprise.Journeys.Offboarding do
     persona(:leaver, :member)
 
     world(
+      packs: [:offboarding],
       bind: [admin: {:tenant_admin, "admin"}, leaver: {:member, "dana"}],
       clock: ~U[2026-03-02 09:00:00Z],
       timestamps: [admin: [created_on: {0, :minute}], leaver: [created_on: {30, :minute}]]
@@ -74,6 +79,8 @@ defmodule AshEnterprise.Journeys.Offboarding do
 
       note(:warning, "The next thing they do in the app sends them to sign in.")
 
+      note(:info, "An administrator then reviews what they held.")
+
       expect(
         trace: [:handle_event, {:ash_action, :deactivate}],
         one_correlation: true,
@@ -81,6 +88,7 @@ defmodule AshEnterprise.Journeys.Offboarding do
       )
 
       expect(record: {:leaver, lifecycle_status: :inactive})
+      expect(task: {"accounts.offboard_leaver", "Review", :waiting}, subject: :leaver)
       figure(:deactivated, frame: {:row, :leaver})
     end
 
