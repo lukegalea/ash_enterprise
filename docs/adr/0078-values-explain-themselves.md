@@ -382,6 +382,30 @@ records and each value a rule compared, on either side of the pair, named by a k
 - **Competitors stay sources and dates.** The golden-value answer already lists competing statements by source
   and date only; the match answer shows no compared value at all.
 
+## Amendment, 2026-11-30 — hidden, erased and pending, after review
+
+A review of the two MDM explainers against unreadable and erased records changed four things.
+
+- **A candidate whose golden the reader may not read is not found.** The existence rule of ADR 0017 held only on the
+  steward queue. Every read of `Mdm.MatchCandidate` now keeps only candidates whose goldens (both, on a golden pair) the
+  reader may read, so the walk, which reads the subject through the primary read, answers such a candidate as it
+  answers no candidate. Before, the score, each rule's contribution and the staged side were answered, which told the
+  reader which of a person's values matched someone they could not see.
+- **A blanked field reads as erased for every reader.** This replaces the 2026-11-27 bullet of the same name.
+  On a row whose erasure scope a person erase shredded, a blanked `nil` is `:erased` whoever reads it, as the shredded
+  address beside it already was; only the receipt is kept to a reader who may read one. Telling the other readers
+  nothing left the name `:not_recorded` beside an `:erased` address, while the audit step named the erase anyway.
+- **Erased is the shredded scope.** A person is erased when a person erase shredded their scope, not only when their
+  address reads as shredded: a merged record whose address the merge released holds none, and its merge is now an
+  `:erased` gap with the receipt, not a merge that "did not record which value stood".
+- **A merged record the reader may not read is never dropped.** When the reader's fold reaches the held value but the
+  merge chain holds a record the reader may not read, the answer is given with one `:unreadable` gap that names
+  nothing. Before, a hidden record whose statement lost left no trace, and the answer read as complete.
+
+The person erase itself now supersedes the pending match candidates that name an erased person or a staged row it
+deleted (and counts them on the receipt), and the fold refuses an erased person, so a verdict cannot write values back
+onto the erased row.
+
 ## Manifesto amendment
 
 Thesis 3 carries this record's rule for explanations as a dated amendment:

@@ -9,8 +9,9 @@ defmodule AshEnterprise.Provenance.GoldenValueTest do
   the erase's receipt.
 
   The negative cases come first: no read of the person, no grant that reads the
-  rule set, a merged record the reader may not read, a source the reader may
-  not read, an erased person, a reader without the receipt grant.
+  rule set, a merged record the reader may not read (whether its statement
+  stood or lost), a source the reader may not read, an erased person, an erased
+  merged record with no address left, a reader without the receipt grant.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -123,6 +124,25 @@ defmodule AshEnterprise.Provenance.GoldenValueTest do
              )
   end
 
+  defp rank_rule_set!(operator, survivorship) do
+    MatchRuleSet
+    |> Ash.Changeset.for_create(
+      :draft,
+      %{
+        golden_resource: "AshEnterprise.Canonical.Person",
+        rules: [
+          %{"name" => "email_exact", "kind" => "exact", "fields" => ["email"], "weight" => 1.0}
+        ],
+        survivorship: survivorship
+      },
+      tenant: operator.tenant,
+      authorize?: false
+    )
+    |> Ash.create!()
+    |> Ash.Changeset.for_update(:activate, %{}, tenant: operator.tenant, authorize?: false)
+    |> Ash.update!()
+  end
+
   describe "what the reader may not read" do
     test "a person the reader cannot read is not found, whatever their statements", %{
       operator: operator
@@ -182,6 +202,42 @@ defmodule AshEnterprise.Provenance.GoldenValueTest do
       refute inspect(result) =~ loser.id
       refute inspect(result) =~ "crm"
       refute inspect(result) =~ "Taken Name"
+    end
+
+    test "a merged record the reader cannot read lost: answered, with one unreadable gap", %{
+      operator: operator
+    } do
+      reader = reader!(operator, steward_grants())
+      survivor = project!(reader, email("mine"), "Mine", "gmail", @t1)
+      # Owned by someone else, and its name loses to the survivor's.
+      loser = project!(operator, email("theirs"), "Theirs", "crm", @t1)
+      merge!(operator.tenant, loser, survivor)
+      assert reload!(operator.tenant, survivor).name == "Mine"
+
+      {explanation, result} = explanation!(reader, survivor, "name")
+
+      # The value is explained from what the reader can read...
+      assert survivorship?(explanation)
+      # ...and the answer says something it cannot read competed, naming nothing.
+      assert [gap] = gaps(explanation, :unreadable)
+      assert is_nil(gap.summary) and is_nil(gap.receipt)
+      refute Enum.any?(explanation.steps, &(&1.activity == "mdm_merge:" <> loser.id))
+      refute inspect(result) =~ loser.id
+      refute inspect(result) =~ "Theirs"
+      refute inspect(result) =~ "crm"
+    end
+
+    test "every merged record readable: no unreadable gap", %{operator: operator} do
+      reader = reader!(operator, steward_grants())
+      survivor = project!(reader, email("mine-too"), "Mine Too", "gmail", @t1)
+      loser = project!(reader, email("also-mine"), "Also Mine", "crm", @t1)
+      merge!(operator.tenant, loser, survivor)
+
+      {explanation, _result} = explanation!(reader, survivor, "name")
+
+      assert survivorship?(explanation)
+      assert gaps(explanation, :unreadable) == []
+      assert Enum.any?(explanation.steps, &(&1.activity == "mdm_merge:" <> loser.id))
     end
 
     test "a source the reader cannot read is an unreadable gap with no identifier", %{
@@ -259,6 +315,73 @@ defmodule AshEnterprise.Provenance.GoldenValueTest do
       assert is_nil(gap.receipt)
       refute inspect(result) =~ "person_erasure:"
       refute inspect(result) =~ address
+    end
+
+    test "without the receipt grant, an erased name is erased too, as the address is", %{
+      operator: operator
+    } do
+      reader = reader!(operator, steward_grants())
+      address = email("erased-name")
+      person = project!(reader, address, "Gone Name", "gmail", @t1)
+
+      erase!(operator, address)
+
+      for attribute <- ["name", "email"] do
+        {explanation, result} = explanation!(reader, person, attribute)
+
+        assert [gap] = gaps(explanation, :erased)
+        assert is_nil(gap.receipt)
+        refute inspect(result) =~ "person_erasure:"
+        refute inspect(result) =~ "Gone Name"
+        refute inspect(result) =~ address
+      end
+    end
+
+    test "a merged record whose address the merge released, then erased: erased, with the receipt",
+         %{operator: operator} do
+      rank_rule_set!(operator, %{
+        "default" => "non_null",
+        "attributes" => %{"email" => %{"strategy" => "source_rank"}},
+        "source_rank" => ["crm", "gmail"]
+      })
+
+      reader = reader!(operator, steward_grants() ++ [{PersonErasure, :read, :global}])
+      own_address = email("keeper")
+      released = email("released")
+      survivor = project!(reader, own_address, "Keeper", "gmail", @t1)
+      loser = project!(reader, released, nil, "crm", @t1)
+      # The survivor takes the loser's address (crm ranks first), so the merge
+      # releases it from the loser.
+      merge!(operator.tenant, loser, survivor)
+      assert is_nil(reload!(operator.tenant, loser).email)
+
+      # A newer crm statement gives the survivor its own address back.
+      AshEnterprise.Mdm.Refold.assert!(operator.tenant, survivor.id, %{"email" => own_address}, %{
+        origin_kind: :import,
+        source: "crm",
+        origin_ref: %{"source" => "crm"},
+        observed_at: @t2
+      })
+
+      AshEnterprise.Mdm.Refold.refold!(operator.tenant, survivor.id)
+
+      erase!(operator, released)
+      erased_loser = reload!(operator.tenant, loser)
+      assert is_nil(erased_loser.email) and is_nil(erased_loser.merge_provenance)
+
+      receipt =
+        PersonErasure
+        |> Ash.Query.sort(inserted_at: :desc)
+        |> Ash.read_first!(tenant: operator.tenant, authorize?: false)
+
+      for attribute <- ["email", "name"] do
+        {explanation, result} = explanation!(reader, survivor, attribute)
+
+        assert [gap] = gaps(explanation, :erased)
+        assert gap.receipt == "person_erasure:" <> receipt.id
+        refute Enum.any?(explanation.gaps, &(&1.summary =~ "did not record which value stood"))
+        refute inspect(result) =~ released
+      end
     end
 
     test "a merged record erased by its address is erased, with the receipt", %{

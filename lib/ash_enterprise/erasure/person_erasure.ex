@@ -158,4 +158,40 @@ defmodule AshEnterprise.Erasure.PersonErasure do
       authorize_if AshEnterprise.Security.Checks.RoleGrant
     end
   end
+
+  @doc """
+  Whether `person` (an `AshEnterprise.Canonical.Person`) was erased: its sealed
+  address reads as shredded, or, when it holds no address the reader sees (a
+  merged-away row whose address the merge released, or a hidden field), a
+  person erase shredded its scope (`erased_scope?/2`). An address that opens is
+  never erased: it is sealed under the person's own scope.
+  """
+  @spec erased_person?(map(), term()) :: boolean()
+  def erased_person?(%{email: %AshEnterprise.Erasure.Shredded{}}, _tenant), do: true
+
+  def erased_person?(%{email: email, erasure_scope_id: scope_id}, tenant)
+      when is_nil(email) or is_struct(email, Ash.ForbiddenField),
+      do: erased_scope?(scope_id, tenant)
+
+  def erased_person?(_person, _tenant), do: false
+
+  @doc """
+  Whether a person erase shredded `scope_id` in `tenant`: a receipt names it.
+  Read with authorization off, for the machinery that must not act on an erased
+  person and for an explanation that says a row was erased to every reader of
+  it (as a shredded value does); who may read the receipt itself is the
+  `:by_shredded_scope` read's policies.
+  """
+  @spec erased_scope?(Ash.UUID.t() | nil, term()) :: boolean()
+  def erased_scope?(nil, _tenant), do: false
+
+  def erased_scope?(scope_id, tenant) do
+    match?(
+      {:ok, %{}},
+      AshEnterprise.Erasure.person_erasure_by_shredded_scope(scope_id,
+        tenant: tenant,
+        authorize?: false
+      )
+    )
+  end
 end

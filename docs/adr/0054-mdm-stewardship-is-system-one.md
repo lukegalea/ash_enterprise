@@ -187,9 +187,12 @@ the queue does not have. It also queried in `mount`.
   that on every click.
 - **The queue is filtered by the golden** (item 1 of "Does it consume ActorContext?", restated from 0017): `:review_queue`
   lists a candidate only when the reader may read its golden, through an unrelated `exists` on Person that Ash
-  authorizes with Person's read policy (`exists(golden, ...)` through the relationship joins past it). Since Person is
-  owner-only, most stewards see the candidates for goldens they own. Confirm match is refused, as `Forbidden`, for a
-  golden the actor may not read, even when opened by id, and `ReviewQueue`'s `:mdm_match` reads the same action.
+  authorizes with Person's read policy (`exists(golden, ...)` through the relationship joins past it). Since
+  2026-11-30 the filter is a preparation on every read of `MatchCandidate`, covering a golden pair's second golden
+  too, so a read by id or an explanation of a candidate's score (ADR 0078) hides it the same way. Since Person is
+  owner-only, most stewards see the candidates for goldens they own. Confirm match is refused for a golden the actor
+  may not read, even when opened by id (since 2026-11-30 as not found, since the read no longer finds it), and
+  `ReviewQueue`'s `:mdm_match` reads the same action.
   `NextEvent` and `LatestMessage`, the remaining calculations that named a relationship in `load/3`, now load it as the
   reader in the same way.
 - **Bulk** is reject only. A merge is a person's decision about one pair; rejecting a page of weak matches keeps every

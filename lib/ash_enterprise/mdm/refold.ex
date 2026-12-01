@@ -36,7 +36,7 @@ defmodule AshEnterprise.Mdm.Refold do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Erasure.BlindIndex
+  alias AshEnterprise.Erasure.{BlindIndex, PersonErasure, Shredded}
   alias AshEnterprise.Mdm.{AttributeAssertion, MatchRuleSet, People}
   alias AshEnterprise.Repo.AdvisoryLock
   alias AshMdm.Assertions
@@ -143,6 +143,7 @@ defmodule AshEnterprise.Mdm.Refold do
     {:ok, result} =
       Ash.transaction([Person, AttributeAssertion], fn ->
         golden = locked_root!(tenant, golden_id, MapSet.new())
+        refuse_erased!(tenant, golden)
         fold_and_write!(tenant, golden, opts)
       end)
 
@@ -164,6 +165,15 @@ defmodule AshEnterprise.Mdm.Refold do
       incumbent: &held?/1
     )
     |> Map.put(:loser_ids, loser.id |> Assertions.chain_depths(edges) |> Map.keys())
+  end
+
+  @doc """
+  Every person merged into `golden_id`, through the chain, read with
+  authorization off: what the fold reads, whoever may read it.
+  """
+  @spec absorbed_ids(term(), Ash.UUID.t()) :: [Ash.UUID.t()]
+  def absorbed_ids(tenant, golden_id) do
+    tenant |> chain_edges([golden_id]) |> Enum.map(fn {id, _master_id} -> id end)
   end
 
   @doc "Takes the locks a change to these goldens needs, for the rest of the transaction."
@@ -190,6 +200,20 @@ defmodule AshEnterprise.Mdm.Refold do
       _golden ->
         person
     end
+  end
+
+  # An erased person is never folded again: a fold would write statements and
+  # values back onto the row the erase blanked (`AshEnterprise.Erasure.PersonErasure`).
+  # Erased is the scope a person erase shredded, so a merged-away row whose
+  # address the merge released is caught too.
+  defp refuse_erased!(tenant, golden) do
+    if PersonErasure.erased_person?(golden, tenant) do
+      raise Ash.Error.Changes.InvalidChanges.exception(
+              message: "an erased person is not folded again"
+            )
+    end
+
+    :ok
   end
 
   defp fold_and_write!(tenant, golden, opts) do
@@ -366,6 +390,8 @@ defmodule AshEnterprise.Mdm.Refold do
   end
 
   defp column(golden, "name"), do: golden.name
+  # A shredded address is no value: it is never stated, held or written back.
+  defp column(%{email: %Shredded{}}, "email"), do: nil
   defp column(golden, "email"), do: golden.email && to_string(golden.email)
 
   # Two spellings of one address are one value: `email` is case-insensitive.
