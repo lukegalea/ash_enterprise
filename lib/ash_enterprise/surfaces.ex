@@ -8,9 +8,9 @@ defmodule AshEnterprise.Surfaces do
     * the thin pages and their routes: an entry that names a `ui` and no
       `live` gets a generated `AshA2ui.LiveRenderer`
       (`AshEnterpriseWeb.SurfaceLive`) routed at its `path` (`generated/0`);
-      hand-written renderers are declared `renderer: :specialist`; a guide
-      names the journey it shows and gets its page from
-      `AshEnterpriseWeb.GuideLive` (`guides/0`);
+      hand-written renderers are declared `renderer: :specialist`; a guide is
+      derived from each approved journey, never declared, and gets its page
+      from `AshEnterpriseWeb.GuideLive` (`guides/0`);
     * the web nav (grouped menus) and the `/app` launcher, with its views by
       `audience` (`for_audience/2`) and its lookup of a record by a business
       reference or a run id over each entry's `searchable` attributes
@@ -55,6 +55,7 @@ defmodule AshEnterprise.Surfaces do
   alias AshEnterpriseWeb.A2ui
   alias AshEnterpriseWeb.A2uiLive
   alias AshEnterpriseWeb.DailyLive
+  alias AshJourneys.L10n
 
   @groups [
     %{
@@ -1415,44 +1416,6 @@ defmodule AshEnterprise.Surfaces do
       ui: A2ui.LegacyUserUI,
       resource: AshEnterprise.Legacy.User,
       acp: %{command: "legacy users"}
-    },
-    # --- Guides ---------------------------------------------------------------
-    # One per approved journey (priv/journeys/journeys.lock.json); the label and
-    # blurb are the journey's title and goal, which AshEnterprise.GuidesTest keeps
-    # equal in every locale.
-    %Surface{
-      key: :guide_revoke_a_leavers_access,
-      audience: [:operator],
-      label: dgettext_noop("default", "Revoke a leaver's access"),
-      blurb: dgettext_noop("default", "The person who is leaving can no longer use the app."),
-      group: :guides,
-      order: 0,
-      icon: "hero-book-open",
-      path: "/app/guide/revoke_a_leavers_access",
-      journey: {AshEnterprise.Journeys.Offboarding, :revoke_a_leavers_access},
-      acp: %{
-        command: "guide revoke_a_leavers_access",
-        action: {Console, :open},
-        description: "The guide: revoke a leaver's access",
-        palette?: true
-      }
-    },
-    %Surface{
-      key: :guide_create_and_rename_a_team,
-      audience: [:operator],
-      label: dgettext_noop("default", "Create a team and rename it"),
-      blurb: dgettext_noop("default", "A new team is set up, under the name it should have."),
-      group: :guides,
-      order: 10,
-      icon: "hero-book-open",
-      path: "/app/guide/create_and_rename_a_team",
-      journey: {AshEnterprise.Journeys.Teams, :create_and_rename_a_team},
-      acp: %{
-        command: "guide create_and_rename_a_team",
-        action: {Console, :open},
-        description: "The guide: create a team and rename it",
-        palette?: true
-      }
     }
   ]
 
@@ -1462,6 +1425,64 @@ defmodule AshEnterprise.Surfaces do
     builder: dgettext_noop("default", "Builders"),
     operator: dgettext_noop("default", "Operators")
   ]
+
+  # --- Guides ------------------------------------------------------------------
+  # One per configured journey that the lock approves a run of
+  # (`config :ash_journeys, journeys:`, `priv/journeys/journeys.lock.json`): its
+  # label and blurb are the journey's title and goal (`translate/1` reads them from
+  # the `journeys` domain), it is for the audiences of the surfaces it walks, and
+  # whoever may read its `AshEnterprise.Journeys.JourneyGuide` may open it
+  # (`open?/2`). What the page shows is that read, as the reader
+  # (`AshEnterprise.Guides`). Routes and pages are compiled, so the list is too: a
+  # newly approved journey gets its entry at the next compile.
+  @lock Path.expand("../../priv/journeys/journeys.lock.json", __DIR__)
+  @external_resource @lock
+
+  @journeys Enum.map(
+              Application.compile_env(:ash_journeys, :journeys, []),
+              &Code.ensure_compiled!/1
+            )
+
+  @guides (with {:ok, declared} <- AshJourneys.Lock.declared(@journeys),
+                {:ok, lock} <- AshJourneys.Lock.read(Path.expand("../..", __DIR__)) do
+             by_key = Map.new(@surfaces, &{Atom.to_string(&1.key), &1})
+
+             for {{id, %{module: module, ir: ir}}, order} <-
+                   declared |> Enum.sort() |> Enum.with_index(),
+                 Map.has_key?(lock.journeys, id) do
+               walked =
+                 for surface <- AshJourneys.Index.surfaces(ir), entry = by_key[surface], do: entry
+
+               name =
+                 Enum.find_value(
+                   AshJourneys.Info.journeys(module),
+                   &(Atom.to_string(&1.name) == id && &1.name)
+                 )
+
+               %Surface{
+                 key: :"guide_#{name}",
+                 audience: walked |> Enum.flat_map(& &1.audience) |> Enum.uniq(),
+                 label: ir["title"],
+                 blurb: ir["goal"],
+                 group: :guides,
+                 order: order,
+                 icon: "hero-book-open",
+                 path: "/app/guide/" <> id,
+                 door: :guide,
+                 journey: {module, name},
+                 acp: %{
+                   command: "guide " <> id,
+                   action: {Console, :open},
+                   description: "The guide: " <> ir["title"],
+                   palette?: true
+                 }
+               }
+             end
+           else
+             {:error, problems} -> raise ArgumentError, Enum.join(List.wrap(problems), "; ")
+           end)
+
+  @surfaces @surfaces ++ @guides
 
   # Every surface says who it is for, from the closed set.
   for %Surface{key: key, audience: audience} <- @surfaces,
@@ -1519,12 +1540,25 @@ defmodule AshEnterprise.Surfaces do
   @doc """
   A registry label or blurb in the current process's Gettext locale. The texts
   are marked for extraction where they are declared (`dgettext_noop/2`), so
-  they sit in the `default` domain; one with no translation reads as written.
+  they sit in the `default` domain. A guide's label and blurb are its journey's
+  title and goal, which sit in the `journeys` domain (`AshJourneys.L10n`), so a text
+  `default` does not translate is looked up there; one with no translation in
+  either reads as written.
   The ambient locale is the rendering convenience `PutLocale` and `LiveLocale`
   set; it is not read where a surface leaves the request (ACP).
   """
   @spec translate(String.t()) :: String.t()
-  def translate(text), do: Gettext.dgettext(AshEnterpriseWeb.Gettext, "default", text)
+  def translate(text) do
+    locale = Gettext.get_locale(AshEnterpriseWeb.Gettext)
+
+    with {:default, _text} <- AshEnterpriseWeb.Gettext.lgettext(locale, "default", nil, text, %{}),
+         {:ok, journeys} <-
+           AshEnterpriseWeb.Gettext.lgettext(locale, L10n.domain(), nil, text, %{}) do
+      journeys
+    else
+      {_found_or_not, translated} -> translated
+    end
+  end
 
   @doc """
   The audiences a surface can be for, in the launcher's order, with their
@@ -1676,8 +1710,15 @@ defmodule AshEnterprise.Surfaces do
     |> Enum.reject(&(&1.surfaces == []))
   end
 
-  @doc "Whether `actor` may open `surface`: its door (`AshEnterprise.Surfaces.Doors`)."
+  @doc """
+  Whether `actor` may open `surface`: its door (`AshEnterprise.Surfaces.Doors`). A
+  guide's door is its journey's audience (`AshEnterprise.Journeys.Audience`), the
+  grant that lets a reader read its `AshEnterprise.Journeys.JourneyGuide`.
+  """
   @spec open?(Surface.t(), term()) :: boolean()
+  def open?(%Surface{door: :guide, journey: {_module, id}}, actor),
+    do: AshEnterprise.Journeys.Audience.admits?(Atom.to_string(id), actor)
+
   def open?(%Surface{door: door}, actor), do: Doors.open?(door, actor)
 
   # -- ACP ---------------------------------------------------------------------

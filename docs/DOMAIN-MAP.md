@@ -88,7 +88,7 @@ flowchart LR
     ctx_agents["Agents<br/>6 resources"]
     ctx_ai["AI<br/>3 resources"]
     ctx_zones["Residency zones"]
-    ctx_assistant["Assistant<br/>18 resources"]
+    ctx_assistant["Assistant<br/>19 resources"]
     ctx_legacy-agent["Legacy agent"]
     ctx_quality["Quality<br/>5 resources"]
     ctx_acp["Agent protocol"]
@@ -1233,7 +1233,7 @@ The host assistant and its evaluation harness.
 | **turn** | One question or one answer in a thread. |
 | **pinned app** | A surface the person composed in the agent chat and pinned: a personal app on their launcher. |
 
-**Resources** — 18 introspected
+**Resources** — 19 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -1255,6 +1255,7 @@ The host assistant and its evaluation harness.
 | `AshEnterprise.Assistant.ReplyDraft` | — | 0 | 2 |
 | `AshEnterprise.Assistant.Thread` | — | 2 | 1 |
 | `AshEnterprise.Assistant.Turn` | — | 0 | 2 |
+| `AshEnterprise.Journeys.JourneyGuide` | — | 0 | 0 |
 
 
 <!-- domain-map:context:assistant:end -->

@@ -27,7 +27,7 @@ defmodule AshEnterprise.SurfacesTest do
 
       assert Enum.all?(
                surfaces,
-               &(&1.door in [:signed_in, :operator, :compliance, :lineage, :audit, :why])
+               &(&1.door in [:signed_in, :operator, :compliance, :lineage, :audit, :why, :guide])
              )
     end
 
@@ -103,7 +103,7 @@ defmodule AshEnterprise.SurfacesTest do
 
       assert ~w(today compose calendar inbox slack people todo done approvals approve reject accounts
                 sync erasure lineage) ++
-               ["guide revoke_a_leavers_access", "guide create_and_rename_a_team"] ++
+               ["guide create_and_rename_a_team", "guide revoke_a_leavers_access"] ++
                ~w(open help) ==
                names
     end

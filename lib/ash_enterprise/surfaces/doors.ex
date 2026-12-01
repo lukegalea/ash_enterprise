@@ -26,6 +26,10 @@ defmodule AshEnterprise.Surfaces.Doors do
     * `:why` — the `ont_why` flag is on for the actor (ADR 0072). A flag offers a
       page and never authorizes it: the page reads as the actor, through the
       policies of every record it asks about.
+    * `:guide` — a guide's door, which needs its journey: the reader can open
+      every surface the journey's main persona acts on
+      (`AshEnterprise.Journeys.Audience`). `AshEnterprise.Surfaces.open?/2` checks
+      it; on its own, without a journey, it admits nobody.
 
   Reads the actor's precomputed `ActorContext` (attached once per request or
   ACP session); `ActorContext.for_actor/1` only builds one for an actor that
@@ -64,5 +68,6 @@ defmodule AshEnterprise.Surfaces.Doors do
   def audience(:lineage), do: "people with a lineage grant"
   def audience(:audit), do: "people with an audit grant"
   def audience(:why), do: "people who have it turned on"
+  def audience(:guide), do: "people who can open the surfaces it acts on"
   def audience(_door), do: "signed-in people"
 end
