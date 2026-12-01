@@ -121,6 +121,7 @@ defmodule AshEnterpriseWeb.HowDoITest do
   describe "the launcher's How do I… lines" do
     test "a card whose surface a proven journey walks links its guides", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/app")
+      render_async(view, 5_000)
 
       assert has_element?(view, "#launch-users-how", "How do I…")
 
@@ -147,6 +148,7 @@ defmodule AshEnterpriseWeb.HowDoITest do
     refute has_element?(view, "#a2ui-shell-here", "How do I")
 
     {:ok, launcher, _html} = live(conn, ~p"/app")
+    render_async(launcher, 5_000)
     assert has_element?(launcher, "#launch-users-how", "Comment faire…")
     assert has_element?(launcher, "#launch-users-how-guide_revoke_a_leavers_access", title)
     refute has_element?(launcher, "#launch-users-how", @offboarding)
@@ -162,6 +164,7 @@ defmodule AshEnterpriseWeb.HowDoITest do
     assert here(view) == []
 
     {:ok, launcher, _html} = live(conn, ~p"/app")
+    render_async(launcher, 5_000)
     refute has_element?(launcher, "#launch-users-how")
     # Only the stale one goes: the team journey is still proven.
     assert has_element?(launcher, "#launch-teams-how-guide_create_and_rename_a_team")
@@ -193,6 +196,7 @@ defmodule AshEnterpriseWeb.HowDoITest do
       assert Guides.by_surface("en", reader.actor) |> Map.get("audit") == nil
 
       {:ok, launcher, _html} = live(conn, ~p"/app")
+      render_async(launcher, 5_000)
       refute has_element?(launcher, "#launch-audit")
       refute has_element?(launcher, "#launch-audit-how")
       refute render(launcher) =~ "Read an audit entry"

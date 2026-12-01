@@ -27,8 +27,9 @@ defmodule AshEnterpriseWeb.LauncherLive do
   A card whose surface a proven journey walks carries a "How do I…" line under
   it: a link to each guide the viewer may read whose journey opens, lands on or
   acts on that surface, and that an approved run proves now
-  (`AshEnterprise.Guides.by_surface/2`, one read as the viewer). A stale guide is
-  on no card. The line sits under the card, not in it, because the card is
+  (`AshEnterprise.Guides.by_surface/2`, one read as the viewer, off the LiveView
+  process once the socket connects, like the signals). A stale guide is on no
+  card. The line sits under the card, not in it, because the card is
   itself a link.
 
   Under the registry's groups, the viewer's own pinned apps ("My apps"):
@@ -96,7 +97,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
         signals: %{},
         pins: [],
         entries: Shell.surfaces(actor),
-        guides: Guides.by_surface(Gettext.get_locale(AshEnterpriseWeb.Gettext), actor),
+        guides: %{},
         filter: to_form(%{"q" => ""}, as: :launch),
         shown: nil,
         dev_routes?: Application.get_env(:ash_enterprise, :dev_routes, false)
@@ -108,7 +109,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
         Phoenix.PubSub.subscribe(AshEnterprise.PubSub, topic)
       end
 
-      {:ok, socket |> load_signals() |> load_pins()}
+      {:ok, socket |> load_signals() |> load_pins() |> load_guides()}
     else
       {:ok, socket}
     end
@@ -161,6 +162,11 @@ defmodule AshEnterpriseWeb.LauncherLive do
 
   def handle_async(:pins, {:ok, {:ok, pins}}, socket), do: {:noreply, assign(socket, :pins, pins)}
   def handle_async(:pins, _failed, socket), do: {:noreply, socket}
+
+  def handle_async(:guides, {:ok, guides}, socket),
+    do: {:noreply, assign(socket, :guides, guides)}
+
+  def handle_async(:guides, {:exit, _reason}, socket), do: {:noreply, socket}
 
   # Narrow the grid as the launcher's input narrows its list. `shown` is the
   # matching surface keys, or nil for all of them.
@@ -216,6 +222,15 @@ defmodule AshEnterpriseWeb.LauncherLive do
     actor = socket.assigns[:current_user]
     opts = [actor: actor, tenant: ActorContext.tenant(actor), authorize?: true]
     start_async(socket, :pins, fn -> PinnedApp.mine(opts) end)
+  end
+
+  # The guides verify the lock and the approved runs on every read, so they are
+  # read off the LiveView process once the socket connects, in the locale the page
+  # is drawn in (a spawned task does not inherit it).
+  defp load_guides(socket) do
+    actor = socket.assigns[:current_user]
+    locale = Gettext.get_locale(AshEnterpriseWeb.Gettext)
+    start_async(socket, :guides, fn -> Guides.by_surface(locale, actor) end)
   end
 
   defp load_signals(socket) do
