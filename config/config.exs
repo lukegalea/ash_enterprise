@@ -237,8 +237,11 @@ config :ash_decisions,
 # layout drifts without a version bump. The modules are the host's own — see
 # `AshEnterprise.Documents.Paper`.
 config :ash_paper,
-  schemas: [AshEnterprise.Credentialing.Paper.CredentialStatusLetter.Schema],
-  layouts: [AshEnterprise.Documents.Paper.Letter]
+  schemas: [
+    AshEnterprise.Credentialing.Paper.CredentialStatusLetter.Schema,
+    AshJourneys.Manual.Paper.Schema
+  ],
+  layouts: [AshEnterprise.Documents.Paper.Letter, AshJourneys.Manual.Paper.Layout]
 
 # The document kinds this host issues (`AshEnterprise.Documents.Paper.Kind`):
 # the paper machinery names no business domain; each kind is a module the
@@ -835,6 +838,16 @@ config :ash_a2ui, catalog: :admin_v1
 # `journey:` references in docs/controls.json.
 config :ash_journeys,
   journeys: [AshEnterprise.Journeys.Offboarding, AshEnterprise.Journeys.Teams]
+
+# The administrators' manual (`AshEnterprise.Journeys.Manuals`): a PDF per locale
+# derived from the approved runs, never approved itself. `mix ash_journeys.manual`
+# renders it with this theme, and `mix ash_journeys.manual --check` sits in `check`
+# beside `mix ash_journeys.lock --check` (docs/adr/0086, amendment of 2026-12-01).
+# Its layout and schema are in `config :ash_paper` above, so a change to either
+# shows as `priv/paper.lock.json` drift.
+config :ash_journeys,
+  manuals: [AshEnterprise.Journeys.Manuals],
+  manual_theme: {AshEnterprise.Documents.Paper, :theme, ["carlito"]}
 
 # The CI job that walks the journeys (.github/workflows/ci.yml, `journeys`). `mix
 # ash_journeys.approve ci-<run id>` approves a run only when this job of that CI

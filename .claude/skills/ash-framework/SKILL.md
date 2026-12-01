@@ -303,6 +303,7 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash_journeys.gettext.extract` - Extracts journeys' and manuals' text into a .pot file
 - `mix ash_journeys.impact` - Shows what approving a run would change, with changed figures side by side
 - `mix ash_journeys.lock` - Reports, or checks, whether every journey's approved run proves its declaration
+- `mix ash_journeys.manual` - Renders each configured manual as a PDF per locale, or checks the committed ones
 - `mix ash_json_api.install` - Installs AshJsonApi. Should be run with `mix igniter.install ash_json_api`
 - `mix ash_json_api.routes` - Prints all routes by AshJsonApiRouter
 - `mix ash_judgments.calibrate` - Computes a family's calibration metrics and records the §8.1 run

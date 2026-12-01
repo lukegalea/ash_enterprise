@@ -427,7 +427,7 @@ defmodule AshEnterprise.MixProject do
       # (docs/BLEEDING-EDGE.md has the row). The wiring lives in
       # AshEnterprise.Documents.
       {:ash_paper,
-       github: "lukegalea/ash_paper", ref: "e14889c94d64da0198ea21fc854201b0368f7f42"},
+       github: "lukegalea/ash_paper", ref: "dd2b7cdda9e66880704b2d151ac8a964bec2a893"},
 
       # --- Business processes and the decisions they route on ------------------
       # The other half of ADR 0009. `ash_bpmn` compiles a BPMN document into an
