@@ -26,6 +26,10 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
       merged record the reader may not read stands, and the answer is one
       `:unreadable` gap that names nothing. So is it when the reader holds no
       grant that reads the rule set (`:unreadable` without scope);
+    * when it does reach it but a record merged into the person is one the
+      reader may not read, that record's statements competed unseen: the
+      answer is given, with one `:unreadable` gap that names nothing, so it
+      never reads as complete;
     * the dispatch then goes on to the audit explainer, which answers at
       `:record` granularity as before.
 
@@ -37,6 +41,11 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
   answers), and a value the reader may not see. An absorbed person who was
   erased is an `:erased` gap here, with the erase's receipt for a reader who
   may read one.
+
+  Erased means a person erase shredded the person's erasure scope
+  (`AshEnterprise.Erasure.PersonErasure.erased_person?/2`), not only that the
+  address reads as shredded: a merged record whose address the merge released
+  holds none, and is erased all the same.
   """
 
   @behaviour AshEnterprise.Provenance.Explainer
@@ -44,7 +53,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Erasure.{BlindIndex, Shredded}
+  alias AshEnterprise.Erasure.{BlindIndex, PersonErasure}
   alias AshEnterprise.Mdm
   alias AshEnterprise.Mdm.{AttributeAssertion, MatchRuleSet, People, Refold}
   alias AshEnterprise.Provenance.Walk
@@ -59,7 +68,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
       when field in @fields do
     cond do
       match?(%Ash.ForbiddenField{}, value) -> :pass
-      erased?(record) -> :pass
+      erased?(record, ctx) -> :pass
       record.merged -> :pass
       true -> golden(subject, ctx)
     end
@@ -129,7 +138,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
 
     %{
       steps: explanation.steps ++ written ++ merge_steps,
-      gaps: explanation.gaps ++ merge_gaps,
+      gaps: explanation.gaps ++ merge_gaps ++ hidden_merged(absorbed, subject, ctx),
       antecedents: [],
       correlation_ids: correlation_ids
     }
@@ -154,6 +163,19 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
       {:error, error} ->
         {:error, error}
     end
+  end
+
+  # One `:unreadable` gap, naming nothing, when the merge chain holds a record
+  # the reader's read did not find: its statements competed, and the answer
+  # must not read as complete without them. The chain is counted with
+  # authorization off (`Refold.absorbed_ids/2`); only whether one is missing
+  # is said.
+  defp hidden_merged(absorbed, subject, ctx) do
+    read = MapSet.new(absorbed, & &1.id)
+
+    if Enum.all?(Refold.absorbed_ids(ctx.tenant, subject.record.id), &MapSet.member?(read, &1)),
+      do: [],
+      else: [Gap.new!(kind: :unreadable, of: subject.address)]
   end
 
   defp statements(golden_ids, opts) do
@@ -256,7 +278,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
     provenance = person.merge_provenance || %{}
 
     cond do
-      erased?(person) ->
+      erased?(person, ctx) ->
         {:gap,
          Gap.new!(
            kind: :erased,
@@ -339,8 +361,10 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
   # -- Shared --------------------------------------------------------------
 
   # Erasing a person by address shreds their scope, so the sealed address reads
-  # as shredded; the row's other personal columns are blanked.
-  defp erased?(person), do: match?(%Shredded{}, person.email)
+  # as shredded and the row's other personal columns are blanked. A merged
+  # record whose address the merge released has no address to read as
+  # shredded: the shredded scope is what says it was erased.
+  defp erased?(person, ctx), do: PersonErasure.erased_person?(person, ctx.tenant)
 
   defp types(subject) do
     [

@@ -2,11 +2,14 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
   @moduledoc """
   One (staged record, golden record) candidate pair with its score and
   per-rule explanation. Candidate generation runs as a system actor
-  (ADR 0017's first sharp edge); the REVIEW SURFACE is filtered separately
-  — a steward never learns of a candidate they cannot read, nor of one
-  whose golden they cannot read (`:review_queue`), and cannot decide a
-  candidate whose golden they cannot read (`:confirm`, `:reject` and
-  `:escalate` all refuse it), whichever door the decision comes through.
+  (ADR 0017's first sharp edge), so a candidate can name a golden its reader
+  may not read. No read shows them one: every read of this resource keeps
+  only candidates whose goldens (`golden_id`, and `other_golden_id` on a
+  golden pair) the reader may read, so a steward never learns of a candidate
+  they cannot read, nor of one whose golden they cannot read, through the
+  queue (`:review_queue`), a read by id or an explanation of its score. Nor
+  can they decide one (`:confirm`, `:reject` and `:escalate` all refuse it),
+  whichever door the decision comes through.
 
   Confirming or rejecting a review-banded candidate is a person's decision
   (ADR 0054): the policy set opens with the person gate, so a system actor
@@ -20,8 +23,9 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
   The surface reads `:review_queue` and shows the staged-vs-golden diff
   through the calculations below, which load the staged row and the golden
   through `staged_record` and `golden` **under the reader's policies**: a
-  steward who may not read a golden (Person is owner-only) sees its side of
-  the diff empty, never its values.
+  steward who may not read the staged row sees its side of the diff empty,
+  never its values, and one who may not read the golden (Person is owner-only)
+  is not shown the candidate at all.
 
   Its buttons are the verdicts themselves — `:confirm`, `:reject` and
   `:escalate`, labelled Confirm match, Reject match and Mark unsure on the
@@ -317,6 +321,13 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
     end
   end
 
+  # Every golden a candidate names must be readable by the reader (ADR 0017's
+  # existence rule): row access, so a preparation on every read, never a policy
+  # check. See the module.
+  preparations do
+    prepare AshEnterprise.Mdm.Preparations.ReadableGoldens
+  end
+
   # Every path that supersedes a candidate (a merge absorbing its golden, a
   # restage, a sibling decided) also ends its steward review.
   changes do
@@ -337,20 +348,12 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
   end
 
   actions do
-    # The golden must be readable by the reader (ADR 0017's existence rule,
-    # ADR 0054 §"Does it consume ActorContext?" 1): candidates are generated
-    # as a system actor, so a pending candidate for a golden the steward may
-    # not read would tell them that golden exists. An *unrelated* exists, on
-    # purpose: Ash authorizes it with Person's primary read (its policies,
-    # from the reader's ActorContext), where `exists(golden, ...)` through
-    # the relationship joins past them.
+    # Only candidates whose golden the reader may read: the preparation on
+    # every read above.
     read :review_queue do
       description "The steward's queue: review-banded candidates still pending whose golden the reader may read, oldest first."
 
-      filter expr(
-               band == :review and status == :pending and
-                 exists(AshEnterprise.Canonical.Person, id == parent(golden_id))
-             )
+      filter expr(band == :review and status == :pending)
 
       prepare build(sort: [created_on: :asc, id: :asc])
     end

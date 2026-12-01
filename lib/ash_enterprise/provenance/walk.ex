@@ -360,12 +360,11 @@ defmodule AshEnterprise.Provenance.Walk do
 
   # A person erasure also *blanks* the plaintext `sensitive?` attributes it does
   # not shred (a person's name, their blind index, the pre-seal column), so they
-  # read as plain nil. Only a person erasure blanks them, so a nil on a row that
-  # still carries its erasure scope reads as erased — and its receipt is named
-  # as for a shredded value, only to a reader who may read one; a reader who may
-  # not is told nothing about an erase. The dispatch continues either way: the
-  # write history is not erased, so the audit explainer still answers. Nothing
-  # else is read.
+  # read as plain nil. A nil on a row whose erasure scope a person erase
+  # shredded (`PersonErasure.erased_scope?/2`) reads as erased, for every reader, as the
+  # shredded address beside it does; its receipt is named as for a shredded
+  # value, only to a reader who may read one. The dispatch continues either
+  # way: the write history is not erased, so the audit explainer still answers.
   defp erased_gaps(
          %{value: nil, address: address, resource: resource, record: record, field: field},
          ctx
@@ -374,10 +373,10 @@ defmodule AshEnterprise.Provenance.Walk do
          %Ash.Resource.Attribute{} <-
            Ash.Resource.Info.attribute(resource, :erasure_scope_id),
          scope_id when not is_nil(scope_id) <- record.erasure_scope_id,
-         found when not is_nil(found) <- receipt(scope_id, ctx) do
-      [Gap.new!(kind: :erased, of: address, receipt: found)]
+         true <- AshEnterprise.Erasure.PersonErasure.erased_scope?(scope_id, ctx.tenant) do
+      [Gap.new!(kind: :erased, of: address, receipt: receipt(scope_id, ctx))]
     else
-      _not_a_blanked_field_or_no_receipt -> []
+      _not_a_blanked_field -> []
     end
   end
 

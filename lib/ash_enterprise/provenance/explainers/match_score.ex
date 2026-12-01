@@ -48,7 +48,7 @@ defmodule AshEnterprise.Provenance.Explainers.MatchScore do
   require Ash.Query
 
   alias AshEnterprise.Canonical.Person
-  alias AshEnterprise.Erasure.{Crypto, Keyring, Shredded}
+  alias AshEnterprise.Erasure.{Crypto, Keyring, PersonErasure}
   alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate, MatchRuleSet, StagedRecord}
   alias AshEnterprise.Provenance.Walk
   alias AshMdm.Explain
@@ -97,7 +97,7 @@ defmodule AshEnterprise.Provenance.Explainers.MatchScore do
 
     case Person.read(actor: ctx.actor, tenant: ctx.tenant, query: query) do
       {:ok, [person]} ->
-        if match?(%Shredded{}, person.email),
+        if erased?(person, ctx),
           do: {{:erased, Walk.receipt(person.erasure_scope_id, ctx)}, person},
           else: {%{"name" => person.name, "email" => shown(person.email)}, person}
 
@@ -108,6 +108,10 @@ defmodule AshEnterprise.Provenance.Explainers.MatchScore do
         {{:error, error}, nil}
     end
   end
+
+  # Erased by its scope too (`PersonErasure.erased_person?/2`), not only by the
+  # address: a merged-away golden whose address the merge released holds none.
+  defp erased?(person, ctx), do: PersonErasure.erased_person?(person, ctx.tenant)
 
   defp shown(email) when is_binary(email) or is_nil(email), do: email
   defp shown(%Ash.ForbiddenField{} = hidden), do: hidden

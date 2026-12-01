@@ -156,6 +156,34 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
 
   defp gaps(explanation, kind), do: Enum.filter(explanation.gaps, &(&1.kind == kind))
 
+  # Whether the reader's own read of candidates finds this one.
+  defp listed?(reader, candidate) do
+    MatchCandidate
+    |> Ash.Query.for_read(:read, %{}, actor: reader.actor, tenant: reader.tenant)
+    |> Ash.read!()
+    |> Enum.any?(&(&1.id == candidate.id))
+  end
+
+  # A viewer with no grant at all.
+  defp reader_without_scope!(operator), do: reader!(operator, [])
+
+  defp golden_pair!(operator, first, second) do
+    MatchCandidate
+    |> Ash.Changeset.for_create(
+      :create_golden_pair,
+      %{
+        golden_resource: "AshEnterprise.Canonical.Person",
+        golden_id: first.id,
+        other_golden_id: second.id,
+        score: Decimal.new("0.70"),
+        explanation: %{}
+      },
+      tenant: operator.tenant,
+      authorize?: false
+    )
+    |> Ash.create!()
+  end
+
   defp compared(explanation) do
     Enum.filter(
       explanation.steps,
@@ -196,25 +224,48 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
                explain(outsider, %{candidate | id: Ash.UUID.generate()})
     end
 
-    test "a golden the reader cannot read is unreadable, and named nowhere", %{
+    test "a golden the reader cannot read hides the candidate: not found, like no candidate", %{
       operator: operator
     } do
       owner = reader!(operator, grants())
+      # Every read of candidates, the staged rows and the batches: only the
+      # golden is out of reach (Person is owner-only).
       reader = reader!(operator, grants())
       address = email("theirs")
       golden = golden!(operator, owner, "Their Golden", address)
       {candidate, _staged, _batch} = candidate!(operator, golden, "Their Staged", address)
 
-      {explanation, result} = explanation!(reader, candidate)
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} =
+               explain(reader, candidate)
 
-      assert scored?(explanation)
-      assert [_ | _] = gaps(explanation, :unreadable)
-      assert Enum.all?(gaps(explanation, :unreadable), &is_nil(&1.summary))
-      refute inspect(result) =~ golden.id
-      refute inspect(result) =~ "Their Golden"
-      refute inspect(result) =~ address
-      # A golden the reader cannot read lends no key: no digest is offered.
-      assert Enum.all?(compared(explanation), &is_nil(&1.entity.content_digest))
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} =
+               explain(reader, %{candidate | id: Ash.UUID.generate()})
+
+      # No read of candidates lists it, by id or otherwise; its owner's does.
+      refute listed?(reader, candidate)
+      assert listed?(owner, candidate)
+    end
+
+    test "a golden pair with one golden the reader cannot read is not found", %{
+      operator: operator
+    } do
+      owner = reader!(operator, grants())
+      reader = reader!(operator, grants())
+
+      [first, second] =
+        [
+          golden!(operator, reader, "Pat Mine", email("pat-mine")),
+          golden!(operator, owner, "Pat Theirs", email("pat-theirs"))
+        ]
+        |> Enum.sort_by(& &1.id)
+
+      candidate = golden_pair!(operator, first, second)
+
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} =
+               explain(reader, candidate)
+
+      refute listed?(reader, candidate)
+      refute listed?(reader_without_scope!(operator), candidate)
     end
 
     test "a staged record the reader cannot read: one unreadable gap, no score", %{
@@ -343,21 +394,7 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
       ]
       |> Enum.sort_by(& &1.id)
 
-    candidate =
-      MatchCandidate
-      |> Ash.Changeset.for_create(
-        :create_golden_pair,
-        %{
-          golden_resource: "AshEnterprise.Canonical.Person",
-          golden_id: first.id,
-          other_golden_id: second.id,
-          score: Decimal.new("0.70"),
-          explanation: %{}
-        },
-        tenant: operator.tenant,
-        authorize?: false
-      )
-      |> Ash.create!()
+    candidate = golden_pair!(operator, first, second)
 
     {explanation, _result} = explanation!(reader, candidate)
 

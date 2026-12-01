@@ -210,7 +210,7 @@ defmodule AshEnterprise.Provenance.ErasedTest do
       end
     end
 
-    test "a reader who may not read the receipt is told nothing of the erase", %{
+    test "a reader who may not read the receipt is told it was erased, and nothing more", %{
       operator: operator
     } do
       unique = System.unique_integer([:positive])
@@ -235,7 +235,9 @@ defmodule AshEnterprise.Provenance.ErasedTest do
       result = explain(blind, "person", blind_person.id, "name")
       assert {:ok, %{explanation: explanation}} = result
 
-      assert Enum.filter(explanation.gaps, &(&1.kind == :erased)) == []
+      # Erased, as the shredded address beside it reads to the same reader;
+      # which erase did it is the receipt's, and not theirs.
+      assert [%{receipt: nil}] = Enum.filter(explanation.gaps, &(&1.kind == :erased))
       refute inspect(result) =~ "person_erasure:"
       refute inspect(result) =~ "Blinded Person #{unique}"
       refute inspect(result) =~ email

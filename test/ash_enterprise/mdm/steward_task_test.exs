@@ -448,16 +448,17 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
     # The task is theirs (a role candidate), the golden is not (the importer's).
     assert ctx.task.id in ActorContext.for_actor(ctx.steward.actor).task_ids
 
+    # The candidate is not found for them, as one that does not exist.
     assert {:error, reject} = approvals(ctx.steward, "reject", ctx.task)
-    assert inspect(reject) =~ "not authorized"
+    assert inspect(reject) =~ "not found"
     assert {:error, approve} = approvals(ctx.steward, "approve", ctx.task)
-    assert inspect(approve) =~ "not authorized"
+    assert inspect(approve) =~ "not found"
     undecided!(ctx)
 
     assert {:ok, _} = board(ctx.steward, "claim_task", ctx.task)
 
     for outcome <- ["confirm", "reject", "escalate"] do
-      assert {:error, %Ash.Error.Forbidden{}} =
+      assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{} | _]}} =
                run(ctx.steward, :complete_task, %{record_id: ctx.task.id, outcome: outcome})
     end
 

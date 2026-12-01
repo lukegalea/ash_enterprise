@@ -5,8 +5,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
   under the reader's policies, the three verdicts, bulk reject (and only
   reject), and the refusals — a person without the update grant cannot
   confirm or bulk-reject, a person without a read grant sees nothing, and a
-  candidate whose golden the reader may not read is neither listed nor
-  confirmable.
+  candidate whose golden the reader may not read is neither listed, opened
+  nor confirmable.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -193,19 +193,17 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
       assert length(rows(admin)) == 2
     end
 
-    test "the diff shows what the reader may read, nothing more", %{admin: admin} do
+    test "opened by id, a candidate whose golden the reader may not read shows nothing", %{
+      admin: admin
+    } do
       candidate = candidate!(admin, "Ann Dup")
       reader = reader!(admin)
 
-      # Opened by id, the golden's side of the diff stays empty.
-      detail = detail(reader, candidate)
-      assert detail["staged_name"] == "Ann Dup"
-      assert detail["golden_name"] in [nil, ""]
-      assert detail["golden_email"] in [nil, ""]
-      # An unreadable golden is not a golden with no values: no survivorship
-      # claim is made about it.
-      assert detail["name_survivor"] in [nil, ""]
-      assert detail["email_survivor"] in [nil, ""]
+      # Not a candidate with an empty golden side: no candidate at all, as for
+      # an id that names none.
+      assert detail(reader, candidate) in [nil, %{}]
+      assert detail(reader, %{candidate | id: Ash.UUID.generate()}) in [nil, %{}]
+      assert detail(admin, candidate)["staged_name"] == "Ann Dup"
     end
 
     test "a person without a read grant sees no candidate", %{admin: admin} do
