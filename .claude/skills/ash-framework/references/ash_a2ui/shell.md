@@ -41,6 +41,14 @@ Implement `AshA2ui.Shell.Host`:
   policies in `entries/1`, and check them again in `invoke/3`: the list
   was read when the shell opened.
 - `entries/1` runs when the shell first opens on a page, not on mount.
+- To offer things for where the person is (help for the page they are on,
+  say), add `here: %{title: "...", surfaces: [...]}` to the entries: a
+  heading you translate and `SurfaceEntry` maps. The palette lists them
+  first, under that heading, and filters them with the rest. Leave `here`
+  out, or empty, and there is no such group. Pass the place in the
+  component's `context` (`%{actor: actor, surface: key}`), so a page with
+  another place reads its entries again. The group's heading is
+  `#<id>-here` in tests.
 - `invoke(invocation, context, socket)` returns `{:ok, socket}` (the shell
   closes) or `{:error, message}` (it stays open and shows the message).
 

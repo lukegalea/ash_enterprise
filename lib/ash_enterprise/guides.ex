@@ -111,6 +111,70 @@ defmodule AshEnterprise.Guides do
     end
   end
 
+  @typedoc """
+  A guide offered where the work is: its registry entry (path, key), and its title
+  and goal in the reader's locale.
+  """
+  @type offer :: %{
+          surface: AshEnterprise.Surfaces.Surface.t(),
+          title: String.t(),
+          goal: String.t()
+        }
+
+  @doc """
+  The guides offered on `surface` (a registry key) to `actor`, in `locale`: the
+  journeys that open, land on or act on it (`JourneyGuide`'s `:for_surface`, read as
+  `actor`, so only guides they may read) that an approved run proves now, in
+  journey id order. The command palette's "How do I…" group
+  (`AshEnterpriseWeb.Shell`).
+  """
+  @spec for_surface(atom() | String.t(), String.t(), term()) :: [offer()]
+  def for_surface(surface, locale, actor) do
+    surface
+    |> to_string()
+    |> AshEnterprise.Assistant.journeys_for_surface(locale, actor: actor)
+    |> offers()
+  end
+
+  @doc """
+  `for_surface/3` for every surface at once, keyed by registry key (a string): one
+  `JourneyGuide` `:read` as `actor`, grouped by the surfaces each journey walks
+  (the record's `surfaces`, the set `:for_surface` selects on). The launcher's
+  "How do I…" lines (`AshEnterpriseWeb.LauncherLive`), which would otherwise read
+  once per card.
+  """
+  @spec by_surface(String.t(), term()) :: %{String.t() => [offer()]}
+  def by_surface(locale, actor) do
+    case AshEnterprise.Assistant.list_journeys(locale, actor: actor) do
+      {:ok, guides} ->
+        for guide <- guides,
+            offer <- offers({:ok, [guide]}),
+            surface <- guide.surfaces,
+            reduce: %{} do
+          by_surface -> Map.update(by_surface, surface, [offer], &(&1 ++ [offer]))
+        end
+
+      error ->
+        offers(error)
+        %{}
+    end
+  end
+
+  # Proven guides only, each with the registry entry that opens its page. A guide
+  # that is not proven now (stale, altered, unapproved) is not offered anywhere.
+  defp offers({:ok, guides}) do
+    entries = Map.new(AshEnterprise.Surfaces.guides(), &{Atom.to_string(elem(&1.journey, 1)), &1})
+
+    for %{status: :proven, id: id} = guide <- guides,
+        {:ok, entry} <- [Map.fetch(entries, id)],
+        do: %{surface: entry, title: guide.title, goal: guide.goal}
+  end
+
+  defp offers({:error, error}) do
+    Logger.warning("the guides could not be read: #{Exception.message(error)}")
+    []
+  end
+
   # -- what the lock approved ------------------------------------------------------
 
   defp root, do: Application.app_dir(:ash_enterprise)

@@ -179,7 +179,7 @@ defmodule AshEnterpriseWeb.Layouts do
       module={AshA2ui.Shell.Component}
       id="a2ui-shell"
       host={AshEnterpriseWeb.Shell}
-      context={@shell_actor}
+      context={AshEnterpriseWeb.Shell.context(@shell_actor, @surface)}
     />
 
     <main class="px-4 py-10 sm:px-6 lg:px-8">
