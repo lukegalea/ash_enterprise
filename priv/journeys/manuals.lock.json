@@ -3,38 +3,51 @@
   "manuals": {
     "administrators": {
       "en": {
-        "document_id": "fdb72d310609c73e051cab253b8c8bc5",
+        "document_id": "f3f7290076e3234b1389282484eb9907",
         "file": "manuals/administrators/en.pdf",
         "journeys": {
           "create_and_rename_a_team": {
+            "figures": {
+              "create_the_team.created": "295761e2144a134e99cf6af102eea253c57b00b9ff5c2f0938d0cd7806b8b368",
+              "create_the_team.filled": "4facd5dca9829092f1eadee4d21e16f3d87416422fcc1a55f122a8842c3019f8",
+              "rename_the_team.renamed": "7ea852bb7b76cc10cac7d696b8f956519517e51430c000c0912b880f26ad0f4d",
+              "rename_the_team.renamed_form": "7664bce42d40026572ceb8b71a23bd3ad8c5247514ae2d3acb35f9343512878e"
+            },
             "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
             "manifest_sha256": "8b36b75bfc9ac871056390ddfadb222eccb8bc6167175e6e3e23cb5d7c02cff3"
           },
           "revoke_a_leavers_access": {
+            "figures": {
+              "deactivate.confirm": "e920548e074525f1446f87179c5ef3680fcabf6e0f9d6fa7932178b8c1414823",
+              "deactivate.deactivated": "700727557c9cfb133576cc1d416087701620631e7972bdbcacb301017fd7c0e7",
+              "find_the_person.people": "7081246a8a9d5f06491df0caaf1b430f14f208e25bb27393e6c25e4b7fc55cd2",
+              "their_next_action_signs_them_out.sign_in": "2e9a62dd4bd868e88fb30ad5829715b7b46575cb70d224f962010609b662a30a"
+            },
             "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
             "manifest_sha256": "7860092c0d6c748801508263f3cb72b9008be32cec2d682ac4aa71c6ef9322be"
           }
         },
         "layout": {
-          "hash": "7ea34f47073ea62d15ef360be1a5595d90d6983298b4a01e9143dfd752a821f2",
+          "hash": "8ac1f11ac209b0640d5d70ac768cd32e3fc287cb3b3c7e5327a2dd896b63d505",
           "key": "ash_journeys_manual",
-          "version": 1
+          "version": 2
         },
         "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
-        "pages": 1,
-        "pdf_sha256": "3149295d1494d17753419af99892d077727cc84d8bd49c95f26176c1a35818f5",
+        "pages": 3,
+        "pdf_sha256": "98fafdcf5ab4057a4a00508438000584fefe5edc6195dfd67e45d079735444b4",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
           "paper_lib": "dcdb860510d7fdc73a8b755b9aee1ee785fe3d2b5991d905ce45eec2df80706e",
           "paper_lib:paper-exact.typ": "0cb30c4970f363943cacc286b3e32a15e7140f870d2a0571164c886426100a33",
+          "paper_lib:paper-figures.typ": "bebb5e9c9d1a03cec5fd2dcb6762dfbd3de2da3c6510a6cbdbf0d75147cf48c9",
           "paper_lib:paper-sections.typ": "a875365efd2d77e5eb45fd8be1ad89e0b6cb663a7178bd8a341110fc62153e25",
           "typst": "0.15.1"
         },
         "schema": {
-          "hash": "a4e739f39032ee394697409dbdd2f31dea27b9b12bb0cb19d8c8b50c0b688b1c",
+          "hash": "5e1917246b5ff2278b01e6c1b402ca2b3d12a76fad2cf5c7e3eccc72b478f898",
           "key": "ash_journeys_manual",
-          "version": 1
+          "version": 2
         },
         "theme": {
           "hash": "fa82fea2c6677ea4c0156a563cf6376d3f536724730acf2ebecf74f2e39e34d6",
@@ -43,38 +56,51 @@
         }
       },
       "fr": {
-        "document_id": "adbc3a4f03262321c1198d2d1df3de05",
+        "document_id": "fe9b9bdc1b7d1c17f819b7dbf0d5e8e0",
         "file": "manuals/administrators/fr.pdf",
         "journeys": {
           "create_and_rename_a_team": {
+            "figures": {
+              "create_the_team.created": "1f3a75f526d0da188250026ce09725b24df650b74ec6f534ac89e02bd69a3776",
+              "create_the_team.filled": "1f9e32053333738516809bb806f3e17e947752cd12b76023ba0c8beb94a9d935",
+              "rename_the_team.renamed": "e040ea58e790e46cbdf9d8698a7ab8c86bea07c5b627ae4a599ec8169465ca02",
+              "rename_the_team.renamed_form": "131b616194da3a64b20648e1dc000155f3ab0f3199054ee90b011fd17735dcc5"
+            },
             "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
             "manifest_sha256": "563f3be82d03d5f5456b48b5d032442ac31d21831807a8f041874743af0b833e"
           },
           "revoke_a_leavers_access": {
+            "figures": {
+              "deactivate.confirm": "3a39e3e173d3f5aa3bb68fdadb419c53b655120e89fde7985e2614cfb567ea2e",
+              "deactivate.deactivated": "b838b1e8a1c72bc8c471704f1cf411437d888b49c06cbd2cb0a95e89004ee4e0",
+              "find_the_person.people": "6a379a6707355e50476fc2a4de6debd892ccb0d90c4fee0262ac3c301ce7a864",
+              "their_next_action_signs_them_out.sign_in": "fac4ed33041009168e064c442982cea2a0e314e2c6fedf069ad0c0b544b03bab"
+            },
             "hash": "c779dc4d3696347b659685c6678a60aa30062636325456583844c87b38e0240d",
             "manifest_sha256": "19589dcc1f9089b361b7d3f53e28b7b2d34109b6456e6b857b667c7433baa710"
           }
         },
         "layout": {
-          "hash": "7ea34f47073ea62d15ef360be1a5595d90d6983298b4a01e9143dfd752a821f2",
+          "hash": "8ac1f11ac209b0640d5d70ac768cd32e3fc287cb3b3c7e5327a2dd896b63d505",
           "key": "ash_journeys_manual",
-          "version": 1
+          "version": 2
         },
         "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
-        "pages": 1,
-        "pdf_sha256": "46084c843e607c24cf899e118ecf24cad49e689a311234ced4c6936dac16a78f",
+        "pages": 3,
+        "pdf_sha256": "a3abe1da3cec04422dbb5732983d1a22de6abed5741a6bf7e587f6b2a5ecd1ad",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
           "paper_lib": "dcdb860510d7fdc73a8b755b9aee1ee785fe3d2b5991d905ce45eec2df80706e",
           "paper_lib:paper-exact.typ": "0cb30c4970f363943cacc286b3e32a15e7140f870d2a0571164c886426100a33",
+          "paper_lib:paper-figures.typ": "bebb5e9c9d1a03cec5fd2dcb6762dfbd3de2da3c6510a6cbdbf0d75147cf48c9",
           "paper_lib:paper-sections.typ": "a875365efd2d77e5eb45fd8be1ad89e0b6cb663a7178bd8a341110fc62153e25",
           "typst": "0.15.1"
         },
         "schema": {
-          "hash": "a4e739f39032ee394697409dbdd2f31dea27b9b12bb0cb19d8c8b50c0b688b1c",
+          "hash": "5e1917246b5ff2278b01e6c1b402ca2b3d12a76fad2cf5c7e3eccc72b478f898",
           "key": "ash_journeys_manual",
-          "version": 1
+          "version": 2
         },
         "theme": {
           "hash": "fa82fea2c6677ea4c0156a563cf6376d3f536724730acf2ebecf74f2e39e34d6",

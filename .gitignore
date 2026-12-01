@@ -71,6 +71,8 @@ devenv.local.yaml
 # The share card is composed from docs/roadmap.json at build time, so committing
 # it would mean a binary that goes stale every time a question changes status.
 /site/public/og.png
+# The journeys manuals are copied from priv/journeys/manuals/ by sync-docs.mjs.
+/site/public/docs/
 # BEGIN oh-my-opencode-slim clonedeps
 .slim/clonedeps/repos/
 # END oh-my-opencode-slim clonedeps
