@@ -16,10 +16,25 @@ defmodule AshEnterprise.Provenance.Integrity do
 
   The verification is read at most once per explain call, memoized in the
   walk's context cache under the tenant.
+
+  ## Who may place a break
+
+  The verifier's vocabulary places a break in time: every row after a finding
+  inherits `:broken_link` and every row before it reads `:verified`, so a
+  reader who sees enough rows can tell where the break is. That is the
+  compliance finding's to say (ADR 0078, section 7), so
+  `reader_integrity/3` gives the vocabulary only to a reader who may read the
+  finding (`AshEnterprise.Surfaces.Doors`' `:compliance` door, a read grant on
+  `AshCompliance.Resources.Finding`). To any other reader every row of a chain
+  whose verification found something reads alike: no status (`nil`, "not
+  checked"), marked `:unverified` so the step says the chain could not be
+  verified. A row with no hash is `:unchained` for every reader; that is the
+  row's own fact, not where a break is.
   """
 
   alias AshCompliance.Ownership.Evidence
   alias AshEnterprise.Audit.ChainVerifyWorker
+  alias AshEnterprise.Surfaces.Doors
 
   # The criterion the daily chain verification evidences (ADR 0078, section 7;
   # `ChainVerifyWorker.evidence_controls/0`).
@@ -88,6 +103,32 @@ defmodule AshEnterprise.Provenance.Integrity do
         status: status,
         verified_at: verification.verified_at
       )
+  end
+
+  @doc """
+  The integrity of one audit event as `actor` may read it, beside a note:
+  `{integrity, nil}` when the reader may place a break (it may read the
+  compliance finding) or the verification found nothing, and
+  `{nil, :unverified}` for any other reader when the verification found
+  something and covered this row, whichever row the finding is at. An
+  `:unchained` row and a row the verification never checked read the same for
+  every reader.
+  """
+  @spec reader_integrity(Ash.Resource.record(), map() | nil, term()) ::
+          {AshProvenance.Integrity.t() | nil, :unverified | nil}
+  def reader_integrity(event, verification, actor) do
+    case step_integrity(event, verification) do
+      nil ->
+        {nil, nil}
+
+      %{status: :unchained} = integrity ->
+        {integrity, nil}
+
+      integrity ->
+        if verification.findings == [] or Doors.open?(:compliance, actor),
+          do: {integrity, nil},
+          else: {nil, :unverified}
+    end
   end
 
   # -- The one machinery read ----------------------------------------------

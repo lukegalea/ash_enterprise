@@ -270,6 +270,9 @@ missing dep is a structured error, never a crash:
 - `AshJudgments.Explain.fact(fact, links, base: ...)` reads nothing. Read the banding, the decision evaluation and the
   observations as the reader, and pass each as the record, `:unreadable` (the reader may not see it) or `nil` (not
   there). Never read them with `authorize?: false` to fill `links`.
+- Observations come back from one read, so a list of them cannot say which cited ids the reader's policy withheld: an
+  id missing from the list reads `:not_recorded`. When the rows are append-only and the banding names them, an id the
+  read did not return is one the reader may not see; pass a map from each id to its record, `:unreadable` or `nil`.
 - Pass `atoms: &AshEvidence.Explanation.provenance(&1, &2, opts)` to resolve the cited atoms and list the erased ones.
 - A fact with no `admission_id` reads `:not_recorded`. Do not invent a decision for it.
 
