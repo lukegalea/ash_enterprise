@@ -63,6 +63,10 @@ defmodule AshEnterprise.Canonical.Person do
     # Only the erase-person act calls it, inside its own authorized transaction.
     machinery_only: [:erase]
 
+  # The Why link texts are translated where they are shown (`WhyLink`); this
+  # marks them for extraction into the provenance catalog.
+  require Gettext.Macros
+
   postgres do
     table "canonical_people"
     repo AshEnterprise.Repo
@@ -261,7 +265,13 @@ defmodule AshEnterprise.Canonical.Person do
     calculate :name_why,
               :string,
               {AshEnterprise.Provenance.Calculations.WhyLink,
-               field: :name, text: "Where it came from"} do
+               field: :name,
+               text:
+                 Gettext.Macros.dgettext_noop_with_backend(
+                   AshEnterpriseWeb.Gettext,
+                   "provenance",
+                   "Where it came from"
+                 )} do
       public? true
       description "The text of the link to where the name came from, when it is offered."
     end
@@ -276,7 +286,13 @@ defmodule AshEnterprise.Canonical.Person do
     calculate :email_why,
               :string,
               {AshEnterprise.Provenance.Calculations.WhyLink,
-               field: :email, text: "Where it came from"} do
+               field: :email,
+               text:
+                 Gettext.Macros.dgettext_noop_with_backend(
+                   AshEnterpriseWeb.Gettext,
+                   "provenance",
+                   "Where it came from"
+                 )} do
       public? true
       description "The text of the link to where the address came from, when it is offered."
     end

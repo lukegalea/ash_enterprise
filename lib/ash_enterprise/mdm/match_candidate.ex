@@ -56,6 +56,10 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
 
   use AshMdm.Resources, {:match_candidate, []}
 
+  # The Why link texts are translated where they are shown (`WhyLink`); this
+  # marks them for extraction into the provenance catalog.
+  require Gettext.Macros
+
   alias AshEnterprise.Platform.Calculations.RelatedField
 
   # The questions are declared so their ids and hashes are a locked contract
@@ -259,7 +263,13 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
     calculate :score_why,
               :string,
               {AshEnterprise.Provenance.Calculations.WhyLink,
-               field: :score, text: "Why it scored this"} do
+               field: :score,
+               text:
+                 Gettext.Macros.dgettext_noop_with_backend(
+                   AshEnterpriseWeb.Gettext,
+                   "provenance",
+                   "Why it scored this"
+                 )} do
       public? true
       description "The text of the link to why the pair matched, when it is offered."
     end
@@ -365,6 +375,9 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       # Nobody confirms a merge into a record they cannot see: the queue does
       # not list such a candidate, and a confirm by id is refused the same way.
       validate AshEnterprise.Mdm.Validations.GoldenReadable
+      # An erase from before erases superseded candidates can leave one
+      # pending on a deleted staged row or an erased golden: not found.
+      validate AshEnterprise.Mdm.Validations.StillDecidable, only_when_valid?: true
       require_atomic? false
 
       change set_attribute(:status, :confirmed)
@@ -378,6 +391,7 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       # Deciding "not that golden" is a judgment about the golden: nobody
       # makes it about a record they cannot see.
       validate AshEnterprise.Mdm.Validations.GoldenReadable
+      validate AshEnterprise.Mdm.Validations.StillDecidable, only_when_valid?: true
       require_atomic? false
 
       change set_attribute(:status, :rejected)

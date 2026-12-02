@@ -23,6 +23,7 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
   alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate, MatchRuleSet, StagedRecord}
   alias AshEnterprise.Platform.Correlation
   alias AshEnterprise.Provenance
+  alias AshEnterprise.Provenance.Why
 
   @domain "match-score.synthetic.test"
   @rules [
@@ -312,17 +313,19 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
   end
 
   describe "erased" do
-    test "an erased golden is erased with the receipt, and so is every compared value", %{
-      operator: operator
-    } do
+    test "an erased golden is erased with the receipt; the staged side's values are named, unkeyed",
+         %{operator: operator} do
       reader = reader!(operator, grants() ++ [{PersonErasure, :read, :global}])
       address = email("erased")
       golden = golden!(operator, reader, "Erased Golden", address)
       # A staged address of its own, so the erase leaves the staged row.
-      {candidate, _staged, _batch} =
+      {candidate, staged, _batch} =
         candidate!(operator, golden, "Erased Staged", email("erased-s"))
 
       erase!(operator, address)
+
+      assert {:ok, _still_there} =
+               StagedRecord.by_id(staged.id, tenant: operator.tenant, authorize?: false)
 
       receipt =
         PersonErasure
@@ -332,12 +335,22 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
       {explanation, result} = explanation!(reader, candidate)
 
       assert scored?(explanation)
-      # The scope's key is gone: nothing compared can be named by a digest.
-      assert compared(explanation) == []
-      # The golden, and both values compared on the staged side.
-      erased = gaps(explanation, :erased)
-      assert length(erased) == 3
-      assert Enum.all?(erased, &(&1.receipt == "person_erasure:" <> receipt.id))
+      # The golden: one erased gap, with the receipt.
+      assert [erased] = gaps(explanation, :erased)
+      assert erased.receipt == "person_erasure:" <> receipt.id
+
+      # The staged row is intact: both values it compared are named, without a
+      # digest (the key went with the golden), and neither reads as erased.
+      used = compared(explanation)
+      assert length(used) == 2
+
+      for step <- used do
+        assert Map.new(step.entity.id)["side"] == "staged"
+        assert step.entity.content_digest == nil
+        assert step.summary =~ "cannot be named: its key went with the erased golden"
+        refute step.summary =~ "was erased"
+      end
+
       refute inspect(result) =~ address
       refute inspect(result) =~ "Erased Golden"
       refute inspect(result) =~ "Erased Staged"
@@ -376,6 +389,65 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
 
       refute scored?(explanation)
       assert compared(explanation) == []
+      assert [%{receipt: "person_erasure:" <> _}] = gaps(explanation, :erased)
+      assert gaps(explanation, :unreadable) == []
+      refute inspect(result) =~ address
+    end
+  end
+
+  describe "a staged row beside an erased golden" do
+    test "hidden from the reader, still there: unreadable, as before the erase", %{
+      operator: operator
+    } do
+      reader =
+        reader!(
+          operator,
+          (grants() -- [{StagedRecord, :read, :global}]) ++ [{PersonErasure, :read, :global}]
+        )
+
+      address = email("erased-hidden")
+      golden = golden!(operator, reader, "Hidden Beside", address)
+      {candidate, staged, _batch} = candidate!(operator, golden, "Hidden Staged", email("hid-s"))
+
+      {before, _result} = explanation!(reader, candidate)
+      assert [_] = gaps(before, :unreadable)
+
+      erase!(operator, address)
+
+      assert {:ok, _still_there} =
+               StagedRecord.by_id(staged.id, tenant: operator.tenant, authorize?: false)
+
+      {explanation, result} = explanation!(reader, candidate)
+
+      refute scored?(explanation)
+      assert compared(explanation) == []
+      assert [%{summary: nil, receipt: nil}] = gaps(explanation, :unreadable)
+      assert gaps(explanation, :erased) == []
+      refute inspect(result) =~ staged.id
+      refute inspect(result) =~ "person_erasure:"
+    end
+
+    test "hidden from the reader and deleted by the erase: erased, with the receipt", %{
+      operator: operator
+    } do
+      reader =
+        reader!(
+          operator,
+          (grants() -- [{StagedRecord, :read, :global}]) ++ [{PersonErasure, :read, :global}]
+        )
+
+      address = email("erased-hidden-gone")
+      golden = golden!(operator, reader, "Gone Beside", address)
+      {candidate, staged, _batch} = candidate!(operator, golden, "Gone Staged", address)
+
+      erase!(operator, address)
+
+      assert {:error, _gone} =
+               StagedRecord.by_id(staged.id, tenant: operator.tenant, authorize?: false)
+
+      {explanation, result} = explanation!(reader, candidate)
+
+      refute scored?(explanation)
       assert [%{receipt: "person_erasure:" <> _}] = gaps(explanation, :erased)
       assert gaps(explanation, :unreadable) == []
       refute inspect(result) =~ address
@@ -449,6 +521,25 @@ defmodule AshEnterprise.Provenance.MatchScoreTest do
 
     assert digest_of.("staged", "email") == digest_of.("golden", "email")
     refute digest_of.("staged", "name") == digest_of.("golden", "name")
+
+    # The rows a reader reads (the Why page and /mcp) show each digest's first
+    # eight hex characters, labelled, so the equal emails read as equal; never
+    # the whole digest.
+    rows = Why.rows(explanation, %{})
+
+    prefix_of = fn side, field ->
+      Enum.find_value(rows, fn row ->
+        from = row[:from] || ""
+
+        if row.relation == :used and from =~ "side=#{side}" and from =~ "field=#{field}",
+          do: from |> String.split("keyed digest ") |> Enum.at(1)
+      end)
+    end
+
+    assert prefix_of.("staged", "email") =~ ~r/\A[0-9a-f]{8}\)\z/
+    assert prefix_of.("staged", "email") == prefix_of.("golden", "email")
+    refute prefix_of.("staged", "name") == prefix_of.("golden", "name")
+    refute inspect(rows) =~ digest_of.("staged", "email")
 
     # Each compared value is derived from its record's field, as the reader reads it.
     antecedents =
