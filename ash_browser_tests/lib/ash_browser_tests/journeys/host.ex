@@ -8,6 +8,10 @@ defmodule AshBrowserTests.Journeys.Host do
   `context` below is the test's ExUnit context, plus `:locale` (the journey's
   locale, a string), `:persona` (the persona's name) and `:bindings` (the
   world's bound records by binding name).
+
+  `operated_begin/3`, `operated_sign_in/4` and `operated_finish/4` are for
+  operated mode only (`AshBrowserTests.Journeys.Operated`); a host that runs its
+  journeys only in its own test suite leaves them out.
   """
 
   @doc "The path that opens surface `surface`, for `open` and `expect lands_on:`."
@@ -118,10 +122,80 @@ defmodule AshBrowserTests.Journeys.Host do
   """
   @callback run_scheduled(context :: map()) :: :ok
 
+  # --- Operated mode ------------------------------------------------------------
+  #
+  # A host that implements the three callbacks below can have its journeys walked
+  # against a deployment it runs (`AshBrowserTests.Journeys.Operated`). One that
+  # does not cannot, and the operated runner says so before it starts. In these,
+  # `context` holds `:base_url` (the deployment's), `:locale` and `:bindings`, and
+  # `credentials` is the JSON object of the file `JOURNEYS_CREDENTIALS_FILE` names,
+  # which the runner never writes anywhere.
+
+  @doc """
+  Begins an operated run on the deployment at `context.base_url`, before the
+  first step: the deployment records the run as begun, on its own clock, and
+  prepares the records the journey's world binds. `begun` names the journey
+  (`:journey`, its id; `:version`; `:declaration_hash`), its `:locale` and its
+  `:personas`, as `[%{name: atom, role: atom}]`.
+
+  Returns the deployment's token for the run, which `c:operated_finish/4` hands
+  back, and the records it bound, by binding name, each a map with its `:id` as
+  the deployment's pages render it in `data-a2ui-row-id`. `{:error, reason}` when
+  the deployment refuses: the run is then `:errored` and walks nothing. `reason`
+  never holds a credential.
+  """
+  @callback operated_begin(
+              begun :: %{
+                journey: String.t(),
+                version: pos_integer(),
+                declaration_hash: String.t(),
+                locale: String.t(),
+                personas: [%{name: atom(), role: atom()}]
+              },
+              credentials :: map(),
+              context :: map()
+            ) ::
+              {:ok, %{token: String.t(), bindings: %{atom() => %{required(:id) => term()}}}}
+              | {:error, String.t()}
+
+  @doc """
+  Signs `persona` (`%{name: atom, role: atom}`) in on the browser session `conn`,
+  through a door the deployment's own users use (its sign-in page, say), with
+  what `credentials` holds for it, and returns `conn`. The session has the
+  journey's locale and the deployment's base URL. A session cookie made outside
+  the deployment is not a real door. Raises when the deployment does not let the
+  persona in.
+  """
+  @callback operated_sign_in(
+              conn :: struct(),
+              persona :: %{name: atom(), role: atom()},
+              credentials :: map(),
+              context :: map()
+            ) :: struct()
+
+  @doc """
+  Finishes the run the deployment began as `token`, handing it `manifest`, the
+  run as the browser saw it (`AshJourneys.Manifest`, `environment: :operated`).
+  Called once for every run that began, whether it passed, failed or errored.
+  The deployment decides what the run proved; nothing in the manifest is taken on
+  trust by this package either. `{:ok, note}` is what the deployment says it
+  recorded, for the operator; `{:error, reason}` when it refuses the run, which
+  is then `:errored`. `reason` never holds a credential.
+  """
+  @callback operated_finish(
+              token :: String.t(),
+              manifest :: struct(),
+              credentials :: map(),
+              context :: map()
+            ) :: {:ok, String.t()} | {:error, String.t()}
+
   @optional_callbacks mask: 1,
                       assert_audit: 3,
                       created: 2,
                       visible_data: 1,
                       task: 2,
-                      run_scheduled: 1
+                      run_scheduled: 1,
+                      operated_begin: 3,
+                      operated_sign_in: 4,
+                      operated_finish: 4
 end

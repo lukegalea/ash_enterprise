@@ -658,38 +658,20 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     raises, after writing it, when the journey did not pass.
     """
     @spec run!(module(), {module(), atom(), String.t()}, map()) :: Manifest.t()
-    def run!(host, {module, name, locale}, context) do
-      journey = Info.journey!(module, name)
-      ir = Ir.build(journey)
-      pseudo? = context[:pseudo] == true
-      run_id = if pseudo?, do: "pseudo-" <> Candidates.run_id(), else: Candidates.run_id()
-      claim = Candidates.claim!(File.cwd!(), run_id, ir["id"], locale)
-
-      run = %{
-        host: host,
-        module: module,
-        journey: journey,
-        ir: ir,
-        locale: locale,
-        pseudo?: pseudo?,
-        context: context,
-        key: context.test_key,
-        dir: claim.dir,
-        bindings: %{},
-        conns: %{},
-        captures: %{},
-        walked: %{},
-        texts: nil
-      }
+    def run!(host, journey_ref, context) do
+      run = new_run(host, journey_ref, context, :test)
+      run_id = if run.pseudo?, do: "pseudo-" <> Candidates.run_id(), else: Candidates.run_id()
+      claim = Candidates.claim!(File.cwd!(), run_id, run.ir["id"], run.locale)
+      run = %{run | dir: claim.dir}
 
       {run, results, failure} =
         case prepare(run) do
           {:ok, run} ->
-            {results, failure} = run_steps(run)
+            {results, failure} = walk(run)
             {run, results, failure}
 
           {:error, error, stacktrace} ->
-            {run, skipped(journey), {nil, error, stacktrace}}
+            {run, skipped(run.journey), {nil, error, stacktrace}}
         end
 
       manifest = manifest(run, claim, results)
@@ -703,11 +685,48 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       end
     end
 
+    # What one run of a journey in a locale carries from step to step. `mode` is
+    # `:test` (`run!/3`) or `:operated` (`AshBrowserTests.Journeys.Operated`).
+    @doc false
+    @spec new_run(module(), {module(), atom(), String.t()}, map(), :test | :operated) :: map()
+    def new_run(host, {module, name, locale}, context, mode) do
+      journey = Info.journey!(module, name)
+
+      %{
+        host: host,
+        mode: mode,
+        module: module,
+        journey: journey,
+        ir: Ir.build(journey),
+        locale: locale,
+        pseudo?: context[:pseudo] == true,
+        context: context,
+        key: context[:test_key],
+        dir: nil,
+        bindings: %{},
+        conns: %{},
+        captures: %{},
+        walked: %{},
+        texts: nil,
+        started_at: nil,
+        finished_at: nil
+      }
+    end
+
     # --- Before the first step -------------------------------------------------------
 
-    defp prepare(run) do
+    # The start-of-run check and the journey's texts, which need nothing but the
+    # host's code: an operated run makes them before it asks the deployment for
+    # anything.
+    @doc false
+    @spec resolve!(map()) :: map()
+    def resolve!(run) do
       :ok = preflight!(run)
-      run = %{run | texts: texts!(run)}
+      %{run | texts: texts!(run)}
+    end
+
+    defp prepare(run) do
+      run = resolve!(run)
       bindings = seed!(run)
       run = %{run | bindings: bindings}
       {conns, captures} = sign_in_personas(run)
@@ -822,7 +841,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     # --- The steps ---------------------------------------------------------------------
 
-    defp run_steps(run) do
+    # Every step of the journey, in order, as its persona: the results the
+    # manifest records, and the failure that stopped the journey, if one did.
+    @doc false
+    @spec walk(map()) :: {[map()], {String.t(), Exception.t(), list()} | nil}
+    def walk(run) do
       steps = Ir.step_surfaces(run.journey)
 
       {results, {_run, failure}} =
@@ -837,7 +860,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             {result, {run, failure}}
         end)
 
-      {close_windows(results, run.key), failure}
+      {close_windows(results, run), failure}
     end
 
     defp run_step(run, %Dsl.Step{} = step, surface, n) do
@@ -847,7 +870,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         run: run,
         step: step,
         surface: surface,
-        cursor: Trace.cursor(run.key, label),
+        cursor: cursor(run, label),
         figures: [],
         correlation_id: nil,
         span_ids: [],
@@ -869,7 +892,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       error = error || browser_failures(acc.run)
 
-      cursor = Cursor.close(acc.cursor)
+      cursor = acc.cursor && Cursor.close(acc.cursor)
 
       result = %{
         name: Atom.to_string(step.name),
@@ -889,6 +912,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       failure = error && {label <> " (as #{step.as})", elem(error, 0), elem(error, 1)}
       {result, acc.run, failure}
     end
+
+    # A span window per step, over the test's own spans. A deployment's spans are
+    # not this package's to read, so an operated step has none.
+    defp cursor(%{mode: :test, key: key}, label), do: Trace.cursor(key, label)
+    defp cursor(%{mode: :operated}, _label), do: nil
 
     # What any persona's browser reported going wrong since the last step, taken
     # from its capture so the step, not the test's exit, reports it. A round trip
@@ -928,35 +956,50 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     # A failure reported after the last step's check fails the test at exit, in
     # each capture's own callback, registered before this one and so run after it.
-    # This callback makes the verdict final first: a round trip to each page
-    # delivers what the browser already reported, then each capture is closed, so
-    # its own check later sees exactly what this one saw. A failure among them
-    # rewrites the manifest of a passed run as failed; a failure reported after the
-    # close is ignored by both, so the test and the manifest always agree.
-    defp seal_on_exit(%{context: context} = run, %Manifest{status: :passed} = manifest, dir) do
-      unless Map.get(context, :allow_browser_failures, false) do
-        captures = for {persona, capture} <- run.captures, do: {run.conns[persona], capture}
-
-        ExUnit.Callbacks.on_exit(fn ->
-          late = Enum.flat_map(captures, fn {conn, capture} -> close_capture(conn, capture) end)
-
-          if late != [] do
-            message = "after the last step: " <> FailureCapture.format(late)
-
-            steps =
-              List.update_at(manifest.steps, -1, fn step ->
-                %{step | status: :failed, error: message}
-              end)
-
-            Manifest.write!(%{manifest | status: :failed, steps: steps}, dir)
-          end
-        end)
-      end
+    # This callback makes the verdict final first (`seal/2`), so each capture's
+    # own check later sees exactly what this one saw, and the test and the
+    # manifest always agree.
+    defp seal_on_exit(run, %Manifest{status: :passed} = manifest, dir) do
+      ExUnit.Callbacks.on_exit(fn ->
+        sealed = seal(run, manifest)
+        if sealed != manifest, do: Manifest.write!(sealed, dir)
+      end)
 
       :ok
     end
 
     defp seal_on_exit(_run, _manifest, _dir), do: :ok
+
+    # Makes a passed run's verdict final: a round trip to each page delivers what
+    # the browser already reported, then each capture is closed, and a failure a
+    # browser reported after the last step's check rewrites the manifest as
+    # failed. A failure reported after the close is ignored.
+    @doc false
+    @spec seal(map(), Manifest.t()) :: Manifest.t()
+    def seal(%{context: context} = run, %Manifest{status: :passed} = manifest) do
+      late =
+        if Map.get(context, :allow_browser_failures, false),
+          do: [],
+          else:
+            Enum.flat_map(run.captures, fn {persona, capture} ->
+              close_capture(run.conns[persona], capture)
+            end)
+
+      if late == [] do
+        manifest
+      else
+        message = "after the last step: " <> FailureCapture.format(late)
+
+        steps =
+          List.update_at(manifest.steps, -1, fn step ->
+            %{step | status: :failed, error: message}
+          end)
+
+        %{manifest | status: :failed, steps: steps}
+      end
+    end
+
+    def seal(_run, manifest), do: manifest
 
     defp close_capture(conn, capture) do
       _ = conn && PhoenixTest.Playwright.evaluate(conn, "1")
@@ -1030,6 +1073,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # A search counts once the table read again for it: a LiveView event that ran
     # a read of the table's resource, after the text went in. Typing that applies
     # nothing fails here, not at a later step.
+    defp act(%{run: %{mode: :operated}} = acc, %Dsl.Search{table: id, text: text}) do
+      acc = confirm_pending(acc)
+      settle(put_conn(acc, Forms.search(conn(acc), table!(acc, id), text)))
+    end
+
     defp act(acc, %Dsl.Search{table: id, text: text}) do
       acc = confirm_pending(acc)
       table = table!(acc, id)
@@ -1163,6 +1211,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp expect_trace(acc, %Dsl.Expect{trace: []}), do: acc
 
+    # An operated run proves in the browser only what the browser shows: where
+    # the persona landed and what the page shows. Its trace, audit rows, records
+    # and process tasks are the deployment's to prove when the run finishes
+    # (`c:AshBrowserTests.Journeys.Host.operated_finish/4`), so its steps record
+    # none of them as measured.
+    defp expect_trace(%{run: %{mode: :operated}} = acc, _expect), do: acc
+
     defp expect_trace(acc, %Dsl.Expect{trace: kinds} = expect) do
       acc = put_conn(acc, Browser.flush_browser_spans(conn(acc)))
 
@@ -1204,6 +1259,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp matcher(kind), do: apply(Trace, kind, [])
 
     defp expect_audit(acc, %Dsl.Expect{audit: false}), do: acc
+    defp expect_audit(%{run: %{mode: :operated}} = acc, _expect), do: acc
 
     defp expect_audit(%{correlation_id: nil}, %Dsl.Expect{audit: true}) do
       raise ExUnit.AssertionError,
@@ -1245,6 +1301,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp expect_record(acc, %Dsl.Expect{record: nil}), do: acc
+    defp expect_record(%{run: %{mode: :operated}} = acc, _expect), do: acc
 
     defp expect_record(acc, %Dsl.Expect{record: {binding, expected}}) do
       record = acc.run |> binding!(binding) |> Ash.reload!(authorize?: false)
@@ -1281,6 +1338,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       do: %{"type" => "field", "in" => within, "field" => to_string(name)}
 
     defp expect_task(acc, %Dsl.Expect{task: nil}), do: acc
+    defp expect_task(%{run: %{mode: :operated}} = acc, _expect), do: acc
 
     defp expect_task(acc, %Dsl.Expect{task: task, subject: subject}) do
       found =
@@ -1296,6 +1354,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     # --- Figures -----------------------------------------------------------------------
+
+    # An operated run records no figures: a deployment's pages show its people's
+    # data, and figures come only from a seeded world.
+    defp capture(%{run: %{mode: :operated}} = acc, _figure), do: acc
 
     defp capture(acc, %Dsl.Figure{} = figure) do
       host = acc.run.host
@@ -1458,7 +1520,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     # --- The manifest ------------------------------------------------------------------
 
-    defp skipped(journey), do: Enum.map(journey.steps, &skipped_step/1)
+    @doc false
+    @spec skipped(struct()) :: [map()]
+    def skipped(journey), do: Enum.map(journey.steps, &skipped_step/1)
 
     defp skipped_step(step) do
       %{
@@ -1480,7 +1544,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # Each step's window closes where the next step's opened, and the last one
     # where it ended. Positions are counted over every span of the test, once
     # the run is over, so late spans are in the stream.
-    defp close_windows(results, key) do
+    defp close_windows(results, %{mode: :operated}), do: results
+
+    defp close_windows(results, %{key: key}) do
       spans = Trace.spans(key)
       cursors = for %{cursor: %Cursor{} = cursor} <- results, do: cursor
       nexts = Enum.map(Enum.drop(cursors, 1), & &1.since) ++ [nil]
@@ -1496,7 +1562,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       end)
     end
 
-    defp manifest(run, claim, results) do
+    # The run manifest of `run`, from its step `results`, in the candidate
+    # directory `claim` (`AshBrowserTests.Journeys.Candidates`).
+    @doc false
+    @spec manifest(map(), Candidates.t(), [map()]) :: Manifest.t()
+    def manifest(run, claim, results) do
       prior_steps = prior_steps(claim.prior)
 
       steps =
@@ -1527,13 +1597,15 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         version: run.ir["version"],
         declaration_hash: Ir.hash(run.ir),
         locale: run.locale,
-        environment: :test,
+        environment: run.mode,
         browser: browser(run.context),
         framing: Map.new(framing(run.locale)),
         retries: claim.earlier_attempts + retries(claim.prior),
         texts: run.texts || %{},
         status: run_status(steps),
-        steps: steps
+        steps: steps,
+        started_at: run.started_at,
+        finished_at: run.finished_at
       )
     end
 
@@ -1583,21 +1655,24 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp browser(context) do
-      initializer =
-        PlaywrightEx.Connection.initializer!(
-          PlaywrightEx.Supervisor.Connection,
-          context.browser_id
-        )
-
       playwright = Application.get_env(:phoenix_test, :playwright, [])
 
       pool =
         Enum.find(playwright[:browser_pools] || [], &(&1[:id] == playwright[:browser_pool])) || []
 
+      Map.put(browser_build(context.browser_id), :executable, pool[:executable_path] || "bundled")
+    end
+
+    # The name and version of the browser `browser_id` is, as the lock pins one.
+    @doc false
+    @spec browser_build(String.t()) :: %{name: String.t(), version: String.t()}
+    def browser_build(browser_id) do
+      initializer =
+        PlaywrightEx.Connection.initializer!(PlaywrightEx.Supervisor.Connection, browser_id)
+
       %{
         name: to_string(initializer[:name] || "chromium"),
-        version: to_string(initializer[:version]),
-        executable: pool[:executable_path] || "bundled"
+        version: to_string(initializer[:version])
       }
     end
 

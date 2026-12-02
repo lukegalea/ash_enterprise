@@ -392,6 +392,39 @@ against any set of surfaces, such as the host's whole registry, with
 
 The report groups a journey's tests under the journey.
 
+### Operated mode
+
+The same steps can walk a deployment that is already running, a deployment we
+operate, say, instead of the test endpoint:
+
+```bash
+JOURNEYS_CREDENTIALS_FILE=/path/to/credentials.json \
+  MIX_ENV=test mix ash_browser_tests.operated \
+    --host MyAppWeb.E2E.JourneyHost --base-url https://app.example.test \
+    --journey revoke_a_leavers_access --locale en
+```
+
+It starts no endpoint, sandbox or world seed. The host's `Host` implements three
+optional callbacks for it: `operated_begin/3` begins the run on the deployment (which
+answers a token and the records the world binds), `operated_sign_in/4` signs each
+persona in through a door the deployment's own users use, and `operated_finish/4`
+hands the deployment the manifest. A host without them is told so, and nothing runs.
+The credentials those callbacks use come from the JSON file the variable names; the
+runner passes them to the callbacks only, and cuts every string of eight characters or
+more from what the run reports.
+
+The browser proves what a browser can see. Traces, audit rows, records and tasks are
+the deployment's to prove from what it recorded itself, so an operated step records no
+cursor window or span, and a figure writes no file and the manifest none. The manifest
+says `environment: :operated` and carries the run clock as the runner saw it. A second
+attempt of a run is a retry, as above. The run needs the browser build the lock pins.
+
+An unreachable base URL, a missing credentials file, a lock without a pinned build, a
+host without the callbacks or a refused begin is `:errored`, never `:failed`, with a
+reason naming the URL, variable or callback and never a credential. The task exits 0
+when the run passed, 1 when it failed and 2 when it errored.
+`AshBrowserTests.Journeys.Operated.run/4` is the same walk for an ExUnit test.
+
 ## Running
 
 Inside the environment (devenv provides Postgres, Node and Chromium):
