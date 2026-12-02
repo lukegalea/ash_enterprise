@@ -103,4 +103,14 @@ defmodule AshEnterprise.Studio.Session do
       run {AshEnterprise.Studio.Actions.ActOnOwn, update: :close}
     end
   end
+
+  # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
+  greenmask do
+    keep(:envelope,
+      because:
+        "the session's budget: turn, token and artifact counts and an expiry, no personal data"
+    )
+
+    keep(:spent, because: "turn and token counts, no personal data")
+  end
 end

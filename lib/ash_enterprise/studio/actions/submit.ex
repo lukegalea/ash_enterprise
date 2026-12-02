@@ -37,9 +37,14 @@ defmodule AshEnterprise.Studio.Actions.Submit do
     |> Ash.Query.filter(id == ^id)
     |> Ash.read_one(Keyword.put(opts, :authorize?, true))
     |> case do
-      {:ok, %Session{} = session} -> {:ok, session}
-      {:ok, nil} -> {:error, Ash.Error.Query.NotFound.exception(resource: Session, primary_key: id)}
-      {:error, error} -> {:error, error}
+      {:ok, %Session{} = session} ->
+        {:ok, session}
+
+      {:ok, nil} ->
+        {:error, Ash.Error.Query.NotFound.exception(resource: Session, primary_key: id)}
+
+      {:error, error} ->
+        {:error, error}
     end
   end
 
@@ -85,7 +90,9 @@ defmodule AshEnterprise.Studio.Actions.Submit do
            |> Ash.create(unauthorized),
          :ok <- each_update(artifacts, :mark_proposed, opts, unauthorized),
          {:ok, _session} <-
-           session |> Ash.Changeset.for_update(:mark_proposed, %{}, opts) |> Ash.update(unauthorized) do
+           session
+           |> Ash.Changeset.for_update(:mark_proposed, %{}, opts)
+           |> Ash.update(unauthorized) do
       {:ok, proposal}
     end
   end

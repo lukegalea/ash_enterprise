@@ -290,6 +290,22 @@ defmodule AshEnterprise.Assistant.Composer do
     end
   end
 
+  @doc """
+  A resolved surface, if it only shows rows: the first half of `approved/1`, without
+  holding its reads to this module's catalogue. The studio's gate
+  (`AshEnterprise.Studio.Adapters`): a studio surface may read any allowlisted resource
+  through any of its read actions, as the viewer, and goes to a reviewer before anyone
+  else sees it; it may not act. `{:ok, surface}` or `{:error, [reason]}`.
+  """
+  @spec read_only(AshA2ui.Dynamic.Surface.t()) ::
+          {:ok, AshA2ui.Dynamic.Surface.t()} | {:error, [String.t()]}
+  def read_only(%AshA2ui.Dynamic.Surface{} = surface) do
+    case surface.dsl_state |> AshA2ui.ResolvedView.resolve() |> acting_parts() do
+      [] -> {:ok, surface}
+      reasons -> {:error, Enum.map(reasons, &("This view cannot be shown: " <> &1 <> "."))}
+    end
+  end
+
   # Whatever on the view could run an operation.
   defp acting_parts(view) do
     [

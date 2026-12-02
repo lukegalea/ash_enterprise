@@ -55,7 +55,6 @@ defmodule AshEnterprise.Studio.Artifact do
   relationships do
     belongs_to :session, AshEnterprise.Studio.Session do
       define_attribute? false
-      allow_nil? false
       public? true
       description "The session that drafted it."
     end
@@ -72,8 +71,13 @@ defmodule AshEnterprise.Studio.Artifact do
       description "Record a new version of one of the actor's own drafts."
       constraints instance_of: __MODULE__
 
-      argument :record_id, :uuid, allow_nil?: false, description: "The artifact (the actor's own)."
-      argument :draft_ref, :uuid, description: "The library's draft row, for a decision or process."
+      argument :record_id, :uuid,
+        allow_nil?: false,
+        description: "The artifact (the actor's own)."
+
+      argument :draft_ref, :uuid,
+        description: "The library's draft row, for a decision or process."
+
       argument :spec, :string, description: "A surface's canonical spec."
 
       argument :fingerprint, :string,
@@ -89,9 +93,19 @@ defmodule AshEnterprise.Studio.Artifact do
       description "Give up one of the actor's own drafts."
       constraints instance_of: __MODULE__
 
-      argument :record_id, :uuid, allow_nil?: false, description: "The artifact (the actor's own)."
+      argument :record_id, :uuid,
+        allow_nil?: false,
+        description: "The artifact (the actor's own)."
 
       run {AshEnterprise.Studio.Actions.ActOnOwn, update: :discard}
     end
+  end
+
+  # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
+  greenmask do
+    keep(:refs,
+      because:
+        "the names of host resources, fields, actions and decisions an artifact reads; no records"
+    )
   end
 end

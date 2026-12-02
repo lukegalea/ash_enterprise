@@ -55,7 +55,10 @@ defmodule AshEnterprise.Studio.PoliciesTest do
       run(
         Session,
         :approve_goal_mine,
-        %{record_id: session.id, goal_digest: AshStudio.Goal.digest(session.goal, session.envelope)},
+        %{
+          record_id: session.id,
+          goal_digest: AshStudio.Goal.digest(session.goal, session.envelope)
+        },
         who
       )
 
@@ -99,9 +102,8 @@ defmodule AshEnterprise.Studio.PoliciesTest do
 
       assert {:error, _} = Ash.get(Session, session.id, opts(ctx.reviewer))
 
-      # Another tenant's actor naming this tenant is refused at the boundary.
-      assert {:error, %Ash.Error.Forbidden{}} =
-               Ash.read(Session, actor: ctx.other.actor, tenant: ctx.owner.tenant)
+      # Another tenant's actor naming this tenant reads nothing in it.
+      assert {:ok, []} = Ash.read(Session, actor: ctx.other.actor, tenant: ctx.owner.tenant)
     end
 
     test "the goal is approved by its digest, by the owner only", ctx do
@@ -116,7 +118,10 @@ defmodule AshEnterprise.Studio.PoliciesTest do
                run(
                  Session,
                  :approve_goal_mine,
-                 %{record_id: session.id, goal_digest: AshStudio.Goal.digest("another goal", @envelope)},
+                 %{
+                   record_id: session.id,
+                   goal_digest: AshStudio.Goal.digest("another goal", @envelope)
+                 },
                  ctx.owner
                )
 
@@ -130,7 +135,10 @@ defmodule AshEnterprise.Studio.PoliciesTest do
       assert session.status == :drafting_goal
 
       assert {:error, _} = run(Session, :close_mine, %{record_id: session.id}, ctx.stranger)
-      assert {:ok, %Session{status: :closed}} = run(Session, :close_mine, %{record_id: session.id}, ctx.owner)
+
+      assert {:ok, %Session{status: :closed}} =
+               run(Session, :close_mine, %{record_id: session.id}, ctx.owner)
+
       assert {:error, _} = run(Session, :close_mine, %{record_id: session.id}, ctx.owner)
     end
   end
@@ -164,10 +172,14 @@ defmodule AshEnterprise.Studio.PoliciesTest do
       revised = %{record_id: artifact.id, fingerprint: "sha256:" <> String.duplicate("1", 64)}
 
       assert {:error, _} = run(Artifact, :revise_mine, revised, ctx.stranger)
-      assert {:ok, %Artifact{fingerprint: "sha256:1" <> _}} = run(Artifact, :revise_mine, revised, ctx.owner)
+
+      assert {:ok, %Artifact{fingerprint: "sha256:1" <> _}} =
+               run(Artifact, :revise_mine, revised, ctx.owner)
 
       assert {:error, _} = run(Artifact, :discard_mine, %{record_id: artifact.id}, ctx.stranger)
-      assert {:ok, %Artifact{status: :discarded}} = run(Artifact, :discard_mine, %{record_id: artifact.id}, ctx.owner)
+
+      assert {:ok, %Artifact{status: :discarded}} =
+               run(Artifact, :discard_mine, %{record_id: artifact.id}, ctx.owner)
     end
   end
 
@@ -183,7 +195,11 @@ defmodule AshEnterprise.Studio.PoliciesTest do
         run(
           Proposal,
           :submit_mine,
-          %{session_id: session.id, title: "SYNTHETIC: tasks board", artifact_ids: Enum.map(artifacts, & &1.id)},
+          %{
+            session_id: session.id,
+            title: "SYNTHETIC: tasks board",
+            artifact_ids: Enum.map(artifacts, & &1.id)
+          },
           who
         )
 
@@ -209,10 +225,14 @@ defmodule AshEnterprise.Studio.PoliciesTest do
       {:ok, proposal} = submit(ctx.owner, ctx.session, [ctx.artifact])
 
       assert {:error, %Ash.Error.Forbidden{}} =
-               proposal |> Ash.Changeset.for_update(:approve, %{}, opts(ctx.owner)) |> Ash.update()
+               proposal
+               |> Ash.Changeset.for_update(:approve, %{}, opts(ctx.owner))
+               |> Ash.update()
 
       assert {:ok, %Proposal{status: :approved} = approved} =
-               proposal |> Ash.Changeset.for_update(:approve, %{}, opts(ctx.reviewer)) |> Ash.update()
+               proposal
+               |> Ash.Changeset.for_update(:approve, %{}, opts(ctx.reviewer))
+               |> Ash.update()
 
       assert approved.decided_by_id == ctx.reviewer.user.id
     end

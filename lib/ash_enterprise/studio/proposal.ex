@@ -47,7 +47,6 @@ defmodule AshEnterprise.Studio.Proposal do
   relationships do
     belongs_to :session, AshEnterprise.Studio.Session do
       define_attribute? false
-      allow_nil? false
       public? true
       description "The session whose artifacts are proposed."
     end
@@ -59,7 +58,10 @@ defmodule AshEnterprise.Studio.Proposal do
       constraints instance_of: __MODULE__
       transaction? true
 
-      argument :session_id, :uuid, allow_nil?: false, description: "The session (the actor's own)."
+      argument :session_id, :uuid,
+        allow_nil?: false,
+        description: "The session (the actor's own)."
+
       argument :title, :string, allow_nil?: false, description: "What the proposal is, in a line."
       argument :summary, :string, description: "What it changes and why, for the reviewer."
 
@@ -69,5 +71,17 @@ defmodule AshEnterprise.Studio.Proposal do
 
       run AshEnterprise.Studio.Actions.Submit
     end
+  end
+
+  # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
+  greenmask do
+    keep(:checks,
+      because: "check names, outcomes and findings about artifacts' structure; no records"
+    )
+
+    keep(:evidence,
+      because:
+        "structural diffs and findings of the proposed artifacts (surface specs, decision and process graphs); no records"
+    )
   end
 end

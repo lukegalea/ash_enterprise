@@ -92,6 +92,7 @@ flowchart LR
     ctx_legacy-agent["Legacy agent"]
     ctx_quality["Quality<br/>5 resources"]
     ctx_acp["Agent protocol"]
+    ctx_studio["Studio<br/>4 resources"]
   end
   subgraph experience["Surfaces"]
     ctx_surfaces["Surfaces"]
@@ -193,6 +194,7 @@ flowchart LR
 | [Legacy agent](#legacy-agent) | Agents & models | `AshEnterprise.LegacyAgent` | The agent console over the legacy estate. |
 | [Quality](#quality) | Agents & models | `AshEnterprise.Quality` | Agent-quality suites and gated, attested releases. |
 | [Agent protocol](#acp) | Agents & models | — | The agent-client wire adapter: sessions and permission requests over host behaviours. |
+| [Studio](#studio) | Agents & models | `AshEnterprise.Studio` | The in-app studio: a person and the studio agent draft surfaces, decisions and processes in a session, and a reviewer publishes them through a proposal. |
 | [Surfaces](#surfaces) | Surfaces | — | The agent-renderable experience layer bound to host resources. |
 | [Canvas](#canvas) | Surfaces | — | The dev-only object graph inspector. |
 | [Showcase](#showcase) | Surfaces | — | The guided demonstration estate. |
@@ -1334,6 +1336,35 @@ The agent-client wire adapter: sessions and permission requests over host behavi
 
 
 <!-- domain-map:context:acp:end -->
+
+### Studio
+
+<!-- domain-map:context:studio:start -->
+
+Plane: **Agents & models** · Domain: `AshEnterprise.Studio`
+
+The in-app studio: a person and the studio agent draft surfaces, decisions and processes in a session, and a reviewer publishes them through a proposal.
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **studio session** | One person's goal for the studio agent, the envelope that bounds it, and what it has spent. Owner-only. |
+| **artifact** | One surface, decision or process drafted in a session; one holder per key among drafts and proposals. |
+| **proposal** | A session's artifacts put to a reviewer, with the checks run over them and the decision. |
+| **published surface** | A surface a merged proposal published, shown to the roles it names or to every member. |
+
+**Resources** — 4 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Studio.Artifact` | — | 0 | 0 |
+| `AshEnterprise.Studio.Proposal` | — | 0 | 0 |
+| `AshEnterprise.Studio.PublishedSurface` | — | 0 | 0 |
+| `AshEnterprise.Studio.Session` | — | 0 | 0 |
+
+
+<!-- domain-map:context:studio:end -->
 
 ### Surfaces
 
