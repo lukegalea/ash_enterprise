@@ -22,7 +22,8 @@ end
 
 # The audited deployment class (AshEnterprise.Security.AuditedDeployment).
 # DEPLOYMENT_CLASS=audited refuses to boot, naming every problem, unless this is the
-# production configuration and self-registration and the showcase's fault panel are off.
+# production configuration, self-registration and the showcase's fault panel are off, and
+# DEPLOYMENT_COMMIT is the full git sha of the commit it runs.
 # Unset (dev, test, CI, a demo) checks nothing. Never keyed on MIX_ENV alone: an instance
 # can run the dev configuration and hold real data, and declaring the class is what says so.
 AshEnterprise.Security.AuditedDeployment.assert!(System.get_env(), config_env())
@@ -32,7 +33,8 @@ if AshEnterprise.Security.AuditedDeployment.class(System.get_env()) == :audited 
 end
 
 # The commit this deployment runs. An operated journey run is production evidence only
-# when it ran at this commit (AshEnterprise.Journeys.EvidenceSink); unset, none is.
+# when it ran at this commit (AshEnterprise.Journeys.EvidenceSink); unset, none is. An
+# audited deployment must set it (checked above); any other may leave it unset.
 if commit = System.get_env("DEPLOYMENT_COMMIT") do
   config :ash_enterprise, :deployment_commit, commit
 end
