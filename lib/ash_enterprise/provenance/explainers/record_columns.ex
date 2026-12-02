@@ -6,8 +6,11 @@ defmodule AshEnterprise.Provenance.Explainers.RecordColumns do
 
   The ids are named by label only, as far as the reader may read
   (`AshEnterprise.Provenance.Labels`); a creator or modifier never recorded is
-  a `:not_recorded` gap, not a step. A resource without the columns (the log
-  itself, a facade, a computed resource) passes.
+  a `:not_recorded` gap, not a step. A row no update has touched since its
+  create has no modifier to record — its `modified_on` is its `created_on` —
+  and is neither: a gap there would say a modification went unrecorded. A
+  resource without the columns (the log itself, a facade, a computed resource)
+  passes.
   """
 
   @behaviour AshEnterprise.Provenance.Explainer
@@ -42,7 +45,9 @@ defmodule AshEnterprise.Provenance.Explainers.RecordColumns do
     {creator_steps, creator_gaps} = attribution(subject, creator, record.created_on, "created")
 
     {modifier_steps, modifier_gaps} =
-      attribution(subject, modifier, record.modified_on, "last modified")
+      if never_modified?(record),
+        do: {[], []},
+        else: attribution(subject, modifier, record.modified_on, "last modified")
 
     steps =
       creator_steps ++
@@ -58,6 +63,17 @@ defmodule AshEnterprise.Provenance.Explainers.RecordColumns do
       cache: cache
     }
   end
+
+  # No update has stamped the row: no modifier, no operator, and the update
+  # timestamp is still the create's. An update by a system actor leaves the
+  # modifier nil too, but moves `modified_on`, so it stays a gap.
+  defp never_modified?(record) do
+    is_nil(record.modified_by_id) and is_nil(record.modified_on_behalf_by_id) and
+      same_instant?(record.modified_on, record.created_on)
+  end
+
+  defp same_instant?(%DateTime{} = a, %DateTime{} = b), do: DateTime.compare(a, b) == :eq
+  defp same_instant?(_a, _b), do: false
 
   # One person's label, read as the reader, once per call. Labels memoizes in
   # the walk's cache, keyed by user id.

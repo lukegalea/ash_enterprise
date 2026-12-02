@@ -60,8 +60,10 @@ defmodule AshEnterprise.Assistant do
   caller, `/mcp` included. Each answer cites the run that proves it (the commit and
   run id its manifest recorded), or says why the guide is not proven and gives no
   steps. A reader sees only the guides whose surfaces they can open
-  (`AshEnterprise.Journeys.Audience`). The agent's version does not take them in its
-  loop yet: a run's tools are its published version's.
+  (`AshEnterprise.Journeys.Audience`). The agent takes them in its loop as the person
+  asking, under the same rule, so a run is never handed a guide its asker may not read.
+  A run's tools are those of its published version: a tenant offers them from the first
+  version published with them.
   """
 
   use Ash.Domain,

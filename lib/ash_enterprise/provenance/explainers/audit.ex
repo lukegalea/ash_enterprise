@@ -21,13 +21,27 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
   and when they differ — the newest recorded write was not the write that left
   today's value — the step is at `:record` granularity with no value, and a
   `:not_recorded` gap says so. The summary names neither value. A value the
-  reader cannot see (`Ash.ForbiddenField`) is not compared.
+  reader cannot see (`Ash.ForbiddenField`) cannot be compared, so its step
+  claims no more than the event: `:record` granularity, the value masked, and
+  the summary says it was not checked against the event.
 
   An audited attribute with no event in either the hot log or the archive is a
-  `:not_recorded` gap, not a pass: the attribute's history was purged, or it
-  was written outside the recorded actions. A gap-only answer does not end the
-  dispatch, so the record columns answer after it. A resource that writes no
-  events, and a reader without the audit grant, pass.
+  `:not_recorded` gap, not a pass. A value that is there was written without a
+  recorded write: its history was purged, or it was written outside the
+  recorded actions, and the gap says so. A nil value no event wrote was never
+  set, and the gap says no value has been recorded. A gap-only answer does not
+  end the dispatch, so the record columns answer after it. A resource that
+  writes no events, and a reader whose reads do not reach the log, pass.
+
+  Whether the reader's reads reach the log is the log's own read policy, asked
+  with `Ash.can/3` over the `:for_record` read of the hot log and of the
+  archive: the explainer follows that policy, never a copy of it.
+
+  The step's integrity (ADR 0078, section 7) is the verifier's status for a
+  reader who may read the chain's compliance finding. Any other reader cannot
+  place a break: a chain whose verification found something gives every row
+  no status, and the step's summary says the chain could not be verified
+  (`AshEnterprise.Provenance.Integrity.reader_integrity/3`).
 
   A read that fails for any other reason is a `:failed` gap, never "nothing
   happened"; an archive read that fails is `:archived`.
@@ -38,7 +52,6 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
   alias AshEnterprise.Audit
   alias AshEnterprise.Erasure.Calculations.Unseal
   alias AshEnterprise.Provenance.{Explainer, Labels}
-  alias AshEnterprise.Security.ActorContext
   alias AshProvenance.{EntityRef, Gap, Step}
 
   # ADR 0080: the execution context a write ran in, mapped once. Anything the
@@ -124,7 +137,8 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
         # the record columns still answer after it. A resource that writes no
         # events passes, and so does a reader whose grants reach nothing of
         # the log — for them "no event" is no evidence.
-        if audit_readable?(ctx) and Audit.EventSource.audited?(subject.resource) do
+        if Audit.EventSource.audited?(subject.resource) and
+             audit_readable?(subject, attribute, ctx) do
           {:ok, no_write_answer(subject)}
         else
           :pass
@@ -187,12 +201,14 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
       end
 
     # A value-granularity answer is only one when the event's own recorded
-    # value is the value the reader reads now.
+    # value is the value the reader reads now. A value the reader may not see
+    # cannot be compared, so the step vouches for the event alone.
+    hidden? = match?(%Ash.ForbiddenField{}, subject.value)
     {granularity, value_gaps} = value_evidence(event, subject, attribute, granularity)
 
     # The anchor the step's record sits on (ADR 0078, section 7), read once
     # per explain call: nil means "not checked", never "verified".
-    {integrity, cache} = integrity_of(event, ctx)
+    {integrity, unverified, cache} = integrity_of(event, ctx)
 
     generated_by =
       Step.new!(
@@ -201,11 +217,11 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
         activity: activity,
         at: occurred_at,
         granularity: granularity,
-        summary: summary(event),
+        summary: summary(event, hidden?, unverified),
         execution_context: execution_context(event),
         integrity: integrity,
         value:
-          if(granularity == :value,
+          if(granularity == :value or hidden?,
             do: Explainer.render_value(subject.resource, subject.field, subject.value),
             else: nil
           )
@@ -230,7 +246,11 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
   # beside it must reach the walk, so the next audit step reads nothing.
   defp integrity_of(event, ctx) do
     {verification, cache} = AshEnterprise.Provenance.Integrity.verification(ctx)
-    {AshEnterprise.Provenance.Integrity.step_integrity(event, verification), cache}
+
+    {integrity, unverified} =
+      AshEnterprise.Provenance.Integrity.reader_integrity(event, verification, ctx.actor)
+
+    {integrity, unverified, cache}
   end
 
   # The event's own claim, checked: the value it recorded is restored with
@@ -241,12 +261,15 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
   # the event changed the record, and nothing says it wrote this value — and a
   # `:not_recorded` gap says so. The summary carries neither value. Only a
   # plain readable value is compared: a `%Ash.ForbiddenField{}` is what the
-  # reader cannot see, so there is nothing to compare against.
+  # reader cannot see, so there is nothing to compare against, and the step
+  # claims only what the event says — that it changed the record.
   @value_gap_summary "The newest recorded write of this attribute does not show its current value."
 
+  defp value_evidence(_event, %{value: %Ash.ForbiddenField{}}, _attribute, _granularity),
+    do: {:record, []}
+
   defp value_evidence(event, subject, attribute, granularity) do
-    if granularity == :value and not match?(%Ash.ForbiddenField{}, subject.value) and
-         not records_current?(event, attribute, subject.value) do
+    if granularity == :value and not records_current?(event, attribute, subject.value) do
       {:record, [Gap.new!(kind: :not_recorded, of: subject.address, summary: @value_gap_summary)]}
     else
       {granularity, []}
@@ -478,37 +501,77 @@ defmodule AshEnterprise.Provenance.Explainers.Audit do
     }
   end
 
-  # No recorded write of the attribute, on an audited resource: the write's
-  # evidence is missing, and the summary says which of the two ways that
-  # happens. It carries no value and no identifiers.
+  # No recorded write of the attribute, on an audited resource. A value that
+  # is there was written, and its write's evidence is missing: the summary
+  # says which of the two ways that happens. A nil value no event wrote was
+  # never set — nothing is missing — and the summary says no value has been
+  # recorded. Neither carries a value or an identifier.
   @no_write_gap_summary "No recorded write of this attribute: its history was purged, or it was written outside the recorded actions."
+  @never_set_gap_summary "No value has been recorded for this attribute."
 
   defp no_write_answer(subject) do
+    summary = if is_nil(subject.value), do: @never_set_gap_summary, else: @no_write_gap_summary
+
     %{
       steps: [],
-      gaps: [Gap.new!(kind: :not_recorded, of: subject.address, summary: @no_write_gap_summary)],
+      gaps: [Gap.new!(kind: :not_recorded, of: subject.address, summary: summary)],
       antecedents: [],
       correlation_ids: %{}
     }
   end
 
-  # The reader may read the log at all. The log's grant is a filter check, so
-  # a read it does not reach comes back empty — the same `{:ok, nil}` an empty
-  # log gives — and only a reader whose reads reach the log can tell "never
-  # recorded" from "not theirs to see". Only a `:global` grant reaches the log
-  # (its policy says so), the reach the execution authority asks for too.
-  defp audit_readable?(ctx) do
-    context = ActorContext.for_actor(ctx.actor)
+  # Whether the reader's reads reach the log at all, asked of the log's own
+  # read policy. Its grant is a filter check, so a read it does not reach
+  # comes back empty — the same `{:ok, nil}` an empty log gives — and only a
+  # reader whose reads reach both tables can tell "never recorded" from "not
+  # theirs to see". `Ash.can/3` over the very `:for_record` reads the answer
+  # made decides it from the policy, so a change to the policy is followed
+  # here. Nothing is read (`run_queries?: false`). Only a read the policy
+  # authorizes outright counts: one it would narrow with a filter reaches
+  # some rows and not others, so "no event" is no evidence for that reader
+  # either, and neither is an answer the policy cannot give without the rows.
+  defp audit_readable?(subject, attribute, ctx) do
+    args = %{
+      resource: to_string(subject.resource),
+      record_id: record_id(subject),
+      attribute: Atom.to_string(attribute.name)
+    }
 
-    context.system? or
-      match?(
-        %ActorContext.Grant{global?: true},
-        ActorContext.grant(context, Audit.EventLog, :read)
-      )
+    Enum.all?([Audit.EventLog, Audit.ArchivedEvent], fn log ->
+      query = Ash.Query.for_read(log, :for_record, args, actor: ctx.actor, tenant: ctx.tenant)
+
+      case Ash.can(query, ctx.actor,
+             tenant: ctx.tenant,
+             alter_source?: true,
+             run_queries?: false,
+             maybe_is: false
+           ) do
+        {:ok, true} -> true
+        {:ok, true, %Ash.Query{filter: filter}} -> filter == query.filter
+        _forbidden_narrowed_or_failed -> false
+      end
+    end)
   end
 
   # Structural only: which action type ran, never its arguments or messages.
-  defp summary(event), do: "#{event.action_type} #{event.action}"
+  # A value the reader may not see was not checked against the event, and a
+  # chain the reader may not place a break in could not be verified: the
+  # summary says both, and neither names a value or a position.
+  @unchecked_note "the value is hidden from you, so it was not checked against this event"
+  @unverified_note "the audit chain could not be verified"
+
+  defp summary(event, unchecked?, unverified) do
+    notes =
+      Enum.filter(
+        [
+          unchecked? && @unchecked_note,
+          unverified == :unverified && @unverified_note
+        ],
+        &is_binary/1
+      )
+
+    Enum.join(["#{event.action_type} #{event.action}" | notes], "; ")
+  end
 
   defp execution_context(event) do
     @execution_contexts[(event.metadata || %{})["execution_context"]]

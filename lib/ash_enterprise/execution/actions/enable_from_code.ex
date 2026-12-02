@@ -20,7 +20,9 @@ defmodule AshEnterprise.Execution.Actions.EnableFromCode do
   says what remains: `outcome` (`"requested"`, `"already_requested"` or
   `"already_published"`), the version, and for a waiting request its `invocation_id`,
   `approval_url` and `self_approval`, whether the caller may approve it themselves
-  under the posture in force (`AshEnterprise.Execution.Approval.rule/1`).
+  under the posture in force (`AshEnterprise.Execution.Approval.rule/1`), and
+  `in_use`, the tenant's published version that runs keep starting on until the
+  request is approved (nil when the tenant has none: nothing runs yet).
 
   Called through `AshEnterprise.Execution.enable_agent_from_code/2`; from a shell,
   `mix ash_enterprise.assistant.enable`.
@@ -118,8 +120,21 @@ defmodule AshEnterprise.Execution.Actions.EnableFromCode do
       "status" => Atom.to_string(row.status),
       "error_code" => row.error_code,
       "approval_url" => approval_url(row),
-      "self_approval" => self_approval?(row, requester_id, opts)
+      "self_approval" => self_approval?(row, requester_id, opts),
+      "in_use" => in_use(version, opts[:tenant])
     })
+  end
+
+  # The version new runs start on until this request is approved. Read without
+  # authorization (action logic), as the waiting request is.
+  defp in_use(version, tenant) do
+    case Execution.latest_published_agent_version(version.key,
+           authorize?: false,
+           tenant: tenant
+         ) do
+      {:ok, %{version: number}} -> number
+      _none -> nil
+    end
   end
 
   # The rule in force names the requester a candidate and does not exclude them:

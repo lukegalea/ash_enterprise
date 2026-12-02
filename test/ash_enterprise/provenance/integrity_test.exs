@@ -6,17 +6,24 @@ defmodule AshEnterprise.Provenance.IntegrityTest do
   verification covered the event and found nothing, `:altered` when it
   found the row changed behind the chain's back. Where a break is and how
   many rows fail stay with the compliance finding: the answer carries a
-  status only.
+  status only, and the verifier's vocabulary — which places a break between
+  the `:verified` rows before it and the `:broken_link` rows after — only to a
+  reader who may read the finding. Every other reader gets the same answer for
+  every row of a chain with a finding: no status, and a summary saying the
+  chain could not be verified.
   """
 
   use AshEnterprise.DataCase, async: false
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
+  alias AshCompliance.Resources.Finding
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.ChainVerifyWorker
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Canonical.Task
+  alias AshEnterprise.Credentialing
+  alias AshEnterprise.Credentialing.Credential
   alias AshEnterprise.Provenance
   alias AshEnterprise.Repo
 
@@ -42,7 +49,6 @@ defmodule AshEnterprise.Provenance.IntegrityTest do
   end
 
   test "a verification the event predates reads verified, and a later event is not checked", %{
-    admin: admin,
     reader: reader,
     task: task
   } do
@@ -66,26 +72,104 @@ defmodule AshEnterprise.Provenance.IntegrityTest do
     assert is_nil(step(later_explanation, :was_generated_by).integrity)
   end
 
-  test "a row changed behind the trigger's back reads altered", %{
-    admin: admin,
-    reader: reader,
-    task: task
-  } do
-    assert {:ok, _} = ChainVerifyWorker.run()
+  describe "a chain with a finding" do
+    # Three credentials, readable to anyone holding the credential grant: one
+    # written before the altered row, the altered row, and one after it. The
+    # verification finds the altered row. Two readers with the same reach,
+    # one of whom may also read the compliance finding.
+    setup %{admin: admin} do
+      unique = System.unique_integer([:positive])
+      reach = [{Credential, :read, :global}, {EventLog, :read, :global}, {User, :read, :global}]
 
-    # The task's own event, quietly changed: the hash no longer verifies, and
-    # the next verification files the finding at its sequence.
-    quietly_change_record!(admin.tenant, task.id)
-    org = admin.tenant
+      auditor = member!(admin, "Chain auditor #{unique}", reach ++ [{Finding, :read, :global}])
+      reader = member!(admin, "Chain reader #{unique}", reach)
 
-    assert {:ok, outcomes} = ChainVerifyWorker.run()
-    assert {^org, findings} = List.keyfind(outcomes, org, 0)
-    assert findings > 0
+      clinic = Credentialing.register_clinic!("Chain #{unique}", as(admin))
 
-    {:ok, %{explanation: explanation}} = explain(reader, "task", task.id, "title")
+      clinician =
+        Credentialing.register_clinician!(
+          %{
+            first_name: "Synthetic",
+            last_name: "Person",
+            job_title: "Nurse",
+            clinic_id: clinic.id
+          },
+          as(admin)
+        )
 
-    integrity = step(explanation, :was_generated_by).integrity
-    assert integrity.status == :altered
+      [before, altered, later] =
+        for _ <- 1..3 do
+          Credentialing.record_credential!(
+            %{
+              kind: :certification,
+              number: "SYN-#{System.unique_integer([:positive])}",
+              expires_on: ~D[2030-01-31],
+              clinician_id: clinician.id
+            },
+            as(admin)
+          )
+        end
+
+      quietly_change_record!(admin.tenant, altered.id)
+      org = admin.tenant
+
+      assert {:ok, outcomes} = ChainVerifyWorker.run()
+      assert {^org, findings} = List.keyfind(outcomes, org, 0)
+      assert findings > 0
+
+      %{
+        auditor: auditor,
+        chain_reader: reader,
+        clinician: clinician,
+        before: before,
+        altered: altered,
+        later: later
+      }
+    end
+
+    test "a reader who may read the finding gets the verifier's vocabulary", ctx do
+      assert status(ctx.auditor, ctx.before) == :verified
+      assert status(ctx.auditor, ctx.altered) == :altered
+      assert status(ctx.auditor, ctx.later) == :broken_link
+
+      refute generated(ctx.auditor, ctx.later).summary =~ "could not be verified"
+    end
+
+    test "any other reader cannot place the break: every row reads alike", ctx do
+      shapes =
+        for credential <- [ctx.before, ctx.altered, ctx.later] do
+          generated = generated(ctx.chain_reader, credential)
+
+          # No status at all, and the summary says why, without a position.
+          assert is_nil(generated.integrity)
+          assert generated.summary =~ "; the audit chain could not be verified"
+          {generated.integrity, generated.summary, generated.granularity}
+        end
+
+      # The three rows read the same, so nothing tells one from another.
+      assert [_one] = Enum.uniq(shapes)
+      refute inspect(shapes) =~ "broken_link"
+      refute inspect(shapes) =~ "altered"
+    end
+
+    test "a row written after the verification is not checked, for either reader", ctx do
+      unchecked =
+        Credentialing.record_credential!(
+          %{
+            kind: :certification,
+            number: "SYN-#{System.unique_integer([:positive])}",
+            expires_on: ~D[2030-01-31],
+            clinician_id: ctx.clinician.id
+          },
+          as(ctx.admin)
+        )
+
+      for who <- [ctx.auditor, ctx.chain_reader] do
+        generated = generated(who, unchecked)
+        assert is_nil(generated.integrity)
+        refute generated.summary =~ "could not be verified"
+      end
+    end
   end
 
   # -- Helpers -------------------------------------------------------------
@@ -100,6 +184,13 @@ defmodule AshEnterprise.Provenance.IntegrityTest do
   end
 
   defp step(explanation, relation), do: Enum.find(explanation.steps, &(&1.relation == relation))
+
+  defp generated(who, credential) do
+    {:ok, %{explanation: explanation}} = explain(who, "credential", credential.id, "expires_on")
+    step(explanation, :was_generated_by)
+  end
+
+  defp status(who, credential), do: generated(who, credential).integrity.status
 
   # Changes one record's event behind the immutability trigger's back, which
   # the chain's hash catches — `retention_test.exs`'s

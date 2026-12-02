@@ -154,8 +154,9 @@ defmodule AshEnterprise.Provenance.ErasedTest do
 
   describe "an erased person" do
     # A person erasure blanks the plaintext `name` on the row, so it is plain
-    # nil, not a `Shredded`. Only a person erasure blanks it, so a nil reads
-    # as erased only when the reader may read the erase's receipt.
+    # nil, not a `Shredded`. A nil on a row whose scope a person erase
+    # shredded reads as erased for every reader; the receipt is named only to
+    # a reader who may read it (ADR 0078, 2026-11-30 amendment).
     setup do
       operator = tenant!(operator?: true)
       unique = System.unique_integer([:positive])

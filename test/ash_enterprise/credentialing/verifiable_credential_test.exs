@@ -392,7 +392,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
       assert explanation.gaps == []
     end
 
-    test "a credential recorded without one reads nil, and explains as a not-recorded gap",
+    test "a credential recorded without one reads nil, and explains as one never-set gap",
          ctx do
       credential =
         Credentialing.record_credential!(
@@ -411,13 +411,14 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
       assert {:ok, %{explanation: explanation}} = explain(ctx.auditor, credential.id, "issuer")
 
       refute Enum.any?(explanation.steps, &(&1.relation == :was_generated_by))
-      assert explanation.gaps != []
       source = "#{Provenance.base()}/credential/#{credential.id}#issuer"
 
-      for gap <- explanation.gaps do
-        assert gap.kind == :not_recorded
-        assert iri(gap.of) == source
-      end
+      # One gap: no value was ever recorded. Not a purged history, and no
+      # second gap for a modification that never happened.
+      assert [gap] = explanation.gaps
+      assert gap.kind == :not_recorded
+      assert iri(gap.of) == source
+      assert gap.summary == "No value has been recorded for this attribute."
     end
   end
 
