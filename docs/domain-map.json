@@ -1319,6 +1319,34 @@
       "edges": []
     },
     {
+      "id": "studio",
+      "name": "Studio",
+      "domain": "AshEnterprise.Studio",
+      "plane": "agency",
+      "mission": "The in-app studio: a person and the studio agent draft surfaces, decisions and processes in a session, and a reviewer publishes them through a proposal.",
+      "packages": [],
+      "adrs": [],
+      "terms": [
+        {
+          "term": "studio session",
+          "definition": "One person's goal for the studio agent, the envelope that bounds it, and what it has spent. Owner-only."
+        },
+        {
+          "term": "artifact",
+          "definition": "One surface, decision or process drafted in a session; one holder per key among drafts and proposals."
+        },
+        {
+          "term": "proposal",
+          "definition": "A session's artifacts put to a reviewer, with the checks run over them and the decision."
+        },
+        {
+          "term": "published surface",
+          "definition": "A surface a merged proposal published, shown to the roles it names or to every member."
+        }
+      ],
+      "edges": []
+    },
+    {
       "id": "surfaces",
       "name": "Surfaces",
       "domain": null,

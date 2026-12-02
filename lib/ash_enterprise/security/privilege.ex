@@ -218,7 +218,10 @@ defmodule AshEnterprise.Security.Privilege do
     "AshEnterprise.Canonical.Person",
     "AshEnterprise.Canonical.Task",
     # Who was nudged about which process task.
-    "AshEnterprise.Process.TaskNotice"
+    "AshEnterprise.Process.TaskNotice",
+    # A person's studio session: the subject of the studio agent's runs, whose
+    # transcript is sealed to its owner (C1 design §5.1). Reviewers see proposals.
+    "AshEnterprise.Studio.Session"
   ]
 
   @doc """

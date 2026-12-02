@@ -112,6 +112,7 @@ defmodule AshEnterprise.Security.ActorContext do
     :business_unit_id,
     team_ids: [],
     principal_ids: [],
+    role_ids: [],
     task_ids: [],
     task_instance_ids: [],
     grants: %{},
@@ -128,6 +129,7 @@ defmodule AshEnterprise.Security.ActorContext do
           business_unit_id: Ash.UUID.t() | nil,
           team_ids: [Ash.UUID.t()],
           principal_ids: [Ash.UUID.t()],
+          role_ids: [Ash.UUID.t()],
           task_ids: [Ash.UUID.t()],
           task_instance_ids: [Ash.UUID.t()],
           grants: %{{String.t(), atom()} => Grant.t()},
@@ -251,6 +253,9 @@ defmodule AshEnterprise.Security.ActorContext do
       business_unit_id: business_unit_id,
       team_ids: team_ids,
       principal_ids: principal_ids,
+      # The roles in force for the person, directly or through a team: what a grant
+      # path that names roles reads (`AshEnterprise.Studio.Checks.SurfaceAudience`).
+      role_ids: role_assignments |> Enum.map(&elem(&1, 0)) |> Enum.uniq(),
       task_ids: Enum.map(tasks, & &1.id),
       task_instance_ids:
         tasks |> Enum.map(& &1.instance_id) |> Enum.reject(&is_nil/1) |> Enum.uniq(),
