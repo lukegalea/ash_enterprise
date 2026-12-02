@@ -474,6 +474,17 @@ defmodule AshEnterprise.MixProject do
       # instantiates them on its own platform base. mix.lock pins the SHA.
       {:ash_signatures, github: "lukegalea/ash_signatures"},
 
+      # --- The in-app studio (C1) ---------------------------------------------
+      # Fragments for studio sessions, artifacts, proposals and published
+      # surfaces, and the artifact adapters (A2UI surfaces, DMN decisions, BPMN
+      # processes). The host instantiates the resources on its own platform base
+      # (`AshEnterprise.Studio`) and owns tenancy, policies, effects and
+      # approvals. DEV-ONLY SCAFFOLDING: a path dependency on the harness's
+      # vendor checkout while the package is private and unreleased; a pinned
+      # git (or Hex) dependency replaces it before this branch merges
+      # (docs/BLEEDING-EDGE.md).
+      {:ash_studio, path: "../../vendor/ash_studio"},
+
       # --- Observability -------------------------------------------------------
       # Ash.Tracer -> OpenTelemetry -> OTLP. opentelemetry_ash is thin (0.1.x);
       # expect to extend it. See docs/manifesto/07-what-we-do-not-have.md.

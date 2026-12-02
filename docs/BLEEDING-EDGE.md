@@ -155,6 +155,13 @@ here.
 this app uses it. Removing a tier-3 package means deleting the directory it is confined to; the ADR named in the
 table gives the reversal path.
 
+### Not yet a git dependency
+
+`ash_studio` (the in-app studio's fragments and artifact adapters, `AshEnterprise.Studio`) is a **path** dependency on
+the `ash-studio` branch only: `../../vendor/ash_studio`, the coding harness's checkout of the private
+`lukegalea/ash_studio`. It is development scaffolding, not a pin. Before the branch merges it becomes a `github:`
+dependency pinned by `mix.lock` (then a row in the table above) or a Hex release.
+
 ### Not bleeding edge
 
 `heroicons` is a git dependency because that is how Phoenix ships it: the upstream `v2.2.0` release tag, fetched as
