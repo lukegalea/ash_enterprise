@@ -13,6 +13,8 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
 
   require Ash.Query
 
+  import Ash.Expr, only: [expr: 1]
+
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
   alias AshEnterprise.Accounts.User
@@ -58,6 +60,47 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
                VerifiableCredential
                |> Ash.Query.sort(:licence_number)
                |> Ash.read(as(ctx.reader))
+    end
+
+    test "may not compute a calculation over the licence number; the holder of the grant may",
+         ctx do
+      for calculation <- [
+            expr(string_length(licence_number)),
+            expr(issuer <> licence_number),
+            expr(if(is_nil(licence_number), do: 0, else: 1))
+          ] do
+        assert {:error, error} =
+                 VerifiableCredential
+                 |> Ash.Query.calculate(:probe, :string, calculation)
+                 |> Ash.read(as(ctx.reader))
+
+        assert Exception.message(error) =~ ":probe reads :licence_number"
+        refute Exception.message(error) =~ ctx.number
+      end
+
+      holder =
+        member!(ctx.admin, "Holder", [
+          {Credential, :read, :global},
+          {@number_key, :read, :global}
+        ])
+
+      expected = String.length(ctx.number)
+
+      assert [%{calculations: %{probe: ^expected}}] =
+               VerifiableCredential
+               |> Ash.Query.calculate(:probe, :integer, expr(string_length(licence_number)))
+               |> Ash.read!(as(holder))
+    end
+
+    test "an aggregate over the licence number answers nothing", ctx do
+      assert {:error, _} = Ash.max(VerifiableCredential, :licence_number, as(ctx.reader))
+
+      assert {:error, _} =
+               VerifiableCredential
+               |> Ash.Query.filter(licence_number == ^ctx.number)
+               |> Ash.count(as(ctx.reader))
+
+      assert {:ok, []} = Ash.list(VerifiableCredential, :licence_number, as(ctx.reader))
     end
 
     test "gets an unreadable gap explaining it, naming no source row", ctx do

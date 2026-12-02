@@ -30,8 +30,8 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
 
   A reader gets exactly the credentials and values the credential's own read gives them.
   `licence_number` reads as `%Ash.ForbiddenField{}` to a reader without
-  `prvReadCredential.number`, as `number` does at the source; a filter or sort on it is
-  refused.
+  `prvReadCredential.number`, as `number` does at the source; a filter on it matches
+  nothing, and a sort by it or a calculation over it is refused.
 
   ## Writes
 
