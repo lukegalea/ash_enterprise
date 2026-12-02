@@ -11,6 +11,11 @@ defmodule AshEnterprise.Journeys.Manuals do
   when a journey is approved again or anything the PDFs are made from moves. The
   title and the persona labels are msgids in the `journeys` domain, translated
   like the journeys' own text.
+
+  `journeys` names the configured journeys by hand, because the DSL takes a
+  literal list. `AshEnterprise.Journeys.ManualsTest` fails when it differs from
+  the configured journeys or their order, so a journey added to config is not
+  silently left out of the manual.
   """
 
   use AshJourneys.Manual
