@@ -100,5 +100,4 @@ defmodule AshEnterprise.Documents.Paper.Changes.IssueDraftRun do
     do: "what it was made from has moved (#{Enum.map_join(moved, ", ", &to_string/1)})"
 
   defp reason_text(%{__exception__: true} = error), do: Exception.message(error)
-  defp reason_text(other), do: inspect(other)
 end

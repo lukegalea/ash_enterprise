@@ -25,8 +25,7 @@ defmodule AshEnterprise.Documents.Paper.Impact.Rerender do
   (rendered, read back passed) whose snapshot pins `clause`'s key in its
   locale, at most `cap`, each re-rendered with the candidate in its place.
   """
-  @spec clause_cases(PaperClause.t(), term(), pos_integer()) ::
-          {:ok, [map()], map()} | {:error, term()}
+  @spec clause_cases(PaperClause.t(), term(), pos_integer()) :: {:ok, [map()], map()}
   def clause_cases(%PaperClause{} = clause, tenant, cap) do
     {runs, truncated?} = runs_carrying(clause.key, clause.locale, tenant, cap)
     cases = Enum.map(runs, &clause_case(&1, clause))

@@ -40,7 +40,7 @@ defmodule AshEnterprise.Documents.Paper.Impact.Table do
 
   @doc "The cases for table candidate `definition`, measured as `actor`."
   @spec cases(Definition.t(), term(), pos_integer(), term()) ::
-          {:ok, [map()], map()} | {:error, term()}
+          {:ok, [map()], map()} | {:error, :evaluations_not_readable}
   def cases(%Definition{} = definition, tenant, cap, actor) do
     recorded =
       Replay.recorded(Definition, Evaluation, definition.key,

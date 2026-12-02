@@ -175,8 +175,13 @@ defmodule AshEnterprise.Provenance.Walk do
   another record uses this, so that a record it reads is read the way the walk
   reads the one it started from.
   """
+  # The error is always an `Ash.Error.Query.NotFound` (the leaf exception, not
+  # the `Ash.Error.t()` wrapper with a `class`/`context`); `Exception.t()` is
+  # the widest type that is not disjoint from it, because `Ash.Error.t()` made
+  # Dialyzer drop the `{:error, _}` branch in callers.
   @spec read_subject(Address.t(), Ash.Resource.t(), map()) ::
-          {:ok, AshEnterprise.Provenance.Explainer.subject()} | {:error, Ash.Error.t()}
+          {:ok, AshEnterprise.Provenance.Explainer.subject()}
+          | {:error, Exception.t()}
   def read_subject(address, resource, ctx) do
     primary = Ash.Resource.Info.primary_action(resource, :read).name
 
