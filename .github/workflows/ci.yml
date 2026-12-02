@@ -1399,7 +1399,11 @@ jobs:
 
   dialyzer:
     name: Dialyzer (advisory)
-    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'dialyzer') && fromJSON('["self-hosted","homelab"]') || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'lukegalea/ash_enterprise') && github.repository == 'lukegalea/ash_enterprise' && github.actor == 'lukegalea' && contains(fromJSON(vars.SELF_HOSTED_JOBS || '[]'), 'dialyzer') && fromJSON('["self-hosted","shard"]') || 'ubuntu-latest' }}
+    # Routed (SELF_HOSTED_JOBS has `dialyzer`) to the runner host's `shard` pool, not `homelab`:
+    # it is the pool that is running, and this job is advisory, main-only and long, so a slot
+    # that is slower than a hosted runner costs nothing and keeps a hosted slot free for the
+    # jobs that gate.
     # DELIBERATELY non-blocking. There is no official guidance for running
     # Dialyzer against Ash or Spark, no canonical ignore file, and Spark's macro
     # expansion produces spurious warnings. Running it as a hard gate would mean
@@ -1423,8 +1427,13 @@ jobs:
             deps
             _build
             priv/plts
-          key: ${{ runner.os }}-dialyzer-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
-          restore-keys: ${{ runner.os }}-dialyzer-${{ steps.beam.outputs.elixir-version }}-
+          # A job on the self-hosted runner host must never restore a build GitHub's hosted
+          # runners made: their native ports are built -march=native on newer CPUs and the
+          # box's CPUs refuse to load them (ci-runner-host README, "Findings"). The
+          # suffix keeps the two caches apart; the hosted key is unchanged, so no hosted
+          # cache is invalidated.
+          key: ${{ runner.os }}${{ runner.environment == 'self-hosted' && '-box' || '' }}-dialyzer-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('mix.lock') }}
+          restore-keys: ${{ runner.os }}${{ runner.environment == 'self-hosted' && '-box' || '' }}-dialyzer-${{ steps.beam.outputs.elixir-version }}-
 
       - run: mix deps.get
       - run: mkdir -p priv/plts
