@@ -1,19 +1,21 @@
 defmodule AshEnterprise.Journeys.Audience do
   @moduledoc """
   Who a guide is for: a reader who can open every surface the journey's main
-  persona acts on.
+  persona acts on, or, when it acts on none, every surface it opens.
 
   The main persona is the first the journey declares. The surfaces it acts on are
   those its steps perform a row action on, fill, walk or submit a form on, or open
   or search a table row on (`AshJourneys.Index.references/1`'s `acts_on`, over
-  that persona's steps). Steps the other personas take do not count: the leaver
-  who opens the launcher and lands on sign in does not make the offboarding guide
-  anyone's. A surface is open when its door is (`AshEnterprise.Surfaces.Doors`),
-  the same predicate the web and ACP check before they open it.
+  that persona's steps). A main persona that only reads acts on nothing, so its
+  guide falls back to the surfaces its steps open (`opens`). Steps the other
+  personas take do not count: the leaver who opens the launcher and lands on sign
+  in does not make the offboarding guide anyone's. A surface is open when its door
+  is (`AshEnterprise.Surfaces.Doors`), the same predicate the web and ACP check
+  before they open it.
 
-  A journey whose acted-on surfaces cannot be resolved, or name a page that is not
-  a registry surface, admits nobody, and nobody signed in is admitted to any: the
-  guide fails closed.
+  A journey whose main persona neither acts on nor opens a surface admits nobody,
+  and so does one whose surfaces cannot be resolved or name a page that is not a
+  registry surface; nobody signed in is admitted to any: the guide fails closed.
 
   It is the read grant on `AshEnterprise.Journeys.JourneyGuide`
   (`authorize_if AshEnterprise.Journeys.Audience`), a filter on the guide ids the
@@ -35,7 +37,8 @@ defmodule AshEnterprise.Journeys.Audience do
   alias AshJourneys.{Index, Lock}
 
   @impl true
-  def describe(_opts), do: "the actor can open every surface the guide's main persona acts on"
+  def describe(_opts),
+    do: "the actor can open every surface the guide's main persona acts on, or else opens"
 
   @impl true
   def filter(actor, _authorizer, _opts) do
@@ -69,21 +72,38 @@ defmodule AshEnterprise.Journeys.Audience do
   end
 
   def admits?(journey, actor) do
-    case acts_on(journey) do
-      {:ok, surfaces} -> Enum.all?(surfaces, &(Surfaces.fetch(&1) |> open?(actor)))
-      {:error, _problems} -> false
+    case surfaces(journey) do
+      {:ok, [_ | _] = surfaces} -> Enum.all?(surfaces, &(Surfaces.fetch(&1) |> open?(actor)))
+      _none_or_unresolved -> false
     end
   end
 
   defp open?(nil, _actor), do: false
   defp open?(surface, actor), do: Doors.open?(surface.door, actor)
 
+  @doc """
+  The surfaces a reader must be able to open to read `journey`'s guide, as registry
+  keys (strings): those its main persona acts on, or, when it acts on none, those it
+  opens. Empty when it does neither, and then the guide admits nobody.
+  """
+  @spec surfaces(Index.journey()) :: {:ok, [String.t()]} | {:error, [String.t()]}
+  def surfaces(journey) do
+    with {:ok, references} <- main_references(journey) do
+      case references do
+        %{acts_on: [], opens: opens} -> {:ok, opens}
+        %{acts_on: acts_on} -> {:ok, acts_on}
+      end
+    end
+  end
+
   @doc "The surfaces `journey`'s main persona acts on, as registry keys (strings)."
   @spec acts_on(Index.journey()) :: {:ok, [String.t()]} | {:error, [String.t()]}
-  def acts_on(%{ir: %{"personas" => [%{"name" => main} | _others]} = ir} = journey) do
-    steps = Enum.filter(ir["steps"], &(&1["as"] == main))
+  def acts_on(journey) do
+    with {:ok, references} <- main_references(journey), do: {:ok, references.acts_on}
+  end
 
-    with {:ok, references} <- Index.references(%{journey | ir: %{ir | "steps" => steps}}),
-         do: {:ok, references.acts_on}
+  defp main_references(%{ir: %{"personas" => [%{"name" => main} | _others]} = ir} = journey) do
+    steps = Enum.filter(ir["steps"], &(&1["as"] == main))
+    Index.references(%{journey | ir: %{ir | "steps" => steps}})
   end
 end
