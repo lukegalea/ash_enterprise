@@ -13,6 +13,11 @@ defmodule Mix.Tasks.AshEnterprise.Assistant.Enable do
   what remains. Run again, it asks nothing new: a request already waiting is reported
   with its link, and a published copy as already published.
 
+  When the code has changed since the tenant last published (new tools, say), the
+  tenant's copy is a new version waiting for approval: it says so, and names the
+  version every run keeps starting on until then. A run offers the tools of the version
+  it started on, never the code's.
+
   It never approves the request and never gives start grants. An administrator other
   than the requester approves at the link. Each member who should use the assistant is
   then given its start grant (`AshEnterprise.Security.AgentStartGrant`).
@@ -130,11 +135,19 @@ defmodule Mix.Tasks.AshEnterprise.Assistant.Enable do
 
     Mix.shell().info("""
     #{asked} in #{organization.unique_name}.
+    #{in_use(result)}\
     Approval: #{result["approval_url"]}
     #{approver(result)}
     #{start_grants()}\
     """)
   end
+
+  defp in_use(%{"in_use" => number, "version" => waiting}) when is_integer(number),
+    do:
+      "A new version is waiting: runs start on version #{number}, the published one, " <>
+        "until version #{waiting} is approved.\n"
+
+  defp in_use(_result), do: ""
 
   defp approver(%{"self_approval" => true}),
     do:

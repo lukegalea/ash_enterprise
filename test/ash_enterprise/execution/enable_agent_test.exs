@@ -46,7 +46,8 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
              "outcome" => "requested",
              "key" => "assistant",
              "status" => "awaiting_approval",
-             "self_approval" => false
+             "self_approval" => false,
+             "in_use" => nil
            } = result
 
     assert result["approval_url"] =~ "/app/r/approvals/"
@@ -113,6 +114,8 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
     assert {:ok, drifted} = Execution.enable_agent_from_code(Agent, opts(ctx))
     assert %{"outcome" => "requested", "status" => "awaiting_approval"} = drifted
     assert drifted["version"] == 2
+    # Runs keep starting on the published version until this one is approved.
+    assert drifted["in_use"] == 1
     assert %{status: :draft} = Execution.get_agent_version!(drifted["version_id"], opts(ctx))
 
     {:ok, %{id: baseline_id}} = Resolver.agent_baseline("assistant")
@@ -123,6 +126,7 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
     # Run again, it returns that request instead of asking twice.
     assert {:ok, again} = Execution.enable_agent_from_code(Agent, opts(ctx))
     assert again["outcome"] == "already_requested"
+    assert again["in_use"] == 1
     assert again["invocation_id"] == drifted["invocation_id"]
     assert again["version_id"] == drifted["version_id"]
     assert length(publish_requests(ctx)) == 2
@@ -155,6 +159,34 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
       assert_received {:mix_shell, :info, [message]}
       assert message =~ "is already waiting"
       assert length(publish_requests(ctx)) == 1
+    end
+
+    test "after the code changed, it says a new version is waiting and which one runs meanwhile",
+         %{ctx: ctx} do
+      approver = colleague!(ctx, admin?: true)
+
+      {:ok, %{"invocation_id" => id}} =
+        Execution.enable_agent_from_code(EarlierAssistant, opts(ctx))
+
+      published!(ctx, approver, id)
+      args = ["--org", ctx.organization.unique_name, "--as", to_string(ctx.user.email)]
+
+      Enable.run(args)
+      assert_received {:mix_shell, :info, [message]}
+      assert message =~ "Asked to publish the assistant (version 2)"
+      assert message =~ "A new version is waiting: runs start on version 1"
+      assert message =~ "until version 2 is approved"
+
+      Enable.run(args)
+      assert_received {:mix_shell, :info, [message]}
+      assert message =~ "is already waiting"
+      assert message =~ "runs start on version 1"
+    end
+
+    test "a first request names no version in use: nothing runs yet", %{ctx: ctx} do
+      Enable.run(["--org", ctx.organization.unique_name, "--as", to_string(ctx.user.email)])
+      assert_received {:mix_shell, :info, [message]}
+      refute message =~ "A new version is waiting"
     end
 
     test "with --posture small_team, the only administrator is told to approve", %{ctx: ctx} do
