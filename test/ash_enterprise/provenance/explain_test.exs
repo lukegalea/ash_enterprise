@@ -76,8 +76,10 @@ defmodule AshEnterprise.Provenance.ExplainTest do
       assert created.summary == "created"
       assert created.agent_label == me.email
 
-      # Nothing modified the row yet: a gap, not a step.
-      assert Enum.any?(explanation.gaps, &(&1.kind == :not_recorded))
+      # Nothing modified the row yet: no step, and no gap either — there is
+      # no modification to record. The audit explainer passed (no log grant).
+      refute Enum.any?(explanation.steps, &(&1.summary == "last modified"))
+      assert explanation.gaps == []
     end
 
     test "a writer the reader may not read is a person, never an id", %{admin: admin} do

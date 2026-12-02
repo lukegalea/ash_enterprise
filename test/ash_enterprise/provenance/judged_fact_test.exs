@@ -18,6 +18,7 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
   alias AshEnterprise.Decisions.Evaluation
   alias AshEnterprise.Platform.Correlation
   alias AshEnterprise.Provenance
+  alias AshEnterprise.Repo
   alias AshEnterprise.SystemOne.{Banding, Fact, Judgment}
   alias AshEnterprise.SystemOne.Banding.Step
   alias AshEnterprise.SystemOne.TestSupport.Standard
@@ -232,6 +233,32 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
       assert relations(explanation, :was_derived_from) == []
       refute inspect(explanation) =~ chain.observation.id
       assert Enum.all?(chain.document.atom_ids, &(not (inspect(explanation) =~ &1)))
+    end
+
+    test "an observation the reader may not read beside one it may is unreadable, not missing",
+         ctx do
+      chain = judged_fact!(ctx)
+
+      # A second observation the banding names, in another tenant: the reader's
+      # read of the ledger never returns it, as it would not return a row its
+      # grants withheld.
+      elsewhere = tenant!(operator?: true)
+      hidden = record!(tenant: elsewhere.tenant, atom_ids: [])
+
+      Repo.query!(
+        "UPDATE system_one_bandings SET observation_ids = observation_ids || $1::uuid[] WHERE id = $2::uuid",
+        [[Ecto.UUID.dump!(hidden.id)], Ecto.UUID.dump!(chain.banding.id)]
+      )
+
+      explanation = explain(reader!(ctx), chain.fact)
+
+      # The readable observation and its atoms still answer.
+      assert [_, _, _] = relations(explanation, :was_derived_from)
+
+      # The hidden one is one gap that names nothing, and it is not "not recorded".
+      assert kinds(explanation) == [:unreadable]
+      assert [%{summary: nil, receipt: nil, at: nil}] = explanation.gaps
+      refute inspect(explanation) =~ hidden.id
     end
 
     test "a reader who cannot read the fact is told it is not found", ctx do

@@ -97,10 +97,19 @@ defmodule AshEnterprise.Provenance.Explainers.JudgedFact do
 
   defp observations(ids, _opts) when ids in [nil, []], do: {:ok, []}
 
+  # Each cited observation's own link: the row the reader read, or
+  # `:unreadable` for one the read did not return. The rows are append-only
+  # and the banding names them, so a row the read leaves out is one the
+  # reader's policy withholds, never one that is not there; the package
+  # cannot tell that from a list, so it gets the map.
   defp observations(ids, opts) do
     case read(SystemOne.list_judgments(opts ++ [query: [filter: [id: [in: ids]]]])) do
-      {:ok, []} -> {:ok, :unreadable}
-      other -> other
+      {:ok, found} when is_list(found) ->
+        read = Map.new(found, &{&1.id, &1})
+        {:ok, Map.new(ids, &{&1, Map.get(read, &1, :unreadable)})}
+
+      other ->
+        other
     end
   end
 
