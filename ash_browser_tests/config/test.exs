@@ -13,6 +13,12 @@ config :phoenix_test,
   playwright: [
     browser_pool: :chromium_pool,
     browser_pools: [[id: :chromium_pool, browser: :chromium, size: 2, executable_path: chromium]],
+    # A module holds its browser from setup_all to its last test, and the pool has two, so a
+    # module queues behind every other one. The library's default checkout bound is one
+    # minute, which a suite that outlasts it on a slow runner turns into "failure on
+    # setup_all" for the modules still waiting (CI run 46550367491). The bound that means
+    # anything is the whole suite's run, as in the host's own config (config/test.exs).
+    browser_pool_checkout_timeout: 10 * 60_000,
     assets_dir: "./test/playwright",
     timeout: 30_000,
     browser_launch_timeout: 90_000,
