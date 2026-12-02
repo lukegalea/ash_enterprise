@@ -11,6 +11,11 @@ name: Deploy site
 # That script exits non-zero on a dead link, so a broken cross-reference in
 # `docs/` fails the deploy rather than shipping a 404.
 #
+# The paths below include every directory sync-docs.mjs copies from: `docs/`
+# (the pages, the exported guides and the root files) and `priv/journeys/manuals/`
+# (the manual PDFs). A change to either alone must redeploy, or the site keeps
+# serving the old copy.
+#
 # This workflow publishes on its own, without waiting for CI, so it carries its
 # own scan: `scripts/moat-gate.mjs` runs over the built output before the Pages
 # artifact is uploaded, and a hit fails the build job, so nothing is deployed.
@@ -23,6 +28,7 @@ on:
     paths:
       - 'site/**'
       - 'docs/**'
+      - 'priv/journeys/manuals/**'
       - 'README.md'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
