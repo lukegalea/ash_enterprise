@@ -3,9 +3,9 @@ defmodule AshEnterprise.Journeys.ManualsTest do
   The administrators' manual (`AshEnterprise.Journeys.Manuals`, ADR 0086, amendment
   of 2026-12-01): derived from the approved runs, never approved, and checked.
 
-  What must not happen comes first: a manual or its lock edited by hand that the
-  check lets through, a check that the static gates do not run, and a French manual
-  that prints a string in English.
+  What must not happen comes first: a configured journey the manual leaves out, a
+  manual or its lock edited by hand that the check lets through, a check that the
+  static gates do not run, and a French manual that prints a string in English.
   """
 
   use ExUnit.Case, async: true
@@ -20,6 +20,26 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     {:ok, theme} = Paper.theme()
 
     %{declared: declared, manuals: manuals, opts: [theme: theme]}
+  end
+
+  # The ids of the journeys `modules` declare, in the order config lists the modules.
+  defp configured(modules) do
+    for module <- modules,
+        journey <- AshJourneys.Info.journeys(module),
+        do: Atom.to_string(journey.name)
+  end
+
+  test "the manual holds every configured journey, in config order", %{manuals: manuals} do
+    modules = Application.fetch_env!(:ash_journeys, :journeys)
+    held = manuals["administrators"].journeys
+
+    assert held == configured(modules)
+
+    # A journey configured but not added to the manual is caught, wherever config puts it.
+    refute held == configured(modules ++ [AshEnterprise.Test.AuditJourney])
+    refute held == configured([AshEnterprise.Test.AuditJourney | modules])
+    # So is a manual that holds them in another order.
+    refute held == configured(Enum.reverse(modules))
   end
 
   # A copy of the committed `priv/journeys/` under `tmp`, as a project root.
