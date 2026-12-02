@@ -405,7 +405,28 @@ The person erase itself now supersedes the pending match candidates that name an
 deleted (and counts them on the receipt), and the fold refuses an erased person, so a verdict cannot write values back
 onto the erased row.
 
-## Amendment, 2026-12-02 — the minor review findings
+## Amendment, 2026-12-02 — minor findings from review
+
+- **Only a reader who may read the finding is told where a break is.** Section 7 keeps the verifier's vocabulary, but
+  that vocabulary places a break: rows after a finding read `:broken_link`, rows before it `:verified`. A reader who may
+  read the compliance finding (a read grant on `AshCompliance.Resources.Finding`, the `:compliance` door) still gets it.
+  To any other reader every row of a chain whose verification found something reads alike: no integrity ("not
+  checked") and a step summary saying the audit chain could not be verified. `:unchained`, and a row the verification
+  never covered, read the same for every reader.
+- **A hidden value claims only its event.** A value the reader may not see (`Ash.ForbiddenField`) cannot be compared
+  with the event's recorded value, so its audit step is at `:record` granularity, the value masked, and the summary says
+  it was not checked against the event.
+- **"No event is evidence" follows the log's policy.** The audit explainer asks `Ash.can/3` over the `:for_record`
+  read of the hot log and the archive, as the reader and without reading, instead of mirroring the log's grant. Only a
+  read the policy authorizes outright counts; one it would narrow with a filter does not.
+- **A value nobody set says so.** A nil value no event wrote reads one `:not_recorded` gap, "No value has been recorded
+  for this attribute.", not the purged-history wording, which stays for a value that is there with no recorded write.
+  A row no update has touched has no modifier to record: the record columns give no modifier gap when `modified_on` is
+  still `created_on` and nothing stamped a modifier.
+- **A hidden observation is unreadable.** An observation behind a banding that the reader's read of the ledger did not
+  return is an `:unreadable` gap, not `:not_recorded` (`AshJudgments.Explain` takes each observation's link).
+
+## Amendment, 2026-12-02 — the MDM explainers' minor findings
 
 The review's minor findings on the two MDM explainers changed these. None widens what a reader learns.
 
