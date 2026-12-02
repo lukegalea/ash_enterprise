@@ -82,7 +82,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.Note do
     question :notes_follow_up do
       type AshAi.Evaluate.Noul
       instructions("Does the note describe a follow-up commitment?")
-      version(1)
+      version 1
       family(:system_one_notes)
       profile(:laya_cpu)
       pii(:minimised)
@@ -135,7 +135,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.Standard do
           "Any other mood: past tense, noun phrase, or a subject-only message on a non-formatting change."
       })
 
-      version(1)
+      version 1
       family(:standards_commits)
       profile(:laya_cpu)
     end
@@ -175,7 +175,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.EvidenceFile do
     question :packet_supports do
       type AshJudgments.Evaluate.Evidence
       instructions("Does the evidence in the packet support or contradict the claim?")
-      version(1)
+      version 1
       family(:evidence_packets)
       profile(:laya_cpu)
       pii(:minimised)
@@ -209,7 +209,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.EvidenceFile do
 
       instructions("Which region of the document carries the material relevant to the claim?")
 
-      version(1)
+      version 1
       family(:evidence_whole_document)
       profile(:laya_cpu)
       pii(:minimised)
@@ -220,7 +220,7 @@ defmodule AshEnterprise.SystemOne.TestSupport.EvidenceFile do
     question :document_contains do
       type AshAi.Evaluate.Noul
       instructions("Does the document contain evidence bearing on the claim at all?")
-      version(1)
+      version 1
       family(:evidence_whole_document)
       profile(:laya_cpu)
       pii(:minimised)

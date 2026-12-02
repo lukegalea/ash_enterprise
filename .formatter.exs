@@ -5,6 +5,8 @@
     # `fields [:a, :b]` to `fields([:a, :b])`.
     :ash_a2ui,
     :ash_operations,
+    # The journey and manual DSLs (lib/ash_enterprise/journeys/).
+    :ash_journeys,
     :ash_strangler,
     :clarity,
     :cinder,
