@@ -195,12 +195,14 @@ defmodule AshEnterprise.Documents.Paper.Interview do
   end
 
   @doc """
-  Records `answer` (an `AshEnterprise.Documents.PaperAnswer`) as the asked
+  Records `answer` (an `AshEnterprise.Documents.PaperAnswer`, or any map with
+  its `id`, `organization_id`, `predicate`, `holds`, `scope`,
+  `subject_state_digest` and `valid_until`) as the asked
   fact, at person grade, through `AshJudgments.Facts.Materialiser` — the facts
   table's one write path. The answer is the admission: its id is the fact's
   `admission_id`.
   """
-  @spec record(struct()) :: {:ok, atom()} | {:error, term()}
+  @spec record(map()) :: {:ok, atom()} | {:error, term()}
   def record(answer) do
     Materialiser.materialise_verdict(
       %{

@@ -73,7 +73,13 @@ defmodule AshEnterprise.Quality.ToolCalls do
   repository) and the repository's kind. Takes the gate's request contract
   (atom keys) or the same fields with string keys.
   """
-  @spec subject(map()) :: %{id: String.t(), tool: String.t(), command: String.t() | nil}
+  @spec subject(map()) :: %{
+          id: String.t(),
+          tool: term(),
+          command: term(),
+          paths: [term()],
+          repo_kind: term()
+        }
   def subject(request) do
     call = %{
       tool: get(request, :tool) || "",

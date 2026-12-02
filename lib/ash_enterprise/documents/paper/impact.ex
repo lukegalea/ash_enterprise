@@ -170,11 +170,11 @@ defmodule AshEnterprise.Documents.Paper.Impact do
     }
   end
 
+  # The one refusal a measurement returns (`Impact.Table.cases/4`; clause
+  # measurement has none). Anything else is a bug and `build/4` rescues it
+  # into the report's `error`.
   defp describe(:evaluations_not_readable),
     do: "the measuring person may not read every recorded evaluation of this decision"
-
-  defp describe(reason) when is_binary(reason), do: reason
-  defp describe(reason), do: inspect(reason, limit: 10)
 
   @doc """
   The form a candidate keeps: JSON data (string keys, outcomes as strings),

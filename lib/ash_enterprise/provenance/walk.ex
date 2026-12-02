@@ -176,7 +176,8 @@ defmodule AshEnterprise.Provenance.Walk do
   reads the one it started from.
   """
   @spec read_subject(Address.t(), Ash.Resource.t(), map()) ::
-          {:ok, AshEnterprise.Provenance.Explainer.subject()} | {:error, Ash.Error.t()}
+          {:ok, AshEnterprise.Provenance.Explainer.subject()}
+          | {:error, %Ash.Error.Query.NotFound{}}
   def read_subject(address, resource, ctx) do
     primary = Ash.Resource.Info.primary_action(resource, :read).name
 
