@@ -474,11 +474,12 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
       end
 
       # A candidate left pending by an erase from before candidates were
-      # superseded: the fold refuses the erased golden, and the verdict rolls back.
+      # superseded: refused as not found, never raised, and nothing is written.
       reopen!(org, candidate)
 
-      assert_raise Ash.Error.Invalid, ~r/an erased person is not folded again/, fn ->
-        verdict(ctx, candidate, :confirm)
+      for verdict <- [:confirm, :reject] do
+        assert {:error, %Ash.Error.Invalid{errors: errors}} = verdict(ctx, candidate, verdict)
+        assert [%Ash.Error.Query.NotFound{resource: Person}] = errors
       end
 
       erased = reload(ctx.operator, golden)
@@ -506,6 +507,17 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
       for verdict <- [:confirm, :reject] do
         assert {:error, %Ash.Error.Invalid{}} = verdict(ctx, candidate, verdict)
       end
+
+      # Left pending by an erase from before candidates were superseded: refused
+      # as not found, never raised from the verdict, and it stays pending.
+      reopen!(org, candidate)
+
+      for verdict <- [:confirm, :reject] do
+        assert {:error, %Ash.Error.Invalid{errors: errors}} = verdict(ctx, candidate, verdict)
+        assert [%Ash.Error.Query.NotFound{resource: StagedRecord}] = errors
+      end
+
+      assert %{status: :pending} = reload_candidate(org, candidate)
     end
 
     test "a refold of an erased person is refused, and writes nothing", ctx do

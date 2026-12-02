@@ -1498,7 +1498,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_strangler` | first-party | git @ f8d19054 | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ 84f2b221 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_discrete_business_events` | first-party | git @ 4badc1c3 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
-| `ash_mdm` | first-party | git @ 3ae0a0d2 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
+| `ash_mdm` | first-party | git @ c193b36d | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ c35de0bc | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ abcfe23d | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ 329c367c | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |

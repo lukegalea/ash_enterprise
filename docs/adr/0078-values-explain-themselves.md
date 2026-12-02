@@ -426,6 +426,28 @@ onto the erased row.
 - **A hidden observation is unreadable.** An observation behind a banding that the reader's read of the ledger did not
   return is an `:unreadable` gap, not `:not_recorded` (`AshJudgments.Explain` takes each observation's link).
 
+## Amendment, 2026-12-02 — the MDM explainers' minor findings
+
+The review's minor findings on the two MDM explainers changed these. None widens what a reader learns.
+
+- **A keyed digest is shown by its prefix.** A compared value's row, on the Why page and through `/mcp`, carries the
+  first eight hex characters of its keyed digest, labelled as one, so a reader can see two compared values are equal.
+  Never the value and never the whole digest.
+- **A key gone is not a value erased.** This replaces the 2026-11-30 sentence that every compared value is `:erased`
+  once the golden's scope is shredded. The erased golden is one `:erased` gap; a compared value on a staged row that
+  is still there is named without a digest, and says it cannot be named because its key went with the erased golden.
+- **Hidden is told from deleted.** A staged row beside an erased golden that the reader may not read, and that is still
+  there, stays `:unreadable`, as it was before the erase. Whether it exists is the one thing read with authorization
+  off; one the erase deleted is the golden's `:erased` gap.
+- **An errored read is `:failed`.** An origin's source the reader's read errored on is a `:failed` gap, not
+  `:unreadable`.
+- **A merge step names a source only if the reader read its statement.** The merge records the winning statement's
+  source over the merged record's whole chain; when that statement is on a record the reader may not read, the step
+  says the merged record's value stood without a source.
+- **A verdict on a candidate an older erase left pending is refused as not found**, never raised: the staged row it
+  acts on is gone, or the golden was erased. Such a candidate stays pending until someone supersedes it.
+- The steward's link texts are translated.
+
 ## Manifesto amendment
 
 Thesis 3 carries this record's rule for explanations as a dated amendment:

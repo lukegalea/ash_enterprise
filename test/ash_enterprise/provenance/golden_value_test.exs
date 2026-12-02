@@ -1,3 +1,53 @@
+defmodule AshEnterprise.Provenance.GoldenValueTest.FailingDomain do
+  @moduledoc "The test domain for a source whose read errors."
+
+  use Ash.Domain, validate_config_inclusion?: false
+
+  resources do
+    resource AshEnterprise.Provenance.GoldenValueTest.FailingSource
+  end
+end
+
+defmodule AshEnterprise.Provenance.GoldenValueTest.FailingSource do
+  @moduledoc "A source object whose every read fails, as a broken store would."
+
+  use Ash.Resource,
+    domain: AshEnterprise.Provenance.GoldenValueTest.FailingDomain,
+    data_layer: Ash.DataLayer.Ets,
+    primary_read_warning?: false
+
+  ets do
+    private? true
+  end
+
+  actions do
+    read :read do
+      primary? true
+      prepare fn query, _context -> Ash.Query.add_error(query, "storage unavailable") end
+    end
+  end
+
+  attributes do
+    uuid_primary_key :id
+  end
+end
+
+defmodule AshEnterprise.Provenance.GoldenValueTest.FailingSourceRegistry do
+  @moduledoc """
+  The host registry, with the source object's token answered by a resource whose
+  read fails. Test-only: it never answers a production address.
+  """
+
+  alias AshEnterprise.Provenance.Registry
+
+  def resource("source_object"), do: {:ok, AshEnterprise.Provenance.GoldenValueTest.FailingSource}
+  def resource(token), do: Registry.resource(token)
+
+  def token(resource), do: Registry.token(resource)
+
+  def explainers_for(resource, field), do: Registry.explainers_for(resource, field)
+end
+
 defmodule AshEnterprise.Provenance.GoldenValueTest do
   @moduledoc """
   A person's folded `name` and `email` explain themselves (ADR 0078, section 4):
@@ -227,6 +277,48 @@ defmodule AshEnterprise.Provenance.GoldenValueTest do
       refute inspect(result) =~ "crm"
     end
 
+    test "a merge step names no source of a statement on a record the reader cannot read", %{
+      operator: operator
+    } do
+      rank_rule_set!(operator, %{"default" => "most_recent"})
+      reader = reader!(operator, steward_grants())
+      # M, owned by someone else, is absorbed by L, which the reader owns: M's
+      # name stands on L.
+      hidden = project!(operator, email("hidden-m"), "Hidden Name", "hiddensrc", @t1)
+      middle = project!(reader, email("middle-l"), nil, "gmail", @t1)
+      merge!(operator.tenant, hidden, middle)
+      # L is absorbed by G: L's merge records M's statement (and its source) as
+      # the one that stood, over L's whole chain.
+      golden_address = email("golden-g")
+      golden = project!(reader, golden_address, nil, "slack", @t1)
+      merge!(operator.tenant, reload!(operator.tenant, middle), golden)
+
+      %{"winners" => %{"name" => winner}} =
+        reload!(operator.tenant, middle).merge_provenance
+
+      assert winner["source"] == "hiddensrc"
+
+      # A newer statement the reader can read now holds G's name, so the answer
+      # is given, and L's merge step is in it.
+      project!(reader, golden_address, "Newer Name", "gmail", @t2)
+      assert reload!(operator.tenant, golden).name == "Newer Name"
+
+      {explanation, result} = explanation!(reader, golden, "name")
+
+      assert survivorship?(explanation)
+
+      assert [merge] =
+               Enum.filter(steps(explanation, :used), &(&1.activity == "mdm_merge:" <> middle.id))
+
+      assert merge.summary =~ "the merged record's name stood"
+      assert merge.summary =~ "without a source"
+      refute inspect(result) =~ "hiddensrc"
+      refute inspect(result) =~ hidden.id
+      refute inspect(result) =~ "Hidden Name"
+      # M competed unseen: the answer says so, naming nothing.
+      assert [_gap] = gaps(explanation, :unreadable)
+    end
+
     test "every merged record readable: no unreadable gap", %{operator: operator} do
       reader = reader!(operator, steward_grants())
       survivor = project!(reader, email("mine-too"), "Mine Too", "gmail", @t1)
@@ -260,6 +352,33 @@ defmodule AshEnterprise.Provenance.GoldenValueTest do
       refute inspect(result) =~ source_object_id
       # The projector is not a record: it is named.
       assert Enum.any?(steps(explanation, :was_attributed_to), &(&1.agent_label == @projector))
+    end
+
+    test "a source whose read errors is a failed gap, not unreadable", %{operator: operator} do
+      reader = reader!(operator, steward_grants())
+      source_object_id = Ash.UUID.generate()
+
+      person =
+        project!(reader, email("source-errors"), "Sourced Again", "gmail", @t1, %{
+          statement_source_object_id: source_object_id,
+          statement_projector: @projector
+        })
+
+      # The host registry, except that the source object's read errors.
+      assert {:ok, %{explanation: explanation} = result} =
+               Provenance.Walk.explain("#{Provenance.base()}/person/#{person.id}#name",
+                 actor: reader.actor,
+                 tenant: reader.tenant,
+                 registry: AshEnterprise.Provenance.GoldenValueTest.FailingSourceRegistry
+               )
+
+      assert survivorship?(explanation)
+      assert [failed] = gaps(explanation, :failed)
+      assert failed.summary =~ "could not be read"
+      assert gaps(explanation, :unreadable) == []
+      refute Enum.any?(explanation.steps, &(&1.relation == :had_primary_source))
+      refute inspect(result) =~ source_object_id
+      refute inspect(result) =~ "storage unavailable"
     end
 
     test "a hidden value passes to the generic explainers, which mask it" do

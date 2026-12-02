@@ -7,8 +7,9 @@ defmodule AshEnterprise.Provenance.Calculations.WhyLink do
       calculate :name_why_url, :string, {WhyLink, field: :name}
       calculate :name_why, :string, {WhyLink, field: :name, text: "Where it came from"}
 
-  With `:text` the value is that text (a link field's own value), without it
-  the URL (the field its `link_url` names). Both are `nil`, so the link is not
+  With `:text` the value is that text (a link field's own value), in the
+  reader's locale from the provenance catalog (mark it there with
+  `dgettext_noop`), without it the URL (the field its `link_url` names). Both are `nil`, so the link is not
   offered, unless the reader has the steward's Why turned on
   (`ont_steward_why`) and the Why page open (`ont_why`). A flag offers a link
   and authorizes nothing: the page answers as the reader, through the policies
@@ -48,8 +49,12 @@ defmodule AshEnterprise.Provenance.Calculations.WhyLink do
     end
   end
 
+  # The text in the reader's locale: a resource marks it for the provenance
+  # catalog with `dgettext_noop`, and it is translated here, where it is shown.
   defp value(record, type, opts) do
-    if is_binary(opts[:text]), do: opts[:text], else: url(record, type, opts[:field])
+    if is_binary(opts[:text]),
+      do: Gettext.dgettext(AshEnterpriseWeb.Gettext, "provenance", opts[:text]),
+      else: url(record, type, opts[:field])
   end
 
   defp url(record, type, field) do

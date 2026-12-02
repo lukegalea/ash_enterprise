@@ -13,7 +13,9 @@ defmodule AshEnterpriseWeb.A2ui.StewardWhyTest do
 
   use AshEnterpriseWeb.ConnCase, async: false
 
-  import AshEnterprise.Mdm.TestSupport, only: [staged_candidate!: 4]
+  import AshEnterprise.Mdm.TestSupport,
+    only: [staged_candidate!: 4, draft_host_mapping!: 2, activate_host_mapping!: 3]
+
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1, member!: 3, actor: 1]
   import Phoenix.LiveViewTest
 
@@ -154,6 +156,110 @@ defmodule AshEnterpriseWeb.A2ui.StewardWhyTest do
     end)
   end
 
+  # The assistant's `explain` tool on /mcp, by address: its rows, or [] when it
+  # answers only that there is no such value for this reader.
+  defp mcp_rows(user, address) do
+    {:ok, token, _claims} = AshAuthentication.Jwt.token_for_user(user)
+
+    build_conn()
+    |> put_req_header("content-type", "application/json")
+    |> put_req_header("authorization", "Bearer " <> token)
+    |> post("/mcp", %{
+      "jsonrpc" => "2.0",
+      "id" => 1,
+      "method" => "tools/call",
+      "params" => %{"name" => "explain", "arguments" => %{"input" => %{"address" => address}}}
+    })
+    |> json_response(200)
+    |> case do
+      %{"result" => %{"isError" => false, "content" => [%{"text" => text}]}} ->
+        text |> JSON.decode!() |> List.wrap()
+    end
+  end
+
+  # A candidate scored under an active rule set's batch: a staged row whose
+  # address equals the golden's, so the two compared emails share a digest.
+  defp scored_candidate!(operator, owner, address) do
+    tenant = operator.tenant
+
+    MatchRuleSet
+    |> Ash.Changeset.for_create(
+      :draft,
+      %{
+        golden_resource: "AshEnterprise.Canonical.Person",
+        rules: [
+          %{"name" => "email_exact", "kind" => "exact", "fields" => ["email"], "weight" => 1.0}
+        ]
+      },
+      tenant: tenant,
+      authorize?: false
+    )
+    |> Ash.create!()
+    |> Ash.Changeset.for_update(:activate, %{}, tenant: tenant, authorize?: false)
+    |> Ash.update!()
+
+    golden =
+      Person
+      |> Ash.Changeset.for_create(:upsert_from_source, %{
+        name: "Digest Golden",
+        email: address,
+        owner_id: owner.user.id,
+        owning_business_unit_id: owner.user.owning_business_unit_id
+      })
+      |> Ash.create!(tenant: tenant, authorize?: false)
+
+    {:ok, source_record} =
+      AshEnterprise.Mdm.Landing.land_row(
+        tenant,
+        "acme_contacts",
+        %{"Full Name" => "Digest Staged", "Email" => address},
+        row_key: "steward-why-#{System.unique_integer([:positive])}"
+      )
+
+    mapping = activate_host_mapping!(draft_host_mapping!(tenant, []), tenant, operator.user)
+
+    batch =
+      ImportBatch
+      |> Ash.Changeset.for_create(:open, %{mapping_id: mapping.id, source_slug: "acme_contacts"},
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+    staged =
+      StagedRecord
+      |> Ash.Changeset.for_create(
+        :stage,
+        %{
+          batch_id: batch.id,
+          source_record_id: source_record.id,
+          mapped: %{"name" => "Digest Staged", "email" => address}
+        },
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+    MatchCandidate
+    |> Ash.Changeset.for_create(:create, %{
+      staged_record_id: staged.id,
+      golden_resource: "AshEnterprise.Canonical.Person",
+      golden_id: golden.id,
+      score: Decimal.new("0.91"),
+      explanation: %{"email_exact" => %{"c" => "1", "w" => "1.0"}}
+    })
+    |> Ash.create!(tenant: tenant, authorize?: false)
+  end
+
+  # Each compared value's keyed digest prefix in the rows, by side.
+  defp digest_prefixes(rows) do
+    for row <- rows,
+        from = row["from"] || "",
+        [_, prefix] <- [Regex.run(~r/keyed digest ([0-9a-f]{8})\)/, from)],
+        [_, side] <- [Regex.run(~r/side=(\w+)/, from)],
+        do: {side, prefix}
+  end
+
   describe "with a flag off there is no link" do
     test "both off", %{steward: steward, golden: golden, candidate: candidate} do
       golden = golden_detail(steward, golden)
@@ -275,6 +381,64 @@ defmodule AshEnterpriseWeb.A2ui.StewardWhyTest do
       # One statement stands and is the value; the other is named only by its
       # source and date.
       refute inspect(rows) =~ "First Statement" and inspect(rows) =~ "Second Statement"
+    end
+
+    test "the link texts are in the reader's language", %{
+      steward: steward,
+      golden: golden,
+      candidate: candidate
+    } do
+      Gettext.with_locale(AshEnterpriseWeb.Gettext, "fr", fn ->
+        golden = golden_detail(steward, golden)
+        candidate = candidate_detail(steward, candidate)
+
+        for text <- [golden["name_why"], golden["email_why"], candidate["score_why"]] do
+          assert is_binary(text)
+          refute text in ["Where it came from", "Why it scored this"]
+        end
+
+        assert golden["name_why"] ==
+                 Gettext.dgettext(AshEnterpriseWeb.Gettext, "provenance", "Where it came from")
+
+        assert candidate["score_why"] ==
+                 Gettext.dgettext(AshEnterpriseWeb.Gettext, "provenance", "Why it scored this")
+      end)
+    end
+
+    test "a compared value shows its keyed digest's prefix, the same on the page and on /mcp" do
+      operator = tenant!(operator?: true)
+      turn_on!(operator, "ont_why")
+      turn_on!(operator, "ont_steward_why")
+
+      steward =
+        member!(operator, "Digest steward", [
+          {MatchCandidate, :read, :global},
+          {StagedRecord, :read, :global},
+          {ImportBatch, :read, :global},
+          {MatchRuleSet, :read, :global},
+          {Person, :read, :basic}
+        ])
+
+      address = "digest-#{System.unique_integer([:positive])}@example.test"
+      candidate = scored_candidate!(operator, steward, address)
+      link = href(candidate_detail(steward, candidate), "score_why")
+
+      page = follow(steward.user, link)
+      mcp = mcp_rows(steward.user, address(link))
+
+      # One prefix per side for the one rule, equal because the addresses are.
+      assert [{"golden", prefix}, {"staged", prefix}] = page |> digest_prefixes() |> Enum.sort()
+      assert Enum.sort(digest_prefixes(mcp)) == Enum.sort(digest_prefixes(page))
+
+      for rows <- [page, mcp] do
+        refute inspect(rows) =~ address
+        refute inspect(rows) =~ ~r/[0-9a-f]{64}/
+      end
+
+      # Someone who may not read the candidate sees no digest at all.
+      outsider = member!(operator, "Digest outsider", [{Person, :read, :basic}])
+      assert follow(outsider.user, link) == []
+      refute inspect(mcp_rows(outsider.user, address(link))) =~ "keyed digest"
     end
 
     test "a link followed by a person who may not read the record answers nothing", %{

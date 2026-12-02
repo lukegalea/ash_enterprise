@@ -10,7 +10,10 @@ defmodule AshEnterprise.Provenance.Why do
   kind), `what` (the relation in words), `granularity`, and, when there is one,
   `value`, `masked?` (true when `value` is the masked text),
   `by`, `on_behalf_of`, `at`, `summary`, `plan`, `context`, `integrity`,
-  `from`, `activity` and `correlation_id`.
+  `from`, `activity` and `correlation_id`. A compared value named by a keyed
+  digest shows the digest's first eight hex characters in its `from`, labelled
+  as a keyed digest, so two equal compared values read as equal; never the
+  value.
 
   ## What a row never does
 
@@ -109,11 +112,27 @@ defmodule AshEnterprise.Provenance.Why do
   defp of(%Gap{}), do: nil
 
   defp ref(%Address{} = address), do: Address.to_iri(address)
-  defp ref(%EntityRef{resource: type, id: id}), do: type <> ":" <> Address.encode_id(id)
+
+  defp ref(%EntityRef{resource: type, id: id} = entity),
+    do: type <> ":" <> Address.encode_id(id) <> digest(entity)
+
+  # A value named by a keyed digest (a match's compared value) carries the
+  # digest's first eight hex characters, so a reader can see that two compared
+  # values are equal. Never the value, and never the whole digest.
+  defp digest(%EntityRef{content_digest: %{digest: hex}}) when is_binary(hex) do
+    if Regex.match?(~r/\A[0-9a-f]{8}/, hex),
+      do:
+        " (" <>
+          dgettext("provenance", "keyed digest %{prefix}", prefix: String.slice(hex, 0, 8)) <>
+          ")",
+      else: ""
+  end
+
+  defp digest(%EntityRef{}), do: ""
 
   # Where a step's answer came from: an antecedent's address, or, for a step
   # that used a record (a recipe step's standing grant), that record's
-  # reference (`"<type>:<id>"`).
+  # reference (`"<type>:<id>"`, with a keyed digest's prefix when it has one).
   defp from(%Step{antecedent: %Address{} = antecedent}), do: ref(antecedent)
   defp from(%Step{relation: :used, entity: %EntityRef{} = entity}), do: ref(entity)
   defp from(%Step{}), do: nil

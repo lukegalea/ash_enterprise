@@ -26,7 +26,9 @@ defmodule AshEnterprise.Provenance.Explainers.MatchScore do
       reader who may read one (`AshEnterprise.Provenance.Walk.receipt/2`). The
       erase deleted the staged rows that carried the person's address, so a
       staged row gone beside an erased golden is `:erased` too, and the answer
-      is that one gap;
+      is that one gap. A staged row still there that the reader may not read
+      stays `:unreadable`: whether it exists is the one thing asked with
+      authorization off;
     * a golden's value the reader may not see is shown as masked.
 
   The golden side is compared as the rules read it from the record
@@ -38,9 +40,12 @@ defmodule AshEnterprise.Provenance.Explainers.MatchScore do
   A compared value is named by an HMAC keyed under the golden person's erasure
   scope (`AshEnterprise.Erasure.Crypto.derive_key/2` under its own label), on
   both sides of the pair, so equal compared values show equal digests. Once
-  that scope is shredded nobody can recompute one, and every compared value is
-  `:erased` instead. A golden the reader may not read lends no key: its pair's
-  compared values are named without a digest.
+  that scope is shredded nobody can recompute one: a compared value on a
+  record still there (a staged row with an address of its own) is named
+  without a digest, and its step says it cannot be named because its key went
+  with the erased golden; it is not reported as erased. A golden the reader
+  may not read lends no key: its pair's compared values are named without a
+  digest.
   """
 
   @behaviour AshEnterprise.Provenance.Explainer
@@ -119,15 +124,27 @@ defmodule AshEnterprise.Provenance.Explainers.MatchScore do
 
   # Erasing a person deletes the staged rows that carried their address, so a
   # staged row gone beside an erased golden was erased with them, and so was
-  # what the score compared: the batch (and its rule set) is out of reach.
+  # what the score compared: the batch (and its rule set) is out of reach. A
+  # staged row the reader may not read reads the same as a gone one, so whether
+  # it is still there is asked with authorization off, and only that is asked:
+  # still there, it is `:unreadable`, as it was before the erase.
   defp staged_and_rule_set(candidate, golden, ctx) do
     case {golden, staged(candidate.staged_record_id, ctx)} do
       {{:erased, _receipt} = erased, {:unreadable, nil}} ->
-        {erased, erased}
+        if staged_exists?(candidate.staged_record_id, ctx),
+          do: {:unreadable, :unreadable},
+          else: {erased, erased}
 
       {_golden, {staged, staged_record}} ->
         {staged, rule_set(candidate, staged_record, ctx)}
     end
+  end
+
+  # Only whether the row exists: nothing of it is read or returned.
+  defp staged_exists?(id, ctx) do
+    StagedRecord
+    |> Ash.Query.filter(id == ^id)
+    |> Ash.exists?(tenant: ctx.tenant, authorize?: false)
   end
 
   defp staged(nil, _ctx), do: {nil, nil}

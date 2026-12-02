@@ -62,6 +62,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
   alias AshProvenance.{Address, Gap, Plan, Step}
 
   @fields [:name, :email]
+  @not_there [Ash.Error.Query.NotFound, Ash.Error.Query.InvalidFilterValue]
 
   @impl true
   def explain(%{resource: Person, field: field, value: value, record: record} = subject, ctx)
@@ -131,7 +132,8 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
         readable?: &readable?(&1, ctx)
       )
 
-    {merge_steps, merge_gaps} = merges(absorbed, subject, attribute, ctx)
+    read_ids = MapSet.new(statements, & &1.id)
+    {merge_steps, merge_gaps} = merges(absorbed, subject, attribute, read_ids, ctx)
 
     {written, correlation_ids} =
       written(Map.get(standing.statements, attribute), subject, ctx)
@@ -219,13 +221,49 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
 
   defp holds?(%{field: :name, record: golden}, value, _ctx), do: value == golden.name
 
-  # A record an origin names is readable when the reader's own read of it finds it.
+  # A record an origin names is readable when the reader's own read of it finds
+  # it. A refused read and a missing row are both `false` (a `:unreadable` gap
+  # that names nothing, as the walk reads them); a read that errored is
+  # `{:error, :failed}`, a `:failed` gap, never passed off as "not yours".
   defp readable?(%Address{type: type} = address, ctx) do
     case ctx.registry.resource(type) do
-      {:ok, resource} -> match?({:ok, _subject}, Walk.read_subject(address, resource, ctx))
+      {:ok, resource} -> origin_read(address, resource, ctx)
       :error -> false
     end
   end
+
+  # The reader's read through the resource's primary read, as
+  # `Walk.read_subject/3` reads it, but telling an error apart from a refusal or
+  # no row (the walk answers all three as one NotFound). A key the address cannot
+  # name on its own is the walk's to read.
+  defp origin_read(%Address{id: id} = address, resource, ctx) do
+    case Ash.Resource.Info.primary_key(resource) do
+      [key] when is_binary(id) -> read_by_key(resource, key, id, ctx)
+      _composite_key -> match?({:ok, _subject}, Walk.read_subject(address, resource, ctx))
+    end
+  end
+
+  defp read_by_key(resource, key, id, ctx) do
+    primary = Ash.Resource.Info.primary_action(resource, :read).name
+
+    resource
+    |> Ash.Query.for_read(primary, %{}, actor: ctx.actor, tenant: ctx.tenant)
+    |> Ash.Query.filter_input(%{key => id})
+    |> Ash.read(actor: ctx.actor, tenant: ctx.tenant)
+    |> case do
+      {:ok, [_record]} -> true
+      {:ok, _none} -> false
+      {:error, error} -> if refused?(error), do: false, else: {:error, :failed}
+    end
+  end
+
+  # Refused, or not there (a missing row, or an id that cannot name one).
+  defp refused?(%Ash.Error.Forbidden{}), do: true
+
+  defp refused?(%Ash.Error.Invalid{errors: [_ | _] = errors}),
+    do: Enum.all?(errors, &match?(%{__struct__: s} when s in @not_there, &1))
+
+  defp refused?(_error), do: false
 
   # -- What the host recorded beside the statements -----------------------
 
@@ -262,19 +300,19 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
   # Each merge into the golden, as the merge recorded it (`merge_provenance`):
   # which side's statement stood for this field, under which strategy and rule
   # set. A merged person who was erased is an `:erased` gap: the erase blanked
-  # what the merge recorded.
-  defp merges(absorbed, subject, attribute, ctx) do
+  # what the merge recorded. `read_ids` are the statements the reader read.
+  defp merges(absorbed, subject, attribute, read_ids, ctx) do
     absorbed
     |> Enum.sort_by(& &1.id)
     |> Enum.reduce({[], []}, fn person, {steps, gaps} ->
-      case merge(person, subject, attribute, ctx) do
+      case merge(person, subject, attribute, read_ids, ctx) do
         {:step, step} -> {steps ++ [step], gaps}
         {:gap, gap} -> {steps, gaps ++ [gap]}
       end
     end)
   end
 
-  defp merge(person, subject, attribute, ctx) do
+  defp merge(person, subject, attribute, read_ids, ctx) do
     provenance = person.merge_provenance || %{}
 
     cond do
@@ -288,7 +326,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
          )}
 
       is_map(get_in(provenance, ["winners", attribute])) ->
-        {:step, merge_step(person, provenance, attribute, subject, ctx)}
+        {:step, merge_step(person, provenance, attribute, subject, read_ids, ctx)}
 
       true ->
         {:gap,
@@ -300,7 +338,7 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
     end
   end
 
-  defp merge_step(person, provenance, attribute, subject, ctx) do
+  defp merge_step(person, provenance, attribute, subject, read_ids, ctx) do
     winner = provenance["winners"][attribute]
 
     Step.new!(
@@ -309,11 +347,15 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
       activity: "mdm_merge:" <> to_string(person.id),
       plan: merge_plan(provenance, ctx),
       granularity: :record,
-      summary: merge_summary(winner, attribute, provenance)
+      summary: merge_summary(winner, attribute, provenance, read_ids)
     )
   end
 
-  defp merge_summary(winner, attribute, provenance) do
+  # The merge recorded the winning statement's source over the loser's whole
+  # chain, which can hold a record the reader may not read. The source is
+  # named only when the reader read that statement; otherwise the merged
+  # record's value stood without a source.
+  defp merge_summary(winner, attribute, provenance, read_ids) do
     side =
       case winner["winner"] do
         "survivor" -> "this record's #{attribute} stood"
@@ -321,7 +363,13 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
         _neither -> "neither record held a #{attribute}"
       end
 
-    source = if is_binary(winner["source"]), do: ", from #{winner["source"]}", else: ""
+    source =
+      cond do
+        not is_binary(winner["source"]) -> ""
+        MapSet.member?(read_ids, winner["assertion_id"]) -> ", from #{winner["source"]}"
+        true -> ", without a source"
+      end
+
     policy = if provenance["rule_set_id"], do: "", else: "; no rule set, the default policy"
 
     "merged into this record: #{side} (#{winner["strategy"] || "non_null"}#{source})#{policy}"
