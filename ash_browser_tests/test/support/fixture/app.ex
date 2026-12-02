@@ -688,6 +688,15 @@ defmodule AshBrowserTests.Fixture.Router do
     live("/fetches-500", PlainLive)
     get("/boom", PageController, :boom)
     get("/ok", PageController, :ok)
+
+    # The door and the API a deployment offers operated mode (`OperatedServer`).
+    get("/sign-in", OperatedController, :sign_in_form)
+    post("/sign-in", OperatedController, :sign_in)
+  end
+
+  scope "/operated", AshBrowserTests.Fixture do
+    post("/begin", OperatedController, :begin)
+    post("/finish", OperatedController, :finish)
   end
 end
 
@@ -731,6 +740,7 @@ defmodule AshBrowserTests.Fixture.Endpoint do
     only: ~w(socket_tracing.js)
   )
 
+  plug(Plug.Parsers, parsers: [:urlencoded, :json], json_decoder: Jason)
   plug(Plug.Session, @session_options)
   plug(AshBrowserTests.Fixture.Router)
 end
