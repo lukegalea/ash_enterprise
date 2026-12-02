@@ -27,8 +27,8 @@ defmodule AshEnterprise.Surfaces.Doors do
       page and never authorizes it: the page reads as the actor, through the
       policies of every record it asks about.
     * `:guide` — a guide's door, which needs its journey: the reader can open
-      every surface the journey's main persona acts on
-      (`AshEnterprise.Journeys.Audience`). `AshEnterprise.Surfaces.open?/2` checks
+      every surface the journey's main persona acts on, or opens when it acts on
+      none (`AshEnterprise.Journeys.Audience`). `AshEnterprise.Surfaces.open?/2` checks
       it; on its own, without a journey, it admits nobody.
 
   Reads the actor's precomputed `ActorContext` (attached once per request or
