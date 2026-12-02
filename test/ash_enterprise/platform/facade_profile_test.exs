@@ -18,7 +18,7 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
   alias AshEnterprise.Credentialing.{Credential, VerifiableCredential}
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Test.DailyFixtures
-  alias AshEnterprise.Test.Facades.WorkItem
+  alias AshEnterprise.Test.Facades.{Pace, WorkItem}
 
   @number_key "AshEnterprise.Credentialing.Credential#number"
   @provenance ~w(created_on modified_on created_by_id modified_by_id created_on_behalf_by_id
@@ -213,6 +213,34 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
 
       assert {:error, error} = write(WorkItem, :finish, ctx.admin, %{id: task.id})
       assert Exception.message(error) =~ "only an open task can be marked done"
+    end
+
+    test "an error raised after the source update leaves the source unchanged and writes no audit row",
+         ctx do
+      task = task!(ctx.admin, "Thirty minutes")
+      before = events_for(task, ctx.admin)
+
+      # `:set_estimate` stores 30, then the updated row raises in `per_hour`'s lens.
+      result =
+        try do
+          write(Pace, :set_effort, ctx.admin, %{id: task.id, effort_minutes: 30})
+        rescue
+          error -> {:raised, error}
+        end
+
+      refute match?({:ok, _}, result)
+      assert inspect(result) =~ "ArithmeticError"
+
+      assert %{estimated_minutes: nil} = Ash.get!(Task, task.id, as(ctx.admin))
+      assert events_for(task, ctx.admin) == before
+
+      # The same write without the failure commits, with its one audit row.
+      assert %{effort_minutes: 45, per_hour: 4} =
+               write!(Pace, :set_effort, ctx.admin, %{id: task.id, effort_minutes: 45})
+
+      assert %{estimated_minutes: 45} = Ash.get!(Task, task.id, as(ctx.admin))
+      assert [%{action: action}] = events_for(task, ctx.admin) -- before
+      assert to_string(action) == "set_estimate"
     end
 
     test "a viewer who cannot read the row writes nothing", ctx do

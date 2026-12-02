@@ -562,6 +562,9 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
   and a difference in either direction fails the compile. Declaring
   sensitivity the source does not claim hides data the caller may filter on;
   missing it publishes a secret the source had decided to protect.
+- A facade attribute is no more public than what its lens reads: a
+  `public? true` attribute over a private source field fails the compile. Make
+  the facade attribute private (`public? false`, Ash's default) instead.
 - To let a caller write a value rather than name an action (a status, say),
   declare a `write` per value and a `route` over them with `because:`. A value
   no write sets is then refused with that reason, naming the attribute and
@@ -574,10 +577,12 @@ the owned table, key indexes, view and `INSTEAD OF` triggers.
 - On a facade, offset pagination only and no count (Ash reports none for a
   manual read), `as_of` is read-only and refused on every write, and one
   write is one source action — `sets:` is checked at compile time against
-  what the source action actually sets, so the source's guards see the row
-  as it is. `query.filter` travels whole to the source, policy filter
+  what the source action actually sets (a change with a `where:` does not
+  count), so the source's guards see the row as it is. A write runs in one
+  transaction over the source's data layer: an error after the source update
+  rolls it back. `query.filter` travels whole to the source, policy filter
   included: a filter the caller cannot read matches nothing, and a sort by
-  one is refused.
+  one, or a calculation loaded over one, is refused.
 - A hop chain over a facade source is read hop by hop
   (`AshStrangler.Facade.Info.hops/1`): one `%Facade.Hop{}` per hop, with the
   hop's own mapping version, dataset and edges. No hop trusts the description

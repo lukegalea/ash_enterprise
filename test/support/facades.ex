@@ -9,6 +9,7 @@ defmodule AshEnterprise.Test.Facades do
 
   resources do
     resource AshEnterprise.Test.Facades.WorkItem
+    resource AshEnterprise.Test.Facades.Pace
   end
 end
 
@@ -107,6 +108,52 @@ defmodule AshEnterprise.Test.Facades.WorkItem do
         "Sealed under the source's erasure scope; a value computed in the BEAM stays the source's."
 
     write :finish, via: :complete, sets: [state: :finished]
+    write :set_effort, via: :set_estimate, accepts: [:effort_minutes]
+  end
+end
+
+defmodule AshEnterprise.Test.Facades.Pace do
+  @moduledoc """
+  A failure injected after the source update, for the write's transaction: `per_hour`
+  divides by the estimate less thirty minutes, so it raises for a thirty-minute task.
+  Setting the effort to 30 runs `:set_estimate` on the task, then raises while the
+  updated row goes back through the lenses.
+  """
+
+  use AshEnterprise.Platform.Resource,
+    domain: AshEnterprise.Test.Facades,
+    facade?: true
+
+  @not_here "Not part of this vocabulary."
+
+  attributes do
+    attribute :id, :uuid, primary_key?: true, allow_nil?: false, public?: true
+    attribute :effort_minutes, :integer, public?: true
+    attribute :per_hour, :integer, public?: true
+  end
+
+  facade do
+    source AshEnterprise.Canonical.Task
+
+    map :id, from: :id
+    map :effort_minutes, from: :estimated_minutes
+
+    map :per_hour,
+      from: expr(60 / (estimated_minutes - 30)),
+      read_only?: true,
+      because: "A rate cannot be written back as an estimate."
+
+    for column <- ~w(organization_id owning_team_id owning_user_id owner_type owner_id
+                     owning_business_unit_id version_number import_sequence_number
+                     overridden_created_on modified_on_behalf_by_id created_on_behalf_by_id
+                     modified_by_id created_by_id modified_on created_on inserted_at updated_at
+                     title status due_at scheduled_start_at scheduled_end_at proposer instrument
+                     plan source origin_type origin_id external_system external_id
+                     erasure_scope_id judgment_digests encrypted_commitment
+                     encrypted_evidence)a do
+      hide column, because: @not_here
+    end
+
     write :set_effort, via: :set_estimate, accepts: [:effort_minutes]
   end
 end
