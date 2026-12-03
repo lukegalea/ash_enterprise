@@ -109,6 +109,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     and the page's scroll and focus put back before the step acts, so the
     step's figures are what they are without the check.
 
+    `tours: :all` also checks the tours of a journey the lock does not prove in
+    the run's locale (a new or changed declaration, a new locale), as the
+    declaration gives them now (`AshJourneys.Tour.for_declaration/4`): the run
+    that approves a journey has then checked the tours it proves, which
+    `AshJourneys.Approval` can require (`tours: true`). With `tours: true` such a
+    journey has no tour to check, as a reader is shown none.
+
     Each step then records `tour_checked` in the manifest: `true` only for a
     step whose tour step was checked and held. With `tours: false` the runner
     plays nothing and the manifest has no such key. An operated run, and a
@@ -206,9 +213,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       {tours, opts} = Keyword.pop(opts, :tours, false)
       {evidence, opts} = Keyword.pop(opts, :evidence, false)
 
-      unless is_boolean(tours) do
+      unless tours in [true, false, :all] do
         raise ArgumentError,
-              "AshBrowserTests.Journeys: :tours is true or false, got #{inspect(tours)}"
+              "AshBrowserTests.Journeys: :tours is true, :all or false, got #{inspect(tours)}"
       end
 
       unless is_boolean(evidence) do
@@ -819,12 +826,18 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # and a pseudo-locale run has no proven tour.
     defp tours!(run) do
       if tours?(run),
-        do: %{run | tours: Tours.load!(run.context[:journeys_root] || File.cwd!())},
+        do: %{
+          run
+          | tours:
+              Tours.load!(run.context[:journeys_root] || File.cwd!(),
+                unproven: run.context[:tours] == :all
+              )
+        },
         else: run
     end
 
     defp tours?(%{mode: mode, pseudo?: pseudo?, context: context}),
-      do: mode == :test and not pseudo? and context[:tours] == true
+      do: mode == :test and not pseudo? and context[:tours] in [true, :all]
 
     # What a run that captures evidence records once: the checkout it runs from,
     # read before it writes anything, and the host's stack.

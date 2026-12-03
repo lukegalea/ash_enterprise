@@ -3,7 +3,8 @@ defmodule AshBrowserTests.JourneyToursTest do
   # The tour check (`tours: true`), in a real browser: each tour a reader could
   # be shown is played inside the run and must point at what the step acts on.
   # Tours exist only for proven journeys, so each test approves the journeys it
-  # runs under a fresh project root first (`ApprovedRuns`).
+  # runs under a fresh project root first (`ApprovedRuns`). With `tours: :all`, a
+  # journey the lock does not prove is checked on its declaration's tour.
   use AshBrowserTests.Case, async: true
 
   alias AshBrowserTests.Fixture.ApprovedRuns
@@ -51,8 +52,8 @@ defmodule AshBrowserTests.JourneyToursTest do
 
   # A run that fails raises with its message and the directory it wrote, and
   # its manifest records the failure.
-  defp fails_with(context, ref, root, pattern) do
-    error = assert_raise ExUnit.AssertionError, fn -> run!(context, ref, root, true) end
+  defp fails_with(context, ref, root, pattern, tours \\ true) do
+    error = assert_raise ExUnit.AssertionError, fn -> run!(context, ref, root, tours) end
     assert error.message =~ pattern
     [_, dir] = Regex.run(~r/\(run manifest and figures in (.+)\)$/, error.message)
     {:ok, manifest} = Manifest.read(Path.join(dir, Manifest.file_name()))
@@ -119,6 +120,36 @@ defmodule AshBrowserTests.JourneyToursTest do
 
       assert manifest.status == :passed
       assert Enum.all?(json_steps(manifest), &(&1["tour_checked"] == false))
+    end
+  end
+
+  describe "a journey the lock does not prove, with tours: :all" do
+    @tag browser_context_opts: Journeys.framing("en")
+    test "is checked on the tour its declaration gives, so the run that proves it checked it",
+         context do
+      root = proven(["activate_a_widget"])
+      manifest = run!(context, {Passing, :remove_a_widget, "en"}, root, :all)
+
+      assert manifest.status == :passed
+      assert checked(manifest) == %{"remove" => true}
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "fails on a tour that does not point at what the step acts on", context do
+      # Nothing is approved: with tours: true this run would check nothing.
+      root = proven(["activate_a_widget"])
+
+      manifest =
+        fails_with(
+          context,
+          {MoreJourneys, :misses_a_search_box, "en"},
+          root,
+          ~r/tour of surface gadgets_without_search, at its step needs_it: the tour stopped .* names nothing on the page/,
+          :all
+        )
+
+      assert [_start, needs_it, _after_it] = manifest.steps
+      assert {needs_it.status, needs_it.tour_checked} == {:failed, false}
     end
   end
 

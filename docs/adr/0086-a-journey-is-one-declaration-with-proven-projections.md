@@ -450,3 +450,19 @@ the runner's report alone.
 
 **Applied.** No approved journey's declaration hash moved; the journeys lock is unchanged (format 2). The session door
 adds an audit row the first time an ended session comes back, not on every request.
+
+## Amendment, 2026-12-03 — the run that approves a journey has checked its tours
+
+**Why.** The tour check read a journey's tours under the lock, so a journey not yet proven in a locale had none to
+check: the run that approved a new or changed journey never checked the tours it then proved, and approval did not
+read `tour_checked`.
+
+**Decision.** The Journeys job runs with `tours: :all` (`AshBrowserTests.Journeys`): a journey the lock does not prove
+in the run's locale is checked on the tour its declaration gives now (`AshJourneys.Tour.for_declaration/4`, the same
+steps and anchors, the texts it resolves to now). Approval requires the check (`config :ash_journeys, tours: true`,
+`AshJourneys.Approval.tours_problems/2`): a run in which a step of the main persona on a surface did not record
+`tour_checked: true` is not approvable. A reader is still shown only a proven journey's tour.
+
+**Applied.** No declaration hash moved; the lock keeps format 2. The runs approved before this amendment recorded no
+`tour_checked`; each is approved again from a Journeys run that checked its tours when its journey next changes, and
+"Show me" does not yet refuse a tour whose approved run did not check it.
