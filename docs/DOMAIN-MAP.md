@@ -127,6 +127,7 @@ flowchart LR
   ctx_assistant -->|"3 rels"| ctx_erasure
   ctx_audit -->|"1 rel"| ctx_lineage
   ctx_bpmn -->|"1 rel"| ctx_accounts
+  ctx_bpmn -->|"1 rel"| ctx_execution
   ctx_canonical -->|"5 rels"| ctx_erasure
   ctx_credentialing -->|"1 rel"| ctx_erasure
   ctx_documents -->|"2 rels"| ctx_erasure
@@ -1019,7 +1020,7 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 | `AshEnterprise.Bpmn.Cursor` | — | 0 | 1 |
 | `AshEnterprise.Bpmn.Definition` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Dispatch` | — | 0 | 0 |
-| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 22 |
+| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 28 |
 | `AshEnterprise.Bpmn.Instance` | — | 0 | 4 |
 | `AshEnterprise.Bpmn.ProcessEvent` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Redrive` | — | 0 | 0 |

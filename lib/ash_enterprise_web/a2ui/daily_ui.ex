@@ -713,6 +713,33 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       end
     end
 
+    # The approvals the reader asked for that still wait, and on whom
+    # (`HumanTask.requested_by_me`): where a requester finds their own request,
+    # including one four eyes keeps out of the table above.
+    component :table, :requested_by_me do
+      heading "Requested by me"
+      description "What you asked for that still waits on a decision, and whom it waits on."
+      fields [:subject_label, :standing_status, :name, :waiting_since]
+      read_action :requested_by_me
+      select_context :task
+    end
+
+    # Why the reader may not decide the selected approval, and, when nobody may,
+    # what would unblock it (`AshEnterprise.Execution.Approval.standing/3`, the
+    # rule the decision uses). Drawn only while they may not.
+    component :detail, :standing do
+      context :task
+      lead true
+      visible :standing_blocked
+
+      alert do
+        variant :warning
+        message :standing_note
+        link_href :standing_link
+        link_label :standing_link_label
+      end
+    end
+
     component :detail, :task_detail do
       context :task
 
@@ -787,6 +814,10 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     field :subject_outline do
       label "Outline"
+    end
+
+    field :standing_status do
+      label "Waiting on"
     end
 
     field :name do

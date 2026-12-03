@@ -2947,6 +2947,11 @@ msgid "Request password reset token"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Requested by me"
+msgstr ""
+
+#: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Reset password with token"
 msgstr ""
 
@@ -3627,6 +3632,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:454
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:557
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Table"
@@ -3928,6 +3934,10 @@ msgstr ""
 msgid "Waiting for your approval"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Waiting on"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Waiting on you"
 msgstr ""
@@ -3980,6 +3990,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "What you agree to"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "What you asked for that still waits on a decision, and whom it waits on."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
@@ -4095,10 +4109,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "action item"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-msgid "approval"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1

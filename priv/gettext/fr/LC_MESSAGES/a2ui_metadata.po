@@ -2932,6 +2932,11 @@ msgid "Request password reset token"
 msgstr "Demander un jeton de réinitialisation du mot de passe"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Requested by me"
+msgstr "Mes demandes"
+
+#: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Reset password with token"
 msgstr "Réinitialiser le mot de passe avec un jeton"
 
@@ -3611,6 +3616,7 @@ msgstr "Synthétique"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:454
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:557
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Table"
@@ -3912,6 +3918,10 @@ msgstr "En attente"
 msgid "Waiting for your approval"
 msgstr "En attente de votre approbation"
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Waiting on"
+msgstr "En attente de"
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Waiting on you"
 msgstr "En attente de vous"
@@ -3965,6 +3975,10 @@ msgstr "Ce qui y répondrait"
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "What you agree to"
 msgstr "Ce que vous acceptez"
+
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "What you asked for that still waits on a decision, and whom it waits on."
+msgstr "Ce que vous avez demandé et qui attend encore une décision, et de qui."
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:136
@@ -4079,10 +4093,6 @@ msgstr "prise d’acte"
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "action item"
 msgstr "élément d’action"
-
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-msgid "approval"
-msgstr "approbation"
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 msgid "audit entry"
