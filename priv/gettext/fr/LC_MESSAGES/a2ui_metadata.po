@@ -240,15 +240,15 @@ msgstr "Appliquer"
 msgid "Approval"
 msgstr "Approbation"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Approval binding"
-msgstr "Approbation"
+msgstr "Liaison d’approbation"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Approval digest"
-msgstr "Approbations"
+msgstr "Condensé d’approbation"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Approvals"
@@ -1315,10 +1315,10 @@ msgctxt "one_of:outcome"
 msgid "Escalate"
 msgstr "Escalader"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Escalation"
-msgstr "Évaluation"
+msgstr "Escalade"
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgid "Evaluated at"
@@ -1412,8 +1412,8 @@ msgstr "Signaler un échec"
 msgid "Failed"
 msgstr "Échec"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgctxt "one_of:outcome"
 msgid "Failed"
 msgstr "Échec"
@@ -1735,8 +1735,8 @@ msgstr "Interne"
 msgid "Interpret request"
 msgstr "Interpréter la demande"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Invalid"
 msgstr "Invalide"
@@ -2329,10 +2329,10 @@ msgstr "Ouvrir un lot"
 msgid "Open a person"
 msgstr "Ouvrir une personne"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
-#, fuzzy
 msgid "Open case"
-msgstr "Écarts ouverts"
+msgstr "Cas ouvert"
 
 #: lib/ash_enterprise_web/a2ui/projected_user_ui.ex:1
 msgid "Open gaps"
@@ -2699,11 +2699,11 @@ msgstr "Identifiant de la question"
 msgid "Question proposals"
 msgstr "Propositions de questions"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
-#, fuzzy
 msgid "Questions"
-msgstr "Question"
+msgstr "Questions"
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "Questions an instrument drafts from policy text appear here until a person confirms them."
@@ -2993,11 +2993,11 @@ msgctxt "one_of:status"
 msgid "Retired"
 msgstr "Retiré"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgctxt "one_of:outcome"
 msgid "Retry"
-msgstr "Retirer"
+msgstr "Nouvelle tentative"
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -3183,10 +3183,10 @@ msgctxt "enum:Elixir.AshEnterprise.Accounts.Types.TeamType"
 msgid "Security group"
 msgstr "Groupe de sécurité"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise/canvas/registry.ex:2
-#, fuzzy
 msgid "Seed"
-msgstr "Réussi"
+msgstr "Données initiales"
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgctxt "select_context"
@@ -3333,9 +3333,9 @@ msgstr "Définir l’autorité"
 msgid "Set valid until"
 msgstr "Définir la fin de validité"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Settle"
 msgstr "Régler"
 
@@ -3462,8 +3462,8 @@ msgctxt "one_of:freshness"
 msgid "Stale"
 msgstr "Périmé"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Stale"
 msgstr "Périmée"
@@ -3575,8 +3575,8 @@ msgstr "Abonnement"
 msgid "Subtree"
 msgstr "Sous-arbre"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgctxt "one_of:outcome"
 msgid "Succeeded"
 msgstr "Réussi"
@@ -3816,8 +3816,8 @@ msgctxt "one_of:status"
 msgid "Unknown"
 msgstr "Inconnu"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Unknown secret"
 msgstr "Secret inconnu"
@@ -3869,11 +3869,11 @@ msgstr "Rôle de l’utilisateur"
 msgid "Users"
 msgstr "Utilisateurs"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Valid"
-msgstr "Validé"
+msgstr "Valide"
 
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
