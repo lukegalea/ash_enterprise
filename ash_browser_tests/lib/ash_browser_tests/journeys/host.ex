@@ -52,6 +52,11 @@ defmodule AshBrowserTests.Journeys.Host do
   A correlation id can outlive a step (a LiveView may keep one for its whole
   life), so a row is the proof only when its action, its record and its time
   are the step's.
+
+  It may answer `{:ok, [row_id]}`, the ids of the audit rows it found: a run
+  that captures evidence (`use AshBrowserTests.Journeys, evidence: true`)
+  records them as the step's `audit`. Any other answer is recorded there as
+  unmeasured (`not_recorded`); outside such a run the answer is ignored.
   """
   @callback assert_audit(
               correlation_id :: String.t(),
@@ -121,6 +126,13 @@ defmodule AshBrowserTests.Journeys.Host do
   other answer fails the step. Without it the runner only asks.
   """
   @callback run_scheduled(context :: map()) :: :ok
+
+  @doc """
+  The stack the run's deployment belongs to (a region or a cluster, as the host
+  names its stacks), for a run that captures evidence: its manifest records it
+  as `stack`. Without it, or when it answers `nil`, the manifest has no `stack`.
+  """
+  @callback stack(context :: map()) :: String.t() | nil
 
   # --- Operated mode ------------------------------------------------------------
   #
@@ -195,6 +207,7 @@ defmodule AshBrowserTests.Journeys.Host do
                       visible_data: 1,
                       task: 2,
                       run_scheduled: 1,
+                      stack: 1,
                       operated_begin: 3,
                       operated_sign_in: 4,
                       operated_finish: 4

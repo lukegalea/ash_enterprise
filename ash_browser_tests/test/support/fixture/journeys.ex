@@ -15,6 +15,10 @@ defmodule AshBrowserTests.Fixture.JourneySurfaces do
   def surface(id) when id in [:widgets_swapped, :widgets_doubled, :widgets_untourable],
     do: %{ui: AshBrowserTests.Fixture.Widget}
 
+  def surface(id)
+      when id in [:widgets_evidence, :widgets_evidence_huge, :widgets_evidence_double],
+      do: %{ui: AshBrowserTests.Fixture.Widget}
+
   def surface(:gadgets), do: %{ui: AshBrowserTests.Fixture.Gadget}
   def surface(id) when id in @without, do: %{ui: AshBrowserTests.Fixture.Gadget}
   def surface(:whoami), do: %{ui: nil}
@@ -75,6 +79,9 @@ defmodule AshBrowserTests.Fixture.JourneyHost do
   def path(:widgets_swapped, _bindings), do: "/journey/widgets?swap=1"
   def path(:widgets_doubled, _bindings), do: "/journey/widgets?twice=1"
   def path(:widgets_untourable, _bindings), do: "/journey/widgets?untourable=1"
+  def path(:widgets_evidence, _bindings), do: "/journey/widgets?evidence=1"
+  def path(:widgets_evidence_huge, _bindings), do: "/journey/widgets?evidence=1&huge=1"
+  def path(:widgets_evidence_double, _bindings), do: "/journey/widgets?evidence=1&double=1"
   def path(:gadgets, _bindings), do: "/journey/gadgets"
   def path(:whoami, _bindings), do: "/whoami"
   def path(:console_error, _bindings), do: "/console-error"
@@ -96,12 +103,18 @@ defmodule AshBrowserTests.Fixture.JourneyHost do
   def mask(:as_of), do: "#as-of"
 
   # The fixture has no audit table: the test is told what the runner asked
-  # about, and checks it is what the step traced and did.
+  # about, and checks it is what the step traced and did. A test tagged
+  # `audit_rows: true` is answered with the row the action changed, standing in
+  # for its audit row's id.
   @impl true
-  def assert_audit(correlation_id, acted, _context) do
+  def assert_audit(correlation_id, acted, context) do
     send(self(), {:audit_asserted, correlation_id, acted})
-    :ok
+    if context[:audit_rows], do: {:ok, ["audit-" <> to_string(acted.record.id)]}, else: :ok
   end
+
+  # The stack a test names in its context, as a deployment's would be.
+  @impl true
+  def stack(context), do: context[:stack]
 
   # The gadget the step created: the test's sandbox holds no other test's rows.
   @impl true
@@ -697,6 +710,101 @@ defmodule AshBrowserTests.Fixture.TourJourneys do
       row_action("widgets.activate", on: :widget)
       say("Choose %{action}.", action: ui({:row_action, "widgets.activate"}))
       expect(record: {:widget, active: true})
+    end
+  end
+end
+
+defmodule AshBrowserTests.Fixture.EvidenceJourneys do
+  @moduledoc false
+  # Journeys the evidence tests run by hand with `evidence: true`, on the widgets
+  # page drawn as an A2UI surface (`JourneyWidgetsLive`, `?evidence=1`).
+  use AshJourneys.Journeys,
+    surfaces: AshBrowserTests.Fixture.JourneySurfaces,
+    personas: AshBrowserTests.Fixture.JourneyPersonas,
+    world: AshBrowserTests.Fixture.JourneyWorld
+
+  journey :activate_with_evidence do
+    version(1)
+    kind(:how_to)
+    title("Activate a widget")
+    goal("The widget is active.")
+    outcome("The widget is active, and the viewer saw who they are.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    persona(:viewer, :viewer)
+    world(bind: [widget: {:widget, "Sprocket"}])
+
+    step :activate, as: :admin do
+      open(:widgets_evidence)
+      figure(:before, mask: [{:as_of, width: "6rem"}])
+      row_action("widgets.activate", on: :widget)
+      say("Choose %{action}.", action: ui({:row_action, "widgets.activate"}))
+      expect(trace: [:handle_event, {:ash_action, :activate}], audit: true)
+      expect(record: {:widget, active: true})
+      figure(:activated, frame: {:table, "widgets"}, highlight: {:row, :widget})
+    end
+
+    step :viewer_looks, as: :viewer do
+      open(:whoami)
+      say("The viewer looks.")
+    end
+  end
+
+  journey :fails_with_evidence do
+    version(1)
+    kind(:how_to)
+    title("Fails with evidence")
+    goal("A failed expectation is recorded as failed, and the ones after it as not run.")
+    outcome("The second step never runs.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [widget: {:widget, "Sprocket"}])
+
+    step :expects_too_soon, as: :admin do
+      open(:widgets_evidence)
+      say("The widget is already active, it claims.")
+      expect(trace: [:live_mount])
+      expect(record: {:widget, active: true})
+      expect(trace: [:live_mount])
+    end
+
+    step :never_runs, as: :admin do
+      row_action("widgets.activate", on: :widget)
+      say("Choose %{action}.", action: ui({:row_action, "widgets.activate"}))
+    end
+  end
+
+  journey :sees_a_huge_model do
+    version(1)
+    kind(:how_to)
+    title("Sees a huge model")
+    goal("A data model over the bound is refused by name, never cut.")
+    outcome("The data model is unmeasured.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :look, as: :admin do
+      open(:widgets_evidence_huge)
+      say("The administrator looks.")
+    end
+  end
+
+  journey :sees_a_surface_twice do
+    version(1)
+    kind(:how_to)
+    title("Sees a surface twice")
+    goal("A surface bound twice is not read.")
+    outcome("The snapshot is unmeasured.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    step :look, as: :admin do
+      open(:widgets_evidence_double)
+      say("The administrator looks.")
     end
   end
 end

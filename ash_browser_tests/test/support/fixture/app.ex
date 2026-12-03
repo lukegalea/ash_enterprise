@@ -294,6 +294,21 @@ defmodule AshBrowserTests.Fixture.WidgetsLive do
   end
 end
 
+defmodule AshBrowserTests.Fixture.Seeded do
+  @moduledoc false
+  # Token-shaped values the evidence page shows, built at run time so no source
+  # file holds one: evidence capture must never store them.
+
+  @doc "A JSON Web Token shape: three base64url parts, the first two JSON."
+  def jwt do
+    [~s({"alg":"HS256","typ":"JWT"}), ~s({"sub":"fixture-user"}), "fixture-signature-bytes"]
+    |> Enum.map_join(".", &Base.url_encode64(&1, padding: false))
+  end
+
+  @doc "A payment provider's live secret key shape."
+  def api_key, do: Enum.join(["sk", "live", "Fixture0NotASecret12345"], "_")
+end
+
 defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
   @moduledoc false
   # The widgets as an A2UI table would draw them, from the surface's manifest:
@@ -307,6 +322,13 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
   # (on an empty element, so the runner's own click by name is unchanged), and
   # `?untourable=1` holds the page global Driver.js installs itself as, so a
   # tour never draws.
+  #
+  # `?evidence=1` draws the same page as an A2UI surface would, for evidence
+  # capture: inside a `<main>`, in an `<a2ui-surface>` whose `surface` (id
+  # "widgets", and a data model with `get(path)`) stands in for the one the AshA2ui
+  # hook binds, with a session token shown in it and held in its data model,
+  # which capture must redact. `&huge=1` makes the data model larger than a
+  # snapshot may be; `&double=1` binds the surface twice.
   use Phoenix.LiveView
 
   import Ecto.Query, only: [from: 2]
@@ -326,6 +348,9 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
        swap: params["swap"] == "1",
        twice: params["twice"] == "1",
        untourable: params["untourable"] == "1",
+       evidence: params["evidence"] == "1",
+       huge: params["huge"] == "1",
+       double: params["double"] == "1",
        widgets: widgets,
        confirming: nil,
        as_of: Time.utc_now() |> Time.truncate(:second) |> Time.to_string()
@@ -333,7 +358,51 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
   end
 
   @impl true
-  def render(assigns) do
+  def render(%{evidence: true} = assigns) do
+    ~H"""
+    <main>
+      <a2ui-surface data-surface="widgets" data-model={Jason.encode!(model(@widgets, @huge))}>
+        {widgets(assigns)}
+        <p id="session">Session key: {AshBrowserTests.Fixture.Seeded.jwt()}</p>
+      </a2ui-surface>
+      <a2ui-surface :if={@double} data-surface="widgets" data-model="{}"></a2ui-surface>
+    </main>
+    <script phx-no-curly-interpolation>
+      if (!customElements.get("a2ui-surface")) {
+        customElements.define("a2ui-surface", class extends HTMLElement {
+          get surface() {
+            const el = this
+            const get = (path) => {
+              let value = JSON.parse(el.dataset.model || "null")
+              for (const key of path.split("/").filter(Boolean)) {
+                if (value === null || value === undefined) return undefined
+                value = value[key]
+              }
+              return value
+            }
+            return {id: el.dataset.surface, dataModel: {get}}
+          }
+        })
+      }
+    </script>
+    """
+  end
+
+  def render(assigns), do: widgets(assigns)
+
+  # What the surface's data model holds: the widgets, the settle flags, and the
+  # seeded secrets, one under a secret's name, one only shaped like a key.
+  defp model(widgets, huge) do
+    %{
+      "widgets" => Enum.map(widgets, &%{"name" => &1.name, "active" => &1.active}),
+      "ui" => %{"loading" => false},
+      "api_token" => "fixture-session",
+      "note" => "billing key " <> AshBrowserTests.Fixture.Seeded.api_key()
+    }
+    |> Map.merge(if huge, do: %{"filler" => String.duplicate("x ", 150_000)}, else: %{})
+  end
+
+  defp widgets(assigns) do
     ~H"""
     <h1 id="title">Widgets</h1>
     <p>As of <span id="as-of">{@as_of}</span></p>

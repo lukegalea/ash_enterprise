@@ -48,6 +48,12 @@ defmodule AshEnterprise.Quality do
     * `AshEnterprise.Quality.Comparison`: a suite's runs side by side, candidate by
       candidate, with safety apart from quality (`compare_suite_runs`).
 
+  And the journey runs a browser runner recorded (JRN-88):
+
+    * `AshEnterprise.Quality.JourneyRun`: one kept run of a journey in a locale, whether
+      it is evidence, and the digests of its manifest and figures
+      (`AshEnterprise.Journeys.RunStore`).
+
   Facts about a reply live in `AshEnterprise.SystemOne.Fact`, keyed by
   `subject_term/1` and carrying `digest/1`, as the facts about a code unit
   do (`AshEnterprise.Standards`).
@@ -92,6 +98,10 @@ defmodule AshEnterprise.Quality do
     resource AshEnterprise.Quality.CaseResult do
       define :list_case_results, action: :read
       define :record_case_result_scores, action: :record_scores, args: [:scores]
+    end
+
+    resource AshEnterprise.Quality.JourneyRun do
+      define :list_journey_runs, action: :read
     end
   end
 

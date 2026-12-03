@@ -14,7 +14,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         end
 
     `host` implements `AshBrowserTests.Journeys.Host`. `tours: true` checks the
-    journeys' tours inside each run (see "Tours"). Other options are
+    journeys' tours inside each run (see "Tours"), and `evidence: true` records
+    what each step showed and did (see "Evidence"). Other options are
     `AshBrowserTests.Case`'s; `:timeout` defaults to three minutes. It needs
     `ash_journeys` (an optional dependency of this package), and `ash_a2ui` for a
     journey that acts on A2UI rows.
@@ -113,6 +114,40 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     plays nothing and the manifest has no such key. An operated run, and a
     pseudo-locale run, never check tours.
 
+    ## Evidence
+
+    `evidence: true` (off by default) records, in the run manifest, what each
+    step of the run showed and did, for a reader that judges the journey from
+    its runs (`AshJourneys.RunEvidence`). The manifest then carries `capture`
+    (every kind `AshJourneys.Manifest.capture_kinds/0` names), `tree` (the
+    checkout the run ran from, `AshBrowserTests.Journeys.Evidence.tree/1`) and
+    `stack` (`c:AshBrowserTests.Journeys.Host.stack/1`, when the host names one),
+    and each step that ran:
+
+      * `interactions`: each action the step attempted (`open`, `fill`,
+        `next_step`, `back`, `submit`, `open_row`, `search`, `row_action`), by its
+        node's index in the step's body in the journey's IR, its type, its
+        surface and target (`id`, `form` or `table`, as the IR names them), the
+        record it acted on when there is one, and whether it was `performed` or
+        `failed`. An action after the one that failed was not attempted and is
+        not listed;
+      * `expectations`: each `expect`, `shows` and `task` node of the step's
+        body: `passed`, `failed`, or `not_run` when the step stopped before it;
+      * `audit`: what `c:AshBrowserTests.Journeys.Host.assert_audit/3` answered
+        for each row action and submit it proved (empty when the step expects no
+        audit row);
+      * `snapshot`: once the step is done, the page's path, the accessibility
+        snapshot of the step's surface region and the A2UI data model of its
+        surface (`AshBrowserTests.Journeys.Evidence.snapshot/2`);
+
+    and each figure its `a11y`, the accessibility snapshot of its frame. A value
+    the runner cannot take is recorded as unmeasured, with the reason, and never
+    fails the step. Every text is redacted of token-shaped values and bounded
+    before it is written (`AshJourneys.Manifest.Measurement`).
+
+    Without `evidence: true` the manifest has none of these keys, byte for byte
+    as before. An operated run, and a pseudo-locale run, never capture.
+
     ## The pseudo-locale run
 
     `pseudo_locale: "xx_XA"` adds one more test per journey, which walks it in a
@@ -134,6 +169,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshBrowserTests.Figure
     alias AshBrowserTests.Forms
     alias AshBrowserTests.Journeys.Candidates
+    alias AshBrowserTests.Journeys.Evidence
     alias AshBrowserTests.Journeys.Tours
     alias AshBrowserTests.Journeys.Untranslated
     alias AshBrowserTests.Ledger
@@ -154,6 +190,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
                 Ash,
                 Ash.Resource.Info,
                 AshA2ui.Manifest,
+                AshBrowserTests.Journeys.Evidence,
                 AshStateMachine.Info,
                 PhoenixTest.Playwright
               ]}
@@ -166,10 +203,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       {journeys, opts} = Keyword.pop!(opts, :journeys)
       {pseudo_locale, opts} = Keyword.pop(opts, :pseudo_locale)
       {tours, opts} = Keyword.pop(opts, :tours, false)
+      {evidence, opts} = Keyword.pop(opts, :evidence, false)
 
       unless is_boolean(tours) do
         raise ArgumentError,
               "AshBrowserTests.Journeys: :tours is true or false, got #{inspect(tours)}"
+      end
+
+      unless is_boolean(evidence) do
+        raise ArgumentError,
+              "AshBrowserTests.Journeys: :evidence is true or false, got #{inspect(evidence)}"
       end
 
       opts = Keyword.put_new(opts, :timeout, 180_000)
@@ -186,6 +229,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         for {module, name, locale} <- AshBrowserTests.Journeys.planned(unquote(journeys)) do
           @tag journey: {module, name, locale}
           @tag tours: unquote(tours)
+          @tag evidence: unquote(evidence)
           @tag browser_context_opts: AshBrowserTests.Journeys.framing(locale)
           test "journey #{name} (#{locale})", context do
             AshBrowserTests.Journeys.run!(@journeys_host, context.journey, context)
@@ -688,7 +732,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     """
     @spec run!(module(), {module(), atom(), String.t()}, map()) :: Manifest.t()
     def run!(host, journey_ref, context) do
-      run = new_run(host, journey_ref, context, :test)
+      run = host |> new_run(journey_ref, context, :test) |> evidence!()
       run_id = if run.pseudo?, do: "pseudo-" <> Candidates.run_id(), else: Candidates.run_id()
       claim = Candidates.claim!(File.cwd!(), run_id, run.ir["id"], run.locale)
       run = %{run | dir: claim.dir}
@@ -738,6 +782,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         walked: %{},
         texts: nil,
         tours: nil,
+        tree: nil,
+        stack: nil,
         started_at: nil,
         finished_at: nil
       }
@@ -777,6 +823,43 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp tours?(%{mode: mode, pseudo?: pseudo?, context: context}),
       do: mode == :test and not pseudo? and context[:tours] == true
+
+    # What a run that captures evidence records once: the checkout it runs from,
+    # read before it writes anything, and the host's stack.
+    defp evidence!(run) do
+      cond do
+        not evidence?(run) ->
+          run
+
+        not Code.ensure_loaded?(Evidence) ->
+          raise ArgumentError,
+                "`evidence: true` needs an ash_journeys whose manifests carry evidence " <>
+                  "(AshJourneys.Manifest.Measurement)"
+
+        true ->
+          %{run | tree: Evidence.tree(), stack: stack!(run)}
+      end
+    end
+
+    # Only a run in a seeded world in a declared locale captures evidence.
+    defp evidence?(%{mode: mode, pseudo?: pseudo?, context: context}),
+      do: mode == :test and not pseudo? and context[:evidence] == true
+
+    defp stack!(%{host: host, context: context}) do
+      if function_exported?(host, :stack, 1) do
+        case host.stack(context) do
+          nil ->
+            nil
+
+          stack when is_binary(stack) and stack != "" ->
+            stack
+
+          other ->
+            raise ArgumentError,
+                  "#{inspect(host)}.stack/1 answers a non-empty string or nil, got #{inspect(other)}"
+        end
+      end
+    end
 
     defp preflight!(%{module: module, journey: journey, host: host, locale: locale}) do
       case Preflight.check(module, journey.name, host.manifest_opts(locale)) do
@@ -909,6 +992,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp run_step(run, %Dsl.Step{} = step, surface, n) do
       label = "#{String.pad_leading(Integer.to_string(n), 2, "0")}-#{step.name}"
       {run, tour} = tour_check(run, step, surface)
+      evidence? = evidence?(run)
+      body = if evidence?, do: evidence_body(run, step), else: step.body
 
       acc = %{
         run: run,
@@ -924,17 +1009,24 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         tasks: [],
         shown: [],
         tour_checked: false,
+        on: surface,
+        interactions: [],
+        expectations: [],
+        audits: [],
         started_at: DateTime.utc_now()
       }
 
       {acc, error} =
-        step.body
+        body
         |> with_tour(tour)
         |> Kernel.++([:end_of_step])
         |> Enum.reduce_while({acc, nil}, fn entity, {acc, nil} ->
           case attempt(acc, entity) do
-            {:ok, acc} -> {:cont, {acc, nil}}
-            {:error, error, stacktrace} -> {:halt, {acc, {error, stacktrace}}}
+            {:ok, after_entity} ->
+              {:cont, {observe(after_entity, entity, :ok), nil}}
+
+            {:error, error, stacktrace} ->
+              {:halt, {observe(acc, entity, :error), {error, stacktrace}}}
           end
         end)
 
@@ -957,6 +1049,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         tour_checked: acc.tour_checked,
         error: error && Exception.message(elem(error, 0))
       }
+
+      result = if evidence?, do: Map.merge(result, step_evidence(acc, body)), else: result
 
       failure = error && {label <> " (as #{step.as})", elem(error, 0), elem(error, 1)}
       {result, acc.run, failure}
@@ -997,6 +1091,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           all ++ [{:tour, check}]
       end
     end
+
+    defp acts?({:node, entity, _ref}), do: acts?(entity)
 
     defp acts?(%struct{}),
       do:
@@ -1143,7 +1239,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp act(acc, %Dsl.Open{surface: surface}) do
       acc = confirm_pending(acc)
       conn = PhoenixTest.visit(conn(acc), acc.run.host.path(surface, acc.run.bindings))
-      acc |> put_conn(conn) |> put_walked(%{rows: %{}, forms: %{}})
+      %{acc | on: surface} |> put_conn(conn) |> put_walked(%{rows: %{}, forms: %{}})
     end
 
     defp act(acc, %Dsl.Fill{form: id, values: values}) do
@@ -1233,12 +1329,23 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp act(acc, %Dsl.Expect{} = expect) do
+      acc
+      |> act({:expect_part, :expect, expect})
+      |> expect_shows(expect)
+      |> expect_task(expect)
+    end
+
+    # A run that captures evidence walks an `expect` as the parts the IR has
+    # nodes for (`evidence_body/2`), in the order `act/2` above runs them, so it
+    # can tell which part failed.
+    defp act(acc, {:expect_part, :expect, expect}) do
       acc = confirm_pending(acc)
 
       acc =
         if expect.lands_on do
           path = acc.run.host.path(expect.lands_on, acc.run.bindings)
-          put_conn(acc, PhoenixTest.assert_path(conn(acc), path, timeout: 15_000))
+          conn = PhoenixTest.assert_path(conn(acc), path, timeout: 15_000)
+          %{put_conn(acc, conn) | on: expect.lands_on}
         else
           acc
         end
@@ -1248,9 +1355,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       |> expect_trace(expect)
       |> expect_audit(expect)
       |> expect_record(expect)
-      |> expect_shows(expect)
-      |> expect_task(expect)
     end
+
+    defp act(acc, {:expect_part, :shows, expect}), do: expect_shows(acc, expect)
+    defp act(acc, {:expect_part, :task, expect}), do: expect_task(acc, expect)
+    defp act(acc, {:node, entity, _ref}), do: act(acc, entity)
 
     # The form as the persona has it open, opening it first when it is not.
     defp open_form(acc, id) do
@@ -1397,21 +1506,25 @@ if Code.ensure_loaded?(AshJourneys.Info) do
               "#{inspect(host)} implements no assert_audit/3, so `expect audit: true` cannot be proven"
       end
 
-      for acted <- acc.acted do
-        if acted.record == nil do
-          raise ArgumentError,
-                "expect audit: #{inspect(host)} implements no created/2, so the record " <>
-                  "#{inspect(acted.resource)}.#{acted.action} created is unknown"
+      answers =
+        for acted <- acc.acted do
+          if acted.record == nil do
+            raise ArgumentError,
+                  "expect audit: #{inspect(host)} implements no created/2, so the record " <>
+                    "#{inspect(acted.resource)}.#{acted.action} created is unknown"
+          end
+
+          answer =
+            host.assert_audit(
+              acc.correlation_id,
+              Map.put(acted, :since, acc.started_at),
+              host_context(acc.run, acc.step.as)
+            )
+
+          {acted, answer}
         end
 
-        host.assert_audit(
-          acc.correlation_id,
-          Map.put(acted, :since, acc.started_at),
-          host_context(acc.run, acc.step.as)
-        )
-      end
-
-      acc
+      %{acc | audits: acc.audits ++ answers}
     end
 
     defp expect_record(acc, %Dsl.Expect{record: nil}), do: acc
@@ -1496,17 +1609,23 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           {:error, reason} -> raise "figure #{figure.name} does not decode: #{reason}"
         end
 
-      recorded =
-        struct!(Manifest.Figure,
-          name: Atom.to_string(figure.name),
-          file: file,
-          file_sha256: shot.sha256,
-          raster_sha256: Raster.hash(raster),
-          width: raster.width,
-          height: raster.height,
-          settled: shot.settled["settled"] == true,
-          highlight: highlight(acc, conn, figure.highlight, selector, raster)
-        )
+      fields = [
+        name: Atom.to_string(figure.name),
+        file: file,
+        file_sha256: shot.sha256,
+        raster_sha256: Raster.hash(raster),
+        width: raster.width,
+        height: raster.height,
+        settled: shot.settled["settled"] == true,
+        highlight: highlight(acc, conn, figure.highlight, selector, raster)
+      ]
+
+      fields =
+        if evidence?(acc.run),
+          do: fields ++ [a11y: Evidence.region_text(conn, selector, region(figure.frame))],
+          else: fields
+
+      recorded = struct!(Manifest.Figure, fields)
 
       if acc.run.pseudo?, do: assert_translated!(acc, conn, selector, masks, figure)
 
@@ -1525,6 +1644,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       Untranslated.assert_translated!(conn, selector, Enum.map(masks, &elem(&1, 0)), data, where)
     end
+
+    defp region(frame) when frame in [:page, :dialog], do: Atom.to_string(frame)
+    defp region({kind, _id}), do: Atom.to_string(kind)
 
     defp frame_selector(_acc, :page, _key), do: nil
     defp frame_selector(_acc, :dialog, _key), do: @dialog
@@ -1632,6 +1754,130 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp walked(acc), do: Map.get(acc.run.walked, acc.step.as, %{rows: %{}, forms: %{}})
     defp put_walked(acc, walked), do: put_in(acc, [:run, :walked, acc.step.as], walked)
 
+    # --- Evidence ----------------------------------------------------------------------
+
+    @step_evidence [:snapshot, :interactions, :expectations, :audit]
+
+    @interactions [
+      Dsl.Open,
+      Dsl.Fill,
+      Dsl.NextStep,
+      Dsl.Back,
+      Dsl.Submit,
+      Dsl.OpenRow,
+      Dsl.Search,
+      Dsl.RowAction
+    ]
+
+    # The step's body, each entity as `{:node, entity, ref}`, `ref` naming its
+    # node in the step's body in the IR (`%{index:, node:}`, or `nil`), and each
+    # `expect` as its parts. The IR builds one node per entity, except an
+    # `expect` with `shows` or a `task`, whose `shows` and `task` nodes follow
+    # its own (which it has only when it expects anything else).
+    defp evidence_body(run, step) do
+      name = Atom.to_string(step.name)
+      ir_step = Enum.find(run.ir["steps"], &(&1["name"] == name)) || %{"body" => []}
+
+      {body, _rest} =
+        Enum.flat_map_reduce(step.body, Enum.with_index(ir_step["body"]), &evidence_entity/2)
+
+      body
+    end
+
+    defp evidence_entity(%Dsl.Expect{} = expect, nodes) do
+      {own, nodes} = take_node(nodes, "expect")
+      {shows, nodes} = if expect.shows != [], do: take_node(nodes, "shows"), else: {nil, nodes}
+      {task, nodes} = if expect.task, do: take_node(nodes, "task"), else: {nil, nodes}
+
+      parts =
+        [{:node, {:expect_part, :expect, expect}, own}] ++
+          if(expect.shows != [], do: [{:node, {:expect_part, :shows, expect}, shows}], else: []) ++
+          if expect.task, do: [{:node, {:expect_part, :task, expect}, task}], else: []
+
+      {parts, nodes}
+    end
+
+    defp evidence_entity(entity, [{node, index} | rest]),
+      do: {[{:node, entity, %{index: index, node: node}}], rest}
+
+    defp evidence_entity(entity, []), do: {[{:node, entity, nil}], []}
+
+    defp take_node([{%{"type" => type} = node, index} | rest], type),
+      do: {%{index: index, node: node}, rest}
+
+    defp take_node(nodes, _type), do: {nil, nodes}
+
+    # What the entity just attempted adds to the step's evidence.
+    defp observe(acc, {:node, {:expect_part, kind, _expect}, %{index: index}}, outcome) do
+      status = if outcome == :ok, do: "passed", else: "failed"
+      seen = %{"node" => index, "type" => Atom.to_string(kind), "status" => status}
+      %{acc | expectations: acc.expectations ++ [seen]}
+    end
+
+    defp observe(acc, {:node, %struct{} = entity, %{index: index, node: node}}, outcome)
+         when struct in @interactions do
+      interaction =
+        node
+        |> Map.take(["surface", "id", "form", "table"])
+        |> Map.merge(%{
+          "node" => index,
+          "type" => node["type"],
+          "status" => if(outcome == :ok, do: "performed", else: "failed")
+        })
+        |> put_record(acted_record(acc, entity, outcome))
+
+      %{acc | interactions: acc.interactions ++ [interaction]}
+    end
+
+    defp observe(acc, _entity, _outcome), do: acc
+
+    defp acted_record(acc, %Dsl.RowAction{on: binding}, _outcome), do: acc.run.bindings[binding]
+    defp acted_record(acc, %Dsl.OpenRow{on: binding}, _outcome), do: acc.run.bindings[binding]
+
+    defp acted_record(%{acted: [_ | _] = acted}, %Dsl.Submit{}, :ok),
+      do: List.last(acted).record
+
+    defp acted_record(_acc, _entity, _outcome), do: nil
+
+    defp put_record(interaction, %{id: id}) when id != nil,
+      do: Map.put(interaction, "record", to_string(id))
+
+    defp put_record(interaction, _none), do: interaction
+
+    # The step's evidence once it is done: what it attempted and checked, what
+    # the host answered for its audit rows, and what its surface shows now.
+    defp step_evidence(acc, body) do
+      seen = MapSet.new(acc.expectations, & &1["node"])
+
+      not_run =
+        for {:node, {:expect_part, kind, _expect}, %{index: index}} <- body,
+            not MapSet.member?(seen, index),
+            do: %{"node" => index, "type" => Atom.to_string(kind), "status" => "not_run"}
+
+      %{
+        interactions: acc.interactions,
+        expectations: Enum.sort_by(acc.expectations ++ not_run, & &1["node"]),
+        audit:
+          Enum.map(acc.audits, fn {acted, answer} -> Evidence.audit_entry(acted, answer) end),
+        snapshot: Evidence.snapshot(conn(acc), a2ui_surface_id(acc.run, acc.on))
+      }
+    end
+
+    # The A2UI surface id of `surface`, `nil` for a surface with no A2UI UI.
+    defp a2ui_surface_id(run, surface) do
+      registry = Info.surface_registry(run.module)
+
+      case registry.surface(surface) do
+        %{ui: ui} when ui != nil ->
+          AshA2ui.Manifest.for_surface(ui, run.host.manifest_opts(run.locale)).surface_id
+
+        _other ->
+          nil
+      end
+    rescue
+      error -> {:error, "surface #{inspect(surface)}: " <> Exception.message(error)}
+    end
+
     # --- The manifest ------------------------------------------------------------------
 
     @doc false
@@ -1687,7 +1933,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         Enum.map(results, fn result ->
           ran = if result.status == :skipped, do: 0, else: 1
 
-          struct!(Manifest.Step,
+          fields = [
             name: result.name,
             actor: result.actor,
             label: result.label,
@@ -1702,10 +1948,19 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             shown: result.shown,
             tour_checked: if(tours?(run), do: Map.get(result, :tour_checked) == true),
             error: result.error
-          )
+          ]
+
+          # Only a run that captures evidence names its keys, so a manifest
+          # without them is what it was, and an older `ash_journeys` reads it.
+          fields =
+            if evidence?(run),
+              do: fields ++ Enum.map(@step_evidence, &{&1, Map.get(result, &1)}),
+              else: fields
+
+          struct!(Manifest.Step, fields)
         end)
 
-      struct!(Manifest,
+      fields = [
         run_id: claim.run_id,
         commit: commit(),
         journey: run.ir["id"],
@@ -1721,7 +1976,14 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         steps: steps,
         started_at: run.started_at,
         finished_at: run.finished_at
-      )
+      ]
+
+      fields =
+        if evidence?(run),
+          do: fields ++ [capture: Evidence.capture(), tree: run.tree, stack: run.stack],
+          else: fields
+
+      struct!(Manifest, fields)
     end
 
     defp run_status(steps) do
