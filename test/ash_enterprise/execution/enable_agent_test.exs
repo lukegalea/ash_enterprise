@@ -47,6 +47,10 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
              "key" => "assistant",
              "status" => "awaiting_approval",
              "self_approval" => false,
+             # The only administrator, under :standard: nobody may approve it, and
+             # that is said now, not only as a finding.
+             "no_approver" => true,
+             "approver_role" => "Administrator",
              "in_use" => nil
            } = result
 
@@ -63,6 +67,13 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
 
     # Nothing was approved and nobody was given the assistant.
     assert AgentStartGrant |> Ash.read!(authorize?: false, tenant: ctx.tenant) == []
+  end
+
+  test "with another administrator, someone may approve it", %{ctx: ctx} do
+    colleague!(ctx, admin?: true)
+
+    assert {:ok, %{"self_approval" => false, "no_approver" => false}} =
+             Execution.enable_agent_from_code(Agent, opts(ctx))
   end
 
   test "run again, it returns the waiting request instead of asking twice", %{ctx: ctx} do
@@ -152,7 +163,10 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
       assert_received {:mix_shell, :info, [message]}
       assert message =~ "Asked to publish the assistant (version 1)"
       assert message =~ "/app/r/approvals/"
-      assert message =~ "other than the requester"
+      # The only administrator, under :standard: nobody may approve it.
+      assert message =~ "Nobody can approve it"
+      assert message =~ "holds the Administrator role"
+      assert message =~ "cancel this request and run this again"
       assert message =~ "start grant"
 
       Enable.run(args)
@@ -181,6 +195,14 @@ defmodule AshEnterprise.Execution.EnableAgentTest do
       assert_received {:mix_shell, :info, [message]}
       assert message =~ "is already waiting"
       assert message =~ "runs start on version 1"
+    end
+
+    test "with another administrator, it names who approves it", %{ctx: ctx} do
+      colleague!(ctx, admin?: true)
+      Enable.run(["--org", ctx.organization.unique_name, "--as", to_string(ctx.user.email)])
+      assert_received {:mix_shell, :info, [message]}
+      assert message =~ "other than the requester"
+      refute message =~ "Nobody can approve it"
     end
 
     test "a first request names no version in use: nothing runs yet", %{ctx: ctx} do

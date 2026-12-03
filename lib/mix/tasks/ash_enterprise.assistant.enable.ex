@@ -154,6 +154,16 @@ defmodule Mix.Tasks.AshEnterprise.Assistant.Enable do
       "Under this posture you may approve it yourself at the link. " <>
         "The approval is recorded as such."
 
+  # Nobody may decide it as it stands: no other holder of the role, and a posture
+  # that keeps the requester out. Said now, not only as a finding.
+  defp approver(%{"no_approver" => true} = result),
+    do:
+      "Nobody can approve it: under this posture the requester may not, and nobody else " <>
+        "holds the #{result["approver_role"] || "approver"} role. Give that role to another " <>
+        "person, or set the small_team posture (--posture small_team, as the organization's " <>
+        "only administrator), then cancel this request and run this again: a request keeps " <>
+        "the approvers it was opened with."
+
   defp approver(_result),
     do: "An administrator of the organization other than the requester approves it at the link."
 

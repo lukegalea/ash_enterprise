@@ -65,7 +65,10 @@ defmodule AshEnterprise.Bpmn.HumanTask do
            :resolve,
            :settle,
            :answer
-         ]}
+         ]},
+        # Asking for something lets the requester read the approval it waits on,
+        # and nothing more: no act (`RequestedApproval`).
+        AshEnterprise.Security.Checks.RequestedApproval
       ],
       # Deciding is a person's act (ADR 0055, "Approval binding"): neither engine
       # bypass nor a system actor reaches these doors; a candidate's grant does.
@@ -91,6 +94,17 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       public? true
       manual AshEnterprise.Bpmn.Relationships.DelegateCandidates
       description "The people the actor may hand this task to; nobody unless they hold it."
+    end
+
+    # The invocation an approval task decides, when it is one: its subject. The
+    # requester's read grant (`RequestedApproval`) and `:requested_by_me` follow it
+    # to the requester. Nil on every other task.
+    has_one :requested_invocation, AshEnterprise.Execution.Invocation do
+      public? false
+      source_attribute :subject_id
+      destination_attribute :id
+      filter expr(parent(node_id) == "invocation.approval")
+      description "The invocation this approval task decides; nil on every other task."
     end
   end
 
@@ -168,6 +182,53 @@ defmodule AshEnterprise.Bpmn.HumanTask do
               {AshEnterprise.Bpmn.Calculations.ReviewPacket, field: :questions} do
       public? true
       description "An approver's questions to the requester, and the answers."
+    end
+
+    # Where the reader stands on an invocation's approval task
+    # (`AshEnterprise.Execution.Approval.standing/3`), and the words for it. Nil on
+    # every other task, and where the reader may decide it.
+    calculate :approval_standing,
+              :map,
+              AshEnterprise.Bpmn.Calculations.ApprovalStanding do
+      public? false
+      description "Where the reader stands on an invocation's approval task."
+    end
+
+    calculate :standing_note,
+              :string,
+              {AshEnterprise.Bpmn.Calculations.StandingWords, field: :note} do
+      public? true
+
+      description "Why the reader may not decide this approval, and, when nobody may, what would unblock it; nil when they may."
+    end
+
+    calculate :standing_status,
+              :string,
+              {AshEnterprise.Bpmn.Calculations.StandingWords, field: :status} do
+      public? true
+      description "An approval's state as its requester reads it: whom it waits on."
+    end
+
+    calculate :standing_blocked,
+              :boolean,
+              {AshEnterprise.Bpmn.Calculations.StandingWords, field: :blocked} do
+      public? true
+      description "Whether the reader may not decide this waiting approval."
+    end
+
+    calculate :standing_link,
+              :string,
+              {AshEnterprise.Bpmn.Calculations.StandingWords, field: :link} do
+      public? true
+
+      description "When nobody may decide it, the reader's way out: where they give the role to someone else, or cancel the request to ask again."
+    end
+
+    calculate :standing_link_label,
+              :string,
+              {AshEnterprise.Bpmn.Calculations.StandingWords, field: :link_label} do
+      public? true
+      description "The words for `standing_link`."
     end
 
     calculate :subject_label,
@@ -255,6 +316,23 @@ defmodule AshEnterprise.Bpmn.HumanTask do
     read :awaiting_me do
       description "The engine's `:awaiting_actor` (open tasks the actor or one of their teams is a candidate for, claimed tasks they hold, none that excludes them), oldest first."
       prepare AshBpmn.Resources.HumanTask.AwaitingActor
+      prepare build(sort: [inserted_at: :asc, id: :asc])
+    end
+
+    # The approvals the actor asked for that still wait: the approval tasks of the
+    # invocations they requested, oldest first. Read through the grant union, where
+    # `RequestedApproval` lets a requester read them; deciding them is still the
+    # candidates' alone.
+    read :requested_by_me do
+      description "Open and claimed approval tasks of invocations the actor requested, oldest first."
+
+      filter expr(
+               node_id == "invocation.approval" and
+                 subject_type == "Elixir.AshEnterprise.Execution.Invocation" and
+                 status in [:open, :claimed] and
+                 exists(requested_invocation, owner_id == ^actor(:id))
+             )
+
       prepare build(sort: [inserted_at: :asc, id: :asc])
     end
 

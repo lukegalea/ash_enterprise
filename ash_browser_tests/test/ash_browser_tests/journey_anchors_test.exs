@@ -110,6 +110,16 @@ defmodule AshBrowserTests.JourneyAnchorsTest do
            } = Jason.decode!(left)
   end
 
+  @tag browser_context_opts: Journeys.framing("en")
+  test "a page step turns either way, each through its own control", context do
+    manifest = run!(context, :pages_there_and_back)
+    assert manifest.status == :passed
+
+    assert [{"page", "gizmos.page", forward}, {"page", "gizmos.page", back}] = anchored(manifest)
+    assert %{"path" => "/query/page", "before" => "1", "after" => "2"} = forward
+    assert %{"path" => "/query/page", "before" => "2", "after" => "1"} = back
+  end
+
   # Each fails at its second step, naming the reason, and the third never runs.
   for {journey, message} <- [
         lacks_a_tab:

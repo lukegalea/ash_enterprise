@@ -127,6 +127,7 @@ flowchart LR
   ctx_assistant -->|"3 rels"| ctx_erasure
   ctx_audit -->|"1 rel"| ctx_lineage
   ctx_bpmn -->|"1 rel"| ctx_accounts
+  ctx_bpmn -->|"1 rel"| ctx_execution
   ctx_canonical -->|"5 rels"| ctx_erasure
   ctx_credentialing -->|"1 rel"| ctx_erasure
   ctx_documents -->|"2 rels"| ctx_erasure
@@ -1019,7 +1020,7 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 | `AshEnterprise.Bpmn.Cursor` | — | 0 | 1 |
 | `AshEnterprise.Bpmn.Definition` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Dispatch` | — | 0 | 0 |
-| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 22 |
+| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 28 |
 | `AshEnterprise.Bpmn.Instance` | — | 0 | 4 |
 | `AshEnterprise.Bpmn.ProcessEvent` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Redrive` | — | 0 | 0 |
@@ -1519,7 +1520,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_agent` | first-party | git @ c3bd9892 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 57ed315e | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
-| `ash_agent_tools` | first-party dev | git @ a1267855 | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
+| `ash_agent_tools` | first-party dev | git @ 9140b0dd | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ cd122991 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ 24b0c882 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |

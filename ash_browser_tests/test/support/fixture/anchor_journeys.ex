@@ -44,6 +44,33 @@ defmodule AshBrowserTests.Fixture.AnchorJourneys do
     end
   end
 
+  # A page step turns either way, each through its own control.
+  journey :pages_there_and_back do
+    version(1)
+    kind(:how_to)
+    title("Pages there and back")
+    goal("The gizmos are paged forward, then back.")
+    outcome("The list is on its first page again.")
+    locales([:en])
+
+    persona(:admin, :admin)
+
+    world(
+      bind: [alpha: {:gizmo, "Alpha"}, bravo: {:gizmo, "Bravo"}, charlie: {:gizmo, "Charlie"}]
+    )
+
+    step :forward, as: :admin do
+      open(:gizmos)
+      page("gizmos.page", :next)
+      say("The administrator turns to the next page.")
+    end
+
+    step :back, as: :admin do
+      page("gizmos.page", :previous)
+      say("The administrator turns back.")
+    end
+  end
+
   # Journeys that fail at their second step, `needs_it`, each for one reason;
   # the third never runs.
 

@@ -58,6 +58,16 @@ Ranked by how often this codebase has come near them.
    Another exception means editing the script in a reviewed pull request. The
    laws scripts of `ash_rules`, `ash_compliance`, `ash_judgments`, `ash_mdm`
    and `ash_evidence` refuse law-10 entries the same way.
+   The law also flags interpolated atoms (`:"x_#{y}"`, `:'#{y}'`, and keys
+   like `["#{y}": 1]`). At runtime, fix them: explicit clauses or a map over
+   the fixed set. An atom built at compile time from the source (a
+   transformer over declared names, a module attribute over a literal list)
+   carries `# law-10: compile-time — <reason of three or more words>` alone
+   on the line directly above it (`mix format` moves a trailing comment there,
+   so that is the only place it survives), with nothing in between; it covers
+   only that next line, and the judge lists it under `marked`. Compile time only, with a real reason, and
+   never for `String.to_atom` or its relatives. Files under any `test/` path
+   are exempt from the interpolated-atom detectors. See `docs/IRON-LAWS.md`.
 5. **#07, #08, #09: Oban.** Workers declare `unique:`, match string keys in
    `perform/1`, and carry ids, not structs. AshOban triggers already follow
    this; hand-written workers need to follow it too.
