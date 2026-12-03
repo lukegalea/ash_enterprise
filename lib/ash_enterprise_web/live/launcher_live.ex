@@ -98,6 +98,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
         pins: [],
         entries: Shell.surfaces(actor),
         guides: %{},
+        loading: MapSet.new(),
         filter: to_form(%{"q" => ""}, as: :launch),
         shown: nil,
         dev_routes?: Application.get_env(:ash_enterprise, :dev_routes, false)
@@ -142,8 +143,13 @@ defmodule AshEnterpriseWeb.LauncherLive do
   @impl true
   def handle_info(_notification, socket), do: {:noreply, load_signals(socket)}
 
+  # Until every read started on connect has answered, the page says it is busy
+  # (`aria-busy`): what it shows is not yet what it will show.
   @impl true
-  def handle_async(:signals, {:ok, {pulse, brief}}, socket) do
+  def handle_async(name, result, socket),
+    do: {:noreply, socket |> update(:loading, &MapSet.delete(&1, name)) |> loaded(name, result)}
+
+  defp loaded(socket, :signals, {:ok, {pulse, brief}}) do
     signals =
       Enum.reduce(pulse, %{}, fn row, acc ->
         case signal_card(row.signal) do
@@ -154,19 +160,17 @@ defmodule AshEnterpriseWeb.LauncherLive do
       end)
       |> Map.update(:accounts, nil, &ngettext("%{count} linked", "%{count} linked", &1))
 
-    {:noreply, assign(socket, pulse: pulse, brief: brief, signals: signals)}
+    assign(socket, pulse: pulse, brief: brief, signals: signals)
   end
 
   # A summary that could not be read is a quieter card, not a broken page.
-  def handle_async(:signals, {:exit, _reason}, socket), do: {:noreply, socket}
+  defp loaded(socket, :signals, {:exit, _reason}), do: socket
 
-  def handle_async(:pins, {:ok, {:ok, pins}}, socket), do: {:noreply, assign(socket, :pins, pins)}
-  def handle_async(:pins, _failed, socket), do: {:noreply, socket}
+  defp loaded(socket, :pins, {:ok, {:ok, pins}}), do: assign(socket, :pins, pins)
+  defp loaded(socket, :pins, _failed), do: socket
 
-  def handle_async(:guides, {:ok, guides}, socket),
-    do: {:noreply, assign(socket, :guides, guides)}
-
-  def handle_async(:guides, {:exit, _reason}, socket), do: {:noreply, socket}
+  defp loaded(socket, :guides, {:ok, guides}), do: assign(socket, :guides, guides)
+  defp loaded(socket, :guides, {:exit, _reason}), do: socket
 
   # Narrow the grid as the launcher's input narrows its list. `shown` is the
   # matching surface keys, or nil for all of them.
@@ -221,7 +225,10 @@ defmodule AshEnterpriseWeb.LauncherLive do
   defp load_pins(socket) do
     actor = socket.assigns[:current_user]
     opts = [actor: actor, tenant: ActorContext.tenant(actor), authorize?: true]
-    start_async(socket, :pins, fn -> PinnedApp.mine(opts) end)
+
+    socket
+    |> loading(:pins)
+    |> start_async(:pins, fn -> PinnedApp.mine(opts) end)
   end
 
   # The guides verify the lock and the approved runs on every read, so they are
@@ -230,14 +237,19 @@ defmodule AshEnterpriseWeb.LauncherLive do
   defp load_guides(socket) do
     actor = socket.assigns[:current_user]
     locale = Gettext.get_locale(AshEnterpriseWeb.Gettext)
-    start_async(socket, :guides, fn -> Guides.by_surface(locale, actor) end)
+
+    socket
+    |> loading(:guides)
+    |> start_async(:guides, fn -> Guides.by_surface(locale, actor) end)
   end
 
   defp load_signals(socket) do
     actor = socket.assigns[:current_user]
     opts = [actor: actor, tenant: ActorContext.tenant(actor)]
 
-    start_async(socket, :signals, fn ->
+    socket
+    |> loading(:signals)
+    |> start_async(:signals, fn ->
       {:ok, pulse} = Today.pulse(opts)
 
       brief =
@@ -249,6 +261,8 @@ defmodule AshEnterpriseWeb.LauncherLive do
       {pulse, brief}
     end)
   end
+
+  defp loading(socket, name), do: update(socket, :loading, &MapSet.put(&1, name))
 
   defp signal_card(signal) do
     cond do
@@ -262,7 +276,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} page={assigns[:page]} width="max-w-7xl">
-      <div class="space-y-10">
+      <div id="launcher" class="space-y-10" aria-busy={MapSet.size(@loading) > 0 && "true"}>
         <header class="space-y-1">
           <h1 class="font-display text-3xl tracking-tight">{gettext("Key interfaces")}</h1>
           <p class="max-w-3xl text-sm text-foreground/70">
