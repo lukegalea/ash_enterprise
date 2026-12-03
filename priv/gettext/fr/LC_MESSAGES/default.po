@@ -1810,86 +1810,103 @@ msgstr "Montrez-moi"
 msgid "Show me: %{title}"
 msgstr "Montrez-moi : %{title}"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:199
 #, elixir-autogen, elixir-format
 msgid "Cancel this request"
 msgstr "Annuler cette demande"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:191
 #, elixir-autogen, elixir-format
 msgid "Give the %{role} role to someone else"
 msgstr "Attribuer le rôle %{role} à une autre personne"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:137
 #, elixir-autogen, elixir-format
 msgid "Nobody can decide it now. Cancel this request and ask again."
 msgstr "Personne ne peut la décider pour l’instant. Annulez cette demande et refaites-la."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:141
 #, elixir-autogen, elixir-format
 msgid "Nobody can decide it now. Once another person holds the %{role} role, cancel this request and ask again: a request keeps the approvers it was opened with."
 msgstr "Personne ne peut la décider pour l’instant. Dès qu’une autre personne détient le rôle %{role}, annulez cette demande et refaites-la : une demande garde les approbateurs désignés à son ouverture."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:149
 #, elixir-autogen, elixir-format
 msgid "Nobody can decide it now. Once another person holds the %{role} role, or the small-team posture lets the person who asked decide it, cancel this request and ask again: a request keeps the approvers it was opened with."
 msgstr "Personne ne peut la décider pour l’instant. Dès qu’une autre personne détient le rôle %{role}, ou que la posture petite équipe permet à la personne qui a fait la demande de la décider, annulez cette demande et refaites-la : une demande garde les approbateurs désignés à son ouverture."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:107
 #, elixir-autogen, elixir-format
 msgid "The approval posture changed after this was asked for. A request keeps the approvers it was opened with, and you are not one of them."
 msgstr "La posture d’approbation a changé après cette demande. Une demande garde les approbateurs désignés à son ouverture, et vous n’en faites pas partie."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:127
 #, elixir-autogen, elixir-format
 msgid "The person who asked confirms it."
 msgstr "La personne qui a fait la demande la confirme."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:121
 #, elixir-autogen, elixir-format
 msgid "Under the implementation posture the person who asked confirms it themselves."
 msgstr "Avec la posture de mise en œuvre, la personne qui a fait la demande la confirme elle-même."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:164
 #, elixir-autogen, elixir-format
 msgid "Waiting for a holder of the %{role} role"
 msgstr "En attente d’une personne qui détient le rôle %{role}"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:161
 #, elixir-autogen, elixir-format
 msgid "Waiting for the person who asked"
 msgstr "En attente de la personne qui a fait la demande"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:159
 #, elixir-autogen, elixir-format
 msgid "Waiting: nobody can decide it"
 msgstr "En attente : personne ne peut la décider"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:99
 #, elixir-autogen, elixir-format
 msgid "You asked for this, and you do not hold the %{role} role, so another holder decides it."
 msgstr "Vous avez fait cette demande et vous ne détenez pas le rôle %{role} : une autre personne qui le détient la décide."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:83
 #, elixir-autogen, elixir-format
 msgid "You asked for this. Another holder of the %{role} role always decides it, whatever the approval posture."
 msgstr "Vous avez fait cette demande. Une autre personne qui détient le rôle %{role} la décide toujours, quelle que soit la posture d’approbation."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:91
 #, elixir-autogen, elixir-format
 msgid "You asked for this. Under the standard posture another holder of the %{role} role decides it."
 msgstr "Vous avez fait cette demande. Avec la posture standard, une autre personne qui détient le rôle %{role} la décide."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:130
 #, elixir-autogen, elixir-format
 msgid "You do not hold the %{role} role, which decides this."
 msgstr "Vous ne détenez pas le rôle %{role}, qui décide de cette demande."
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:157
 #, elixir-autogen, elixir-format
 msgid "You may decide it"
 msgstr "Vous pouvez la décider"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:114
 #, elixir-autogen, elixir-format
 msgid "Your decision would not hold: since this was asked for, the approval posture or your roles changed, and the rule in force no longer lets you decide it."

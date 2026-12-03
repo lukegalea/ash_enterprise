@@ -2931,6 +2931,7 @@ msgstr "Informations de la demande"
 msgid "Request password reset token"
 msgstr "Demander un jeton de réinitialisation du mot de passe"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Requested by me"
@@ -3917,6 +3918,7 @@ msgstr "En attente"
 msgid "Waiting for your approval"
 msgstr "En attente de votre approbation"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Waiting on"
 msgstr "En attente de"
@@ -3975,6 +3977,7 @@ msgstr "Ce qui y répondrait"
 msgid "What you agree to"
 msgstr "Ce que vous acceptez"
 
+# review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "What you asked for that still waits on a decision, and whom it waits on."
 msgstr "Ce que vous avez demandé et qui attend encore une décision, et de qui."
