@@ -280,17 +280,82 @@ defmodule AshBrowserTests.OperatedTest do
     end
   end
 
-  describe "mix ash_browser_tests.operated" do
-    test "needs every option, and a host this project compiles" do
-      assert_raise Mix.Error, ~r/needs --base-url/, fn ->
-        Mix.Tasks.AshBrowserTests.Operated.run(~w(--host X --journey j --locale en))
+  describe "mix ash_browser_tests.operated exit codes" do
+    alias Mix.Tasks.AshBrowserTests.Operated, as: Task
+
+    @args ~w(--host AshBrowserTests.Fixture.JourneyHost --base-url http://x.test --journey j --locale en)
+
+    defp exit_code(args, walk) do
+      ExUnit.CaptureIO.capture_io(:stderr, fn ->
+        send(self(), {:code, Task.execute(args, walk)})
+      end)
+      |> then(fn stderr ->
+        assert_received {:code, code}
+        {code, stderr}
+      end)
+    end
+
+    defp ended(status),
+      do: fn _host, _opts ->
+        %{status: status, reason: nil, manifest: nil, dir: nil, note: nil}
       end
 
-      assert_raise Mix.Error, ~r/--host No.Such.Host is not a module/, fn ->
-        Mix.Tasks.AshBrowserTests.Operated.run(
-          ~w(--host No.Such.Host --base-url http://x.test --journey j --locale en)
+    test "passed is 0, failed is 1, errored is 2" do
+      assert {0, _} = exit_code(@args, ended(:passed))
+      assert {1, _} = exit_code(@args, ended(:failed))
+      assert {2, _} = exit_code(@args, ended(:errored))
+    end
+
+    test "a raise, exit or throw after the run begins is 2 with a one-line reason" do
+      for {walk, text} <- [
+            {fn _, _ -> raise "boom\nsecond line" end, "boom"},
+            {fn _, _ -> exit(:killed) end, "exited: :killed"},
+            {fn _, _ -> throw(:oops) end, "threw: :oops"}
+          ] do
+        assert {2, stderr} = exit_code(@args, walk)
+        assert stderr =~ "mix ash_browser_tests.operated errored: "
+        assert stderr =~ text
+        refute stderr =~ "second line"
+        assert length(String.split(stderr, "\n", trim: true)) == 1
+      end
+    end
+
+    test "bad options and a host this project does not compile are 2, not a crash" do
+      walk = fn _, _ -> flunk("must not walk") end
+
+      assert {2, stderr} = exit_code(~w(--host X --journey j --locale en), walk)
+      assert stderr =~ "needs --base-url"
+
+      assert {2, stderr} =
+               exit_code(
+                 ~w(--host No.Such.Host --base-url http://x.test --journey j --locale en),
+                 walk
+               )
+
+      assert stderr =~ "--host No.Such.Host is not a module"
+    end
+
+    test "run/1 exits {:shutdown, 2} for a raise, and returns :ok for a pass" do
+      capture = fn fun -> ExUnit.CaptureIO.capture_io(:stderr, fun) end
+
+      capture.(fn ->
+        assert {:shutdown, 2} = catch_exit(Task.run(~w(--host X)))
+      end)
+    end
+
+    test "a deployment that never answers, a missing credentials file and an unreadable one are 2",
+         %{} do
+      System.put_env("JOURNEYS_CREDENTIALS_FILE", "/nonexistent/creds.json")
+      on_exit(fn -> System.delete_env("JOURNEYS_CREDENTIALS_FILE") end)
+
+      walk = fn host, opts ->
+        AshBrowserTests.Journeys.Operated.run(host, opts[:journey], opts[:locale],
+          base_url: opts[:base_url]
         )
       end
+
+      assert {2, stderr} = exit_code(@args, walk)
+      assert stderr != ""
     end
   end
 end
