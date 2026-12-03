@@ -272,10 +272,10 @@ defmodule AshEnterprise.Studio.AdaptersTest do
       ao = adapter_opts ++ opts(ctx.owner)
 
       assert {:ok, artifact} =
-               draft(ctx.owner, ctx.session, :process, "studio.notify", bpmn("studio_notify"))
+               draft(ctx.owner, ctx.session, :process, "studio.notify", bpmn("check_licence_expiry"))
 
       assert {:ok, _warnings} = adapter.validate(artifact, ao)
-      assert artifact.refs == [%{"action" => "studio_notify"}]
+      assert artifact.refs == [%{"action" => "check_licence_expiry"}]
       assert {:ok, [_ | _]} = adapter.diff(artifact, ao)
 
       assert Process.refs(%{
