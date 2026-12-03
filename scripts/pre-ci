@@ -83,6 +83,9 @@ step journeys-gettext mix ash_journeys.gettext.extract --check-up-to-date
 step journeys-translated mix ash_journeys.gettext.extract --check-translated
 step journeys-lock mix ash_journeys.lock --check
 step journeys-manual mix ash_journeys.manual --check
+step acceptance-plan mix ash_acceptance.plan --check
+step acceptance-lock mix ash_acceptance.lock --check
+step acceptance-sdlc mix ash_acceptance.export --sdlc --check
 step roadmap mix ash_enterprise.roadmap --check
 step api-contract mix ash_enterprise.api.contract --check --base origin/main
 step data-inventory mix ash_enterprise.data_inventory --check

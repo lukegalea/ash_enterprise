@@ -69,9 +69,25 @@ defmodule AshEnterprise.Journeys.World do
     ]
   }
 
+  # The people a criterion may name (`fixtures/0`). A journey may bind others; a
+  # criterion naming one outside this list is refused when it compiles.
+  @fixtures [{:tenant_admin, "admin"}, {:member, "dana"}]
+
   @doc "The name of the organization every journey's world seeds."
   @spec organization_name() :: String.t()
   def organization_name, do: @organization
+
+  @doc """
+  The people an acceptance criterion may name (`c:AshJourneys.World.fixtures/0`), each
+  `{kind, name}` as a journey binds them. Journeys do not read it; `ash_acceptance`
+  checks every fixture a criterion names against it.
+  """
+  @impl true
+  def fixtures, do: @fixtures
+
+  @doc "The email the world seeds the person `name` with: `<name>@example.com`."
+  @spec email(String.t()) :: String.t()
+  def email(name), do: "#{name}@example.com"
 
   @impl true
   def seed(%{bind: bind} = world, _opts) do
@@ -244,8 +260,6 @@ defmodule AshEnterprise.Journeys.World do
   end
 
   defp role(user, kind), do: Ash.Resource.put_metadata(user, :journey_role, kind)
-
-  defp email(name), do: "#{name}@example.com"
 
   defp password, do: Base.url_encode64(:crypto.strong_rand_bytes(24), padding: false)
 end

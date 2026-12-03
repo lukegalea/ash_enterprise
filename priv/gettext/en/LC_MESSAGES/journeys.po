@@ -11,6 +11,10 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: lib/ash_enterprise/journeys/offboarding_acceptance.ex
+msgid "A leaver loses access"
+msgstr ""
+
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "A new team is set up, under the name it should have."
 msgstr ""
@@ -76,6 +80,7 @@ msgid "The person leaving"
 msgstr ""
 
 #: lib/ash_enterprise/journeys/offboarding.ex
+#: lib/ash_enterprise/journeys/offboarding_acceptance.ex
 msgid "The person who is leaving can no longer use the app."
 msgstr ""
 
@@ -88,6 +93,7 @@ msgid "The team is listed under its new name."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/offboarding.ex
+#: lib/ash_enterprise/journeys/offboarding_acceptance.ex
 msgid "Their account is inactive, and the next thing they do in the app sends them to sign in."
 msgstr ""
 

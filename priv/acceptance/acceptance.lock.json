@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "OFF-1/AC-1": {
+      "hash": "777c92a6fd072a508616a27888783664958923edd8ef726afb1530f835787189",
+      "status": "active",
+      "version": 1
+    },
+    "OFF-1/AC-2": {
+      "hash": "1623d2788f6d9f36d1938e3b947aad80425c08529017c646eed0ea3b52b7c714",
+      "status": "active",
+      "version": 1
+    },
+    "OFF-1/AC-3": {
+      "hash": "f1e5ff9191de21c8c0a2fa19568237eb8278db6fb0de6eac02357c79b9af618c",
+      "status": "active",
+      "version": 1
+    }
+  },
+  "format": 1
+}

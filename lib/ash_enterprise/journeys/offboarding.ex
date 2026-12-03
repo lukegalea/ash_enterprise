@@ -30,6 +30,8 @@ defmodule AshEnterprise.Journeys.Offboarding do
 
   journey :revoke_a_leavers_access do
     version(2)
+    # Documentation only, the default: left out of the IR, so the approved hash holds.
+    purpose [:docs]
     kind :how_to
     title "Revoke a leaver's access"
     goal("The person who is leaving can no longer use the app.")

@@ -23,6 +23,8 @@ defmodule AshEnterprise.Journeys.Teams do
 
   journey :create_and_rename_a_team do
     version(1)
+    # Documentation only, the default: left out of the IR, so the approved hash holds.
+    purpose [:docs]
     kind :how_to
     title "Create a team and rename it"
     goal("A new team is set up, under the name it should have.")

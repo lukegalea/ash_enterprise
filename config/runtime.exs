@@ -454,6 +454,51 @@ config :ash_enterprise, AshEnterprise.SystemOne.QuestionProposal.Transport,
     ]
   }
 
+# The judge a certifying run compiles acceptance criteria with (`ash_acceptance`,
+# `mix ash_enterprise.certify.compile`, the certify workflow). Only environment variable
+# NAMES are here; the certify job's environment (`homelab-certify`) holds the values,
+# and nothing reads them until a compile loads the judge, so the app boots without them.
+#
+#   * AE_JUDGE_BASE_URL, AE_JUDGE_MODEL  the homelab judge's OpenAI-compatible base URL
+#                                    (through its gateway, ending in /v1) and model id.
+#                                    This application's evidence goes to the homelab only,
+#                                    never to another host's cloud GPUs.
+#   * AE_JUDGE_GATEWAY_TOKEN         the gateway's bearer token.
+#   * AE_JUDGE_DIGEST                optional: the model digest the endpoint must report.
+#                                    Set, a judge reporting another digest, or none, stops
+#                                    the compile (`AshAcceptance.Judge.ready/1`).
+#   * VOYAGE_API_KEY                 recall and rerank (stages 1 and 2).
+#   * AE_VOYAGE_ZERO_DAY_RETENTION   `confirmed` once the Voyage organisation has
+#                                    zero-day retention on. Anything else: Voyage is
+#                                    refused, and so is the compile.
+#
+# The ledger is replaced per compile by a file beside the candidate
+# (`AshEnterprise.Acceptance.FileLedger`). An unavailable judge stops the compile: no
+# other model is tried.
+voyage_zero_day? = System.get_env("AE_VOYAGE_ZERO_DAY_RETENTION") == "confirmed"
+
+splash =
+  [
+    base_url_env: "AE_JUDGE_BASE_URL",
+    model_env: "AE_JUDGE_MODEL",
+    api_key_env: "AE_JUDGE_GATEWAY_TOKEN"
+  ] ++
+    case System.get_env("AE_JUDGE_DIGEST", "") do
+      "" -> []
+      digest -> [digest: digest]
+    end
+
+config :ash_acceptance, :judge,
+  embedder:
+    {AshAcceptance.Adapters.Voyage,
+     model: "voyage-4", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+  reranker:
+    {AshAcceptance.Adapters.Voyage,
+     model: "rerank-2.5", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+  decider: {AshAcceptance.Adapters.Splash, splash},
+  verdicter: {AshAcceptance.Adapters.Splash, splash},
+  ledger: {AshEnterprise.Acceptance.FileLedger, []}
+
 # The credential registry's connector (ADR 0063): the one HTTP client for the registry
 # (`AshEnterprise.Credentialing.RegistryApi.Transport`) reads this at call time.
 #

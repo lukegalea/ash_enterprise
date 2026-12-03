@@ -4,7 +4,7 @@
   "summary": {
     "resources": 208,
     "global_tables": 46,
-    "egress_paths": 17,
+    "egress_paths": 19,
     "tenant_scoped": 122,
     "unclassified_personal_attributes": 0,
     "with_sealed_attributes": 19,
@@ -4661,6 +4661,42 @@
         "AshEnterprise.Audit.Export"
       ],
       "notes": "A directory of files written by a mix task; there is no export as the system and none across tenants."
+    },
+    {
+      "id": "certify_checks_gate",
+      "name": "The certify workflow asks the code host which checks passed on a commit",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "structural_names"
+      ],
+      "gate": {
+        "name": "Runs only in the dispatch-only certify workflow's gate job, with that job's read-only token; it reads, and sends only the repository name, the commit SHA and the branch name",
+        "enforced_by": "AshEnterprise.Acceptance.ChecksGate"
+      },
+      "known_gap": null,
+      "modules": [
+        "AshEnterprise.Acceptance.ChecksGate"
+      ],
+      "notes": "No tenant data exists on that runner: the job checks out the code and nothing else."
+    },
+    {
+      "id": "certify_compile_judge",
+      "name": "A certifying run sends recorded journey evidence to the judge and its embedder",
+      "recipient_class": "model_provider",
+      "data_classes": [
+        "tenant_business_content",
+        "personal_data",
+        "model_prompts"
+      ],
+      "gate": {
+        "name": "Runs only in the certify workflow's homelab-certify environment, on runs the CI browser tier recorded against synthetic people; the embedder is refused unless the deployment confirms zero-day retention",
+        "enforced_by": "AshEnterprise.Acceptance.Certify"
+      },
+      "known_gap": "The evidence is whatever the journey runs captured (accessibility text, figures, data models). It is synthetic because the runs come from CI's own database, not because the compile checks it.",
+      "modules": [
+        "AshEnterprise.Acceptance.Certify"
+      ],
+      "notes": "The adapters are ash_acceptance's (Voyage for recall and rerank, the homelab gateway for decisions and verdicts). Every model answer is written to a ledger beside the candidate before it is used."
     },
     {
       "id": "operation_credential_registry_activate",

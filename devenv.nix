@@ -339,6 +339,9 @@ in
       mix ash_journeys.gettext.extract --check-translated
       mix ash_journeys.lock --check
       mix ash_journeys.manual --check
+      mix ash_acceptance.plan --check
+      mix ash_acceptance.lock --check
+      mix ash_acceptance.export --sdlc --check
       mix ash_enterprise.data_inventory --check
       mix test
       mix test.durability

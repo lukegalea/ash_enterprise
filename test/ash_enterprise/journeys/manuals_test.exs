@@ -22,11 +22,17 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     %{declared: declared, manuals: manuals, opts: [theme: theme]}
   end
 
-  # The ids of the journeys `modules` declare, in the order config lists the modules.
+  # The ids of the documentation journeys `modules` declare, in the order config lists the
+  # modules. A journey whose purposes leave out `:docs` (an acceptance-only one) is never
+  # approved, so no manual holds it.
   defp configured(modules) do
+    {:ok, declared} = Lock.declared(modules)
+
     for module <- modules,
         journey <- AshJourneys.Info.journeys(module),
-        do: Atom.to_string(journey.name)
+        id = Atom.to_string(journey.name),
+        AshJourneys.Purpose.docs?(declared[id].ir),
+        do: id
   end
 
   test "the manual holds every configured journey, in config order", %{manuals: manuals} do
@@ -34,6 +40,7 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     held = manuals["administrators"].journeys
 
     assert held == configured(modules)
+    assert "a_leaver_loses_access" not in held
 
     # A journey configured but not added to the manual is caught, wherever config puts it.
     refute held == configured(modules ++ [AshEnterprise.Test.AuditJourney])
