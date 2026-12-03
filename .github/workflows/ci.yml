@@ -659,6 +659,20 @@ jobs:
       - name: Check the Gettext catalogs are extracted
         run: mix gettext.extract --check-up-to-date
 
+      # Machine translations are served at once and wait for a fluent reviewer
+      # in one queue (ADR 0060, amendment 2026-12-03). Its size is information:
+      # this step never fails the run.
+      - name: Report the translation review queue
+        continue-on-error: true
+        run: |
+          {
+            echo "### Translation review queue"
+            echo
+            echo '```'
+            mix l10n.review_queue --count
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # q43: every migration newer than priv/repo/REVERSIBLE_SINCE rolls back through
       # AshEnterprise.Release.rollback/3 and replays to the schema it replays. The script
       # proves itself on fixture migrations first. docs/runbooks/deploy-and-rollback.md.
