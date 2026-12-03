@@ -475,3 +475,96 @@ defmodule AshBrowserTests.Journeys.CandidatesTest do
     assert Candidates.local_run_id() == "local-" <> String.trim(head)
   end
 end
+
+defmodule AshBrowserTests.Journeys.UntranslatedTest do
+  @moduledoc false
+  # The untranslated check in the pseudo-locale: which masks it skips (the
+  # as-of region is read though pixels mask it) and what it calls English.
+  use AshBrowserTests.Case, async: true
+
+  alias AshBrowserTests.Fixture.JourneyHost
+  alias AshBrowserTests.Journeys
+  alias AshBrowserTests.Journeys.Untranslated
+
+  @moduletag screenshot: false
+
+  # A host with a mask other than the fixture's, and no `:as_of` clause.
+  defmodule NoAsOfHost do
+    @moduledoc false
+    def mask(:clock), do: "#clock"
+  end
+
+  describe "the masks the check skips" do
+    test "the as-of region is read, with or without a width" do
+      assert Journeys.read_masks([:as_of], JourneyHost) == []
+      assert Journeys.read_masks([{:as_of, width: "6rem"}], JourneyHost) == []
+    end
+
+    test "every other mask is skipped" do
+      assert Journeys.read_masks([{:as_of, width: "6rem"}, :clock], __MODULE__.TwoMaskHost) ==
+               ["#clock"]
+
+      assert Journeys.read_masks([:clock], NoAsOfHost) == ["#clock"]
+    end
+  end
+
+  defmodule TwoMaskHost do
+    @moduledoc false
+    def mask(:as_of), do: "#as-of"
+    def mask(:clock), do: "#clock"
+  end
+
+  describe "the text the check reads, in a real page" do
+    setup %{conn: conn} do
+      conn = conn |> visit("/widgets") |> assert_connected()
+      frame_id = AshBrowserTests.Settle.ids(conn).frame_id
+
+      body = fn html ->
+        {:ok, _} =
+          PlaywrightEx.Frame.evaluate(frame_id,
+            expression: "(html) => { document.body.innerHTML = html }",
+            arg: html,
+            is_function: true,
+            timeout: 5_000
+          )
+
+        conn
+      end
+
+      %{body: body}
+    end
+
+    defp english(conn, masks),
+      do: conn |> Untranslated.texts(nil, masks) |> Untranslated.english([])
+
+    test "an English label in the as-of region is reported", %{body: body} do
+      conn = body.(~s(<p id="as-of">As of 16:48</p>))
+      masks = Journeys.read_masks([{:as_of, width: "6rem"}], JourneyHost)
+
+      assert english(conn, masks) == ["As of 16:48"]
+    end
+
+    test "a translated label there is not reported", %{body: body} do
+      # The pseudo-locale accents every ASCII letter of a translated message.
+      conn = body.(~s(<p id="as-of">Àú 16:48</p>))
+      masks = Journeys.read_masks([{:as_of, width: "6rem"}], JourneyHost)
+
+      assert english(conn, masks) == []
+    end
+
+    test "text inside another mask is skipped", %{body: body} do
+      conn = body.(~s(<p id="clock">Server time</p><p id="as-of">Àú 16:48</p>))
+      masks = Journeys.read_masks([{:as_of, width: "6rem"}, :clock], __MODULE__.TwoMaskHost)
+
+      assert english(conn, masks) == []
+      assert english(conn, []) == ["Server time"]
+    end
+
+    test "a time of day alone is never reported", %{body: body} do
+      conn = body.(~s(<p id="as-of">16:48</p><p>09:05:33</p>))
+      masks = Journeys.read_masks([:as_of], JourneyHost)
+
+      assert english(conn, masks) == []
+    end
+  end
+end
