@@ -1785,7 +1785,7 @@ msgid "or"
 msgstr "ou"
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:454
-#: lib/ash_enterprise_web/shell.ex:129
+#: lib/ash_enterprise_web/shell.ex:131
 #, elixir-autogen, elixir-format
 msgid "How do I…"
 msgstr "Comment faire…"
@@ -1795,7 +1795,7 @@ msgstr "Comment faire…"
 msgid "Show me"
 msgstr "Montrez-moi"
 
-#: lib/ash_enterprise_web/shell.ex:123
+#: lib/ash_enterprise_web/shell.ex:125
 #, elixir-autogen, elixir-format
 msgid "Show me: %{title}"
 msgstr "Montrez-moi : %{title}"

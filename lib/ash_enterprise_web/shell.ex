@@ -52,6 +52,8 @@ defmodule AshEnterpriseWeb.Shell do
   @behaviour AshA2ui.Shell.Host
 
   # The id of a "Show me" line: the guide whose tour of the open surface it plays.
+  # GAP: a shell entry that runs a host action, not a surface (lukegalea/ash_a2ui#166);
+  # until then the action rides in the id and `invoke/3` answers it before the lookup.
   @tour_prefix "tour:"
 
   use AshEnterpriseWeb, :verified_routes
