@@ -18,8 +18,8 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
 
   require Ash.Query
 
-  alias AshCompliance.Domain
   alias AshBpmn.Runtime.AdvanceWorker
+  alias AshCompliance.Domain
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Bpmn.Instance
