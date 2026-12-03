@@ -164,6 +164,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     stops the real run from being approved.
     """
 
+    alias AshBrowserTests.Anchors
     alias AshBrowserTests.Browser
     alias AshBrowserTests.FailureCapture
     alias AshBrowserTests.Figure
@@ -780,6 +781,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         conns: %{},
         captures: %{},
         walked: %{},
+        left: %{},
         texts: nil,
         tours: nil,
         tree: nil,
@@ -1010,6 +1012,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         shown: [],
         tour_checked: false,
         on: surface,
+        effect: nil,
         interactions: [],
         expectations: [],
         audits: [],
@@ -1092,19 +1095,23 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       end
     end
 
+    # The steps that act through a manifest anchor (`AshA2ui.Manifest`'s `anchors`),
+    # besides a `back` in the browser's history.
+    @anchored [Dsl.PrimaryAction, Dsl.Reveal, Dsl.SelectCard, Dsl.Tab, Dsl.Sort, Dsl.Page]
+
     defp acts?({:node, entity, _ref}), do: acts?(entity)
 
     defp acts?(%struct{}),
       do:
-        struct in [
-          Dsl.RowAction,
-          Dsl.Fill,
-          Dsl.NextStep,
-          Dsl.Back,
-          Dsl.Submit,
-          Dsl.OpenRow,
-          Dsl.Search
-        ]
+        struct in ([
+                     Dsl.RowAction,
+                     Dsl.Fill,
+                     Dsl.NextStep,
+                     Dsl.Back,
+                     Dsl.Submit,
+                     Dsl.OpenRow,
+                     Dsl.Search
+                   ] ++ @anchored)
 
     defp acts?(_entity), do: false
 
@@ -1248,6 +1255,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp act(acc, %Dsl.NextStep{form: id}), do: walk_steps(acc, id, 1, &Forms.next_step/4)
+    defp act(acc, %Dsl.Back{form: nil, to: to, anchor: id}), do: history_back(acc, to, id)
     defp act(acc, %Dsl.Back{form: id}), do: walk_steps(acc, id, -1, &Forms.back/4)
 
     defp act(acc, %Dsl.Submit{form: id, as: as}) do
@@ -1326,6 +1334,110 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       acted = %{resource: action.resource, action: action.ash_action, record: record}
       acc = %{put_conn(acc, conn) | acted: acc.acted ++ [acted]}
       if row_action.confirm, do: %{acc | unconfirmed: action}, else: acc
+    end
+
+    defp act(acc, %Dsl.Tab{anchor: id}) do
+      anchor = anchor!(acc, id, :tab)
+      preset = to_string(anchor.preset)
+
+      change_state(acc, anchor, "tab #{inspect(id)}", nil, anchor.selector, &(&1 == preset))
+    end
+
+    defp act(acc, %Dsl.SelectCard{anchor: id}) do
+      anchor = anchor!(acc, id, :card)
+
+      change_state(acc, anchor, "select_card #{inspect(id)}", nil, anchor.selector, fn filters ->
+        Enum.all?(anchor.filters, fn {field, values} ->
+          filter_values(filters, field) == Enum.sort(Enum.map(values, &to_string/1))
+        end)
+      end)
+    end
+
+    # A header that sorts the other way first is clicked again; a third click
+    # would only turn it back.
+    defp act(acc, %Dsl.Sort{anchor: id, direction: direction}) do
+      anchor = anchor!(acc, id, :sort)
+      target = %{"field" => to_string(anchor.sort_field), "dir" => to_string(direction)}
+      what = "sort #{inspect(id)} #{direction}"
+
+      change_state(acc, anchor, what, nil, anchor.selector, &sorted?(&1, target), 2)
+    end
+
+    defp act(acc, %Dsl.Page{anchor: id, to: to}) do
+      anchor = anchor!(acc, id, :page)
+      control = Map.fetch!(anchor, :"#{to}_selector")
+      what = "page #{inspect(id)} #{to}"
+      acc = confirm_pending(acc)
+      conn = conn(acc)
+      from = page_number(read_state!(acc, conn, anchor, what).value)
+      target = if to == :next, do: from + 1, else: from - 1
+
+      case Anchors.await_control(conn, nil, control) do
+        :ready ->
+          change_state(acc, anchor, what, nil, control, &(page_number(&1) == target))
+
+        status ->
+          raise ExUnit.AssertionError,
+            message:
+              "#{what}: there is no #{to} page from page #{from}: its control #{control} is #{status}"
+      end
+    end
+
+    defp act(acc, %Dsl.Reveal{anchor: id, on: binding}) do
+      acc = confirm_pending(acc)
+      anchor = anchor!(acc, id, :reveal)
+      what = "reveal #{inspect(id)} on #{binding}"
+      conn = conn(acc)
+      scope = row_scope(acc, binding)
+      usable!(conn, scope, anchor.selector, what)
+
+      unless Anchors.click(conn, scope, anchor.selector),
+        do:
+          raise(ExUnit.AssertionError,
+            message: "#{what}: #{anchor.selector} could not be clicked"
+          )
+
+      case Anchors.list(conn, scope, anchor.revealed_selector) do
+        [_ | _] = values ->
+          %{acc | effect: effect("revealed", nil, :none, values)}
+
+        _nothing ->
+          raise ExUnit.AssertionError,
+            message: "#{what}: the click revealed nothing (#{anchor.revealed_selector})"
+      end
+    end
+
+    # The persona leaves the list for the record: what the list held is kept for
+    # a later `back`, and the page it lands on must be the record's.
+    defp act(acc, %Dsl.PrimaryAction{anchor: id, on: binding}) do
+      acc = confirm_pending(acc)
+      anchor = anchor!(acc, id, :primary_action)
+      what = "primary_action #{inspect(id)} on #{binding}"
+      record_id = to_string(binding!(acc.run, binding).id)
+      conn = conn(acc)
+      scope = row_scope(acc, binding)
+      usable!(conn, scope, anchor.selector, what)
+      acc = remember_list(acc, anchor.table)
+      surface_id = manifest!(acc).surface_id
+      before = read!(conn, surface_id, nil, what)
+
+      unless Anchors.click(conn, scope, anchor.selector),
+        do:
+          raise(ExUnit.AssertionError,
+            message: "#{what}: #{anchor.selector} could not be clicked"
+          )
+
+      landed? = &(&1.href != before.href and String.contains?(&1.href, record_id))
+
+      case Anchors.await(conn, surface_id, nil, landed?) do
+        {:ok, landed} ->
+          %{acc | effect: effect("landed", nil, page_path(before.href), page_path(landed.href))}
+
+        {:timeout, last} ->
+          raise ExUnit.AssertionError,
+            message:
+              "#{what}: the page did not land on record #{record_id}: it is #{describe(last)}"
+      end
     end
 
     defp act(acc, %Dsl.Expect{} = expect) do
@@ -1684,6 +1796,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       Forms.row_selector(manifest!(acc), to_string(record.id)) <> " >> visible=true"
     end
 
+    # The same row as a CSS selector, for `AshBrowserTests.Anchors`, which keeps
+    # only the rows that are shown.
+    defp row_scope(acc, binding) do
+      record = binding!(acc.run, binding)
+      Forms.row_selector(manifest!(acc), to_string(record.id))
+    end
+
     # The highlighted row's box in the figure's pixels: relative to the frame
     # element, scaled from CSS pixels to the raster's.
     defp highlight(_acc, _conn, nil, _selector, _raster), do: nil
@@ -1704,6 +1823,194 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         width: row.width * scale,
         height: row.height * scale
       }
+    end
+
+    # --- Anchors ----------------------------------------------------------------------
+
+    # Clicks `control` (up to `clicks` times, each until the state moves) until the
+    # data model at the anchor's state path satisfies `done?`. A click that moves
+    # nothing fails the step, as does a control that cannot be used.
+    defp change_state(acc, anchor, what, scope, control, done?, clicks \\ 1) do
+      acc = confirm_pending(acc)
+      conn = conn(acc)
+      usable!(conn, scope, control, what)
+      before = read_state!(acc, conn, anchor, what)
+      reached = click_until(acc, conn, anchor, what, {scope, control}, done?, before, clicks)
+      acc = %{acc | effect: effect("state", anchor.state, before.value, reached.value)}
+      remember_list(acc, anchor.table)
+    end
+
+    defp click_until(acc, conn, anchor, what, {scope, control} = target, done?, last, clicks) do
+      unless Anchors.click(conn, scope, control),
+        do: raise(ExUnit.AssertionError, message: "#{what}: #{control} could not be clicked")
+
+      moved? = &(&1.value != last.value)
+      surface_id = manifest!(acc).surface_id
+
+      case Anchors.await(conn, surface_id, anchor.state, moved?) do
+        {:ok, now} ->
+          cond do
+            done?.(now.value) ->
+              now
+
+            clicks > 1 ->
+              click_until(acc, conn, anchor, what, target, done?, now, clicks - 1)
+
+            true ->
+              raise ExUnit.AssertionError,
+                message:
+                  "#{what}: #{anchor.state} became #{inspect(now.value)}, not what the step asks for"
+          end
+
+        {:timeout, now} ->
+          raise ExUnit.AssertionError,
+            message:
+              "#{what}: the click changed nothing: #{anchor.state} stayed #{inspect(last.value)} " <>
+                "(now #{describe(now)})"
+      end
+    end
+
+    defp usable!(conn, scope, control, what) do
+      case Anchors.await_control(conn, scope, control) do
+        :ready ->
+          :ok
+
+        status ->
+          raise ExUnit.AssertionError,
+            message: "#{what}: its control #{control}#{if scope, do: " in #{scope}"} is #{status}"
+      end
+    end
+
+    defp read_state!(acc, conn, anchor, what),
+      do: read!(conn, manifest!(acc).surface_id, anchor.state, what)
+
+    # The page renders its surface a round trip after it connects: the read waits
+    # for it.
+    defp read!(conn, surface_id, path, what) do
+      case Anchors.await(conn, surface_id, path, fn _read -> true end) do
+        {:ok, read} -> read
+        {:timeout, {:error, reason}} -> raise ExUnit.AssertionError, message: "#{what}: #{reason}"
+      end
+    end
+
+    # The query state a `back` must bring back: the page, preset, filters, search
+    # and sort.
+    @restored ~w(preset filters search sort page)
+
+    # Keeps what the persona's list of `table` holds now (the page's address and
+    # its query state), for a later `back` to the surface.
+    defp remember_list(acc, table) do
+      manifest = manifest!(acc)
+
+      case Enum.find(manifest.anchors, &(&1.kind == :history and &1.table == table)) do
+        %{state: path} ->
+          case Anchors.read(conn(acc), manifest.surface_id, path) do
+            {:ok, read} ->
+              left = %{href: read.href, query: restored(read.value)}
+              put_in(acc, [:run, :left, {acc.step.as, acc.surface}], left)
+
+            {:error, _unreadable} ->
+              acc
+          end
+
+        nil ->
+          acc
+      end
+    end
+
+    defp restored(query) when is_map(query), do: Map.take(query, @restored)
+    defp restored(_none), do: %{}
+
+    # An address as the evidence records one: its path and query, redacted, never
+    # the host the run happened to use.
+    defp page_path(href), do: AshJourneys.Manifest.Measurement.url(href)["path"]
+
+    # Back in the browser's history to `to`: the page the persona left, with its
+    # list as it was left: the same address, page, preset, filters, search and
+    # sort.
+    defp history_back(acc, to, id) do
+      acc = confirm_pending(acc)
+      what = "back to #{inspect(to)}"
+      manifest = %{acc | surface: to} |> manifest!()
+
+      anchor =
+        Enum.find(manifest.anchors, &(&1.id == id and &1.kind == :history)) ||
+          raise ExUnit.AssertionError,
+            message: "#{what}: surface #{inspect(to)} draws no history anchor #{inspect(id)}"
+
+      left =
+        Map.get(acc.run.left, {acc.step.as, to}) ||
+          raise ExUnit.AssertionError,
+            message: "#{what}: the persona left no list of #{inspect(to)} to go back to"
+
+      conn = Anchors.back(conn(acc))
+
+      back? = &(&1.href == left.href and restored(&1.value) == left.query)
+
+      case Anchors.await(conn, manifest.surface_id, anchor.state, back?) do
+        {:ok, now} ->
+          before = Jason.encode!(%{path: page_path(left.href), query: left.query})
+          now = %{path: page_path(now.href), query: restored(now.value)}
+
+          %{acc | surface: to, on: to, effect: effect("restored", nil, before, now)}
+          |> put_walked(%{rows: %{}, forms: %{}})
+
+        {:timeout, now} ->
+          raise ExUnit.AssertionError,
+            message:
+              "#{what}: the page came back as #{describe(now)}, not as it was left " <>
+                "(#{left.href} with #{inspect(left.query)})"
+      end
+    end
+
+    defp anchor!(acc, id, kind) do
+      case Enum.find(manifest!(acc).anchors, &(&1.id == id)) do
+        %{kind: ^kind} = anchor ->
+          anchor
+
+        %{kind: other} ->
+          raise ArgumentError,
+                "surface #{acc.surface}: anchor #{inspect(id)} is a #{other} anchor, not a #{kind} one"
+
+        nil ->
+          raise ExUnit.AssertionError,
+            message:
+              "surface #{acc.surface} has no #{kind} anchor #{inspect(id)} as this run renders it"
+      end
+    end
+
+    defp filter_values(filters, field) when is_map(filters) do
+      filters |> Map.get(to_string(field)) |> List.wrap() |> Enum.map(&to_string/1) |> Enum.sort()
+    end
+
+    defp filter_values(_none, _field), do: []
+
+    defp sorted?(%{"field" => field, "dir" => dir}, %{"field" => field, "dir" => dir}), do: true
+    defp sorted?(_sort, _target), do: false
+
+    # A query that has not paged yet is on its first page.
+    defp page_number(page) when is_integer(page), do: page
+    defp page_number(_none), do: 1
+
+    defp describe({:error, reason}), do: reason
+    defp describe(%{href: href, value: value}), do: "#{href} with #{inspect(value)}"
+
+    # What the interaction changed, for its evidence: each value as JSON, with
+    # token-shaped values redacted and the text bounded as a measurement's is.
+    # `before` is `:none` when the interaction had nothing to read before it.
+    defp effect(kind, path, before, after_value) do
+      effect = %{"kind" => kind, "after" => effect_text(after_value)}
+      effect = if path, do: Map.put(effect, "path", path), else: effect
+      if before == :none, do: effect, else: Map.put(effect, "before", effect_text(before))
+    end
+
+    defp effect_text(value) when is_binary(value), do: bound_text(value)
+    defp effect_text(value), do: value |> Jason.encode!() |> bound_text()
+
+    defp bound_text(text) do
+      {text, _redacted} = AshJourneys.Manifest.Measurement.redact(text)
+      max = AshJourneys.Manifest.Measurement.max_bytes()
+      if byte_size(text) > max, do: binary_part(text, 0, max), else: text
     end
 
     # --- Lookups -----------------------------------------------------------------------
@@ -1759,15 +2066,15 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     @step_evidence [:snapshot, :interactions, :expectations, :audit]
 
     @interactions [
-      Dsl.Open,
-      Dsl.Fill,
-      Dsl.NextStep,
-      Dsl.Back,
-      Dsl.Submit,
-      Dsl.OpenRow,
-      Dsl.Search,
-      Dsl.RowAction
-    ]
+                    Dsl.Open,
+                    Dsl.Fill,
+                    Dsl.NextStep,
+                    Dsl.Back,
+                    Dsl.Submit,
+                    Dsl.OpenRow,
+                    Dsl.Search,
+                    Dsl.RowAction
+                  ] ++ @anchored
 
     # The step's body, each entity as `{:node, entity, ref}`, `ref` naming its
     # node in the step's body in the IR (`%{index:, node:}`, or `nil`), and each
@@ -1818,21 +2125,26 @@ if Code.ensure_loaded?(AshJourneys.Info) do
          when struct in @interactions do
       interaction =
         node
-        |> Map.take(["surface", "id", "form", "table"])
+        |> Map.take(["surface", "id", "form", "table", "anchor"])
         |> Map.merge(%{
           "node" => index,
           "type" => node["type"],
           "status" => if(outcome == :ok, do: "performed", else: "failed")
         })
         |> put_record(acted_record(acc, entity, outcome))
+        |> put_effect(if(outcome == :ok, do: acc.effect))
 
-      %{acc | interactions: acc.interactions ++ [interaction]}
+      %{acc | interactions: acc.interactions ++ [interaction], effect: nil}
     end
 
     defp observe(acc, _entity, _outcome), do: acc
 
     defp acted_record(acc, %Dsl.RowAction{on: binding}, _outcome), do: acc.run.bindings[binding]
     defp acted_record(acc, %Dsl.OpenRow{on: binding}, _outcome), do: acc.run.bindings[binding]
+
+    defp acted_record(acc, %struct{on: binding}, _outcome)
+         when struct in [Dsl.PrimaryAction, Dsl.Reveal],
+         do: acc.run.bindings[binding]
 
     defp acted_record(%{acted: [_ | _] = acted}, %Dsl.Submit{}, :ok),
       do: List.last(acted).record
@@ -1843,6 +2155,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       do: Map.put(interaction, "record", to_string(id))
 
     defp put_record(interaction, _none), do: interaction
+
+    defp put_effect(interaction, nil), do: interaction
+    defp put_effect(interaction, effect), do: Map.put(interaction, "effect", effect)
 
     # The step's evidence once it is done: what it attempted and checked, what
     # the host answered for its audit rows, and what its surface shows now.

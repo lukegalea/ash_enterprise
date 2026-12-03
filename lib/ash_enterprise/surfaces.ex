@@ -1003,6 +1003,7 @@ defmodule AshEnterprise.Surfaces do
       ui: A2ui.UserUI,
       resource: AshEnterprise.Accounts.User,
       context: :user,
+      query_in_url: true,
       acp: %{command: "users"}
     },
     %Surface{

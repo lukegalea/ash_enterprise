@@ -9,6 +9,14 @@ defmodule AshBrowserTests.Fixture.JourneySurfaces do
   @doc false
   def without, do: @without
 
+  # The gizmos surface with one fault (`JourneyGizmosLive`'s `?fault=`).
+  @faults ~w(no_tab hidden_sort disabled_card inert_sort inert_reveal inert_primary forgetful
+             double_surface)a
+  @faulty Enum.map(@faults, &:"gizmos_#{&1}")
+
+  @doc false
+  def faulty, do: @faulty
+
   @impl true
   def surface(:widgets), do: %{ui: AshBrowserTests.Fixture.Widget}
 
@@ -21,6 +29,8 @@ defmodule AshBrowserTests.Fixture.JourneySurfaces do
 
   def surface(:gadgets), do: %{ui: AshBrowserTests.Fixture.Gadget}
   def surface(id) when id in @without, do: %{ui: AshBrowserTests.Fixture.Gadget}
+  def surface(:gizmos), do: %{ui: AshBrowserTests.Fixture.Gizmo}
+  def surface(id) when id in @faulty, do: %{ui: AshBrowserTests.Fixture.Gizmo}
   def surface(:whoami), do: %{ui: nil}
   def surface(:console_error), do: %{ui: nil}
   def surface(_id), do: nil
@@ -36,18 +46,24 @@ end
 
 defmodule AshBrowserTests.Fixture.JourneyWorld do
   @moduledoc false
-  # Every binding is a widget or a gadget, created under the name its reference
-  # gives.
+  # Every binding is a widget, a gadget or a gizmo, created under the name its
+  # reference gives.
   @behaviour AshJourneys.World
 
   alias AshBrowserTests.Fixture.Gadget
+  alias AshBrowserTests.Fixture.Gizmo
   alias AshBrowserTests.Fixture.Widget
 
   @impl true
   def seed(world, _opts) do
     {:ok,
      Map.new(world.bind, fn {binding, {kind, name}} ->
-       resource = if kind == :gadget, do: Gadget, else: Widget
+       resource =
+         case kind do
+           :gadget -> Gadget
+           :gizmo -> Gizmo
+           _widget -> Widget
+         end
 
        record =
          resource
@@ -83,12 +99,15 @@ defmodule AshBrowserTests.Fixture.JourneyHost do
   def path(:widgets_evidence_huge, _bindings), do: "/journey/widgets?evidence=1&huge=1"
   def path(:widgets_evidence_double, _bindings), do: "/journey/widgets?evidence=1&double=1"
   def path(:gadgets, _bindings), do: "/journey/gadgets"
+  def path(:gizmos, _bindings), do: "/journey/gizmos"
   def path(:whoami, _bindings), do: "/whoami"
   def path(:console_error, _bindings), do: "/console-error"
 
   def path(surface, _bindings) do
-    "gadgets_without_" <> anchor = Atom.to_string(surface)
-    "/journey/gadgets?omit=#{anchor}"
+    case Atom.to_string(surface) do
+      "gizmos_" <> fault -> "/journey/gizmos?fault=#{fault}"
+      "gadgets_without_" <> anchor -> "/journey/gadgets?omit=#{anchor}"
+    end
   end
 
   @impl true

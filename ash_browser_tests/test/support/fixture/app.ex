@@ -34,6 +34,26 @@ defmodule AshBrowserTests.Fixture.GadgetMigration do
   def down, do: :ok
 end
 
+defmodule AshBrowserTests.Fixture.GizmoMigration do
+  @moduledoc false
+  # The gizmos' table (`Gizmo`), in a migration of its own like the gadgets'.
+  use Ecto.Migration
+
+  def up do
+    create table(:gizmos, primary_key: false) do
+      add(:id, :uuid, primary_key: true)
+      add(:name, :text, null: false)
+      add(:status, :text, null: false)
+      add(:site, :text)
+      add(:site_count, :bigint)
+      add(:sites, {:array, :text})
+      add(:archived, :boolean, null: false, default: false)
+    end
+  end
+
+  def down, do: :ok
+end
+
 defmodule AshBrowserTests.Fixture.Repo do
   @moduledoc false
   use AshPostgres.Repo, otp_app: :ash_browser_tests, warn_on_missing_ash_functions?: false
@@ -183,6 +203,116 @@ defmodule AshBrowserTests.Fixture.Gadget do
       step :how do
         fields([:kind, :note])
       end
+    end
+  end
+end
+
+defmodule AshBrowserTests.Fixture.Gizmo do
+  @moduledoc false
+  # The surface the anchor journeys act on: a paged, sortable table with every
+  # anchor a step acts through (`AshA2ui.Manifest`'s `anchors`): a primary
+  # action, a column that reveals the rest of its values, a sortable column,
+  # the pager, two presets drawn as tabs, two cards, and the browser's history.
+  # `JourneyGizmosLive` draws what its manifest names.
+  use Ash.Resource,
+    domain: AshBrowserTests.Fixture.Domain,
+    data_layer: AshPostgres.DataLayer,
+    extensions: [AshA2ui]
+
+  postgres do
+    table("gizmos")
+    repo(AshBrowserTests.Fixture.Repo)
+  end
+
+  attributes do
+    uuid_primary_key(:id)
+    attribute(:name, :string, allow_nil?: false, public?: true)
+
+    attribute(:status, :atom,
+      allow_nil?: false,
+      public?: true,
+      default: :open,
+      constraints: [one_of: [:open, :closed]]
+    )
+
+    attribute(:site, :string, public?: true, default: "Dock")
+    attribute(:site_count, :integer, public?: true, default: 2)
+    attribute(:sites, {:array, :string}, public?: true, default: ["Yard", "Shed"])
+    attribute(:archived, :boolean, allow_nil?: false, public?: true, default: false)
+  end
+
+  actions do
+    defaults([:read])
+
+    read :current do
+      filter(expr(archived == false))
+    end
+
+    read :archived do
+      filter(expr(archived == true))
+    end
+
+    create :create do
+      primary?(true)
+      accept([:name, :status, :site, :site_count, :sites, :archived])
+    end
+
+    update :update do
+      primary?(true)
+      accept([:name])
+    end
+  end
+
+  a2ui do
+    surface_id("gizmos")
+    title("Gizmos")
+
+    query :gizmos_query do
+      search_fields([:name])
+      sortable([:name, :status])
+      filters([:status])
+      page_size(2)
+      default_sort(name: :asc)
+      default_preset(:current)
+      preset_picker(false)
+
+      preset :current do
+        read_action(:current)
+      end
+
+      preset :archived do
+        read_action(:archived)
+      end
+
+      card :open do
+        label("Open")
+        filters(status: [:open])
+      end
+
+      card :closed do
+        label("Closed")
+        filters(status: [:closed])
+      end
+    end
+
+    component :table, :gizmos do
+      fields([:name, :status, :site, :site_count, :sites])
+      read_action(:current)
+      query(:gizmos_query)
+
+      primary_action do
+        label("Open")
+      end
+
+      column :site do
+        more(:site_count)
+        more_values(:sites)
+      end
+    end
+
+    component :form do
+      fields([:name])
+      update_action(:update)
     end
   end
 end
@@ -712,6 +842,260 @@ defmodule AshBrowserTests.Fixture.JourneyGadgetsLive do
   end
 end
 
+defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
+  @moduledoc false
+  # The gizmos as the admin catalog and a host would draw them, from the
+  # anchors their manifest names: tabs and cards the host draws, a sortable
+  # header, a pager whose control at either end is disabled, a "+N more" tag
+  # that reveals a row's sites, and a primary action that opens the gizmo at
+  # `/journey/gizmos/:id`. The query state (preset, filters, sort, page) is in
+  # an `<a2ui-surface>` stand-in's data model (as `JourneyWidgetsLive`'s), and
+  # in the address's `q` params, so going back to the list restores it.
+  #
+  # `?fault=` breaks one thing, so a journey can be shown failing at the step
+  # that needs it: `no_tab` leaves the archived tab out, `hidden_sort` hides the
+  # sort control, `disabled_card` disables the cards, `inert_sort`,
+  # `inert_reveal` and `inert_primary` draw a control whose click does nothing,
+  # `forgetful` ignores the address's `q` when it mounts (going back starts
+  # over), and
+  # `double_surface` binds the surface twice, so its state cannot be read.
+  use Phoenix.LiveView
+
+  alias AshBrowserTests.Fixture.Gizmo
+
+  @page_size 2
+
+  @impl true
+  def mount(params, _session, socket) do
+    manifest = AshA2ui.Manifest.for_surface(Gizmo, catalog: :admin_v1)
+
+    {:ok,
+     assign(socket,
+       manifest: manifest,
+       table: hd(manifest.tables),
+       anchors: Map.new(manifest.anchors, &{&1.id, &1}),
+       fault: params["fault"],
+       gizmos: if(connected?(socket), do: read_gizmos(), else: []),
+       query: query_state(%{}),
+       revealed: nil,
+       opened: nil
+     )}
+  end
+
+  @impl true
+  def handle_params(%{"id" => id}, _uri, socket),
+    do: {:noreply, assign(socket, :opened, Ash.get!(Gizmo, id, authorize?: false))}
+
+  def handle_params(params, _uri, socket) do
+    mounting? = not Map.get(socket.assigns, :patched?, false)
+    q = if socket.assigns.fault == "forgetful" and mounting?, do: %{}, else: params["q"] || %{}
+    {:noreply, assign(socket, opened: nil, query: query_state(q), patched?: connected?(socket))}
+  end
+
+  @impl true
+  def render(%{opened: %Gizmo{}} = assigns) do
+    ~H"""
+    <h1 id="title">Gizmo</h1>
+    <p id="opened">Opened {@opened.name}</p>
+    """
+  end
+
+  def render(assigns) do
+    assigns = assign(assigns, :shown, shown(assigns.gizmos, assigns.query))
+
+    ~H"""
+    <main>
+      <a2ui-surface data-surface={@manifest.surface_id} data-model={Jason.encode!(model(@shown))}>
+        <h1 id="title">Gizmos</h1>
+        <nav id="tabs">
+          <%= for preset <- ~w(current archived), not (@fault == "no_tab" and preset == "archived") do %>
+            <% tab = @anchors["gizmos.tab." <> preset] %>
+            <span {attr(tab.selector)}>
+              <button type="button" phx-click="tab" phx-value-preset={preset}>{tab.label}</button>
+            </span>
+          <% end %>
+        </nav>
+        <div id="cards">
+          <%= for card <- ~w(open closed) do %>
+            <% anchor = @anchors["gizmos.card." <> card] %>
+            <span {attr(anchor.selector)}>
+              <button
+                type="button"
+                phx-click="card"
+                phx-value-card={card}
+                disabled={@fault == "disabled_card"}
+              >
+                {anchor.label}
+              </button>
+            </span>
+          <% end %>
+        </div>
+        <div data-a2ui-id={@table.component_id}>
+          <span
+            {attr(@anchors["gizmos.sort.name"].selector)}
+            style={if @fault == "hidden_sort", do: "display: none"}
+          >
+            <button type="button" phx-click={unless @fault == "inert_sort", do: "sort"}>
+              Name
+            </button>
+          </span>
+          <table>
+            <tbody>
+              <tr :for={gizmo <- @shown.rows} data-a2ui-row-id={gizmo.id}>
+                <td>{gizmo.name}</td>
+                <td>{gizmo.status}</td>
+                <td data-a2ui-column="site">
+                  {gizmo.site}
+                  <span {attr(@anchors["gizmos.reveal.site"].selector)}>
+                    <button
+                      type="button"
+                      phx-click={unless @fault == "inert_reveal", do: "reveal"}
+                      phx-value-id={gizmo.id}
+                    >
+                      +{gizmo.site_count} more
+                    </button>
+                  </span>
+                  <ul :if={@revealed == gizmo.id} {attr(@anchors["gizmos.reveal.site"].revealed_selector)}>
+                    <li :for={site <- gizmo.sites}>{site}</li>
+                  </ul>
+                </td>
+                <td>
+                  <span {attr(@table.primary_action.selector)}>
+                    <button
+                      type="button"
+                      phx-click={unless @fault == "inert_primary", do: "open"}
+                      phx-value-id={gizmo.id}
+                    >
+                      {@table.primary_action.label}
+                    </button>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <nav {attr(@anchors["gizmos.page"].selector)}>
+          <span {attr(@anchors["gizmos.page"].previous_selector)}>
+            <button type="button" phx-click="page" phx-value-by="-1" disabled={@query["page"] == 1}>
+              Previous
+            </button>
+          </span>
+          <span {attr(@anchors["gizmos.page"].next_selector)}>
+            <button type="button" phx-click="page" phx-value-by="1" disabled={not @shown.more?}>
+              Next
+            </button>
+          </span>
+        </nav>
+      </a2ui-surface>
+      <a2ui-surface :if={@fault == "double_surface"} data-surface={@manifest.surface_id} data-model="{}">
+      </a2ui-surface>
+    </main>
+    <script phx-no-curly-interpolation>
+      if (!customElements.get("a2ui-surface")) {
+        customElements.define("a2ui-surface", class extends HTMLElement {
+          get surface() {
+            const el = this
+            const get = (path) => {
+              let value = JSON.parse(el.dataset.model || "null")
+              for (const key of path.split("/").filter(Boolean)) {
+                if (value === null || value === undefined) return undefined
+                value = value[key]
+              }
+              return value
+            }
+            return {id: el.dataset.surface, dataModel: {get}}
+          }
+        })
+      }
+    </script>
+    """
+  end
+
+  # The element a manifest selector's last part names: `[name="value"]` as the
+  # attribute. Its ancestors are the page's own structure.
+  defp attr(selector) do
+    case Regex.run(~r/\[([a-z0-9-]+)(?:="([^"]*)")?\]$/, selector, capture: :all_but_first) do
+      [name, value] -> [{name, value}]
+      [name] -> [{name, true}]
+    end
+  end
+
+  defp model(shown) do
+    %{"query" => shown.query}
+  end
+
+  @impl true
+  def handle_event("tab", %{"preset" => preset}, socket),
+    do: {:noreply, change(socket, &%{&1 | "preset" => preset, "page" => 1})}
+
+  def handle_event("card", %{"card" => card}, socket) do
+    filters =
+      Map.new(socket.assigns.anchors["gizmos.card." <> card].filters, fn {field, values} ->
+        {to_string(field), Enum.map(values, &to_string/1)}
+      end)
+
+    {:noreply, change(socket, &%{&1 | "filters" => filters, "page" => 1})}
+  end
+
+  def handle_event("sort", _params, socket) do
+    {:noreply,
+     change(socket, fn query ->
+       dir = if query["sort"] == %{"field" => "name", "dir" => "asc"}, do: "desc", else: "asc"
+       %{query | "sort" => %{"field" => "name", "dir" => dir}, "page" => 1}
+     end)}
+  end
+
+  def handle_event("page", %{"by" => by}, socket),
+    do: {:noreply, change(socket, &%{&1 | "page" => &1["page"] + String.to_integer(by)})}
+
+  def handle_event("reveal", %{"id" => id}, socket), do: {:noreply, assign(socket, :revealed, id)}
+
+  def handle_event("open", %{"id" => id}, socket),
+    do: {:noreply, push_navigate(socket, to: "/journey/gizmos/#{id}")}
+
+  # A change of the query is kept in the address, replacing its history entry.
+  defp change(socket, fun) do
+    query = fun.(socket.assigns.query)
+
+    params =
+      %{"q" => query}
+      |> then(&if(f = socket.assigns.fault, do: Map.put(&1, "fault", f), else: &1))
+
+    socket
+    |> assign(:query, query)
+    |> push_patch(to: "/journey/gizmos?" <> Plug.Conn.Query.encode(params), replace: true)
+  end
+
+  defp query_state(q) do
+    %{
+      "preset" => q["preset"] || "current",
+      "filters" =>
+        Map.new(q["filters"] || %{}, fn {field, values} -> {field, List.wrap(values)} end),
+      "search" => "",
+      "sort" => q["sort"] || %{"field" => "name", "dir" => "asc"},
+      "page" => String.to_integer(to_string(q["page"] || 1))
+    }
+  end
+
+  # The rows of the query's page, and whether there is a next one.
+  defp shown(gizmos, query) do
+    statuses = query["filters"]["status"]
+
+    rows =
+      gizmos
+      |> Enum.filter(&(&1.archived == (query["preset"] == "archived")))
+      |> Enum.filter(&(statuses in [nil, []] or to_string(&1.status) in statuses))
+      |> Enum.sort_by(& &1.name, if(query["sort"]["dir"] == "desc", do: :desc, else: :asc))
+
+    page = Enum.slice(rows, (query["page"] - 1) * @page_size, @page_size)
+    more? = length(rows) > query["page"] * @page_size
+
+    %{rows: page, more?: more?, query: query}
+  end
+
+  defp read_gizmos, do: Ash.read!(Gizmo, authorize?: false)
+end
+
 defmodule AshBrowserTests.Fixture.BusyLive do
   @moduledoc false
   # A page that never settles: something on it stays busy.
@@ -773,6 +1157,8 @@ defmodule AshBrowserTests.Fixture.Router do
     live("/widgets", WidgetsLive)
     live("/journey/widgets", JourneyWidgetsLive)
     live("/journey/gadgets", JourneyGadgetsLive)
+    live("/journey/gizmos", JourneyGizmosLive)
+    live("/journey/gizmos/:id", JourneyGizmosLive)
     live("/busy", BusyLive)
     live("/whoami", WhoamiLive)
     live("/plain", PlainLive)

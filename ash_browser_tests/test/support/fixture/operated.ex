@@ -9,6 +9,7 @@ defmodule AshBrowserTests.Fixture.OperatedServer do
 
   alias AshBrowserTests.Fixture.Endpoint
   alias AshBrowserTests.Fixture.GadgetMigration
+  alias AshBrowserTests.Fixture.GizmoMigration
   alias AshBrowserTests.Fixture.Migration
   alias AshBrowserTests.Fixture.Repo
 
@@ -81,7 +82,10 @@ defmodule AshBrowserTests.Fixture.OperatedServer do
     {:ok, supervisor} = Supervisor.start_link(children, strategy: :one_for_one)
     Process.unlink(supervisor)
 
-    Ecto.Migrator.run(Repo, [{1, Migration}, {2, GadgetMigration}], :up, all: true, log: false)
+    Ecto.Migrator.run(Repo, [{1, Migration}, {2, GadgetMigration}, {3, GizmoMigration}], :up,
+      all: true,
+      log: false
+    )
 
     AshEnterprise.Telemetry.setup(
       otp_app: :ash_browser_tests,
