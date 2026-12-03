@@ -151,6 +151,11 @@ Don't rename these events or bypass the handler in a custom
   only): context changes `push_patch` the `ctx` params (other params
   kept) and back/forward re-applies them. Hosts that wrap
   `AshA2ui.LiveRenderer.mount/4` themselves must pass the real `params`.
+- `query_in_url: true` (router-mounted LiveViews only) keeps the `q`
+  params in step with the `/query` state: after a query changes the
+  preset, filters, ranges, search, sort or page, it `push_patch`es them,
+  replacing the history entry (other params kept, blanks and derived keys
+  left out). Going back to the page then mounts it as it was left.
 
 ## JS hook wiring (host bundle responsibilities)
 

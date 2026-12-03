@@ -102,11 +102,44 @@ defmodule AshEnterpriseWeb.HowDoITest do
 
       assert has_element?(view, "#a2ui-shell-here", "How do I…")
       assert has_element?(view, "#a2ui-shell-item-1", @offboarding)
-      # The team journey does not walk users.
-      assert here(view) == [@offboarding]
+      # The team journey does not walk users. "Show me" follows its guide.
+      assert here(view) == [@offboarding, "Show me: " <> @offboarding]
 
       assert {:error, {_kind, %{to: "/app/guide/revoke_a_leavers_access"}}} =
                view |> element("#a2ui-shell-item-1") |> render_click()
+    end
+
+    test "Show me plays the tour of the surface the person is on, and nothing else",
+         %{conn: conn} do
+      view = palette(conn, ~p"/app/users")
+
+      assert has_element?(view, "#a2ui-shell-item-2", "Show me: " <> @offboarding)
+      view |> element("#a2ui-shell-item-2") |> render_click()
+
+      assert_push_event(view, "a2ui:tour", %{
+        tour: %{locale: "en", steps: [_ | _]},
+        options: %{}
+      })
+    end
+
+    test "Show me plays nothing for a guide with no proven tour of the surface", %{reader: reader} do
+      context = %{actor: reader.actor, surface: :users}
+      socket = %Phoenix.LiveView.Socket{}
+
+      # The team journey takes no step on users; the server reads the tour, not the line.
+      assert {:ok, ^socket} =
+               Shell.invoke(
+                 {:open_surface, %{"id" => "tour:create_and_rename_a_team"}, nil},
+                 context,
+                 socket
+               )
+
+      assert {:ok, %{private: %{live_temp: %{push_events: [["a2ui:tour", _payload]]}}}} =
+               Shell.invoke(
+                 {:open_surface, %{"id" => "tour:revoke_a_leavers_access"}, nil},
+                 context,
+                 socket
+               )
     end
 
     test "on a surface no journey walks, it is absent, not empty", %{conn: conn} do
@@ -115,6 +148,36 @@ defmodule AshEnterpriseWeb.HowDoITest do
       assert has_element?(view, "#a2ui-shell-item-0")
       refute has_element?(view, "#a2ui-shell-here")
       refute render(view) =~ "How do I"
+    end
+  end
+
+  describe "a guide's tour" do
+    test "is the main persona's steps on the surface, each anchored, as the reader may read it",
+         %{reader: reader} do
+      guide = AshEnterprise.Surfaces.fetch!(:guide_revoke_a_leavers_access)
+
+      for locale <- ["en", "fr"] do
+        assert {:ok, %{locale: ^locale, steps: [_ | _] = steps, continues: _}} =
+                 Guides.tour(guide.journey, "users", locale, reader.actor)
+
+        # A step that only looks has no anchor; the one that acts points at its row's control.
+        assert Enum.any?(
+                 steps,
+                 &match?(
+                   %{anchor: %{selector: ~s([data-a2ui-action="deactivate"]), row: %{}}},
+                   &1
+                 )
+               )
+      end
+    end
+
+    test "is none on a surface the main persona takes no step on, or for no reader", %{
+      reader: reader
+    } do
+      guide = AshEnterprise.Surfaces.fetch!(:guide_revoke_a_leavers_access)
+
+      assert {:error, [_ | _]} = Guides.tour(guide.journey, "teams", "en", reader.actor)
+      assert {:error, [_ | _]} = Guides.tour(guide.journey, "users", "en", nil)
     end
   end
 

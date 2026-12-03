@@ -1,8 +1,9 @@
 defmodule AshEnterprise.Guides do
   @moduledoc """
-  A journey's approved run as an in-app guide: A2UI 1.0 messages over the basic
-  catalog (a `Column` of `Text` and `Image`), built from the journey's IR and the
-  lock in `priv/journeys/`, never from a run in progress.
+  A journey's approved run as an in-app guide: one A2UI 1.0 `createSurface` over the
+  admin catalog whose only component is a `helpArticle`
+  (`AshJourneys.A2ui.HelpArticle`), built from the journey's IR and the lock in
+  `priv/journeys/`, never from a run in progress.
 
   `AshJourneys`' rule holds here as on the site pages (`mix ash_journeys.export`):
   a guide shows only what a passing run of the same journey version recorded. A
@@ -14,21 +15,17 @@ defmodule AshEnterprise.Guides do
   them are the guide's `AshEnterprise.Journeys.JourneyGuide` record, read as the
   reader.
 
-  The page is the steps, numbered, each with its narration (every `ui/1` label in
-  bold, in the reader's locale), its figures and its notes, then the outcome. The
-  title and goal are the page header, from the guide's registry entry
-  (`AshEnterprise.Surfaces.guides/0`).
-
-  A figure is drawn at its own size, never wider than the column (the basic
-  catalog's default Image: no variant), so a cropped dialog stays its size and a
-  full-page capture fills the column, scaled down at phone width.
+  The article is the steps, numbered, each with its narration, its figures and its
+  notes, then the outcome and the run that proves it. The title and goal are the
+  article's own, from the journey. Its "Show me" button is there when the journey
+  has a proven tour of the surface its main persona starts on (`tour/4`).
 
   Figures are served at `/app/guide/figures/<file_sha256>.png`, the digest the lock
   records for the approved file (`figure/1`), with masked regions painted the
   neutral colour the site pages use.
 
-  Every message is checked against the vendored A2UI 1.0 schema before it is
-  served (`AshEnterprise.Guides.Schema`).
+  Every message is checked against the vendored A2UI 1.0 schema and the admin
+  catalog before it is served (`AshEnterprise.Guides.Schema`).
   """
 
   use Gettext, backend: AshEnterpriseWeb.Gettext
@@ -40,10 +37,13 @@ defmodule AshEnterprise.Guides do
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
 
   alias AshEnterprise.Guides.Schema
-  alias AshJourneys.{Export, Info, L10n, Lock, Raster}
+  alias AshEnterprise.Surfaces
+  alias AshJourneys.A2ui.HelpArticle
+  alias AshJourneys.{Export, Lock, Raster, Tour}
 
-  @catalog "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+  @basic_catalog "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
   @figures "/app/guide/figures/"
+  @show_me "show_tour"
 
   @typedoc "A guide's journey: the module that declares it and its id."
   @type journey :: {module(), atom()}
@@ -76,11 +76,11 @@ defmodule AshEnterprise.Guides do
   """
   @spec messages(journey(), String.t(), keyword()) :: {:ok, [map()]} | {:error, [String.t()]}
   def messages({module, id}, locale, opts) do
-    with {:ok, %{ir: ir}} <- declared(module, id),
+    with {:ok, %{ir: ir} = journey} <- declared(module, id),
          locale = if(locale in ir["locales"], do: locale, else: hd(ir["locales"])),
-         {:ok, guide} <- proven(ir["id"], locale, opts),
-         {:ok, components} <- components(module, ir, guide, locale) do
-      messages = [create(id, components)]
+         {:ok, _guide} <- proven(ir["id"], locale, opts),
+         {:ok, article} <- article(journey, locale) do
+      messages = [create(id, article)]
 
       case Schema.validate(messages) do
         :ok -> {:ok, messages}
@@ -88,6 +88,51 @@ defmodule AshEnterprise.Guides do
       end
     end
   end
+
+  @doc "The name of the action the article's \"Show me\" sends."
+  @spec show_me_action() :: String.t()
+  def show_me_action, do: @show_me
+
+  @doc """
+  The tour of `surface` (a registry key) that `journey` gives `actor`, in `locale`,
+  as the tour player takes it (`%{locale, steps, continues}`), or every reason there
+  is none. The guide must be one `actor` may read and an approved run proves now
+  (`messages/3`'s rule), and the surface one the main persona acts on with every
+  step anchored (`AshJourneys.Tour.for_surface/6`).
+  """
+  @spec tour(journey(), atom() | String.t(), String.t(), term()) ::
+          {:ok, map()} | {:error, [String.t()]}
+  def tour({module, id}, surface, locale, actor) do
+    with {:ok, %{ir: ir} = journey} <- declared(module, id),
+         locale = if(locale in ir["locales"], do: locale, else: hd(ir["locales"])),
+         {:ok, _guide} <- proven(ir["id"], locale, actor: actor),
+         {:ok, lock} <- Lock.read(root()) do
+      case Tour.for_surface(root(), lock, journey, surface, locale, tour_opts(locale)) do
+        {:ok, tour} -> {:ok, Map.take(tour, [:locale, :steps, :continues])}
+        {:error, _refusal, reasons} -> {:error, reasons}
+      end
+    end
+  end
+
+  @doc """
+  The registry key of the surface `journey`'s tour starts on: the first surface its
+  main persona (the first it declares) acts on that the registry opens, or `nil`.
+  """
+  @spec tour_surface(journey()) :: String.t() | nil
+  def tour_surface({module, id}) do
+    case declared(module, id) do
+      {:ok, %{ir: %{"personas" => [%{"name" => main} | _others], "steps" => steps}}} ->
+        Enum.find_value(steps, &main_step_surface(&1, main))
+
+      _no_main_persona ->
+        nil
+    end
+  end
+
+  defp main_step_surface(%{"as" => main, "surface" => surface}, main) when is_binary(surface),
+    do: if(Surfaces.fetch(surface), do: surface)
+
+  defp main_step_surface(_step, _main), do: nil
 
   @doc """
   The PNG for the approved figure whose `file_sha256` is `digest`, with masked
@@ -116,7 +161,7 @@ defmodule AshEnterprise.Guides do
   and goal in the reader's locale.
   """
   @type offer :: %{
-          surface: AshEnterprise.Surfaces.Surface.t(),
+          surface: Surfaces.Surface.t(),
           title: String.t(),
           goal: String.t()
         }
@@ -163,7 +208,7 @@ defmodule AshEnterprise.Guides do
   # Proven guides only, each with the registry entry that opens its page. A guide
   # that is not proven now (stale, altered, unapproved) is not offered anywhere.
   defp offers({:ok, guides}) do
-    entries = Map.new(AshEnterprise.Surfaces.guides(), &{Atom.to_string(elem(&1.journey, 1)), &1})
+    entries = Map.new(Surfaces.guides(), &{Atom.to_string(elem(&1.journey, 1)), &1})
 
     for %{status: :proven, id: id} = guide <- guides,
         {:ok, entry} <- [Map.fetch(entries, id)],
@@ -221,126 +266,76 @@ defmodule AshEnterprise.Guides do
 
   # -- the page --------------------------------------------------------------------
 
-  defp components(module, ir, guide, locale) do
-    digests =
-      for step <- guide.steps,
-          figure <- step.figures,
-          into: %{},
-          do: {{step.name, figure.name}, figure.digest}
+  # The journey's `helpArticle` node, with "Show me" when it has a tour to play.
+  defp article(journey, locale) do
+    with {:ok, lock} <- Lock.read(root()) do
+      opts =
+        tour_opts(locale) ++
+          [figure_url: &(@figures <> &1 <> ".png")] ++ show_me(journey, locale)
 
-    backend = Info.gettext(module)
-    registry = Info.surface_registry(module)
-    text = &L10n.text(backend, &1, &2, locale)
-    label = &L10n.label(&1, registry, backend, locale)
-
-    steps =
-      ir["steps"]
-      |> Enum.with_index(1)
-      |> Enum.map(fn {step, number} -> step(step, number, digests, text, label) end)
-
-    with {:ok, steps} <- collect(steps),
-         {:ok, outcome} <- text.(ir["outcome"], %{}) do
-      body = List.flatten(steps) ++ [text_component("outcome", outcome)]
-      # An Image sits inside its figure's Card, so it is not a child of the page.
-      children = for %{"id" => id, "component" => kind} <- body, kind != "Image", do: id
-      root = %{"id" => "root", "component" => "Column", "children" => children}
-      {:ok, [root | body]}
+      case HelpArticle.node(root(), lock, journey, locale, opts) do
+        {:ok, node} -> {:ok, node}
+        {:error, _refusal, reasons} -> {:error, reasons}
+      end
     end
   end
 
-  defp step(step, number, digests, text, label) do
-    name = step["name"]
+  # The button's words and action; the action carries nothing the server trusts (the
+  # page decides which tour from the guide it is, never from the client).
+  defp show_me(%{module: module, ir: ir}, locale) do
+    case tour_surface({module, String.to_existing_atom(ir["id"])}) do
+      nil ->
+        []
 
-    with {:ok, says} <-
-           collect(for %{"type" => "say"} = say <- step["narration"], do: say(say, text, label)),
-         {:ok, notes} <-
-           collect(
-             for %{"type" => "note"} = note <- step["narration"], do: text.(note["text"], %{})
-           ) do
-      alt = says |> hd() |> String.replace("**", "")
+      surface ->
+        label =
+          Gettext.with_locale(AshEnterpriseWeb.Gettext, locale, fn -> gettext("Show me") end)
 
-      figures =
-        for %{"type" => "figure"} = figure <- step["body"] do
-          file = Map.fetch!(digests, {name, figure["name"]})
-
-          id = "figure_#{name}_#{figure["name"]}"
-
-          # A figure is a light capture: its Card frames it with the theme's
-          # border and surface, so it reads as a screenshot on the dark shell.
-          [
-            %{"id" => "frame_" <> id, "component" => "Card", "child" => id},
-            %{
-              "id" => id,
-              "component" => "Image",
-              "url" => @figures <> file <> ".png",
-              "description" => alt,
-              "fit" => "contain"
-            }
-          ]
-        end
-
-      notes =
-        notes
-        |> Enum.with_index(1)
-        |> Enum.map(fn {note, n} -> text_component("note_#{name}_#{n}", "> " <> note) end)
-
-      {:ok, [text_component("step_#{name}", numbered(number, says)) | figures ++ notes]}
+        [
+          tour_surface: surface,
+          show_me: %{
+            label: label,
+            action: %{name: @show_me, context: %{journey: ir["id"]}}
+          }
+        ]
     end
   end
 
-  defp say(%{"text" => msgid, "bindings" => bindings}, text, label) do
-    labels =
-      Enum.map(bindings, fn {name, binding} ->
-        with {:ok, label} <- label.(binding),
-             do: {:ok, {String.to_existing_atom(name), "**#{label}**"}}
-      end)
+  defp tour_opts(locale), do: [manifest_opts: AshEnterpriseWeb.Locale.a2ui_opts(locale)]
 
-    with {:ok, labels} <- collect(labels), do: text.(msgid, Map.new(labels))
-  end
-
-  # Component ids are UAX #31 identifiers, which the browser checks and the
-  # schema does not: `step_<name>`, never `step-<name>`.
-
-  # One Markdown list item numbered `number`, so a step keeps its number when
-  # figures sit between steps.
-  defp numbered(number, paragraphs) do
-    marker = "#{number}. "
-    indent = String.duplicate(" ", String.length(marker))
-    marker <> Enum.join(paragraphs, "\n\n" <> indent)
-  end
-
-  defp text_component(id, text), do: %{"id" => id, "component" => "Text", "text" => text}
-
-  defp create(id, components) do
+  defp create(id, article) do
     %{
       "version" => "1.0",
       "createSurface" => %{
         "surfaceId" => "guide-#{id}",
-        "catalogId" => @catalog,
-        "components" => components,
+        "catalogId" => AshA2ui.Experience.admin_catalog_id(),
+        "components" => [article],
         "dataModel" => %{}
       }
     }
   end
 
+  # The basic catalog's, so the page does not depend on a catalog a failed guide could
+  # not have drawn from.
   defp unavailable(id) do
-    create(id, [
-      %{"id" => "root", "component" => "Column", "children" => ["unavailable"]},
-      text_component(
-        "unavailable",
-        dgettext("default", "This guide cannot be shown until a run of it is approved.")
-      )
-    ])
-    |> List.wrap()
-  end
-
-  defp collect(results) do
-    case Enum.flat_map(results, fn
-           {:error, problems} -> problems
-           {:ok, _value} -> []
-         end) do
-      [] -> {:ok, Enum.map(results, fn {:ok, value} -> value end)}
-      problems -> {:error, problems}
-    end
+    [
+      %{
+        "version" => "1.0",
+        "createSurface" => %{
+          "surfaceId" => "guide-#{id}",
+          "catalogId" => @basic_catalog,
+          "components" => [
+            %{"id" => "root", "component" => "Column", "children" => ["unavailable"]},
+            %{
+              "id" => "unavailable",
+              "component" => "Text",
+              "text" =>
+                dgettext("default", "This guide cannot be shown until a run of it is approved.")
+            }
+          ],
+          "dataModel" => %{}
+        }
+      }
+    ]
   end
 end

@@ -88,10 +88,16 @@ defmodule AshEnterpriseWeb.Router do
     plug :put_root_layout, html: {AshEnterpriseWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers, %{"content-security-policy" => @csp}
+    # Keeps the session's token, which :load_from_session drops when it no longer signs
+    # anyone in, for the refusal recorded below.
+    plug AshEnterpriseWeb.Plugs.RecordEndedSession, :take
     plug :load_from_session
     # Must run after :load_from_session -- it resolves the authorization context
     # for whatever user that installed. See the plug's moduledoc.
     plug AshEnterpriseWeb.Plugs.LoadActorContext
+    # After the actor context, which starts the request's correlation id: records a
+    # session :load_from_session no longer signs in (an ended or deactivated one).
+    plug AshEnterpriseWeb.Plugs.RecordEndedSession, :record
     # After the actor context: the organization's default locale is read
     # through the tenant it resolved (ADR 0060). Stored in the session for the
     # LiveView mount, which runs AshEnterpriseWeb.LiveLocale.
@@ -263,7 +269,8 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
-        AshEnterpriseWeb.SurfaceDoor
+        AshEnterpriseWeb.SurfaceDoor,
+        AshEnterpriseWeb.Tour
       ] do
       scope "/", alias: false do
         for surface <- AshEnterprise.Surfaces.generated() do

@@ -7,7 +7,10 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
 
     A journey's tour of a surface is `AshJourneys.Tour.for_surface/6`'s, read
     under the project root's lock, so only a journey proven in the run's locale
-    has one, exactly as a reader's "Show me" would. For each step of the main
+    has one, exactly as a reader's "Show me" would. With `tours: :all`, a journey
+    the lock does not prove there (it is new, changed, or not yet run in that
+    locale) is checked on `AshJourneys.Tour.for_declaration/4`'s tour instead, so
+    the run that approves it has checked what it proves. For each step of the main
     persona that has a step in that tour, the runner, once the figures the step
     takes before its first action are taken, and before that action:
 
@@ -64,6 +67,7 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
     @type t :: %{
             root: Path.t(),
             lock: Lock.t(),
+            unproven?: boolean(),
             scripts: %{driver: String.t(), css: String.t(), player: String.t()},
             tours: %{String.t() => {:ok, Tour.t()} | {:error, atom(), [String.t()]}}
           }
@@ -75,8 +79,8 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
             | {:refused, String.t()}
 
     @doc false
-    @spec load!(Path.t()) :: t()
-    def load!(root) do
+    @spec load!(Path.t(), keyword()) :: t()
+    def load!(root, opts \\ []) do
       lock =
         case Lock.read(root) do
           {:ok, lock} ->
@@ -89,7 +93,13 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
                   "cannot be told:\n  " <> Enum.join(problems, "\n  ")
         end
 
-      %{root: root, lock: lock, scripts: scripts!(), tours: %{}}
+      %{
+        root: root,
+        lock: lock,
+        unproven?: Keyword.get(opts, :unproven, false),
+        scripts: scripts!(),
+        tours: %{}
+      }
     end
 
     @doc false
@@ -178,13 +188,24 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
 
         :error ->
           tour =
-            Tour.for_surface(tours.root, tours.lock, journey, surface, locale,
+            tours.root
+            |> Tour.for_surface(tours.lock, journey, surface, locale,
               manifest_opts: manifest_opts
             )
+            |> unproven(tours, journey, surface, locale, manifest_opts)
 
           {put_in(tours.tours[surface], tour), tour}
       end
     end
+
+    # With `tours: :all`, a journey the lock does not prove in this locale is checked
+    # on the tour its declaration gives now: this run may be the one that proves it.
+    # A journey that is never documented has no tour either way.
+    defp unproven({:error, refusal, _reasons}, %{unproven?: true}, journey, surface, locale, opts)
+         when refusal in [:unapproved, :stale, :unrecorded, :altered, :drifted],
+         do: Tour.for_declaration(journey, surface, locale, manifest_opts: opts)
+
+    defp unproven(tour, _tours, _journey, _surface, _locale, _opts), do: tour
 
     defp check_of({:ok, tour}, step, surface, acts?) do
       case Enum.find(tour.steps, &(&1.name == step)) do
@@ -213,8 +234,9 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
          Enum.join(reasons, "\n  ")}
     end
 
-    # Not proven in this locale (or no step of the main persona here): a reader is
-    # shown no tour, so there is none to check.
+    # Not proven in this locale (or no step of the main persona here), or, with
+    # `tours: :all`, text that does not resolve in it: there is no tour to show, so
+    # there is none to check, and the step records `tour_checked: false`.
     defp check_of({:error, _refusal, _reasons}, _step, _surface, _acts?), do: :none
 
     # --- In the page ---------------------------------------------------------------

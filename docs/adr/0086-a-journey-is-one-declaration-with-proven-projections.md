@@ -123,9 +123,9 @@ The projections read the lock and the approved files, never a run in progress:
   `site/src/assets/journeys/` named by digest and masked regions painted a neutral colour.
   `site/scripts/sync-docs.mjs` publishes them under `/docs/journeys/`, and a test fails when the committed pages
   differ from a fresh export.
-- `AshEnterprise.Guides` compiles a journey's IR and its approved run into A2UI 1.0 basic-catalog messages (numbered
-  steps as `Text`, figures as `Image`), validates them against the vendored schema before serving them, and serves
-  each figure by the digest the lock records. Each guide is an entry in `AshEnterprise.Surfaces`
+- `AshEnterprise.Guides` turns a journey's IR and its approved run into one A2UI 1.0 message over the admin catalog
+  whose only component is a `helpArticle` (`AshJourneys.A2ui.HelpArticle`; amendment of 2026-12-03), validates it
+  against the vendored schema and catalog before serving it, and serves each figure by the digest the lock records. Each guide is an entry in `AshEnterprise.Surfaces`
   (`/app/guide/<journey>`, opened by `/guide <journey>`), so the Shell, the launcher and ACP list it as they list any
   surface. A guide whose journey has no approved run in the reader's locale, or whose declaration is newer than its
   run, shows that it cannot be shown, and nothing else.
@@ -146,7 +146,8 @@ in-app help ship in a release while the browser runner stays test-only.
   only the host's sink reads. An adapter for a document renderer lives in the host, or in an optional module that
   compiles only when that renderer is present.
 - Per ADR 0070, a piece moves into `ash_journeys` only when it holds with no product noun; a second host's use is the
-  signal to move host code down. The guide compiler is host code for that reason: one host uses it.
+  signal to move host code down. The guide compiler was host code for that reason, while one host used it; it is the
+  package's `HelpArticle` since the catalog gained the component (amendment of 2026-12-03).
 
 ### 5. Evidence trust rules
 
@@ -397,3 +398,71 @@ the runner calls are domain decisions, so they stay in the host (ADR 0070, rung 
 
 **Applied.** No approved journey's declaration hash moved; the journeys lock is unchanged (format 2). A run's
 outcome and reasons are kept on the run, so a refused or errored run is visible without being evidence.
+
+## Amendment, 2026-12-03 — the guide is a help article, "Show me" plays its tour, and the run checks every tour
+
+- **The guide is one catalog component.** ash_a2ui's admin catalog (3.21) has a `helpArticle`: the steps of one task,
+  numbered, each with its words, figures and notes, then the outcome and the line that says which run proves it.
+  `AshJourneys.A2ui.HelpArticle` projects a proven journey into it, by the rule of every projection here: a node
+  exists only in a locale an approved run still proves the journey in, and every word in it is what that run
+  recorded. The host's hand composition of `Text` and `Image` is gone. The numbers of the steps are the catalog's,
+  and a host's list reset must not take them away (ash_a2ui#164).
+- **"Show me" plays a tour of one surface at a time** (decision P5-D1 D5). A tour is the main persona's steps of the
+  journey on the surface the person is on, each with the element it acts on (`AshJourneys.Tour`); it ends by saying
+  where the journey continues. The command palette's "How do I…" group offers it beside each guide that has a tour
+  of the open surface, and the guide's own button opens the surface its main persona starts on and plays it there.
+  Both read the tour as the signed-in person, from the proven journey and the surface they are on, never from what
+  the browser sent (`AshEnterpriseWeb.Tour`). The player is ash_a2ui's, over Driver.js (MIT); nothing else draws one.
+- **A moved button fails the run, not the reader.** The Journeys job's module runs with `tours: true`
+  (`AshBrowserTests.Journeys`): each step of the main persona that has a tour step on its surface plays it on the
+  page, and the step fails, with a named reason, unless the highlight lands on the element the step acts on. The
+  check is opt-in in the runner and on in this host. It adds one optional key to a run's manifest step
+  (`tour_checked`), absent from a run made without it, so no approved manifest, no declaration hash and no lock entry
+  moved, and the lock keeps format 2.
+
+## Amendment, 2026-12-03 — every operated step is proven, the verdict is the deployment's, and one walk proves one run
+
+**Why.** A review of the 2026-12-02 amendment found three ways a runner's word still decided an operated run. A begin
+checked for an open run only of the same journey and locale, and nothing held two begins apart, so one walk could
+prove two runs. A failure the deployment found came out as a refusal, which files nothing, and so did any failure
+after a retry. And the steps that act on nothing (a persona signing in, finding a person, being turned away) passed on
+the runner's report alone.
+
+**Decision.**
+
+- **Every step is proven from the deployment's audit chain, or the run cannot be evidence.** A step that acts is
+  proven as before. A persona's first step that acts on nothing is proven by the persona's admission at a sign-in door
+  in the run's window. A step that expects the sign-in page is proven by the session door refusing the persona's
+  ended session: the browser pipeline records, once per session, a request whose session no longer signs its user in
+  (`AshEnterpriseWeb.Plugs.RecordEndedSession`, door `:session`, reason `:inactive` or `:session_ended`). A later step
+  of a persona that acts on nothing has no record to prove it, so a journey with one is refused (`:unprovable`).
+- **The verdict is the deployment's.** A step its records contradict (a row by someone else, two correlation ids, out
+  of order) or do not show, and a task or record not as declared, fail the run and file a `:noncompliant` finding for
+  each control, whatever the runner reported. The one exception is a runner that reports an error while the records
+  only stop short: that run errored and records nothing. A refusal is kept for what the deployment cannot judge: the
+  window, the commit, the declaration, a step it has no way to prove, and a pass that is not a first attempt.
+- **A first attempt is the deployment's count.** A pass is evidence only as the first run of its journey and locale
+  begun that UTC day on the deployment's clock; the runner's own retry count can only raise it. A failure files on
+  any attempt: a retry may hide a pass, never a failure.
+- **One walk proves one run.** At most one run is open in the operated tenant, whatever its journey or locale, held by
+  a partial unique index (`one_open_run`) so two racing begins cannot both open. Begin first closes, as errored, a run
+  left open past its 30-minute window.
+
+**Applied.** No approved journey's declaration hash moved; the journeys lock is unchanged (format 2). The session door
+adds an audit row the first time an ended session comes back, not on every request.
+
+## Amendment, 2026-12-03 — the run that approves a journey has checked its tours
+
+**Why.** The tour check read a journey's tours under the lock, so a journey not yet proven in a locale had none to
+check: the run that approved a new or changed journey never checked the tours it then proved, and approval did not
+read `tour_checked`.
+
+**Decision.** The Journeys job runs with `tours: :all` (`AshBrowserTests.Journeys`): a journey the lock does not prove
+in the run's locale is checked on the tour its declaration gives now (`AshJourneys.Tour.for_declaration/4`, the same
+steps and anchors, the texts it resolves to now). Approval requires the check (`config :ash_journeys, tours: true`,
+`AshJourneys.Approval.tours_problems/2`): a run in which a step of the main persona on a surface did not record
+`tour_checked: true` is not approvable. A reader is still shown only a proven journey's tour.
+
+**Applied.** No declaration hash moved; the lock keeps format 2. The runs approved before this amendment recorded no
+`tour_checked`; each is approved again from a Journeys run that checked its tours when its journey next changes, and
+"Show me" does not yet refuse a tour whose approved run did not check it.

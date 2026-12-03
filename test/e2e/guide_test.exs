@@ -22,6 +22,13 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
     DailyFixtures.member!(admin, "Reader", [])
   end
 
+  # An administrator, and a second person on the users page whose row has Deactivate.
+  defp administrator do
+    admin = DailyFixtures.tenant!()
+    DailyFixtures.member!(admin, "Leaver", [])
+    admin
+  end
+
   defp open_guide(conn, line \\ "/guide revoke_a_leavers_access") do
     conn
     |> Login.as(member())
@@ -43,6 +50,7 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
       #{AshBrowserTests.Browser.walker()}
       const lists = deep(document, "ol").map((ol) => ({
         start: ol.start,
+        values: [...ol.children].map((li) => li.value),
         style: getComputedStyle(ol).listStyleType,
         item: ol.querySelector("li") && getComputedStyle(ol.querySelector("li")).display
       }))
@@ -87,9 +95,8 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
     for image <- layout["images"],
         do: assert_in_delta(image["width"], min(image["natural"], image["column"]), 1)
 
-    # The steps keep their numbers, and the numbers are drawn.
-    assert Enum.map(layout["lists"], & &1["start"]) == [1, 2, 3, 4]
-    for list <- layout["lists"], do: assert(list["style"] == "decimal")
+    # The steps are one ordered list that keeps their numbers, and the numbers are drawn.
+    assert [%{"start" => 1, "values" => [1, 2, 3, 4], "style" => "decimal"}] = layout["lists"]
 
     {conn, layout}
   end
@@ -149,6 +156,61 @@ defmodule AshEnterpriseWeb.E2E.GuideTest do
       # The full-page captures are scaled down to the phone's column.
       assert Enum.any?(layout["images"], &(&1["width"] < &1["natural"]))
       assert layout["page"] == 390
+    end)
+  end
+
+  # The tour the player draws: its popover, and the element it highlights.
+  defp popover(conn, text), do: assert_has(conn, ".driver-popover", text: text, timeout: 15_000)
+
+  test "Show me opens the surface the steps start on and plays the tour there", %{conn: conn} do
+    conn =
+      conn
+      |> Login.as(administrator())
+      |> visit(@path)
+      |> assert_connected()
+      |> assert_deep("li", text: "Open Users", timeout: 15_000)
+
+    eval_js(conn, """
+    (() => {
+      #{AshBrowserTests.Browser.walker()}
+      deep(document, "[data-a2ui-action=show_tour] button")[0].click()
+      return true
+    })()
+    """)
+
+    conn
+    |> assert_path("/app/users", query_params: %{"tour" => "revoke_a_leavers_access"})
+    |> popover("Open Users and find the person who is leaving.")
+    |> click("button.driver-popover-next-btn", "Next")
+    |> popover("Choose Deactivate on their row, and confirm.")
+    |> assert_has(".driver-popover", text: "2 of 2")
+
+    # The tour points at the row's control, and nothing of it is left once it is closed.
+    highlighted =
+      eval_js(conn, """
+      (() => {
+        #{AshBrowserTests.Browser.walker()}
+        const [el] = deep(document, ".driver-active-element")
+        return el ? el.getAttribute("data-a2ui-action") : null
+      })()
+      """)
+
+    assert highlighted == "deactivate"
+
+    conn
+    |> click("button.driver-popover-next-btn", "Done")
+    |> refute_has(".driver-popover")
+  end
+
+  @tag browser_context_opts: [locale: "fr-FR"]
+  test "in French, Show me and its tour speak French", %{conn: conn} do
+    conn
+    |> Login.as(member())
+    |> visit("/app/guide/revoke_a_leavers_access")
+    |> assert_connected()
+    |> assert_deep("li", text: "Ouvrez Utilisateurs", timeout: 15_000)
+    |> then(fn conn ->
+      assert_deep(conn, "[data-a2ui-action=show_tour] button", text: "Montrez-moi")
     end)
   end
 

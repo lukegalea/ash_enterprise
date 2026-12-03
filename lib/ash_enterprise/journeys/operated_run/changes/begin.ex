@@ -27,7 +27,8 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Begin do
          {:ok, bound} <- OperatedTenant.bound(journey.ir, tenant),
          :ok <- administrator(actor, journey.ir, bound),
          {:ok, personas} <- personas(journey.ir, bound),
-         :ok <- not_open(changeset, tenant),
+         :ok <- expire(tenant),
+         :ok <- not_open(tenant),
          :ok <- activate(bound, actor, tenant) do
       Ash.Changeset.force_change_attributes(changeset, %{
         commit: commit,
@@ -117,26 +118,45 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Begin do
     end)
   end
 
-  defp not_open(changeset, tenant) do
-    journey = Ash.Changeset.get_attribute(changeset, :journey)
-    locale = Ash.Changeset.get_attribute(changeset, :locale)
-    since = DateTime.add(DateTime.utc_now(), -OperatedRun.window_minutes() * 60, :second)
-
+  # A run left open after its window can never be finished: it is closed, so the one open
+  # run the tenant may hold is a live one.
+  defp expire(tenant) do
     OperatedRun
-    |> Ash.Query.filter(
-      journey == ^journey and locale == ^locale and is_nil(finished_at) and begun_at > ^since
+    |> Ash.Query.filter(is_nil(finished_at) and begun_at <= ^since())
+    |> Ash.bulk_update(:expire, %{},
+      tenant: tenant,
+      authorize?: false,
+      strategy: [:atomic, :stream],
+      return_errors?: true
     )
-    |> Ash.exists?(tenant: tenant, authorize?: false)
     |> case do
-      false ->
-        :ok
-
-      true ->
-        {:error,
-         "a run of #{journey} in #{locale} is still open; finish it, or begin again once " <>
-           "#{OperatedRun.window_minutes()} minutes have passed since it began"}
+      %{status: :success} -> :ok
+      %{errors: errors} -> {:error, "an expired run could not be closed: #{inspect(errors)}"}
     end
   end
+
+  # Every run acts on the tenant's same accounts, so another open run, of any journey or
+  # locale, could be proven by this run's walk: one walk proves one run.
+  defp not_open(tenant) do
+    OperatedRun
+    |> Ash.Query.filter(is_nil(finished_at) and begun_at > ^since())
+    |> Ash.read_one(tenant: tenant, authorize?: false)
+    |> case do
+      {:ok, nil} ->
+        :ok
+
+      {:ok, open} ->
+        {:error,
+         "a run of #{open.journey} in #{open.locale} is still open in this tenant; one walk " <>
+           "proves one run, so finish it, or begin again once " <>
+           "#{OperatedRun.window_minutes()} minutes have passed since it began"}
+
+      {:error, error} ->
+        {:error, "the open runs could not be read: #{Exception.message(error)}"}
+    end
+  end
+
+  defp since, do: DateTime.add(DateTime.utc_now(), -OperatedRun.window_minutes() * 60, :second)
 
   # A member a previous run deactivated is activated again, as the administrator, so every
   # run starts from the same people.

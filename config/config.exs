@@ -855,6 +855,10 @@ config :ash_journeys,
 # (docs/adr/0086, amendment of 2026-11-30).
 config :ash_journeys, ci_job: "Journeys (advisory)"
 
+# ... and only when that run checked the tours a reader will be shown of it: the job
+# runs with `tours: :all` (test/e2e/journeys/journeys_test.exs).
+config :ash_journeys, tours: true
+
 # Where the guides (`AshEnterprise.Journeys.JourneyGuide`) read the lock and the
 # approved runs: `priv/journeys/` in this application's directory, as a release
 # ships it.
