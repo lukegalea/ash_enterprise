@@ -301,6 +301,12 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
   # button named by the manifest's label, a destructive action asks in a
   # dialog, and the header shows a request-time label a figure masks. Widgets
   # named "Untraced…" are activated around Ash, so their action leaves no span.
+  #
+  # Three faults a tour check must catch: `?swap=1` puts each row action's anchor
+  # on the other action's control, `?twice=1` draws each anchor a second time
+  # (on an empty element, so the runner's own click by name is unchanged), and
+  # `?untourable=1` holds the page global Driver.js installs itself as, so a
+  # tour never draws.
   use Phoenix.LiveView
 
   import Ecto.Query, only: [from: 2]
@@ -309,7 +315,7 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
   alias AshBrowserTests.Fixture.Widget
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(params, _session, socket) do
     manifest = AshA2ui.Manifest.for_surface(Widget, catalog: :admin_v1)
     widgets = if connected?(socket), do: read_widgets(), else: []
 
@@ -317,6 +323,9 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
      assign(socket,
        table: hd(manifest.tables),
        actions: manifest.row_actions,
+       swap: params["swap"] == "1",
+       twice: params["twice"] == "1",
+       untourable: params["untourable"] == "1",
        widgets: widgets,
        confirming: nil,
        as_of: Time.utc_now() |> Time.truncate(:second) |> Time.to_string()
@@ -334,15 +343,14 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
           <td>{widget.name}</td>
           <td>{if widget.active, do: "active", else: "inactive"}</td>
           <td>
-            <span
-              :for={action <- @actions}
-              :if={AshA2ui.Manifest.visible?(action, widget)}
-              data-a2ui-action={action.ash_action}
-            >
-              <button phx-click="row_action" phx-value-action={action.id} phx-value-id={widget.id}>
-                {action.label}
-              </button>
-            </span>
+            <%= for action <- @actions, AshA2ui.Manifest.visible?(action, widget) do %>
+              <span data-a2ui-action={anchor(action, @actions, @swap)}>
+                <button phx-click="row_action" phx-value-action={action.id} phx-value-id={widget.id}>
+                  {action.label}
+                </button>
+              </span>
+              <span :if={@twice} data-a2ui-action={action.ash_action}></span>
+            <% end %>
           </td>
         </tr>
       </tbody>
@@ -351,7 +359,23 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
       <p>Remove {@confirming.widget.name}?</p>
       <button phx-click="confirm">{@confirming.action.confirm_label}</button>
     </div>
+    <script :if={@untourable} phx-no-curly-interpolation>
+      (() => {
+        const fake = {driver: () => ({drive() {}, destroy() {}, isActive: () => false, getActiveElement: () => undefined})}
+        const holder = {}
+        Object.defineProperty(holder, "js", {get: () => fake, set: () => {}})
+        Object.defineProperty(window, "driver", {get: () => holder, set: () => {}})
+      })()
+    </script>
     """
+  end
+
+  # The anchor an action's control carries: its own, or with `?swap=1` the
+  # other action's.
+  defp anchor(action, _actions, false), do: action.ash_action
+
+  defp anchor(action, actions, true) do
+    Enum.find_value(actions, action.ash_action, &(&1.id != action.id && &1.ash_action))
   end
 
   @impl true

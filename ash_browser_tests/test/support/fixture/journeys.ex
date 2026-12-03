@@ -11,6 +11,10 @@ defmodule AshBrowserTests.Fixture.JourneySurfaces do
 
   @impl true
   def surface(:widgets), do: %{ui: AshBrowserTests.Fixture.Widget}
+
+  def surface(id) when id in [:widgets_swapped, :widgets_doubled, :widgets_untourable],
+    do: %{ui: AshBrowserTests.Fixture.Widget}
+
   def surface(:gadgets), do: %{ui: AshBrowserTests.Fixture.Gadget}
   def surface(id) when id in @without, do: %{ui: AshBrowserTests.Fixture.Gadget}
   def surface(:whoami), do: %{ui: nil}
@@ -68,6 +72,9 @@ defmodule AshBrowserTests.Fixture.JourneyHost do
 
   @impl true
   def path(:widgets, _bindings), do: "/journey/widgets"
+  def path(:widgets_swapped, _bindings), do: "/journey/widgets?swap=1"
+  def path(:widgets_doubled, _bindings), do: "/journey/widgets?twice=1"
+  def path(:widgets_untourable, _bindings), do: "/journey/widgets?untourable=1"
   def path(:gadgets, _bindings), do: "/journey/gadgets"
   def path(:whoami, _bindings), do: "/whoami"
   def path(:console_error, _bindings), do: "/console-error"
@@ -622,6 +629,74 @@ defmodule AshBrowserTests.Fixture.MoreJourneys do
 
     step :after, as: :admin do
       say("Nothing here runs.")
+    end
+  end
+end
+
+defmodule AshBrowserTests.Fixture.TourJourneys do
+  @moduledoc false
+  # Journeys whose tour a check must refuse: each activates a widget on a page
+  # with one fault (`JourneyWidgetsLive`). The runner's own steps pass on all
+  # three, so only the tour check can fail them.
+  use AshJourneys.Journeys,
+    surfaces: AshBrowserTests.Fixture.JourneySurfaces,
+    personas: AshBrowserTests.Fixture.JourneyPersonas,
+    world: AshBrowserTests.Fixture.JourneyWorld
+
+  journey :activate_where_the_anchors_are_swapped do
+    version(1)
+    kind(:how_to)
+    title("Activate a widget")
+    goal("The widget is active.")
+    outcome("The widget is active.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [widget: {:widget, "Sprocket"}])
+
+    step :activate, as: :admin do
+      open(:widgets_swapped)
+      row_action("widgets.activate", on: :widget)
+      say("Choose %{action}.", action: ui({:row_action, "widgets.activate"}))
+      expect(record: {:widget, active: true})
+    end
+  end
+
+  journey :activate_where_an_anchor_is_doubled do
+    version(1)
+    kind(:how_to)
+    title("Activate a widget")
+    goal("The widget is active.")
+    outcome("The widget is active.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [widget: {:widget, "Sprocket"}])
+
+    step :activate, as: :admin do
+      open(:widgets_doubled)
+      row_action("widgets.activate", on: :widget)
+      say("Choose %{action}.", action: ui({:row_action, "widgets.activate"}))
+      expect(record: {:widget, active: true})
+    end
+  end
+
+  journey :activate_where_no_tour_starts do
+    version(1)
+    kind(:how_to)
+    title("Activate a widget")
+    goal("The widget is active.")
+    outcome("The widget is active.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [widget: {:widget, "Sprocket"}])
+
+    step :activate, as: :admin do
+      open(:widgets_untourable)
+      row_action("widgets.activate", on: :widget)
+      say("Choose %{action}.", action: ui({:row_action, "widgets.activate"}))
+      expect(record: {:widget, active: true})
     end
   end
 end
