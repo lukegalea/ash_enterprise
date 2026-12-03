@@ -26,6 +26,7 @@ defmodule AshEnterpriseWeb.HowDoITest do
   alias AshEnterprise.Journeys.{Offboarding, Teams}
   alias AshEnterprise.Test.AuditJourney
   alias AshEnterpriseWeb.Shell
+  alias AshJourneys.{Lock, Tour}
 
   @offboarding "Revoke a leaver's access"
   @team "Create a team and rename it"
@@ -178,6 +179,53 @@ defmodule AshEnterpriseWeb.HowDoITest do
 
       assert {:error, [_ | _]} = Guides.tour(guide.journey, "teams", "en", reader.actor)
       assert {:error, [_ | _]} = Guides.tour(guide.journey, "users", "en", nil)
+    end
+
+    test "is played only when its approved run checked it, and refused with the reason if not" do
+      guide = AshEnterprise.Surfaces.fetch!(:guide_revoke_a_leavers_access)
+      {module, id} = guide.journey
+      {:ok, declared} = Lock.declared([module])
+      journey = declared[Atom.to_string(id)]
+      {:ok, lock} = Lock.read(File.cwd!())
+
+      for locale <- ["en", "fr"] do
+        opts = [manifest_opts: AshEnterpriseWeb.Locale.a2ui_opts(locale)]
+        {:ok, tour} = Tour.for_surface(File.cwd!(), lock, journey, "users", locale, opts)
+        {:ok, _entry, manifest} = Lock.verify(File.cwd!(), lock, "#{id}", journey, locale, opts)
+
+        # Checked: the approved run played each of its steps and found its element.
+        assert Guides.unchecked(tour, manifest) == []
+
+        # Unchecked: a run that never played it, or one that did not find a step.
+        for value <- [nil, false] do
+          unchecked = %{
+            manifest
+            | steps: Enum.map(manifest.steps, &%{&1 | tour_checked: value})
+          }
+
+          reasons = Guides.unchecked(tour, unchecked)
+          assert length(reasons) == length(tour.steps)
+
+          for {reason, step} <- Enum.zip(reasons, tour.steps) do
+            assert reason ==
+                     "the approved run #{manifest.run_id} did not check the tour of surface " <>
+                       "users at step #{step.name} (tour_checked is #{inspect(value)}), so it " <>
+                       "is not shown"
+          end
+        end
+      end
+    end
+
+    test "is none for a journey no approved run proves", %{reader: reader} do
+      assert {:error, [_ | _] = reasons} =
+               Guides.tour(
+                 {AshEnterpriseWeb.E2E.SearchJourney, :search_the_teams},
+                 "teams",
+                 "en",
+                 reader.actor
+               )
+
+      assert Enum.any?(reasons, &(&1 =~ "search_the_teams"))
     end
   end
 
