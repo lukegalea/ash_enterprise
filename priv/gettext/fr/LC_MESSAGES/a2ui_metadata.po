@@ -3616,7 +3616,6 @@ msgstr "Synthétique"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:454
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:557
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Table"
@@ -4093,6 +4092,10 @@ msgstr "prise d’acte"
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "action item"
 msgstr "élément d’action"
+
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "approval"
+msgstr "approbation"
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 msgid "audit entry"

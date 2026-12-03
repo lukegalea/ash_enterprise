@@ -237,6 +237,17 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
       refute words!(row, lead).standing_blocked
     end
 
+    test "the requester reads it while it waits, not once it is decided",
+         %{nurse: nurse, lead: lead, row: row} do
+      id = task!(row).id
+      assert {:ok, _} = Ash.get(HumanTask, id, opts(nurse))
+
+      assert {:ok, _} = decide(row, lead)
+
+      assert requested_by_me(nurse) == []
+      assert {:error, %Ash.Error.Invalid{}} = Ash.get(HumanTask, id, opts(nurse))
+    end
+
     test "nobody else reads it: the grant is the requester's alone, and reads only",
          %{bystander: bystander, nurse: nurse, row: row} do
       assert requested_by_me(bystander) == []

@@ -699,6 +699,9 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     end
 
     component :table do
+      # Named, as the surface's only table was by its record label, now that
+      # "Requested by me" sits beside it.
+      label "approval"
       fields [:subject_label, :status, :subject_outline, :name, :waiting_since, :routing_label]
       read_action :awaiting_me
       row_actions [:approve, :reject, :request_info, :answer, :resolve]

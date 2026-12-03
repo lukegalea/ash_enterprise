@@ -6,7 +6,8 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
   why it waits (`AshEnterprise.Execution.Approval.standing/3`), even where four
   eyes leaves them out of its candidates.
 
-  Reads only. No act: deciding stays the candidates' (`TaskCandidacy`, and the
+  While it waits only: once decided, its packet is read as before, by whoever's
+  grants reach it. Reads only. No act: deciding stays the candidates' (`TaskCandidacy`, and the
   engine's candidacy check behind every door), so this widens what a requester
   sees of their own request and nothing about who decides it.
 
@@ -32,7 +33,8 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
   @subject_type "Elixir.AshEnterprise.Execution.Invocation"
 
   @impl true
-  def describe(_opts), do: "the task is the approval of an invocation the actor requested"
+  def describe(_opts),
+    do: "the task is the waiting approval of an invocation the actor requested"
 
   @impl true
   def filter(actor, authorizer, _opts) do
@@ -53,7 +55,7 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
         key = Approval.key()
 
         expr(
-          node_id == ^key and subject_type == ^@subject_type and
+          node_id == ^key and subject_type == ^@subject_type and status in [:open, :claimed] and
             exists(requested_invocation, owner_id == ^user_id)
         )
 
