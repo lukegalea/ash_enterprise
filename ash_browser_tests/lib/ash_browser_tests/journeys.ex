@@ -296,7 +296,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     journey only fills or steps through is not walked); and each table a step opens a row of, as `{:action, surface_id,
     "primary:" <> table_id}`.
     The others are `unproven`, one entry per locale that is not current, with
-    the lock's reasons. `opts` are `AshJourneys.Lock.verify/6`'s.
+    the lock's reasons; a journey whose purposes do not include `:docs` is never
+    approved, so it is never counted and is `unproven` in each locale it declares
+    as `:not_docs`, with `AshJourneys.Purpose.refusal/1`'s reason. `opts` are
+    `AshJourneys.Lock.verify/6`'s.
     """
     @spec proven([module()], Path.t(), keyword()) ::
             {:ok, %{documented: [AshBrowserTests.Ledger.documented()], unproven: [unproven()]}}
@@ -323,6 +326,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         status = Lock.check(root, lock, declared, opts)
         current = MapSet.new(status.current)
 
+        # A journey that is not documentation is never approved, so it is never
+        # current: it is named in each locale it declares, with its purposes.
+        not_docs =
+          for {id, reasons} <- Map.get(status, :not_docs, []),
+              locale <- declared[id].ir["locales"],
+              do: {id, locale, :not_docs, reasons}
+
         unproven =
           Enum.sort(
             for({id, locale} <- status.unapproved, do: {id, locale, :unapproved, []}) ++
@@ -330,7 +340,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
                 refusal <- [:unrecorded, :stale, :altered, :drifted],
                 {id, locale, reasons} <- Map.fetch!(status, refusal),
                 do: {id, locale, refusal, reasons}
-              )
+              ) ++ not_docs
           )
 
         ids =
@@ -380,7 +390,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           message:
             "the documentation ledger is not complete:\n" <>
               Enum.map_join(problems, "\n", &Ledger.format_problem/1) <>
-              Enum.map_join(unproven, "", &uncounted/1)
+              uncounted(unproven)
       end
 
       :ok
@@ -549,13 +559,26 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           message:
             "the process ledger is not complete:\n" <>
               Enum.map_join(problems, "\n", &Ledger.format_problem/1) <>
-              Enum.map_join(unproven, "", &uncounted/1)
+              uncounted(unproven)
       end
 
       :ok
     end
 
-    defp uncounted({id, locale, refusal, reasons}) do
+    # One line per journey that is not documentation, whatever locales it declares.
+    defp uncounted(unproven) do
+      unproven
+      |> Enum.map(&uncounted_line/1)
+      |> Enum.uniq()
+      |> Enum.join()
+    end
+
+    defp uncounted_line({id, _locale, :not_docs, reasons}) do
+      "\n  journey #{id} is not counted: it is not a documentation journey" <>
+        Enum.map_join(reasons, "", &"\n    #{&1}")
+    end
+
+    defp uncounted_line({id, locale, refusal, reasons}) do
       "\n  journey #{id} walks nothing yet: #{locale} is #{refusal}" <>
         Enum.map_join(reasons, "", &"\n    #{&1}")
     end
