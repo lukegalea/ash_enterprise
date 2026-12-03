@@ -351,3 +351,49 @@ them, and each figure is read back by its pixels. The manual's layout and schema
 `priv/paper.lock.json` records with the version 1 hashes in its history; no approved journey moved, and the journeys
 lock is unchanged (format 2). The PDFs are copied to the site by `site/scripts/sync-docs.mjs`, which links each
 locale's manual from that locale's guides.
+
+## Amendment, 2026-12-02 — an operated run is proven and clocked by the deployment it ran against
+
+**Why.** Section 3 counts an `:operated` run in an audited deployment, and the runner that walks a journey against a
+deployment now exists (`AshBrowserTests.Journeys.Operated`). That runner is a client: it cannot read the deployment's
+spans, its clock is its own machine's, and anything it reports could be wrong or made up. A run is evidence only if
+the deployment can show, from its own records, that each step happened as declared, and only if it is dated by the
+deployment's clock.
+
+**Decision.**
+
+- **An operated run is begun and finished by the deployment** (`AshEnterprise.Journeys.OperatedRun`, a resource on
+  the platform base, organization-owned and audited). The runner calls `begin` and `finish` over the API as the
+  operated tenant's administrator persona, with that persona's API key. Begin records the deployment's clock, the
+  journey, its version and declaration, the locale, the commit the deployment runs (`DEPLOYMENT_COMMIT`), and the
+  account of each persona and binding. Finish takes the runner's manifest and closes the run once.
+- **Finish refuses, with a named reason,** a manifest of another commit than the run began on (or a deployment that
+  now runs another), a second finish, a finish more than 30 minutes after begin, and a manifest of another journey,
+  locale, version, declaration or environment. A begin is refused outside the operated tenant, by anyone but its
+  administrator persona, for a journey that names no controls, for a declaration the deployment does not run, and
+  while a run of the same journey and locale is open.
+- **The deployment proves each step that acts** (`AshEnterprise.Journeys.OperatedProof`) from its central audit
+  rows: rows of the action and record the step names, written between begin and finish, by that step's persona and
+  nobody else, with one correlation id, and after the rows of the step before it. A missing row, a row by another
+  actor, two correlation ids in one step, or rows out of order is a refusal naming the step. Each `expect task:` is
+  read from where the process stands at finish, about an instance started since begin, after one trigger sweep; each
+  `expect record:` from the record as it is at finish. Spans are diagnosis only (D2).
+- **The proof is what the sink measures by.** The deployment passes `[{step, correlation_id}]` to
+  `AshJourneys.Approval.steps_problems/4` as `proof:` through the evidence sink, puts its own clock in the manifest's
+  `started_at` and `finished_at`, and records the tasks it found. The sink refuses an `:operated` pass that carries no
+  proof. With a proof, no step is asked for a cursor window: that window is over the run's own spans, which a runner
+  against a deployment cannot read.
+- **The evidence is dated at the deployment's finish time.** A pass writes evidence of the class
+  `EvidenceSink.environment_class(:operated, class)` gives; a failure files a `:noncompliant` finding for each
+  control; an errored run records nothing; a refused run records nothing but its reasons on the run.
+- **One tenant of its own.** `mix ash_enterprise.journeys.operated.prepare` creates, idempotently and in that tenant
+  only, the personas the evidence journeys bind, the packs they name as drafts, and the runner's API key, written to
+  a 0600 file. The leaver is the same account every run: begin activates it again. Publishing the drafts is a
+  person's act. `docs/runbooks/operated-journey-runs.md` says how to run it on a schedule.
+
+**Placement.** The `proof:` option and the cursor rule are `ash_journeys`' (rung 2); the runner is `ash_browser_tests`'.
+Which tenant, which personas, how a step is proven from this application's audit log and process tasks, and the API
+the runner calls are domain decisions, so they stay in the host (ADR 0070, rung 4).
+
+**Applied.** No approved journey's declaration hash moved; the journeys lock is unchanged (format 2). A run's
+outcome and reasons are kept on the run, so a refused or errored run is visible without being evidence.

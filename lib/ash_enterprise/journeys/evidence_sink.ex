@@ -18,11 +18,17 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
       of one journey in the same VM is an independent first attempt, and counts;
     * it errored: it never reached a verdict;
     * it says passed but did not measure the journey as declared
-      (`AshJourneys.Approval.steps_problems/3`): a declared step not recorded, or out
+      (`AshJourneys.Approval.steps_problems/4`): a declared step not recorded, or out
       of order, run as another persona, with no cursor window, or with no correlation
       id and span ids where it expects a trace; for a run that is not `:operated`, a
       declared figure not captured, unsettled or unmeasured, from what the manifest
       records (the sink reads no files);
+    * it says it was `:operated` and passed, and carries no `:proof`: an operated run is
+      proven by the deployment it ran against, from what that deployment recorded
+      (`AshEnterprise.Journeys.OperatedRun`), never by what its runner reports. With a
+      proof, a step that expects a trace is measured by the proof's entry for it, no step
+      is asked for a cursor window, and the run must carry the deployment's clock. A proof
+      for a run that is not `:operated` is refused;
     * it passed, and is already recorded: a run counts once. Its run id, journey and
       locale are those of an artifact this producer already recorded for one of the
       journey's controls, hot or archived, so recording it again (later, or relabelled)
@@ -56,7 +62,9 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
   of the journey's evidence for the control (`AshCompliance.Ownership.Freshness`): an
   earlier pass never outlives a newer failure.
 
-  The manifest records no clock, so an artifact is dated when it is recorded (`:now`).
+  An artifact is dated when it is recorded (`:now`). An operated run is recorded by its
+  deployment when the run finishes, so its evidence is dated at the deployment's finish
+  time, and its manifest carries the deployment's begin and finish times.
 
   ## The environment class
 
@@ -69,7 +77,8 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
   deployment must also be tied to it (see above), or it is refused.
 
   Options: `:organization_id` (required: the tenant the run ran in, which the manifest
-  does not record) and `:now`.
+  does not record), `:now`, and `:proof` (an operated run's `[{step, correlation_id}]`, as
+  `AshEnterprise.Journeys.OperatedProof` finds it).
   """
 
   @behaviour AshJourneys.EvidenceSink
@@ -108,7 +117,7 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
          {:ok, controls} <- controls(ir),
          deployment = Application.get_env(:ash_enterprise, :deployment_class),
          class = environment_class(manifest.environment, deployment),
-         [] <- refusals(manifest, ir, class),
+         [] <- refusals(manifest, ir, class, Keyword.fetch(opts, :proof)),
          [] <- recorded(manifest, organization_id, controls) do
       run = %{
         org: organization_id,
@@ -149,13 +158,13 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
     {:error, {:not_evidence, reasons}}
   end
 
-  defp refusals(manifest, ir, class) do
+  defp refusals(manifest, ir, class, proof) do
     case identity(manifest, ir) do
       [] ->
         # Measurement is asked of a run that passed on its first attempt; anything else is
         # already refused, for that.
         case attempts(manifest) ++ verdict(manifest) do
-          [] -> measured(manifest, ir) ++ current(manifest, ir, class)
+          [] -> measured(manifest, ir, proof) ++ current(manifest, ir, class)
           refused -> refused ++ current(manifest, ir, class)
         end
 
@@ -201,21 +210,30 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
   defp verdict(%Manifest{status: :failed}), do: []
 
   # A pass must have measured every declared step, as approval requires. An operated run
-  # records no figures, so its figures are not asked for. A failure files its finding
-  # whatever it measured.
-  defp measured(%Manifest{status: :passed} = manifest, ir) do
-    figures = if manifest.environment == :operated, do: :none, else: :recorded
+  # records no figures, so its figures are not asked for, and its steps are proven by the
+  # deployment it ran against (`AshEnterprise.Journeys.OperatedRun`), never by what the
+  # runner reported. A failure files its finding whatever it measured.
+  defp measured(%Manifest{status: :passed, environment: :operated} = manifest, ir, {:ok, proof}),
+    do: problems(Approval.steps_problems(manifest, ir, :none, proof: proof))
 
-    case Approval.steps_problems(manifest, ir, figures) do
-      [] ->
-        []
+  defp measured(%Manifest{status: :passed, environment: :operated}, _ir, :error),
+    do: [
+      "an operated run is proven by the deployment it ran against, from what that " <>
+        "deployment recorded, and this one carries no proof"
+    ]
 
-      problems ->
-        ["the run did not measure the journey as declared: " <> Enum.join(problems, "; ")]
-    end
-  end
+  defp measured(%Manifest{status: :passed} = manifest, ir, :error),
+    do: problems(Approval.steps_problems(manifest, ir, :recorded))
 
-  defp measured(_manifest, _ir), do: []
+  defp measured(%Manifest{status: :passed}, _ir, {:ok, _proof}),
+    do: ["a proof is taken only for an operated run"]
+
+  defp measured(_manifest, _ir, _proof), do: []
+
+  defp problems([]), do: []
+
+  defp problems(problems),
+    do: ["the run did not measure the journey as declared: " <> Enum.join(problems, "; ")]
 
   # A pass counts once: its run id, journey and locale must not be those of an artifact
   # this producer already recorded for any of the journey's controls, hot or archived.

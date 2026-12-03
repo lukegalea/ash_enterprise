@@ -40,8 +40,25 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     }
   end
 
-  defp record(manifest, ctx),
-    do: EvidenceSink.record(manifest, ctx.ir, organization_id: ctx.org, now: @now)
+  defp record(manifest, ctx), do: record(manifest, ctx, @now)
+
+  defp record(manifest, ctx, now),
+    do:
+      EvidenceSink.record(
+        manifest,
+        ctx.ir,
+        [organization_id: ctx.org, now: now] ++ proof(manifest)
+      )
+
+  # What the deployment an operated run ran against proves of a pass
+  # (`AshEnterprise.Journeys.OperatedRun`): the step that acts, by its own correlation id.
+  defp proof(%Manifest{environment: :operated, status: :passed} = manifest),
+    do: [
+      proof:
+        for(%{name: "deactivate"} = step <- manifest.steps, do: {step.name, step.correlation_id})
+    ]
+
+  defp proof(_manifest), do: []
 
   defp artifacts(org, control),
     do: Domain.evidence_for_control!(org, control, authorize?: false)
@@ -75,13 +92,16 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     %{manifest | status: :failed, steps: steps}
   end
 
-  # The run as an operated runner would record it: its own run id, no figures.
+  # The run as its deployment finishes it: its own run id, no figures and no cursor
+  # windows, dated by the deployment's clock.
   defp operated(manifest) do
     %{
       manifest
       | environment: :operated,
         run_id: "operated-#{System.unique_integer([:positive])}",
-        steps: Enum.map(manifest.steps, &%{&1 | figures: []})
+        started_at: DateTime.add(@now, -300),
+        finished_at: @now,
+        steps: Enum.map(manifest.steps, &%{&1 | figures: [], cursor: nil})
     }
   end
 
@@ -319,13 +339,39 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
 
       assert reason =~ "did not capture figure"
 
-      # Operated, it records no figures, but its steps must still be measured.
+      # Operated, it records no figures and no cursor windows, but the step that acts
+      # must still be proven by its deployment.
       audited!(ctx)
       operated = %{operated(ctx.approved) | steps: unmeasured}
-      assert {:error, {:not_evidence, [reason]}} = record(operated, ctx)
-      assert reason =~ "recorded no cursor window"
+
+      assert {:error, {:not_evidence, [reason]}} =
+               EvidenceSink.record(operated, ctx.ir, organization_id: ctx.org, now: @now)
+
+      assert reason =~ "carries no proof"
       refute reason =~ "figure"
 
+      assert {:error, {:not_evidence, [reason]}} =
+               EvidenceSink.record(operated, ctx.ir,
+                 organization_id: ctx.org,
+                 now: @now,
+                 proof: []
+               )
+
+      assert reason =~ "step deactivate expects a trace"
+      refute reason =~ "cursor"
+
+      nothing_written!(ctx.org)
+    end
+
+    test "a proof is taken only for an operated run", ctx do
+      assert {:error, {:not_evidence, [reason]}} =
+               EvidenceSink.record(ctx.approved, ctx.ir,
+                 organization_id: ctx.org,
+                 now: @now,
+                 proof: [{"deactivate", Ash.UUID.generate()}]
+               )
+
+      assert reason =~ "a proof is taken only for an operated run"
       nothing_written!(ctx.org)
     end
 
@@ -355,7 +401,7 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
       run = operated(ctx.approved)
       long_ago = DateTime.add(@now, -200 * 86_400)
 
-      assert :ok = EvidenceSink.record(run, ctx.ir, organization_id: ctx.org, now: long_ago)
+      assert :ok = record(run, ctx, long_ago)
       assert {:ok, results} = sweep(ctx.org)
       assert %{state: :unknown, reason: :stale} = cc62(results)
 
@@ -423,11 +469,7 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
       audited!(ctx)
       yesterday = DateTime.add(@now, -86_400)
 
-      assert :ok =
-               EvidenceSink.record(operated(ctx.approved), ctx.ir,
-                 organization_id: ctx.org,
-                 now: yesterday
-               )
+      assert :ok = record(operated(ctx.approved), ctx, yesterday)
 
       assert {:ok, results} = sweep(ctx.org)
       assert %{state: :evidenced} = cc62(results)
@@ -442,11 +484,7 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
 
       later = DateTime.add(@now, 60)
 
-      assert :ok =
-               EvidenceSink.record(operated(ctx.approved), ctx.ir,
-                 organization_id: ctx.org,
-                 now: later
-               )
+      assert :ok = record(operated(ctx.approved), ctx, later)
 
       assert {:ok, results} = FreshnessSweepWorker.sweep(ctx.org, now: later)
       assert %{state: :evidenced} = cc62(results)
