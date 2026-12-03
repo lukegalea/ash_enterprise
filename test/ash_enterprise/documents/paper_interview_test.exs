@@ -294,7 +294,10 @@ defmodule AshEnterprise.Documents.PaperInterviewTest do
       subject = Interview.subject(ActivitySummary, payload(admin), admin.tenant)
 
       # A fact outside the requirement's schema fails the evaluation itself.
-      broken = %{subject | ground: [{"activity_year", :not_in_the_schema, true} | subject.ground]}
+      broken = %{
+        subject
+        | ground: [{"activity_year", "not_in_the_schema", true} | subject.ground]
+      }
 
       assert {:blocked, {:requirement_error, detail}} = Interview.evaluate(broken)
       assert is_binary(detail)
@@ -303,7 +306,7 @@ defmodule AshEnterprise.Documents.PaperInterviewTest do
     test "an answer the facts table cannot vouch for emits nothing, so the rule stays unknown",
          %{admin: admin} do
       subject = Interview.subject(ActivitySummary, payload(admin), admin.tenant)
-      name = String.to_existing_atom(@predicate)
+      name = @predicate
 
       for reason <- [:no_fact, :stale, :expired, :below_grade, :error] do
         facts = Interview.facts(subject, asked: %{name => {:unknown, reason}})
