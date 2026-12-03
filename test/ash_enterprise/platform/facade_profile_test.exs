@@ -146,13 +146,13 @@ defmodule AshEnterprise.Platform.FacadeProfileTest do
       assert row.valid_until == ctx.credential.expires_on
     end
 
-    test "a filter on the hidden value matches nothing", ctx do
+    test "a filter on the hidden value is refused, not answered empty", ctx do
       reader = DailyFixtures.member!(ctx.admin, "Reviewer", [{Credential, :read, :global}])
 
-      assert [] =
+      assert {:error, %Ash.Error.Forbidden{}} =
                VerifiableCredential
                |> Ash.Query.filter(licence_number == ^ctx.number)
-               |> Ash.read!(as(reader))
+               |> Ash.read(as(reader))
     end
 
     test "a sort by the hidden value is refused", ctx do
