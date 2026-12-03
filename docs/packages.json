@@ -545,6 +545,31 @@
       "carry": "Pinned by `ref:`; the declarations live in lib/ash_enterprise/journeys/, and `mix ash_journeys.lock --check` fails when a journey is newer than its approved run (its declaration, the pinned browser build, or a text or label of the surface it walks), so such a change needs a re-approved run, taken only from a CI job that passed on its first attempt (`config :ash_journeys, ci_job:`); `mix ash_journeys.manual --check` fails when the manual's PDFs or priv/journeys/manuals.lock.json are not what the approved runs make now."
     },
     {
+      "name": "ash_acceptance",
+      "module": "AshAcceptance",
+      "repo": "https://github.com/lukegalea/ash_acceptance",
+      "purpose": "Acceptance criteria declared once and compiled, over journey runs, into a certification candidate of one source tree: every criterion's verdict with the evidence atoms it rests on, and the rules for certifying it (review items, decisions, waivers, two signatures, an in-toto statement and the release gate).",
+      "used_for": "Release certification (`AshEnterprise.Quality.Certification`): the candidate, its QA review items, waivers and signatures stored on Platform.Resource rows, the review surface at /app/certification/review, and the release gate a deploy of a tree asks.",
+      "adr": null,
+      "declared": "direct",
+      "only": null,
+      "ref": "4795d5e2cc981c6467543af82ed84e811abb269e",
+      "version": "0.1.0",
+      "stated_status": null,
+      "maturity": "used-and-tested-here",
+      "battery": false,
+      "distribution": "git only",
+      "builds_on": [
+        "ash",
+        "spark",
+        "ash_journeys",
+        "ash_rules"
+      ],
+      "hex_name": "free (checked on hex.pm 2026-12-03).",
+      "hex_path": "After ash_journeys, and ash_rules (optional), reach Hex.",
+      "carry": "Pinned by `ref:`; pure functions over data this app stores. Dropping it removes release certification: the four certification resources, their surface and the gate."
+    },
+    {
       "name": "ash_planning",
       "module": "AshPlanning",
       "repo": "https://github.com/lukegalea/ash_planning",

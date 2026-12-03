@@ -148,6 +148,7 @@ msgstr "Administrateur"
 msgid "Admission"
 msgstr "Admission"
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 msgid "Admit"
 msgstr "Admettre"
@@ -156,6 +157,10 @@ msgstr "Admettre"
 msgctxt "one_of:band"
 msgid "Admit"
 msgstr "Admettre"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Admit: the criterion holds here"
+msgstr "Admettre : le critère est respecté ici"
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgid "Admitted"
@@ -444,6 +449,7 @@ msgctxt "one_of:solve_status"
 msgid "Backend failed"
 msgstr "Échec du backend"
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Band"
 msgstr "Bande"
@@ -595,6 +601,14 @@ msgstr "Détail du candidat"
 msgid "Candidates"
 msgstr "Candidats"
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Cannot tell"
+msgstr "Impossible de dire"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Cannot tell: the evidence does not say"
+msgstr "Impossible de dire : les preuves ne le disent pas"
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Captured"
 msgstr "Saisi"
@@ -657,6 +671,10 @@ msgstr "Vérification"
 msgctxt "one_of:check_status"
 msgid "Checker failed"
 msgstr "Échec de la vérification"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Cited evidence"
+msgstr "Preuves citées"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Claim"
@@ -909,6 +927,10 @@ msgstr "Détail du justificatif"
 msgid "Credentials"
 msgstr "Justificatifs"
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Criterion"
+msgstr "Critère"
+
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgctxt "one_of:severity"
 msgid "Critical"
@@ -965,6 +987,7 @@ msgstr "Abandonnée"
 msgid "Dead letters in a row"
 msgstr "Abandons consécutifs"
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Decision"
@@ -1802,6 +1825,7 @@ msgid "Kill"
 msgstr "Arrêter"
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:557
@@ -1813,6 +1837,10 @@ msgstr "Type"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Knowledge cutoff"
 msgstr "Limite de connaissances"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Language"
+msgstr "Langue"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Language locale"
@@ -2104,9 +2132,17 @@ msgstr "Modèle manquant"
 msgid "Model profile"
 msgstr "Profil de modèle"
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Model's reason"
+msgstr "Motif du modèle"
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Model's second opinion"
 msgstr "Second avis du modèle"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Model's verdict"
+msgstr "Verdict du modèle"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:72
@@ -2222,6 +2258,10 @@ msgstr "Notifié"
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 msgid "Number"
 msgstr "Numéro"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Observation"
+msgstr "Observation"
 
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Occurred"
@@ -2694,6 +2734,7 @@ msgid "Reads"
 msgstr "Lectures"
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:151
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:282
 msgid "Reason"
@@ -2795,6 +2836,7 @@ msgid "Regression"
 msgstr "Régression"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
@@ -2814,6 +2856,10 @@ msgstr "Rejeter la correspondance"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Reject — add a note for the record (optional)"
 msgstr "Rejeter : ajoutez une note pour le dossier (facultatif)"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Reject: the criterion does not hold here"
+msgstr "Rejeter : le critère n’est pas respecté ici"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 msgid "Rejected"
@@ -2840,6 +2886,10 @@ msgstr "Rejeté"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Release"
 msgstr "Libérer"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Release review"
+msgstr "Revue de version"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Reopen"
@@ -2959,6 +3009,10 @@ msgstr "Revue"
 msgctxt "one_of:status"
 msgid "Review"
 msgstr "Revue"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Reviewer's reason"
+msgstr "Motif du vérificateur"
 
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgid "Revision"
@@ -3896,6 +3950,10 @@ msgstr "Quoi"
 msgid "What happened, and why you know: succeeded (it happened), failed (it did not), or retry (it did not happen, you checked, and it runs again)"
 msgstr "Ce qui s’est passé et comment vous le savez : réussi (c’est arrivé), échoué (ce n’est pas arrivé), ou réessayer (ce n’est pas arrivé, vous avez vérifié, et cela s’exécute à nouveau)"
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "What it claims"
+msgstr "Ce qu’il affirme"
+
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "What the model judged"
 msgstr "Ce que le modèle a jugé"
@@ -4127,6 +4185,10 @@ msgstr "question"
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "question proposal"
 msgstr "proposition de questions"
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "review item"
+msgstr "élément à vérifier"
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 msgid "role"

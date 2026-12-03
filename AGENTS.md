@@ -2868,6 +2868,12 @@ _Declarative user journeys for Ash: one declaration, proven by runs, published a
 
 [ash_journeys usage rules](deps/ash_journeys/usage-rules.md)
 <!-- ash_journeys-end -->
+<!-- ash_acceptance-start -->
+## ash_acceptance usage
+_Acceptance criteria for Ash applications, declared in the vocabulary their journeys use._
+
+[ash_acceptance usage rules](deps/ash_acceptance/usage-rules.md)
+<!-- ash_acceptance-end -->
 <!-- ash_versions-start -->
 ## ash_versions usage
 _Versions of Ash records: a registry of versioned artifacts with semantic diffs, and every version of a temporal record through as-of reads._

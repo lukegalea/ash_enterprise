@@ -186,7 +186,8 @@ defmodule AshEnterprise.Platform.Seeder do
   administrator role granting everything at `:global` (bar the operator-only
   privileges, and `:basic` on the owner-only ones), the starter Data Steward
   role (`ensure_data_steward_role/2`), the starter Judgment certifier role
-  (`ensure_judgment_certifier_role/2`, assigned to nobody), the starter On-call
+  (`ensure_judgment_certifier_role/2`, assigned to nobody), the starter QA role
+  (`ensure_qa_role/2`, assigned to nobody), the starter On-call
   role (`ensure_on_call_role/2`, assigned to nobody), and an admin user.
 
   The admin signs in with `password:`; without one, with `default_password!/0`, which
@@ -245,6 +246,7 @@ defmodule AshEnterprise.Platform.Seeder do
     role = seed_admin_role(root, tenant, actor)
     _steward = ensure_data_steward_role(tenant, dry_run?: false)
     _certifier = ensure_judgment_certifier_role(tenant, dry_run?: false)
+    _qa = ensure_qa_role(tenant, dry_run?: false)
     _on_call = ensure_on_call_role(tenant, dry_run?: false)
     user = seed_admin_user(email, password, root, organization)
 
@@ -615,6 +617,54 @@ defmodule AshEnterprise.Platform.Seeder do
     |> Enum.map(
       &ensure_judgment_certifier_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true))
     )
+  end
+
+  @qa AshEnterprise.Quality.Certification.qa_role()
+
+  @qa_description "Certifies releases: decides the review items of a certification candidate, " <>
+                    "waives an insufficient criterion with a written reason, and signs, two " <>
+                    "people to a release. Held by named people, never implied by Administrator. " <>
+                    "Seeded by the platform."
+
+  # What QA reads to decide and sign, and the rows its acts write. The grants are not the
+  # act: deciding, waiving and signing also ask that the person hold this role
+  # (`AshEnterprise.Quality.Certification.qa?/2`), so an Administrator's grants are not enough.
+  @qa_grants [
+    {AshEnterprise.Quality.CertificationCandidate, :read},
+    {AshEnterprise.Quality.CertificationReviewItem, :read},
+    {AshEnterprise.Quality.CertificationReviewItem, :write},
+    {AshEnterprise.Quality.CertificationWaiver, :read},
+    {AshEnterprise.Quality.CertificationWaiver, :create},
+    {AshEnterprise.Quality.CertificationSignature, :read},
+    {AshEnterprise.Quality.CertificationSignature, :create}
+  ]
+
+  @doc "The `{resource, verb}` grants the QA role carries, each at its widest depth."
+  @spec qa_grants() :: [{module(), atom()}]
+  def qa_grants, do: @qa_grants
+
+  @doc """
+  Makes sure `tenant` has the starter **QA** role, the people who decide, waive and sign a
+  release certification (`AshEnterprise.Quality.Certification`).
+
+  Same contract as `ensure_data_steward_role/2`: idempotent, additive, dry run by default,
+  assigns the role to nobody. Administrators do not hold it implicitly; a person is given
+  it in the role admin.
+  """
+  @spec ensure_qa_role(Ash.UUID.t(), keyword()) :: map()
+  def ensure_qa_role(tenant, opts \\ []) do
+    ensure_role(tenant, @qa, @qa_description, @qa_grants, opts)
+  end
+
+  @doc """
+  `ensure_qa_role/2` across tenants, as `regrant_data_steward/1`.
+  """
+  @spec regrant_qa(keyword()) :: [map()]
+  def regrant_qa(opts \\ []) do
+    opts
+    |> Keyword.get(:tenant)
+    |> steward_tenants()
+    |> Enum.map(&ensure_qa_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true)))
   end
 
   @on_call "On-call"

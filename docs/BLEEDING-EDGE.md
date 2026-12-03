@@ -137,6 +137,7 @@ confined so that removing one is a deletion, not a refactor.
 | `ash_judgments` | judgment substrate (System One); tracks the default branch, declared without `branch:` to match `ash_agent_tools` | `ash_rules`, `ash_compliance`, `ash_bpmn`, `ash_decisions`, `ash_provenance`, `ash_events` fork | no: needs both forks gone |
 | `ash_agent_tools` | read-only Ash introspection for coding agents, and the code subjects the standards are judged over (dev and test only) | `ash_rules`, `ash_bpmn`, `ash_decisions`, `ash_judgments`, `ash_journeys`, `ash_a2ui` (all optional) | after those six, so after `boxic_dmn` and both forks |
 | `ash_journeys` | user journeys declared once (`AshEnterprise.Journeys`): walked by the browser tier (`ash_browser_tests` takes it as an optional dependency for its runner), approved runs locked in `priv/journeys/`, documentation pages and the administrators' manual (a PDF per locale, through `ash_paper`) exported from them | none (`ash_a2ui` and `ash_paper` optional; the manual needs `ash_paper` at the ref `ash_journeys` pins) | yes |
+| `ash_acceptance` | acceptance criteria compiled into a certification candidate over journey evidence, and the certification rules over it: QA review items and decisions, waivers, two signatures, the in-toto statement and the release gate (`AshEnterprise.Quality.Certification`) | `ash_journeys`, `ash_rules` (optional) | after those two |
 
 
 **Path to Hex:** a Hex package can only depend on Hex packages, so publish from the leaves up:
