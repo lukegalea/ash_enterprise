@@ -13,7 +13,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             async: true
         end
 
-    `host` implements `AshBrowserTests.Journeys.Host`. Other options are
+    `host` implements `AshBrowserTests.Journeys.Host`. `tours: true` checks the
+    journeys' tours inside each run (see "Tours"). Other options are
     `AshBrowserTests.Case`'s; `:timeout` defaults to three minutes. It needs
     `ash_journeys` (an optional dependency of this package), and `ash_a2ui` for a
     journey that acts on A2UI rows.
@@ -93,6 +94,25 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     fails the test at exit (`AshBrowserTests.Case`); the runner then rewrites the
     manifest as failed, so it never says passed.
 
+    ## Tours
+
+    `tours: true` (off by default) checks, inside the run, every tour a reader
+    can be shown of the journey (`AshJourneys.Tour.for_surface/6`, read under the
+    lock in the project root, or under the test context's `:journeys_root`): on
+    each step of the main persona that has a step in its surface's tour, after
+    the figures taken before the step's first action and just before that
+    action, the runner plays the tour at that step on the page and requires
+    that it points at the element the action then acts on. A missing,
+    ambiguous or different anchor, or a tour that does not start, fails the
+    step with its reason (`AshBrowserTests.Journeys.Tours`). The tour is closed
+    and the page's scroll and focus put back before the step acts, so the
+    step's figures are what they are without the check.
+
+    Each step then records `tour_checked` in the manifest: `true` only for a
+    step whose tour step was checked and held. With `tours: false` the runner
+    plays nothing and the manifest has no such key. An operated run, and a
+    pseudo-locale run, never check tours.
+
     ## The pseudo-locale run
 
     `pseudo_locale: "xx_XA"` adds one more test per journey, which walks it in a
@@ -114,6 +134,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshBrowserTests.Figure
     alias AshBrowserTests.Forms
     alias AshBrowserTests.Journeys.Candidates
+    alias AshBrowserTests.Journeys.Tours
     alias AshBrowserTests.Journeys.Untranslated
     alias AshBrowserTests.Ledger
     alias AshBrowserTests.RowActions
@@ -144,6 +165,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       {host, opts} = Keyword.pop!(opts, :host)
       {journeys, opts} = Keyword.pop!(opts, :journeys)
       {pseudo_locale, opts} = Keyword.pop(opts, :pseudo_locale)
+      {tours, opts} = Keyword.pop(opts, :tours, false)
+
+      unless is_boolean(tours) do
+        raise ArgumentError,
+              "AshBrowserTests.Journeys: :tours is true or false, got #{inspect(tours)}"
+      end
+
       opts = Keyword.put_new(opts, :timeout, 180_000)
 
       quote do
@@ -157,6 +185,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
         for {module, name, locale} <- AshBrowserTests.Journeys.planned(unquote(journeys)) do
           @tag journey: {module, name, locale}
+          @tag tours: unquote(tours)
           @tag browser_context_opts: AshBrowserTests.Journeys.framing(locale)
           test "journey #{name} (#{locale})", context do
             AshBrowserTests.Journeys.run!(@journeys_host, context.journey, context)
@@ -708,6 +737,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         captures: %{},
         walked: %{},
         texts: nil,
+        tours: nil,
         started_at: nil,
         finished_at: nil
       }
@@ -726,7 +756,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp prepare(run) do
-      run = resolve!(run)
+      run = run |> resolve!() |> tours!()
       bindings = seed!(run)
       run = %{run | bindings: bindings}
       {conns, captures} = sign_in_personas(run)
@@ -734,6 +764,19 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     rescue
       error -> {:error, error, __STACKTRACE__}
     end
+
+    # The tours a reader could be shown, read under the project root's lock
+    # (`AshBrowserTests.Journeys.Tours`), for a run that checks them. Only a run
+    # in a seeded world in a declared locale does: an operated run never does,
+    # and a pseudo-locale run has no proven tour.
+    defp tours!(run) do
+      if tours?(run),
+        do: %{run | tours: Tours.load!(run.context[:journeys_root] || File.cwd!())},
+        else: run
+    end
+
+    defp tours?(%{mode: mode, pseudo?: pseudo?, context: context}),
+      do: mode == :test and not pseudo? and context[:tours] == true
 
     defp preflight!(%{module: module, journey: journey, host: host, locale: locale}) do
       case Preflight.check(module, journey.name, host.manifest_opts(locale)) do
@@ -865,6 +908,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp run_step(run, %Dsl.Step{} = step, surface, n) do
       label = "#{String.pad_leading(Integer.to_string(n), 2, "0")}-#{step.name}"
+      {run, tour} = tour_check(run, step, surface)
 
       acc = %{
         run: run,
@@ -879,11 +923,15 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         bound: %{},
         tasks: [],
         shown: [],
+        tour_checked: false,
         started_at: DateTime.utc_now()
       }
 
       {acc, error} =
-        Enum.reduce_while(step.body ++ [:end_of_step], {acc, nil}, fn entity, {acc, nil} ->
+        step.body
+        |> with_tour(tour)
+        |> Kernel.++([:end_of_step])
+        |> Enum.reduce_while({acc, nil}, fn entity, {acc, nil} ->
           case attempt(acc, entity) do
             {:ok, acc} -> {:cont, {acc, nil}}
             {:error, error, stacktrace} -> {:halt, {acc, {error, stacktrace}}}
@@ -906,12 +954,63 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         bound: acc.bound,
         tasks: acc.tasks,
         shown: acc.shown,
+        tour_checked: acc.tour_checked,
         error: error && Exception.message(elem(error, 0))
       }
 
       failure = error && {label <> " (as #{step.as})", elem(error, 0), elem(error, 1)}
       {result, acc.run, failure}
     end
+
+    # What the step checks of its surface's tour (`AshBrowserTests.Journeys.Tours`).
+    defp tour_check(%{tours: nil} = run, _step, _surface), do: {run, :none}
+
+    defp tour_check(run, step, surface) do
+      {tours, check} =
+        Tours.check(
+          run.tours,
+          %{module: run.module, ir: run.ir, hash: Ir.hash(run.ir)},
+          %{
+            name: Atom.to_string(step.name),
+            persona: Atom.to_string(step.as),
+            surface: surface,
+            acts?: Enum.any?(step.body, &acts?/1)
+          },
+          run.locale,
+          run.host.manifest_opts(run.locale)
+        )
+
+      {%{run | tours: tours}, check}
+    end
+
+    # The tour is played after the figures taken before the step's first action
+    # and just before it, then that action is judged as soon as it is done; a
+    # step that acts on nothing plays it after its last entry.
+    defp with_tour(body, :none), do: body
+
+    defp with_tour(body, check) do
+      case Enum.split_while(body, &(not acts?(&1))) do
+        {before, [first | rest]} ->
+          before ++ [{:tour, check}, first, {:tour_acted, check}] ++ rest
+
+        {all, []} ->
+          all ++ [{:tour, check}]
+      end
+    end
+
+    defp acts?(%struct{}),
+      do:
+        struct in [
+          Dsl.RowAction,
+          Dsl.Fill,
+          Dsl.NextStep,
+          Dsl.Back,
+          Dsl.Submit,
+          Dsl.OpenRow,
+          Dsl.Search
+        ]
+
+    defp acts?(_entity), do: false
 
     # A span window per step, over the test's own spans. A deployment's spans are
     # not this package's to read, so an operated step has none.
@@ -1022,6 +1121,21 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp act(acc, :end_of_step), do: confirm_pending(acc)
+
+    # The tour's check never confirms a pending dialog: a figure of it may follow.
+    defp act(_acc, {:tour, {:refused, message}}),
+      do: raise(ExUnit.AssertionError, message: message)
+
+    defp act(acc, {:tour, {:check, tour, tour_step, acts?}}) do
+      acc = put_conn(acc, Tours.play!(conn(acc), acc.run.tours, tour, tour_step, acts?))
+      if acts?, do: acc, else: %{acc | tour_checked: true}
+    end
+
+    defp act(acc, {:tour_acted, {:check, tour, tour_step, true}}) do
+      %{put_conn(acc, Tours.acted!(conn(acc), tour, tour_step)) | tour_checked: true}
+    end
+
+    defp act(acc, {:tour_acted, {:refused, _message}}), do: acc
 
     defp act(acc, %Dsl.Figure{frame: :dialog} = figure), do: capture(acc, figure)
     defp act(acc, %Dsl.Figure{} = figure), do: acc |> confirm_pending() |> capture(figure)
@@ -1586,6 +1700,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             bound: result.bound,
             tasks: result.tasks,
             shown: result.shown,
+            tour_checked: if(tours?(run), do: Map.get(result, :tour_checked) == true),
             error: result.error
           )
         end)

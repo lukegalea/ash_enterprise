@@ -392,6 +392,27 @@ against any set of surfaces, such as the host's whole registry, with
 
 The report groups a journey's tests under the journey.
 
+### Tours
+
+`use AshBrowserTests.Journeys, tours: true` checks, inside the run, every tour a
+reader can be shown. A tour exists for a journey the project's lock proves in the run's
+locale (`AshJourneys.Tour.for_surface/6`). On each step of the main persona that has a
+step in its surface's tour, once the step's figures before its first action are taken,
+the runner plays that tour step on the page with ash_a2ui's player and Driver.js, and
+requires that it starts, that its anchor names one element and that Driver.js
+highlights that element. It then closes the tour, puts the page's scroll and focus
+back, and requires that the step's first action reaches the highlighted element (for a
+row, the anchor read in the row the step acts on). A missing, ambiguous or different
+anchor fails the step with its reason.
+
+Each step's manifest entry then records `tour_checked`: `true` only when the check held,
+`false` otherwise, including a step that has no tour step. Without `tours: true` (the
+default) a run and its manifest are what they were: the key is not written. Operated
+runs and the pseudo-locale never check tours.
+
+It needs Driver.js in the Playwright assets directory (`npm i -E driver.js@1.4.0` beside
+`playwright`), and an ash_a2ui with the tour player.
+
 ### Operated mode
 
 The same steps can walk a deployment that is already running, a deployment we
