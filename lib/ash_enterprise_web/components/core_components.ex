@@ -309,20 +309,20 @@ defmodule AshEnterpriseWeb.CoreComponents do
           :if={@live}
           id={@id && "#{@id}-live"}
           class="inline-flex items-center gap-1.5 text-xs text-foreground/70"
-          title="Refreshes itself when the rows change"
+          title={gettext("Refreshes itself when the rows change")}
         >
           <span class="relative flex size-2">
             <span class="absolute inline-flex size-2 motion-safe:animate-ping rounded-full bg-green opacity-70" />
             <span class="relative inline-flex size-2 rounded-full bg-green" />
           </span>
-          Live
+          {gettext("Live")}
         </span>
         <span
           :if={!@live && @as_of}
           id={@id && "#{@id}-as-of"}
           class="text-xs text-foreground/70"
         >
-          As of {AshEnterprise.Platform.LocalTime.time(@as_of)}
+          {gettext("As of %{time}", time: AshEnterprise.Platform.LocalTime.time(@as_of))}
         </span>
       </div>
     </header>

@@ -848,6 +848,28 @@ jobs:
         if: ${{ !cancelled() && steps.deps-compile.outcome == 'success' }}
         run: mix test --only scale test/ash_enterprise/scale
 
+      # The planning backend's real solver (ADR 0062, D10). MiniZinc 2.10.1 is pinned by version and
+      # sha256 as devenv.nix and the Dockerfile pin it; `prlimit` (util-linux) is on the runner. The
+      # tests are tagged `:integration`, which the suite excludes, and skip themselves without a
+      # `minizinc` executable, so this step is the only place they run on ci/**.
+      - name: Install MiniZinc 2.10.1
+        id: minizinc
+        if: ${{ !cancelled() && steps.deps-compile.outcome == 'success' }}
+        run: |
+          curl -sSfL -o "${{ runner.temp }}/minizinc.tar.gz" \
+            https://github.com/MiniZinc/libminizinc/releases/download/2.10.1/MiniZinc-2.10.1-x86_64-linux-gnu.tar.gz
+          echo "ef7b97d7ce9bf848d2f7b5e412d4affb8f52167cb6fd0540c7c0a81a02940d1b  ${{ runner.temp }}/minizinc.tar.gz" | sha256sum --check
+          mkdir -p "${{ runner.temp }}/minizinc"
+          tar -xzf "${{ runner.temp }}/minizinc.tar.gz" -C "${{ runner.temp }}/minizinc" --strip-components=1
+          echo "${{ runner.temp }}/minizinc/bin" >> "$GITHUB_PATH"
+          command -v prlimit
+
+      - name: Planning real-solver tests
+        if: ${{ !cancelled() && steps.minizinc.outcome == 'success' }}
+        run: |
+          minizinc --version | grep -F 'version 2.10.1'
+          mix test --only integration --max-cases 4 test/ash_enterprise/planning/integration
+
       # The seeded estate the e2e job also starts from: the example tenant, the legacy
       # estate and their audit chains.
       - name: "Drill: create and seed the database"

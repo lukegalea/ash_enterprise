@@ -109,7 +109,7 @@ layer (`AshEvidence.EvalSet`, `AshEvidence.EvalItem`,
   arrive with their explicit split and are honoured verbatim, never drawn.
   Eval-set membership lives on the eval set, never on `AddressedAtom`/
   `ParseRun`. The shipped corpus is synthetic and CC0-dedicated — real
-  labelled material stays in-region and private (DEC-MOAT).
+  labelled material stays in-region and is not part of this repository.
 - To write versions in your own transaction, set
   `config :ash_evidence, :repo, MyApp.Repo`. Your repo must provide the
   `vector` extension, Postgrex `types:` that include
