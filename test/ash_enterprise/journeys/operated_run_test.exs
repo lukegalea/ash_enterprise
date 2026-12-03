@@ -14,14 +14,26 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
   """
 
   use AshEnterprise.DataCase, async: false
+  use Oban.Testing, repo: AshEnterprise.Repo
 
   require Ash.Query
 
   alias AshCompliance.Domain
+  alias AshBpmn.Runtime.AdvanceWorker
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Bpmn.Instance
   alias AshEnterprise.Compliance
-  alias AshEnterprise.Journeys.{EvidenceSink, OperatedProof, OperatedRun, OperatedTenant, World}
+
+  alias AshEnterprise.Journeys.{
+    EvidenceSink,
+    OperatedProof,
+    OperatedRun,
+    OperatedTenant,
+    ProcessTasks,
+    World
+  }
+
   alias AshEnterprise.Platform.Correlation
   alias AshEnterprise.Security.AuthenticationAudit
   alias AshEnterprise.Test.DailyFixtures
@@ -595,6 +607,134 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
                Ash.get!(OperatedRun, run.id, tenant: ctx.tenant, authorize?: false)
 
       assert reason =~ "not finished inside its window"
+    end
+  end
+
+  # A deployment runs its processes through Oban, as production does: the trigger sweep
+  # starts the offboarding instance, and the job that advances it to its Review task runs
+  # only once the start has committed. The suite runs the engine inline, so these tests put
+  # it back on Oban (`oban_testing: nil`), where its jobs wait in the queue until a test
+  # runs them.
+  describe "a process the deployment advances asynchronously" do
+    setup do
+      inline = Application.get_env(:ash_bpmn, :oban_testing)
+      settle = Application.get_env(:ash_enterprise, :operated_run_settle_ms)
+      Application.put_env(:ash_bpmn, :oban_testing, nil)
+
+      on_exit(fn ->
+        Application.put_env(:ash_bpmn, :oban_testing, inline)
+        restore_env(:operated_run_settle_ms, settle)
+      end)
+
+      waits = start_supervised!({Agent, fn -> [] end})
+      handler = "operated-run-test-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach(
+        handler,
+        [:ash_enterprise, :journeys, :process_task, :wait],
+        fn _event, _measurements, metadata, _config ->
+          Agent.update(waits, &[metadata | &1])
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      %{waits: waits}
+    end
+
+    defp settle_within!(ms), do: Application.put_env(:ash_enterprise, :operated_run_settle_ms, ms)
+
+    defp waits(ctx), do: Agent.get(ctx.waits, &Enum.reverse/1)
+
+    # The process engine's queued jobs not yet run, run as Oban would once their start
+    # committed. Running one can queue the next.
+    defp advance!(done) do
+      for job <- all_enqueued(worker: AdvanceWorker),
+          not MapSet.member?(Agent.get(done, & &1), job.id) do
+        Agent.update(done, &MapSet.put(&1, job.id))
+        perform_job(AdvanceWorker, job.args)
+      end
+
+      :ok
+    end
+
+    # The only process the tenant runs; its subject is the occurrence the recipe matched.
+    defp offboarding_instance!(ctx) do
+      [instance] = Ash.read!(Instance, authorize?: false, tenant: ctx.tenant)
+      instance
+    end
+
+    test "the verdict waits for the review task to open, and the run passes", ctx do
+      settle_within!(10_000)
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+
+      # While the deployment waits, its queue runs the advance, as Oban would.
+      done = start_supervised!({Agent, fn -> MapSet.new() end}, id: :advanced)
+      handler = "#{inspect(ctx.waits)}-advance"
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      :telemetry.attach(
+        handler,
+        [:ash_enterprise, :journeys, :process_task, :wait],
+        fn _event, _measurements, _metadata, _config -> advance!(done) end,
+        nil
+      )
+
+      assert {:ok, finished} = finish(run, manifest(run), ctx)
+      assert finished.outcome == :passed, inspect(finished.reasons)
+
+      assert [%{process: "accounts.offboard_leaver", task: "Review", reason: reason} | _rest] =
+               waits(ctx)
+
+      assert reason =~ "has not reached task Review"
+      assert {[_cc62], [_cc63], []} = written!(ctx.tenant)
+    end
+
+    test "a task still not reached at the deadline fails the run, with its reason", ctx do
+      settle_within!(300)
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+
+      assert Enum.any?(
+               reasons,
+               &(&1 =~ "expects task Review of accounts.offboard_leaver" and
+                   &1 =~ "is running and has not reached task Review")
+             )
+
+      assert waits(ctx) != []
+      assert {[], [], [_cc62, _cc63]} = written!(ctx.tenant)
+    end
+
+    test "an instance that failed before the task fails the run without waiting", ctx do
+      settle_within!(60_000)
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+
+      # The engine started the instance and then gave up on it: nothing will advance it.
+      ProcessTasks.sweep!(ctx.tenant)
+      Ash.Seed.update!(offboarding_instance!(ctx), %{status: :failed})
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "is failed and has not reached task Review"))
+      assert waits(ctx) == []
+    end
+
+    test "no instance at the deadline is never a pass", ctx do
+      # The offboarding pack is not published, so no instance ever starts.
+      settle_within!(300)
+      run = begin!(ctx)
+      walk!(ctx)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "no accounts.offboard_leaver instance is about"))
+      assert waits(ctx) != []
     end
   end
 

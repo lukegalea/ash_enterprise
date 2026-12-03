@@ -67,13 +67,18 @@ declared order:
 - a step that expects the sign-in page: the session door refusing the persona's ended session.
 
 It reads each expected process task as it stands at finish, after one trigger sweep, and each expected record as it is
-then. The verdict is the deployment's: a step its records contradict, or do not show, fails the run whatever the runner
+then. The deployment advances its processes through Oban, a few seconds after they start, so before judging, the
+finish waits (at most `:operated_run_settle_ms`, 30 seconds by default) while an expected task's process is still on
+its way: no instance yet, or a running instance that has not reached the task. A task found in any state, or an
+instance that stopped before it, is judged at once; what is still not there at the deadline fails the run. A finish
+that expects a task can therefore take up to that long to answer. The verdict is the deployment's: a step its records contradict, or do not show, fails the run whatever the runner
 reported. A pass counts only as the first attempt of its journey and locale that UTC day on the deployment's clock; a
 later one is refused. A failure is recorded on any attempt.
 
 - **Passed:** evidence for each control the journey names, dated at the deployment's finish time, with the manifest as
   the deployment completed it (its clock, each step's correlation id, the tasks it found). Its class is
   `EvidenceSink.environment_class(:operated, class)`: `:production` only in an audited deployment.
+  It also resolves the finding an earlier failure in the same class of environment filed.
 - **Failed:** a `:noncompliant` finding for each control, at the grain of the journey, locale and class.
 - **Errored:** nothing; the run keeps the errors.
 - **Refused:** nothing; the run keeps the reasons.
