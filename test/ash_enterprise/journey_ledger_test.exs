@@ -23,8 +23,9 @@ defmodule AshEnterprise.JourneyLedgerTest do
 
   alias AshBrowserTests.{Action, Journeys, Ledger, Surface}
   alias AshEnterprise.Accounts.User
+  alias AshEnterprise.Test.RegressionJourneys
   alias AshEnterpriseWeb.E2E.Surfaces, as: Host
-  alias AshJourneys.Lock
+  alias AshJourneys.{Approval, Lock, Manifest}
 
   defp journeys, do: Application.fetch_env!(:ash_journeys, :journeys)
 
@@ -113,6 +114,97 @@ defmodule AshEnterprise.JourneyLedgerTest do
 
       assert error.message =~ ~s|surface "users" is in no journey|
       assert error.message =~ "journey revoke_a_leavers_access walks nothing yet: en is stale"
+    end
+  end
+
+  describe "a journey that is not documentation (purpose [:regression])" do
+    # `AshEnterprise.Test.RegressionJourneys`: one step on the roles surface, which no
+    # documentation journey walks.
+    defp with_regression, do: journeys() ++ [RegressionJourneys]
+
+    test "is never counted: the surface it walks stays undocumented, and it is named" do
+      {:ok, %{documented: documented, unproven: unproven}} =
+        Journeys.proven(with_regression(), File.cwd!())
+
+      refute Enum.any?(documented, &match?({:journey, "look_over_the_roles", _key}, &1))
+      refute Enum.any?(documented, &match?({:journey, _id, {:surface, "roles"}}, &1))
+
+      assert [
+               {"look_over_the_roles", "en", :not_docs, [reason]},
+               {"look_over_the_roles", "fr", :not_docs, [reason]}
+             ] = Enum.filter(unproven, &(elem(&1, 0) == "look_over_the_roles"))
+
+      assert reason =~ "not a documentation journey"
+
+      # Without its hand-written waiver, the roles surface is a gap the journey does not
+      # fill.
+      waivers = Enum.reject(Host.waivers(), &match?({:undocumented, :surface, "roles", _}, &1))
+
+      problems =
+        Journeys.documented_surfaces(Host)
+        |> Ledger.documentation_problems(waivers, documented)
+        |> Enum.map(&Ledger.format_problem/1)
+
+      assert Enum.any?(problems, &(&1 =~ ~s|surface "roles" is in no journey|))
+
+      # The process accounts do not count it either.
+      {:ok, %{documented: processes}} = Journeys.proven_processes(with_regression(), File.cwd!())
+      refute Enum.any?(processes, &match?({:journey, "look_over_the_roles", _key}, &1))
+    end
+
+    test "the ledger's message names it once as not counted, with its purposes" do
+      root = copied_root()
+
+      edit_lock!(root, fn lock ->
+        update_in(lock.journeys["revoke_a_leavers_access"], &Map.delete(&1, "fr"))
+      end)
+
+      error =
+        assert_raise ExUnit.AssertionError, fn ->
+          Journeys.assert_documented!(Host, with_regression(), root: root)
+        end
+
+      line =
+        "journey look_over_the_roles is not counted: it is not a documentation journey" <>
+          "\n    not a documentation journey: its purposes are regression"
+
+      assert error.message =~ line
+      assert length(String.split(error.message, "journey look_over_the_roles")) == 2
+
+      assert error.message =~
+               "journey revoke_a_leavers_access walks nothing yet: fr is unapproved"
+    end
+
+    test "is planned, so the Journeys job walks it, and is never approved" do
+      assert Journeys.planned([RegressionJourneys]) == [
+               {RegressionJourneys, :look_over_the_roles, "en"},
+               {RegressionJourneys, :look_over_the_roles, "fr"}
+             ]
+
+      {:ok, declared} = Lock.declared(with_regression())
+      {:ok, lock} = Lock.read(File.cwd!())
+
+      # A run of it is refused for approval, whatever it recorded.
+      manifest = %Manifest{journey: "look_over_the_roles", locale: "en"}
+
+      assert [reason] =
+               Approval.manifest_problems(manifest, "unused", declared, lock, tours: true)
+
+      assert reason =~ "not a documentation journey"
+
+      # A lock that names an approved run for it still never holds it current.
+      root = copied_root()
+
+      edit_lock!(root, fn lock ->
+        put_in(lock.journeys["look_over_the_roles"], lock.journeys["revoke_a_leavers_access"])
+      end)
+
+      {:ok, edited} = Lock.read(root)
+      status = Lock.check(root, edited, declared)
+
+      assert [{"look_over_the_roles", [_reason]}] = status.not_docs
+      refute Enum.any?(status.current, &match?({"look_over_the_roles", _locale}, &1))
+      assert {"look_over_the_roles", "en"} in status.orphaned
     end
   end
 

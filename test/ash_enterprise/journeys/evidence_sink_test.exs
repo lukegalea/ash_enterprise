@@ -271,10 +271,24 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     end
 
     test "an :operated run that recorded figures", ctx do
-      with_figures = %{ctx.approved | environment: :operated}
+      # Dated by its deployment, so its figures are the one reason it is refused.
+      with_figures = %{
+        ctx.approved
+        | environment: :operated,
+          started_at: DateTime.add(@now, -300),
+          finished_at: @now
+      }
 
       assert {:error, {:not_evidence, [reason]}} = record(with_figures, ctx)
       assert reason =~ "an :operated run records no figures"
+      nothing_written!(ctx.org)
+    end
+
+    test "an :operated run its deployment did not date", ctx do
+      undated = %{operated(ctx.approved) | started_at: nil, finished_at: nil}
+
+      assert {:error, {:not_evidence, [reason]}} = record(undated, ctx)
+      assert reason =~ "an :operated run records started_at and finished_at"
       nothing_written!(ctx.org)
     end
 
