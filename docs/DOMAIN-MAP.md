@@ -1503,7 +1503,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_events_projections` | transitive | git @ 931d9fd0 | [Compliance](#compliance) | The projector engine behind compliance findings. |
 | `ash_strangler` | first-party | git @ 01f353ca | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ 84f2b221 | [Integration](#integration) | Declared provider operations + webhook ingress. |
-| `ash_discrete_business_events` | first-party | git @ 4badc1c3 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
+| `ash_discrete_business_events` | first-party | git @ ed10420f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_mdm` | first-party | git @ c193b36d | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 77b8e93a | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
