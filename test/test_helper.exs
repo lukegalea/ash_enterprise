@@ -29,12 +29,15 @@ else
   # the server; CI runs it in the `integration` job with `mix test --only backup_drill`.
   # `:scale` seeds 50,000 rows to hold the page budget; CI runs it in the `integration` job
   # with `mix test --only scale` (test/ash_enterprise/scale/).
+  # `:integration` is the real MiniZinc backend (test/ash_enterprise/planning/integration), which
+  # shells out to `minizinc` under `prlimit`; CI runs it in the `integration` job with
+  # `mix test --only integration test/ash_enterprise/planning/integration`.
   # `:e2e` is the browser tier (test/e2e), which needs a served endpoint and a
   # Chromium. Excluded unless `mix test.browser` asked for it, so `mix test`
   # stays what it was.
   ExUnit.configure(
     exclude:
-      [:instrument_contract, :in_zone_live, :durability, :scale, :backup_drill] ++
+      [:instrument_contract, :in_zone_live, :durability, :scale, :backup_drill, :integration] ++
         if(e2e?, do: [], else: [:e2e])
   )
 
