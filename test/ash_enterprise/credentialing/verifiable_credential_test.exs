@@ -4,7 +4,8 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
   (`AshEnterprise.Credentialing.VerifiableCredential`), a façade compiled in every
   environment and addressed by its own type token.
 
-  The refusals come first: the secured licence number for a reader without its grant,
+  The refusals come first: the secured licence number for a reader without its grant
+  (read as hidden; a filter, a sort or a calculation over it refused as forbidden),
   another tenant's credential, a token nobody registered, and a status write the
   vocabulary refuses with its reason. Each one, got wrong, shows a value without raising.
   """
@@ -17,6 +18,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
+  alias Ash.Error.Forbidden.ForbiddenField
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Credentialing
@@ -50,16 +52,62 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
       assert row.credential_subject_id == ctx.credential.clinician_id
     end
 
-    test "matches nothing filtering on the licence number, and may not sort by it", ctx do
-      assert [] =
+    test "may not filter on the licence number: the filter is refused as forbidden, never answered",
+         ctx do
+      # `is_nil` is the filter an answer would most mislead on: a withheld value read as
+      # nil matches every row, and the row would come back with the placeholder in it.
+      for filter <- [
+            expr(licence_number == ^ctx.number),
+            expr(is_nil(licence_number)),
+            expr(issuer == ^@issuer or licence_number == ^ctx.number)
+          ] do
+        query = Ash.Query.do_filter(VerifiableCredential, filter)
+
+        assert {:error, %Ash.Error.Forbidden{errors: errors}} = Ash.read(query, as(ctx.reader))
+        assert [%ForbiddenField{field: :licence_number}] = errors
+        assert {:error, %Ash.Error.Forbidden{}} = Ash.read_one(query, as(ctx.reader))
+        assert {:error, %Ash.Error.Forbidden{}} = Ash.first(query, :id, as(ctx.reader))
+
+        assert {:error, %Ash.Error.Forbidden{}} =
+                 Ash.first(query, :licence_number, as(ctx.reader))
+      end
+
+      assert [row] =
                VerifiableCredential
-               |> Ash.Query.filter(licence_number == ^ctx.number)
+               |> Ash.Query.filter(issuer == ^@issuer)
                |> Ash.read!(as(ctx.reader))
 
-      assert {:error, _} =
+      assert row.id == ctx.credential.id
+    end
+
+    test "may not sort by the licence number", ctx do
+      assert {:error, %Ash.Error.Forbidden{errors: [%ForbiddenField{field: :licence_number}]}} =
                VerifiableCredential
                |> Ash.Query.sort(:licence_number)
                |> Ash.read(as(ctx.reader))
+    end
+
+    test "the holder of the grant filters on the licence number and gets the answer", ctx do
+      holder =
+        member!(ctx.admin, "Holder", [
+          {Credential, :read, :global},
+          {@number_key, :read, :global}
+        ])
+
+      query =
+        VerifiableCredential
+        |> Ash.Query.filter(licence_number == ^ctx.number)
+
+      assert [%{id: id, licence_number: number}] = Ash.read!(query, as(holder))
+      assert id == ctx.credential.id
+      assert number == ctx.number
+      assert %{id: ^id} = Ash.read_one!(query, as(holder))
+      assert Ash.first!(query, :licence_number, as(holder)) == ctx.number
+
+      assert [] =
+               VerifiableCredential
+               |> Ash.Query.filter(is_nil(licence_number))
+               |> Ash.read!(as(holder))
     end
 
     test "may not compute a calculation over the licence number; the holder of the grant may",
@@ -92,7 +140,7 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
                |> Ash.read!(as(holder))
     end
 
-    test "an aggregate over the licence number answers nothing", ctx do
+    test "an aggregate over the licence number is refused", ctx do
       assert {:error, _} = Ash.max(VerifiableCredential, :licence_number, as(ctx.reader))
 
       assert {:error, _} =
@@ -100,7 +148,9 @@ defmodule AshEnterprise.Credentialing.VerifiableCredentialTest do
                |> Ash.Query.filter(licence_number == ^ctx.number)
                |> Ash.count(as(ctx.reader))
 
-      assert {:ok, []} = Ash.list(VerifiableCredential, :licence_number, as(ctx.reader))
+      # `Ash.list/3` filters out nil values, which is a filter on the licence number.
+      assert {:error, %Ash.Error.Forbidden{}} =
+               Ash.list(VerifiableCredential, :licence_number, as(ctx.reader))
     end
 
     test "gets an unreadable gap explaining it, naming no source row", ctx do

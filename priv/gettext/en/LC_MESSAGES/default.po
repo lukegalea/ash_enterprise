@@ -1894,3 +1894,18 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Your decision would not hold: since this was asked for, the approval posture or your roles changed, and the rule in force no longer lets you decide it."
 msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:325
+#, elixir-autogen, elixir-format
+msgid "As of %{time}"
+msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:318
+#, elixir-autogen, elixir-format
+msgid "Live"
+msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:312
+#, elixir-autogen, elixir-format
+msgid "Refreshes itself when the rows change"
+msgstr ""

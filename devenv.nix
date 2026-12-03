@@ -1,6 +1,20 @@
 { pkgs, lib, config, ... }:
 
 let
+  # MiniZinc 2.10.1, the version the planning backend is tested against (ADR 0062, D10). nixpkgs
+  # carries 2.10.0, so the source is overridden; CI (`.github/workflows/ci.yml`, job `integration`)
+  # and the Dockerfile pin the same release. Realign by deleting this override the day nixpkgs
+  # reaches 2.10.1: `devenv shell -- minizinc --version` must print 2.10.1.
+  minizinc = pkgs.minizinc.overrideAttrs (old: rec {
+    version = "2.10.1";
+    src = pkgs.fetchFromGitHub {
+      owner = "MiniZinc";
+      repo = "libminizinc";
+      tag = version;
+      hash = "sha256-FYXofYaAGYMIlzwQV2rP+1Sv8OYbaqH4jHzB4J4c8G4=";
+    };
+  });
+
   # Pin the whole BEAM toolchain to one OTP release so Elixir, rebar3 and any
   # NIF-bearing dependency are all built against the same ERTS.
   #
@@ -74,7 +88,15 @@ in
     # The binary lives in libxml2's `.bin` output, hence `.bin` rather than the bare
     # attribute. Verify with `xmllint --version` in the shell rather than trusting this line.
     libxml2.bin
+
+    # The planning backend's solver (MPL-2.0; NOTICE.md). Solverl shells out to `minizinc`, so it is
+    # a runtime dependency like `xmllint`, and the Dockerfile ships it too.
+    minizinc
   ] ++ lib.optionals pkgs.stdenv.isLinux [
+    # `prlimit`, which bounds every solve (address space, CPU time) so a hostile or runaway model
+    # cannot take the host: the Solverl backend refuses to start without it
+    # (`:resource_governor_unavailable`, ADR 0062 section 6). Part of util-linux; Linux only.
+    util-linux
     # The browser for the ash_browser_tests suite (passed to Playwright as
     # `executable_path`), so nobody needs a Playwright browser download. Linux
     # only: nixpkgs does not build Chromium on macOS.
