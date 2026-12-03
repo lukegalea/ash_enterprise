@@ -2845,6 +2845,16 @@ own platform base and keeps its own policies._
 
 [ash_mdm usage rules](deps/ash_mdm/usage-rules.md)
 <!-- ash_mdm-end -->
+<!-- ash_platform-start -->
+## ash_platform usage
+_The platform base resource and its grant model for Ash: ownership, provenance,
+lifecycle, tenancy, audit and soft delete inherited by every resource, and an
+additive union of grants whose checks never query. The package ships the base
+builder, the checks and the actor context machinery; the host declares its base,
+its context and its concrete resources._
+
+[ash_platform usage rules](deps/ash_platform/usage-rules.md)
+<!-- ash_platform-end -->
 <!-- ash_provenance-start -->
 ## ash_provenance usage
 _Plain-data contract for explaining where a value came from: addresses, PROV-DM steps, typed gaps and a PROV-O JSON-LD export._

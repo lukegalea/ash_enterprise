@@ -108,12 +108,12 @@ defmodule AshEnterprise.Audit.ArchivedEvent do
   # `AshEnterprise.Audit.EventLog`: an auditor who may read the log reads all of it, and a
   # second privilege would let an export silently stop at ninety days.
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy action_type(:read) do
-      authorize_if {AshEnterprise.Security.Checks.RoleGrant, as: AshEnterprise.Audit.EventLog}
+      authorize_if {AshPlatform.Security.Checks.RoleGrant, as: AshEnterprise.Audit.EventLog}
     end
   end
 

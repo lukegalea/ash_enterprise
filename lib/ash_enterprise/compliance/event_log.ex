@@ -93,12 +93,12 @@ defmodule AshEnterprise.Compliance.EventLog do
   # system actor, which bypasses by role attribution exactly as it does for
   # the audit log), and reads are granted like any other resource's.
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
     policy always() do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 

@@ -22,8 +22,8 @@ defmodule AshEnterprise.Security.Validations.OperatorPrivilegeNeedsSystemActor d
 
   require Ash.Query
 
-  alias AshEnterprise.Security.Checks.SystemActor
   alias AshEnterprise.Security.Privilege
+  alias AshPlatform.Security.Checks.SystemActor
 
   @impl true
   def validate(changeset, _opts, context) do

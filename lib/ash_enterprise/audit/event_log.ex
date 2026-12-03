@@ -38,7 +38,7 @@ defmodule AshEnterprise.Audit.EventLog do
 
   ## Sensitive values are never recorded
 
-  Every event passes through `AshEnterprise.Audit.Changes.RedactSensitive`
+  Every event passes through `AshPlatform.Audit.Changes.RedactSensitive`
   before it is inserted: a `sensitive?` attribute or argument of the source
   resource is written as `nil` in `data`, `changed_attributes` and `metadata`,
   keeping its key. ash_events does this for `data` itself but not for
@@ -380,7 +380,7 @@ defmodule AshEnterprise.Audit.EventLog do
   end
 
   policies do
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
@@ -396,14 +396,14 @@ defmodule AshEnterprise.Audit.EventLog do
     # layer does the rest. Two different questions, two different mechanisms --
     # which is why there is no bespoke check here.
     policy action_type(:read) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 
   # Runs on the create action ash_events adds, so it covers every event,
   # before the chain trigger hashes the row.
   changes do
-    change AshEnterprise.Audit.Changes.RedactSensitive, on: [:create]
+    change AshPlatform.Audit.Changes.RedactSensitive, on: [:create]
   end
 
   # The log is tenant-scoped by the *same* mechanism as everything else, rather

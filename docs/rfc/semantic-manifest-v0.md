@@ -614,7 +614,7 @@ section options. This is what lets a diagnostic underline `allow_nil? false` rat
 **The transformer gap, stated plainly.** `Spark.Dsl.Transformer.add_entity/4`
 (`lib/spark/dsl/transformer.ex:272-282`) accepts only `type: :prepend | :append`. There is no
 record of *which* transformer added an entity. In this repo,
-`AshEnterprise.Platform.Transformers.AddSystemAttributes` adds twelve attributes and two
+`AshPlatform.Transformers.AddSystemAttributes` adds twelve attributes and two
 calculations (`lib/ash_enterprise/platform/transformers/add_system_attributes.ex`), and after
 compilation they are indistinguishable from hand-written ones.
 

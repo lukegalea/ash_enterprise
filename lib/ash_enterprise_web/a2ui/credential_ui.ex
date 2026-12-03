@@ -5,7 +5,7 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
 
   The number is a secured column (ADR 0073): a reader without its grant sees it as masked
   text, not empty (`AshEnterpriseWeb.HiddenField`), and
-  a sort on it is refused for them (`AshEnterprise.Security.Preparations.SecuredFieldRefs`),
+  a sort on it is refused for them (`AshPlatform.Security.Preparations.SecuredFieldRefs`),
   so the table neither sorts by it by default nor offers it as a sort. A search on it
   matches nothing for that reader. Edit leaves a hidden number as it is: the form sends
   no value for a field its reader could not see, and `Credential.correct` keeps the number

@@ -7,7 +7,7 @@ defmodule AshEnterprise.Security.RolePrivilege do
   and owning business unit. Dataverse calls the equivalent column
   `privilegedepthmask`; we store the depth as an atom instead of a bitmask
   because the numeric values are unverified (see
-  `AshEnterprise.Security.Types.PrivilegeDepth`).
+  `AshPlatform.Security.Types.PrivilegeDepth`).
 
   ## Why depth lives here and not on the privilege
 
@@ -51,7 +51,7 @@ defmodule AshEnterprise.Security.RolePrivilege do
   attributes do
     uuid_primary_key :id
 
-    attribute :depth, AshEnterprise.Security.Types.PrivilegeDepth do
+    attribute :depth, AshPlatform.Security.Types.PrivilegeDepth do
       allow_nil? false
       public? true
       description "How far this grant reaches. See PrivilegeDepth -- it is a total order."
@@ -95,7 +95,7 @@ defmodule AshEnterprise.Security.RolePrivilege do
       # grant read as made and reached nothing.
       change set_attribute(:archived_at, nil)
 
-      validate AshEnterprise.Security.Validations.DepthLegalForPrivilege
+      validate AshPlatform.Security.Validations.DepthLegalForPrivilege
       validate AshEnterprise.Security.Validations.OperatorPrivilegeNeedsSystemActor
 
       # `metadata.privileged`: this grant made a role that people hold privileged, for the
@@ -116,7 +116,7 @@ defmodule AshEnterprise.Security.RolePrivilege do
     update :update do
       primary? true
       accept [:depth]
-      validate AshEnterprise.Security.Validations.DepthLegalForPrivilege
+      validate AshPlatform.Security.Validations.DepthLegalForPrivilege
     end
   end
 

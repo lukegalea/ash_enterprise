@@ -151,7 +151,8 @@ defmodule AshEnterprise.Security.CrossTenantTest do
     test "a caller that names the tenant vouches for it: the roles are read there", ctx do
       context = ActorContext.build(ctx.user, tenant: ctx.b.org)
 
-      assert %ActorContext.Grant{global?: true} = ActorContext.grant(context, Widget, :read)
+      assert %AshPlatform.Security.ActorContext.Grant{global?: true} =
+               ActorContext.grant(context, Widget, :read)
     end
   end
 
@@ -186,7 +187,7 @@ defmodule AshEnterprise.Security.CrossTenantTest do
       all =
         for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
             resource <- Ash.Domain.Info.resources(domain),
-            AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
+            AshPlatform.SystemAttributes in Spark.extensions(resource),
             do: resource
 
       # An ontology facade (ADR 0083) has no policy of its own: every read and write is its
@@ -204,7 +205,7 @@ defmodule AshEnterprise.Security.CrossTenantTest do
       missing =
         Enum.reject(resources, fn resource ->
           match?(
-            [%{condition: [{AshEnterprise.Security.Checks.ForeignTenant, _}]} | _],
+            [%{condition: [{AshPlatform.Security.Checks.ForeignTenant, _}]} | _],
             Ash.Policy.Info.policies(resource)
           )
         end)

@@ -134,7 +134,7 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   defp resource_privileges(resource) do
-    for verb <- AshEnterprise.Security.AccessRight.verbs(),
+    for verb <- AshPlatform.Security.AccessRight.verbs(),
         do: desired_privilege(resource, inspect(resource), verb, privilege_name(resource, verb))
   end
 
@@ -142,7 +142,7 @@ defmodule AshEnterprise.Platform.Seeder do
     for field <- secured_fields(resource) do
       desired_privilege(
         resource,
-        AshEnterprise.Security.Checks.RoleGrant.field_key(resource, field),
+        AshPlatform.Security.Checks.RoleGrant.field_key(resource, field),
         :read,
         "#{privilege_name(resource, :read)}.#{field}"
       )
@@ -1069,7 +1069,7 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   defp platform_resource?(resource) do
-    AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource)
+    AshPlatform.SystemAttributes in Spark.extensions(resource)
   end
 
   defp ownership_of(resource) do

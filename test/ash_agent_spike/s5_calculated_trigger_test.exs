@@ -107,7 +107,7 @@ defmodule AshEnterprise.AgentSpike.S5CalculatedTriggerTest do
     by_id = Map.new(seen, &{&1.id, &1})
     assert by_id[due_a.id].tenant == a.tenant
     assert by_id[due_b.id].tenant == b.tenant
-    assert %SystemActor{name: :oban} = by_id[due_a.id].actor
+    assert %AshPlatform.SystemActor{name: :oban} = by_id[due_a.id].actor
     refute by_id[due_a.id].in_transaction?
 
     oban = [actor: SystemActor.oban()]

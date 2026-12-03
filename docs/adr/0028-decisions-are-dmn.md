@@ -186,7 +186,7 @@ be re-run rather than a test that fails when it stops being true.
 Both resources are instantiated here on `AshEnterprise.Platform.Resource`, so a decision definition
 and an evaluation row inherit ownership, tenancy, soft delete, the audit hook and the policy union.
 The engine's own writes go through one named bypass, `AshDecisions.Checks.AshDecisionsInteraction`,
-declared at the top of [`AshEnterprise.Security.Policies`](../../lib/ash_enterprise/security/policies.ex)
+declared at the top of [`AshPlatform.Security.Policies`](../../lib/ash_enterprise/security/policies.ex)
 beside the `ash_bpmn` one — the arrangement ADR 0009 recommended, and the one that keeps the *human*
 actor so ownership, provenance and the audit entry still name the person. A tenancy test with a second
 tenant-scoped copy of the tables shipped with the package.

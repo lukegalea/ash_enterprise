@@ -35,7 +35,7 @@ defmodule AshEnterprise.Erasure.PersonErasure do
   erasure scopes, since the shreds run as them. Both are operator-only
   (`AshEnterprise.Security.Privilege.operator_only?/1`): no tenant Administrator holds
   them. `confirm` must repeat the address. Like every tenant-scoped call, it runs in the
-  tenant the person's authority was built for (`AshEnterprise.Security.TenantBoundary`).
+  tenant the person's authority was built for (`AshPlatform.Security.TenantBoundary`).
 
   Audited, never deleted (`archival?: false`, no destroy action): the receipt is the
   evidence that the erase happened.
@@ -155,7 +155,7 @@ defmodule AshEnterprise.Erasure.PersonErasure do
 
     policy action_type(:read) do
       description "Granted operators may read the receipts."
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 

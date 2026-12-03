@@ -7,14 +7,14 @@ defmodule AshEnterprise.Documents.PaperClause.Validations.DifferentDrafter do
 
   Attribution is the row's own provenance: `created_by_id` was stamped from the
   creating actor, and the acting id is extracted the same way
-  `AshEnterprise.Platform.Changes.StampProvenance` extracts it. A system actor
+  `AshPlatform.Changes.StampProvenance` extracts it. A system actor
   has no id, so a system-drafted clause (created_by_id null) cannot be admitted
   by a system actor either: two nulls are not two people.
   """
 
   use Ash.Resource.Validation
 
-  alias AshEnterprise.Platform.SystemActor
+  alias AshPlatform.SystemActor
 
   @impl true
   def validate(changeset, _opts, context) do

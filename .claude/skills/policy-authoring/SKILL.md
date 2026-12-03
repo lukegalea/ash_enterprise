@@ -42,10 +42,10 @@ bypass or a plug, not in the per-record union.
 ```elixir
 # Correct: each clause is one grant path; any one succeeding is sufficient.
 policy always() do
-  authorize_if AshEnterprise.Security.Checks.RoleGrant
-  authorize_if AshEnterprise.Security.Checks.SharedWithActor
-  authorize_if AshEnterprise.Security.Checks.HierarchyGrant
-  authorize_if AshEnterprise.Security.Checks.SelfService
+  authorize_if AshPlatform.Security.Checks.RoleGrant
+  authorize_if AshPlatform.Security.Checks.SharedWithActor
+  authorize_if AshPlatform.Security.Checks.HierarchyGrant
+  authorize_if AshPlatform.Security.Checks.SelfService
 end
 ```
 

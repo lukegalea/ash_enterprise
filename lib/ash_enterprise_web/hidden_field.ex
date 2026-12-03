@@ -17,7 +17,7 @@ defmodule AshEnterpriseWeb.HiddenField do
   keep `null` or an empty cell, so a form filled from the record holds a stand-in, never
   the masked word, and an
   update keeps the stored value when a writer who cannot see the column sends a stand-in back
-  (`AshEnterprise.Security.Changes.KeepHiddenSecuredFields`). `String.Chars` is
+  (`AshPlatform.Security.Changes.KeepHiddenSecuredFields`). `String.Chars` is
   deliberately not implemented, so code that builds a key or a request from a hidden
   value fails instead of using a mask.
   """
