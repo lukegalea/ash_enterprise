@@ -157,7 +157,7 @@ defmodule AshEnterprise.Documents.Paper.Interview do
   The predicates of `bundle` a person answers: the ones declared
   `missing: :unknown` (an absence there can only be decided by asking).
   """
-  @spec askable(AshRules.Ir.Bundle.t()) :: [atom()]
+  @spec askable(AshRules.Ir.Bundle.t()) :: [String.t()]
   def askable(bundle) do
     for %Fact{missing: :unknown, name: name} <- bundle.fact_schema.facts, do: name
   end
@@ -169,15 +169,15 @@ defmodule AshEnterprise.Documents.Paper.Interview do
   `{:error, :not_asked}` when it is declared but decided by the payload.
   """
   @spec answerable(String.t(), String.t()) ::
-          {:ok, atom()} | {:error, :no_requirement | :undeclared | :not_asked}
+          {:ok, String.t()} | {:error, :no_requirement | :undeclared | :not_asked}
   def answerable(kind, predicate) when is_binary(predicate) do
     with requirement when not is_nil(requirement) <- Paper.requirement(kind),
          bundle = bundle(requirement),
-         %Fact{} = fact <- Enum.find(bundle.fact_schema.facts, &(to_string(&1.name) == predicate)) do
-      if fact.name in askable(bundle), do: {:ok, fact.name}, else: {:error, :not_asked}
+         {:ok, %Fact{} = fact} <- FactSchema.fetch(bundle.fact_schema, predicate) do
+      if fact.missing == :unknown, do: {:ok, fact.name}, else: {:error, :not_asked}
     else
-      nil ->
-        if Paper.requirement(kind), do: {:error, :undeclared}, else: {:error, :no_requirement}
+      nil -> {:error, :no_requirement}
+      :error -> {:error, :undeclared}
     end
   end
 
@@ -256,7 +256,7 @@ defmodule AshEnterprise.Documents.Paper.Interview do
 
   defp asked(bundle, subject) do
     Map.new(askable(bundle), fn name ->
-      {name, read(to_string(name), subject.organization_id, subject.scope, subject.digest)}
+      {name, read(name, subject.organization_id, subject.scope, subject.digest)}
     end)
   end
 
@@ -321,7 +321,7 @@ defmodule AshEnterprise.Documents.Paper.Interview do
     {:ok, fact} = FactSchema.fetch(bundle.fact_schema, name)
 
     %{
-      "predicate" => to_string(name),
+      "predicate" => name,
       "subject" => to_string(probe_subject),
       "rule" => rule.id,
       "message" => rule.message || rule.name,

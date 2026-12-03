@@ -48,8 +48,8 @@ defmodule AshEnterprise.Test.Paper.HazardFollowUp do
     categories = Enum.map(get_in(facts, ["tables", "totals"]) || [], & &1["category"])
 
     [
-      year && {@subject, :year, year},
-      "Hazard" in categories && {@subject, :hazard_category_present, true}
+      year && {@subject, "year", year},
+      "Hazard" in categories && {@subject, "hazard_category_present", true}
     ]
     |> Enum.filter(& &1)
   end

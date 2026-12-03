@@ -217,12 +217,12 @@ defmodule AshEnterprise.Compliance.ReplayDeterminismTest do
       |> Enum.sort()
 
     values = %{
-      status: :active,
-      jurisdiction: :regulated,
-      risk_tier: :high,
-      email_domain: "example.org",
-      account_owner: :customer,
-      account_balance: 250
+      "status" => "active",
+      "jurisdiction" => "regulated",
+      "risk_tier" => "high",
+      "email_domain" => "example.org",
+      "account_owner" => "customer",
+      "account_balance" => 250
     }
 
     for name <- names, value = Map.get(values, name) do
