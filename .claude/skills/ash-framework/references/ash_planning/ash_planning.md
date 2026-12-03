@@ -25,6 +25,12 @@
 - A model is `use AshPlanning.Model, otp_app: ...` plus `model :key do ... end` and the
   behaviour's callbacks. Run every model through `AshPlanning.Loop` (`prepare/3`,
   `solve/4`, `check/5`) as the host's machinery actor; do not copy the loop into a host.
+- A host whose model files are published data (each model version names its own
+  files) implements `definition/1` instead of declaring `model :key`: the definition of
+  one published version, or `:error` for a version it does not serve. The loop finds the
+  model by the version (`AshPlanning.Model.for_version/2`) and passes `:model_version`
+  to `check/5`. `build/4` may return `:definitions` it resolved while building (a
+  decision it evaluated); they are pinned after the binding's.
 - `build/4`'s `body` is the problem payload: `"data"` is the MiniZinc data, every other
   key is the model's own. `validate/2` receives the whole payload.
 - Apply through `AshPlanning.Changes.ApplyCandidate` on the host's `Candidate.apply`. Its

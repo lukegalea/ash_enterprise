@@ -2570,6 +2570,11 @@ msgctxt "one_of:preparation_status"
 msgid "Prepared"
 msgstr "Préparé"
 
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Preview"
+msgstr "Aperçu"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Privilege"
 msgstr "Privilège"
@@ -4063,6 +4068,11 @@ msgstr "Retiré"
 msgid "World"
 msgstr "Monde"
 
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would place"
+msgstr "Placerait"
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Would run"
 msgstr "S’exécuterait"
@@ -4070,6 +4080,11 @@ msgstr "S’exécuterait"
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "Would undo a steward"
 msgstr "Annulerait un gardien"
+
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would unschedule"
+msgstr "Déprogrammerait"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Writes"
