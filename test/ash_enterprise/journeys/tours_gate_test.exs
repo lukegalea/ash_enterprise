@@ -1,7 +1,7 @@
 defmodule AshEnterprise.Journeys.ToursGateTest do
   @moduledoc """
   The Journeys job checks every tour: each journey this application declares is run
-  by `AshEnterpriseWeb.E2E.JourneysTest` (`test/e2e/journeys/journeys_test.exs`) with `tours: true`, so a step whose tour
+  by `AshEnterpriseWeb.E2E.JourneysTest` (`test/e2e/journeys/journeys_test.exs`) with `tours: :all`, so a step whose tour
   does not point at the element the step acts on fails the run, and the run is then
   not approvable (`AshBrowserTests.Journeys`, "Tours").
 
@@ -9,7 +9,8 @@ defmodule AshEnterprise.Journeys.ToursGateTest do
   (`ash_browser_tests/test/ash_browser_tests/journey_tours_test.exs`: an anchor
   removed from the page, matching two elements, an overlay that never starts, a
   highlight on another element). What this test holds is the wiring: the job's
-  module does not quietly run with tours off, which would pass every moved button.
+  module does not quietly run with tours off, which would pass every moved button, and
+  approval does not take a run that did not check them.
   """
 
   use ExUnit.Case, async: true
@@ -32,7 +33,12 @@ defmodule AshEnterprise.Journeys.ToursGateTest do
       end)
 
     assert [opts] = uses
-    assert Keyword.get(opts, :tours) == true
+    # `:all`: a journey not yet proven is checked too, so the run that approves it has.
+    assert Keyword.get(opts, :tours) == :all
+  end
+
+  test "approval requires that the run checked the tours" do
+    assert Application.get_env(:ash_journeys, :tours) == true
   end
 
   test "the Journeys job runs that module" do

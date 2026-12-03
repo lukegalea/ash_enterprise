@@ -23,6 +23,7 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
   alias AshEnterprise.Compliance
   alias AshEnterprise.Journeys.{EvidenceSink, OperatedProof, OperatedRun, OperatedTenant, World}
   alias AshEnterprise.Platform.Correlation
+  alias AshEnterprise.Security.AuthenticationAudit
   alias AshEnterprise.Test.DailyFixtures
   alias AshJourneys.{Ir, Manifest}
 
@@ -120,6 +121,51 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
 
   defp reload(user), do: Ash.get!(User, user.id, authorize?: false)
 
+  # What a full walk leaves on the deployment, each request under a correlation id of its
+  # own: the leaver signs in, the administrator signs in and deactivates them, and the
+  # leaver's next request is turned away (`AshEnterpriseWeb.Plugs.RecordEndedSession`).
+  # As the runner walks it: every persona signs in before the first step, in the order the
+  # journey declares its personas (admin, then leaver), not the order of their steps.
+  defp walk!(ctx, opts \\ []) do
+    door!(fn -> AuthenticationAudit.admitted(:password, ctx.admin.id) end)
+
+    unless opts[:leaver_signed_in] == false,
+      do: door!(fn -> AuthenticationAudit.admitted(:password, ctx.leaver.id) end)
+
+    act!(ctx.leaver, :deactivate, ctx.admin)
+
+    unless opts[:signed_out] == false,
+      do: door!(fn -> AuthenticationAudit.session_ended(ctx.leaver.id) end)
+  end
+
+  defp door!(fun), do: :ok = Correlation.with_correlation(Ash.UUID.generate(), fun)
+
+  defp failed(manifest) do
+    steps =
+      Enum.map(manifest.steps, fn
+        %{name: "deactivate"} = step ->
+          %{step | status: :failed, error: "the leaver's row still shows Active"}
+
+        %{name: "their_next_action_signs_them_out"} = step ->
+          %{step | status: :skipped}
+
+        step ->
+          step
+      end)
+
+    %{manifest | status: :failed, steps: steps}
+  end
+
+  defp errored(run) do
+    manifest(run, fn manifest ->
+      failed = failed(manifest)
+      %{failed | status: :errored, steps: Enum.map(failed.steps, &errored_step/1)}
+    end)
+  end
+
+  defp errored_step(%{status: :failed} = step), do: %{step | status: :errored}
+  defp errored_step(step), do: step
+
   defp audit_rows(tenant),
     do:
       EventLog
@@ -146,13 +192,19 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       assert run.bindings == %{"admin" => ctx.admin.id, "leaver" => ctx.leaver.id}
       assert run.finished_at == nil
 
-      act!(ctx.leaver, :deactivate, ctx.admin)
+      walk!(ctx)
 
       assert {:ok, finished} = finish(run, manifest(run), ctx)
       assert finished.outcome == :passed, inspect(finished.reasons)
       assert DateTime.compare(finished.finished_at, run.begun_at) == :gt
-      assert [{"deactivate", correlation}] = Map.to_list(finished.proof)
-      assert is_binary(correlation)
+
+      # Every step is proven by a request of its own: two sign-ins, the deactivation and
+      # the leaver's next request, turned away.
+      assert finished.proof |> Map.keys() |> Enum.sort() ==
+               Enum.sort(Enum.map(ctx.ir["steps"], & &1["name"]))
+
+      correlation = finished.proof["deactivate"]
+      assert finished.proof |> Map.values() |> Enum.uniq() |> length() == 4
 
       {cc62, cc63, findings} = written!(ctx.tenant)
       assert [artifact] = cc62
@@ -211,13 +263,13 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       assert {all_audit_rows(), written!(ctx.tenant)} == before
     end
 
-    test "a step with no audit row", ctx do
+    test "a pass the runner claims with no audit row fails, and files its finding", ctx do
       publish!(ctx)
       run = begin!(ctx)
 
-      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
       assert Enum.any?(reasons, &(&1 =~ "step deactivate has no audit row of"))
-      assert written!(ctx.tenant) == {[], [], []}
+      assert {[], [], [_cc62, _cc63]} = written!(ctx.tenant)
     end
 
     test "an audit row written by another actor", ctx do
@@ -236,7 +288,7 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       act!(reload(ctx.leaver), :activate, ctx.admin)
       act!(reload(ctx.leaver), :deactivate, ctx.admin)
 
-      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
 
       assert Enum.any?(
                reasons,
@@ -252,7 +304,7 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       act!(reload(ctx.leaver), :activate, ctx.admin)
       act!(reload(ctx.leaver), :deactivate, ctx.admin)
 
-      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
 
       assert Enum.any?(
                reasons,
@@ -290,7 +342,7 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       act!(ctx.leaver, :deactivate, ctx.admin)
       act!(reload(ctx.leaver), :activate, ctx.admin)
 
-      assert {:error, reasons} =
+      assert {:error, :contradicted, problems} =
                OperatedProof.prove(%{module: ctx.journey.module, ir: ir}, %{
                  tenant: ctx.tenant,
                  begun_at: run.begun_at,
@@ -299,7 +351,7 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
                  personas: run.personas
                })
 
-      assert Enum.any?(reasons, &(&1 =~ "out of the declared order"))
+      assert Enum.any?(problems, &(&1.reason =~ "out of the declared order"))
     end
 
     test "a finish after the window", ctx do
@@ -388,6 +440,147 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       assert {:ok, %{outcome: :errored, reasons: [first | _]}} = finish(run, errored, ctx)
       assert first =~ "errored"
       assert written!(ctx.tenant) == {[], [], []}
+    end
+  end
+
+  describe "one walk proves one run" do
+    test "a run in another locale is refused while one is open", ctx do
+      begin!(ctx)
+      assert {:error, error} = begin(ctx, locale: "fr")
+      assert Exception.message(error) =~ "is still open"
+    end
+
+    test "the database keeps one open run per tenant, so racing begins cannot both open", ctx do
+      seed = fn locale ->
+        Ash.Seed.seed!(
+          OperatedRun,
+          %{
+            journey: @id,
+            locale: locale,
+            version: ctx.ir["version"],
+            declaration_hash: Ir.hash(ctx.ir),
+            begun_at: DateTime.utc_now()
+          },
+          tenant: ctx.tenant
+        )
+      end
+
+      seed.("en")
+      assert_raise Ash.Error.Invalid, fn -> seed.("fr") end
+    end
+  end
+
+  describe "the deployment's verdict, not the runner's" do
+    test "a deactivation it sees with no review task fails the run and files a finding", ctx do
+      # The offboarding pack is not published: deactivating opens no review task.
+      run = begin!(ctx)
+      walk!(ctx)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "expects task Review"))
+      {[], [], findings} = written!(ctx.tenant)
+      assert ["CC6.2", "CC6.3"] == findings |> Enum.map(& &1.control_id) |> Enum.sort()
+      assert Enum.all?(findings, &(&1.status == :noncompliant))
+    end
+
+    test "a pass after an earlier run the same day is a retry, and is not evidence", ctx do
+      publish!(ctx)
+      first = begin!(ctx)
+      assert {:ok, %{outcome: :errored}} = finish(first, errored(first), ctx)
+
+      run = begin!(ctx)
+      walk!(ctx)
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "only a first attempt is evidence"))
+      assert written!(ctx.tenant) == {[], [], []}
+    end
+
+    test "a failure files its finding whatever attempt the runner says it was", ctx do
+      run = begin!(ctx)
+      failed = manifest(run, &%{failed(&1) | retries: 1})
+
+      assert {:ok, %{outcome: :failed}} = finish(run, failed, ctx)
+      {[], [], findings} = written!(ctx.tenant)
+      assert length(findings) == 2
+    end
+
+    test "the leaver's next action is proven by the deployment turning them away", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx, signed_out: false)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+
+      assert Enum.any?(
+               reasons,
+               &(&1 =~ "step their_next_action_signs_them_out" and
+                   &1 =~ "was refused for an ended session")
+             )
+
+      assert {[], [], [_cc62, _cc63]} = written!(ctx.tenant)
+    end
+
+    test "a persona's first step is proven by its sign-in at a door", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx, leaver_signed_in: false)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+
+      assert Enum.any?(
+               reasons,
+               &(&1 =~ "step leaver_is_signed_in" and &1 =~ "admitted at no sign-in door")
+             )
+    end
+
+    test "a sign-in written after a later step's rows is out of the declared order", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      door!(fn -> AuthenticationAudit.admitted(:password, ctx.leaver.id) end)
+      act!(ctx.leaver, :deactivate, ctx.admin)
+      door!(fn -> AuthenticationAudit.admitted(:password, ctx.admin.id) end)
+      door!(fn -> AuthenticationAudit.session_ended(ctx.leaver.id) end)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+
+      assert Enum.any?(
+               reasons,
+               &(&1 =~ "step find_the_person" and &1 =~ "out of the declared order")
+             )
+    end
+
+    test "a walk that stopped, as the runner says, is errored and records nothing", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      door!(fn -> AuthenticationAudit.admitted(:password, ctx.leaver.id) end)
+
+      assert {:ok, %{outcome: :errored}} = finish(run, errored(run), ctx)
+      assert written!(ctx.tenant) == {[], [], []}
+    end
+
+    test "an errored run whose deactivation opened no review task is a failure", ctx do
+      # The offboarding pack is not published, and the runner says it errored after the
+      # deactivation: what the deployment recorded contradicts the journey all the same.
+      run = begin!(ctx)
+      walk!(ctx, signed_out: false)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, errored(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "expects task Review"))
+      assert {[], [], [_cc62, _cc63]} = written!(ctx.tenant)
+    end
+
+    test "a run left open past its window is closed by the next begin", ctx do
+      run = begin!(ctx)
+      late = DateTime.add(run.begun_at, -(OperatedRun.window_minutes() * 60 + 60), :second)
+      Ash.Seed.update!(run, %{begun_at: late})
+
+      assert {:ok, _next} = begin(ctx, locale: "fr")
+
+      assert %{outcome: :errored, finished_at: %DateTime{}, reasons: [reason]} =
+               Ash.get!(OperatedRun, run.id, tenant: ctx.tenant, authorize?: false)
+
+      assert reason =~ "not finished inside its window"
     end
   end
 

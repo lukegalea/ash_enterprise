@@ -11,6 +11,8 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
 
   use Ash.Resource.Change
 
+  require Ash.Query
+
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Journeys.{EvidenceSink, OperatedProof, OperatedRun, OperatedTenant}
   alias AshJourneys.Manifest
@@ -141,18 +143,17 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
     ]
   end
 
-  # An errored run reached no verdict: nothing is proven or recorded. A failed one is
-  # recorded as it failed. A passed one is proven, and then carries what this deployment
-  # found: its clock, each acting step's correlation id and each expected task.
-  defp proven(%Manifest{status: :errored} = manifest, _journey, _run, _now) do
-    errors = for step <- manifest.steps, step.error, do: "step #{step.name}: #{step.error}"
-    {:errored, ["the run errored, so it reached no verdict" | errors], %{run_id: manifest.run_id}}
-  end
+  # The verdict is this deployment's. It proves every step from what it recorded
+  # (`OperatedProof`); the runner's verdict only ever adds a failure, and says whether a
+  # walk that left part of the journey unrecorded stopped (errored) or not.
+  defp proven(manifest, journey, run, now) do
+    manifest = %{
+      manifest
+      | started_at: run.begun_at,
+        finished_at: now,
+        retries: max(manifest.retries, attempts_before(run))
+    }
 
-  defp proven(%Manifest{status: :failed} = manifest, _journey, run, now),
-    do: {:ok, %{manifest | started_at: run.begun_at, finished_at: now}, %{}}
-
-  defp proven(%Manifest{status: :passed} = manifest, journey, run, now) do
     proving = %{
       tenant: run.organization_id,
       begun_at: run.begun_at,
@@ -161,8 +162,24 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
       personas: run.personas
     }
 
-    case OperatedProof.prove(journey, proving) do
-      {:ok, %{proof: proof, tasks: tasks}} ->
+    case {OperatedProof.prove(journey, proving), manifest.status} do
+      {{:error, :unprovable, problems}, _status} ->
+        {:refused,
+         ["this deployment cannot prove the journey: " | OperatedProof.reasons(problems)]}
+
+      {{:error, :incomplete, problems}, :errored} ->
+        errored(manifest, OperatedProof.reasons(problems))
+
+      {{:error, _kind, problems}, _status} ->
+        {:ok, failed(manifest, problems), %{}}
+
+      {{:ok, _found}, :errored} ->
+        errored(manifest, [])
+
+      {{:ok, _found}, :failed} ->
+        {:ok, manifest, %{}}
+
+      {{:ok, %{proof: proof, tasks: tasks}}, :passed} ->
         correlations = Map.new(proof)
 
         steps =
@@ -174,12 +191,48 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
             }
           end)
 
-        {:ok, %{manifest | steps: steps, started_at: run.begun_at, finished_at: now},
-         %{proof: correlations}}
-
-      {:error, reasons} ->
-        {:refused, ["this deployment cannot prove the run: " | reasons]}
+        {:ok, %{manifest | steps: steps}, %{proof: correlations}}
     end
+  end
+
+  # An errored run reached no verdict: nothing is recorded.
+  defp errored(manifest, unseen) do
+    errors = for step <- manifest.steps, step.error, do: "step #{step.name}: #{step.error}"
+
+    {:errored, ["the run errored, so it reached no verdict" | errors ++ unseen],
+     %{run_id: manifest.run_id}}
+  end
+
+  # What this deployment could not prove fails the run, at the steps it names, with its
+  # reasons, whatever the runner said of them.
+  defp failed(manifest, problems) do
+    reasons = Enum.group_by(problems, & &1.step, & &1.reason)
+
+    steps =
+      Enum.map(manifest.steps, fn step ->
+        case Map.fetch(reasons, step.name) do
+          {:ok, step_reasons} ->
+            %{step | status: :failed, error: "this deployment: " <> Enum.join(step_reasons, "; ")}
+
+          :error ->
+            step
+        end
+      end)
+
+    %{manifest | status: :failed, steps: steps}
+  end
+
+  # The runs of the same journey and locale begun earlier the same day (UTC), on this
+  # deployment's clock: a run after one of them is a retry, whatever its runner counted.
+  defp attempts_before(run) do
+    day = DateTime.new!(DateTime.to_date(run.begun_at), ~T[00:00:00], "Etc/UTC")
+
+    OperatedRun
+    |> Ash.Query.filter(
+      journey == ^run.journey and locale == ^run.locale and id != ^run.id and
+        begun_at >= ^day and begun_at < ^run.begun_at
+    )
+    |> Ash.count!(tenant: run.organization_id, authorize?: false)
   end
 
   defp record(manifest, journey, run, now, details) do
@@ -196,7 +249,8 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
 
     case EvidenceSink.record(manifest, journey.ir, opts) do
       :ok ->
-        {manifest.status, [], Map.merge(details, %{run_id: manifest.run_id})}
+        {manifest.status, failure_reasons(manifest),
+         Map.merge(details, %{run_id: manifest.run_id})}
 
       {:error, {:not_evidence, reasons}} ->
         {:refused, reasons, Map.merge(details, %{run_id: manifest.run_id})}
@@ -205,6 +259,11 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
         {:error, "the run could not be recorded: #{inspect(error)}"}
     end
   end
+
+  defp failure_reasons(%Manifest{status: :failed, steps: steps}),
+    do: for(%{status: :failed, error: error} = step <- steps, do: "step #{step.name}: #{error}")
+
+  defp failure_reasons(_manifest), do: []
 
   defp bindings(run) do
     Map.new(run.bindings, fn {binding, id} ->
