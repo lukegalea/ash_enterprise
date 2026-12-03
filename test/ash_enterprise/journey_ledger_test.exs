@@ -202,7 +202,8 @@ defmodule AshEnterprise.JourneyLedgerTest do
       {:ok, edited} = Lock.read(root)
       status = Lock.check(root, edited, declared)
 
-      assert [{"look_over_the_roles", [_reason]}] = status.not_docs
+      # The configured acceptance journey is listed too: it is not documentation either.
+      assert [_reason] = Map.new(status.not_docs)["look_over_the_roles"]
       refute Enum.any?(status.current, &match?({"look_over_the_roles", _locale}, &1))
       assert {"look_over_the_roles", "en"} in status.orphaned
     end

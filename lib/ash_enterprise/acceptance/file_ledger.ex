@@ -23,6 +23,10 @@ defmodule AshEnterprise.Acceptance.FileLedger do
 
   @behaviour AshAcceptance.Ledger
 
+  # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
+  # `--warnings-as-errors` from calling it unused.
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   @impl true
   def configure(opts) do
     case opts[:path] do
@@ -36,6 +40,8 @@ defmodule AshEnterprise.Acceptance.FileLedger do
     end
   end
 
+  # The path is the compile's own output directory, named by the operator.
+  @sobelow_skip ["Traversal.FileModule"]
   @impl true
   def record(%{path: path}, entry) when is_map(entry) do
     line = [Jason.encode!(entry), ?\n]

@@ -78,7 +78,7 @@ defmodule AshEnterprise.Journeys.World do
   def organization_name, do: @organization
 
   @doc """
-  The people an acceptance criterion may name (`AshJourneys.World.fixtures/0`), each
+  The people an acceptance criterion may name (`c:AshJourneys.World.fixtures/0`), each
   `{kind, name}` as a journey binds them. Journeys do not read it; `ash_acceptance`
   checks every fixture a criterion names against it.
   """

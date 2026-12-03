@@ -55,20 +55,23 @@ defmodule AshEnterprise.Acceptance.ChecksGateTest do
 
     Req.Test.stub(name, fn conn ->
       path = conn.request_path
-
-      answer =
-        Enum.find_value(overrides, fn {suffix, answer} ->
-          if String.contains?(path, suffix), do: answer
-        end) || default(path, conn, runs)
-
-      case answer do
-        {status, body} -> conn |> Plug.Conn.put_status(status) |> Req.Test.json(body)
-        :transport_error -> Req.Test.transport_error(conn, :econnrefused)
-      end
+      answer = override(overrides, path) || default(path, conn, runs)
+      respond(conn, answer)
     end)
 
     [token: "t", journeys_job: @journeys, req: [plug: {Req.Test, name}]]
   end
+
+  defp override(overrides, path) do
+    Enum.find_value(overrides, fn {suffix, answer} ->
+      if String.contains?(path, suffix), do: answer
+    end)
+  end
+
+  defp respond(conn, {status, body}),
+    do: conn |> Plug.Conn.put_status(status) |> Req.Test.json(body)
+
+  defp respond(conn, :transport_error), do: Req.Test.transport_error(conn, :econnrefused)
 
   defp default(path, conn, runs) do
     cond do

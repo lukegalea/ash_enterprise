@@ -38,6 +38,10 @@ defmodule AshEnterprise.Acceptance.Certify do
 
   require Ash.Query
 
+  # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
+  # `--warnings-as-errors` from calling it unused (as in AshEnterprise.Journeys.RunStore).
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   alias AshAcceptance.{Candidate, Compile, Judge, Specs}
   alias AshAcceptance.Evidence.Run
   alias AshEnterprise.Acceptance.{EvidenceWorld, FileLedger}
@@ -62,6 +66,10 @@ defmodule AshEnterprise.Acceptance.Certify do
           {:ok, %{candidate: Candidate.t(), out: Path.t(), used: [map()], excluded: [map()]}}
           | {:error, {:judge_unavailable, Judge.Stop.t()}}
           | {:error, String.t()}
+  # The paths are the operator's (the task's --runs, --out and DIR) and the candidate's
+  # own run ids, journeys and locales, which it verified; nothing a request carries
+  # reaches here.
+  @sobelow_skip ["Traversal.FileModule"]
   def compile(runs_dir, opts) do
     out = Keyword.fetch!(opts, :out)
 
@@ -126,6 +134,7 @@ defmodule AshEnterprise.Acceptance.Certify do
     end
   end
 
+  @sobelow_skip ["Traversal.FileModule"]
   defp fresh(out) do
     cond do
       File.exists?(Path.join(out, "candidate.json")) ->
@@ -157,6 +166,7 @@ defmodule AshEnterprise.Acceptance.Certify do
   defp stopped({:error, message}) when is_binary(message), do: {:error, message}
   defp stopped(ok), do: ok
 
+  @sobelow_skip ["Traversal.FileModule"]
   defp copy_used(candidate, runs, out) do
     by_key = Map.new(runs, fn {dir, run} -> {Run.key(run), dir} end)
 
@@ -211,6 +221,7 @@ defmodule AshEnterprise.Acceptance.Certify do
     end
   end
 
+  @sobelow_skip ["Traversal.FileModule"]
   defp read_candidate(dir) do
     with {:ok, bytes} <- File.read(Path.join(dir, "candidate.json")),
          {:ok, json} <- Jason.decode(bytes),
