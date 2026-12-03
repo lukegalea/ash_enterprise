@@ -1773,7 +1773,7 @@ msgstr "Guides"
 msgid "How to do a task here, step by step, as a passing run of it in the browser showed it."
 msgstr "Comment faire une tâche ici, étape par étape, telle qu'une exécution réussie dans le navigateur l'a montrée."
 
-#: lib/ash_enterprise/guides.ex:333
+#: lib/ash_enterprise/guides.ex:370
 #, elixir-autogen, elixir-format
 msgid "This guide cannot be shown until a run of it is approved."
 msgstr "Ce guide ne peut pas être affiché tant qu'aucune exécution n'en est approuvée."
@@ -1800,7 +1800,7 @@ msgstr "Revue de version"
 msgid "The model answers a release certification leaves for QA to admit, reject or leave unknown."
 msgstr "Les réponses du modèle qu’une certification de version laisse à l’assurance qualité pour les admettre, les rejeter ou les laisser indéterminées."
 
-#: lib/ash_enterprise/guides.ex:292
+#: lib/ash_enterprise/guides.ex:326
 #, elixir-autogen, elixir-format
 msgid "Show me"
 msgstr "Montrez-moi"

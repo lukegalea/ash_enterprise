@@ -18,7 +18,10 @@ defmodule AshEnterprise.Guides do
   The article is the steps, numbered, each with its narration, its figures and its
   notes, then the outcome and the run that proves it. The title and goal are the
   article's own, from the journey. Its "Show me" button is there when the journey
-  has a proven tour of the surface its main persona starts on (`tour/4`).
+  has a proven tour of the surface its main persona starts on (`tour/4`) that its
+  approved run checked: a tour is played only when the run that proves the journey
+  played each of its steps on the page and found them on the element the step acted
+  on (`tour_checked`, `unchecked/2`).
 
   Figures are served at `/app/guide/figures/<file_sha256>.png`, the digest the lock
   records for the approved file (`figure/1`), with masked regions painted the
@@ -97,8 +100,9 @@ defmodule AshEnterprise.Guides do
   The tour of `surface` (a registry key) that `journey` gives `actor`, in `locale`,
   as the tour player takes it (`%{locale, steps, continues}`), or every reason there
   is none. The guide must be one `actor` may read and an approved run proves now
-  (`messages/3`'s rule), and the surface one the main persona acts on with every
-  step anchored (`AshJourneys.Tour.for_surface/6`).
+  (`messages/3`'s rule), the surface one the main persona acts on with every
+  step anchored (`AshJourneys.Tour.for_surface/6`), and the tour one that approved
+  run checked (`unchecked/2`).
   """
   @spec tour(journey(), atom() | String.t(), String.t(), term()) ::
           {:ok, map()} | {:error, [String.t()]}
@@ -106,11 +110,41 @@ defmodule AshEnterprise.Guides do
     with {:ok, %{ir: ir} = journey} <- declared(module, id),
          locale = if(locale in ir["locales"], do: locale, else: hd(ir["locales"])),
          {:ok, _guide} <- proven(ir["id"], locale, actor: actor),
-         {:ok, lock} <- Lock.read(root()) do
-      case Tour.for_surface(root(), lock, journey, surface, locale, tour_opts(locale)) do
-        {:ok, tour} -> {:ok, Map.take(tour, [:locale, :steps, :continues])}
-        {:error, _refusal, reasons} -> {:error, reasons}
-      end
+         {:ok, lock} <- Lock.read(root()),
+         {:ok, tour} <- checked_tour(lock, journey, surface, locale) do
+      {:ok, Map.take(tour, [:locale, :steps, :continues])}
+    end
+  end
+
+  @doc """
+  Why the approved run `manifest` does not vouch for `tour` (`AshJourneys.Tour.for_surface/6`'s,
+  of the journey that run proves): one reason for each step of the tour that the run
+  did not record as `tour_checked: true`, that is, that it did not play on the page and
+  find on the element the step acted on. `[]` when it checked every one.
+  """
+  @spec unchecked(map(), AshJourneys.Manifest.t()) :: [String.t()]
+  def unchecked(%{surface: surface, steps: steps}, %AshJourneys.Manifest{} = manifest) do
+    checked = Map.new(manifest.steps, &{&1.name, &1.tour_checked})
+
+    for %{name: name} <- steps, checked[name] != true do
+      "the approved run #{manifest.run_id} did not check the tour of surface #{surface} at " <>
+        "step #{name} (tour_checked is #{inspect(checked[name])}), so it is not shown"
+    end
+  end
+
+  # The journey's proven tour of `surface`, when the run that proves it checked it.
+  defp checked_tour(lock, %{ir: ir} = journey, surface, locale) do
+    opts = tour_opts(locale)
+
+    with {:tour, {:ok, tour}} <-
+           {:tour, Tour.for_surface(root(), lock, journey, surface, locale, opts)},
+         {:run, {:ok, _entry, manifest}} <-
+           {:run, Lock.verify(root(), lock, ir["id"], journey, locale, opts)},
+         [] <- unchecked(tour, manifest) do
+      {:ok, tour}
+    else
+      {_step, {:error, _refusal, reasons}} -> {:error, reasons}
+      [_ | _] = reasons -> {:error, reasons}
     end
   end
 
@@ -271,7 +305,7 @@ defmodule AshEnterprise.Guides do
     with {:ok, lock} <- Lock.read(root()) do
       opts =
         tour_opts(locale) ++
-          [figure_url: &(@figures <> &1 <> ".png")] ++ show_me(journey, locale)
+          [figure_url: &(@figures <> &1 <> ".png")] ++ show_me(lock, journey, locale)
 
       case HelpArticle.node(root(), lock, journey, locale, opts) do
         {:ok, node} -> {:ok, node}
@@ -282,12 +316,12 @@ defmodule AshEnterprise.Guides do
 
   # The button's words and action; the action carries nothing the server trusts (the
   # page decides which tour from the guide it is, never from the client).
-  defp show_me(%{module: module, ir: ir}, locale) do
-    case tour_surface({module, String.to_existing_atom(ir["id"])}) do
-      nil ->
-        []
+  # Only for a tour the approved run checked: a button that plays nothing is not offered.
+  defp show_me(lock, %{module: module, ir: ir} = journey, locale) do
+    surface = tour_surface({module, String.to_existing_atom(ir["id"])})
 
-      surface ->
+    case surface && checked_tour(lock, journey, surface, locale) do
+      {:ok, _tour} ->
         label =
           Gettext.with_locale(AshEnterpriseWeb.Gettext, locale, fn -> gettext("Show me") end)
 
@@ -298,6 +332,9 @@ defmodule AshEnterprise.Guides do
             action: %{name: @show_me, context: %{journey: ir["id"]}}
           }
         ]
+
+      _no_checked_tour ->
+        []
     end
   end
 
