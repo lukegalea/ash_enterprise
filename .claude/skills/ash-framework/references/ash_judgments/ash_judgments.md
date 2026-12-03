@@ -166,6 +166,11 @@ missing dep is a structured error, never a crash:
 - Every fact-schema entry the bridge declares carries `missing:
   :unknown` — escalate means omission, an absent fact is unknown, never
   false.
+- Predicate names are strings end to end: the question_id is the IR fact
+  name (`AshRules.Ir.Fact.new(entry.name, entry.type, missing:
+  entry.missing, one_of: entry[:one_of])`), and
+  `Bridge.Rules.facts_and_snapshot/3` returns `{subject, "question_id",
+  value}` triples. Never convert a predicate to an atom.
 - Fact values are SCALAR JSON first (`true`, `"urgent"`, `80`); wrapper
   maps only for genuinely composite values. The snapshot hash
   (`Bridge.Rules.snapshot_hash/3`) pins consumed inputs including
