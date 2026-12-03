@@ -238,6 +238,10 @@ defmodule AshEnterpriseWeb.Router do
     # AshEnterpriseWeb.GuideFigureController.
     get "/app/guide/figures/:file", GuideFigureController, :show
 
+    # A figure a release-certification review item cites, to a person who can read the
+    # item. See AshEnterpriseWeb.CertificationFigureController.
+    get "/app/certification/figures/:item_id/:sha256", CertificationFigureController, :show
+
     # --- A2UI surfaces -------------------------------------------------------
     #
     # Declarative, agent-renderable screens derived from resource metadata. Each

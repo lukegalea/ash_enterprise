@@ -1777,6 +1777,15 @@
         "surfaces"
       ],
       "role": "User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change)."
+    },
+    {
+      "package": "ash_acceptance",
+      "repo": "lukegalea/ash_acceptance",
+      "kind": "first-party",
+      "context": [
+        "quality"
+      ],
+      "role": "Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change)."
     }
   ],
   "adopted": [

@@ -54,6 +54,17 @@ defmodule AshEnterprise.Quality do
       it is evidence, and the digests of its manifest and figures
       (`AshEnterprise.Journeys.RunStore`).
 
+  And certifying a release from those runs (JRN-91, `AshEnterprise.Quality.Certification`):
+
+    * `AshEnterprise.Quality.CertificationCandidate`: the candidate a certifying run
+      compiled for one source tree (`AshAcceptance.Candidate`), where its certification
+      stands, its in-toto statement once signed, and the release gate a deploy asks.
+    * `AshEnterprise.Quality.CertificationReviewItem`: each model answer no certified band
+      admitted, and the QA decision on it.
+    * `AshEnterprise.Quality.CertificationWaiver`: a QA waiver of an insufficient
+      criterion, with its written reason.
+    * `AshEnterprise.Quality.CertificationSignature`: one of the two QA signatures.
+
   Facts about a reply live in `AshEnterprise.SystemOne.Fact`, keyed by
   `subject_term/1` and carrying `digest/1`, as the facts about a code unit
   do (`AshEnterprise.Standards`).
@@ -102,6 +113,33 @@ defmodule AshEnterprise.Quality do
 
     resource AshEnterprise.Quality.JourneyRun do
       define :list_journey_runs, action: :read
+    end
+
+    resource AshEnterprise.Quality.CertificationCandidate do
+      define :ingest_certification_candidate, action: :ingest, args: [:candidate, :author_id]
+      define :get_certification_candidate, action: :read, get_by: [:id]
+      define :list_certification_candidates, action: :read
+      define :revoke_certification, action: :revoke, args: [:reason]
+      define :release_gate, action: :release_gate, args: [:tree_commit]
+      define :export_certification_statement, action: :export_statement, args: [:record_id]
+    end
+
+    resource AshEnterprise.Quality.CertificationReviewItem do
+      define :list_certification_review_items, action: :read
+      define :certification_review_queue, action: :review_queue
+      define :admit_review_item, action: :admit
+      define :reject_review_item, action: :reject
+      define :cannot_tell_review_item, action: :cannot_tell
+    end
+
+    resource AshEnterprise.Quality.CertificationWaiver do
+      define :waive_criterion, action: :waive, args: [:candidate_id, :criterion, :reason]
+      define :list_certification_waivers, action: :read
+    end
+
+    resource AshEnterprise.Quality.CertificationSignature do
+      define :sign_certification, action: :sign, args: [:candidate_id]
+      define :list_certification_signatures, action: :read
     end
   end
 

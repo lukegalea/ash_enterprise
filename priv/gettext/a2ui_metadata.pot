@@ -148,6 +148,7 @@ msgstr ""
 msgid "Admission"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 msgid "Admit"
 msgstr ""
@@ -155,6 +156,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgctxt "one_of:band"
 msgid "Admit"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Admit: the criterion holds here"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -442,6 +447,7 @@ msgctxt "one_of:solve_status"
 msgid "Backend failed"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Band"
 msgstr ""
@@ -593,6 +599,14 @@ msgstr ""
 msgid "Candidates"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Cannot tell"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Cannot tell: the evidence does not say"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Captured"
 msgstr ""
@@ -654,6 +668,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:check_status"
 msgid "Checker failed"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Cited evidence"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -907,6 +925,10 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Criterion"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgctxt "one_of:severity"
 msgid "Critical"
@@ -963,6 +985,7 @@ msgstr ""
 msgid "Dead letters in a row"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Decision"
@@ -1797,6 +1820,7 @@ msgid "Kill"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:557
@@ -1807,6 +1831,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Knowledge cutoff"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Language"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -2099,8 +2127,16 @@ msgstr ""
 msgid "Model profile"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Model's reason"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Model's second opinion"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Model's verdict"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
@@ -2216,6 +2252,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 msgid "Number"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Observation"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
@@ -2687,6 +2727,7 @@ msgid "Reads"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:151
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:282
 msgid "Reason"
@@ -2788,6 +2829,7 @@ msgid "Regression"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
@@ -2806,6 +2848,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Reject — add a note for the record (optional)"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Reject: the criterion does not hold here"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
@@ -2832,6 +2878,10 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Release"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Release review"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
@@ -2950,6 +3000,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgctxt "one_of:status"
 msgid "Review"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "Reviewer's reason"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
@@ -3882,6 +3936,10 @@ msgstr ""
 msgid "What happened, and why you know: succeeded (it happened), failed (it did not), or retry (it did not happen, you checked, and it runs again)"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "What it claims"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "What the model judged"
 msgstr ""
@@ -4112,6 +4170,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "question proposal"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+msgid "review item"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1

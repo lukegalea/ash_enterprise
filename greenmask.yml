@@ -38,6 +38,15 @@
 #   - AshEnterprise.Mdm.MatchRuleProposal: :tuning — rule names, weights and rates; no record values
 #   - AshEnterprise.Quality.JourneyRun: :figures — each figure's key and SHA-256; the figure bytes stay in the evidence store
 #   - AshEnterprise.Quality.JourneyRun: :reasons — a fixed reason code and a message built from the run's own journey, step and tree names; no person's data
+#   - AshEnterprise.Quality.CertificationCandidate: :content — a compiled candidate of demo or pseudonymised runs (L2): verdicts, digests, and the seeded world's text
+#   - AshEnterprise.Quality.CertificationCandidate: :revoke_reason — a reviewer's note about a release, not about a person
+#   - AshEnterprise.Quality.CertificationCandidate: :statement — digests, criterion ids, verdicts and the ids of the people who signed
+#   - AshEnterprise.Quality.CertificationCandidate: :summary — counts of verdicts
+#   - AshEnterprise.Quality.CertificationReviewItem: :cited_atoms — evidence atoms of demo or pseudonymised journey runs (L2): text and digests
+#   - AshEnterprise.Quality.CertificationReviewItem: :claim — an acceptance criterion's claim, product text, not a person's
+#   - AshEnterprise.Quality.CertificationReviewItem: :decision_reason — a reviewer's note about a release, not about a person
+#   - AshEnterprise.Quality.CertificationReviewItem: :model_reason — a model's reason over demo or pseudonymised journey runs (L2)
+#   - AshEnterprise.Quality.CertificationWaiver: :reason — a reviewer's note about a release, not about a person
 #   - AshEnterprise.Planning.Run: :encrypted_problem_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Planning.Run: :encrypted_result_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Planning.Candidate: :encrypted_assignments — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
@@ -298,6 +307,15 @@ dump:
           params:
             column: "number"
     - name: "quality_journey_runs"
+      schema: "public"
+      transformers: []
+    - name: "quality_certification_candidates"
+      schema: "public"
+      transformers: []
+    - name: "quality_certification_review_items"
+      schema: "public"
+      transformers: []
+    - name: "quality_certification_waivers"
       schema: "public"
       transformers: []
     - name: "planning_runs"
