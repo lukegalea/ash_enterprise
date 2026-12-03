@@ -258,6 +258,11 @@ config :ash_enterprise, trigger_index?: false
 # escalation test deterministic instead of a sleep.
 config :ash_bpmn, oban_testing: :inline
 
+# The engine runs inline here, so an operated run's finish finds its process tasks at once
+# and never waits for them (`AshEnterprise.Journeys.OperatedRun.settle_ms/0`). A finish whose
+# task never comes waits this long before it fails; the tests of the wait set their own.
+config :ash_enterprise, :operated_run_settle_ms, 250
+
 # The projector engine runs no servers in tests. A `Server` drains on its own
 # connection outside any test's sandbox transaction, so async findings would be
 # invisible (or fatal) to the test that caused them; the compliance tests drive

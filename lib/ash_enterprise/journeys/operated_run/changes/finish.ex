@@ -7,6 +7,11 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
   A second finish, or a finish by anyone but the run's administrator persona, is an error and
   writes nothing. Everything else closes the run with an outcome (see the resource's
   moduledoc).
+
+  Before its transaction, the finish of an open run inside its window lets the processes the
+  journey expects get where they are going (`OperatedProof.settle/3`, at most
+  `OperatedRun.settle_ms/0`): the job that advances a process to its task runs only once
+  its start has committed, so inside the transaction it would never be seen.
   """
 
   use Ash.Resource.Change
@@ -19,7 +24,28 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
 
   @impl true
   def change(changeset, _opts, context) do
-    Ash.Changeset.before_action(changeset, &finish(&1, context.actor))
+    changeset
+    |> Ash.Changeset.before_transaction(&settle(&1, context.actor))
+    |> Ash.Changeset.before_action(&finish(&1, context.actor))
+  end
+
+  # Only for a finish that will be judged; what it found is judged in `finish/2`.
+  defp settle(changeset, actor) do
+    run = changeset.data
+    deadline = System.monotonic_time(:millisecond) + OperatedRun.settle_ms()
+
+    with nil <- run.finished_at,
+         true <- actor != nil and Map.get(actor, :id) == administrator(run),
+         :ok <- in_window(run, DateTime.utc_now()),
+         {:ok, journey} <- journey(run) do
+      OperatedProof.settle(
+        journey,
+        %{tenant: run.organization_id, begun_at: run.begun_at, bindings: bindings(run)},
+        deadline
+      )
+    end
+
+    changeset
   end
 
   defp finish(changeset, actor) do
