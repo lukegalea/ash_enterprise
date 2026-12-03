@@ -26,6 +26,20 @@
       "verb": "GET"
     },
     {
+      "action": "create",
+      "kind": "controller",
+      "module": "AshEnterpriseWeb.OperatedRunController",
+      "path": "/api/journeys/operated/runs",
+      "verb": "POST"
+    },
+    {
+      "action": "finish",
+      "kind": "controller",
+      "module": "AshEnterpriseWeb.OperatedRunController",
+      "path": "/api/journeys/operated/runs/:id/finish",
+      "verb": "POST"
+    },
+    {
       "action": null,
       "kind": "forward",
       "module": "AshEnterpriseWeb.AshJsonApiRouter",

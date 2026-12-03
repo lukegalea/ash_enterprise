@@ -174,6 +174,9 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.Execution.Step.tool_calls
     AshEnterprise.Ingestion.SourceObject.cursor
     AshEnterprise.Ingestion.SourceObject.source_metadata
+    AshEnterprise.Journeys.OperatedRun.bindings
+    AshEnterprise.Journeys.OperatedRun.personas
+    AshEnterprise.Journeys.OperatedRun.proof
     AshEnterprise.Lineage.Job.inputs
     AshEnterprise.Lineage.Job.outputs
     AshEnterprise.Lineage.JobRun.inputs
