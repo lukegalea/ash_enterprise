@@ -57,12 +57,12 @@ test("an uncertain outcome is settled, simulated, rerun and cancelled, each act 
   await ask.click()
   await expect(rosa.locator("#flash-info")).toContainText("waits for approval")
 
-  // The newest request waiting for approval. Its approval is the committee's, so the
-  // coordinator's tour shows the request but no link to the approval.
+  // The newest request waiting for approval. Its approval is the committee's: the
+  // coordinator's link to it opens a page that says so, with nothing to decide.
   const waitingRow = rosa.locator('#all-rows tr[data-status="awaiting_approval"]').first()
   await expect(waitingRow).toBeVisible({timeout: 15_000})
   const invocationId = (await waitingRow.getAttribute("id"))!.replace("all-", "")
-  await expect(rosa.locator(`#all-approve-${invocationId}`)).toHaveCount(0)
+  await expect(rosa.locator(`#all-approve-${invocationId}`)).toHaveCount(1)
 
   // A committee member opens it from the tour and approves it on the approvals surface.
   // The list holds every approval waiting on them, oldest first, and the seeded clinic
