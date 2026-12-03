@@ -6,6 +6,7 @@ if System.get_env("JOURNEYS_RUN_ID") in [nil, ""],
 
 alias AshBrowserTests.Fixture.Endpoint
 alias AshBrowserTests.Fixture.GadgetMigration
+alias AshBrowserTests.Fixture.GizmoMigration
 alias AshBrowserTests.Fixture.Migration
 alias AshBrowserTests.Fixture.Repo
 
@@ -23,7 +24,12 @@ _ =
   end
 
 {:ok, _} = Repo.start_link(pool: DBConnection.ConnectionPool, pool_size: 2)
-Ecto.Migrator.run(Repo, [{1, Migration}, {2, GadgetMigration}], :up, all: true, log: false)
+
+Ecto.Migrator.run(Repo, [{1, Migration}, {2, GadgetMigration}, {3, GizmoMigration}], :up,
+  all: true,
+  log: false
+)
+
 :ok = GenServer.stop(Repo)
 
 {:ok, _} = Repo.start_link()
