@@ -32,8 +32,11 @@ defmodule AshEnterprise.Journeys.ApprovedManifestsTest do
       assert {:ok, manifest} = Manifest.decode(bytes), "#{where}: the manifest does not read"
       assert Manifest.encode(manifest) == bytes, "#{where}: the manifest re-encodes differently"
 
-      # Not captured: no evidence key appears in a manifest approved before them.
-      assert {manifest.capture, manifest.tree, manifest.stack} == {nil, nil, nil}
+      # A run approved from CI ran on a known, clean tree at its own commit, and
+      # against no deployment.
+      assert %{clean: true, commit: commit} = manifest.tree
+      assert commit == manifest.commit
+      assert manifest.stack == nil
 
       assert %{^id => journey} = declared
       assert journey.hash == entry.hash, "#{where}: the declaration hash moved"

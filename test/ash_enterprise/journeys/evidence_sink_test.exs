@@ -92,18 +92,26 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     %{manifest | status: :failed, steps: steps}
   end
 
-  # The run as its deployment finishes it: its own run id, no figures and no cursor
-  # windows, dated by the deployment's clock.
+  # The run as its deployment finishes it: its own run id, no figures, no cursor
+  # windows and no captured evidence (snapshots come only from a seeded world), dated
+  # by the deployment's clock.
   defp operated(manifest) do
     %{
       manifest
       | environment: :operated,
         run_id: "operated-#{System.unique_integer([:positive])}",
+        capture: nil,
+        tree: nil,
+        stack: nil,
         started_at: DateTime.add(@now, -300),
         finished_at: @now,
-        steps: Enum.map(manifest.steps, &%{&1 | figures: [], cursor: nil})
+        steps: Enum.map(manifest.steps, &%{uncaptured(&1) | figures: [], cursor: nil})
     }
   end
+
+  # A step as an operated run records it: no snapshot, interactions, expectations or audit.
+  defp uncaptured(step),
+    do: %{step | snapshot: nil, interactions: nil, expectations: nil, audit: nil}
 
   # An audited deployment that runs the commit the approved run was made at.
   defp audited!(ctx) do
@@ -275,8 +283,10 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
       with_figures = %{
         ctx.approved
         | environment: :operated,
+          capture: nil,
           started_at: DateTime.add(@now, -300),
-          finished_at: @now
+          finished_at: @now,
+          steps: Enum.map(ctx.approved.steps, &uncaptured/1)
       }
 
       assert {:error, {:not_evidence, [reason]}} = record(with_figures, ctx)
@@ -356,7 +366,7 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
       # Operated, it records no figures and no cursor windows, but the step that acts
       # must still be proven by its deployment.
       audited!(ctx)
-      operated = %{operated(ctx.approved) | steps: unmeasured}
+      operated = %{operated(ctx.approved) | steps: Enum.map(unmeasured, &uncaptured/1)}
 
       assert {:error, {:not_evidence, [reason]}} =
                EvidenceSink.record(operated, ctx.ir, organization_id: ctx.org, now: @now)

@@ -3,18 +3,18 @@
   "manuals": {
     "administrators": {
       "en": {
-        "document_id": "8e5b5f211e23f895c1702f0a16a967bc",
+        "document_id": "28285ef9bd4dc76fa23dc1e4653ac0aa",
         "file": "manuals/administrators/en.pdf",
         "journeys": {
           "create_and_rename_a_team": {
             "figures": {
               "create_the_team.created": "295761e2144a134e99cf6af102eea253c57b00b9ff5c2f0938d0cd7806b8b368",
-              "create_the_team.filled": "4facd5dca9829092f1eadee4d21e16f3d87416422fcc1a55f122a8842c3019f8",
+              "create_the_team.filled": "6cd8cce2cf0382180e920bbcc053ae787170e9f170ba9f030e1f3c2e9654d0ec",
               "rename_the_team.renamed": "7ea852bb7b76cc10cac7d696b8f956519517e51430c000c0912b880f26ad0f4d",
               "rename_the_team.renamed_form": "7664bce42d40026572ceb8b71a23bd3ad8c5247514ae2d3acb35f9343512878e"
             },
             "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
-            "manifest_sha256": "8b36b75bfc9ac871056390ddfadb222eccb8bc6167175e6e3e23cb5d7c02cff3"
+            "manifest_sha256": "1c69a759536bbb4711a2b837ae51cd60eb381ee9783f2df1265487ff6329492a"
           },
           "revoke_a_leavers_access": {
             "figures": {
@@ -24,7 +24,7 @@
               "their_next_action_signs_them_out.sign_in": "2e9a62dd4bd868e88fb30ad5829715b7b46575cb70d224f962010609b662a30a"
             },
             "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
-            "manifest_sha256": "04d58f18fd85220c6d7075914bf012149055d2c8e954291fc734fac15c319a34"
+            "manifest_sha256": "bbcf591b2f75d13931d54c8a270a805fcc71077eee456e79383e3cac5c2afb1d"
           }
         },
         "layout": {
@@ -34,7 +34,7 @@
         },
         "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
         "pages": 3,
-        "pdf_sha256": "65c47caa262c57df13b902230228d943e3b6b54931752a4e84b237c2c252325c",
+        "pdf_sha256": "7b40cdfa71f66e184f4610b56e1bbf8d16eb7c47b23b6c40f8043d511a77d136",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
@@ -56,7 +56,7 @@
         }
       },
       "fr": {
-        "document_id": "bd92333b190abbd896e521b75c753ab4",
+        "document_id": "be17aae422575bdcfd342d8f298e5c6c",
         "file": "manuals/administrators/fr.pdf",
         "journeys": {
           "create_and_rename_a_team": {
@@ -67,7 +67,7 @@
               "rename_the_team.renamed_form": "131b616194da3a64b20648e1dc000155f3ab0f3199054ee90b011fd17735dcc5"
             },
             "hash": "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
-            "manifest_sha256": "563f3be82d03d5f5456b48b5d032442ac31d21831807a8f041874743af0b833e"
+            "manifest_sha256": "6d89a983ccd1b61b866094bbf6e615684fdefca4a1584d48ecb7fc7f86fe7a69"
           },
           "revoke_a_leavers_access": {
             "figures": {
@@ -77,7 +77,7 @@
               "their_next_action_signs_them_out.sign_in": "fac4ed33041009168e064c442982cea2a0e314e2c6fedf069ad0c0b544b03bab"
             },
             "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
-            "manifest_sha256": "fc04839068fc7423a0d5c54fea7b1b44e1dc1f049af54fd6d90ea0e4b863ef10"
+            "manifest_sha256": "bb2b22281ee510c68fad2d6446c2a4ab5b89471822372edcaf5a4e24c00b7749"
           }
         },
         "layout": {
@@ -87,7 +87,7 @@
         },
         "manual_hash": "d27d5ba3d77989f02d5e74150c7c129aa47a9d36493dca27e2c87dc87a4737a7",
         "pages": 3,
-        "pdf_sha256": "bb53f5b994b1c66657a90d33e11ee13883f10e8ce414b9fe81ae783295777863",
+        "pdf_sha256": "21102d3fca1698552f3d25304c10b68e7de183f8ba40d02c55d1f75e7d066678",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
