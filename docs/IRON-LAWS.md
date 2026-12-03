@@ -95,6 +95,40 @@ request, not adding a row to the baseline.
 The laws scripts of `ash_rules`, `ash_compliance`, `ash_judgments`, `ash_mdm`
 and `ash_evidence` refuse any law-10 baseline entry the same way.
 
+### Interpolated atoms and the compile-time marker
+
+Law #10 also flags an atom built by interpolation: `:"prefix_#{x}"` and
+`:'#{x}'` (definite), and a quoted keyword or map key such as `["#{x}": 1]`
+(likely). Such an atom built at runtime from a value is the same denial of
+service as `String.to_atom/1`. Fix it: keep the value a string, match the
+fixed set with explicit clauses or a map, or use `String.to_existing_atom/1`
+when the atom provably exists.
+
+Some atoms are built at compile time and are bounded by the source: a Spark
+transformer naming fields after the questions a resource declares, a module
+attribute over a literal list, the guide surfaces over the configured,
+lock-approved journeys. A reviewed one carries a marker on the line directly
+above the interpolated atom, which is where `mix format` puts a trailing
+comment:
+
+```elixir
+# law-10: compile-time — transformer over DSL-declared question names
+status: :"#{question.name}_status",
+```
+
+The separator after `compile-time` may be `—`, `–`, `-` or `:`. The reason
+needs three words or more and must say why the set of atoms is fixed when the
+code compiles; a reviewer checks it like a baseline reason. The judge then
+lists the line under its report's `marked`, not as a violation. The marker is
+for compile-time code only, with a real reason: code that runs on a request, a
+job or any other input is fixed, not marked. It never excuses
+`String.to_atom/1`, `List.to_atom/1`, `:erlang.list_to_atom/1` or
+`:erlang.binary_to_atom/2`.
+
+Files under any `test/` path are exempt from the two interpolated-atom
+detectors, because a test builds atoms from input it wrote itself. The
+`String.to_atom` family still fires there.
+
 ### Adding to the baseline
 
 Fix the code if you honestly can. Law #10 never goes in the baseline (above). If a hit really is a false positive, add

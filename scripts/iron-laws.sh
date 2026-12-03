@@ -169,6 +169,13 @@ run_tree() {
     echo "iron-laws tree: $(wc -l < "$tmp/found") hits, all in the reviewed baseline"
   fi
 
+  # Law #10 hits excused by a reviewed `# law-10: compile-time — <reason>`
+  # marker, listed so a reviewer sees every one (docs/IRON-LAWS.md).
+  jq -r '
+    (.sources // [.]) | .[] | .source as $src
+    | (.marked // [])[] | "  marked #\(.law)  \($src):\(.line)  \(.reason)"
+  ' "$tmp/tree.json"
+
   return "$status"
 }
 
