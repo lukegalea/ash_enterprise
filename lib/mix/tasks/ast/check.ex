@@ -164,9 +164,10 @@ defmodule Mix.Tasks.Ast.Check do
 
   defp check_contract(%{resource: resource, action: action, inputs: inputs}) do
     # Dot-call on the runtime module atom: dynamic dispatch that compiles
-    # clean in every env, and check_contract only runs after
-    # contracts_available?/0 confirmed the module is loaded.
-    module = String.to_atom(@agent_tools_module)
+    # clean in every env. check_contract only runs after
+    # contracts_available?/0 confirmed the module is loaded, so its atom
+    # already exists and `String.to_existing_atom/1` never creates one.
+    module = String.to_existing_atom(@agent_tools_module)
     described = module.describe_action(resource, action)
 
     documented =
