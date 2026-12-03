@@ -1790,7 +1790,12 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       where = "surface #{acc.surface}, figure #{acc.step.name}.#{figure.name}"
 
-      Untranslated.assert_translated!(conn, selector, Enum.map(masks, &elem(&1, 0)), data, where)
+      # The `:as_of` region is masked for its volatile time of day, which has no
+      # words; its label ("As of") is text, so it is read.
+      as_of = if function_exported?(host, :mask, 1), do: host.mask(:as_of)
+      read_masks = for {selector, _width} <- masks, selector != as_of, do: selector
+
+      Untranslated.assert_translated!(conn, selector, read_masks, data, where)
     end
 
     defp region(frame) when frame in [:page, :dialog], do: Atom.to_string(frame)
