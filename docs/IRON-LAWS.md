@@ -107,9 +107,11 @@ when the atom provably exists.
 Some atoms are built at compile time and are bounded by the source: a Spark
 transformer naming fields after the questions a resource declares, a module
 attribute over a literal list, the guide surfaces over the configured,
-lock-approved journeys. A reviewed one carries a marker on the line directly
-above the interpolated atom, which is where `mix format` puts a trailing
-comment:
+lock-approved journeys. A reviewed one carries a marker on its own line,
+directly above the interpolated atom. It goes above because `mix format` moves
+every trailing comment onto its own line above the code, so a marker written at
+the end of the line ends up there anyway. Nothing may sit between the marker
+and the hit, not even a blank line, and a marker covers only the next line:
 
 ```elixir
 # law-10: compile-time — transformer over DSL-declared question names
