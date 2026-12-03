@@ -200,6 +200,18 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     |> fill_in(auth_label(context.locale, "Password"), with: password)
     |> click_button(auth_label(context.locale, "Sign in"))
     |> refute_path("/sign-in", timeout: 15_000)
+    |> landed()
+  end
+
+  # The persona is handed to the walk once the page it landed on has settled. The
+  # launcher reads what it shows off its LiveView after it connects, and is busy
+  # until those reads answer. Here every persona's requests share the test's one
+  # sandbox owner, and a page left mid-read takes a read with it: killed while it
+  # held the owner's connection, it takes that connection down for the rest of the
+  # run (issue #242).
+  defp landed(conn) do
+    {conn, _state} = AshBrowserTests.Settle.wait!(conn)
+    conn
   end
 
   @impl true

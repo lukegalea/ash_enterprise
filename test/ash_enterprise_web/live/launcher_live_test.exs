@@ -61,6 +61,16 @@ defmodule AshEnterpriseWeb.LauncherLiveTest do
     assert has_element?(view, "#launch-approvals-signal", "1 waiting")
   end
 
+  test "the launcher is busy until the reads it starts on connect have answered",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/app")
+    assert has_element?(view, "#launcher[aria-busy='true']")
+
+    render_async(view, 5_000)
+    assert has_element?(view, "#launcher")
+    refute has_element?(view, "#launcher[aria-busy]")
+  end
+
   test "the operator's cards appear behind the operator's grant" do
     operator = tenant!(operator?: true)
     {:ok, view, _html} = live(sign_in(build_conn(), operator.user), ~p"/app")
