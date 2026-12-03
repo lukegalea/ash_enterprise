@@ -49,6 +49,17 @@ else
   # Starts the Playwright supervisor, points PhoenixTest at the endpoint and
   # attaches the sandbox hook. Only for the tier that needs a browser.
   if e2e? do
+    # The privilege catalogue is global, and every tenant a test seeds upserts it
+    # (`Seeder.seed_tenant/1` -> `seed_privileges/0`). Inside a sandbox each test's
+    # upsert stays uncommitted until that test ends, so the next test to seed waits on
+    # its row locks for as long as the first one keeps a browser open: past the
+    # 15-second checkout deadline, which cancels the statement (57014, #241).
+    # Committed once here, the catalogue is already whole when a test seeds, and its
+    # `seed_privileges/0` only reads.
+    Ecto.Adapters.SQL.Sandbox.unboxed_run(AshEnterprise.Repo, fn ->
+      AshEnterprise.Platform.Seeder.seed_privileges()
+    end)
+
     AshBrowserTests.start!(endpoint: AshEnterpriseWeb.Endpoint)
   end
 end
