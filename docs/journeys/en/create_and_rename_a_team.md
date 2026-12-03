@@ -6,7 +6,7 @@ kind: "how-to"
 locale: "en"
 version: 1
 declaration: "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137"
-commit: "b40a596bcef149a63601abed5bb0bad9c986de61"
+commit: "a90b28875ba2220ce3408fb40ffc91d2f4bb58b0"
 ---
 
 # Create a team and rename it
@@ -15,7 +15,7 @@ A new team is set up, under the name it should have.
 
 1. Open **Teams**, start a new team, and give it a **Name**, a **Description** and a **Team type**.
 
-   ![Open Teams, start a new team, and give it a Name, a Description and a Team type.](../../../site/src/assets/journeys/4facd5dca9829092f1eadee4d21e16f3d87416422fcc1a55f122a8842c3019f8.png)
+   ![Open Teams, start a new team, and give it a Name, a Description and a Team type.](../../../site/src/assets/journeys/6cd8cce2cf0382180e920bbcc053ae787170e9f170ba9f030e1f3c2e9654d0ec.png)
 
    ![Open Teams, start a new team, and give it a Name, a Description and a Team type.](../../../site/src/assets/journeys/5025f3698498dd401852c4abcc425911c24878fb64b081f1600560f3c914647a.png)
 

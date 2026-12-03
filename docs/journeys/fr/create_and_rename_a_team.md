@@ -6,7 +6,7 @@ kind: "how-to"
 locale: "fr"
 version: 1
 declaration: "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137"
-commit: "b40a596bcef149a63601abed5bb0bad9c986de61"
+commit: "a90b28875ba2220ce3408fb40ffc91d2f4bb58b0"
 ---
 
 # Créer une équipe et la renommer
