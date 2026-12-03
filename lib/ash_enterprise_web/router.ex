@@ -259,7 +259,8 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
-        AshEnterpriseWeb.SurfaceDoor
+        AshEnterpriseWeb.SurfaceDoor,
+        AshEnterpriseWeb.Tour
       ] do
       scope "/", alias: false do
         for surface <- AshEnterprise.Surfaces.generated() do

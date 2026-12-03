@@ -68,6 +68,8 @@
  */
 @import "../../deps/ash_a2ui/priv/js/ash_a2ui_theme.css";
 @import "./neobrutalism.css";
+/* The popover and overlay of a guide's tour ("Show me", AshEnterpriseWeb.Tour). */
+@import "../node_modules/driver.js/dist/driver.css";
 
 /* Add variants based on LiveView classes */
 @custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);

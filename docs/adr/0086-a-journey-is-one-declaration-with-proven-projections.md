@@ -123,9 +123,9 @@ The projections read the lock and the approved files, never a run in progress:
   `site/src/assets/journeys/` named by digest and masked regions painted a neutral colour.
   `site/scripts/sync-docs.mjs` publishes them under `/docs/journeys/`, and a test fails when the committed pages
   differ from a fresh export.
-- `AshEnterprise.Guides` compiles a journey's IR and its approved run into A2UI 1.0 basic-catalog messages (numbered
-  steps as `Text`, figures as `Image`), validates them against the vendored schema before serving them, and serves
-  each figure by the digest the lock records. Each guide is an entry in `AshEnterprise.Surfaces`
+- `AshEnterprise.Guides` turns a journey's IR and its approved run into one A2UI 1.0 message over the admin catalog
+  whose only component is a `helpArticle` (`AshJourneys.A2ui.HelpArticle`; amendment of 2026-12-03), validates it
+  against the vendored schema and catalog before serving it, and serves each figure by the digest the lock records. Each guide is an entry in `AshEnterprise.Surfaces`
   (`/app/guide/<journey>`, opened by `/guide <journey>`), so the Shell, the launcher and ACP list it as they list any
   surface. A guide whose journey has no approved run in the reader's locale, or whose declaration is newer than its
   run, shows that it cannot be shown, and nothing else.
@@ -146,7 +146,8 @@ in-app help ship in a release while the browser runner stays test-only.
   only the host's sink reads. An adapter for a document renderer lives in the host, or in an optional module that
   compiles only when that renderer is present.
 - Per ADR 0070, a piece moves into `ash_journeys` only when it holds with no product noun; a second host's use is the
-  signal to move host code down. The guide compiler is host code for that reason: one host uses it.
+  signal to move host code down. The guide compiler was host code for that reason, while one host used it; it is the
+  package's `HelpArticle` since the catalog gained the component (amendment of 2026-12-03).
 
 ### 5. Evidence trust rules
 
@@ -397,3 +398,24 @@ the runner calls are domain decisions, so they stay in the host (ADR 0070, rung 
 
 **Applied.** No approved journey's declaration hash moved; the journeys lock is unchanged (format 2). A run's
 outcome and reasons are kept on the run, so a refused or errored run is visible without being evidence.
+
+## Amendment, 2026-12-03 — the guide is a help article, "Show me" plays its tour, and the run checks every tour
+
+- **The guide is one catalog component.** ash_a2ui's admin catalog (3.21) has a `helpArticle`: the steps of one task,
+  numbered, each with its words, figures and notes, then the outcome and the line that says which run proves it.
+  `AshJourneys.A2ui.HelpArticle` projects a proven journey into it, by the rule of every projection here: a node
+  exists only in a locale an approved run still proves the journey in, and every word in it is what that run
+  recorded. The host's hand composition of `Text` and `Image` is gone. The numbers of the steps are the catalog's,
+  and a host's list reset must not take them away (ash_a2ui#164).
+- **"Show me" plays a tour of one surface at a time** (decision P5-D1 D5). A tour is the main persona's steps of the
+  journey on the surface the person is on, each with the element it acts on (`AshJourneys.Tour`); it ends by saying
+  where the journey continues. The command palette's "How do I…" group offers it beside each guide that has a tour
+  of the open surface, and the guide's own button opens the surface its main persona starts on and plays it there.
+  Both read the tour as the signed-in person, from the proven journey and the surface they are on, never from what
+  the browser sent (`AshEnterpriseWeb.Tour`). The player is ash_a2ui's, over Driver.js (MIT); nothing else draws one.
+- **A moved button fails the run, not the reader.** The Journeys job's module runs with `tours: true`
+  (`AshBrowserTests.Journeys`): each step of the main persona that has a tour step on its surface plays it on the
+  page, and the step fails, with a named reason, unless the highlight lands on the element the step acts on. The
+  check is opt-in in the runner and on in this host. It adds one optional key to a run's manifest step
+  (`tour_checked`), absent from a run made without it, so no approved manifest, no declaration hash and no lock entry
+  moved, and the lock keeps format 2.

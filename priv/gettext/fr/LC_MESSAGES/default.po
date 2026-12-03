@@ -39,8 +39,8 @@ msgstr "Toutes les applications"
 msgid "All apps (ctrl+k)"
 msgstr "Toutes les applications (ctrl+k)"
 
-#: lib/ash_enterprise_web/components/layouts.ex:344
-#: lib/ash_enterprise_web/components/layouts.ex:359
+#: lib/ash_enterprise_web/components/layouts.ex:348
+#: lib/ash_enterprise_web/components/layouts.ex:363
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Tentative de reconnexion"
@@ -157,7 +157,7 @@ msgstr "Épinglée depuis la conversation avec l’agent."
 msgid "Reading your day…"
 msgstr "Lecture de votre journée…"
 
-#: lib/ash_enterprise_web/components/layouts.ex:351
+#: lib/ash_enterprise_web/components/layouts.ex:355
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Une erreur s’est produite."
@@ -168,17 +168,17 @@ msgstr "Une erreur s’est produite."
 msgid "Today"
 msgstr "Aujourd’hui"
 
-#: lib/ash_enterprise_web/components/layouts.ex:402
+#: lib/ash_enterprise_web/components/layouts.ex:406
 #, elixir-autogen, elixir-format
 msgid "Use dark theme"
 msgstr "Utiliser le thème sombre"
 
-#: lib/ash_enterprise_web/components/layouts.ex:393
+#: lib/ash_enterprise_web/components/layouts.ex:397
 #, elixir-autogen, elixir-format
 msgid "Use light theme"
 msgstr "Utiliser le thème clair"
 
-#: lib/ash_enterprise_web/components/layouts.ex:384
+#: lib/ash_enterprise_web/components/layouts.ex:388
 #, elixir-autogen, elixir-format
 msgid "Use system theme"
 msgstr "Utiliser le thème du système"
@@ -188,7 +188,7 @@ msgstr "Utiliser le thème du système"
 msgid "Views you composed in the agent chat and pinned. Only you see them."
 msgstr "Les vues que vous avez composées dans la conversation avec l’agent et épinglées. Vous seul les voyez."
 
-#: lib/ash_enterprise_web/components/layouts.ex:336
+#: lib/ash_enterprise_web/components/layouts.ex:340
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "Connexion Internet introuvable"
@@ -797,17 +797,17 @@ msgstr "Afficher les applications pour"
 msgid "matched on %{field}"
 msgstr "correspondance sur %{field}"
 
-#: lib/ash_enterprise_web/components/layouts.ex:232
+#: lib/ash_enterprise_web/components/layouts.ex:236
 #, elixir-autogen, elixir-format
 msgid "Acting as"
 msgstr "Agissant en tant que"
 
-#: lib/ash_enterprise_web/components/layouts.ex:247
+#: lib/ash_enterprise_web/components/layouts.ex:251
 #, elixir-autogen, elixir-format
 msgid "Both are recorded on everything done here."
 msgstr "Les deux sont enregistrés sur tout ce qui est fait ici."
 
-#: lib/ash_enterprise_web/components/layouts.ex:244
+#: lib/ash_enterprise_web/components/layouts.ex:248
 #, elixir-autogen, elixir-format
 msgid "Impersonated by"
 msgstr "Personnifié par"
@@ -822,12 +822,12 @@ msgstr "Exécution réelle"
 msgid "Run mode unknown"
 msgstr "Mode d’exécution inconnu"
 
-#: lib/ash_enterprise_web/components/layouts.ex:232
+#: lib/ash_enterprise_web/components/layouts.ex:236
 #, elixir-autogen, elixir-format
 msgid "Signed in as"
 msgstr "Connecté en tant que"
 
-#: lib/ash_enterprise_web/components/layouts.ex:227
+#: lib/ash_enterprise_web/components/layouts.ex:231
 #, elixir-autogen, elixir-format
 msgid "Tenant"
 msgstr "Organisation"
@@ -837,12 +837,12 @@ msgstr "Organisation"
 msgid "Test run: %{kind}"
 msgstr "Exécution de test : %{kind}"
 
-#: lib/ash_enterprise_web/components/layouts.ex:234
+#: lib/ash_enterprise_web/components/layouts.ex:238
 #, elixir-autogen, elixir-format
 msgid "an actor with no email"
 msgstr "un acteur sans adresse courriel"
 
-#: lib/ash_enterprise_web/components/layouts.ex:264
+#: lib/ash_enterprise_web/components/layouts.ex:268
 #, elixir-autogen, elixir-format
 msgid "an operator who could not be named"
 msgstr "un opérateur qui n’a pas pu être nommé"
@@ -857,7 +857,7 @@ msgstr "évaluation"
 msgid "experiment"
 msgstr "expérimentation"
 
-#: lib/ash_enterprise_web/components/layouts.ex:257
+#: lib/ash_enterprise_web/components/layouts.ex:261
 #, elixir-autogen, elixir-format
 msgid "none"
 msgstr "aucun"
@@ -867,7 +867,7 @@ msgstr "aucun"
 msgid "shadow, beside live work"
 msgstr "fantôme, à côté du travail réel"
 
-#: lib/ash_enterprise_web/components/layouts.ex:258
+#: lib/ash_enterprise_web/components/layouts.ex:262
 #, elixir-autogen, elixir-format
 msgid "unknown"
 msgstr "inconnu"
@@ -1773,7 +1773,7 @@ msgstr "Guides"
 msgid "How to do a task here, step by step, as a passing run of it in the browser showed it."
 msgstr "Comment faire une tâche ici, étape par étape, telle qu'une exécution réussie dans le navigateur l'a montrée."
 
-#: lib/ash_enterprise/guides.ex:331
+#: lib/ash_enterprise/guides.ex:333
 #, elixir-autogen, elixir-format
 msgid "This guide cannot be shown until a run of it is approved."
 msgstr "Ce guide ne peut pas être affiché tant qu'aucune exécution n'en est approuvée."
@@ -1785,7 +1785,17 @@ msgid "or"
 msgstr "ou"
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:454
-#: lib/ash_enterprise_web/shell.ex:112
+#: lib/ash_enterprise_web/shell.ex:129
 #, elixir-autogen, elixir-format
 msgid "How do I…"
 msgstr "Comment faire…"
+
+#: lib/ash_enterprise/guides.ex:292
+#, elixir-autogen, elixir-format
+msgid "Show me"
+msgstr "Montrez-moi"
+
+#: lib/ash_enterprise_web/shell.ex:123
+#, elixir-autogen, elixir-format
+msgid "Show me: %{title}"
+msgstr "Montrez-moi : %{title}"

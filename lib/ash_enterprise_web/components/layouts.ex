@@ -182,6 +182,10 @@ defmodule AshEnterpriseWeb.Layouts do
       context={AshEnterpriseWeb.Shell.context(@shell_actor, @surface)}
     />
 
+    <%!-- Plays a guide's tour on the page ("Show me", AshEnterpriseWeb.Tour): the
+          ash_a2ui player, which draws its own popover and keeps nothing here. --%>
+    <div :if={@shell_actor} id="a2ui-tour" phx-hook="AshA2uiTour" phx-update="ignore" hidden></div>
+
     <main class="px-4 py-10 sm:px-6 lg:px-8">
       <div class={["mx-auto space-y-4", @width]}>
         <.page_header

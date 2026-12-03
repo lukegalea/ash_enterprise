@@ -2,7 +2,9 @@ defmodule AshEnterprise.Guides.Schema.Resolver do
   @moduledoc """
   A `JSV.Resolver` that serves the A2UI 1.0 schemas from the copies vendored in
   `ash_a2ui` (`priv/a2ui/v1_0`), never the network, with `catalog.json` naming the
-  basic catalog: what `AshEnterprise.Guides.Schema` validates a guide against.
+  catalog a guide is validated against (`AshEnterprise.Guides.Schema`): the basic
+  catalog, or, with the resolver's option `catalog: :admin`, ash_a2ui's admin catalog
+  (`priv/a2ui/admin_v1`).
 
   The spec schemas name each other by basename, so a URI resolves by its basename.
   One pattern in `common_types.json` uses the ECMAScript binary properties
@@ -31,7 +33,8 @@ defmodule AshEnterprise.Guides.Schema.Resolver do
     dir = dir()
 
     [
-      Path.join(dir, "catalogs/basic/v1/catalog.json")
+      Path.join(dir, "catalogs/basic/v1/catalog.json"),
+      admin_catalog()
       | Path.wildcard(Path.join(dir, "json/*.json"))
     ]
   end
@@ -40,14 +43,13 @@ defmodule AshEnterprise.Guides.Schema.Resolver do
   # vendored files: compile-time input, never a request's.
   @sobelow_skip ["Traversal.FileModule"]
   @impl JSV.Resolver
-  def resolve(@base <> _ = uri, _opts) do
-    relative =
-      case uri |> URI.parse() |> Map.fetch!(:path) |> Path.basename() do
-        "catalog.json" -> "catalogs/basic/v1/catalog.json"
-        basename -> Path.join("json", basename)
+  def resolve(@base <> _ = uri, opts) do
+    path =
+      case {uri |> URI.parse() |> Map.fetch!(:path) |> Path.basename(), opts[:catalog]} do
+        {"catalog.json", :admin} -> admin_catalog()
+        {"catalog.json", _basic} -> Path.join(dir(), "catalogs/basic/v1/catalog.json")
+        {basename, _catalog} -> Path.join([dir(), "json", basename])
       end
-
-    path = Path.join(dir(), relative)
 
     if File.exists?(path) do
       schema = path |> File.read!() |> Jason.decode!() |> Map.put("$id", uri)
@@ -60,6 +62,9 @@ defmodule AshEnterprise.Guides.Schema.Resolver do
   def resolve(uri, _opts), do: {:error, {:not_an_a2ui_uri, uri}}
 
   defp dir, do: Application.app_dir(:ash_a2ui, ["priv", "a2ui", "v1_0"])
+
+  defp admin_catalog,
+    do: Application.app_dir(:ash_a2ui, ["priv", "a2ui", "admin_v1", "catalog.json"])
 
   defp to_pcre(%{} = schema) do
     Map.new(schema, fn

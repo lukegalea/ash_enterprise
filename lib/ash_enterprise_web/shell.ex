@@ -51,6 +51,9 @@ defmodule AshEnterpriseWeb.Shell do
 
   @behaviour AshA2ui.Shell.Host
 
+  # The id of a "Show me" line: the guide whose tour of the open surface it plays.
+  @tour_prefix "tour:"
+
   use AshEnterpriseWeb, :verified_routes
 
   use Gettext, backend: AshEnterpriseWeb.Gettext
@@ -61,6 +64,7 @@ defmodule AshEnterpriseWeb.Shell do
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.{Records, Surface}
   alias AshEnterpriseWeb.AssistantHandoff
+  alias AshEnterpriseWeb.Tour
   alias Phoenix.LiveView
 
   @impl true
@@ -83,7 +87,8 @@ defmodule AshEnterpriseWeb.Shell do
   @doc """
   The "How do I…" group for `surface`: the guides `actor` may read whose journey
   walks it and that an approved run proves now (`AshEnterprise.Guides.for_surface/3`),
-  titled in the person's locale. Absent, not empty, when there are none.
+  titled in the person's locale, each followed by "Show me" when it has a tour of the
+  surface (`AshEnterpriseWeb.Tour`). Absent, not empty, when there are none.
   """
   @spec here(term(), atom() | nil) :: %{optional(:here) => map()}
   def here(_actor, nil), do: %{}
@@ -99,7 +104,7 @@ defmodule AshEnterpriseWeb.Shell do
         groups = Map.new(Surfaces.groups(), &{&1.key, &1.label})
 
         # `_ash/surfaces/list`'s shape (`ExtMethods.entries/2`), titled in the locale.
-        surfaces =
+        guides =
           for %{surface: entry, title: title, goal: goal} <- offers do
             %{
               "id" => Atom.to_string(entry.key),
@@ -109,7 +114,19 @@ defmodule AshEnterpriseWeb.Shell do
             }
           end
 
-        %{here: %{title: gettext("How do I…"), surfaces: surfaces}}
+        # "Show me" follows its guide, for each one that has a tour of this surface.
+        shown =
+          for %{surface: entry, title: title, goal: goal} <- offers,
+              {:ok, _tour} <- [Guides.tour(entry.journey, surface, locale, actor)] do
+            %{
+              "id" => @tour_prefix <> Atom.to_string(elem(entry.journey, 1)),
+              "title" => gettext("Show me: %{title}", title: title),
+              "description" => goal,
+              "group" => Surfaces.translate(groups[entry.group])
+            }
+          end
+
+        %{here: %{title: gettext("How do I…"), surfaces: guides ++ shown}}
     end
   end
 
@@ -137,6 +154,14 @@ defmodule AshEnterpriseWeb.Shell do
   def searchable(actor), do: Surfaces.Search.entries(actor)
 
   @impl true
+  def invoke(
+        {:open_surface, %{"id" => @tour_prefix <> id}, _target},
+        %{actor: actor, surface: surface},
+        socket
+      )
+      when surface != nil,
+      do: {:ok, Tour.play(socket, id, surface, actor)}
+
   def invoke(invocation, %{actor: actor} = context, socket) when not is_struct(context),
     do: invoke(invocation, actor, socket)
 

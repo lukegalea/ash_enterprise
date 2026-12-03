@@ -67,7 +67,8 @@ defmodule AshEnterpriseWeb.GuideLiveTest do
     assert view.module == Surfaces.fetch!(:guide_revoke_a_leavers_access).live
 
     sent = messages(view)
-    assert sent =~ "2. Open **Users** and find the person who is leaving."
+    assert sent =~ ~s("component":"helpArticle")
+    assert sent =~ ~s({"strong":true,"text":"Users"})
     assert sent =~ "/app/guide/figures/"
   end
 
@@ -75,7 +76,47 @@ defmodule AshEnterpriseWeb.GuideLiveTest do
     {:ok, view, html} = conn |> put_req_header("accept-language", "fr") |> live(@path)
 
     assert html =~ "Révoquer l&#39;accès"
-    assert messages(view) =~ "Ouvrez **Utilisateurs**"
+    assert messages(view) =~ ~s({"strong":true,"text":"Utilisateurs"})
+  end
+
+  describe "Show me" do
+    defp action(name, context \\ %{}) do
+      %{
+        "callAgentFunction" => %{
+          "callFunction" => %{"args" => %{"name" => name, "context" => context}}
+        }
+      }
+    end
+
+    test "opens the surface the main persona starts on, asking for its tour", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      _drawn = messages(view)
+
+      assert {:error, {:live_redirect, %{to: to}}} =
+               render_hook(view, "a2ui:message", action("show_tour"))
+
+      assert to == "/app/users?tour=revoke_a_leavers_access"
+    end
+
+    test "goes where the guide says, whatever the browser names", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      _drawn = messages(view)
+
+      context = %{"journey" => "create_and_rename_a_team", "surface" => "audit"}
+
+      assert {:error, {:live_redirect, %{to: "/app/users?tour=revoke_a_leavers_access"}}} =
+               render_hook(view, "a2ui:message", action("show_tour", context))
+    end
+
+    test "is the only action the guide answers with a move", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      _drawn = messages(view)
+
+      refute match?(
+               {:error, _redirect},
+               render_hook(view, "a2ui:message", action("open_surface", %{"surface" => "audit"}))
+             )
+    end
   end
 
   describe "a figure" do
