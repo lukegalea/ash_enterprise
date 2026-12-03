@@ -13,10 +13,12 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
   `:reject`, `:apply`) as the clicking person, under their own grants: neither
   the engine nor the system-actor bypass reaches them, and the resource's
   guards refuse `approve`/`apply` unless the check is `:correct` and the
-  candidate `:current`. `:apply` records the decision; the version recheck
-  and the writes to operational resources happen in the host transaction
-  around it. Reads are the self-service reads, bounded to the signed-in
-  person's own runs and candidates in their tenant.
+  candidate `:current`. `:apply` runs the package's apply: the fence over
+  every snapshot input and the writes to the person's tasks, in one
+  transaction. A candidate's detail shows what applying it now would write
+  (the preview counts) or why there is no preview (stale, decided, erased).
+  Reads are the self-service reads, bounded to the signed-in person's own runs
+  and candidates in their tenant.
 
   Known Atlas gap: the per-CheckResult breakdown (checker verdict vs
   independent-validator verdict, with outputs) has no detail component — only
@@ -96,6 +98,9 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
         :freshness,
         :disposition,
         :unresolved_obligations,
+        :preview_status,
+        :preview_schedules,
+        :preview_unschedules,
         :applied_by_actor_id
       ]
     end
@@ -161,6 +166,18 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     field :unresolved_obligations do
       label "Unresolved"
+    end
+
+    field :preview_status do
+      label "Preview"
+    end
+
+    field :preview_schedules do
+      label "Would place"
+    end
+
+    field :preview_unschedules do
+      label "Would unschedule"
     end
 
     field :applied_by_actor_id do

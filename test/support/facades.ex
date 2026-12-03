@@ -98,6 +98,9 @@ defmodule AshEnterprise.Test.Facades.WorkItem do
     hide :external_id, because: "Not part of this vocabulary."
     hide :erasure_scope_id, because: "Not part of this vocabulary."
     hide :judgment_digests, because: "Not part of this vocabulary."
+    hide :planning_candidate_id, because: "Not part of this vocabulary."
+    hide :planning_snapshot_digest, because: "Not part of this vocabulary."
+    hide :planning_execution_context, because: "Not part of this vocabulary."
 
     hide :encrypted_commitment,
       because:
@@ -149,6 +152,7 @@ defmodule AshEnterprise.Test.Facades.Pace do
                      modified_by_id created_by_id modified_on created_on inserted_at updated_at
                      title status due_at scheduled_start_at scheduled_end_at proposer instrument
                      plan source origin_type origin_id external_system external_id
+                     planning_candidate_id planning_snapshot_digest planning_execution_context
                      erasure_scope_id judgment_digests encrypted_commitment
                      encrypted_evidence)a do
       hide column, because: @not_here
