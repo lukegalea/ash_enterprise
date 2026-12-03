@@ -36,6 +36,7 @@ defmodule AshEnterprise.Platform.DemoTenant do
   alias AshEnterprise.Credentialing.DemoData, as: ClinicData
   alias AshEnterprise.Mdm.DemoData, as: MdmData
   alias AshEnterprise.Mdm.WhyDemoData, as: MdmWhyData
+  alias AshEnterprise.Planning.DemoData, as: PlanningData
   alias AshEnterprise.Platform.{DemoData, Seeder}
   alias AshEnterprise.Provenance.DemoData, as: ProvenanceData
   alias AshEnterprise.Showcase.Search
@@ -105,8 +106,8 @@ defmodule AshEnterprise.Platform.DemoTenant do
 
   @doc """
   Fills the demo tenant `organization`; raises `ArgumentError` for any other. `opts` as for `run!/1`.
-  Returns `%{counts:, clinic:, comparison:, search:, mdm:, provenance:, mdm_why:}`, `mdm`, `provenance` and `mdm_why` being `nil`
-  when the demo administrator is missing.
+  Returns `%{counts:, clinic:, comparison:, search:, mdm:, provenance:, mdm_why:, planning:}`, `mdm`, `provenance`, `mdm_why` and `planning` being `nil`
+  when the demo administrator is missing (`planning` also when no `planning_model_dir` is configured).
   """
   @spec populate!(Organization.t(), keyword()) :: map()
   def populate!(organization, opts \\ []) do
@@ -128,7 +129,8 @@ defmodule AshEnterprise.Platform.DemoTenant do
       search: Search.seed!(organization, clinic.coordinator),
       mdm: admin && MdmData.populate(tenant, admin),
       provenance: admin && ProvenanceData.populate(tenant, admin, opts),
-      mdm_why: admin && MdmWhyData.populate(tenant, admin, opts)
+      mdm_why: admin && MdmWhyData.populate(tenant, admin, opts),
+      planning: admin && PlanningData.populate(tenant, admin, opts)
     }
   end
 
@@ -154,7 +156,8 @@ defmodule AshEnterprise.Platform.DemoTenant do
   defp refuse_foreign_people!(tenant) do
     emails =
       DemoData.emails() ++
-        ClinicData.emails() ++ ProvenanceData.emails() ++ MdmWhyData.emails()
+        ClinicData.emails() ++
+        ProvenanceData.emails() ++ MdmWhyData.emails() ++ PlanningData.emails()
 
     for user <- User |> Ash.Query.filter(email in ^emails) |> Ash.read!(authorize?: false),
         not lives_in?(user, tenant) do
@@ -190,7 +193,8 @@ defmodule AshEnterprise.Platform.DemoTenant do
           search: map(),
           mdm: map() | nil,
           provenance: map() | nil,
-          mdm_why: map() | nil
+          mdm_why: map() | nil,
+          planning: map() | nil
         }
   def run!(opts \\ []) do
     opts = Keyword.put_new_lazy(opts, :password, &Seeder.default_password!/0)

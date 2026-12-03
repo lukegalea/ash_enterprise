@@ -106,6 +106,21 @@ a competing source, the same for the address with and without the rule-set grant
 from a merged record, and a match candidate's score. The steward's links to the Why page and the
 assistant's explain tool close the run. Its environment is `WHY_PORT`, `WHY_DB` and `WHY_KEEP`.
 
+## The planning demo
+
+```bash
+CLINIC_DEMO_DIR=/path/to/clinic-demo devenv shell -- scripts/planning-demo.sh
+```
+
+Seeds the demo tenant (`mix ash_enterprise.demo`, which includes `AshEnterprise.Planning.DemoData`
+when `PLANNING_MODEL_DIR` names a directory it may write the demo model's files to; the script
+sets it) on a loopback instance of its own, fills it a second time to show the seed changes
+nothing, and walks the planning loop as the person each step names: a candidate's preview counts
+and that it writes nothing, a plan whose source moved being refused and settled stale, and an
+applied time explained down to the snapshot's inputs. The solve is a recorded answer. The clinic's
+golden digest and paired what-if tests close the run. Its environment is `PLAN_PORT`, `PLAN_DB`
+and `PLAN_KEEP`.
+
 ## The agent console needs a key
 
 `/agent` interprets natural language with an LLM. Without `ANTHROPIC_API_KEY` (or

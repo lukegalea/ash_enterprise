@@ -53,6 +53,9 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
   wrote under a standing grant. `scripts/provenance-demo.sh` walks the demo steps over it.
   `AshEnterprise.Mdm.WhyDemoData` adds golden people (a competing source, a merge) and a
   match candidate waiting for a steward, which `scripts/mdm-why-demo.sh` asks about.
+  `AshEnterprise.Planning.DemoData` adds two people's solved and checked plans for their week,
+  when `PLANNING_MODEL_DIR` names a directory it may write the demo model's files to;
+  `scripts/planning-demo.sh` walks the planning demo steps over them.
 
   Everything is created through the application's own actions, and it is
   idempotent by name, so re-running it changes nothing.
