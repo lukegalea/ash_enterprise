@@ -1401,7 +1401,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp act(acc, %Dsl.Page{anchor: id, to: to}) do
       anchor = anchor!(acc, id, :page)
-      control = Map.fetch!(anchor, :"#{to}_selector")
+      control = page_control(anchor, to)
       what = "page #{inspect(id)} #{to}"
       acc = confirm_pending(acc)
       conn = conn(acc)
@@ -2041,6 +2041,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # A query that has not paged yet is on its first page.
     defp page_number(page) when is_integer(page), do: page
     defp page_number(_none), do: 1
+
+    # A page step turns to one of the two pages its DSL allows, each with its
+    # own control in the anchor.
+    defp page_control(anchor, :next), do: Map.fetch!(anchor, :next_selector)
+    defp page_control(anchor, :previous), do: Map.fetch!(anchor, :previous_selector)
 
     defp describe({:error, reason}), do: reason
     defp describe(%{href: href, value: value}), do: "#{href} with #{inspect(value)}"
