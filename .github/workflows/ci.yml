@@ -246,6 +246,18 @@ jobs:
           mix ash_journeys.lock --check
           mix ash_journeys.manual --check
 
+      # This application's acceptance criteria (lib/ash_enterprise/acceptance/), in the
+      # journeys' vocabulary. The plan check fails when a criterion has no journey step
+      # that can evidence it (unreachable) or misses a locale (partial): a journey whose
+      # step a criterion needs was deleted or changed. The lock check fails when a
+      # criterion changed at the same version (priv/acceptance/acceptance.lock.json), and
+      # the export check when .sdlc/acceptance/ no longer matches the criteria.
+      - name: Check every acceptance criterion has a journey step, is locked, and is exported
+        run: |
+          mix ash_acceptance.plan --check
+          mix ash_acceptance.lock --check
+          mix ash_acceptance.export --sdlc --check
+
       # docs/roadmap.json is the single source for every status table in the
       # README and in docs/. Same reasoning as the gate above: a derived artifact
       # that can drift from its source will, and a status table that silently

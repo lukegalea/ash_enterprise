@@ -8,6 +8,14 @@ defmodule AshEnterprise.Journeys.Personas do
 
   @behaviour AshJourneys.Persona
 
+  @doc """
+  The roles a persona can sign in as (`AshJourneys.Persona.roles/0`): the kinds the
+  world seeds. Journeys do not read it; `ash_acceptance` checks every criterion's `as`
+  against it.
+  """
+  @impl true
+  def roles, do: [:tenant_admin, :member]
+
   @impl true
   def actor(role, name, bindings) do
     case Map.fetch(bindings, name) do

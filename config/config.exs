@@ -837,7 +837,17 @@ config :ash_a2ui, catalog: :admin_v1
 # --check-up-to-date` in `check`, `approve`, `impact` and `export`; and for
 # `journey:` references in docs/controls.json.
 config :ash_journeys,
-  journeys: [AshEnterprise.Journeys.Offboarding, AshEnterprise.Journeys.Teams]
+  journeys: [
+    AshEnterprise.Journeys.Offboarding,
+    AshEnterprise.Journeys.Teams,
+    AshEnterprise.Journeys.OffboardingAcceptance
+  ]
+
+# This application's own acceptance criteria (`ash_acceptance`), in the journeys'
+# vocabulary: `mix ash_acceptance.plan --check`, `mix ash_acceptance.lock --check` and
+# `mix ash_acceptance.export --sdlc --check` sit in `check` and CI, and the certify
+# workflow compiles them (`mix ash_enterprise.certify.compile`).
+config :ash_acceptance, specs: [AshEnterprise.Acceptance.Offboarding]
 
 # The administrators' manual (`AshEnterprise.Journeys.Manuals`): a PDF per locale
 # derived from the approved runs, never approved itself. `mix ash_journeys.manual`

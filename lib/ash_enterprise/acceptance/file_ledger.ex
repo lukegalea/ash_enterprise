@@ -1,0 +1,57 @@
+defmodule AshEnterprise.Acceptance.FileLedger do
+  @moduledoc """
+  The ledger a certifying run records every model decision and verdict in
+  (`AshAcceptance.Ledger`), before the compile uses it: one JSON object per line, in a
+  file beside the candidate, written with `O_SYNC`, so `record/2` answers `:ok` only once
+  the line is on disk.
+
+  The certify job runs on a hosted runner that holds no database of a deployment we
+  operate, so the ledger travels with the candidate as a file in the job's artifact
+  (`mix ash_enterprise.certify.compile` writes `ledger.jsonl` next to `candidate.json`).
+  A write that fails stops the compile (`AshAcceptance.Judge.Stop`, stage `:ledger`):
+  a model answer that is not recorded is not used.
+
+  The deployment's own ash_judgments ledger does not import these lines:
+  `mix ash_enterprise.certification.ingest` keeps the candidate and its runs, and the
+  file stays in the certify run's artifact.
+
+  Options: `path` (required), the file to append to; its directory must exist.
+  """
+
+  # GAP: a file ledger shared by hosts (lukegalea/ash_acceptance#6); it moves upstream at
+  # its second use.
+
+  @behaviour AshAcceptance.Ledger
+
+  @impl true
+  def configure(opts) do
+    case opts[:path] do
+      path when is_binary(path) and path != "" ->
+        if File.dir?(Path.dirname(path)),
+          do: {:ok, %{path: path}},
+          else: {:error, {:invalid_config, "the ledger's directory does not exist: #{path}"}}
+
+      _ ->
+        {:error, {:not_configured, "the file ledger needs a path"}}
+    end
+  end
+
+  @impl true
+  def record(%{path: path}, entry) when is_map(entry) do
+    line = [Jason.encode!(entry), ?\n]
+
+    case File.open(path, [:append, :binary, :sync]) do
+      {:ok, io} ->
+        try do
+          IO.binwrite(io, line)
+        after
+          File.close(io)
+        end
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  rescue
+    e -> {:error, Exception.message(e)}
+  end
+end
