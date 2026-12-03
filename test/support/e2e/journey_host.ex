@@ -26,16 +26,9 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     * The record a create form wrote is found by its audit row too: the one
       `audit_events` row of that action on that resource since the step began.
       The browser test's sandbox sees no other test's rows.
-    * Where a process stands (`expect task:`) is read, never made: the process
-      the journey names must be one the process registry knows
-      (`AshEnterprise.Journeys.Processes`), and its instance is the one about the
-      bound record, in that record's organization, under a definition with that
-      key. An instance is about a record when the record is its subject, or when
-      its subject is an occurrence whose subject is the record: a recipe starts
-      its process with the occurrence that matched as the subject. The task
-      waits while it is open or claimed, and is completed once done. No
-      instance, two instances, a task not reached or cancelled, or an instance
-      that failed before it, is an error naming what was found.
+    * Where a process stands (`expect task:`) is read, never made, by
+      `AshEnterprise.Journeys.ProcessTasks`, which a deployment proving an
+      operated run reads too.
     * The scheduled work is the trigger sweep of the world's organization, the job
       the cron runs every minute in production (`AshBpmn.Triggers.CronSweep`). The
       browser tier runs no job runner, so the runner runs it before each `task/2`
@@ -46,14 +39,14 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   @behaviour AshBrowserTests.Journeys.Host
 
   import ExUnit.Assertions
+  import PhoenixTest
+  import AshBrowserTests.Browser, only: [assert_connected: 1]
 
   require Ash.Query
 
-  alias AshEnterprise.Accounts.{BusinessUnit, Team}
+  alias AshEnterprise.Accounts.Team
   alias AshEnterprise.Audit.EventLog
-  alias AshEnterprise.Automation.Occurrence
-  alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance}
-  alias AshEnterprise.Journeys.Processes
+  alias AshEnterprise.Journeys.ProcessTasks
   alias AshEnterprise.Journeys.Surfaces
   alias AshEnterprise.Journeys.World
   alias AshEnterpriseWeb.E2E.Login
@@ -151,104 +144,110 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   end
 
   @impl true
-  def task(%{process: process, task: task, subject: subject}, _context) do
-    with {:ok, _xml} <- registered(process),
-         {:ok, tenant} <- tenant_of(subject),
-         {:ok, instance} <- instance(process, subject, tenant) do
-      task_state(instance, task, tenant)
-    end
-  end
+  def task(%{process: process, task: task, subject: subject}, _context),
+    do: ProcessTasks.state(process, task, subject)
 
   @impl true
   def run_scheduled(%{bindings: bindings}) do
     tenants =
       for {_binding, record} <- bindings,
-          {:ok, tenant} <- [tenant_of(record)],
+          {:ok, tenant} <- [ProcessTasks.tenant_of(record)],
           uniq: true,
           do: tenant
 
     case tenants do
       [] -> {:error, "no bound record names an organization to sweep"}
-      tenants -> Enum.each(tenants, &sweep!/1)
+      tenants -> Enum.each(tenants, &ProcessTasks.sweep!/1)
     end
   end
 
-  # The sweep the trigger cron runs for a tenant, as Oban would run it. It answers
-  # :ok or raises, and a raise fails the step.
-  defp sweep!(tenant) do
-    :ok = AshBpmn.Triggers.SweepWorker.perform(%Oban.Job{args: %{"tenant" => tenant}})
-  end
+  # --- Operated runs --------------------------------------------------------------
+  #
+  # Against a deployment, the run is begun and finished over its API, as the operated
+  # tenant's administrator persona (`AshEnterpriseWeb.OperatedRunController`), and each
+  # persona signs in through the real sign-in form with the password the credentials
+  # file holds. Nothing here reads the deployment's database.
 
-  defp registered(process) do
-    case Processes.process(process) do
-      nil -> {:error, "the process registry knows no process #{process}"}
-      xml -> {:ok, xml}
+  @impl true
+  def operated_begin(begun, credentials, context) do
+    body = Map.take(begun, [:journey, :locale, :version, :declaration_hash])
+
+    case operated_api(context, "/api/journeys/operated/runs", credentials, body, 201) do
+      {:ok, %{"id" => id, "bindings" => bindings}} ->
+        {:ok,
+         %{
+           token: id,
+           bindings:
+             Map.new(bindings, fn {binding, record_id} ->
+               {String.to_existing_atom(binding), %{id: record_id}}
+             end)
+         }}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
-  defp tenant_of(%{owning_business_unit_id: unit_id}) when is_binary(unit_id) do
-    case Ash.get(BusinessUnit, unit_id, authorize?: false) do
-      {:ok, %{organization_id: tenant}} -> {:ok, tenant}
-      _other -> {:error, "the subject's business unit #{unit_id} does not read"}
+  @impl true
+  def operated_sign_in(conn, %{name: name}, credentials, context) do
+    %{"email" => email, "password" => password} =
+      credentials["personas"][Atom.to_string(name)]
+
+    conn
+    |> visit("/sign-in")
+    |> assert_connected()
+    |> fill_in(auth_label(context.locale, "Email"), with: email)
+    |> fill_in(auth_label(context.locale, "Password"), with: password)
+    |> click_button(auth_label(context.locale, "Sign in"))
+    |> refute_path("/sign-in", timeout: 15_000)
+  end
+
+  @impl true
+  def operated_finish(token, manifest, credentials, context) do
+    body = %{manifest: AshJourneys.Manifest.to_json(manifest)}
+
+    case operated_api(
+           context,
+           "/api/journeys/operated/runs/#{token}/finish",
+           credentials,
+           body,
+           200
+         ) do
+      {:ok, %{"outcome" => outcome}} when outcome in ["passed", "failed", "errored"] ->
+        {:ok, "the deployment recorded run #{token}: #{outcome}"}
+
+      {:ok, %{"outcome" => outcome, "reasons" => reasons}} ->
+        {:error, "the deployment #{outcome} run #{token}: #{Enum.join(reasons, "; ")}"}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
-  defp tenant_of(subject),
-    do: {:error, "#{inspect(subject, limit: 3)} has no business unit to find its organization by"}
-
-  defp instance(process, %{id: subject_id}, tenant) do
-    definitions =
-      Definition
-      |> Ash.Query.filter(key == ^process)
-      |> Ash.read!(authorize?: false, tenant: tenant)
-      |> Enum.map(& &1.id)
-
-    # A process a recipe started from an occurrence has that occurrence as its subject,
-    # and the occurrence names the record it is about.
-    occurrences =
-      Occurrence
-      |> Ash.Query.filter(subject == ^to_string(subject_id))
-      |> Ash.read!(authorize?: false, tenant: tenant)
-      |> Enum.map(& &1.id)
-
-    Instance
-    |> Ash.Query.filter(
-      subject_id in ^[subject_id | occurrences] and definition_id in ^definitions
-    )
-    |> Ash.read!(authorize?: false, tenant: tenant)
-    |> case do
-      [instance] ->
-        {:ok, instance}
-
-      [] ->
-        {:error, "no #{process} instance is about #{subject_id}"}
-
-      instances ->
-        {:error, "#{length(instances)} #{process} instances are about #{subject_id}, not one"}
-    end
+  # The sign-in form's labels, in the run's language: the `auth` Gettext domain.
+  defp auth_label(locale, msgid) do
+    Gettext.with_locale(AshEnterpriseWeb.Gettext, locale, fn ->
+      Gettext.dgettext(AshEnterpriseWeb.Gettext, "auth", msgid)
+    end)
   end
 
-  defp task_state(instance, task, tenant) do
-    instance_id = instance.id
+  defp operated_api(context, path, credentials, body, ok_status) do
+    case Req.post(context.base_url <> path,
+           json: body,
+           auth: {:bearer, credentials["key"]},
+           retry: false
+         ) do
+      {:ok, %Req.Response{status: ^ok_status, body: body}} ->
+        {:ok, body}
 
-    statuses =
-      HumanTask
-      |> Ash.Query.filter(instance_id == ^instance_id and node_id == ^task)
-      |> Ash.read!(authorize?: false, tenant: tenant)
-      |> Enum.map(& &1.status)
+      {:ok, %Req.Response{status: status, body: %{"message" => message}}} ->
+        {:error, "#{path} answered #{status}: #{message}"}
 
-    cond do
-      Enum.any?(statuses, &(&1 in [:open, :claimed])) ->
-        {:ok, %{state: :waiting, instance: instance_id}}
+      {:ok, %Req.Response{status: status}} ->
+        {:error, "#{path} answered #{status}"}
 
-      statuses != [] and Enum.all?(statuses, &(&1 == :completed)) ->
-        {:ok, %{state: :completed, instance: instance_id}}
-
-      statuses != [] ->
-        {:error, "task #{task} of instance #{instance_id} is #{inspect(statuses)}"}
-
-      true ->
-        {:error, "instance #{instance_id} is #{instance.status} and has not reached task #{task}"}
+      {:error, exception} ->
+        {:error, Exception.message(exception)}
     end
   end
 end

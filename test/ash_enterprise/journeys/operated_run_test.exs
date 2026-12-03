@@ -1,0 +1,471 @@
+defmodule AshEnterprise.Journeys.OperatedRunTest do
+  @moduledoc """
+  An operated run of a journey (`AshEnterprise.Journeys.OperatedRun`): begun and finished
+  by the operated tenant's administrator persona, proven from this deployment's own audit
+  rows and process tasks (`AshEnterprise.Journeys.OperatedProof`), dated by its clock and
+  recorded by the evidence sink.
+
+  The persona's acts are done here through the application's actions, as the browser would
+  do them through the surface, each under a correlation id of its own, as a LiveView event
+  carries one. The manifest is the approved offboarding run's, as an operated runner
+  records it: no figures, no cursor windows, no trace and no tasks.
+
+  Not async: tests set the deployment commit, which begin and the sink read from config.
+  """
+
+  use AshEnterprise.DataCase, async: false
+
+  require Ash.Query
+
+  alias AshCompliance.Domain
+  alias AshEnterprise.Accounts.User
+  alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Compliance
+  alias AshEnterprise.Journeys.{EvidenceSink, OperatedProof, OperatedRun, OperatedTenant, World}
+  alias AshEnterprise.Platform.Correlation
+  alias AshEnterprise.Test.DailyFixtures
+  alias AshJourneys.{Ir, Manifest}
+
+  @moduletag :tmp_dir
+
+  @id "revoke_a_leavers_access"
+  @commit String.duplicate("c0ffee", 6) <> "beef"
+
+  setup %{tmp_dir: dir} do
+    for key <- [:deployment_class, :deployment_commit] do
+      previous = Application.get_env(:ash_enterprise, key)
+      on_exit(fn -> restore_env(key, previous) end)
+    end
+
+    Application.put_env(:ash_enterprise, :deployment_commit, @commit)
+    Application.delete_env(:ash_enterprise, :deployment_class)
+
+    path = Path.join(dir, "credentials.json")
+    %{organization: organization} = OperatedTenant.prepare!(path)
+    journey = OperatedTenant.journeys()[@id]
+    {:ok, bound} = OperatedTenant.bound(journey.ir, organization.id)
+
+    %{
+      path: path,
+      tenant: organization.id,
+      journey: journey,
+      ir: journey.ir,
+      admin: bound["admin"],
+      leaver: bound["leaver"]
+    }
+  end
+
+  defp restore_env(key, nil), do: Application.delete_env(:ash_enterprise, key)
+  defp restore_env(key, value), do: Application.put_env(:ash_enterprise, key, value)
+
+  defp opts(ctx, actor \\ nil), do: [actor: actor || ctx.admin, tenant: ctx.tenant]
+
+  defp begin(ctx, opts \\ []) do
+    ir = Keyword.get(opts, :ir, ctx.ir)
+
+    Compliance.begin_operated_run(
+      ir["id"],
+      Keyword.get(opts, :locale, "en"),
+      ir["version"],
+      Keyword.get(opts, :hash, Ir.hash(ir)),
+      Keyword.get(opts, :opts, opts(ctx))
+    )
+  end
+
+  defp begin!(ctx) do
+    {:ok, run} = begin(ctx)
+    run
+  end
+
+  defp finish(run, manifest, ctx, actor \\ nil),
+    do: Compliance.finish_operated_run(run, manifest, opts(ctx, actor))
+
+  defp publish!(ctx), do: :ok = World.publish_drafts!("offboarding", ctx.admin, ctx.tenant)
+
+  # The approved run as an operated runner records it, as JSON.
+  defp manifest(run, edit \\ & &1) do
+    {:ok, approved} =
+      Manifest.read(
+        Path.join(Application.app_dir(:ash_enterprise), "priv/journeys/en/#{@id}/manifest.json")
+      )
+
+    steps =
+      Enum.map(
+        approved.steps,
+        &%{&1 | figures: [], cursor: nil, correlation_id: nil, span_ids: [], tasks: []}
+      )
+
+    %{
+      approved
+      | environment: :operated,
+        run_id: "operated-#{System.unique_integer([:positive])}",
+        commit: run.commit,
+        started_at: DateTime.utc_now(),
+        finished_at: DateTime.utc_now(),
+        steps: steps
+    }
+    |> edit.()
+    |> Manifest.encode()
+    |> Jason.decode!()
+  end
+
+  # A persona's act, as one operation with a correlation id of its own.
+  defp act!(user, action, actor, correlation \\ Ash.UUID.generate()) do
+    Correlation.with_correlation(correlation, fn ->
+      user
+      |> Ash.Changeset.for_update(action, %{}, actor: actor)
+      |> Ash.update!()
+    end)
+  end
+
+  defp reload(user), do: Ash.get!(User, user.id, authorize?: false)
+
+  defp audit_rows(tenant),
+    do:
+      EventLog
+      |> Ash.Query.filter(organization_id == ^tenant)
+      |> Ash.count!(authorize?: false)
+
+  defp all_audit_rows, do: Ash.count!(EventLog, authorize?: false)
+
+  defp written!(tenant) do
+    {Domain.evidence_for_control!(tenant, "CC6.2", authorize?: false),
+     Domain.evidence_for_control!(tenant, "CC6.3", authorize?: false),
+     tenant
+     |> Domain.findings_for_organization!(authorize?: false)
+     |> Enum.filter(&(&1.subject_type == EvidenceSink.subject_type()))}
+  end
+
+  describe "a run the deployment proves" do
+    test "is recorded with the deployment's dates and the class of where it ran", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+
+      assert run.commit == @commit
+      assert run.personas == %{"admin" => ctx.admin.id, "leaver" => ctx.leaver.id}
+      assert run.bindings == %{"admin" => ctx.admin.id, "leaver" => ctx.leaver.id}
+      assert run.finished_at == nil
+
+      act!(ctx.leaver, :deactivate, ctx.admin)
+
+      assert {:ok, finished} = finish(run, manifest(run), ctx)
+      assert finished.outcome == :passed, inspect(finished.reasons)
+      assert DateTime.compare(finished.finished_at, run.begun_at) == :gt
+      assert [{"deactivate", correlation}] = Map.to_list(finished.proof)
+      assert is_binary(correlation)
+
+      {cc62, cc63, findings} = written!(ctx.tenant)
+      assert [artifact] = cc62
+      assert [_artifact] = cc63
+      assert findings == []
+
+      # Not an audited deployment, so the class `environment_class/2` gives is not production.
+      assert artifact.environment_class == EvidenceSink.environment_class(:operated, nil)
+      assert artifact.environment_class == :non_production
+      assert DateTime.compare(artifact.collected_at, finished.finished_at) == :eq
+
+      assert {:ok, recorded} = Manifest.decode(artifact.content)
+      assert recorded.started_at == run.begun_at
+      assert recorded.finished_at == finished.finished_at
+
+      assert %{correlation_id: ^correlation, tasks: [task]} =
+               Enum.find(recorded.steps, &(&1.name == "deactivate"))
+
+      assert %{process: "accounts.offboard_leaver", task: "Review", state: :waiting} = task
+    end
+
+    test "begin activates the leaver a previous run deactivated", ctx do
+      act!(ctx.leaver, :deactivate, ctx.admin)
+      assert reload(ctx.leaver).lifecycle_status == :inactive
+
+      begin!(ctx)
+      assert reload(ctx.leaver).lifecycle_status == :active
+    end
+  end
+
+  describe "each refusal names its reason" do
+    test "a manifest of another commit than the run began on", ctx do
+      run = begin!(ctx)
+      other = manifest(run, &%{&1 | commit: String.duplicate("a", 40)})
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, other, ctx)
+      assert Enum.any?(reasons, &(&1 =~ "the manifest is of commit aaaaaaaaaaaa"))
+      assert written!(ctx.tenant) == {[], [], []}
+    end
+
+    test "a deployment that now runs another commit than the run began on", ctx do
+      run = begin!(ctx)
+      Application.put_env(:ash_enterprise, :deployment_commit, String.duplicate("b", 40))
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "this deployment now runs bbbbbbbbbbbb"))
+    end
+
+    test "a replayed finish writes nothing", ctx do
+      run = begin!(ctx)
+      assert {:ok, finished} = finish(run, manifest(run), ctx)
+      before = {all_audit_rows(), written!(ctx.tenant)}
+
+      assert {:error, error} = finish(finished, manifest(run), ctx)
+      assert Exception.message(error) =~ "was already finished"
+      assert {all_audit_rows(), written!(ctx.tenant)} == before
+    end
+
+    test "a step with no audit row", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "step deactivate has no audit row of"))
+      assert written!(ctx.tenant) == {[], [], []}
+    end
+
+    test "an audit row written by another actor", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      # Someone else deactivates the leaver; the administrator brings them back and
+      # deactivates them again.
+      %{user: someone} = DailyFixtures.tenant!()
+
+      Correlation.with_correlation(Ash.UUID.generate(), fn ->
+        ctx.leaver
+        |> Ash.Changeset.for_update(:deactivate, %{}, actor: someone, authorize?: false)
+        |> Ash.update!()
+      end)
+
+      act!(reload(ctx.leaver), :activate, ctx.admin)
+      act!(reload(ctx.leaver), :deactivate, ctx.admin)
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+
+      assert Enum.any?(
+               reasons,
+               &(&1 =~ "was also written by #{someone.id}" and
+                   &1 =~ "not only by its persona admin")
+             )
+    end
+
+    test "two correlation ids in one step", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      act!(ctx.leaver, :deactivate, ctx.admin)
+      act!(reload(ctx.leaver), :activate, ctx.admin)
+      act!(reload(ctx.leaver), :deactivate, ctx.admin)
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, manifest(run), ctx)
+
+      assert Enum.any?(
+               reasons,
+               &(&1 =~ "step deactivate: its audit rows carry 2 correlation ids")
+             )
+    end
+
+    test "rows out of the declared order", ctx do
+      # A journey whose first step brings the leaver back and whose second deactivates
+      # them, walked the other way round.
+      [signed_in, find, deactivate, signs_out] = ctx.ir["steps"]
+
+      reinstate = %{
+        deactivate
+        | "name" => "reinstate",
+          "body" => [
+            %{
+              "type" => "row_action",
+              "id" => "table.activate",
+              "on" => "leaver",
+              "surface" => "users",
+              "confirm" => true
+            }
+          ]
+      }
+
+      deactivate = %{
+        deactivate
+        | "body" => Enum.filter(deactivate["body"], &(&1["type"] == "row_action"))
+      }
+
+      ir = %{ctx.ir | "steps" => [signed_in, find, reinstate, deactivate, signs_out]}
+
+      run = begin!(ctx)
+      act!(ctx.leaver, :deactivate, ctx.admin)
+      act!(reload(ctx.leaver), :activate, ctx.admin)
+
+      assert {:error, reasons} =
+               OperatedProof.prove(%{module: ctx.journey.module, ir: ir}, %{
+                 tenant: ctx.tenant,
+                 begun_at: run.begun_at,
+                 finished_at: DateTime.utc_now(),
+                 bindings: %{"admin" => ctx.admin, "leaver" => reload(ctx.leaver)},
+                 personas: run.personas
+               })
+
+      assert Enum.any?(reasons, &(&1 =~ "out of the declared order"))
+    end
+
+    test "a finish after the window", ctx do
+      run = begin!(ctx)
+      late = DateTime.add(run.begun_at, -(OperatedRun.window_minutes() * 60 + 60), :second)
+      run = Ash.Seed.update!(run, %{begun_at: late})
+
+      assert {:ok, %{outcome: :refused, reasons: [reason]}} = finish(run, manifest(run), ctx)
+      assert reason =~ "outside its #{OperatedRun.window_minutes()}-minute window"
+    end
+
+    test "a begin from a persona outside the tenant, or not its administrator", ctx do
+      %{user: outsider, organization: elsewhere} = DailyFixtures.tenant!()
+
+      # With their own key: their own tenant, which is not the operated one.
+      assert {:error, error} = begin(ctx, opts: [actor: outsider, tenant: elsewhere.id])
+      assert Exception.message(error) =~ "begun only in the operated tenant"
+
+      # In the operated tenant, as someone who is not of it.
+      assert {:error, _error} = begin(ctx, opts: [actor: outsider, tenant: ctx.tenant])
+
+      # As the leaver, who is of it but not its administrator.
+      assert {:error, _error} = begin(ctx, opts: [actor: ctx.leaver, tenant: ctx.tenant])
+
+      assert OperatedRun |> Ash.read!(tenant: ctx.tenant, authorize?: false) == []
+    end
+
+    test "a begin of another declaration, or while a run is open", ctx do
+      assert {:error, error} = begin(ctx, hash: String.duplicate("0", 64))
+      assert Exception.message(error) =~ "different declarations"
+
+      begin!(ctx)
+      assert {:error, error} = begin(ctx)
+      assert Exception.message(error) =~ "is still open"
+    end
+  end
+
+  describe "what a run that is not a pass records" do
+    test "a failing run files a :noncompliant finding for CC6.2 and CC6.3", ctx do
+      run = begin!(ctx)
+
+      failed =
+        manifest(run, fn manifest ->
+          steps =
+            Enum.map(manifest.steps, fn
+              %{name: "deactivate"} = step ->
+                %{step | status: :failed, error: "the leaver's row still shows Active"}
+
+              %{name: "their_next_action_signs_them_out"} = step ->
+                %{step | status: :skipped}
+
+              step ->
+                step
+            end)
+
+          %{manifest | status: :failed, steps: steps}
+        end)
+
+      assert {:ok, %{outcome: :failed}} = finish(run, failed, ctx)
+      {[], [], findings} = written!(ctx.tenant)
+
+      assert ["CC6.2", "CC6.3"] == findings |> Enum.map(& &1.control_id) |> Enum.sort()
+      assert Enum.all?(findings, &(&1.status == :noncompliant))
+    end
+
+    test "an errored run records nothing", ctx do
+      run = begin!(ctx)
+
+      errored =
+        manifest(run, fn manifest ->
+          steps =
+            Enum.map(manifest.steps, fn
+              %{name: "deactivate"} = step ->
+                %{step | status: :errored, error: "the page did not load"}
+
+              %{name: "their_next_action_signs_them_out"} = step ->
+                %{step | status: :skipped}
+
+              step ->
+                step
+            end)
+
+          %{manifest | status: :errored, steps: steps}
+        end)
+
+      assert {:ok, %{outcome: :errored, reasons: [first | _]}} = finish(run, errored, ctx)
+      assert first =~ "errored"
+      assert written!(ctx.tenant) == {[], [], []}
+    end
+  end
+
+  describe "who may" do
+    test "the administrator persona acts in its own tenant only", ctx do
+      %{user: other_admin, organization: elsewhere} = DailyFixtures.tenant!()
+      run = begin!(ctx)
+
+      # Its own runs, in its own tenant.
+      assert [%{id: id}] = Ash.read!(OperatedRun, actor: ctx.admin, tenant: ctx.tenant)
+      assert id == run.id
+
+      # Nothing in another tenant, and no run of this one reached through it.
+      assert Ash.read!(OperatedRun, actor: ctx.admin, tenant: elsewhere.id) == []
+
+      assert {:error, _error} =
+               Compliance.get_operated_run(run.id, actor: ctx.admin, tenant: elsewhere.id)
+
+      # Another tenant's administrator reaches no run here, and finishes none.
+      assert {:error, _error} =
+               Compliance.get_operated_run(run.id, actor: other_admin, tenant: ctx.tenant)
+
+      assert {:error, _error} = finish(run, manifest(run), ctx, other_admin)
+      assert {:error, _error} = finish(run, manifest(run), ctx, ctx.leaver)
+
+      assert Ash.get!(OperatedRun, run.id, tenant: ctx.tenant, authorize?: false).finished_at ==
+               nil
+    end
+  end
+
+  describe "preparing the tenant" do
+    test "twice changes nothing the second time, and touches no other tenant", ctx do
+      %{organization: elsewhere} = DailyFixtures.tenant!()
+
+      other = fn ->
+        {audit_rows(elsewhere.id),
+         User
+         |> Ash.Query.sort(:id)
+         |> Ash.read!(authorize?: false)
+         |> Enum.reject(&(&1.id in [ctx.admin.id, ctx.leaver.id]))
+         |> Enum.map(&{&1.id, &1.lifecycle_status, &1.owning_business_unit_id})}
+      end
+
+      before = {other.(), all_audit_rows(), File.read!(ctx.path), File.stat!(ctx.path)}
+
+      assert %{changed: []} = OperatedTenant.prepare!(ctx.path)
+
+      # No row written anywhere, no person changed, the file not rewritten.
+      assert {other.(), all_audit_rows(), File.read!(ctx.path), File.stat!(ctx.path)} == before
+
+      assert File.stat!(ctx.path).mode |> Bitwise.band(0o777) == 0o600
+
+      # Nor once the tenant's administrator has published the drafts.
+      publish!(ctx)
+      published = all_audit_rows()
+      assert %{changed: []} = OperatedTenant.prepare!(ctx.path)
+      assert all_audit_rows() == published
+    end
+
+    test "the credentials file holds the key and every persona, and the key signs in", ctx do
+      credentials = ctx.path |> File.read!() |> Jason.decode!()
+
+      assert %{"key" => key, "personas" => %{"admin" => admin, "leaver" => leaver}} = credentials
+      assert admin["email"] == OperatedTenant.email("admin")
+      assert leaver["email"] == OperatedTenant.email("dana")
+
+      assert {:ok, [%{id: id}]} =
+               User
+               |> Ash.Query.for_read(:sign_in_with_api_key, %{api_key: key})
+               |> Ash.read(authorize?: false)
+
+      assert id == ctx.admin.id
+    end
+
+    test "a tenant that exists without its file is refused", %{tmp_dir: dir} do
+      assert_raise ArgumentError, ~r/restore it/, fn ->
+        OperatedTenant.prepare!(Path.join(dir, "elsewhere.json"))
+      end
+    end
+  end
+end

@@ -136,7 +136,7 @@ defmodule AshEnterprise.Journeys.World do
   end
 
   defp check_packs(packs) do
-    case Enum.reject(packs, &(&1 in Packs.names() and Map.has_key?(@runner_grants, &1))) do
+    case Enum.reject(packs, &(&1 in packs())) do
       [] ->
         :ok
 
@@ -152,12 +152,20 @@ defmodule AshEnterprise.Journeys.World do
   # role holding what the pack's steps write. Each act is the administrator's, on their
   # own grants; only the role's grants are written as the seeder writes roles.
   defp make_live!(pack, admin, root, tenant) do
-    opts = [
-      actor: ActorContext.attach(admin, ActorContext.build(admin, tenant: tenant)),
-      tenant: tenant
-    ]
+    :ok = publish_drafts!(pack, admin, tenant)
+    grant_runner!(pack, admin, root, tenant)
+  end
 
-    {:ok, installed} = Subscription.install_pack(pack, opts)
+  @doc """
+  Installs `pack` into `tenant` as drafts (`install_drafts!/3`) and publishes them as its
+  administrator `admin`: each process, then each recipe as its standing grant. Answers `:ok`
+  or raises. A person's act on a deployment we operate; the seeded world and tests do it
+  here.
+  """
+  @spec publish_drafts!(String.t(), struct(), Ash.UUID.t()) :: :ok
+  def publish_drafts!(pack, admin, tenant) do
+    opts = admin_opts(admin, tenant)
+    installed = install_drafts!(pack, admin, tenant)
 
     for key <- Map.keys(installed.processes),
         do: Definition.publish!(draft!(Definition, key, tenant), opts)
@@ -165,6 +173,27 @@ defmodule AshEnterprise.Journeys.World do
     for key <- Map.keys(installed.recipes),
         do: Subscription.publish_granted!(draft!(Subscription, key, tenant), opts)
 
+    :ok
+  end
+
+  @doc """
+  Installs `pack` into `tenant` as drafts, as its administrator `admin`, on their own grants
+  (`Subscription.install_pack/2`), and returns what the pack holds. Installing again installs
+  nothing more. Nothing installed runs until a person publishes it.
+  """
+  @spec install_drafts!(String.t(), Ash.Resource.record(), Ash.UUID.t()) :: map()
+  def install_drafts!(pack, admin, tenant) do
+    {:ok, installed} = Subscription.install_pack(pack, admin_opts(admin, tenant))
+    installed
+  end
+
+  @doc """
+  Gives the `recipe_runner` automation principal of `tenant` a role holding what `pack`'s
+  steps write (`runner_grants/1`), scoped to `root`, unless it already holds that role there.
+  The role's grants are written as the seeder writes roles; the assignment is `admin`'s act.
+  """
+  @spec grant_runner!(String.t(), Ash.Resource.record(), map(), Ash.UUID.t()) :: :ok
+  def grant_runner!(pack, admin, root, tenant) do
     runner =
       DemoData.ensure_role!(
         "Recipe runner (#{pack})",
@@ -176,13 +205,33 @@ defmodule AshEnterprise.Journeys.World do
         SystemActor.seed()
       )
 
-    Security.AutomationRole.assign!(
-      %{principal: :recipe_runner, role_id: runner.id, scoping_business_unit_id: root.id},
-      opts
-    )
+    held? =
+      Security.AutomationRole
+      |> Ash.Query.filter(
+        principal == :recipe_runner and role_id == ^runner.id and
+          scoping_business_unit_id == ^root.id
+      )
+      |> Ash.exists?(authorize?: false, tenant: tenant)
+
+    unless held? do
+      Security.AutomationRole.assign!(
+        %{principal: :recipe_runner, role_id: runner.id, scoping_business_unit_id: root.id},
+        admin_opts(admin, tenant)
+      )
+    end
 
     :ok
   end
+
+  @doc "The packs a world may name: those whose steps a runner role is declared for."
+  @spec packs() :: [String.t()]
+  def packs, do: Enum.filter(Packs.names(), &Map.has_key?(@runner_grants, &1))
+
+  defp admin_opts(admin, tenant),
+    do: [
+      actor: ActorContext.attach(admin, ActorContext.build(admin, tenant: tenant)),
+      tenant: tenant
+    ]
 
   defp draft!(resource, key, tenant) do
     resource

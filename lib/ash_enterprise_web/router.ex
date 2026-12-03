@@ -122,6 +122,18 @@ defmodule AshEnterpriseWeb.Router do
     plug AshEnterpriseWeb.Plugs.RequireActor
   end
 
+  # Mirrors :api_csv for the operated journey runner (`AshEnterpriseWeb.OperatedRunController`),
+  # which answers JSON: a request with no actor is refused at the door (401).
+  pipeline :api_operated do
+    plug :accepts, ["json"]
+    plug :put_api_headers
+    plug AshEnterpriseWeb.Plugs.LoadFromBearer
+    plug :set_actor, :user
+    plug AshEnterpriseWeb.Plugs.LoadActorContext
+    plug AshEnterpriseWeb.Plugs.PutLocale
+    plug AshEnterpriseWeb.Plugs.RequireActor
+  end
+
   # The interactive explorers, GraphiQL at `/gql/playground` and Swagger UI at
   # `/api/json/swaggerui`, are mounted only under `dev_routes`: a release does
   # not serve them. Each sits ahead of its scope's catch-all `forward "/"`,
@@ -175,6 +187,15 @@ defmodule AshEnterpriseWeb.Router do
     pipe_through [:api_csv]
 
     get "/:type", ExportController, :show
+  end
+
+  # Operated journey runs: begun and finished by the runner, as the operated tenant's
+  # administrator persona, and proven here (docs/runbooks/operated-journey-runs.md).
+  scope "/api/journeys/operated", AshEnterpriseWeb do
+    pipe_through [:api_operated]
+
+    post "/runs", OperatedRunController, :create
+    post "/runs/:id/finish", OperatedRunController, :finish
   end
 
   scope "/", AshEnterpriseWeb do

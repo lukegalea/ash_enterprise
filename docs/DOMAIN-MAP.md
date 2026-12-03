@@ -73,7 +73,7 @@ flowchart LR
     ctx_signatures["Signatures<br/>5 resources"]
   end
   subgraph decision["Deterministic authority"]
-    ctx_compliance["Compliance<br/>19 resources"]
+    ctx_compliance["Compliance<br/>20 resources"]
     ctx_decisions["Decisions<br/>2 resources"]
     ctx_planning["Planning<br/>5 resources"]
   end
@@ -906,7 +906,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | **policy override** | An approval-bearing exception: a replacement of a rule, or a waiver of one, with the accountability the framework requires. |
 | **evaluation** | The append-only record of one evaluation: what the engine decided and why. |
 
-**Resources** — 19 introspected
+**Resources** — 20 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -926,6 +926,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | `AshCompliance.Resources.TenantPolicySet` | — | 0 | 0 |
 | `AshEnterprise.Compliance.EventLog` | — | 0 | 0 |
 | `AshEnterprise.Compliance.Policy` | — | 0 | 0 |
+| `AshEnterprise.Journeys.OperatedRun` | — | 0 | 0 |
 | `AshEvents.Projections.Checkpoint` | — | 0 | 0 |
 | `AshEvents.Projections.DeadLetter` | — | 0 | 0 |
 | `AshEvents.Projections.Registry` | — | 0 | 0 |
@@ -1521,7 +1522,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_signatures` | first-party | git @ cb192d44 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ 62b29b14 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
-| `ash_journeys` | first-party | git @ c247996e | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
+| `ash_journeys` | first-party | git @ c0370055 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
 
 <!-- domain-map:substrates:end -->
 

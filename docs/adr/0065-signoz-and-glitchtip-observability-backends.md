@@ -138,3 +138,18 @@ the rule that spans are diagnostics.
 To reverse this amendment, delete it, and remove the correlation-id and span-id fields from the journey run manifest
 (ADR 0086). Steps would then be proved by their record expectations alone, and no browser test would read audit rows
 through a span.
+
+## Amendment — 2026-12-02 (with ADR 0086): rule 7 is settled; operated runs do not depend on sampling
+
+Rule 7 of the 2026-11-26 amendment left open whether a journey run against a deployment we operate needs every step
+sampled, and how the server would decide that without trusting the client. It does not need it.
+
+An operated run is proven by the deployment from its central audit rows and process state
+(`AshEnterprise.Journeys.OperatedProof`, ADR 0086, amendment of 2026-12-02), never from spans. Every step that acts is
+proven by audit rows of its action and record, written by its persona between the run's begin and finish, with one
+correlation id: the correlation id is read from the audit row, which every write records whether or not its trace was
+sampled. The runner records no span ids, cursor or correlation id; what it reports about traces is not read.
+
+So the sampler is unchanged, a browser still cannot force or suppress sampling, and an unsampled step of an operated
+run is still proven. Spans of an operated run remain diagnosis only. Rules 1 to 6 are unchanged; rule 7 now reads:
+sampling is not changed for tests or journeys, and no journey run's evidence depends on it.
