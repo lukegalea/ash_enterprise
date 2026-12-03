@@ -52,6 +52,11 @@ defmodule AshEnterprise.Journeys.OperatedProof do
   the manifest's `tasks` record. A step's `expect record:` is proven by reading the bound
   record at finish.
 
+  A deployment advances its processes through Oban, after the start commits, so the finish
+  first lets them get where they are going (`settle/3`, outside its transaction): it sweeps
+  and waits, up to a deadline, while an expected task's process is still moving towards it.
+  `prove/2` then judges once, from what is there; settling never judges anything.
+
   ## What it could not prove, and how
 
   Each problem names its step and is one of three kinds, and `prove/2` answers with the
@@ -128,6 +133,31 @@ defmodule AshEnterprise.Journeys.OperatedProof do
 
       problems ->
         {:error, Enum.find(@kinds, &Enum.any?(problems, fn p -> p.kind == &1 end)), problems}
+    end
+  end
+
+  @doc """
+  Runs the tenant's trigger sweep and waits, until `deadline` (a
+  `System.monotonic_time(:millisecond)` instant), for the process of each task `journey`
+  expects to stop moving towards it (`AshEnterprise.Journeys.ProcessTasks.await/4`). Run it
+  outside any transaction, so the sweep's starts commit and the engine's jobs can run. Proves
+  nothing: `prove/2` judges what is there afterwards. `run` needs its `tenant`, `begun_at` and
+  `bindings`. Answers `:ok`.
+  """
+  @spec settle(%{ir: map()}, map(), integer()) :: :ok
+  def settle(%{ir: ir}, run, deadline) do
+    case expected_tasks(ir) do
+      [] ->
+        :ok
+
+      expected ->
+        ProcessTasks.sweep!(run.tenant)
+
+        for {_step, %{"process" => process, "task" => task, "subject" => subject}} <- expected,
+            {:ok, record} <- [binding(run, subject)],
+            do: ProcessTasks.await(process, task, record, since: run.begun_at, deadline: deadline)
+
+        :ok
     end
   end
 
@@ -472,11 +502,14 @@ defmodule AshEnterprise.Journeys.OperatedProof do
   defp kind_after(step, acted),
     do: if(MapSet.member?(acted, step), do: :contradicted, else: :incomplete)
 
+  defp expected_tasks(ir) do
+    for step <- ir["steps"],
+        %{"type" => "task"} = task <- step["body"],
+        do: {step["name"], task}
+  end
+
   defp tasks(ir, run, acted) do
-    expected =
-      for step <- ir["steps"],
-          %{"type" => "task"} = task <- step["body"],
-          do: {step["name"], task}
+    expected = expected_tasks(ir)
 
     if expected != [], do: ProcessTasks.sweep!(run.tenant)
 

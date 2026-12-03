@@ -50,6 +50,14 @@ defmodule AshEnterprise.Journeys.OperatedRun do
     * `:passed`, when this deployment proves every step and the runner says it passed:
       evidence for each control, recorded by `AshEnterprise.Journeys.EvidenceSink`.
 
+  A deployment advances its processes through Oban, after their start commits, so before
+  proving anything the finish lets them get where they are going, outside its transaction:
+  it runs the tenant's trigger sweep and waits, at most `settle_ms/0`, while a process task
+  the journey expects is still on its way (no instance yet, or a running one that has not
+  reached the task; `AshEnterprise.Journeys.ProcessTasks.await/4`). It waits for nothing
+  else: a task found, or an instance that stopped before it, is judged at once. What is
+  still not there at the deadline fails the run as it would have without the wait.
+
   A run is a first attempt only when no other run of the same journey and locale began
   earlier the same day (UTC) on this deployment's clock: the manifest's `retries` is at
   least that count, whatever the runner says, so a pass after an errored or failed run the
@@ -83,6 +91,14 @@ defmodule AshEnterprise.Journeys.OperatedRun do
   @doc "How long after its begin a run may be finished, in minutes."
   @spec window_minutes() :: pos_integer()
   def window_minutes, do: @window_minutes
+
+  @doc """
+  How long a finish waits, at most, for the process tasks its journey expects to get where
+  they are going, in milliseconds: `config :ash_enterprise, :operated_run_settle_ms`,
+  30 seconds by default.
+  """
+  @spec settle_ms() :: non_neg_integer()
+  def settle_ms, do: Application.get_env(:ash_enterprise, :operated_run_settle_ms, 30_000)
 
   postgres do
     table "journey_operated_runs"

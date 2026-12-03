@@ -16,6 +16,19 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
   The task waits while it is open or claimed, and is completed once done. No instance, two
   instances, a task not reached or cancelled, or an instance that failed before it, is an
   error naming what was found.
+
+  ## Waiting for a process that is still moving
+
+  A deployment runs its processes through Oban: the trigger sweep starts an instance, and
+  the job that advances it to its task runs only once the start has committed, a few seconds
+  later. `await/4` asks `state/4` again until the answer is one the process can no longer
+  change, or a deadline passes. Only two answers are still moving: no instance yet, and a
+  running instance that has not reached the task. Anything else is final at once: a task
+  found in any state, two instances, an instance that completed, failed, errored or was
+  cancelled before the task, or a process or subject this deployment cannot read. At the
+  deadline the last answer stands, so a task never reached is still an error, never a pass.
+  Each retry emits `[:ash_enterprise, :journeys, :process_task, :wait]`, with the process,
+  task and reason in its metadata.
   """
 
   require Ash.Query
@@ -25,6 +38,8 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
   alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance}
   alias AshEnterprise.Journeys.Processes
 
+  @every 250
+
   @doc """
   The state of task `task` of process `process` about `subject` (a record with an `id` and an
   `owning_business_unit_id`): `{:ok, %{state: :waiting | :completed, instance: id}}`, or
@@ -33,6 +48,45 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
   @spec state(String.t(), String.t(), map(), keyword()) ::
           {:ok, %{state: :waiting | :completed, instance: String.t()}} | {:error, String.t()}
   def state(process, task, subject, opts \\ []) do
+    case observe(process, task, subject, opts) do
+      {:moving, reason} -> {:error, reason}
+      answer -> answer
+    end
+  end
+
+  @doc """
+  `state/4`, asked again every `:every` milliseconds (default #{@every}) while the process is
+  still moving towards the task (see the moduledoc), until option `:deadline` (a
+  `System.monotonic_time(:millisecond)` instant) passes. Takes `state/4`'s `:since` too.
+  """
+  @spec await(String.t(), String.t(), map(), keyword()) ::
+          {:ok, %{state: :waiting | :completed, instance: String.t()}} | {:error, String.t()}
+  def await(process, task, subject, opts) do
+    deadline = Keyword.fetch!(opts, :deadline)
+
+    case observe(process, task, subject, opts) do
+      {:moving, reason} ->
+        case deadline - System.monotonic_time(:millisecond) do
+          left when left > 0 ->
+            :telemetry.execute(
+              [:ash_enterprise, :journeys, :process_task, :wait],
+              %{left_ms: left},
+              %{process: process, task: task, reason: reason}
+            )
+
+            Process.sleep(min(Keyword.get(opts, :every, @every), left))
+            await(process, task, subject, opts)
+
+          _passed ->
+            {:error, reason}
+        end
+
+      answer ->
+        answer
+    end
+  end
+
+  defp observe(process, task, subject, opts) do
     with {:ok, _xml} <- registered(process),
          {:ok, tenant} <- tenant_of(subject),
          {:ok, instance} <- instance(process, subject, tenant, opts[:since]) do
@@ -95,8 +149,9 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
       [instance] ->
         {:ok, instance}
 
+      # The sweep that starts it may still be running elsewhere.
       [] ->
-        {:error, "no #{process} instance is about #{subject_id}#{since_text(since)}"}
+        {:moving, "no #{process} instance is about #{subject_id}#{since_text(since)}"}
 
       instances ->
         {:error,
@@ -128,6 +183,10 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
 
       statuses != [] ->
         {:error, "task #{task} of instance #{instance_id} is #{inspect(statuses)}"}
+
+      # Its advance may still be queued; an instance that stopped will not reach the task.
+      instance.status == :running ->
+        {:moving, "instance #{instance_id} is running and has not reached task #{task}"}
 
       true ->
         {:error, "instance #{instance_id} is #{instance.status} and has not reached task #{task}"}

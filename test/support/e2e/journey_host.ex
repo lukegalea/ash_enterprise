@@ -235,7 +235,10 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     case Req.post(context.base_url <> path,
            json: body,
            auth: {:bearer, credentials["key"]},
-           retry: false
+           retry: false,
+           # A finish waits for the deployment's processes to reach the tasks the journey
+           # expects, up to its settle time (30 seconds by default), before it answers.
+           receive_timeout: 120_000
          ) do
       {:ok, %Req.Response{status: ^ok_status, body: body}} ->
         {:ok, body}

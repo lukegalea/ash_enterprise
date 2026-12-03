@@ -1,17 +1,5 @@
 [
  {
-  "law": "10",
-  "file": "telemetry/lib/mix/tasks/ash_enterprise.trace.ex",
-  "text": "module = String.to_atom(@trace_explain_module)",
-  "reason": "Compile-time constant (a module attribute naming an optional dev-only module), the exception the law names. It stays a string so the WAE compile under MIX_ENV=test never references the absent module."
- },
- {
-  "law": "10",
-  "file": "lib/mix/tasks/ast/check.ex",
-  "text": "module = String.to_atom(@agent_tools_module)",
-  "reason": "Compile-time constant (a module attribute naming an optional dev-only module), the exception the law names. It stays a string so the WAE compile under MIX_ENV=test never references the absent module."
- },
- {
   "law": "11",
   "file": "lib/ash_enterprise_web/live/agent_live.ex",
   "text": "def handle_event(\"propose\", %{\"request\" => request}, socket) do",
