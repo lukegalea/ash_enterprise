@@ -17,6 +17,13 @@ defmodule AshBrowserTests.Figure do
   consecutive captures agree, with CSS animations and transitions stopped and
   the caret hidden, so a figure is not taken halfway through a transition.
 
+  Before it captures, it has the browser repaint the whole page. A browser keeps
+  the pixels of a region it does not repaint, and Chromium does not always
+  repaint the ink a glyph draws outside its own box: the first time a fresh
+  browser draws a dialog's text, one pixel of it can outlive the dialog, and the
+  page after it would then differ from the same page in a browser that has drawn
+  it before (issue #250). A figure shows only what the page draws now.
+
   `:selector` crops to one element. Playwright's CSS engine pierces open shadow
   roots, so a selector such as `[data-a2ui-row-id="…"]` reaches a row a grid
   draws inside its own shadow root, with no `evaluate`.
@@ -43,6 +50,27 @@ defmodule AshBrowserTests.Figure do
   }
   x-pw-glass, x-pw-glass:not(:defined) {
     visibility: visible !important;
+  }
+  """
+
+  # Repaints the whole page: a background on the root element invalidates every
+  # pixel, two frames each way let the browser paint both, and the page's own
+  # `style` attribute is put back as it was. No transition runs, so the root never
+  # paints between the two colours, and nothing gains or loses focus or hover.
+  @repaint_js """
+  async () => {
+    const frames = () =>
+      new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    const root = document.documentElement
+    const style = root.getAttribute("style")
+    root.style.setProperty("transition", "none", "important")
+    root.style.setProperty("background-color", "rgb(1, 2, 3)", "important")
+    await frames()
+    root.style.removeProperty("background-color")
+    await frames()
+    if (style === null) root.removeAttribute("style")
+    else root.setAttribute("style", style)
+    return true
   }
   """
 
@@ -105,6 +133,7 @@ defmodule AshBrowserTests.Figure do
     masks = Enum.map(Keyword.get(opts, :mask, []), &mask/1)
     timeout = Keyword.get_lazy(opts, :timeout, fn -> Config.global(:timeout) end)
     Enum.each(masks, &assert_matches!(&1, frame_id, timeout, path))
+    repaint!(frame_id, timeout, path)
 
     params =
       [
@@ -154,6 +183,17 @@ defmodule AshBrowserTests.Figure do
       other ->
         raise ExUnit.AssertionError,
           message: "no box for #{inspect(selector)}: #{inspect(other, limit: 5)}"
+    end
+  end
+
+  defp repaint!(frame_id, timeout, path) do
+    case Frame.evaluate(frame_id, expression: @repaint_js, is_function: true, timeout: timeout) do
+      {:ok, true} ->
+        :ok
+
+      other ->
+        raise ExUnit.AssertionError,
+          message: "figure #{path}: the page could not be repainted: #{inspect(other, limit: 5)}"
     end
   end
 
