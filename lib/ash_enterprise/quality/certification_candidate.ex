@@ -237,7 +237,7 @@ defmodule AshEnterprise.Quality.CertificationCandidate do
         "a compiled candidate of demo or pseudonymised runs (L2): verdicts, digests, and the seeded world's text"
     )
 
-    keep(:summary, because: "counts of verdicts")
+    keep(:summary, because: "counts of criterion verdicts, no text and no people")
 
     keep(:statement,
       because: "digests, criterion ids, verdicts and the ids of the people who signed"

@@ -41,7 +41,7 @@
 #   - AshEnterprise.Quality.CertificationCandidate: :content — a compiled candidate of demo or pseudonymised runs (L2): verdicts, digests, and the seeded world's text
 #   - AshEnterprise.Quality.CertificationCandidate: :revoke_reason — a reviewer's note about a release, not about a person
 #   - AshEnterprise.Quality.CertificationCandidate: :statement — digests, criterion ids, verdicts and the ids of the people who signed
-#   - AshEnterprise.Quality.CertificationCandidate: :summary — counts of verdicts
+#   - AshEnterprise.Quality.CertificationCandidate: :summary — counts of criterion verdicts, no text and no people
 #   - AshEnterprise.Quality.CertificationReviewItem: :cited_atoms — evidence atoms of demo or pseudonymised journey runs (L2): text and digests
 #   - AshEnterprise.Quality.CertificationReviewItem: :claim — an acceptance criterion's claim, product text, not a person's
 #   - AshEnterprise.Quality.CertificationReviewItem: :decision_reason — a reviewer's note about a release, not about a person
