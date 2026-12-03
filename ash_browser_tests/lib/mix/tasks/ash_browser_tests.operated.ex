@@ -33,8 +33,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     run an id of its own, or a second run at one commit is a retry of the
     first.
 
-    It prints how the run ended and where its manifest is, and exits 0 when the
-    run passed, 1 when it failed and 2 when it errored (no verdict).
+    It prints how the run ended and where its manifest is. The exit code:
+
+      * 0 - the deployment recorded a pass;
+      * 1 - the run reached the deployment's verdict and was judged failed (a
+        recorded result, and the only 1);
+      * 2 - no verdict: the run errored or the deployment refused it, or
+        anything raised, exited or threw before or after the run began (no
+        Playwright, bad options, a missing credentials file, an unreachable
+        base URL). A one-line reason goes to stderr, and a run left open at the
+        deployment is left for it to expire.
     """
 
     use Mix.Task
@@ -47,20 +55,58 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     @impl Mix.Task
     def run(args) do
+      case execute(args, &walk/2) do
+        0 -> :ok
+        code -> exit({:shutdown, code})
+      end
+    end
+
+    @doc false
+    # The exit code for `args`, with `walk` run once the task has started what
+    # the walk needs. Anything that escapes (a raise, an exit or a throw, before
+    # or after the run begins) is an error with no verdict: 2, with a one-line
+    # reason on stderr. A run the deployment took and judged failed is the only
+    # 1. A run already open at the deployment is left for it to expire.
+    @spec execute([String.t()], (module(), keyword() -> map())) :: 0 | 1 | 2
+    def execute(args, walk) do
       opts = options!(args)
       host = host!(opts[:host])
 
       {:ok, _apps} = Application.ensure_all_started([:ex_unit, :req])
-      {:ok, _pid} = PhoenixTest.Playwright.Supervisor.start_link()
+      start_playwright()
 
-      result = walk(host, opts)
+      result = walk.(host, opts)
       report(result, opts)
 
       case result.status do
-        :passed -> :ok
-        :failed -> exit({:shutdown, 1})
-        :errored -> exit({:shutdown, 2})
+        :passed -> 0
+        :failed -> 1
+        :errored -> 2
       end
+    rescue
+      error -> escaped(Exception.message(error))
+    catch
+      :exit, reason -> escaped("exited: " <> inspect(reason, limit: 5))
+      :throw, value -> escaped("threw: " <> inspect(value, limit: 5))
+    end
+
+    defp start_playwright do
+      case PhoenixTest.Playwright.Supervisor.start_link() do
+        {:ok, _pid} ->
+          :ok
+
+        {:error, {:already_started, _pid}} ->
+          :ok
+
+        {:error, reason} ->
+          raise "the Playwright driver did not start: #{inspect(reason, limit: 5)}"
+      end
+    end
+
+    defp escaped(reason) do
+      line = reason |> String.split("\n", trim: true) |> List.first("") |> String.trim()
+      Mix.shell().error("mix ash_browser_tests.operated errored: " <> line)
+      2
     end
 
     defp options!(args) do

@@ -1129,10 +1129,11 @@ msgstr "Le régler sur la surface de récupération"
 msgid "The fault panel is off here. The record below was made beforehand, by the demo's history (mix ash_enterprise.demo --history), through the same actions the panel uses."
 msgstr "Le panneau de pannes est désactivé ici. L’enregistrement ci-dessous a été créé au préalable, par l’historique de la démo (mix ash_enterprise.demo --history), via les mêmes actions qu’utilise le panneau."
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/live/showcase_live/tour_index.ex:278
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "The model times out mid-run"
-msgstr "7. Le modèle expire en cours d’exécution (F1)"
+msgstr "Le modèle dépasse le délai en cours d’exécution"
 
 #: lib/ash_enterprise_web/live/showcase_live/tour_index.ex:281
 #, elixir-autogen, elixir-format
