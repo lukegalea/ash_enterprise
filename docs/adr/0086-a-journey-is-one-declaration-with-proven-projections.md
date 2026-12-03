@@ -419,3 +419,34 @@ outcome and reasons are kept on the run, so a refused or errored run is visible 
   check is opt-in in the runner and on in this host. It adds one optional key to a run's manifest step
   (`tour_checked`), absent from a run made without it, so no approved manifest, no declaration hash and no lock entry
   moved, and the lock keeps format 2.
+
+## Amendment, 2026-12-03 — every operated step is proven, the verdict is the deployment's, and one walk proves one run
+
+**Why.** A review of the 2026-12-02 amendment found three ways a runner's word still decided an operated run. A begin
+checked for an open run only of the same journey and locale, and nothing held two begins apart, so one walk could
+prove two runs. A failure the deployment found came out as a refusal, which files nothing, and so did any failure
+after a retry. And the steps that act on nothing (a persona signing in, finding a person, being turned away) passed on
+the runner's report alone.
+
+**Decision.**
+
+- **Every step is proven from the deployment's audit chain, or the run cannot be evidence.** A step that acts is
+  proven as before. A persona's first step that acts on nothing is proven by the persona's admission at a sign-in door
+  in the run's window. A step that expects the sign-in page is proven by the session door refusing the persona's
+  ended session: the browser pipeline records, once per session, a request whose session no longer signs its user in
+  (`AshEnterpriseWeb.Plugs.RecordEndedSession`, door `:session`, reason `:inactive` or `:session_ended`). A later step
+  of a persona that acts on nothing has no record to prove it, so a journey with one is refused (`:unprovable`).
+- **The verdict is the deployment's.** A step its records contradict (a row by someone else, two correlation ids, out
+  of order) or do not show, and a task or record not as declared, fail the run and file a `:noncompliant` finding for
+  each control, whatever the runner reported. The one exception is a runner that reports an error while the records
+  only stop short: that run errored and records nothing. A refusal is kept for what the deployment cannot judge: the
+  window, the commit, the declaration, a step it has no way to prove, and a pass that is not a first attempt.
+- **A first attempt is the deployment's count.** A pass is evidence only as the first run of its journey and locale
+  begun that UTC day on the deployment's clock; the runner's own retry count can only raise it. A failure files on
+  any attempt: a retry may hide a pass, never a failure.
+- **One walk proves one run.** At most one run is open in the operated tenant, whatever its journey or locale, held by
+  a partial unique index (`one_open_run`) so two racing begins cannot both open. Begin first closes, as errored, a run
+  left open past its 30-minute window.
+
+**Applied.** No approved journey's declaration hash moved; the journeys lock is unchanged (format 2). The session door
+adds an audit row the first time an ended session comes back, not on every request.

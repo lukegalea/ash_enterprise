@@ -15,7 +15,10 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
     * it was retried: its `retries` is 1 or more, or a step took more than one attempt
       (flaky). The runner counts a CI re-run (`JOURNEYS_RUN_ATTEMPT`) and a second run at
       the same commit as retries (`AshBrowserTests.Journeys.Candidates`); a second claim
-      of one journey in the same VM is an independent first attempt, and counts;
+      of one journey in the same VM is an independent first attempt, and counts. An
+      `:operated` run's deployment counts its retries itself
+      (`AshEnterprise.Journeys.OperatedRun`), and an `:operated` failure files its finding
+      whatever attempt it was: it is the deployment's verdict;
     * it errored: it never reached a verdict;
     * it says passed but did not measure the journey as declared
       (`AshJourneys.Approval.steps_problems/4`): a declared step not recorded, or out
@@ -182,6 +185,10 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
     ]
     |> Enum.filter(&is_binary/1)
   end
+
+  # An operated run's failure is its deployment's verdict (`OperatedRun`), and files its
+  # finding whatever attempt it was.
+  defp attempts(%Manifest{environment: :operated, status: :failed}), do: []
 
   defp attempts(manifest) do
     flaky = for step <- manifest.steps, step.attempts > 1, do: step.name

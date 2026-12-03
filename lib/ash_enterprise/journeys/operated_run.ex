@@ -18,26 +18,42 @@ defmodule AshEnterprise.Journeys.OperatedRun do
       controls), is not declared in the locale, or is another version or declaration than the
       one this deployment runs;
     * a binding has no prepared account;
-    * a run of the journey in that locale is still open (begun inside the window, not
-      finished).
+    * any run is still open in the tenant (begun inside the window, not finished), in
+      whatever journey or locale: every run acts on the tenant's same accounts, so two
+      open runs could both be proven by one walk. The table keeps at most one open run per
+      tenant (identity `one_open_run`), so two begins racing each other cannot both open.
 
-  A member bound by the world who is inactive (the leaver a previous run deactivated) is
-  activated again first, as the administrator persona, so every run starts from the same
-  people. `begun_at` is taken after that.
+  A run left open after its window is closed first (`expire`: outcome `:errored`, finished
+  at that begin). A member bound by the world who is inactive (the leaver a previous run
+  deactivated) is activated again, as the administrator persona, so every run starts from
+  the same people. `begun_at` is taken after that.
 
   ## Finish
 
   `finish` (`manifest`, as `AshJourneys.Manifest.to_json/1` writes it) closes the run once
-  and records its `outcome`:
+  and records its `outcome`. The verdict is this deployment's: it proves every step from
+  what it recorded (`AshEnterprise.Journeys.OperatedProof`), and the runner's own verdict
+  only ever adds a failure.
 
     * `:refused`, with `reasons`, when the run is not evidence: finished after the window
       (`window_minutes/0` from begin), a manifest that does not read or is not of this run's
       journey, locale, version and declaration, not `:operated`, or of another commit than
-      this deployment runs; a passing run whose steps this deployment cannot prove
-      (`AshEnterprise.Journeys.OperatedProof`); or a run the evidence sink refuses;
-    * `:errored`, when the manifest says the run errored: nothing is recorded;
-    * `:passed` or `:failed`, when `AshEnterprise.Journeys.EvidenceSink` recorded it: evidence
-      for each control the journey names, or a `:noncompliant` finding for each.
+      this deployment runs; a journey this deployment cannot prove (`:unprovable`); or a
+      run the evidence sink refuses, such as a pass that is not the run's first attempt;
+    * `:failed`, with a `:noncompliant` finding for each control the journey names, when
+      what this deployment recorded contradicts the journey (another actor's rows, a task
+      or record not as expected after the step that should cause it), whatever the runner
+      says; when it misses part of the journey and the runner does not say it errored; or
+      when the runner says it failed;
+    * `:errored`, when the runner says the run errored and nothing this deployment
+      recorded contradicts the journey: the walk stopped, and nothing is recorded;
+    * `:passed`, when this deployment proves every step and the runner says it passed:
+      evidence for each control, recorded by `AshEnterprise.Journeys.EvidenceSink`.
+
+  A run is a first attempt only when no other run of the same journey and locale began
+  earlier the same day (UTC) on this deployment's clock: the manifest's `retries` is at
+  least that count, whatever the runner says, so a pass after an errored or failed run the
+  same day is not evidence. A failure files its finding whatever attempt it was.
 
   The manifest the sink records is the runner's, with what this deployment found in place of
   what a runner cannot know: `started_at` and `finished_at` are `begun_at` and this
@@ -71,6 +87,8 @@ defmodule AshEnterprise.Journeys.OperatedRun do
   postgres do
     table "journey_operated_runs"
     repo AshEnterprise.Repo
+
+    identity_wheres_to_sql one_open_run: "finished_at IS NULL"
   end
 
   attributes do
@@ -137,7 +155,7 @@ defmodule AshEnterprise.Journeys.OperatedRun do
     attribute :reasons, {:array, :string} do
       public? true
       default []
-      description "Why a run was refused, or how it errored."
+      description "Why a run was refused or failed, or how it errored."
     end
 
     attribute :proof, :map do
@@ -147,6 +165,16 @@ defmodule AshEnterprise.Journeys.OperatedRun do
     end
   end
 
+  identities do
+    # One walk proves one run: the tenant's accounts are shared by every run, so a second
+    # open run could be finished with the first one's rows. Racing begins both pass the
+    # begin's own check; this index refuses the second.
+    identity :one_open_run, [:organization_id],
+      where: expr(is_nil(finished_at)),
+      all_tenants?: true,
+      message: "a run is already open in this tenant; one walk proves one run"
+  end
+
   actions do
     defaults [:read]
 
@@ -154,6 +182,18 @@ defmodule AshEnterprise.Journeys.OperatedRun do
       description "Begins an operated run of a journey, on this deployment's clock."
       accept [:journey, :locale, :version, :declaration_hash]
       change AshEnterprise.Journeys.OperatedRun.Changes.Begin
+    end
+
+    update :expire do
+      description "Closes a run its window passed without a finish, as the next begin finds it."
+      accept []
+
+      change set_attribute(:finished_at, &DateTime.utc_now/0)
+      change set_attribute(:outcome, :errored)
+
+      change set_attribute(:reasons, [
+               "the run was not finished inside its window; it was closed when the next run began"
+             ])
     end
 
     update :finish do

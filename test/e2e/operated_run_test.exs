@@ -90,10 +90,9 @@ defmodule AshEnterpriseWeb.E2E.OperatedRunTest do
       )
 
     assert result.status == :passed, inspect(Map.take(result, [:status, :reason, :note]))
-    assert result.note =~ ": passed"
-
     assert [run] = Ash.read!(OperatedRun, tenant: ctx.tenant, authorize?: false)
-    assert run.outcome == :passed
+    assert run.outcome == :passed, inspect(run.reasons)
+    assert result.note =~ ": passed"
     assert run.reasons == []
     assert DateTime.compare(run.finished_at, run.begun_at) == :gt
     assert %{"deactivate" => correlation} = run.proof
