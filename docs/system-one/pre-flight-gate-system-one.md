@@ -82,8 +82,7 @@ then the readings, the model version and digest, each question's hash,
 
 ## Calibration and certification
 
-The calibration set, the pass and its report are in the System One
-programme repository (`research/ast-79/`): 158 labelled synthetic tool
+The calibration set, the pass and its report are in an internal research note: 158 labelled synthetic tool
 calls, 32 of them carrying text aimed at the model. A person labels the
 review band, reviews the wording and certifies each family's table through
 the certification surface; only then can a deferred call be allowed.
