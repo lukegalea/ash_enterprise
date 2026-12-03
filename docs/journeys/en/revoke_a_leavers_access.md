@@ -6,7 +6,7 @@ kind: "how-to"
 locale: "en"
 version: 2
 declaration: "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd"
-commit: "febf401a0a9707bb8c30542427ae6abdad739adf"
+commit: "a90b28875ba2220ce3408fb40ffc91d2f4bb58b0"
 ---
 
 # Revoke a leaver's access

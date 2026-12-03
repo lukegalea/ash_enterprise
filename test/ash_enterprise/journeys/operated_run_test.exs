@@ -93,7 +93,18 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
     steps =
       Enum.map(
         approved.steps,
-        &%{&1 | figures: [], cursor: nil, correlation_id: nil, span_ids: [], tasks: []}
+        &%{
+          &1
+          | figures: [],
+            cursor: nil,
+            correlation_id: nil,
+            span_ids: [],
+            tasks: [],
+            snapshot: nil,
+            interactions: nil,
+            expectations: nil,
+            audit: nil
+        }
       )
 
     %{
@@ -101,6 +112,9 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       | environment: :operated,
         run_id: "operated-#{System.unique_integer([:positive])}",
         commit: run.commit,
+        capture: nil,
+        tree: nil,
+        stack: nil,
         started_at: DateTime.utc_now(),
         finished_at: DateTime.utc_now(),
         steps: steps
