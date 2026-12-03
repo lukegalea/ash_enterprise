@@ -16,6 +16,11 @@ defmodule AshEnterpriseWeb.E2E.JourneysTest do
   when it says so (`AshJourneys.RunEvidence`), and `AshEnterprise.Journeys.RunStore`
   keeps any run.
 
+  Each step of the main persona that has a tour step on its surface also plays that
+  tour step on the page (`tours: true`): the highlight must land on the element the
+  step acts on, so a moved button fails the run, and the guide's "Show me"
+  (`AshEnterpriseWeb.Tour`) can be trusted to point where it says.
+
   The tests of one module run one after another, so the en and fr runs of a
   journey never seed the same people at once.
   """
@@ -25,5 +30,6 @@ defmodule AshEnterpriseWeb.E2E.JourneysTest do
     journeys: Application.compile_env!(:ash_journeys, :journeys),
     pseudo_locale: Application.compile_env!(:ash_enterprise, :pseudo_locale),
     evidence: true,
+    tours: true,
     async: true
 end

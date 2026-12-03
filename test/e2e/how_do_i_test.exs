@@ -65,4 +65,19 @@ defmodule AshEnterpriseWeb.E2E.HowDoITest do
     |> click_link("#launch-users-how-guide_revoke_a_leavers_access", "Revoke a leaver's access")
     |> assert_path("/app/guide/revoke_a_leavers_access")
   end
+
+  test "the palette's Show me, on users, plays the guide's tour on the page", %{conn: conn} do
+    admin = DailyFixtures.tenant!()
+    DailyFixtures.member!(admin, "Leaver", [])
+
+    conn
+    |> Login.as(admin)
+    |> visit("/app/users")
+    |> assert_connected()
+    |> assert_deep("[data-a2ui-action=deactivate]", timeout: 15_000)
+    |> press("body", "Control+p")
+    |> assert_has("#a2ui-shell-here", text: "How do I…")
+    |> click("#a2ui-shell-list [role=option]", "Show me: Revoke a leaver's access")
+    |> assert_has(".driver-popover", text: "Open Users and find the person who is leaving.")
+  end
 end
