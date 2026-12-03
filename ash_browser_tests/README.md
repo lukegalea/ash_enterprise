@@ -413,6 +413,33 @@ runs and the pseudo-locale never check tours.
 It needs Driver.js in the Playwright assets directory (`npm i -E driver.js@1.4.0` beside
 `playwright`), and an ash_a2ui with the tour player.
 
+### Evidence
+
+`use AshBrowserTests.Journeys, evidence: true` records what each step did, checked and
+showed, for a reader that judges a journey from its runs (`AshJourneys.RunEvidence`).
+The manifest gets `capture`, `tree` (the checkout's commit, tree id and whether it was
+clean) and `stack` (`c:AshBrowserTests.Journeys.Host.stack/1`, when the host names one).
+Each step that ran gets:
+
+- `interactions`: each action it attempted, by its node's index in the step's body in
+  the journey's IR, with its type, surface, target and record, `performed` or `failed`;
+- `expectations`: each `expect`, `shows` and `task` node, `passed`, `failed` or
+  `not_run`;
+- `audit`: the audit rows `assert_audit/3` proved each action by, when it answers
+  `{:ok, [row_id]}`, else unmeasured (`not_recorded`);
+- `snapshot`: once the step is done, the page's path, the accessibility snapshot (the
+  ARIA snapshot Playwright takes: roles, names and visible text in reading order, as the
+  locale rendered them) of the step's surface region, and the A2UI data model of its
+  surface. The region is the `<a2ui-surface>` element bound to the surface's
+  `surface_id`, or the page's `main` (else `body`) for a surface with no A2UI UI.
+
+Each figure gets `a11y`, the accessibility snapshot of its frame. A value that cannot be
+taken (the page did not settle, the surface is not on the page or is bound twice, the
+value is over 256 KiB) is recorded as unmeasured with its reason, and never fails the
+step. Every value is redacted of token-shaped values before it is written
+(`AshJourneys.Manifest.Measurement`). Without `evidence: true` (the default) the
+manifest has none of these keys. Operated runs and the pseudo-locale never capture.
+
 ### Operated mode
 
 The same steps can walk a deployment that is already running, a deployment we

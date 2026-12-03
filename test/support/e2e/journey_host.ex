@@ -107,11 +107,16 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       |> Ash.Query.filter(correlation_id == ^correlation_id)
       |> Ash.read!(authorize?: false)
 
-    assert Enum.any?(events, &proves?(&1, acted)),
+    proving = Enum.filter(events, &proves?(&1, acted))
+
+    assert proving != [],
            "no audit row for #{inspect(acted.resource)}.#{acted.action} on #{record_id} " <>
              "with correlation id #{correlation_id} since #{DateTime.to_iso8601(acted.since)}; " <>
              "rows with that correlation id: " <>
              inspect(Enum.map(events, &{&1.resource, &1.action, &1.record_id, &1.occurred_at}))
+
+    # The rows that prove it, which a run that captures evidence records.
+    {:ok, Enum.map(proving, &to_string(&1.id))}
   end
 
   defp proves?(event, %{resource: resource, action: action, record: %{id: id}, since: since}) do
