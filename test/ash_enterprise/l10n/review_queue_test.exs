@@ -11,8 +11,6 @@ defmodule AshEnterprise.L10n.ReviewQueueTest do
   alias AshEnterprise.L10n.Generator
   alias AshEnterprise.L10n.ReviewQueue
 
-  @header "msgid \"\"\nmsgstr \"\"\n\"Language: fr\\n\"\n\"Plural-Forms: nplurals=2; plural=(n > 1);\\n\"\n"
-
   @default_po """
   msgid ""
   msgstr ""
@@ -299,8 +297,20 @@ defmodule AshEnterprise.L10n.ReviewQueueTest do
       end
     end
 
-    @empty @header <>
-             "\n#: lib/a.ex:1\nmsgid \"Admin\"\nmsgstr \"\"\n\n#: lib/a.ex:2\nmsgid \"Done\"\nmsgstr \"Fait\"\n"
+    @empty """
+    msgid ""
+    msgstr ""
+    "Language: fr\\n"
+    "Plural-Forms: nplurals=2; plural=(n > 1);\\n"
+
+    #: lib/a.ex:1
+    msgid "Admin"
+    msgstr ""
+
+    #: lib/a.ex:2
+    msgid "Done"
+    msgstr "Fait"
+    """
 
     test "on every entry it fills, and only those; the entry is not fuzzy" do
       assert {:ok, out, %{translated: 1}} =
