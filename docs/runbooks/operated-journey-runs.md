@@ -45,6 +45,11 @@ The runner begins the run, signs each persona in through the sign-in form, walks
 exits 0 when the deployment recorded a pass, 1 for a recorded failure and 2 when the run errored or the deployment
 refused it; the refusal's reasons are printed and kept on the run.
 
+Exit 1 means only that the run reached the deployment's verdict and was judged failed. Anything else that goes wrong
+is 2, with a one-line reason on stderr: a raise, exit or throw before the run begins (no Playwright in `./assets`, bad
+options, a missing or unreadable credentials file, an unreachable base URL) or after it begins. A run already open at
+the deployment is left for the deployment to expire. A scheduler can therefore read 1 as a result and 2 as an outage.
+
 | The deployment answers | When |
 |---|---|
 | 401 | no key, or a key that is unknown, expired, revoked or owned by a deactivated person |

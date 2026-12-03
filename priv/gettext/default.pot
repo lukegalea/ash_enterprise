@@ -1809,3 +1809,18 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Show me: %{title}"
 msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:325
+#, elixir-autogen, elixir-format
+msgid "As of %{time}"
+msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:318
+#, elixir-autogen, elixir-format
+msgid "Live"
+msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:312
+#, elixir-autogen, elixir-format
+msgid "Refreshes itself when the rows change"
+msgstr ""
