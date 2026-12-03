@@ -1103,6 +1103,25 @@ defmodule AshEnterprise.Surfaces do
       live: AshEnterpriseWeb.ComparisonLive,
       resource: AshEnterprise.Quality.SuiteRun
     },
+    # Release certification (JRN-91): the review items of a candidate, decided by the
+    # people who hold the QA role. The acts are person-gated by policy and by the role,
+    # not by a door.
+    %Surface{
+      key: :certification_review,
+      audience: [:reviewer],
+      label: dgettext_noop("default", "Release review"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "The model answers a release certification leaves for QA to admit, reject or leave unknown."
+        ),
+      group: :quality,
+      order: 20,
+      icon: "hero-shield-check",
+      path: "/app/certification/review",
+      ui: A2ui.CertificationReviewUI,
+      resource: AshEnterprise.Quality.CertificationReviewItem
+    },
     %Surface{
       key: :judgment_verdicts,
       audience: [:reviewer],

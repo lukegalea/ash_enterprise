@@ -46,6 +46,10 @@ metadata:
 - [time-travel](references/ash_a2ui/time-travel.md)
 - [zero-jank](references/ash_a2ui/zero-jank.md)
 
+### ash_acceptance
+
+- [ash_acceptance](references/ash_acceptance/ash_acceptance.md)
+
 ### ash_acp
 
 - [ash_acp](references/ash_acp/ash_acp.md)
@@ -204,7 +208,7 @@ metadata:
 ## Searching Documentation
 
 ```sh
-mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_journeys -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_open_lineage -p ash_operations -p ash_paper -p ash_phoenix -p ash_planning -p ash_postgres -p ash_provenance -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler -p ash_versions
+mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acceptance -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_journeys -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_open_lineage -p ash_operations -p ash_paper -p ash_phoenix -p ash_planning -p ash_postgres -p ash_provenance -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler -p ash_versions
 ```
 
 ## Available Mix Tasks
@@ -241,6 +245,9 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acp -p ash_a
 - `mix ash_a2ui.gettext.extract_metadata` - Extracts your A2UI surfaces' display labels into a .pot file
 - `mix ash_a2ui.install` - Installs AshA2ui
 - `mix ash_a2ui.install.docs`
+- `mix ash_acceptance.export` - Generates, or checks, the .sdlc/acceptance YAML from the criteria
+- `mix ash_acceptance.lock` - Writes, or checks, the acceptance lock
+- `mix ash_acceptance.plan` - Reports, or checks, which journey steps can evidence each acceptance criterion
 - `mix ash_acp.stdio` - Runs the ash_acp ACP server on stdio
 - `mix ash_admin.install` - Installs AshAdmin
 - `mix ash_admin.install.docs`

@@ -90,7 +90,7 @@ flowchart LR
     ctx_zones["Residency zones"]
     ctx_assistant["Assistant<br/>19 resources"]
     ctx_legacy-agent["Legacy agent"]
-    ctx_quality["Quality<br/>6 resources"]
+    ctx_quality["Quality<br/>10 resources"]
     ctx_acp["Agent protocol"]
   end
   subgraph experience["Surfaces"]
@@ -1302,12 +1302,16 @@ Agent-quality suites and gated, attested releases.
 | **suite run** | One run of a published suite against a candidate agent: running, then finished. |
 | **case result** | What one case of a suite run scored, at one epoch; written once, never changed. |
 
-**Resources** — 6 introspected
+**Resources** — 10 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Quality.AgentReply` | — | 0 | 0 |
 | `AshEnterprise.Quality.CaseResult` | — | 0 | 0 |
+| `AshEnterprise.Quality.CertificationCandidate` | — | 0 | 0 |
+| `AshEnterprise.Quality.CertificationReviewItem` | — | 0 | 3 |
+| `AshEnterprise.Quality.CertificationSignature` | — | 0 | 0 |
+| `AshEnterprise.Quality.CertificationWaiver` | — | 0 | 0 |
 | `AshEnterprise.Quality.JourneyRun` | — | 0 | 0 |
 | `AshEnterprise.Quality.Suite` | — | 0 | 1 |
 | `AshEnterprise.Quality.SuiteRun` | — | 0 | 2 |
@@ -1523,6 +1527,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_versions` | first-party | git @ 62b29b14 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
 | `ash_journeys` | first-party | git @ 59494f4c | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
+| `ash_acceptance` | first-party | git @ 4795d5e2 | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 
 <!-- domain-map:substrates:end -->
 
