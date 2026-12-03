@@ -20,6 +20,10 @@ defmodule AshEnterprise.L10n.ReviewQueue do
   alias AshEnterprise.L10n.Validator
   alias Expo.Message
 
+  # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
+  # `--warnings-as-errors` from calling it unused.
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   @marker ~r/\Areview: machine (?<model>\S+) (?<date>\d{4}-\d{2}-\d{2})\z/
   @plural_separator " || "
   @csv_headers ~w(locale domain msgctxt msgid msgid_plural msgstr references model date)
@@ -299,6 +303,8 @@ defmodule AshEnterprise.L10n.ReviewQueue do
     not (MapSet.subset?(MapSet.delete(source, "count"), found) and MapSet.subset?(found, source))
   end
 
+  # The paths come from a wildcard over the catalog directory, never from input.
+  @sobelow_skip ["Traversal.FileModule"]
   defp write(plans) do
     by_path = Enum.group_by(plans, fn {entry, _msgstr} -> entry.path end)
 
