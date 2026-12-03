@@ -983,7 +983,7 @@ Constraint models propose; declarations and people commit.
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Planning.Binding` | — | 0 | 0 |
-| `AshEnterprise.Planning.Candidate` | — | 0 | 1 |
+| `AshEnterprise.Planning.Candidate` | — | 0 | 4 |
 | `AshEnterprise.Planning.CheckResult` | — | 0 | 1 |
 | `AshEnterprise.Planning.ModelVersion` | — | 0 | 0 |
 | `AshEnterprise.Planning.Run` | — | 0 | 2 |
@@ -1515,7 +1515,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 441858c1 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
-| `ash_planning` | first-party | git @ 7f320d89 | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
+| `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ c3bd9892 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 57ed315e | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |

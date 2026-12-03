@@ -2564,6 +2564,10 @@ msgctxt "one_of:preparation_status"
 msgid "Prepared"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Preview"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Privilege"
 msgstr ""
@@ -4033,12 +4037,20 @@ msgstr ""
 msgid "World"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would place"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Would run"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "Would undo a steward"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would unschedule"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1

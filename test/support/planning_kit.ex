@@ -66,6 +66,28 @@ defmodule AshEnterprise.Planning.TestKit do
     {dir, %{model: sha(model), checker: sha(checker), validator: sha(@validator_source)}}
   end
 
+  @doc """
+  The binding selection that agrees with a model version: its model, checker and validator,
+  each with the version's pinned hash (`AshPlanning.Loop.definitions/2`).
+  """
+  def selection(mv) do
+    [
+      %{kind: "mzn", key: mv.key, version: to_string(mv.version), content_hash: mv.model_sha256},
+      %{
+        kind: "mzn",
+        key: mv.key <> ".checker",
+        version: to_string(mv.version),
+        content_hash: mv.checker_sha256
+      },
+      %{
+        kind: "validator",
+        key: mv.validator_module,
+        version: to_string(mv.version),
+        content_hash: mv.validator_sha256
+      }
+    ]
+  end
+
   @doc "A tenant, a published model version, a personal_week binding and a requested run."
   def world!(opts \\ []) do
     admin = tenant!()
@@ -93,7 +115,7 @@ defmodule AshEnterprise.Planning.TestKit do
         %{
           model_key: key,
           purpose: Keyword.get(opts, :purpose, "planning.personal_week"),
-          selection: [],
+          selection: selection(mv),
           backend_profile_hash: hex("d")
         },
         aopts ++ [as_of: DateTime.add(DateTime.utc_now(), -3600, :second)]
