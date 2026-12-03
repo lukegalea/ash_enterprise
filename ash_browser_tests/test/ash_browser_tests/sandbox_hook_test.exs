@@ -165,7 +165,8 @@ defmodule AshBrowserTests.SandboxHookTest do
     end
 
     # What the endpoint does for a request: the endpoint-start event, then a query, in a
-    # process of its own with no `$callers`.
+    # process of its own with no `$callers`. A query that reaches a proxy as it shuts down
+    # exits instead of raising, so both are caught.
     defp request do
       parent = self()
       conn = Plug.Test.conn(:get, "/")
@@ -179,6 +180,8 @@ defmodule AshBrowserTests.SandboxHookTest do
               {:ok, Repo.query!("SELECT count(*) FROM pg_stat_activity").num_rows}
             rescue
               error -> {:error, error}
+            catch
+              :exit, reason -> {:exit, reason}
             end
 
           send(parent, {:request, self(), result})
@@ -196,8 +199,19 @@ defmodule AshBrowserTests.SandboxHookTest do
       assert {:holding, straggler} = straggler()
       kill(straggler)
 
-      assert {:error, %DBConnection.OwnershipError{message: message}} = request()
-      assert message =~ "using mode :manual"
+      # Lost either way: a request that comes after the pool has seen the owner's proxy
+      # go finds it back in manual mode (what the CI runs logged); one that reaches the
+      # proxy as it shuts down exits with it.
+      case request() do
+        {:error, %DBConnection.OwnershipError{message: message}} ->
+          assert message =~ "using mode :manual"
+
+        {:exit, _reason} ->
+          :ok
+
+        other ->
+          flunk("the request was served after the straggler died: #{inspect(other)}")
+      end
     end
 
     test "an adopted owner: the straggler is refused, and the request is served" do
