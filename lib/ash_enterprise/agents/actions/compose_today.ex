@@ -33,6 +33,16 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
   has the actor's brief is reported, not recomposed: the process has no path
   from its approval task back to its compose step, and a second process on
   the same subject would open a second approval task.
+
+  ## One brief waiting at a time
+
+  A day's brief is a new subject, so the per-day rule above does not stop
+  yesterday's undecided brief from waiting forever beside today's. The
+  process declares `ash:recurrence` keyed on the brief's owner
+  (`priv/bpmn/morning_brief.bpmn`), so the engine supersedes the owner's
+  earlier run still waiting for approval when today's starts: its task
+  closes and the instance records the run that replaced it. A task the owner
+  has claimed is left with them (`AshBpmn.Runtime.Recurrence`).
   """
 
   use Ash.Resource.Actions.Implementation

@@ -145,6 +145,27 @@ hands the target its invocation under `context.ash_agent`; `AshEnterprise.Execut
 it. When the requester and the approver are the same person, which is the click, nothing changes. When there is no
 invocation context or no approver on record, the executing person's email is used, as before.
 
+### Follow-up, 2026-12-04 — the requests are `/mcp` tools, named by family and version (S1-112)
+
+`AshEnterprise.SystemOne` exposes the two request actions as ash_ai tools, and `/mcp` serves them:
+`request_band_table_certification` (`CalibrationRun.request_certification`) and `request_band_table_revocation`
+(`BandTableCertification.request_revocation`). A tool is the request action and nothing else: it records the
+invocation as the calling person, under the action's policies, and certifies or revokes nothing.
+
+- **Named by what an agent knows.** `request_certification` takes `family` and, optionally, `record_id`, the run.
+  Without the run it asks for the family's newest run awaiting certification. `request_revocation` takes `family` and
+  `definition_version`, and asks for the certification in force at that version. `AshEnterprise.SystemOne.BandTableRequest`
+  finds the record as the caller and passes only its id on, so the keys (`certify:<run id>`, `revoke:<certification
+  id>`) and the target's arguments are the same as before. A family no question declares, a run that does not exist
+  or calibrated another family, a family with nothing awaiting certification, and a version with no certification in
+  force are each an `InvalidArgument` on that input, and record nothing.
+- **Asking needs the read grant.** Each request action now also requires the read grant on its resource (the grant
+  the Judgment certifier role carries), in a second policy beside the person-only one. The target reads the record as
+  the requester once it is approved, so a request from someone who cannot read it could only fail after a certifier
+  had approved it. A person without the grant is now refused when they ask.
+- **No free-text reason.** An invocation records no reason, and an argument passed to the target would change its
+  contract and the request's digest. A reason waits on the invocation recording one.
+
 ## Does it consume ActorContext?
 
 Yes, through the actions, and only that way. A surface reads through the host resource's read action and acts through
