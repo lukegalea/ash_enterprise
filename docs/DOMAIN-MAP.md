@@ -67,7 +67,7 @@ flowchart LR
   end
   subgraph knowledge["Evidence & judgment"]
     ctx_provenance["Provenance<br/>1 resources"]
-    ctx_system-one["System One<br/>13 resources"]
+    ctx_system-one["System One<br/>14 resources"]
     ctx_credentialing["Credentialing<br/>7 resources"]
     ctx_licences["Licences<br/>1 resources"]
     ctx_signatures["Signatures<br/>5 resources"]
@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>10 resources"]
+    ctx_execution["Execution<br/>11 resources"]
     ctx_execution-sources["Execution sources"]
   end
   subgraph agency["Agents & models"]
@@ -781,7 +781,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | **fact** | The materialised-facts table: what the set evaluator, the filters and the standing queries read. |
 | **evidence assertion** | The aggregate evidence verdict one packet's adjudication produced — the admission's provenance. |
 
-**Resources** — 13 introspected
+**Resources** — 14 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -791,6 +791,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | `AshEnterprise.SystemOne.CalibrationSample` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.EvidenceAssertion` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.Fact` | — | 0 | 3 |
+| `AshEnterprise.SystemOne.FactLineage` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterExecution` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterProposal` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.HumanVerdict` | — | 0 | 0 |
@@ -1103,7 +1104,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **release manifest** | A release: an immutable set of the things that were tested together, named by digest, and the one pointer that says which set is live. |
 | **intervention** | A person's act on one invocation from the recovery surface, with who did it and why; an act that is refused leaves no row. |
 
-**Resources** — 10 introspected
+**Resources** — 11 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -1112,6 +1113,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | `AshEnterprise.Execution.HumanInput` | — | 0 | 0 |
 | `AshEnterprise.Execution.Intervention` | — | 0 | 0 |
 | `AshEnterprise.Execution.Invocation` | — | 0 | 4 |
+| `AshEnterprise.Execution.Mission` | — | 0 | 0 |
 | `AshEnterprise.Execution.ReleaseManifest` | — | 0 | 0 |
 | `AshEnterprise.Execution.Run` | — | 0 | 3 |
 | `AshEnterprise.Execution.RunFinished` | — | 0 | 0 |
@@ -1508,7 +1510,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_platform` | first-party | git @ 915e8854 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ c193b36d | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
-| `ash_judgments` | first-party | git @ 7bea06fc | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
+| `ash_judgments` | first-party | git @ 59e2857a | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ b2d45410 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ ac73afc9 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 7aa1f34d | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
@@ -1516,9 +1518,9 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_decisions` | first-party | git @ 1a01808e | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ 441858c1 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_bpmn` | first-party | git @ 84cbff99 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ c3bd9892 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ 6e106157 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 57ed315e | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ 487e0f7f | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
@@ -1529,7 +1531,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_versions` | first-party | git @ 62b29b14 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
 | `ash_journeys` | first-party | git @ f9615186 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
-| `ash_acceptance` | first-party | git @ 4795d5e2 | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
+| `ash_acceptance` | first-party | git @ b90c7f8e | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 
 <!-- domain-map:substrates:end -->
 

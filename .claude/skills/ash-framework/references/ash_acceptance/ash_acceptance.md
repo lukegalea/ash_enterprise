@@ -56,5 +56,14 @@
   compile a new candidate.
 - A deploy asks `AshAcceptance.Certification.gate/3` for exactly its tree. Pass
   `nil` when no certification exists: the gate fails closed.
+- Read agent runs into `AshAcceptance.AgentRun` through a host module
+  implementing `AshAcceptance.AgentRun.Source` (or `AgentRun.Records` over run,
+  step and invocation rows). Leave a field the host did not record `nil`: `[]`
+  claims there were none. Run code checks (`compile`, `test`, `probe`) outside
+  the agent's tools and record their results on the run; never let the agent
+  report its own check results.
+- Agent-run criteria are data checked by `AgentRun.Criterion.problems/1`. Pass
+  the runs that count to `AgentRun.Criterion.verdict/2` (a mission's final
+  attempt, not its repairs). `insufficient` is never a pass.
 - No product nouns in this package: it is generic. Product criteria, wording and
   data live in the product's own repository.

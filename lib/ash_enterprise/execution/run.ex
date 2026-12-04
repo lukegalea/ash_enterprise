@@ -62,6 +62,11 @@ defmodule AshEnterprise.Execution.Run do
       waiting for it hears through the audit log. A run a process started names the
       instance (`process_instance_id`), and the `:cancel_with_instance` trigger cancels it
       when that instance is cancelled.
+    * **A mission (ADR 0089).** A run started with `mission_id` works under an approved
+      `AshEnterprise.Execution.Mission`: it is done when
+      `AshEnterprise.Execution.Missions.DoneCondition` finds the mission's criteria met,
+      and its `verdict` records what it found. A run waiting on `:review` is decided by a
+      person with `decide`.
     * **The `:recover` trigger.** A running run whose lease expired (its worker died, or
       its model call failed) is queued again. Only the sweep finds them.
   """
@@ -110,6 +115,8 @@ defmodule AshEnterprise.Execution.Run do
     step(AshEnterprise.Execution.Step)
     invocation(AshEnterprise.Execution.Invocation)
     runtime(AgentRuntime)
+    mission(AshEnterprise.Execution.Mission)
+    done_condition(AshEnterprise.Execution.Missions.DoneCondition)
   end
 
   cloak do
@@ -237,6 +244,13 @@ defmodule AshEnterprise.Execution.Run do
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
   greenmask do
     transform(:variables, :replace, value: "{}")
+    # A done-condition's reasons can quote a call's arguments.
+    transform(:verdict, :replace, value: "{}")
+
+    keep(:envelope,
+      because:
+        "the mission's meters copied onto the run: token and tool-call limits and a deadline, numbers only"
+    )
 
     keep(:encrypted_input,
       because:
