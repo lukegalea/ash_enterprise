@@ -7,9 +7,15 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
   eyes leaves them out of its candidates.
 
   While it waits only: once decided, its packet is read as before, by whoever's
-  grants reach it. Reads only. No act: deciding stays the candidates' (`TaskCandidacy`, and the
+  grants reach it. No decision: deciding stays the candidates' (`TaskCandidacy`, and the
   engine's candidacy check behind every door), so this widens what a requester
   sees of their own request and nothing about who decides it.
+
+  The acts the resource lists in `acts:` (`HumanTask.cancel_request`, withdrawing
+  the request) pass for a person. A generic action names no row, so the grant
+  cannot be narrower than that; the act reads its task as the actor through
+  `:requested_by_me` and cancels through `Intervention.cancel`, whose own grants
+  decide, so passing here is never enough on its own to cancel anything.
 
   False for system contexts, for a context with no person, and for an automation
   principal: the person an automation acts for reads their requests as
@@ -33,11 +39,19 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
   @subject_type "Elixir.AshEnterprise.Execution.Invocation"
 
   @impl true
-  def describe(_opts),
-    do: "the task is the waiting approval of an invocation the actor requested"
+  def describe(opts) do
+    case Keyword.get(opts, :acts, []) do
+      [] ->
+        "the task is the waiting approval of an invocation the actor requested"
+
+      acts ->
+        "the task is the waiting approval of an invocation the actor requested; " <>
+          "#{Enum.map_join(acts, ", ", &inspect/1)} for a person"
+    end
+  end
 
   @impl true
-  def filter(actor, authorizer, _opts) do
+  def filter(actor, authorizer, opts) do
     context = ActorContext.for_actor(actor)
 
     cond do
@@ -58,6 +72,9 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
           node_id == ^key and subject_type == ^@subject_type and status in [:open, :claimed] and
             exists(requested_invocation, owner_id == ^user_id)
         )
+
+      authorizer.action.type == :action ->
+        authorizer.action.name in Keyword.get(opts, :acts, [])
 
       true ->
         false
