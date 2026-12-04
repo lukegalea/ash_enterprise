@@ -28,7 +28,9 @@ defmodule AshEnterprise.JudgmentRecordGoldenTest do
   # Relative path => sha256 over the file's exact bytes. The three RFC pins were
   # re-taken twice: once for a one-word wording change in a table cell of the DMN
   # inputs row, and once to replace citations of internal notes with neutral
-  # wording. No field, rule or example changed either time.
+  # wording. No field, rule or example changed either time. The fixture README's
+  # pin was re-taken once, to state its synthetic-data rule without an internal
+  # decision id; no fixture changed.
   @golden %{
     "docs/rfc/judgment-record-v0.md" =>
       "3b8b90de75b80ef0cdd6899cd885f88cf6d382845e44a76b57cb9b395717629c",
@@ -39,7 +41,7 @@ defmodule AshEnterprise.JudgmentRecordGoldenTest do
     "priv/judgment_record/schema.json" =>
       "79d4a08a08320e7895d508dd377063acb0087ed2dab2f6f08364ccec5c1b881b",
     "test/fixtures/judgment_record/README.md" =>
-      "bfbf91ba3429d4ef0060d34946254e1cf8320b71066ddfa7286529aa22468ced",
+      "e998bc30abec387cc43bf8743c64ee7026a49e732519da5b86421422e5b7f40f",
     "test/fixtures/judgment_record/observation-cast-failed-erased.json" =>
       "7bdb29c7288af869b2528e84d418baea38e6fbca0aea8184fb3fa51bd5d4e844",
     "test/fixtures/judgment_record/observation-choice-live.json" =>

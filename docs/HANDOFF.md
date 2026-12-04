@@ -21,7 +21,7 @@ This file no longer records state. Look here instead:
 | Which controls the evidence satisfies | [`COMPLIANCE.md`](COMPLIANCE.md), generated from `controls.json` through the same gate |
 | What was decided, and which decisions are built | [`adr/README.md`](adr/README.md): the index and the status legend |
 | What is deliberately missing | [thesis 7](manifesto/07-what-we-do-not-have.md) |
-| Which agent lanes are working in this repo | `.agents/COORDINATION.md` |
+| How a change reaches `main`, and who is working on what | [`CONTRIBUTING.md`](../CONTRIBUTING.md); open pull requests (`gh pr list`) |
 | The capstone demo's storyline | [`capstone/storyline.md`](capstone/storyline.md) |
 | The System One work (model judgments) | [`plans/system-one.md`](plans/system-one.md) and [thesis 8](manifesto/08-models-observe-declarations-decide.md) |
 
@@ -280,7 +280,6 @@ A list in this file would be a fourth copy, and the first to go stale.
 
 Opening line for a new session:
 
-> Read `docs/HANDOFF.md` §2 and §3, then `docs/manifesto/00-index.md`. Check
-> `.agents/COORDINATION.md` for active lanes, and run `git fetch` and
-> `gh pr list` before assuming anything is unstarted: this repository runs
+> Read `docs/HANDOFF.md` §2 and §3, then `docs/manifesto/00-index.md` and
+> `CONTRIBUTING.md`. Run `git fetch` and `gh pr list` before assuming anything is unstarted: this repository runs
 > long-lived branches, and `main` is not the whole state of the project.

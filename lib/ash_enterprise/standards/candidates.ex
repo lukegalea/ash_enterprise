@@ -7,9 +7,9 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
     question is asked about.
 
     The rules are syntactic and cheap, and they decide where to ask, never
-    the answer. They are the AST-138 research rules
-    (`research/ast-138/candidates.py` in the programme repository) carried
-    over unchanged, so the candidate counts there describe this code. A
+    the answer. They are the AST-138 research rules (an internal research
+    script) carried over unchanged, so the candidate counts there describe
+    this code. A
     question with no rule of its own (HS-2 to HS-5, HS-7 and HS-8) is asked
     about every doc paragraph.
 
