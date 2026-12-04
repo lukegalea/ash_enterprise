@@ -32,7 +32,7 @@ the missing forward half.
 | 2 | Pseudoanonymization of production data | ash_greenmask — config generated from the resource declarations (greenmask, Apache-2.0, adopted not written). Adopted here: greenmask.yml is generated, gated by --check, and drilled in CI | 🟡 Partial | [ADR 0032](adr/0032-anonymization-config-is-generated.md) |
 | 2 | Reporting and embedded analytics | Apache Superset over Metabase | 🔵 Planned | [ADR 0014](adr/0014-superset-over-metabase.md) |
 | 2 | SLOs, disaster recovery and incident response | Committed RPO/RTO with a tested restore; error budgets | 🟡 Partial | — |
-| 3 | Bulk import and export | Ash bulk actions over a staged upload | 🟡 Partial | — |
+| 3 | Bulk import and export | Ash bulk actions over a staged upload | ✅ Shipped | — |
 | 3 | Data inventory, classification and sub-processors | Derived from resource metadata, not maintained by hand | 🟡 Partial | — |
 | 3 | Feature flags and progressive delivery | Tenant flag rows resolved into ActorContext (FunWithFlags and Unleash not adopted) | 🟡 Partial | [ADR 0072](adr/0072-ash-native-tenant-flags.md) |
 | 3 | Observability backend | SigNoz and GlitchTip | 🟡 Partial | [ADR 0065](adr/0065-signoz-and-glitchtip-observability-backends.md) |
