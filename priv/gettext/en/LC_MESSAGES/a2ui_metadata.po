@@ -1619,6 +1619,14 @@ msgctxt "one_of:outcome_reason"
 msgid "Heavy solve busy"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgid "Held-out evidence"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgid "Held-out verdicts measured"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgctxt "one_of:severity"
 msgid "High"
@@ -1729,6 +1737,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "Instrument"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgctxt "one_of:held_out_evidence"
+msgid "Insufficient"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
@@ -3599,6 +3612,11 @@ msgstr ""
 #, fuzzy
 msgctxt "one_of:outcome"
 msgid "Succeeded"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
+msgctxt "one_of:held_out_evidence"
+msgid "Sufficient"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1

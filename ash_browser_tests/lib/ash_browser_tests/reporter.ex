@@ -87,7 +87,7 @@ defmodule AshBrowserTests.Reporter do
       # become "0ms" and the report would stop being able to show an outlier.
       time_us: test.time,
       failure: failure(test.state),
-      journey: journey(test.tags[:journey])
+      journey: journey(test.tags[:journey_ref])
     }
   end
 

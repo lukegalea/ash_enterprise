@@ -4,25 +4,31 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
   steward verdicts, inside the create's transaction:
 
   1. reads the active rule set for the golden resource;
-  2. reads every pair a steward confirmed or rejected and keeps those its
-     explanation shows were scored by that rule set's rules;
-  3. asks `AshMdm.Tuning.propose/2` for new weights over them;
+  2. reads every pair a steward confirmed or rejected and splits them by
+     candidate id into a tune set and a held-out set
+     (`AshEnterprise.Mdm.VerdictSplit`, 70/30);
+  3. asks `AshMdm.Tuning.propose/2` for new weights over the tune pairs whose
+     explanation shows they were scored by that rule set's rules, and never
+     shows it a held-out pair;
   4. writes the new weights as a draft successor (`MatchRuleSet.create_version`),
      as the proposing actor, so their grants on rule sets decide;
   5. replays the verdicts under both versions through the tenant's band table
      (`AshEnterprise.Mdm.MatchReplay`, banding by `Banding.preview/3`, recorded
-     nowhere) and stores the result on the proposal.
+     nowhere), measures both versions on the held-out set only, and stores the
+     result and the split's parameters on the proposal.
 
   Nothing here changes matching: the draft scores nothing until a person
   activates the proposal. No model is asked. A proposal whose weights equal the
-  active ones is refused, since there is nothing to review.
+  active ones is refused, since there is nothing to review. A held-out set too
+  small to measure does not refuse the proposal: it is recorded as
+  insufficient held-out evidence, with no lift, for the person to weigh.
   """
 
   use Ash.Resource.Change
 
   require Ash.Query
 
-  alias AshEnterprise.Mdm.{Banding, MatchCandidate, MatchReplay, MatchRuleSet}
+  alias AshEnterprise.Mdm.{Banding, MatchCandidate, MatchReplay, MatchRuleSet, VerdictSplit}
 
   @impl true
   def change(changeset, _opts, context) do
@@ -35,23 +41,34 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
     write = [tenant: tenant, actor: context.actor, authorize?: context.authorize?]
 
     with {:ok, base} <- active_rule_set(golden_resource, tenant),
-         verdicts = verdicts(tenant),
-         comparable = Enum.filter(verdicts, &MatchReplay.comparable?(base.rules, &1.explanation)),
-         %{rules: rules, report: report} = AshMdm.Tuning.propose(base.rules, comparable),
+         split = tenant |> verdicts() |> VerdictSplit.split(),
+         tune = Enum.filter(split.tune, &MatchReplay.comparable?(base.rules, &1.explanation)),
+         %{rules: rules, report: report} = AshMdm.Tuning.propose(base.rules, tune),
          :ok <- moved(base.rules, rules),
          {:ok, table} <- Banding.definition(tenant),
-         {:ok, replay} <- MatchReplay.replay(base.rules, rules, verdicts, band(tenant, table)),
+         {:ok, replay} <-
+           MatchReplay.replay(
+             base.rules,
+             rules,
+             split,
+             band(tenant, table),
+             VerdictSplit.minimum_held_out()
+           ),
          {:ok, draft} <- draft(base, rules, write) do
+      held_out = replay.summary["held_out"]
+
       Ash.Changeset.force_change_attributes(changeset, %{
         base_rule_set_id: base.id,
         rule_set_id: draft.id,
         band_table_id: table.id,
         proposer: "AshMdm.Tuning #{Application.spec(:ash_mdm, :vsn)}",
-        verdicts_digest: digest(comparable),
+        verdicts_digest: digest(tune),
         tuning: Enum.map(report, &json_safe/1),
-        replay: replay.summary,
+        replay: Map.put(replay.summary, "split", split_record(split, tune)),
         changed_pairs: replay.changed,
-        flips: replay.summary["flips"]
+        flips: replay.summary["flips"],
+        held_out_n: held_out["replayed"],
+        held_out_evidence: evidence(held_out["evidence"])
       })
     else
       {:error, field, message} ->
@@ -95,6 +112,19 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
     do: {:error, :golden_resource, "no rule earned a new weight from the steward verdicts"}
 
   defp moved(_before, _after), do: :ok
+
+  # The split's parameters and what fell on each side: the tune pairs the
+  # weights were learned from, and a digest of the held-out ids they never saw.
+  defp split_record(split, tune) do
+    Map.merge(VerdictSplit.describe(), %{
+      "tune" => length(tune),
+      "held_out" => length(split.held_out),
+      "held_out_digest" => digest(split.held_out)
+    })
+  end
+
+  defp evidence("sufficient"), do: :sufficient
+  defp evidence("insufficient"), do: :insufficient
 
   defp digest(verdicts) do
     ids = verdicts |> Enum.map(& &1.id) |> Enum.sort() |> Enum.join("\n")
