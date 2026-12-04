@@ -6,7 +6,8 @@
 - **Decided:** by Luke, 2026-10-22 (name, home and boundary)
 - **Amended:** 2026-10-29 — dependency versions and the Phoenix edge; see
   [Amendment](#amendment-2026-10-29--dependency-versions-and-the-phoenix-edge). 2026-10-31 — the prompt format (D7) and
-  where a version is published; see [Built](#built-2026-10-31-agent-versions)
+  where a version is published; see [Built](#built-2026-10-31-agent-versions). 2026-12-03 — agent-to-agent delegation
+  (decision D6) is allowed, bounded; see [Amendment](#amendment-2026-12-03--bounded-delegation-d6)
 - **Related:** [ADR 0009](0009-strangler-and-bpmn-are-first-party.md) (first-party platform extensions),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation),
   [ADR 0057](0057-actions-declare-their-effects.md) (effects),
@@ -98,7 +99,7 @@ Scope a durable agent runtime is sometimes given, and where it goes here instead
 |---|---|
 | Conversation memory | the run's append-only step journal; no separate memory store |
 | Governed memory namespaces, embeddings and retrieval | deferred; pgvector is enabled and unused |
-| Agent-to-agent delegation and multi-agent routing | refused for now ("never agent → agent", `lib/ash_enterprise/agents.ex`); a later amendment may allow bounded child runs with a toolset subset and a budget carved from the root run |
+| Agent-to-agent delegation and multi-agent routing | allowed, bounded, from 2026-12-03 (D6): child runs with a narrowed toolset and a budget carved from the root run; see [Amendment](#amendment-2026-12-03--bounded-delegation-d6). An omp session still never prompts an agent (`lib/ash_enterprise/agents.ex`) |
 | Provider-specific integration packages | not part of this package; integrations reach governed invocation through the host |
 | Evaluation suites and release manifests | host resources ([ADR 0058](0058-agent-quality-and-releases.md)) |
 | Workers and process coordination | none; ash_oban generates workers from host triggers, and ash_bpmn stays the coordinator |
@@ -384,3 +385,40 @@ so one shred reaches them all ([ADR 0024](0024-audit-retention-and-erasure.md)).
 - **Tests.** Durability tier: `test/ash_enterprise/bridge/workflow_waits_for_agent_waiting_for_human_test.exs` (a kill at
   each hop; a finish before the wait and a duplicate finish advance once; cancelling the instance; the timeout).
   Battery: `battery/test/base_integration/process_agent_run_test.exs` (scenario 9).
+
+## Amendment, 2026-12-03 — bounded delegation (D6)
+
+Decided by Luke on 2026-12-03. D6 was settled on 2026-10-23 as "Phase 6, by amendment of this ADR"; this is that
+amendment, brought forward for a native agent engine built on `ash_agent`. The limits below follow published results
+on recursive language models: on a code-QA benchmark every level of recursion past the first lowered accuracy (66.0,
+56.0, 54.0, 44.0 by depth).
+
+**An agent may start a child run, through a governed `delegate` tool, within these bounds.**
+
+- **What a child is.** A run of a *published* agent version, narrowed at start: its tools are a subset of both its own
+  pinned toolset and the parent's effective toolset, its write scope is within the parent's, and its instructions are
+  filled from the version's declared variables. A narrowing only removes authority, so it needs no publish and no
+  second administrator; the narrowed spec (the tools' digest, the scope, the variables and the decision that chose
+  them) is recorded on the child run. Anything that needs *more* authority than the parent has is a draft and a
+  proposal, never a runtime child.
+- **Depth.** One by default. A tool-free model query (no tools, no writes) is not a child run and is allowed at any
+  depth. A second level is allowed only under a published coordinator version whose children are read-only. Never
+  deeper.
+- **Budget.** The holds this ADR built for run budgets are keyed so a child holds on its root's row; a child is
+  granted at most 40% of what remains, and the parent keeps at least 40%. The unit widens from tokens (D14) to four
+  meters: prompt tokens, output tokens, tool calls, and a deadline. Exhaustion is F8 as before, on the child.
+- **Approvals do not travel.** A child's tool calls are approved as any run's are, by a person on the invocation's
+  approval task. A parent never approves its child's calls, a child never approves its parent's, and the `delegate`
+  call is itself a governed invocation that the Gate rules on.
+- **What comes back.** A typed envelope: status, a short summary, claims that point at handles (tool results, files,
+  child steps) rather than copies, artifacts, the checks the child ran, and the budget it used. The child runs a
+  self-check before it returns.
+- **Concurrency.** Children that only read may run alongside each other; children that write run one at a time.
+- **Cancellation.** Cancelling a run cancels its children (the gap recorded under "a process waits for an agent").
+- **Telemetry.** A child's trace is a child of its parent's span, with one correlation id across the tree.
+- **Unchanged.** An omp session (`AshEnterprise.Agents`) still exposes reads only and never prompts an agent; the
+  no-nesting rule in that module's documentation stands for omp. Delegation exists only between `ash_agent` runs,
+  through the `delegate` tool.
+
+Not built yet: the package work (a parent reference on the run, narrowing verified at start, the `delegate` tool, the
+four meters) lands in `ash_agent` first, then this repository instantiates it.
