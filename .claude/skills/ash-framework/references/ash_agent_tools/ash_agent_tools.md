@@ -179,6 +179,7 @@ For agents without code execution:
 - `mix ash_agent.can MyApp.Order approve --actor MyApp.User:8e1c-...` — Answers can <actor> perform <action>? as JSON, without executing (also `--actor none`, `--actor record`, `--record ID`, optional JSON params)
 - `mix ash_agent.search TERM [--kind KIND]...` — Searches symbols across loaded Ash resources as JSON; prints `{"query","kinds","count","results"}`
 - `mix ash_agent.context lib/my_app/accounts/post.ex:42` — Describes the Ash context at a file position as JSON (also accepts the two-argument `PATH LINE` form)
+- `mix ash_agent.references MyApp.Post title [--kind KIND]` — Prints what refers to a resource's field or action, as JSON: the accepting actions, relationships and code interfaces, and the references loaded extensions declare (A2UI columns, tables and row actions, JSON:API routes and options, GraphQL operations and options, ash_ai tools, strangler mappings and keys), each with its kind, referring module and source location. A declaration that could not be read is listed under `unreadable`, never dropped. An unknown name, or a name that is both a field and an action without `--kind`, is an error
 - `mix ash_agent.manifest [--out FILE]` — Writes the semantic manifest of the compiled application as JSON: its resources, actions, policies, A2UI surfaces and row actions, and journeys, as RFC v0 symbols with their digests, in canonical JSON (two runs over the same code write the same bytes)
 - `mix ash_agent.diff OLD NEW` — Diffs two semantic-manifest JSON files as JSON. Does not boot your application; pure file processing. A manifest of an unknown version, or one that is not JSON, is an error
 - `mix ash_agent.journeys [--surface S] [--id ID] | --touched OLD [--new NEW]` — Lists the declared journeys and their proof, or the journeys a change touches, as JSON. Per locale, `proven: {commit, run_id, locale, browser}` or `not_proven: [reasons]`; with `--touched`, the journeys a change since the manifest OLD touches, each with the changed symbols that tie it (the optional `ash_journeys` tooling for the list)
@@ -695,7 +696,9 @@ means.
 Read hits honestly: a hit means the *pattern* matched, and the tier is the
 pattern's certainty — judge context. #10 also covers atoms
 built by interpolation: `:"prefix_#{x}"` and `:'#{x}'` (`definite`), and
-quoted keyword or map keys such as `["#{x}": 1]` (`likely`). A #10 hit is
+quoted keyword or map keys such as `["#{x}": 1]` (`likely`), and the
+word-list sigil `~w(... #{x} ...)a` with any delimiter, on one line or
+several (`definite`, reported on the line it opens on). A #10 hit is
 never baselined: rewrite the code to keep the value a string, or use
 `String.to_existing_atom/1` or a fixed allow-list. This repository's
 `scripts/iron-laws.sh` fails when its baseline lists one.
@@ -723,7 +726,7 @@ in the same hunk (removed lines are skipped); a hit on the first line of a
 hunk has no line above in the diff, so only a marker on its own line counts
 there, which happens with `git diff -U0`.
 It covers the interpolated-atom detectors only: the `String.to_atom` family
-cannot be marked. Those two detectors also skip files with a `test/`
+cannot be marked. Those detectors also skip files with a `test/`
 directory in their path (in a diff, the hunk's `+++` path); a snippet has no
 path and is judged in full.
 

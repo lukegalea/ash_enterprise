@@ -98,8 +98,12 @@ and `ash_evidence` refuse any law-10 baseline entry the same way.
 ### Interpolated atoms and the compile-time marker
 
 Law #10 also flags an atom built by interpolation: `:"prefix_#{x}"` and
-`:'#{x}'` (definite), and a quoted keyword or map key such as `["#{x}": 1]`
-(likely). Such an atom built at runtime from a value is the same denial of
+`:'#{x}'` (definite), a quoted keyword or map key such as `["#{x}": 1]`
+(likely), and the word-list sigil `~w(... #{x} ...)a` (definite): lowercase
+`~w` interpolates and the `a` modifier makes each word an atom. Every sigil
+delimiter counts, and a sigil may span lines; the hit, and the place for a
+marker, is the line it opens on. `~W(...)a` and `~w(foo bar)a` interpolate
+nothing and are not hits. Such an atom built at runtime from a value is the same denial of
 service as `String.to_atom/1`. Fix it: keep the value a string, match the
 fixed set with explicit clauses or a map, or use `String.to_existing_atom/1`
 when the atom provably exists.
@@ -127,8 +131,8 @@ job or any other input is fixed, not marked. It never excuses
 `String.to_atom/1`, `List.to_atom/1`, `:erlang.list_to_atom/1` or
 `:erlang.binary_to_atom/2`.
 
-Files under any `test/` path are exempt from the two interpolated-atom
-detectors, because a test builds atoms from input it wrote itself. The
+Files under any `test/` path are exempt from the interpolated-atom and
+`~w(...)a` detectors, because a test builds atoms from input it wrote itself. The
 `String.to_atom` family still fires there.
 
 ### Adding to the baseline
