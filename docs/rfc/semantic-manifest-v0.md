@@ -519,7 +519,7 @@ Design notes:
   covers named entities; unnamed ones fall back to **declaration ordinal within the section**, and
   the schema requires `id_stability: "ordinal"` on those symbols so consumers know the id is
   position-dependent. Policy order is semantically significant in Ash anyway (the grant union in
-  `lib/ash_enterprise/security/policies.ex` depends on it), so an ordinal is not arbitrary.
+  `AshPlatform.Security.Policies` depends on it), so an ordinal is not arbitrary.
 - **Domains own code-interface ids.** The generated function lives on the domain module, so its id
   is rooted at the domain, with a `target_action` relation pointing back at the resource's action.
 
