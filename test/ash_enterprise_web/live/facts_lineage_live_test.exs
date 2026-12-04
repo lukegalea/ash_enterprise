@@ -91,7 +91,7 @@ defmodule AshEnterpriseWeb.FactsLineageLiveTest do
     assert Enum.any?(component_ids(messages), &String.contains?(&1, "lineage"))
     assert Enum.all?(kinds(rows), &(&1 == "step"))
 
-    summaries = Enum.map(rows, & &1["summary"])
+    summaries = for %{"summary" => summary} <- rows, is_binary(summary), do: summary
     # admission: the banding's band and rules
     assert Enum.any?(summaries, &(&1 =~ "band admit"))
     # the decision and the rule it matched
@@ -99,10 +99,11 @@ defmodule AshEnterpriseWeb.FactsLineageLiveTest do
     # the band table is certified
     assert Enum.any?(summaries, &(&1 =~ "band table certified"))
     # the judgment, its instrument, and its atoms
-    assert Enum.any?(rows, &((&1["plan"] || "") =~ "commit_message_imperative"))
+    assert Enum.any?(summaries, &(&1 =~ "answer to judgment:"))
+    assert Enum.any?(rows, &((&1["plan"] || "") =~ "#{ctx.definition.key}@1"))
     assert Enum.any?(summaries, &(&1 =~ "answered by"))
 
-    atom_rows = Enum.filter(rows, &(&1["from"] =~ "/addressed_atom/"))
+    atom_rows = Enum.filter(rows, &((&1["from"] || "") =~ "/addressed_atom/"))
     assert length(atom_rows) == length(chain.document.atom_ids)
 
     refute inspect(rows) =~ "Fix the bug"
