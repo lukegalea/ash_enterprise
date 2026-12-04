@@ -297,15 +297,24 @@ Only a synthetic tenant's answers go to the judge (S1-79, decision 6).
   `record_judged`, which recomputes `summary["judged"]` and each case result's `scores` from the admitted facts
   (`"grading": {"status": "graded", "judged", "judge_errors"}`). A model error admits nothing, so that pair stays
   `unknown`, and the job fails so a retry asks only those pairs; a pair already admitted, or already judged and
-  banded on unchanged text, is never judged again. An instrument that cannot be identified judges nothing
-  (`"failed"`, `instrument_unavailable`).
+  banded on unchanged text, is never judged again. An instrument that cannot be identified judges nothing.
+- **A grading that does not finish (S1-107).** Every attempt records what it did. `"graded"` means the judge
+  answered every pending pair. A failed attempt records `"retrying"` while Oban will try again and `"errored"` on
+  its last attempt, with the `reason` (`judge_errors`, `instrument_unavailable`, `exception`), `attempt` and
+  `max_attempts`; an attempt that raises records its exception's module, then raises again. Only `"graded"` can read
+  as a pass: under `"pending"`, `"retrying"` or `"errored"` a decided violation still fails the report, and
+  anything else is `unmeasured` with `grading_pending`, `grading_retrying` or `grading_errored`. Under `"errored"`
+  each score that reads unknown says `grading_errored` and keeps the facts table's reason in `fact_reason`; a pair a
+  fact decided keeps its reading. A job that never gets to record (its node died on the last attempt, or it was
+  cancelled before it ran) leaves `"pending"` or `"retrying"`, which is never a pass either.
 - **Anywhere else.** Nothing is enqueued, no fact is read and no model is called: every score is `unknown` with
   `not_evaluation_tenant` (or `no_evaluation_tenant`), and the report is `unmeasured` for that reason, with
   `"grading": {"status": "not_graded", "reason": ...}`. A job whose tenant stopped being the evaluation tenant
   records the same and is cancelled.
 - **Tests.** `test/ash_enterprise/quality/evaluation_grading_test.exs`: graded in the evaluation tenant; not
   graded in another tenant, nor with none designated; a model error leaves the scores unknown; a second run of the
-  job records no second judgment; the release gate and `SuiteGate` read the same before and after grading.
+  job records no second judgment; the release gate and `SuiteGate` read the same before and after grading; a job
+  out of attempts, a raise, a partly graded run and a retry that succeeds each read as above.
 
 ## Built, 2026-11-05: release manifests
 

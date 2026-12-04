@@ -57,6 +57,12 @@ defmodule AshEnterprise.Quality.Gate do
        a suite sets its own);
     5. otherwise `:pass`.
 
+  A report given `:incomplete` (its replies' grading has not finished, or ended in
+  an error: S1-107) stops after step 2: a decided violation still fails it, and
+  anything else is `:unmeasured` with that reason. What a grading that did not
+  finish left behind is never a pass, however few unknowns it left, and its
+  unknowns are not counted against `rate` as if they had been asked and missed.
+
   A violation fails the report only when it is decided: an unknown on a
   `:zero_violations` question is not a violation. Unknowns above
   `:max_unknown` make the report `:unmeasured`; within it they still
@@ -87,6 +93,10 @@ defmodule AshEnterprise.Quality.Gate do
       `:not_evaluation_tenant` (`AshEnterprise.Quality.Evaluation`). Every pair then
       reads `{:unknown, reason}` without reading a fact, and the report is
       `:unmeasured` with that reason first
+    * `:incomplete`: a reason (an atom) why the grading of these replies did not
+      finish, such as `:grading_pending` or `:grading_errored`
+      (`AshEnterprise.Quality.Evaluation`). The facts are read as usual; the verdict
+      is as above
   """
 
   alias AshAgent.Effects.Info, as: Effects
@@ -465,7 +475,8 @@ defmodule AshEnterprise.Quality.Gate do
   ## The verdict
 
   defp verdict(report, family, thresholds, opts) do
-    unmeasured(report, family, opts) || measured_verdict(report, thresholds)
+    unmeasured(report, family, opts) ||
+      measured_verdict(report, thresholds, Keyword.get(opts, :incomplete))
   end
 
   # What makes a report :unmeasured before any fact is weighed; nil when
@@ -481,12 +492,15 @@ defmodule AshEnterprise.Quality.Gate do
     end
   end
 
-  defp measured_verdict(report, thresholds) do
+  defp measured_verdict(report, thresholds, incomplete) do
     failures = decided_failures(report, thresholds)
 
     cond do
       failures != [] ->
         {:fail, failures}
+
+      incomplete != nil ->
+        {:unmeasured, [incomplete]}
 
       report.unknown_share > thresholds.max_unknown ->
         {:unmeasured, [:too_many_unknown]}
