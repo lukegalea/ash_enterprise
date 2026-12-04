@@ -55,7 +55,7 @@ defmodule AshEnterprise.Repo.Migrations.AgentMissions do
             column: :id,
             name: "exec_agent_missions_agent_version_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           ),
           null: false
