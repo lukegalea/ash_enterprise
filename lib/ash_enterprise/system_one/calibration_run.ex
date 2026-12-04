@@ -79,7 +79,8 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
 
     # What an agent calls (and the `request_band_table_certification` tool): a request
     # for `certify_and_publish`, waiting on a person.
-    action :request_certification, :map do
+    # Typed, so the tool publishes its MCP outputSchema.
+    action :request_certification, AshEnterprise.Execution.InvocationRequest do
       description """
       Ask for a family's proposed band table to be certified and published. Nothing changes
       until a Judgment certifier approves it; it then runs as you. Without record_id, the

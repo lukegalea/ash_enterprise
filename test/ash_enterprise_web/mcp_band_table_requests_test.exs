@@ -71,6 +71,13 @@ defmodule AshEnterpriseWeb.McpBandTableRequestsTest do
 
         properties = schema["properties"]["input"]["properties"] || schema["properties"]
         assert Enum.sort(Map.keys(properties)) == inputs
+
+        # The result is the request (ADR 0046): its shape is published.
+        assert %{"outputSchema" => %{"type" => "object", "properties" => output}} =
+                 Enum.find(tools, &(&1["name"] == name))
+
+        assert Enum.sort(Map.keys(output)) ==
+                 ~w(approval_url error_code failure_class invocation_id status target)
       end
     end
   end
@@ -94,6 +101,16 @@ defmodule AshEnterpriseWeb.McpBandTableRequestsTest do
              } = result
 
       assert approval_url =~ "/app/r/approvals/"
+
+      schema =
+        build_conn()
+        |> mcp(ctx.user, %{"jsonrpc" => "2.0", "id" => 1, "method" => "tools/list"})
+        |> json_response(200)
+        |> get_in(["result", "tools"])
+        |> Enum.find(&(&1["name"] == "request_band_table_certification"))
+        |> Map.fetch!("outputSchema")
+
+      assert {:ok, _} = JSV.validate(result, JSV.build!(schema))
 
       row = Execution.get_invocation!(id, Keyword.put(oban(ctx), :load, [:args]))
       assert row.invocation_key == "certify:#{run.id}"

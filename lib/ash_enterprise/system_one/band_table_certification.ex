@@ -92,7 +92,8 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
 
     # What an agent calls (and the `request_band_table_revocation` tool): a request for
     # `revoke`, waiting on a person.
-    action :request_revocation, :map do
+    # Typed, so the tool publishes its MCP outputSchema.
+    action :request_revocation, AshEnterprise.Execution.InvocationRequest do
       description """
       Ask for the certification of a family's band table at one version to be revoked.
       Nothing changes until a Judgment certifier approves it; it then runs as you. Asking

@@ -29,14 +29,21 @@ defmodule AshEnterprise.SystemOne do
   # an invocation of the governed target and changes nothing. Certifying and revoking
   # stay a person's act, a Judgment certifier's approval (or their own click on
   # `/app/judgments`), after which the target runs as the requester.
+  #
+  # Each result is an `AshEnterprise.Execution.InvocationRequest`, so MCP clients are
+  # given its shape (ADR 0046).
   tools do
     tool :request_band_table_certification,
          AshEnterprise.SystemOne.CalibrationRun,
-         :request_certification
+         :request_certification do
+      output_schema? true
+    end
 
     tool :request_band_table_revocation,
          AshEnterprise.SystemOne.BandTableCertification,
-         :request_revocation
+         :request_revocation do
+      output_schema? true
+    end
   end
 
   resources do
