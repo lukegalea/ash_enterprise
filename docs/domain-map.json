@@ -44,17 +44,19 @@
       "plane": "platform",
       "mission": "The base resource and its inherited concerns; the cross-substrate battery proving the seams.",
       "packages": [
+        "ash_platform",
         "battery"
       ],
       "adrs": [
         4,
         52,
-        59
+        59,
+        87
       ],
       "terms": [
         {
           "term": "base resource",
-          "definition": "Every resource uses AshEnterprise.Platform.Resource; opting out is explicit and greppable, never silent."
+          "definition": "Every resource uses AshEnterprise.Platform.Resource, this application's declaration of the ash_platform base; opting out is explicit and greppable, never silent."
         },
         {
           "term": "ActorContext",
@@ -104,7 +106,9 @@
       "domain": "AshEnterprise.Security",
       "plane": "platform",
       "mission": "Authorization as data: (role, privilege, depth) grants as a pure union; the automation principal and its grants.",
-      "packages": [],
+      "packages": [
+        "ash_platform"
+      ],
       "adrs": [
         3,
         23,
@@ -1569,6 +1573,16 @@
         "business-events"
       ],
       "role": "SourceRecord landing + chained event ledger."
+    },
+    {
+      "package": "ash_platform",
+      "repo": "lukegalea/ash_platform",
+      "kind": "first-party",
+      "context": [
+        "platform",
+        "security"
+      ],
+      "role": "The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087)."
     },
     {
       "package": "ash_mdm",

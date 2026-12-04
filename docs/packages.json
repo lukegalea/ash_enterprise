@@ -109,6 +109,29 @@
       "carry": "The host instantiates every resource on its own base, so a fragment change upstream is a host migration here. lib/ names it in more files than any other first-party package."
     },
     {
+      "name": "ash_platform",
+      "module": "AshPlatform",
+      "repo": "https://github.com/lukegalea/ash_platform",
+      "purpose": "The platform base: the base resource builder and its platform section (ownership, provenance, lifecycle, optimistic lock, tenancy, audit and soft delete), the grant union's checks and policy set, the actor context machinery and the system-actor catalogue. The host declares its base, system actors and actor context, and keeps every concrete resource.",
+      "used_for": "AshEnterprise.Platform.Resource, AshEnterprise.Platform.SystemActor and AshEnterprise.Security.ActorContext declare this application's base through it; every platform resource uses that base.",
+      "adr": "0087",
+      "declared": "direct",
+      "only": null,
+      "ref": "dd2552761375b4115f062bdb2d7e7f95102beb09",
+      "version": "0.1.0",
+      "stated_status": null,
+      "maturity": "used-and-tested-here",
+      "battery": true,
+      "distribution": "git only",
+      "builds_on": [
+        "ash",
+        "spark"
+      ],
+      "hex_name": "free (checked on hex.pm 2026-12-03).",
+      "hex_path": "No git dependencies of its own.",
+      "carry": "Every resource here inherits its base from it, so a change to the base upstream can be a host migration here, generated with mix ash.codegen."
+    },
+    {
       "name": "ash_signatures",
       "module": "AshSignatures",
       "repo": "https://github.com/lukegalea/ash_signatures",

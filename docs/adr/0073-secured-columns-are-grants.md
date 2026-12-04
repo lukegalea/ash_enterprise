@@ -25,7 +25,7 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
 **A secured column is granted like a row: by a privilege a role holds at a depth.**
 
 1. `AshEnterprise.Platform.Resource` takes `secured_fields: [:field, ...]`. For each field the base writes a field
-   policy that authorizes through `{AshEnterprise.Security.Checks.RoleGrant, field: name}`, plus
+   policy that authorizes through `{AshPlatform.Security.Checks.RoleGrant, field: name}`, plus
    `field_policy :* do authorize_if always() end`. No `forbid_if`: a column is reached by a grant or not at all, and
    the grants stay a union.
 2. The privilege catalogue (`Platform.Seeder`, rewritten at every boot) writes one `:read` privilege per secured column,
@@ -60,7 +60,7 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
    > Consequences scans only the calculations and aggregates the application declares; one built by the code that reads
    > returned the value to a reader without the grant. `SecuredFieldRefs` walks a load as it walks a sort, and the
    > refusal names the column.
-7. `AshEnterprise.Platform.Verifiers.SecuredFields` refuses a name that is not an attribute, the primary key (Ash shows
+7. `AshPlatform.Verifiers.SecuredFields` refuses a name that is not an attribute, the primary key (Ash shows
    it to everyone), an ownership or tenant column (authorization reads them), a column that is not `sensitive?` (the
    audit log keeps every other changed value, and is read through a row grant), and a resource that also declares
    field policies of its own. `LinkedAccount` keeps its hand-written policy, which is a different rule (visible only through

@@ -97,7 +97,7 @@ defmodule AshEnterprise.Erasure.ErasePersonTest do
         acting = %{
           principal
           | id: ctx.operator.user.id,
-            __ash_enterprise_context__: context
+            __ash_platform_context__: context
         }
 
         assert {:error, %Ash.Error.Forbidden{}} = erase(ctx, ctx.address, acting)

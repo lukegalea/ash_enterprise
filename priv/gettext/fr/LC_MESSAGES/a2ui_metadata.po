@@ -1107,7 +1107,7 @@ msgid "Direct reports"
 msgstr "Subordonnés directs"
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Direct user and team"
 msgstr "Utilisateur et équipe directs"
 
@@ -3667,7 +3667,7 @@ msgid "Team membership"
 msgstr "Appartenance à l’équipe"
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Team privileges only"
 msgstr "Privilèges d’équipe uniquement"
 

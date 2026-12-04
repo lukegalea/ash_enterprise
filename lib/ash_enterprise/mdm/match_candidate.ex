@@ -308,7 +308,7 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       authorize_if always()
     end
 
-    bypass AshEnterprise.Security.Checks.SystemActor do
+    bypass AshPlatform.Security.Checks.SystemActor do
       authorize_if always()
     end
 
@@ -320,14 +320,14 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
     # write grant on candidates covers the verdicts, never these. A positive
     # gate, like the person gate above, so the union below stays additive.
     policy action([:update, :record_verdict_ref, :record_second_opinion]) do
-      authorize_if AshEnterprise.Security.Checks.SystemActor
+      authorize_if AshPlatform.Security.Checks.SystemActor
     end
 
     policy always() do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
-      authorize_if AshEnterprise.Security.Checks.SharedWithActor
-      authorize_if AshEnterprise.Security.Checks.HierarchyGrant
-      authorize_if AshEnterprise.Security.Checks.SelfService
+      authorize_if AshPlatform.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.SharedWithActor
+      authorize_if AshPlatform.Security.Checks.HierarchyGrant
+      authorize_if AshPlatform.Security.Checks.SelfService
     end
   end
 

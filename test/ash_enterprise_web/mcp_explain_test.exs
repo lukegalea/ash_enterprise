@@ -23,7 +23,6 @@ defmodule AshEnterpriseWeb.McpExplainTest do
   alias AshEnterprise.Flags
   alias AshEnterprise.Provenance
   alias AshEnterprise.Provenance.Why
-  alias AshEnterprise.Security.Impersonation
   alias AshEnterprise.Test.AssistantFixtures, as: F
 
   @title "SYNTHETIC-TITLE the sentence only the page may show"
@@ -218,7 +217,7 @@ defmodule AshEnterpriseWeb.McpExplainTest do
       # a person in `by` and a person in `on_behalf_of`.
       task =
         Task.capture!("SYNTHETIC-TITLE the impersonated write", %{},
-          actor: Impersonation.acting_as(subject.actor, operator.user.id),
+          actor: AshPlatform.Attribution.acting_as(subject.actor, operator.user.id),
           tenant: admin.tenant,
           authorize?: false
         )
@@ -309,7 +308,7 @@ defmodule AshEnterpriseWeb.McpExplainTest do
             expires_on: ~D[2030-01-31],
             clinician_id: clinician.id
           },
-          actor: Impersonation.acting_as(writer.actor, operator.user.id),
+          actor: AshPlatform.Attribution.acting_as(writer.actor, operator.user.id),
           tenant: admin.tenant,
           authorize?: false
         )

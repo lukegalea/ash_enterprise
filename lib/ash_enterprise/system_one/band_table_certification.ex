@@ -150,14 +150,14 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
     end
 
     policy action([:read, :certified]) do
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
 
     # Whether a published table is certified is asked from every tenant that bands
     # through it; the answer is status and time only (see the moduledoc).
     policy action(:for_definition) do
       authorize_if AshEnterprise.SystemOne.Checks.PersonActor
-      authorize_if AshEnterprise.Security.Checks.SystemActor
+      authorize_if AshPlatform.Security.Checks.SystemActor
     end
   end
 end

@@ -1111,7 +1111,7 @@ msgid "Direct reports"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Direct user and team"
 msgstr ""
 
@@ -3681,7 +3681,7 @@ msgid "Team membership"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Team privileges only"
 msgstr ""
 

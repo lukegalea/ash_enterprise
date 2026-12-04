@@ -13,7 +13,7 @@ defmodule AshEnterprise.Security.Validations.BreakGlassTerms do
   use Ash.Resource.Validation
 
   alias AshEnterprise.Accounts.User
-  alias AshEnterprise.Security.{BreakGlassSession, Impersonation}
+  alias AshEnterprise.Security.BreakGlassSession
 
   @impl true
   def validate(changeset, _opts, context) do
@@ -64,7 +64,7 @@ defmodule AshEnterprise.Security.Validations.BreakGlassTerms do
   # An impersonating actor carries the subject's struct; the person at the keyboard is the
   # operator behind it, so it is no one who can open a session here.
   defp operator_id(actor) do
-    if Impersonation.impersonating?(actor), do: nil, else: actor_id(actor)
+    if AshPlatform.Attribution.on_behalf?(actor), do: nil, else: actor_id(actor)
   end
 
   defp actor_id(%User{id: id}), do: id

@@ -334,7 +334,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
 
   test "the buttons are the verdicts themselves, labelled; nothing is self-service" do
     # No wrapper actions: ash_a2ui labels the real updates.
-    assert AshEnterprise.Security.Checks.SelfService.actions(MatchCandidate) == []
+    assert AshPlatform.Security.Checks.SelfService.actions(MatchCandidate) == []
 
     labels = Map.new(AshA2ui.Info.action_settings(MdmStewardUI), &{&1.name, &1.label})
 

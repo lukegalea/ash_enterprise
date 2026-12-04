@@ -69,7 +69,7 @@ defmodule AshEnterprise.Security.Privilege do
       description ~S(The resource module this applies to, e.g. "AshEnterprise.Accounts.Team".)
     end
 
-    attribute :access_right, AshEnterprise.Security.Types.AccessRightType do
+    attribute :access_right, AshPlatform.Security.Types.AccessRightType do
       allow_nil? false
       public? true
     end
@@ -194,7 +194,7 @@ defmodule AshEnterprise.Security.Privilege do
   # and nobody else in the tenant. Every privilege on them is grantable at
   # `:basic` only — "I own it" — so no role, an Administrator's included,
   # reaches another user's rows, and hierarchy security does not widen them
-  # (`AshEnterprise.Security.Checks.HierarchyGrant`). Sharing a row stays the
+  # (`AshPlatform.Security.Checks.HierarchyGrant`). Sharing a row stays the
   # owner's own act (`SharedWithActor`).
   @owner_only [
     # A person's assistant history, which quotes their mail and Slack.
@@ -259,7 +259,7 @@ defmodule AshEnterprise.Security.Privilege do
     * its resource is operator-only (`operator_only?/1`), at any verb: reading another
       tenant's landings is the platform operator's alone;
     * its verb reaches an action the resource declares `changes_authority`
-      (`AshEnterprise.Security.ActionReach`), through `AccessRight.for_action_type/1`:
+      (`AshPlatform.Security.ActionReach`), through `AccessRight.for_action_type/1`:
       write on `UserRole` reaches `set_valid_until`, read on a resource reaches a generic
       action declared there;
     * its verb writes (`create`, `write`, `delete`, `assign` or `share`) a resource of the
@@ -308,10 +308,10 @@ defmodule AshEnterprise.Security.Privilege do
 
   defp privileged_verbs(resource) do
     reaching =
-      for name <- AshEnterprise.Security.ActionReach.changes_authority(resource),
+      for name <- AshPlatform.Security.ActionReach.changes_authority(resource),
           action = Ash.Resource.Info.action(resource, name),
           not is_nil(action),
-          do: AshEnterprise.Security.AccessRight.for_action_type(action.type)
+          do: AshPlatform.Security.AccessRight.for_action_type(action.type)
 
     writing =
       if Ash.Resource.Info.domain(resource) in @authority_domains, do: @writing_verbs, else: []
