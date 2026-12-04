@@ -54,30 +54,24 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
   def filter(actor, authorizer, opts) do
     context = ActorContext.for_actor(actor)
 
-    cond do
-      context.system? ->
-        false
-
-      is_nil(context.user_id) ->
-        false
-
-      not is_nil(context.automation) ->
-        false
-
-      authorizer.action.type == :read ->
-        user_id = context.user_id
-        key = Approval.key()
-
-        expr(
-          node_id == ^key and subject_type == ^@subject_type and status in [:open, :claimed] and
-            exists(requested_invocation, owner_id == ^user_id)
-        )
-
-      authorizer.action.type == :action ->
-        authorizer.action.name in Keyword.get(opts, :acts, [])
-
-      true ->
-        false
-    end
+    if person?(context), do: grant(context.user_id, authorizer.action, opts), else: false
   end
+
+  # Only a signed-in person, not the system and not an automation, is granted.
+  defp person?(context),
+    do: context.system? != true and not is_nil(context.user_id) and is_nil(context.automation)
+
+  defp grant(user_id, %{type: :read}, _opts) do
+    key = Approval.key()
+
+    expr(
+      node_id == ^key and subject_type == ^@subject_type and status in [:open, :claimed] and
+        exists(requested_invocation, owner_id == ^user_id)
+    )
+  end
+
+  defp grant(_user_id, %{type: :action, name: name}, opts),
+    do: name in Keyword.get(opts, :acts, [])
+
+  defp grant(_user_id, _action, _opts), do: false
 end
