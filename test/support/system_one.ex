@@ -685,3 +685,27 @@ defmodule AshEnterprise.SystemOne.TestSupport.FailingReqLLM do
   @doc "How many calls this process has made through the fake."
   def calls, do: Process.get({__MODULE__, :calls}, 0)
 end
+
+defmodule AshEnterprise.SystemOne.TestSupport.PartlyFailingReqLLM do
+  @moduledoc """
+  A ReqLLM stand-in for a model runtime that goes down partway through a grading:
+  it answers as `FakeReqLLM` for the first `answer_first/1` calls in the calling
+  process, then fails every call as `FailingReqLLM` does.
+  """
+
+  alias AshEnterprise.SystemOne.TestSupport.{FailingReqLLM, FakeReqLLM}
+
+  @doc "Answer the next `n` calls in this process, then fail."
+  def answer_first(n), do: Process.put({__MODULE__, :left}, n)
+
+  def evaluate(model_spec, state, questions, opts) do
+    case Process.get({__MODULE__, :left}, 0) do
+      0 ->
+        FailingReqLLM.evaluate(model_spec, state, questions, opts)
+
+      left ->
+        Process.put({__MODULE__, :left}, left - 1)
+        FakeReqLLM.evaluate(model_spec, state, questions, opts)
+    end
+  end
+end
