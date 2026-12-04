@@ -670,9 +670,17 @@ end
 defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
   @moduledoc """
   Approvals — the human tasks waiting on the actor (or one of their teams),
-  oldest first, with what each is about. Approve / Reject decide the task
-  through the process engine (`HumanTask.approve` / `.reject`, which check
-  candidacy first); Reject asks for an optional comment. On a request an
+  grouped by step (the task's `name`), each group with its count and its
+  newest task first, with what each is about. Approve / Reject decide the
+  task through the process engine (`HumanTask.approve` / `.reject`, which
+  check candidacy first), each asking for an optional comment. Select page
+  and the bulk Approve / Reject decide every selected task of a group at
+  once, with one comment recorded on each: every task is decided through
+  the same action, as the reader, and one they may not decide is refused
+  and reported while the rest go through. Under "Requested by me" the
+  reader withdraws requests of theirs that still wait, one or many, with
+  one reason (`HumanTask.cancel_request`: the recovery surface's cancel,
+  whose grants decide). On a request an
   agent or a person made (an invocation), the detail carries its review
   packet (`AshEnterprise.Execution.ReviewPacket`): what would run, with what,
   the digest approved, whether that still binds, the evidence and decisions
@@ -703,9 +711,21 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       # "Requested by me" sits beside it.
       label "approval"
       fields [:subject_label, :status, :subject_outline, :name, :waiting_since, :routing_label]
-      read_action :awaiting_me
+      # Newest first within each group; ACP and the assistant number
+      # `:awaiting_me`, oldest first.
+      read_action :awaiting_me_newest
       row_actions [:approve, :reject, :request_info, :answer, :resolve]
+      # Many tasks of one kind are decided together: each selected task runs
+      # the same action as the reader, with the one comment asked for.
+      bulk_actions [:approve, :reject]
       select_context :task
+
+      # One group per step, so a long queue of one kind of task is one
+      # group to clear, not a page of rows to scan.
+      sections do
+        scope_by :name
+        from_rows? true
+      end
 
       row_layout do
         title :subject_label
@@ -724,6 +744,8 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       description "What you asked for that still waits on a decision, and whom it waits on."
       fields [:subject_label, :standing_status, :name, :waiting_since]
       read_action :requested_by_me
+      row_actions [:cancel_request]
+      bulk_actions [:cancel_request]
       select_context :task
     end
 
@@ -772,9 +794,24 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     # id that is not theirs would get a bare "request failed" instead of the
     # action's Forbidden (AcpLowPrivilegeTest). A claimed task is its
     # holder's alone to decide; `DecideTask` refuses everyone else.
+    # One comment, optional, recorded on the task (or, from the bulk
+    # toolbar, on every selected task).
+    action :approve do
+      prompt_fields [:comment]
+      prompt_title "Approve — add a note for the record (optional)"
+    end
+
     action :reject do
       prompt_fields [:comment]
       prompt_title "Reject — add a note for the record (optional)"
+    end
+
+    # The requester's own withdrawal, with a reason, recorded as the
+    # recovery surface's cancel.
+    action :cancel_request do
+      label "Cancel request"
+      prompt_fields [:reason]
+      prompt_title "Cancel — say why, for the record"
     end
 
     # Only an invocation's approval task asks; `DecideTask` refuses the rest

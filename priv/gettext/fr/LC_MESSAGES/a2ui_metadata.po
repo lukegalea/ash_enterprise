@@ -261,6 +261,11 @@ msgstr "Approbations"
 msgid "Approve"
 msgstr "Approuver"
 
+# review: machine claude-opus-5-5 2026-12-04
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Approve — add a note for the record (optional)"
+msgstr "Approuver : ajoutez une note pour le dossier (facultatif)"
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 msgid "Approved"
 msgstr "Approuvé"
@@ -439,6 +444,11 @@ msgstr "En attente d’un intervenant"
 msgid "Awaiting me"
 msgstr "En attente de moi"
 
+# review: machine claude-opus-5-5 2026-12-04
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "Awaiting me newest"
+msgstr "En attente de moi, les plus récentes"
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:outcome_reason"
 msgid "Backend error"
@@ -569,6 +579,17 @@ msgstr "Provient de"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Cancel"
 msgstr "Annuler"
+
+# review: machine claude-opus-5-5 2026-12-04
+#: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Cancel request"
+msgstr "Annuler la demande"
+
+# review: machine claude-opus-5-5 2026-12-04
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Cancel — say why, for the record"
+msgstr "Annuler : indiquez pourquoi, pour le dossier"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:136
 msgid "Cancelled"
@@ -2192,6 +2213,7 @@ msgstr "Mes tâches"
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
@@ -2777,6 +2799,7 @@ msgstr "Lectures"
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:151
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:282
 msgid "Reason"
@@ -3532,6 +3555,11 @@ msgstr "Bloqué"
 msgid "Stalled reviews"
 msgstr "Revues bloquées"
 
+# review: machine claude-opus-5-5 2026-12-04
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Standing status"
+msgstr "État de la situation"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Start"
 msgstr "Démarrer"
@@ -3623,6 +3651,11 @@ msgstr "Sujet"
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgid "Subject id"
 msgstr "Identifiant du sujet"
+
+# review: machine claude-opus-5-5 2026-12-04
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Subject label"
+msgstr "Libellé du sujet"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Submit"
