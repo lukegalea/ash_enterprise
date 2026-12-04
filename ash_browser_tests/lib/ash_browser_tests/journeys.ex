@@ -367,8 +367,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp id_string(id) when is_atom(id) and not is_nil(id), do: Atom.to_string(id)
     defp id_string(_not_an_id), do: nil
 
-    # The tag key `:"key=id"`, made at compile time from the host's own
-    # declarations, never from input.
+    # The tag key `:"key=id"`. ExUnit tag keys are atoms; `tags/2` runs in the
+    # body of the generated test module, so the set is fixed when it compiles.
+    # law-10: compile-time — test module body over the declared purposes and metadata ids
     defp id_tag(key, id), do: :"#{key}=#{id}"
 
     @typedoc "A journey and locale whose approved run does not prove it, and why."
