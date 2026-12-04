@@ -48,8 +48,8 @@ legacy** — and land the elegance push as two mechanism refinements:
    (P4-S1). Closes the copy-gap by construction; deterministic on replay.
 2. **C2 (commended, host-side, permissive):** hosts MAY periodize the per-(subject, question)
    current-digest table; the `current_digests` read contract is unchanged and the system gains
-   as-of staleness, which the mutable-pointer shape cannot express. Reference implementation
-   landed vpm_poc `a950a4e` (P4-S2). The genuine v1 legacy was the host's mutable
+   as-of staleness, which the mutable-pointer shape cannot express. A reference implementation
+   landed in a downstream host (P4-S2). The genuine v1 legacy was the host's mutable
    current-digest pointer — and v2's embrace lands there, where it belonged all along.
 
 The queued RFC wording (C1's additive mechanism note, C2's MAY-sentence) is parked in
