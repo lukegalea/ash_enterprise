@@ -96,7 +96,7 @@ change its status in the same commit.
 | [0057](0057-actions-declare-their-effects.md) | Every action exposed to an agent, an editor or a process declares its effects | accepted (2026-10-23); the extension, its verifiers and the host's ACP readers built, the library resolvers and ash_ai annotations not built (2026-10-29) |
 | [0058](0058-agent-quality-and-releases.md) | Agent quality is measured in a host Quality domain, and a release is a gated, attested manifest | accepted (2026-10-23; amended 2026-10-31: a certified judgment family may gate); suites and effect-free runs built (2026-11-01) |
 | [0059](0059-version-number-is-an-optimistic-lock.md) | `version_number` is an optimistic lock; human-only and machinery-only actions narrow the bypasses | accepted; amended 2026-11-13: the check on a constant-projected version is `ash_strangler`'s |
-| [0060](0060-localization-through-gettext-and-library-catalogs.md) | Localization through Gettext and library-shipped catalogs | accepted, in progress |
+| [0060](0060-localization-through-gettext-and-library-catalogs.md) | Localization through Gettext and library-shipped catalogs | accepted, in progress; amended 2026-12-03: provisional machine translation is the default, with one review queue |
 | [0061](0061-judgment-surfaces-ship-with-the-package.md) | Judgment surfaces ship with ash_judgments; a host binds them to its own resources | accepted |
 | [0062](0062-planning-proposes-declarations-and-people-commit.md) | Planning proposes; declarations and people commit | accepted, not built (2026-11-05) |
 | [0063](0063-declared-operations-are-a-package.md) | Declared provider operations are a package (`ash_operations`); the credential registry is the reference | proposed (2026-11-06; registry connector and webhook ingress built) |
@@ -123,8 +123,10 @@ change its status in the same commit.
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
+| [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted, not built (2026-12-03) |
+| [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted, not built (2026-12-04) |
 
-Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress: its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
+Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress (amended 2026-12-03: machine translation ships provisionally and is reviewed through one queue): its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
 document, asking a person only what a requirement cannot yet decide, and measuring a wording or decision-table change
 against the documents already issued before a second person admits it. This repository does not issue documents yet,
@@ -147,6 +149,12 @@ passing run of the same version recorded. Built: the declaration and its verifie
 (`docs/journeys/`) and the in-app guide (`/guide <journey>`). Not built: the evidence and figure sinks, the agent
 tools and the Cucumber Messages export. It amends 0065: a span links a journey step to its audit rows, and the audit
 row is the proof.
+0087 is `accepted, not built (2026-12-03)`: the generic platform base moves into the public `ash_platform`
+package, the host declares its base, system actors and actor context through it, and no table moves.
+0088 is `accepted, not built (2026-12-04)`: each registry in this application that lists its own resources, domains,
+integrations or kinds becomes an extension point that a host supplies entries to, declared on the resource where the
+entry is about one resource and as configured modules behind a behaviour otherwise, one registry per change, with
+migrations staying with each host. None is converted yet.
 **0038–0047 are `accepted, not built (2026-09-28)`:** the decision is taken and none of it is built. A record with that
 status flips to plain `accepted` when its code lands, so `accepted` on its own keeps meaning code that exists.
 **0012–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to

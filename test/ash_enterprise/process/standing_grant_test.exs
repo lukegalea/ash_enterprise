@@ -30,9 +30,10 @@ defmodule AshEnterprise.Process.StandingGrantTest do
   alias AshEnterprise.Execution.{Identity, Invocation}
   alias AshEnterprise.Platform.{AutomationPrincipal, Correlation, SystemActor}
   alias AshEnterprise.Process.{ActionInvoker, RecipeAuthority}
-  alias AshEnterprise.Security.{ActionReach, ActorContext, AgentStartGrant}
+  alias AshEnterprise.Security.{ActorContext, AgentStartGrant}
   alias AshEnterprise.Test.{ActionSteps, DailyFixtures}
   alias AshEnterprise.Test.Execution.Authority, as: Grants
+  alias AshPlatform.Security.ActionReach
 
   @check_expiry """
   <?xml version="1.0" encoding="UTF-8"?>

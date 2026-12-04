@@ -62,6 +62,13 @@ repos opens `TEST_POOL_SIZE` connections, twice the scheduler count when it is u
 the default has held 97 of the cluster's 200. On a shared host, cap it and keep runs modest:
 `TEST_POOL_SIZE=8`, `ELIXIR_ERL_OPTIONS="+S 4"` and `--max-cases 4`. CI leaves it unset.
 
+**New strings.** A change that adds or edits user-visible text runs `mix gettext.extract --merge`, then
+`mix l10n.generate --locale fr` (ADR 0060, section 3 and its 2026-12-03 amendment). The task fills every
+empty message and marks it `# review: machine <model> <date>`; commit the catalogs with the change. Never
+wait for a translation review: a machine translation is served at once, and a fluent reviewer works through
+the one queue later (`mix l10n.review_queue`). `#, fuzzy` is for a changed source only. The catalog test
+fails on an empty message in a non-English catalog.
+
 ## 3. Open a pull request from a `ci/**` branch
 
 ```bash

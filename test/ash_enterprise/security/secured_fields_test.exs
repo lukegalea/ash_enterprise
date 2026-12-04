@@ -18,11 +18,11 @@ defmodule AshEnterprise.Security.SecuredFieldsTest do
   alias AshEnterprise.Credentialing.Credential
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Platform.Seeder
-  alias AshEnterprise.Platform.Verifiers.SecuredFields
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Security.Checks.RoleGrant
   alias AshEnterprise.Test.DailyFixtures
+  alias AshPlatform.Security.Checks.RoleGrant
+  alias AshPlatform.Verifiers.SecuredFields
   alias Spark.Dsl.Transformer
 
   @number_key "AshEnterprise.Credentialing.Credential#number"
@@ -673,7 +673,7 @@ defmodule AshEnterprise.Security.SecuredFieldsTest do
   end
 
   defp secured_fields_of(resource) do
-    if AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
+    if AshPlatform.SystemAttributes in Spark.extensions(resource),
       do: Spark.Dsl.Extension.get_opt(resource, [:platform], :secured_fields, []),
       else: []
   end

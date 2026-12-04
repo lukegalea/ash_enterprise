@@ -11,7 +11,7 @@
 msgid ""
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:155
+#: lib/ash_enterprise_web/live/launcher_live.ex:161
 #, elixir-autogen, elixir-format
 msgid "%{count} linked"
 msgid_plural "%{count} linked"
@@ -24,7 +24,7 @@ msgid "Actions"
 msgstr ""
 
 #: lib/ash_enterprise_web/components/layouts.ex:139
-#: lib/ash_enterprise_web/live/launcher_live.ex:512
+#: lib/ash_enterprise_web/live/launcher_live.ex:526
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
@@ -45,12 +45,12 @@ msgstr ""
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:290
+#: lib/ash_enterprise_web/live/launcher_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Calendar, lineage, time travel…"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:520
+#: lib/ash_enterprise_web/live/launcher_live.ex:534
 #, elixir-autogen, elixir-format
 msgid "Canvas"
 msgstr ""
@@ -65,59 +65,59 @@ msgstr ""
 msgid "Commands (ctrl+p)"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:510
+#: lib/ash_enterprise_web/live/launcher_live.ex:524
 #, elixir-autogen, elixir-format
 msgid "Console"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:518
+#: lib/ash_enterprise_web/live/launcher_live.ex:532
 #, elixir-autogen, elixir-format
 msgid "Domain diagram"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:273
+#: lib/ash_enterprise_web/live/launcher_live.ex:287
 #, elixir-autogen, elixir-format
 msgid "Everything you run in %{product}, one link away — signed in as %{email}."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:270
+#: lib/ash_enterprise_web/live/launcher_live.ex:284
 #, elixir-autogen, elixir-format
 msgid "Everything you run in %{product}, one link away."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:289
+#: lib/ash_enterprise_web/live/launcher_live.ex:303
 #, elixir-autogen, elixir-format
 msgid "Filter your apps"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:296
+#: lib/ash_enterprise_web/live/launcher_live.ex:310
 #, elixir-autogen, elixir-format
 msgid "From any page, ctrl k opens this list and ctrl p runs a command or asks the agent."
 msgstr ""
 
 #: lib/ash_enterprise_web/components/layouts.ex:136
-#: lib/ash_enterprise_web/live/launcher_live.ex:506
+#: lib/ash_enterprise_web/live/launcher_live.ex:520
 #, elixir-autogen, elixir-format
 msgid "Helper"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:504
+#: lib/ash_enterprise_web/live/launcher_live.ex:518
 #, elixir-autogen, elixir-format
 msgid "Helpers"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/launcher_live.ex:89
-#: lib/ash_enterprise_web/live/launcher_live.ex:267
+#: lib/ash_enterprise_web/live/launcher_live.ex:281
 #, elixir-autogen, elixir-format
 msgid "Key interfaces"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:507
+#: lib/ash_enterprise_web/live/launcher_live.ex:521
 #, elixir-autogen, elixir-format
 msgid "Legacy helper"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:521
+#: lib/ash_enterprise_web/live/launcher_live.ex:535
 #, elixir-autogen, elixir-format
 msgid "Live dashboard"
 msgstr ""
@@ -127,32 +127,32 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:389
+#: lib/ash_enterprise_web/live/launcher_live.ex:403
 #, elixir-autogen, elixir-format
 msgid "Morning brief"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:470
+#: lib/ash_enterprise_web/live/launcher_live.ex:484
 #, elixir-autogen, elixir-format
 msgid "My apps"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:392
+#: lib/ash_enterprise_web/live/launcher_live.ex:406
 #, elixir-autogen, elixir-format
 msgid "No morning brief yet"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:497
+#: lib/ash_enterprise_web/live/launcher_live.ex:511
 #, elixir-autogen, elixir-format
 msgid "Nothing is open to you yet. An administrator grants access by role."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:489
+#: lib/ash_enterprise_web/live/launcher_live.ex:503
 #, elixir-autogen, elixir-format
 msgid "Pinned from the agent chat."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:406
+#: lib/ash_enterprise_web/live/launcher_live.ex:420
 #, elixir-autogen, elixir-format
 msgid "Reading your day…"
 msgstr ""
@@ -183,7 +183,7 @@ msgstr ""
 msgid "Use system theme"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:472
+#: lib/ash_enterprise_web/live/launcher_live.ex:486
 #, elixir-autogen, elixir-format
 msgid "Views you composed in the agent chat and pinned. Only you see them."
 msgstr ""
@@ -747,17 +747,17 @@ msgstr ""
 msgid "Builders"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:367
+#: lib/ash_enterprise_web/live/launcher_live.ex:381
 #, elixir-autogen, elixir-format
 msgid "Could not search %{surfaces}. Try again, or open it and search there."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:299
+#: lib/ash_enterprise_web/live/launcher_live.ex:313
 #, elixir-autogen, elixir-format
 msgid "Enter on a licence number or a run id opens that record."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:310
+#: lib/ash_enterprise_web/live/launcher_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Everyone"
 msgstr ""
@@ -767,7 +767,7 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:356
+#: lib/ash_enterprise_web/live/launcher_live.ex:370
 #, elixir-autogen, elixir-format
 msgid "No app or record matches “%{query}”."
 msgstr ""
@@ -777,7 +777,7 @@ msgstr ""
 msgid "Operators"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:334
+#: lib/ash_enterprise_web/live/launcher_live.ex:348
 #, elixir-autogen, elixir-format
 msgid "Records"
 msgstr ""
@@ -787,12 +787,12 @@ msgstr ""
 msgid "Reviewers"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:301
+#: lib/ash_enterprise_web/live/launcher_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "Show the apps for"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:345
+#: lib/ash_enterprise_web/live/launcher_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "matched on %{field}"
 msgstr ""
@@ -1784,7 +1784,7 @@ msgctxt "sign-in divider between the password form and other ways in"
 msgid "or"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:454
+#: lib/ash_enterprise_web/live/launcher_live.ex:468
 #: lib/ash_enterprise_web/shell.ex:131
 #, elixir-autogen, elixir-format
 msgid "How do I…"
@@ -1808,4 +1808,104 @@ msgstr ""
 #: lib/ash_enterprise_web/shell.ex:125
 #, elixir-autogen, elixir-format
 msgid "Show me: %{title}"
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:199
+#, elixir-autogen, elixir-format
+msgid "Cancel this request"
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:191
+#, elixir-autogen, elixir-format
+msgid "Give the %{role} role to someone else"
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:137
+#, elixir-autogen, elixir-format
+msgid "Nobody can decide it now. Cancel this request and ask again."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:141
+#, elixir-autogen, elixir-format
+msgid "Nobody can decide it now. Once another person holds the %{role} role, cancel this request and ask again: a request keeps the approvers it was opened with."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:149
+#, elixir-autogen, elixir-format
+msgid "Nobody can decide it now. Once another person holds the %{role} role, or the small-team posture lets the person who asked decide it, cancel this request and ask again: a request keeps the approvers it was opened with."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:107
+#, elixir-autogen, elixir-format
+msgid "The approval posture changed after this was asked for. A request keeps the approvers it was opened with, and you are not one of them."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:127
+#, elixir-autogen, elixir-format
+msgid "The person who asked confirms it."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:121
+#, elixir-autogen, elixir-format
+msgid "Under the implementation posture the person who asked confirms it themselves."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:164
+#, elixir-autogen, elixir-format
+msgid "Waiting for a holder of the %{role} role"
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:161
+#, elixir-autogen, elixir-format
+msgid "Waiting for the person who asked"
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:159
+#, elixir-autogen, elixir-format
+msgid "Waiting: nobody can decide it"
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:99
+#, elixir-autogen, elixir-format
+msgid "You asked for this, and you do not hold the %{role} role, so another holder decides it."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:83
+#, elixir-autogen, elixir-format
+msgid "You asked for this. Another holder of the %{role} role always decides it, whatever the approval posture."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:91
+#, elixir-autogen, elixir-format
+msgid "You asked for this. Under the standard posture another holder of the %{role} role decides it."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:130
+#, elixir-autogen, elixir-format
+msgid "You do not hold the %{role} role, which decides this."
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:157
+#, elixir-autogen, elixir-format
+msgid "You may decide it"
+msgstr ""
+
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:114
+#, elixir-autogen, elixir-format
+msgid "Your decision would not hold: since this was asked for, the approval posture or your roles changed, and the rule in force no longer lets you decide it."
+msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:325
+#, elixir-autogen, elixir-format
+msgid "As of %{time}"
+msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:318
+#, elixir-autogen, elixir-format
+msgid "Live"
+msgstr ""
+
+#: lib/ash_enterprise_web/components/core_components.ex:312
+#, elixir-autogen, elixir-format
+msgid "Refreshes itself when the rows change"
 msgstr ""

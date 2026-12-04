@@ -699,6 +699,9 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
     end
 
     component :table do
+      # Named, as the surface's only table was by its record label, now that
+      # "Requested by me" sits beside it.
+      label "approval"
       fields [:subject_label, :status, :subject_outline, :name, :waiting_since, :routing_label]
       read_action :awaiting_me
       row_actions [:approve, :reject, :request_info, :answer, :resolve]
@@ -710,6 +713,33 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
         badge_text open: "Open", claimed: "Claimed"
         meta [:subject_outline, :name, :waiting_since, :routing_label]
         columns 2
+      end
+    end
+
+    # The approvals the reader asked for that still wait, and on whom
+    # (`HumanTask.requested_by_me`): where a requester finds their own request,
+    # including one four eyes keeps out of the table above.
+    component :table, :requested_by_me do
+      heading "Requested by me"
+      description "What you asked for that still waits on a decision, and whom it waits on."
+      fields [:subject_label, :standing_status, :name, :waiting_since]
+      read_action :requested_by_me
+      select_context :task
+    end
+
+    # Why the reader may not decide the selected approval, and, when nobody may,
+    # what would unblock it (`AshEnterprise.Execution.Approval.standing/3`, the
+    # rule the decision uses). Drawn only while they may not.
+    component :detail, :standing do
+      context :task
+      lead true
+      visible :standing_blocked
+
+      alert do
+        variant :warning
+        message :standing_note
+        link_href :standing_link
+        link_label :standing_link_label
       end
     end
 
@@ -787,6 +817,10 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     field :subject_outline do
       label "Outline"
+    end
+
+    field :standing_status do
+      label "Waiting on"
     end
 
     field :name do

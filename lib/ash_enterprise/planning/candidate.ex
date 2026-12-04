@@ -20,6 +20,17 @@ defmodule AshEnterprise.Planning.Candidate do
       through a governed invocation a person approves.
     * `read` is a self-service read bounded to the actor's own candidates.
 
+  ## Apply and preview
+
+  `apply` runs the package's apply (`AshPlanning.Changes.ApplyCandidate`) with the run's
+  model, `AshEnterprise.Planning.PersonalWeek`: the candidate re-read `FOR UPDATE`, the one
+  fence (`AshPlanning.Fence`: every input as it is now against the snapshot, on status,
+  version number and content hash, and an input that appeared or went missing), the writes as
+  the approving person, and the settlement of a refused apply (`mark_stale` by the machinery,
+  then `reject` by the person). `preview_status`, `preview_schedules` and
+  `preview_unschedules` are what applying it now would write, computed without writing
+  (`AshEnterprise.Planning.Calculations.Preview`).
+
   ## Ownership and sealing
 
   User-owned, and `propose` takes its owner and erasure scope from its run
@@ -66,9 +77,38 @@ defmodule AshEnterprise.Planning.Candidate do
 
     change AshEnterprise.Planning.Changes.StampExecutionContext
 
-    change AshEnterprise.Planning.Changes.ApplyCandidate,
-      on: [:update],
-      where: action_is(:apply)
+    change {AshPlanning.Changes.ApplyCandidate,
+            models: [AshEnterprise.Planning.PersonalWeek],
+            machinery_actor: {AshEnterprise.Platform.SystemActor, :oban, []},
+            unseal: {AshEnterprise.Planning.SnapshotBuilder, :unseal, []}},
+           on: [:update],
+           where: action_is(:apply)
+  end
+
+  calculations do
+    calculate :preview_status,
+              :atom,
+              {AshEnterprise.Planning.Calculations.Preview, part: :status} do
+      public? true
+      constraints one_of: [:ready, :stale, :decided, :no_preview, :erased, :unreadable]
+
+      description "Whether applying the candidate now has a preview, and why not when it has none."
+    end
+
+    calculate :preview_schedules,
+              :integer,
+              {AshEnterprise.Planning.Calculations.Preview, part: :schedules} do
+      public? true
+      description "How many tasks applying the candidate now would place. Nil without a preview."
+    end
+
+    calculate :preview_unschedules,
+              :integer,
+              {AshEnterprise.Planning.Calculations.Preview, part: :unschedules} do
+      public? true
+
+      description "How many tasks applying the candidate now would take off the calendar. Nil without a preview."
+    end
   end
 
   relationships do

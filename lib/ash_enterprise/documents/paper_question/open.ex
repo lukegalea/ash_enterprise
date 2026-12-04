@@ -3,7 +3,7 @@ defmodule AshEnterprise.Documents.PaperQuestion.Open do
   `PaperQuestion.open`: the questions the actor's own blocked runs recorded
   and the facts table still cannot answer (`AshEnterprise.Documents.PaperQuestion`).
 
-  A manual read owns its bound (`AshEnterprise.Platform.Transformers.DefaultPagination`
+  A manual read owns its bound (`AshPlatform.Transformers.DefaultPagination`
   leaves it alone), so this one applies the platform's: it reads at most
   `max_page_size` of the actor's newest blocked runs, and returns the query's
   `offset` and `limit` of their questions, `default_limit` when the query names
@@ -15,8 +15,8 @@ defmodule AshEnterprise.Documents.PaperQuestion.Open do
   alias AshEnterprise.Documents
   alias AshEnterprise.Documents.Paper.Interview
   alias AshEnterprise.Documents.PaperQuestion
-  alias AshEnterprise.Platform.Transformers.DefaultPagination
   alias AshEnterprise.Security.ActorContext
+  alias AshPlatform.Transformers.DefaultPagination
 
   @reasons %{
     "no_fact" => "Not answered yet",

@@ -134,7 +134,7 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   defp resource_privileges(resource) do
-    for verb <- AshEnterprise.Security.AccessRight.verbs(),
+    for verb <- AshPlatform.Security.AccessRight.verbs(),
         do: desired_privilege(resource, inspect(resource), verb, privilege_name(resource, verb))
   end
 
@@ -142,7 +142,7 @@ defmodule AshEnterprise.Platform.Seeder do
     for field <- secured_fields(resource) do
       desired_privilege(
         resource,
-        AshEnterprise.Security.Checks.RoleGrant.field_key(resource, field),
+        AshPlatform.Security.Checks.RoleGrant.field_key(resource, field),
         :read,
         "#{privilege_name(resource, :read)}.#{field}"
       )
@@ -352,7 +352,8 @@ defmodule AshEnterprise.Platform.Seeder do
   landings, open and shred erasure scopes), assigned to them.
 
   The only path to those privileges: a tenant role cannot be granted them by
-  anyone but a system actor (`OperatorPrivilegeNeedsSystemActor`), and this
+  anyone but a system actor
+  (`AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`), and this
   runs as the `seed` system actor. Behind
   `mix ash_enterprise.platform.grant_operator --email <operator>`. Idempotent.
 
@@ -1069,7 +1070,7 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   defp platform_resource?(resource) do
-    AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource)
+    AshPlatform.SystemAttributes in Spark.extensions(resource)
   end
 
   defp ownership_of(resource) do

@@ -87,9 +87,9 @@ sequence of `authorize_if` clauses *is* a union:
 policies do
   # Each clause is one grant path. Any one of them succeeding is sufficient.
   policy action_type(:read) do
-    authorize_if AshEnterprise.Security.Checks.RoleGrant     # role x privilege x depth
+    authorize_if AshPlatform.Security.Checks.RoleGrant     # role x privilege x depth
     authorize_if AshEnterprise.Security.Checks.SharedWith    # explicit ACL
-    authorize_if AshEnterprise.Security.Checks.HierarchyGrant # manager / position chain
+    authorize_if AshPlatform.Security.Checks.HierarchyGrant # manager / position chain
   end
 end
 ```

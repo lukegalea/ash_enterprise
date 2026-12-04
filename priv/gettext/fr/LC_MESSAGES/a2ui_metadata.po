@@ -240,15 +240,15 @@ msgstr "Appliquer"
 msgid "Approval"
 msgstr "Approbation"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Approval binding"
-msgstr "Approbation"
+msgstr "Liaison d’approbation"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Approval digest"
-msgstr "Approbations"
+msgstr "Condensé d’approbation"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Approvals"
@@ -1107,7 +1107,7 @@ msgid "Direct reports"
 msgstr "Subordonnés directs"
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Direct user and team"
 msgstr "Utilisateur et équipe directs"
 
@@ -1315,10 +1315,10 @@ msgctxt "one_of:outcome"
 msgid "Escalate"
 msgstr "Escalader"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Escalation"
-msgstr "Évaluation"
+msgstr "Escalade"
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgid "Evaluated at"
@@ -1412,8 +1412,8 @@ msgstr "Signaler un échec"
 msgid "Failed"
 msgstr "Échec"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgctxt "one_of:outcome"
 msgid "Failed"
 msgstr "Échec"
@@ -1735,8 +1735,8 @@ msgstr "Interne"
 msgid "Interpret request"
 msgstr "Interpréter la demande"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Invalid"
 msgstr "Invalide"
@@ -2329,10 +2329,10 @@ msgstr "Ouvrir un lot"
 msgid "Open a person"
 msgstr "Ouvrir une personne"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
-#, fuzzy
 msgid "Open case"
-msgstr "Écarts ouverts"
+msgstr "Cas ouvert"
 
 #: lib/ash_enterprise_web/a2ui/projected_user_ui.ex:1
 msgid "Open gaps"
@@ -2570,6 +2570,11 @@ msgctxt "one_of:preparation_status"
 msgid "Prepared"
 msgstr "Préparé"
 
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Preview"
+msgstr "Aperçu"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Privilege"
 msgstr "Privilège"
@@ -2699,11 +2704,11 @@ msgstr "Identifiant de la question"
 msgid "Question proposals"
 msgstr "Propositions de questions"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
-#, fuzzy
 msgid "Questions"
-msgstr "Question"
+msgstr "Questions"
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "Questions an instrument drafts from policy text appear here until a person confirms them."
@@ -2931,6 +2936,12 @@ msgstr "Informations de la demande"
 msgid "Request password reset token"
 msgstr "Demander un jeton de réinitialisation du mot de passe"
 
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Requested by me"
+msgstr "Mes demandes"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Reset password with token"
 msgstr "Réinitialiser le mot de passe avec un jeton"
@@ -2988,11 +2999,11 @@ msgctxt "one_of:status"
 msgid "Retired"
 msgstr "Retiré"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgctxt "one_of:outcome"
 msgid "Retry"
-msgstr "Retirer"
+msgstr "Nouvelle tentative"
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -3178,10 +3189,10 @@ msgctxt "enum:Elixir.AshEnterprise.Accounts.Types.TeamType"
 msgid "Security group"
 msgstr "Groupe de sécurité"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise/canvas/registry.ex:2
-#, fuzzy
 msgid "Seed"
-msgstr "Réussi"
+msgstr "Données initiales"
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgctxt "select_context"
@@ -3328,9 +3339,9 @@ msgstr "Définir l’autorité"
 msgid "Set valid until"
 msgstr "Définir la fin de validité"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgid "Settle"
 msgstr "Régler"
 
@@ -3457,8 +3468,8 @@ msgctxt "one_of:freshness"
 msgid "Stale"
 msgstr "Périmé"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Stale"
 msgstr "Périmée"
@@ -3570,8 +3581,8 @@ msgstr "Abonnement"
 msgid "Subtree"
 msgstr "Sous-arbre"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
-#, fuzzy
 msgctxt "one_of:outcome"
 msgid "Succeeded"
 msgstr "Réussi"
@@ -3656,7 +3667,7 @@ msgid "Team membership"
 msgstr "Appartenance à l’équipe"
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Team privileges only"
 msgstr "Privilèges d’équipe uniquement"
 
@@ -3811,8 +3822,8 @@ msgctxt "one_of:status"
 msgid "Unknown"
 msgstr "Inconnu"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Unknown secret"
 msgstr "Secret inconnu"
@@ -3864,11 +3875,11 @@ msgstr "Rôle de l’utilisateur"
 msgid "Users"
 msgstr "Utilisateurs"
 
+# review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
-#, fuzzy
 msgctxt "one_of:signature_verdict"
 msgid "Valid"
-msgstr "Validé"
+msgstr "Valide"
 
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
@@ -3911,6 +3922,11 @@ msgstr "En attente"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 msgid "Waiting for your approval"
 msgstr "En attente de votre approbation"
+
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Waiting on"
+msgstr "En attente de"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Waiting on you"
@@ -3965,6 +3981,11 @@ msgstr "Ce qui y répondrait"
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "What you agree to"
 msgstr "Ce que vous acceptez"
+
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "What you asked for that still waits on a decision, and whom it waits on."
+msgstr "Ce que vous avez demandé et qui attend encore une décision, et de qui."
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:136
@@ -4047,6 +4068,11 @@ msgstr "Retiré"
 msgid "World"
 msgstr "Monde"
 
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would place"
+msgstr "Placerait"
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Would run"
 msgstr "S’exécuterait"
@@ -4054,6 +4080,11 @@ msgstr "S’exécuterait"
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "Would undo a steward"
 msgstr "Annulerait un gardien"
+
+# review: machine claude-opus-5-5 2026-12-03
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would unschedule"
+msgstr "Déprogrammerait"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Writes"

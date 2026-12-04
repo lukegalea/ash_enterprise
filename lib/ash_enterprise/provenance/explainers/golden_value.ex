@@ -209,7 +209,10 @@ defmodule AshEnterprise.Provenance.Explainers.GoldenValue do
     context = ActorContext.for_actor(ctx.actor)
 
     context.system? or
-      match?(%ActorContext.Grant{global?: true}, ActorContext.grant(context, resource, :read))
+      match?(
+        %AshPlatform.Security.ActorContext.Grant{global?: true},
+        ActorContext.grant(context, resource, :read)
+      )
   end
 
   # Whether the value the fold stands on is the one the person holds. The

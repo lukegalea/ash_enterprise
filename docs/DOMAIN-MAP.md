@@ -127,6 +127,7 @@ flowchart LR
   ctx_assistant -->|"3 rels"| ctx_erasure
   ctx_audit -->|"1 rel"| ctx_lineage
   ctx_bpmn -->|"1 rel"| ctx_accounts
+  ctx_bpmn -->|"1 rel"| ctx_execution
   ctx_canonical -->|"5 rels"| ctx_erasure
   ctx_credentialing -->|"1 rel"| ctx_erasure
   ctx_documents -->|"2 rels"| ctx_erasure
@@ -209,7 +210,7 @@ flowchart LR
 
 <!-- domain-map:context:platform:start -->
 
-Plane: **Platform** · Packages: `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md), [ADR 52](adr/0052-self-service-actions.md), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md)
+Plane: **Platform** · Packages: `ash_platform`, `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md), [ADR 52](adr/0052-self-service-actions.md), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md), [ADR 87](adr/0087-the-platform-base-ships-as-a-package.md)
 
 The base resource and its inherited concerns; the cross-substrate battery proving the seams.
 
@@ -217,7 +218,7 @@ The base resource and its inherited concerns; the cross-substrate battery provin
 
 | Term | Meaning |
 |---|---|
-| **base resource** | Every resource uses AshEnterprise.Platform.Resource; opting out is explicit and greppable, never silent. |
+| **base resource** | Every resource uses AshEnterprise.Platform.Resource, this application's declaration of the ash_platform base; opting out is explicit and greppable, never silent. |
 | **ActorContext** | Everything a policy check needs is precomputed once per request into ActorContext; a check that queries is a bug, not a slow path. |
 | **battery** | The cross-substrate integration battery, run over its own reference instantiation on dependency bumps. |
 
@@ -265,7 +266,7 @@ Identity: users, teams, from the published schema commons.
 
 <!-- domain-map:context:security:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Security` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md), [ADR 23](adr/0023-impersonation-is-attribution.md), [ADR 43](adr/0043-automation-authority-is-a-grant.md), [ADR 52](adr/0052-self-service-actions.md)
+Plane: **Platform** · Domain: `AshEnterprise.Security` · Packages: `ash_platform` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md), [ADR 23](adr/0023-impersonation-is-attribution.md), [ADR 43](adr/0043-automation-authority-is-a-grant.md), [ADR 52](adr/0052-self-service-actions.md)
 
 Authorization as data: (role, privilege, depth) grants as a pure union; the automation principal and its grants.
 
@@ -983,7 +984,7 @@ Constraint models propose; declarations and people commit.
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Planning.Binding` | — | 0 | 0 |
-| `AshEnterprise.Planning.Candidate` | — | 0 | 1 |
+| `AshEnterprise.Planning.Candidate` | — | 0 | 4 |
 | `AshEnterprise.Planning.CheckResult` | — | 0 | 1 |
 | `AshEnterprise.Planning.ModelVersion` | — | 0 | 0 |
 | `AshEnterprise.Planning.Run` | — | 0 | 2 |
@@ -1019,7 +1020,7 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 | `AshEnterprise.Bpmn.Cursor` | — | 0 | 1 |
 | `AshEnterprise.Bpmn.Definition` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Dispatch` | — | 0 | 0 |
-| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 22 |
+| `AshEnterprise.Bpmn.HumanTask` | — | 0 | 28 |
 | `AshEnterprise.Bpmn.Instance` | — | 0 | 4 |
 | `AshEnterprise.Bpmn.ProcessEvent` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.Redrive` | — | 0 | 0 |
@@ -1501,13 +1502,14 @@ The documents surface: issuing real documents from the host's own data through t
 |---|---|---|---|
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
 | `ash_events_projections` | transitive | git @ 931d9fd0 | [Compliance](#compliance) | The projector engine behind compliance findings. |
-| `ash_strangler` | first-party | git @ f8d19054 | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
-| `ash_operations` | first-party | git @ 84f2b221 | [Integration](#integration) | Declared provider operations + webhook ingress. |
-| `ash_discrete_business_events` | first-party | git @ 4badc1c3 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
+| `ash_strangler` | first-party | git @ 01f353ca | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
+| `ash_operations` | first-party | git @ c9d16460 | [Integration](#integration) | Declared provider operations + webhook ingress. |
+| `ash_discrete_business_events` | first-party | git @ ed10420f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
+| `ash_platform` | first-party | git @ 23b84b73 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ c193b36d | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
-| `ash_open_lineage` | first-party | git @ c35de0bc | [Lineage](#lineage) | Run events from action notifications. |
+| `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 77b8e93a | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
-| `ash_evidence` | first-party | git @ 329c367c | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
+| `ash_evidence` | first-party | git @ b2d45410 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ ac73afc9 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 7aa1f34d | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
 | `ash_compliance` | first-party | git @ 00e33091 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
@@ -1515,11 +1517,11 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 441858c1 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
-| `ash_planning` | first-party | git @ 6aab92f2 | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
+| `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ c3bd9892 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 57ed315e | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
-| `ash_agent_tools` | first-party dev | git @ a1267855 | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
+| `ash_agent_tools` | first-party dev | git @ 9140b0dd | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ cd122991 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ 24b0c882 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |

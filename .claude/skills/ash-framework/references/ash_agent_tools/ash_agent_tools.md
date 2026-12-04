@@ -693,8 +693,39 @@ that sub-rule, not this paragraph, is what to consult for what each law
 means.
 
 Read hits honestly: a hit means the *pattern* matched, and the tier is the
-pattern's certainty — judge context (the compile-time-constant
-`String.to_atom` is the documented exception to #10).
+pattern's certainty — judge context. #10 also covers atoms
+built by interpolation: `:"prefix_#{x}"` and `:'#{x}'` (`definite`), and
+quoted keyword or map keys such as `["#{x}": 1]` (`likely`). A #10 hit is
+never baselined: rewrite the code to keep the value a string, or use
+`String.to_existing_atom/1` or a fixed allow-list. This repository's
+`scripts/iron-laws.sh` fails when its baseline lists one.
+
+An atom that must be built at compile time (a Spark transformer naming a
+generated action, a macro, a module attribute) carries a reviewed marker,
+`# law-10: compile-time — <reason>`, where the separator is `—`, `–`, `-`
+or `:` and the reason is three words or more. Put it on its own line
+directly above the code:
+
+```elixir
+# law-10: compile-time — named after a declared question
+name = :"answer_#{question.name}"
+```
+
+`mix format` moves a trailing comment onto its own line above the code, so
+that is where the marker ends up anyway. The judge accepts it there, or on
+the hit's own line. A comment line above covers only the next line: a blank
+line, a code line or another comment between the marker and the hit breaks
+it. The hit moves from `violations` to the report's `marked` list, with its
+`reason`, and out of `counts`. The marker is read from the raw lines, so it
+works with `ignore_comments: true` and `diff?: true`; one without a reason
+stays a hit. In a diff the line above is the nearest context or added line
+in the same hunk (removed lines are skipped); a hit on the first line of a
+hunk has no line above in the diff, so only a marker on its own line counts
+there, which happens with `git diff -U0`.
+It covers the interpolated-atom detectors only: the `String.to_atom` family
+cannot be marked. Those two detectors also skip files with a `test/`
+directory in their path (in a diff, the hunk's `+++` path); a snippet has no
+path and is judged in full.
 
 ## Code as judgment subjects
 

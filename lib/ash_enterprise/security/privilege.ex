@@ -55,6 +55,8 @@ defmodule AshEnterprise.Security.Privilege do
     changes_authority: [:create],
     extra_extensions: [AshAgent.Effects]
 
+  @behaviour AshPlatform.Security.PrivilegeCatalogue
+
   postgres do
     table "privileges"
     repo AshEnterprise.Repo
@@ -69,7 +71,7 @@ defmodule AshEnterprise.Security.Privilege do
       description ~S(The resource module this applies to, e.g. "AshEnterprise.Accounts.Team".)
     end
 
-    attribute :access_right, AshEnterprise.Security.Types.AccessRightType do
+    attribute :access_right, AshPlatform.Security.Types.AccessRightType do
       allow_nil? false
       public? true
     end
@@ -156,7 +158,7 @@ defmodule AshEnterprise.Security.Privilege do
   # `true`, so a tenant's role holding one reaches every tenant's rows. These are therefore the platform operator's,
   # never a tenant role's: the Administrator auto-grant skips them, and a
   # grant of one can only be made by a system actor
-  # (`AshEnterprise.Security.Validations.OperatorPrivilegeNeedsSystemActor`,
+  # (`AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`,
   # `AshEnterprise.Platform.Seeder.grant_platform_operator/1`).
   #
   # The credential registry's declared operations (ADR 0063) are here for the same reason
@@ -177,6 +179,7 @@ defmodule AshEnterprise.Security.Privilege do
   for the platform operator: never auto-granted to a tenant's Administrator,
   and grantable only by a system actor.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec operator_only?(String.t()) :: boolean()
   def operator_only?(resource_name) when is_binary(resource_name),
     do: base_resource_name(resource_name) in @operator_only
@@ -194,7 +197,7 @@ defmodule AshEnterprise.Security.Privilege do
   # and nobody else in the tenant. Every privilege on them is grantable at
   # `:basic` only — "I own it" — so no role, an Administrator's included,
   # reaches another user's rows, and hierarchy security does not widen them
-  # (`AshEnterprise.Security.Checks.HierarchyGrant`). Sharing a row stays the
+  # (`AshPlatform.Security.Checks.HierarchyGrant`). Sharing a row stays the
   # owner's own act (`SharedWithActor`).
   @owner_only [
     # A person's assistant history, which quotes their mail and Slack.
@@ -248,7 +251,6 @@ defmodule AshEnterprise.Security.Privilege do
   # (Accounts), roles, grants and sessions (Security). A verb that writes one of
   # them is privileged; reading one is not.
   @authority_domains [AshEnterprise.Accounts, AshEnterprise.Security]
-  @writing_verbs [:create, :write, :delete, :assign, :share]
 
   @doc """
   Whether a privilege makes the role that holds it privileged: what the `security_alerts`
@@ -259,7 +261,7 @@ defmodule AshEnterprise.Security.Privilege do
     * its resource is operator-only (`operator_only?/1`), at any verb: reading another
       tenant's landings is the platform operator's alone;
     * its verb reaches an action the resource declares `changes_authority`
-      (`AshEnterprise.Security.ActionReach`), through `AccessRight.for_action_type/1`:
+      (`AshPlatform.Security.ActionReach`), through `AccessRight.for_action_type/1`:
       write on `UserRole` reaches `set_valid_until`, read on a resource reaches a generic
       action declared there;
     * its verb writes (`create`, `write`, `delete`, `assign` or `share`) a resource of the
@@ -271,6 +273,7 @@ defmodule AshEnterprise.Security.Privilege do
   Derived from the resource declarations, never from a role's name. `pairs` is
   `privileged_pairs/0`, passed when many privileges are asked about at once.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec privileged?(String.t(), atom(), MapSet.t()) :: boolean()
   def privileged?(resource_name, access_right, pairs \\ privileged_pairs())
       when is_binary(resource_name) and is_atom(access_right) do
@@ -286,6 +289,7 @@ defmodule AshEnterprise.Security.Privilege do
   The declarations are compile-time DSL, so the set is computed once per node and kept in
   `:persistent_term`: a tenant's seeding grants every privilege, and each grant asks.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec privileged_pairs() :: MapSet.t({String.t(), atom()})
   def privileged_pairs do
     case :persistent_term.get({__MODULE__, :privileged_pairs}, nil) do
@@ -300,23 +304,10 @@ defmodule AshEnterprise.Security.Privilege do
   end
 
   defp compute_privileged_pairs do
-    for resource <- AshEnterprise.Platform.Seeder.platform_resources(),
-        verb <- privileged_verbs(resource),
-        into: MapSet.new(),
-        do: {inspect(resource), verb}
-  end
-
-  defp privileged_verbs(resource) do
-    reaching =
-      for name <- AshEnterprise.Security.ActionReach.changes_authority(resource),
-          action = Ash.Resource.Info.action(resource, name),
-          not is_nil(action),
-          do: AshEnterprise.Security.AccessRight.for_action_type(action.type)
-
-    writing =
-      if Ash.Resource.Info.domain(resource) in @authority_domains, do: @writing_verbs, else: []
-
-    Enum.uniq(reaching ++ writing)
+    AshPlatform.Security.PrivilegeCatalogue.authority_pairs(
+      AshEnterprise.Platform.Seeder.platform_resources(),
+      @authority_domains
+    )
   end
 
   @doc """

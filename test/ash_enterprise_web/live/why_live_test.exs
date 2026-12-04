@@ -19,7 +19,6 @@ defmodule AshEnterpriseWeb.WhyLiveTest do
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Flags
   alias AshEnterprise.Provenance
-  alias AshEnterprise.Security.Impersonation
 
   @title "SYNTHETIC-TITLE book the venue"
 
@@ -122,7 +121,7 @@ defmodule AshEnterpriseWeb.WhyLiveTest do
     operator = member!(admin, "Operator #{System.unique_integer([:positive])}", [])
 
     # The reader's own task, written while the operator held the keyboard.
-    actor = Impersonation.acting_as(reader.actor, operator.user.id)
+    actor = AshPlatform.Attribution.acting_as(reader.actor, operator.user.id)
 
     task =
       Task.capture!("SYNTHETIC-TITLE the impersonated write", %{},

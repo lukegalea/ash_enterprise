@@ -1480,6 +1480,7 @@ defmodule AshEnterprise.Surfaces do
                  )
 
                %Surface{
+                 # law-10: compile-time — module attribute over configured, lock-approved journeys
                  key: :"guide_#{name}",
                  audience: walked |> Enum.flat_map(& &1.audience) |> Enum.uniq(),
                  label: ir["title"],

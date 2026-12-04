@@ -1,0 +1,20 @@
+# Rules for working with AshPlatform
+
+- Every resource of a host uses the host's base (`use MyApp.Resource`), which uses
+  `AshPlatform.Resource`. Opting out of a battery is explicit and local (`audit?: false`,
+  `archival?: false`), never silent.
+- Never use `forbid_if` for row access. Authorization is a union of grants; a `forbid_if`
+  breaks additivity. `forbid_if` is only for concerns that are not row access.
+- A policy check never queries. Everything it needs is in the actor context
+  (`AshPlatform.Security.ActorContext`), built once per request and attached to the actor.
+  A check that queries is a bug.
+- Narrow an action with the base's options, not with a hand-written policy:
+  `human_only:`, `machinery_only:`, `engine_only:`, `self_service:`,
+  `changes_authority:`. The verifiers refuse a misspelt or contradictory declaration at
+  compile time.
+- A field that only some readers may see goes in `secured_fields:` and must be
+  `sensitive? true`, so the audit log does not keep its value.
+- A system actor comes from the host's catalogue (`MyApp.SystemActor.oban()`), never a
+  bare atom or map. An `unprivileged` name is an attribution label with no authority.
+- Work done for someone else is attributed with `AshPlatform.Attribution.acting_as/2`;
+  provenance then records both the subject and the operator.

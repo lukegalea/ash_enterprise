@@ -206,10 +206,21 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
       [member | _] = clinic.committee
       admin = AshEnterprise.Credentialing.LicenceDemoData.user!(DemoTenant.admin_email(), demo.id)
 
-      # The coordinator who asked cannot open a committee's approval, so is shown no link to it.
+      # The coordinator who asked reaches their waiting request's approval, where it says
+      # why it is the committee's to decide (issue #236), and no committee review packet.
       {:ok, coordinator, _html} = live(sign_in(clinic.coordinator), @tour)
-      refute has_element?(coordinator, "a[id^=awaiting-approve-]")
-      refute has_element?(coordinator, "a[id^=stale-waiting-packet-]")
+
+      [asked | _] =
+        Regex.run(~r/id="awaiting-approve-([0-9a-f-]{36})"/, render(coordinator),
+          capture: :all_but_first
+        )
+
+      assert_lands!(
+        sign_in(clinic.coordinator),
+        href(coordinator, "#awaiting-approve-#{asked}"),
+        "/app/approvals"
+      )
+
       refute has_element?(coordinator, "a[id^=reviews-packet-]")
 
       # 2: the seeded request that waits for the committee, as a member of it sees it.

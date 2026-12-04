@@ -178,6 +178,7 @@ defmodule AshEnterprise.MixProject do
         {:ash_evidence, link: :markdown},
         {:ash_judgments, link: :markdown},
         {:ash_mdm, link: :markdown},
+        {:ash_platform, link: :markdown},
         {:ash_provenance, link: :markdown},
         {:ash_rules, link: :markdown},
         {:ash_journeys, link: :markdown},
@@ -366,11 +367,13 @@ defmodule AshEnterprise.MixProject do
       # the #147 extraction vocabulary as 205d072f; floating on main ends here.
       # 0.2.2 (c35de0bc): snapshot purposes read :extra_snapshot_purposes app
       # env at call time — hosts extend without patching the library.
+      # 911f0951: adds Snapshot.recheck/2 (the planning fence's comparison) and
+      # the :mapping definition kind; additive.
       # BIZEV declares the same dep unpinned; the first-party pin wins tree-wide
       # (additive releases only — BIZEV's run_id/3 API is unchanged).
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "c35de0bccf39cc2c64db89729736344f1d51462b",
+       ref: "911f09517e0ebcad3c70c177fadcceb034e18a82",
        override: true},
       # ADR 0051: the business-event ledger (BIZEV). Its `:ledger` resource
       # macro is instantiated on the platform base as
@@ -451,6 +454,12 @@ defmodule AshEnterprise.MixProject do
       # `AshEnterprise.Application`.
       {:ash_bpmn, github: "lukegalea/ash_bpmn"},
       {:ash_decisions, github: "lukegalea/ash_decisions"},
+
+      # --- The platform base (ADR 0087) ------------------------------------------
+      # The base resource builder, the grant union's checks and policy set and the
+      # actor context machinery. This application declares its base, system actors
+      # and actor context through it, and keeps every concrete resource.
+      {:ash_platform, github: "lukegalea/ash_platform"},
 
       # --- Master data management (ADR 0054; roadmap mdm) ----------------------
       # `ash_mdm` builds on `ash_discrete_business_events` (declared above for

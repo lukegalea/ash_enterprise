@@ -25,7 +25,6 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
   alias AshEnterprise.Provenance
   alias AshEnterprise.Provenance.Why
   alias AshEnterprise.Security.AgentStartGrant
-  alias AshEnterprise.Security.Impersonation
   alias AshEnterprise.Test.AssistantFixtures, as: F
 
   @check_expiry """
@@ -96,7 +95,7 @@ defmodule AshEnterprise.Provenance.DelegatedTest do
     subject = member!(admin, "Subject #{unique}", subject_grants)
     operator = member!(admin, "Operator #{unique}", [])
 
-    actor = Impersonation.acting_as(subject.actor, operator.user.id)
+    actor = AshPlatform.Attribution.acting_as(subject.actor, operator.user.id)
 
     task =
       Task.capture!("Cover the desk #{unique}", %{},

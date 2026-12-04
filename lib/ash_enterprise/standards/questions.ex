@@ -195,6 +195,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Fragment) do
     @by_name Map.new(@questions, &{&1.name, &1})
 
     # Each question's generated judge action, spelled out at compile time.
+    # law-10: compile-time — attribute over the literal @questions list
     @judge_actions Map.new(@questions, &{&1.name, :"judge_#{&1.name}"})
 
     @doc "Every question, in clause order."

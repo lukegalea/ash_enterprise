@@ -11,7 +11,7 @@ defmodule AshEnterpriseWeb.ContextBandTest do
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1, member!: 3]
 
-  alias AshEnterprise.Security.{ActorContext, Impersonation}
+  alias AshEnterprise.Security.ActorContext
   alias AshEnterpriseWeb.{Layouts, SessionContext}
 
   defp sign_in(conn, user) do
@@ -69,7 +69,8 @@ defmodule AshEnterpriseWeb.ContextBandTest do
       customer = tenant!()
       operator = tenant!(email: "operator-#{System.unique_integer([:positive])}@example.test")
 
-      context = SessionContext.for_actor(Impersonation.acting_as(customer.actor, operator.user))
+      context =
+        SessionContext.for_actor(AshPlatform.Attribution.acting_as(customer.actor, operator.user))
 
       assert context.identity == customer.email
       assert context.tenant == {:named, customer.organization.name}
@@ -80,7 +81,9 @@ defmodule AshEnterpriseWeb.ContextBandTest do
       customer = tenant!()
 
       for operator_id <- [Ash.UUID.generate(), "not-a-uuid"] do
-        context = SessionContext.for_actor(Impersonation.acting_as(customer.actor, operator_id))
+        context =
+          SessionContext.for_actor(AshPlatform.Attribution.acting_as(customer.actor, operator_id))
+
         assert context.impersonator == :unknown
       end
     end

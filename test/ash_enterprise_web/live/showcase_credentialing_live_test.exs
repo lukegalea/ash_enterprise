@@ -178,8 +178,9 @@ defmodule AshEnterpriseWeb.ShowcaseCredentialingLiveTest do
     asked = ask!(view, first, ctx)
     view = refreshed(view)
     assert has_element?(view, "#awaiting-#{asked.invocation.id} [data-bound=true]")
-    # The committee's approval is not the coordinator's to open, so it is not linked here.
-    refute has_element?(view, "#awaiting-approve-#{asked.invocation.id}")
+    # The coordinator who asked reaches the waiting approval, which says why it is the
+    # committee's to decide (issue #236); deciding it is still the committee's alone.
+    assert has_element?(view, "#awaiting-approve-#{asked.invocation.id}")
     assert Registry.activations(first.id) == 0
 
     # 2. A committee member approves it; it runs, once, as the coordinator.

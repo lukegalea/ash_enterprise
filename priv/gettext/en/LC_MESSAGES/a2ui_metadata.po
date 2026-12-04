@@ -1111,7 +1111,7 @@ msgid "Direct reports"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Direct user and team"
 msgstr ""
 
@@ -2579,6 +2579,10 @@ msgctxt "one_of:preparation_status"
 msgid "Prepared"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Preview"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Privilege"
 msgstr ""
@@ -2944,6 +2948,11 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Request password reset token"
+msgstr ""
+
+#: lib/ash_enterprise/canvas/registry.ex:2
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Requested by me"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -3672,7 +3681,7 @@ msgid "Team membership"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
-msgctxt "enum:Elixir.AshEnterprise.Security.Types.RoleInheritance"
+msgctxt "enum:Elixir.AshPlatform.Security.Types.RoleInheritance"
 msgid "Team privileges only"
 msgstr ""
 
@@ -3928,6 +3937,10 @@ msgstr ""
 msgid "Waiting for your approval"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Waiting on"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Waiting on you"
 msgstr ""
@@ -3980,6 +3993,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "What you agree to"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "What you asked for that still waits on a decision, and whom it waits on."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
@@ -4064,12 +4081,20 @@ msgstr ""
 msgid "World"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would place"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
 msgid "Would run"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "Would undo a steward"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Would unschedule"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
@@ -4098,6 +4123,7 @@ msgid "action item"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+#, fuzzy
 msgid "approval"
 msgstr ""
 

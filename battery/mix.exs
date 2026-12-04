@@ -64,10 +64,12 @@ defmodule AshEnterpriseBattery.MixProject do
       # to resolve the commit the platform runs.
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "c35de0bccf39cc2c64db89729736344f1d51462b",
+       ref: "911f09517e0ebcad3c70c177fadcceb034e18a82",
        override: true},
       # --- Master data management (builds on the BIZEV raw layer) -------------
       {:ash_mdm, github: "lukegalea/ash_mdm"},
+      # The platform base (ADR 0087).
+      {:ash_platform, github: "lukegalea/ash_platform"},
       # The planning kernel (fragments, Backend/Fake, IR, validators).
       {:ash_planning, github: "lukegalea/ash_planning"},
       # --- Governed invocations (the agent runtime's fragments) ---------------

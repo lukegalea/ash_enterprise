@@ -9,15 +9,19 @@ defmodule AshEnterpriseWeb.E2E.OperatedRunTest do
   it as evidence of the class `EvidenceSink.environment_class/2` gives.
 
   Outside `test/e2e/journeys`, so the run is never a candidate for approval; its runs and
-  lock live in a directory of its own. Not async: the browser's requests carry no sandbox
-  metadata, as a remote deployment's would not, so they share this test's sandbox
-  connection; and the credentials file is named by an environment variable, which is the
-  whole VM's.
+  lock live in a directory of its own. Not async: the browser's requests, and the runner's
+  own calls to the API, carry no sandbox metadata, as a remote deployment's would not, so
+  the test adopts them (`AshBrowserTests.SandboxHook.adopt/1`): every request without
+  metadata is allowed on this test's owner, and nothing else is. Not shared mode, which
+  also hands the connection to the stragglers of earlier tests, one of which, killed while
+  holding it, took the owner down mid-run (issue #242). And the credentials file is named
+  by an environment variable, which is the whole VM's.
   """
 
   use ExUnit.Case, async: false
 
   alias AshBrowserTests.Journeys.Operated
+  alias AshBrowserTests.SandboxHook
   alias AshCompliance.Domain
   alias AshEnterprise.Journeys.{EvidenceSink, Offboarding, OperatedRun, OperatedTenant, World}
   alias AshJourneys.{Lock, Manifest}
@@ -29,8 +33,13 @@ defmodule AshEnterpriseWeb.E2E.OperatedRunTest do
   @env "JOURNEYS_CREDENTIALS_FILE"
 
   setup do
-    owner = Ecto.Adapters.SQL.Sandbox.start_owner!(AshEnterprise.Repo, shared: true)
-    on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(owner) end)
+    owner = Ecto.Adapters.SQL.Sandbox.start_owner!(AshEnterprise.Repo)
+    SandboxHook.adopt(Phoenix.Ecto.SQL.Sandbox.metadata_for([AshEnterprise.Repo], owner))
+
+    on_exit(fn ->
+      SandboxHook.release()
+      Ecto.Adapters.SQL.Sandbox.stop_owner(owner)
+    end)
 
     root = Path.join(System.tmp_dir!(), "operated-run-#{System.unique_integer([:positive])}")
     File.mkdir_p!(root)

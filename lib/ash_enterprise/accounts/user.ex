@@ -512,7 +512,7 @@ defmodule AshEnterprise.Accounts.User do
   end
 
   # No `policies` block: the `ash_authentication` bypass is contributed by
-  # `AshEnterprise.Security.Policies`, which detects the extension. Declaring it
+  # `AshPlatform.Security.Policies`, which detects the extension. Declaring it
   # here instead would place it *after* the inherited grant union -- policies run
   # in declaration order and the inherited set is injected by `use` -- so the
   # union would forbid the nil actor first and sign-in would collapse to
