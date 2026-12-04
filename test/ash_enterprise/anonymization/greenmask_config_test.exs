@@ -207,6 +207,7 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.Quality.SuiteRun.summary
     AshEnterprise.SystemOne.BandTableCertification.verification
     AshEnterprise.SystemOne.Banding.band_table
+    AshEnterprise.SystemOne.Banding.fact_value
     AshEnterprise.SystemOne.Banding.inputs
     AshEnterprise.SystemOne.CalibrationRun.conformal_thresholds
     AshEnterprise.SystemOne.CalibrationRun.metrics
@@ -217,6 +218,7 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.SystemOne.EvidenceAssertion.subject
     AshEnterprise.SystemOne.Fact.scope
     AshEnterprise.SystemOne.Fact.subject
+    AshEnterprise.SystemOne.Fact.value
     AshEnterprise.SystemOne.FilterExecution.document
     AshEnterprise.SystemOne.FilterExecution.plan
     AshEnterprise.SystemOne.FilterExecution.scope
