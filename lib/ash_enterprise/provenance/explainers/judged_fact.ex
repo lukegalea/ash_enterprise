@@ -3,8 +3,15 @@ defmodule AshEnterprise.Provenance.Explainers.JudgedFact do
   Where a judged fact came from (ADR 0078, section 4): the package explainer
   for `SystemOne.Fact`'s `value`. The chain is the package's
   (`AshJudgments.Explain`): the banding that admitted the fact, the DMN
-  evaluation and the rules it matched, the judgment observations the band table
-  read, and the atoms those observations cited.
+  evaluation and the rules it matched, whether the band table is certified, the
+  judgment observations the band table read, the instrument that answered each,
+  and the atoms those observations cited.
+
+  The certification is read with `SystemOne.certifications_of_definition`, which
+  matches the band table's key, version and content hash and answers status and
+  time only, in whichever tenant the certifier works in. The one in force (the
+  latest `:certified`) answers; with none in force, the latest revocation does;
+  with neither, the answer says none is recorded.
 
   The package reads nothing, so this module does the reading, and every read is
   the reader's own, through the resource's code interface with their actor and
@@ -85,14 +92,38 @@ defmodule AshEnterprise.Provenance.Explainers.JudgedFact do
 
   defp with_banding(banding, opts) do
     with {:ok, evaluation} <- read(Decisions.get_evaluation(banding.decision_evaluation_id, opts)),
+         {:ok, certification} <- certification(banding.band_table, opts),
          {:ok, observations} <- observations(banding.observation_ids, opts) do
       {:ok,
        %{
          banding: banding,
          evaluation: evaluation || :unreadable,
+         certification: certification,
          observations: observations
        }}
     end
+  end
+
+  defp certification(table, opts) when is_map(table) do
+    with key when is_binary(key) <- table["definition_key"],
+         version when not is_nil(version) <- table["definition_version"],
+         hash when is_binary(hash) <- table["content_hash"] do
+      case read(SystemOne.certifications_of_definition(key, to_string(version), hash, opts)) do
+        {:ok, rows} when is_list(rows) -> {:ok, in_force(rows)}
+        other -> other
+      end
+    else
+      _unnamed -> {:ok, nil}
+    end
+  end
+
+  defp certification(_table, _opts), do: {:ok, nil}
+
+  defp in_force([]), do: nil
+
+  defp in_force(rows) do
+    {certified, other} = Enum.split_with(rows, &(&1.status == :certified))
+    Enum.max_by(if(certified == [], do: other, else: certified), & &1.certified_at, DateTime)
   end
 
   defp observations(ids, _opts) when ids in [nil, []], do: {:ok, []}

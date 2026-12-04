@@ -10,7 +10,7 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
 
   @moduletag evidence: true
 
-  import AshEnterprise.SystemOne.Support, only: [evidence_document: 1, record!: 1]
+  import AshEnterprise.SystemOne.Support, only: [record!: 1]
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 1, member!: 3]
 
   require Ash.Query
@@ -20,101 +20,34 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
   alias AshEnterprise.Provenance
   alias AshEnterprise.Repo
   alias AshEnterprise.SystemOne.{Banding, Fact, Judgment}
-  alias AshEnterprise.SystemOne.Banding.Step
-  alias AshEnterprise.SystemOne.TestSupport.Standard
+  alias AshEnterprise.Test.JudgedFacts
   alias AshEnterprise.Test.Quality.BandTables
   alias AshJudgments.Facts.Materialiser
-  alias AshJudgments.Registry.Info
 
-  @question Info.question(Standard, :commit_message_imperative)
   @grants [{Fact, :read, :global}, {Banding, :read, :global}, {Evaluation, :read, :global}] ++
             [{Judgment, :read, :global}]
 
-  setup do
+  # The band table every fact here is banded through is certified, unless a
+  # test is tagged `certified: false`.
+  setup ctx do
     Correlation.start_new()
     operator = tenant!(operator?: true)
-    %{operator: operator, definition: BandTables.published!()}
-  end
+    definition = BandTables.published!()
 
-  # One admitted fact with the whole chain behind it. `evaluation` overrides
-  # what the recorded evaluation says.
-  defp judged_fact!(ctx, evaluation \\ %{}) do
-    tenant = ctx.operator.tenant
-
-    document =
-      evidence_document([
-        "Fix the bug #{System.unique_integer([:positive])}",
-        "Add a test #{System.unique_integer([:positive])}"
-      ])
-
-    observation = record!(tenant: tenant, atom_ids: document.atom_ids)
-
-    recorded =
-      Evaluation.create!(
-        Map.merge(
-          %{
-            definition_id: ctx.definition.id,
-            definition_key: ctx.definition.key,
-            definition_version: ctx.definition.version,
-            matched_rule_ids: ["rule_imperative"],
-            hit_policy: "UNIQUE"
-          },
-          evaluation
-        ),
-        tenant: tenant,
-        authorize?: false
-      )
-
-    resolver = fn _family, _tenant, _inputs ->
-      {:ok,
-       %{
-         band_table: %{
-           "definition_key" => ctx.definition.key,
-           "definition_version" => "1",
-           "content_hash" => "sha256:" <> String.duplicate("a", 64),
-           "definition_id" => ctx.definition.id,
-           "tenant_fork" => nil
-         },
-         outputs: %{"band" => "admit", "fact_value" => true, "reason_code" => "auto_pass"},
-         matched_rule_ids: ["rule_imperative"],
-         decision_evaluation_id: recorded.id
-       }}
+    if Map.get(ctx, :certified, true) do
+      BandTables.certify!(definition, %{
+        definition_version: "1",
+        content_hash: JudgedFacts.content_hash()
+      })
     end
 
-    answer = %{
-      question: @question,
-      answer: %{
-        value: "imperative",
-        probabilities: %{"imperative" => 0.9, "other" => 0.08, "insufficient" => 0.02},
-        confidence: 0.9
-      },
-      observation_id: observation.id
-    }
-
-    subject_id = "commit-#{System.unique_integer([:positive])}"
-
-    assert {:ok, %{banding: banding}} =
-             Step.band([answer],
-               family: "standards_commits",
-               tenant: tenant,
-               subject: %{"type" => "commit", "id" => subject_id},
-               predicate: @question.question_id,
-               risk_tier: "low",
-               jurisdiction: "EX-1",
-               resolver: resolver
-             )
-
-    [fact] =
-      Fact |> Ash.Query.filter(subject_id == ^subject_id) |> Ash.read!(authorize?: false)
-
-    %{
-      fact: fact,
-      banding: banding,
-      evaluation: recorded,
-      observation: observation,
-      document: document
-    }
+    %{operator: operator, definition: definition}
   end
+
+  # One admitted fact with the whole chain behind it, its band table certified.
+  # `evaluation` overrides what the recorded evaluation says.
+  defp judged_fact!(ctx, evaluation \\ %{}),
+    do: JudgedFacts.judged_fact!(ctx.definition, ctx.operator.tenant, evaluation: evaluation)
 
   defp reader!(ctx, grants \\ @grants),
     do: member!(ctx.operator, "Judged reader #{System.unique_integer([:positive])}", grants)
@@ -155,6 +88,33 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
 
     assert explanation.gaps == []
     refute inspect(explanation) =~ "Fix the bug"
+  end
+
+  test "the band table's certification and each judgment's instrument are named", ctx do
+    chain = judged_fact!(ctx)
+    explanation = explain(reader!(ctx), chain.fact)
+
+    assert [certified] = relations(explanation, :was_attributed_to)
+    assert certified.entity.type == "band_table_certification"
+    assert certified.summary =~ "band table certified"
+
+    assert [instrument] = relations(explanation, :was_associated_with)
+    assert instrument.activity == "judgment_observation:#{chain.observation.id}"
+    assert instrument.summary =~ "answered by"
+  end
+
+  @tag certified: false
+  test "a band table nobody certified, and a judgment that cites no atoms, are gaps", ctx do
+    chain = JudgedFacts.judged_fact!(ctx.definition, ctx.operator.tenant, atoms?: false)
+    explanation = explain(reader!(ctx), chain.fact)
+
+    assert relations(explanation, :was_attributed_to) == []
+
+    assert Enum.sort(Enum.map(explanation.gaps, &{&1.kind, &1.summary})) == [
+             {:not_recorded,
+              "no certification is recorded for band table #{ctx.definition.key} version 1"},
+             {:not_recorded, "no evidence recorded: the judgment cites no atoms"}
+           ]
   end
 
   test "an evaluation that matched no rule is an answer, one that failed is a gap", ctx do

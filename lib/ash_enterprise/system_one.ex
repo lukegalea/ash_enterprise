@@ -46,6 +46,7 @@ defmodule AshEnterprise.SystemOne do
     end
 
     resource AshEnterprise.SystemOne.Fact
+    resource AshEnterprise.SystemOne.FactLineage
     resource AshEnterprise.SystemOne.CalibrationRun
     resource AshEnterprise.SystemOne.CalibrationSample
     resource AshEnterprise.SystemOne.FilterProposal
