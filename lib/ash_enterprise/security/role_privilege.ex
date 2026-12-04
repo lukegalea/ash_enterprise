@@ -109,7 +109,8 @@ defmodule AshEnterprise.Security.RolePrivilege do
 
     # The seeder's path: a role's grants in bulk, outside the event log
     # (the section registers :seed in ignore_actions). Depths come from the
-    # catalogue's widest_depth/1, so :create's two validations do not run here.
+    # catalogue's widest depth (`AshPlatform.Security.PrivilegeCatalogue.widest_depth/1`),
+    # so :create's two validations do not run here.
     seeder do
       upsert_identity :unique_grant
       accept [:role_id, :privilege_id, :depth]

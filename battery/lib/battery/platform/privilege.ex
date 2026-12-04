@@ -15,6 +15,9 @@ defmodule Battery.Platform.Privilege do
   def operator_only?(resource_name), do: resource_name == @operator_only
 
   @impl true
+  def owner_only?(_resource_name), do: false
+
+  @impl true
   def privileged_pairs,
     do:
       AshPlatform.Security.PrivilegeCatalogue.authority_pairs(

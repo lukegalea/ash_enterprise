@@ -213,7 +213,7 @@ defmodule AshEnterprise.Platform.SeederTest do
       %{
         role_id: role.id,
         privilege_id: privilege.id,
-        depth: AshEnterprise.Security.Privilege.widest_depth(privilege)
+        depth: AshPlatform.Security.PrivilegeCatalogue.widest_depth(privilege)
       },
       actor: AshEnterprise.Platform.SystemActor.seed(),
       tenant: tenant
