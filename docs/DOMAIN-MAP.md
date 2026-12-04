@@ -67,7 +67,7 @@ flowchart LR
   end
   subgraph knowledge["Evidence & judgment"]
     ctx_provenance["Provenance<br/>1 resources"]
-    ctx_system-one["System One<br/>13 resources"]
+    ctx_system-one["System One<br/>14 resources"]
     ctx_credentialing["Credentialing<br/>7 resources"]
     ctx_licences["Licences<br/>1 resources"]
     ctx_signatures["Signatures<br/>5 resources"]
@@ -781,7 +781,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | **fact** | The materialised-facts table: what the set evaluator, the filters and the standing queries read. |
 | **evidence assertion** | The aggregate evidence verdict one packet's adjudication produced — the admission's provenance. |
 
-**Resources** — 13 introspected
+**Resources** — 14 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -791,6 +791,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | `AshEnterprise.SystemOne.CalibrationSample` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.EvidenceAssertion` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.Fact` | — | 0 | 3 |
+| `AshEnterprise.SystemOne.FactLineage` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterExecution` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterProposal` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.HumanVerdict` | — | 0 | 0 |
@@ -1509,7 +1510,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_platform` | first-party | git @ 915e8854 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ c193b36d | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
-| `ash_judgments` | first-party | git @ 7bea06fc | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
+| `ash_judgments` | first-party | git @ 59e2857a | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ b2d45410 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ ac73afc9 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 7aa1f34d | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |

@@ -551,6 +551,7 @@ msgid "Business units"
 msgstr "Unités d’affaires"
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "By"
 msgstr "Par"
@@ -1251,6 +1252,10 @@ msgstr "Calendrier des échéances"
 msgid "ECE"
 msgstr "ECE"
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Each step behind the selected fact's value, and where the record stops."
+msgstr "Chaque étape derrière la valeur du fait sélectionné, et l’endroit où l’enregistrement s’arrête."
+
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgctxt "one_of:direction"
 msgid "Egress"
@@ -1422,6 +1427,10 @@ msgid "Expunge expired"
 msgstr "Purger les éléments expirés"
 
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Fact"
+msgstr "Fait"
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Facts"
 msgstr "Faits"
 
@@ -1570,6 +1579,7 @@ msgstr "Fraîcheur"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:454
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:557
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "From"
 msgstr "De"
@@ -1583,6 +1593,15 @@ msgstr "Nom complet"
 msgctxt "one_of:outcome_reason"
 msgid "Fzn timeout"
 msgstr "Délai Fzn dépassé"
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Gap"
+msgstr "Lacune"
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Gap"
+msgstr "Lacune"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Get active by email"
@@ -1980,6 +1999,7 @@ msgstr "Cycle de vie"
 msgid "Lifecycle status"
 msgstr "Statut du cycle de vie"
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Lineage"
 msgstr "Traçabilité"
@@ -2558,6 +2578,7 @@ msgstr "Personne"
 msgid "Person detail"
 msgstr "Détail de la personne"
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "Plan"
 msgstr "Plan"
@@ -2823,6 +2844,14 @@ msgstr "Enregistrer le risque"
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Record verdict"
 msgstr "Enregistrer le verdict"
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Recorded"
+msgstr "Enregistré"
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Recorded?"
+msgstr "Enregistré ?"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Recover"
@@ -3295,6 +3324,11 @@ msgctxt "select_context"
 msgid "Select event"
 msgstr "Sélectionner un événement"
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgctxt "select_context"
+msgid "Select fact"
+msgstr "Sélectionner un fait"
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgctxt "select_context"
 msgid "Select item"
@@ -3575,6 +3609,11 @@ msgstr "Statut"
 msgid "Step"
 msgstr "Étape"
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Step"
+msgstr "Étape"
+
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgctxt "one_of:asserted_by"
 msgid "Steward"
@@ -3642,6 +3681,7 @@ msgctxt "one_of:held_out_evidence"
 msgid "Sufficient"
 msgstr "Suffisantes"
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "Summary"
 msgstr "Résumé"
@@ -4013,6 +4053,7 @@ msgstr "Points de terminaison webhook"
 msgid "Week"
 msgstr "Semaine"
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "What"
 msgstr "Quoi"
@@ -4045,6 +4086,7 @@ msgstr "Ce que vous avez demandé et qui attend encore une décision, et de qui.
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:136
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "When"
@@ -4069,6 +4111,10 @@ msgstr "D’où vient une valeur"
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Where it stands"
 msgstr "Où en est-on"
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Where this fact came from"
+msgstr "D’où vient ce fait"
 
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -4219,10 +4265,6 @@ msgstr "point de terminaison"
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:282
 msgid "erasure scope"
 msgstr "portée d’effacement"
-
-#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
-msgid "fact"
-msgstr "fait"
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "import batch"

@@ -551,6 +551,7 @@ msgid "Business units"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "By"
 msgstr ""
@@ -1251,6 +1252,10 @@ msgstr ""
 msgid "ECE"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Each step behind the selected fact's value, and where the record stops."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgctxt "one_of:direction"
 msgid "Egress"
@@ -1422,6 +1427,10 @@ msgid "Expunge expired"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Fact"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Facts"
 msgstr ""
 
@@ -1571,6 +1580,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:454
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:557
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "From"
 msgstr ""
@@ -1583,6 +1593,15 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:outcome_reason"
 msgid "Fzn timeout"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Gap"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Gap"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -1979,6 +1998,7 @@ msgstr ""
 msgid "Lifecycle status"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Lineage"
 msgstr ""
@@ -2560,6 +2580,7 @@ msgstr ""
 msgid "Person detail"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "Plan"
 msgstr ""
@@ -2826,6 +2847,14 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Record verdict"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Recorded"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Recorded?"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -3301,6 +3330,11 @@ msgctxt "select_context"
 msgid "Select event"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgctxt "select_context"
+msgid "Select fact"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgctxt "select_context"
 msgid "Select item"
@@ -3581,6 +3615,11 @@ msgstr ""
 msgid "Step"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Step"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgctxt "one_of:asserted_by"
 msgid "Steward"
@@ -3646,6 +3685,7 @@ msgctxt "one_of:held_out_evidence"
 msgid "Sufficient"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "Summary"
 msgstr ""
@@ -4016,6 +4056,7 @@ msgstr ""
 msgid "Week"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "What"
 msgstr ""
@@ -4047,6 +4088,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:136
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:263
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "When"
@@ -4070,6 +4112,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:72
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Where it stands"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+msgid "Where this fact came from"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
@@ -4220,10 +4266,6 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:151
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:282
 msgid "erasure scope"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
-msgid "fact"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1

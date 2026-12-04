@@ -78,6 +78,13 @@ must not.
   compliance paths. Pinned profiles carry a model digest; a `pin: :required` profile
   resolving to a floating alias raises, and one without a digest fails to resolve —
   a profile that cannot report a digest cannot feed admission.
+- A model whose runtime reports no digest (a hosted API) gets one from a computed source:
+  `digest_source: {module, opts}`, a host module implementing
+  `AshJudgments.Profile.DigestSource` (for example a hash of fixed prompts answered at
+  temperature 0). `digest` stays the pin it is checked against at `warm/1`. A source error
+  is `DigestUnavailable`, never a fallback to the model name, and ledger rows mark the
+  digest `model_digest_kind: :behavioural`. A host ledger on the fragment needs the
+  nullable `model_digest_kind` column.
 - Every profile carries its residency (`in_cluster` | `sub_processor`). Host code
   implements the residency policy; a `sub_processor` call is a disclosure — one ledger
   row and one span, with `ai.disclosure=true` — and a tenant opt-out is honoured next to
