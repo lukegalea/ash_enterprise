@@ -392,6 +392,42 @@ against any set of surfaces, such as the host's whole registry, with
 
 The report groups a journey's tests under the journey.
 
+### Selecting journeys with tags
+
+Each generated test is tagged from its journey's declaration, so a subset runs with
+`mix test --only` and no tag list is kept by hand:
+
+| Tag | Value | Selects with |
+|---|---|---|
+| `journey` | the journey's name (an atom) | `--only journey:offboard_a_leaver` |
+| `locale` | the test's locale (a string) | `--only locale:fr` |
+| `"journey_purpose=<purpose>"` | `true`, one per purpose | `--only journey_purpose=acceptance` |
+| `"<key>=<id>"` | `true`, one per id under each key in `tag_metadata:` | `--only proves=AC2` |
+| `journey_ref` | `{module, name, locale}`, what the test runs | |
+
+```elixir
+use AshBrowserTests.Journeys,
+  host: MyAppWeb.E2E.JourneyHost,
+  journeys: [MyApp.Journeys.Offboarding],
+  tag_metadata: [:proves, :walks]
+
+# in a journey: metadata proves: ["AC2", "AC3"], walks: :offboarding
+# tags the test "proves=AC2": true, "proves=AC3": true, "walks=offboarding": true
+```
+
+ExUnit's `--only key:value` compares a test's one value for `key`, so a key with several
+values (purposes, a list of ids) cannot be one tag. It is one boolean tag per value, its
+name the key and the value joined by `=`, and `--only` names that tag whole:
+`--only proves=AC2`, never `--only proves:AC2` (which selects nothing). A single value is
+tagged like a list of one. Several `--only` select the union, and `--exclude` takes the
+same names.
+
+Under a key `tag_metadata:` names, a value is an id (a non-empty string, an atom or an
+integer, without a `:`) or a list of ids; a journey without the key gets no tag for it.
+A map, keyword list, nested list, `nil` or float there fails the test module's
+compilation, naming the journey and the value. Without `tag_metadata:` no metadata
+becomes a tag. `journey` held `{module, name, locale}` before; that is `journey_ref` now.
+
 ### Tours
 
 `use AshBrowserTests.Journeys, tours: true` checks, inside the run, every tour a

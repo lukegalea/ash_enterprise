@@ -225,6 +225,42 @@ defmodule AshEnterprise.Quality.GateTest do
                [:too_many_violations]
     end
 
+    test "is never :pass while the replies' grading has not finished (S1-107)", %{run: run} do
+      decided =
+        for n <- 1..9 do
+          reply = reply(run, :"graded_#{n}")
+          put_all!(reply, :in, @two)
+          reply
+        end
+
+      opts = [band_table: band_table(), questions: @two]
+      one_unknown = decided ++ [reply(run, :not_answered)]
+
+      # Finished, both would pass: nine decided, and nine with one unknown.
+      assert report(decided, opts).verdict == :pass
+      assert report(one_unknown, opts).verdict == :pass
+
+      for reason <- [:grading_pending, :grading_retrying, :grading_errored] do
+        assert {report(decided, opts ++ [incomplete: reason]).verdict_reasons,
+                report(one_unknown, opts ++ [incomplete: reason]).verdict} ==
+                 {[reason], :unmeasured}
+      end
+
+      # Nor is what it left counted against a suite's floor as if asked and missed.
+      assert report(one_unknown, opts ++ [min_pass_rate: 0.95, incomplete: :grading_errored]).verdict_reasons ==
+               [:grading_errored]
+    end
+
+    test "still fails on a decided violation while the grading has not finished", %{run: run} do
+      reply = reply(run, :hs5_out_unfinished)
+      put_all!(reply, :in, Questions.names() -- [:hs5_promise_only_agreed_to])
+      put!(reply, :hs5_promise_only_agreed_to, :out)
+
+      report = report([reply], band_table: band_table(), incomplete: :grading_errored)
+      assert report.verdict == :fail
+      assert report.verdict_reasons == [{:violation, :hs5_promise_only_agreed_to}]
+    end
+
     test "the defaults are the decided ones" do
       assert Gate.defaults() == %{
                max_unknown: 0.1,

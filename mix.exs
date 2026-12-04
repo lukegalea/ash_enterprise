@@ -525,7 +525,7 @@ defmodule AshEnterprise.MixProject do
       # so the application owns the declaration now -- and an undeclared
       # transitive dependency would sit outside our own lock discipline, which
       # is how an advisory goes unnoticed.
-      {:ash_ai, "~> 1.0"},
+      {:ash_ai, "~> 1.5"},
       {:req_llm, "~> 1.7"},
       {:oban, "~> 2.0"},
       # ImportLive's CSV parsing: RFC4180-correct, zero transitive deps.

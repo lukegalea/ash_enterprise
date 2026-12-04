@@ -30,7 +30,9 @@ defmodule AshEnterprise.Quality.Evaluation do
       `AshEnterprise.Quality.SuiteRun.GradeWorker` in its transaction. The worker grades
       each answer through `AshEnterprise.Quality.Grader` (judge, band, admit, with the
       instrument identity below), then `record_judged` recomputes the scores from the
-      facts. A model error admits nothing, so that pair stays unknown.
+      facts. A model error admits nothing, so that pair stays unknown. Until the job
+      records `"graded"` the report is never a pass: `"pending"` before it runs,
+      `"retrying"` after an attempt that failed, `"errored"` once its last attempt has.
     * **In any other tenant.** Nothing is graded and no fact is read: every score is
       unknown with the reason `not_evaluation_tenant` (or `no_evaluation_tenant` when
       none is designated), and the report is `unmeasured` for it, with
@@ -149,12 +151,23 @@ defmodule AshEnterprise.Quality.Evaluation do
 
   @doc """
   The judged scores of `replies` and the report, with `grading` put in it as
-  `"grading"`: read from the admitted facts, or, when `grading` says the replies are not
-  graded, unknown for that reason without reading a fact. Calls no model.
+  `"grading"`. Calls no model. How the facts are read follows `grading["status"]`:
+
+    * `"graded"`, with no judge error: read from the admitted facts, and measured;
+    * `"not_graded"`: unknown for its reason without reading a fact, `unmeasured`;
+    * anything else (`"pending"`, `"retrying"`, `"errored"`): read from the admitted
+      facts, but incomplete (`Gate.family_report/3`'s `:incomplete`) with the reason
+      `grading_pending`, `grading_retrying` or `grading_errored`: a decided violation
+      still fails the report, and anything else is `unmeasured`, so a grading that has
+      not finished, or ended in an error, never reads as a pass. Under `"errored"` each
+      score that reads unknown says `grading_errored`
+      (`AshEnterprise.Quality.JudgedScores`).
+
+  The grading statuses the job records are `AshEnterprise.Quality.SuiteRun.GradeWorker`'s.
   """
   @spec scores([map()], map(), Ash.UUID.t()) :: %{scores: map(), report: map()}
   def scores(replies, grading, tenant) do
-    opts = [tenant: tenant, actor: SystemActor.oban()] ++ not_graded(grading)
+    opts = [tenant: tenant, actor: SystemActor.oban()] ++ reading(grading)
     report = Gate.family_report(replies, @family, opts)
     JudgedScores.build(replies, report, [grading: grading] ++ opts)
   end
@@ -164,10 +177,21 @@ defmodule AshEnterprise.Quality.Evaluation do
     "not_evaluation_tenant" => :not_evaluation_tenant
   }
 
-  defp not_graded(%{"status" => "not_graded", "reason" => reason}),
+  @incomplete %{
+    "pending" => :grading_pending,
+    "retrying" => :grading_retrying,
+    "errored" => :grading_errored
+  }
+
+  defp reading(%{"status" => "not_graded", "reason" => reason}),
     do: [not_graded: Map.fetch!(@not_graded, reason)]
 
-  defp not_graded(_graded_or_pending), do: []
+  defp reading(%{"status" => "graded"}), do: []
+
+  # Any other status is a grading that did not finish; one this module does not name
+  # still never reads as measured.
+  defp reading(grading),
+    do: [incomplete: Map.get(@incomplete, grading["status"], :grading_incomplete)]
 
   @doc "The `\"grading\"` entry of a report whose replies are not graded, for `reason`."
   @spec not_graded_entry(not_graded()) :: map()

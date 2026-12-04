@@ -82,7 +82,11 @@ defmodule AshBrowserTests.ReporterTest do
     end
 
     test "a journey test records the journey and locale it ran" do
-      tags = %{journey: {My.Journeys, :offboard_a_leaver, "en"}}
+      tags = %{
+        journey: :offboard_a_leaver,
+        journey_ref: {My.Journeys, :offboard_a_leaver, "en"},
+        locale: "en"
+      }
 
       %{"tests" => [journey, plain]} =
         run(

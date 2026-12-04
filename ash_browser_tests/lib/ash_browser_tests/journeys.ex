@@ -15,10 +15,42 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     `host` implements `AshBrowserTests.Journeys.Host`. `tours: true` checks the
     journeys' tours inside each run (see "Tours"), and `evidence: true` records
-    what each step showed and did (see "Evidence"). Other options are
+    what each step showed and did (see "Evidence"). `tag_metadata:` names the
+    metadata keys whose ids become tags (see "Tags"). Other options are
     `AshBrowserTests.Case`'s; `:timeout` defaults to three minutes. It needs
     `ash_journeys` (an optional dependency of this package), and `ash_a2ui` for a
     journey that acts on A2UI rows.
+
+    ## Tags
+
+    Each generated test is tagged from its journey's declaration (`tags/2`), so a
+    subset is selected with `mix test --only` and nothing is listed by hand:
+
+      * `journey: name`, the journey's name as an atom: `--only journey:offboard_a_leaver`;
+      * `locale: locale`, a string: `--only locale:fr`. The pseudo-locale test has
+        the pseudo-locale (`--only locale:en_XA`), and `pseudo: true` as before;
+      * `"journey_purpose=<purpose>": true`, one per purpose the journey declares
+        (`AshJourneys.Purpose`): `--only journey_purpose=acceptance`;
+      * `"<key>=<id>": true`, one per id under each metadata key `tag_metadata:`
+        names: with `tag_metadata: [:proves]` and `metadata proves: ["AC2", "AC3"]`,
+        the test is tagged `"proves=AC2": true` and `"proves=AC3": true`, and
+        `--only proves=AC2` selects it;
+      * `journey_ref: {module, name, locale}`, what the test runs.
+
+    ExUnit matches `--only key:value` against a test's single value for `key`, so a
+    key that holds several values (purposes, a list of ids) is one boolean tag per
+    value instead, whose name joins the key and the value with `=`. A single value
+    under a tagged metadata key is tagged the same way as a list of one, so a value
+    that becomes a list later selects the same. Several `--only` select the union;
+    `--exclude` takes the same names.
+
+    A value under a tagged metadata key is an id (a non-empty string, an atom or an
+    integer, without a `:`, which ExUnit splits a filter at) or a list of ids. A
+    metadata key the journey does not have adds no tag. Anything else under a
+    tagged key (a map, a keyword list, a nested list, `nil`, a float) fails the
+    test module's compilation with the journey and the value: it has no one
+    spelling to select it by. Name a key that holds ids instead. Without
+    `tag_metadata:` no metadata becomes a tag.
 
     ## A run
 
@@ -155,6 +187,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     Without `evidence: true` the manifest has none of these keys, byte for byte
     as before. An operated run, and a pseudo-locale run, never capture.
 
+    ## Pending journeys
+
+    A pending journey (`AshJourneys.Pending`) is never run. Its test, in each
+    locale and in the pseudo-locale, is generated skipped (`@tag skip:`), with
+    its reason and each blocker it waits for (`AshJourneys.Info.blockers/2`), so
+    the suite lists it without walking it; `run!/3` refuses one. Nothing it does
+    is evidence, and it is never counted as documenting a surface (`proven/3`).
+    A pending journey with no blocker left fails its module's verification, so
+    the suite never quietly skips a journey that could run.
+
     ## The pseudo-locale run
 
     `pseudo_locale: "xx_XA"` adds one more test per journey, which walks it in a
@@ -190,6 +232,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshJourneys.L10n
     alias AshJourneys.Lock
     alias AshJourneys.Manifest
+    alias AshJourneys.Pending
     alias AshJourneys.Preflight
     alias AshJourneys.Raster
 
@@ -212,6 +255,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       {pseudo_locale, opts} = Keyword.pop(opts, :pseudo_locale)
       {tours, opts} = Keyword.pop(opts, :tours, false)
       {evidence, opts} = Keyword.pop(opts, :evidence, false)
+      {tag_metadata, opts} = Keyword.pop(opts, :tag_metadata, [])
+
+      unless is_list(tag_metadata) and Enum.all?(tag_metadata, &is_atom/1) do
+        raise ArgumentError,
+              "AshBrowserTests.Journeys: :tag_metadata is a list of metadata keys (atoms), " <>
+                "got #{inspect(tag_metadata)}"
+      end
 
       unless tours in [true, false, :all] do
         raise ArgumentError,
@@ -234,25 +284,27 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
         @journeys_host unquote(host)
 
-        for {module, name, locale} <- AshBrowserTests.Journeys.planned(unquote(journeys)) do
-          @tag journey: {module, name, locale}
+        for {module, name, locale} = ref <- AshBrowserTests.Journeys.planned(unquote(journeys)) do
+          @tag AshBrowserTests.Journeys.tags(ref, unquote(tag_metadata))
           @tag tours: unquote(tours)
           @tag evidence: unquote(evidence)
           @tag browser_context_opts: AshBrowserTests.Journeys.framing(locale)
+          @tag skip: AshBrowserTests.Journeys.skip(module, name)
           test "journey #{name} (#{locale})", context do
-            AshBrowserTests.Journeys.run!(@journeys_host, context.journey, context)
+            AshBrowserTests.Journeys.run!(@journeys_host, context.journey_ref, context)
           end
         end
 
-        for {module, name, locale} <-
+        for {module, name, locale} = ref <-
               AshBrowserTests.Journeys.pseudo(unquote(journeys), unquote(pseudo_locale)) do
-          @tag journey: {module, name, locale}
+          @tag AshBrowserTests.Journeys.tags(ref, unquote(tag_metadata))
           @tag pseudo: true
           # A Gettext locale is spelled `en_XA`; the browser is told `en-XA`.
           @tag browser_context_opts:
                  AshBrowserTests.Journeys.framing(String.replace(locale, "_", "-"))
+          @tag skip: AshBrowserTests.Journeys.skip(module, name)
           test "journey #{name} (#{locale}, never approved)", context do
-            AshBrowserTests.Journeys.run!(@journeys_host, context.journey, context)
+            AshBrowserTests.Journeys.run!(@journeys_host, context.journey_ref, context)
           end
         end
       end
@@ -272,6 +324,28 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       |> Enum.map(fn {module, name, _locale} -> {module, name, locale} end)
     end
 
+    @doc """
+    Why the test of journey `name` of `module` is skipped: `false` when the journey
+    is not pending, else its pending reason and every blocker it waits for
+    (`AshJourneys.Info.blockers/2`). A pending journey is never run.
+    """
+    @spec skip(module(), atom()) :: String.t() | false
+    def skip(module, name) do
+      case Info.pending(module, name) do
+        nil ->
+          false
+
+        reason ->
+          blockers =
+            case Info.blockers(module, name) do
+              [] -> "nothing left: it is ready to run, remove `pending`"
+              blockers -> Enum.map_join(blockers, "; ", &Pending.describe/1)
+            end
+
+          "journey #{name} is pending (#{reason}); it waits for: #{blockers}"
+      end
+    end
+
     @doc "Every journey and locale `modules` declare, as `{module, name, locale}`."
     @spec planned([module()]) :: [{module(), atom(), String.t()}]
     def planned(modules) do
@@ -280,6 +354,58 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           locale <- journey.locales,
           do: {module, journey.name, Atom.to_string(locale)}
     end
+
+    @doc """
+    The ExUnit tags of the test that runs the journey `ref` (`{module, name,
+    locale}`), with one tag per id under each metadata key in `tag_metadata`
+    (see "Tags" in the module documentation). Raises `ArgumentError` for a value
+    under one of those keys that is not an id or a list of ids.
+    """
+    @spec tags({module(), atom(), String.t()}, [atom()]) :: keyword()
+    def tags({module, name, locale} = ref, tag_metadata) do
+      journey = Info.journey!(module, name)
+
+      [journey: name, journey_ref: ref, locale: locale] ++
+        Enum.map(journey.purpose, &{id_tag(:journey_purpose, &1), true}) ++
+        Enum.flat_map(tag_metadata, &metadata_tags(journey, &1))
+    end
+
+    defp metadata_tags(journey, key) do
+      case Keyword.fetch(journey.metadata, key) do
+        :error -> []
+        {:ok, ids} when is_list(ids) -> Enum.map(ids, &{metadata_id_tag!(journey, key, &1), true})
+        {:ok, id} -> [{metadata_id_tag!(journey, key, id), true}]
+      end
+    end
+
+    # An id is what `--only key=id` can name: a string, an atom or an integer,
+    # spelled without the `:` ExUnit splits a filter at. A map, a keyword list, a
+    # nested list, `nil` or a float under a tagged key has no one spelling, so it
+    # raises rather than becoming a tag nobody can select.
+    defp metadata_id_tag!(journey, key, id) do
+      spelled = id_string(id)
+
+      if spelled in [nil, ""] or String.contains?(spelled, ":") do
+        raise ArgumentError, """
+        AshBrowserTests.Journeys: journey #{inspect(journey.name)} has #{inspect(id)} under \
+        metadata #{inspect(key)}, which :tag_metadata names. A tagged metadata key holds an id \
+        or a list of ids, and an id is a non-empty string, an atom or an integer without a ":"; \
+        maps, keyword lists, nested lists, nil and floats are not tagged.\
+        """
+      end
+
+      id_tag(key, spelled)
+    end
+
+    defp id_string(id) when is_binary(id), do: id
+    defp id_string(id) when is_integer(id), do: Integer.to_string(id)
+    defp id_string(id) when is_atom(id) and not is_nil(id), do: Atom.to_string(id)
+    defp id_string(_not_an_id), do: nil
+
+    # The tag key `:"key=id"`. ExUnit tag keys are atoms; `tags/2` runs in the
+    # body of the generated test module, so the set is fixed when it compiles.
+    # law-10: compile-time — test module body over the declared purposes and metadata ids
+    defp id_tag(key, id), do: :"#{key}=#{id}"
 
     @typedoc "A journey and locale whose approved run does not prove it, and why."
     @type unproven :: {String.t(), String.t(), Lock.refusal(), [String.t()]}
@@ -298,8 +424,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     The others are `unproven`, one entry per locale that is not current, with
     the lock's reasons; a journey whose purposes do not include `:docs` is never
     approved, so it is never counted and is `unproven` in each locale it declares
-    as `:not_docs`, with `AshJourneys.Purpose.refusal/1`'s reason. `opts` are
-    `AshJourneys.Lock.verify/6`'s.
+    as `:not_docs`, with `AshJourneys.Purpose.refusal/1`'s reason, and a pending
+    journey likewise as `:pending`, with `AshJourneys.Pending.refusal/1`'s.
+    `opts` are `AshJourneys.Lock.verify/6`'s.
     """
     @spec proven([module()], Path.t(), keyword()) ::
             {:ok, %{documented: [AshBrowserTests.Ledger.documented()], unproven: [unproven()]}}
@@ -329,9 +456,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         # A journey that is not documentation is never approved, so it is never
         # current: it is named in each locale it declares, with its purposes.
         not_docs =
-          for {id, reasons} <- Map.get(status, :not_docs, []),
+          for refusal <- [:not_docs, :pending],
+              {id, reasons} <- Map.get(status, refusal, []),
               locale <- declared[id].ir["locales"],
-              do: {id, locale, :not_docs, reasons}
+              do: {id, locale, refusal, reasons}
 
         unproven =
           Enum.sort(
@@ -762,7 +890,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     raises, after writing it, when the journey did not pass.
     """
     @spec run!(module(), {module(), atom(), String.t()}, map()) :: Manifest.t()
-    def run!(host, journey_ref, context) do
+    def run!(host, {module, name, _locale} = journey_ref, context) do
+      if reason = skip(module, name), do: raise(ExUnit.AssertionError, message: reason)
+
       run = host |> new_run(journey_ref, context, :test) |> evidence!()
       run_id = if run.pseudo?, do: "pseudo-" <> Candidates.run_id(), else: Candidates.run_id()
       claim = Candidates.claim!(File.cwd!(), run_id, run.ir["id"], run.locale)

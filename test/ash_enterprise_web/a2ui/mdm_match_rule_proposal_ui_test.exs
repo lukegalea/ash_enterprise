@@ -2,7 +2,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
   @moduledoc """
   The proposed-match-rules surface (`MdmMatchRuleProposalUI`, S1-84) driven
   through ash_a2ui's own handler, as the people who click it: a proposal's row
-  and its replay detail, Activate and Reject as the clicking person, and the
+  and its replay detail with the held-out lift (S1-108), Activate and Reject as the clicking person, and the
   refusal of a person without the update grant.
   """
 
@@ -11,7 +11,15 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
   alias AshEnterprise.Mdm
-  alias AshEnterprise.Mdm.{Banding, MatchCandidate, MatchRuleProposal, MatchRuleSet}
+
+  alias AshEnterprise.Mdm.{
+    Banding,
+    MatchCandidate,
+    MatchRuleProposal,
+    MatchRuleSet,
+    VerdictSplit
+  }
+
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI
 
@@ -44,16 +52,24 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
     |> Ash.Changeset.for_update(:activate, %{}, tenant: admin.tenant, actor: admin.actor)
     |> Ash.update!()
 
-    for {status, email, name, count} <- [
-          {:confirmed, "1", "1", 6},
-          {:confirmed, "1", "0.5", 6},
-          {:rejected, "0", "1", 8},
-          {:rejected, "0", "0", 4}
+    # Ids chosen by the side of the verdict split they fall on (S1-108), so
+    # the tune and held-out counts are exact.
+    for {side, status, email, name, count} <- [
+          {:tune, :confirmed, "1", "1", 6},
+          {:tune, :confirmed, "1", "0.5", 6},
+          {:tune, :rejected, "0", "1", 8},
+          {:tune, :rejected, "0", "0", 4},
+          {:held_out, :confirmed, "1", "1", 3},
+          {:held_out, :confirmed, "1", "0.5", 3},
+          {:held_out, :rejected, "0", "1", 3},
+          {:held_out, :rejected, "0", "0", 2}
         ],
         _ <- 1..count do
       Ash.Seed.seed!(
         MatchCandidate,
         %{
+          id:
+            Stream.repeatedly(&Ash.UUID.generate/0) |> Enum.find(&(VerdictSplit.side(&1) == side)),
           organization_id: admin.tenant,
           staged_record_id: Ash.UUID.generate(),
           golden_resource: @golden,
@@ -123,13 +139,18 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
     assert id == proposal.id
     assert row["golden_resource"] == @golden
     assert row["flips"] == 0
+    assert row["held_out_evidence"] == "Sufficient"
 
     detail = detail(admin, proposal)
     assert detail["flagged"] == false
-    assert detail["replay_summary"] =~ "14 would change band: 6 toward admit, 8 toward omit"
-    assert detail["replay_summary"] =~ "Proposed rules: 12 admit, 0 review, 12 omit"
+    assert detail["held_out_evidence"] == "sufficient"
+    assert detail["held_out_n"] == 11
+    assert detail["replay_summary"] =~ "20 would change band: 9 toward admit, 11 toward omit"
+    assert detail["replay_summary"] =~ "Measured on 11 held-out verdicts (minimum 10)"
+    assert detail["replay_summary"] =~ "Proposed rules: 6 admit, 0 review, 5 omit"
+    assert detail["replay_summary"] =~ "Lift on held-out: precision +0.0000, recall +0.5000"
     assert detail["tuning_text"] =~ "email_exact: 1.0 → 4.6439 (proposed)"
-    assert length(String.split(detail["changed_pairs_text"], "\n")) == 14
+    assert length(String.split(detail["changed_pairs_text"], "\n")) == 20
   end
 
   test "a person activates it from the surface", %{admin: admin, proposal: proposal} do
