@@ -96,11 +96,15 @@ defmodule AshEnterprise.Security.RolePrivilege do
       change set_attribute(:archived_at, nil)
 
       validate AshPlatform.Security.Validations.DepthLegalForPrivilege
-      validate AshEnterprise.Security.Validations.OperatorPrivilegeNeedsSystemActor
+      # The legitimate path to an operator-only privilege is the seeder's
+      # `AshEnterprise.Platform.Seeder.grant_platform_operator/1`, as the `seed` system actor.
+      validate {AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor,
+                granted_by: "`mix ash_enterprise.platform.grant_operator`"}
 
       # `metadata.privileged`: this grant made a role that people hold privileged, for the
       # security_alerts pack's review.
-      change AshEnterprise.Security.Changes.StampPrivilegeGrant
+      change {AshPlatform.Security.Changes.StampPrivilegeGrant,
+              privileged_roles: AshEnterprise.Security.PrivilegedRoles}
     end
 
     # The seeder's path: a role's grants in bulk, outside the event log

@@ -85,6 +85,25 @@ data layer and policies.
 - A context field this application adds (task candidacy, feature flags) is declared in its `use` and filled by its
   `extend/3`; the package never learns about it.
 
+## Amendment (2026-12-04): the grant machinery follows the base
+
+Point 5 left the privilege synchronisation here until a second host needed it. A host that takes the base as a
+dependency needs it at once: without the privileged-role reads, the operator-only refusal, the grant's audit stamp
+and the boot-time sync, it has the checks but not the machinery that keeps grants safe to hand out. These move to
+the package in the same host-declares shape:
+
+- the privilege resource implements `AshPlatform.Security.PrivilegeCatalogue` (which resources are operator-only,
+  which pairs are privileged);
+- `AshEnterprise.Security.PrivilegedRoles` is `use AshPlatform.Security.PrivilegedRoles`, naming the actor context,
+  the privilege resource and the role resource;
+- the role privilege grant uses `AshPlatform.Security.Changes.StampPrivilegeGrant` and
+  `AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`;
+- `AshEnterprise.Platform.PrivilegeSync` is `use AshPlatform.PrivilegeSync`, with the seeder behind its three
+  callbacks.
+
+What each list holds (the operator-only and owner-only resources, the authority domains) and which roles are
+widened at boot stay this application's decisions. No table moves.
+
 ## Reversal
 
 Copy the package's `lib/` back under `lib/ash_enterprise/platform/` and `lib/ash_enterprise/security/`, rename the

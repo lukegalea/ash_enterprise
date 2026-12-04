@@ -55,6 +55,8 @@ defmodule AshEnterprise.Security.Privilege do
     changes_authority: [:create],
     extra_extensions: [AshAgent.Effects]
 
+  @behaviour AshPlatform.Security.PrivilegeCatalogue
+
   postgres do
     table "privileges"
     repo AshEnterprise.Repo
@@ -156,7 +158,7 @@ defmodule AshEnterprise.Security.Privilege do
   # `true`, so a tenant's role holding one reaches every tenant's rows. These are therefore the platform operator's,
   # never a tenant role's: the Administrator auto-grant skips them, and a
   # grant of one can only be made by a system actor
-  # (`AshEnterprise.Security.Validations.OperatorPrivilegeNeedsSystemActor`,
+  # (`AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`,
   # `AshEnterprise.Platform.Seeder.grant_platform_operator/1`).
   #
   # The credential registry's declared operations (ADR 0063) are here for the same reason
@@ -177,6 +179,7 @@ defmodule AshEnterprise.Security.Privilege do
   for the platform operator: never auto-granted to a tenant's Administrator,
   and grantable only by a system actor.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec operator_only?(String.t()) :: boolean()
   def operator_only?(resource_name) when is_binary(resource_name),
     do: base_resource_name(resource_name) in @operator_only
@@ -248,7 +251,6 @@ defmodule AshEnterprise.Security.Privilege do
   # (Accounts), roles, grants and sessions (Security). A verb that writes one of
   # them is privileged; reading one is not.
   @authority_domains [AshEnterprise.Accounts, AshEnterprise.Security]
-  @writing_verbs [:create, :write, :delete, :assign, :share]
 
   @doc """
   Whether a privilege makes the role that holds it privileged: what the `security_alerts`
@@ -271,6 +273,7 @@ defmodule AshEnterprise.Security.Privilege do
   Derived from the resource declarations, never from a role's name. `pairs` is
   `privileged_pairs/0`, passed when many privileges are asked about at once.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec privileged?(String.t(), atom(), MapSet.t()) :: boolean()
   def privileged?(resource_name, access_right, pairs \\ privileged_pairs())
       when is_binary(resource_name) and is_atom(access_right) do
@@ -286,6 +289,7 @@ defmodule AshEnterprise.Security.Privilege do
   The declarations are compile-time DSL, so the set is computed once per node and kept in
   `:persistent_term`: a tenant's seeding grants every privilege, and each grant asks.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec privileged_pairs() :: MapSet.t({String.t(), atom()})
   def privileged_pairs do
     case :persistent_term.get({__MODULE__, :privileged_pairs}, nil) do
@@ -300,23 +304,10 @@ defmodule AshEnterprise.Security.Privilege do
   end
 
   defp compute_privileged_pairs do
-    for resource <- AshEnterprise.Platform.Seeder.platform_resources(),
-        verb <- privileged_verbs(resource),
-        into: MapSet.new(),
-        do: {inspect(resource), verb}
-  end
-
-  defp privileged_verbs(resource) do
-    reaching =
-      for name <- AshPlatform.Security.ActionReach.changes_authority(resource),
-          action = Ash.Resource.Info.action(resource, name),
-          not is_nil(action),
-          do: AshPlatform.Security.AccessRight.for_action_type(action.type)
-
-    writing =
-      if Ash.Resource.Info.domain(resource) in @authority_domains, do: @writing_verbs, else: []
-
-    Enum.uniq(reaching ++ writing)
+    AshPlatform.Security.PrivilegeCatalogue.authority_pairs(
+      AshEnterprise.Platform.Seeder.platform_resources(),
+      @authority_domains
+    )
   end
 
   @doc """
