@@ -4,7 +4,7 @@
   [Built](#built-2026-11-01-suites-and-effect-free-runs); release manifests built (2026-11-05), see
   [Built](#built-2026-11-05-release-manifests)
 - **Date:** 2026-10-23
-- **Decided:** by Luke, 2026-10-23 (host domain, no separate package; deterministic-only gating in the first version); amended 2026-10-31 (a certified judgment family may gate)
+- **Decided:** by Luke, 2026-10-23 (host domain, no separate package; deterministic-only gating in the first version); amended 2026-10-31 (a certified judgment family may gate); amended 2026-12-04 (suite cases become missions run in `:eval` mode, [ADR 0089](0089-missions-goal-bound-agent-work.md); see [Amendment](#amendment-2026-12-04--one-evaluation-rig-adr-0089))
 - **Related:** [ADR 0041](0041-thresholds-are-dmn-earned-by-calibration.md) (calibration earns thresholds),
   [ADR 0047](0047-learning-produces-proposals.md) (learning produces proposals),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md),
@@ -449,3 +449,20 @@ Before any manifest is promoted: delete the Quality domain and the manifest reso
 harness in `test/support` still works. After promotion: stop gating (drop the validation on `request_release`) and
 keep the manifests as a record; `Process.Binding` rows written by promotion remain valid pins on their own. Moving the
 resources into `ash_agent` as fragments, if a second host appears, is a module move with no table change.
+
+## Amendment, 2026-12-04 — one evaluation rig (ADR 0089)
+
+Decided by Luke on 2026-12-04, in [ADR 0089](0089-missions-goal-bound-agent-work.md). This record's suites become
+missions run in `:eval` mode, so this application has one evaluation rig.
+
+- A suite is a set of missions, and a case is a mission whose criteria are its assertions. The assertion vocabulary
+  (`AshEnterprise.Quality.Assertions`) moves into `ash_acceptance` as observation kinds over an agent run, and a case's
+  result is an `ash_acceptance` verdict.
+- `SuiteGate` reads those verdicts. A hard assertion is a deterministic criterion, and its `not_met` blocks a release
+  as before. A judged criterion is `review` until a certified band admits it, which is the rule of the amendment of
+  2026-10-31.
+- Certification (`Quality.Certification`) already reads `ash_acceptance` candidates over journey runs; suites now read
+  the same candidate and gate over agent runs.
+- The release manifest, its gate and its attestation are unchanged.
+
+Not built.

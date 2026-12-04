@@ -7,7 +7,9 @@
 - **Amended:** 2026-10-29 — dependency versions and the Phoenix edge; see
   [Amendment](#amendment-2026-10-29--dependency-versions-and-the-phoenix-edge). 2026-10-31 — the prompt format (D7) and
   where a version is published; see [Built](#built-2026-10-31-agent-versions). 2026-12-03 — agent-to-agent delegation
-  (decision D6) is allowed, bounded; see [Amendment](#amendment-2026-12-03--bounded-delegation-d6)
+  (decision D6) is allowed, bounded; see [Amendment](#amendment-2026-12-03--bounded-delegation-d6). 2026-12-04 — a run
+  can carry a mission ([ADR 0089](0089-missions-goal-bound-agent-work.md)); see
+  [Amendment](#amendment-2026-12-04--missions-adr-0089)
 - **Related:** [ADR 0009](0009-strangler-and-bpmn-are-first-party.md) (first-party platform extensions),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation),
   [ADR 0057](0057-actions-declare-their-effects.md) (effects),
@@ -422,3 +424,20 @@ on recursive language models: on a code-QA benchmark every level of recursion pa
 
 Not built yet: the package work (a parent reference on the run, narrowing verified at start, the `delegate` tool, the
 four meters) lands in `ash_agent` first, then this repository instantiates it.
+
+## Amendment, 2026-12-04 — missions (ADR 0089)
+
+Decided by Luke on 2026-12-04, in [ADR 0089](0089-missions-goal-bound-agent-work.md). The package gains two things,
+and a run without a mission is unchanged.
+
+- **A Mission fragment.** A mission binds a goal held as `ash_acceptance` criteria and their lock, an envelope of the
+  four meters the D6 amendment names, a write scope and an agent version. A person approves it as a `human_only` act,
+  over a digest of the goal, the criteria lock and the envelope. A run under a mission records the mission and its
+  criteria lock, and a D6 child carries a subset of its root's criteria.
+- **A done-condition behaviour.** On a final answer, before the run completes, it checks the criteria: deterministic
+  observations, then the journeys the change touches, then judged criteria. `met` completes the run; `not_met` takes a
+  repair turn on the path `max_repairs` bounds; `insufficient`, `review` and `unreachable` wait for a person; a spent
+  envelope waits as a spent budget does.
+
+The helper that reads an invocation key (`run:<run id>:<step seq>:<tool call id>`) for ledger lineage moves into the
+package, which defines the key. Not built.
