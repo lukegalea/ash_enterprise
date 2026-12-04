@@ -41,6 +41,18 @@ defmodule AshBrowserTests.JourneyPendingTest do
     end
   end
 
+  test "each generated test keeps the declaration's tags beside the skip" do
+    for test <- AshBrowserTests.PendingJourneysTest.__ex_unit__().tests do
+      assert %{
+               journey: :archive_a_widget,
+               journey_ref: {PendingJourneys, :archive_a_widget, locale},
+               locale: locale,
+               "journey_purpose=docs": true,
+               skip: "journey archive_a_widget is pending" <> _
+             } = test.tags
+    end
+  end
+
   test "a journey that is not pending is not skipped" do
     assert Journeys.skip(Passing, :activate_a_widget) == false
   end

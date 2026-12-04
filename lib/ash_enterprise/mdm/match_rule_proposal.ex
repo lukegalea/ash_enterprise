@@ -4,26 +4,39 @@ defmodule AshEnterprise.Mdm.MatchRuleProposal do
   stewards already decided (S1-84, ADR 0047: only a person adopts).
 
   `propose` (`AshEnterprise.Mdm.Changes.ProposeMatchRules`) reads the active
-  rule set and every pair a steward confirmed or rejected, asks
-  `AshMdm.Tuning` for new rule weights, and writes them as a draft successor
-  rule set. Before anyone can act on it, the proposal replays those verdicts
-  under both versions through the tenant's band table
+  rule set and every pair a steward confirmed or rejected, splits them by
+  candidate id into a tune set and a held-out set
+  (`AshEnterprise.Mdm.VerdictSplit`, 70/30, S1-108), asks `AshMdm.Tuning` for
+  new rule weights from the tune set only, and writes them as a draft
+  successor rule set. Before anyone can act on it, the proposal replays the
+  verdicts under both versions through the tenant's band table
   (`AshEnterprise.Mdm.MatchReplay`) and keeps what it found:
 
     * `replay`: how many verdicts were replayed or skipped, how many pairs
-      would change band and in which direction, and per version its bands,
-      its agreement with the stewards and its precision and recall;
-    * `changed_pairs`: each pair whose band would move;
+      would change band and in which direction, the split's seed and shares,
+      and under `held_out` the measure on the held-out set only: per version
+      its bands, its agreement with the stewards, its precision and recall,
+      and the proposed version's lift in each;
+    * `held_out_n` and `held_out_evidence`: how many held-out verdicts were
+      replayed, and whether that reaches the minimum (`VerdictSplit`). Below
+      it the evidence is `:insufficient` and there is no precision, recall or
+      lift to read, never a lift computed from nothing;
+    * `changed_pairs`: each pair whose band would move, on either side of the
+      split;
     * `flips`: how many of those moves would undo a steward's decision, a
       confirmed match now omitted or a rejected one now admitted. A proposal
       with flips is `flagged`.
 
-  The replay runs over the same verdicts the weights were learned from, so it
-  shows what the proposal would change, not a lift on held-out data (ADR 0047
-  §7). The proposal keeps its lineage: the rule set it came from, the learner
-  and its version, and a digest of the verdicts it saw. Once activated, the new
-  rules have a new content hash and their bands are earned again by
-  calibration.
+  The weights never see a held-out verdict, so the lift is measured on data
+  the proposal was not derived from (ADR 0047 §7). What would change is still
+  shown over every verdict, since undoing a steward's decision matters on
+  either side. The proposal keeps its lineage: the rule set it came from, the
+  learner and its version, a digest of the tune verdicts it learned from and
+  one of the held-out verdicts it was scored on. Once activated, the new rules
+  have a new content hash and their bands are earned again by calibration.
+
+  The held-out lift informs the person; it does not gate activation, any more
+  than flips do.
 
   Nothing changes matching until a person activates it. `activate` is a
   person's act, gated by the person check and a grant, and it activates the
@@ -105,7 +118,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposal do
       allow_nil? false
       public? true
 
-      description "SHA-256 over the sorted ids of the verdicts the proposal learned from and replayed."
+      description "SHA-256 over the sorted ids of the tune verdicts the proposal learned from."
     end
 
     attribute :tuning, {:array, :map} do
@@ -120,7 +133,24 @@ defmodule AshEnterprise.Mdm.MatchRuleProposal do
       allow_nil? false
       public? true
 
-      description "The replay's counts and, per version, its bands, agreement, precision and recall."
+      description "The replay's counts, its split, and each version's held-out precision, recall and lift."
+    end
+
+    attribute :held_out_n, :integer do
+      allow_nil? false
+      public? true
+      default 0
+      constraints min: 0
+      description "How many held-out verdicts the replay measured both versions on."
+    end
+
+    attribute :held_out_evidence, :atom do
+      allow_nil? false
+      public? true
+      default :insufficient
+      constraints one_of: [:sufficient, :insufficient]
+
+      description "Whether the held-out verdicts reach the minimum; insufficient means no lift is reported."
     end
 
     attribute :changed_pairs, {:array, :map} do
