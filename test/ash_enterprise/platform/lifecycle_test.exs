@@ -14,7 +14,7 @@ defmodule AshEnterprise.Platform.LifecycleTest do
   use AshEnterprise.DataCase, async: false
 
   alias AshEnterprise.Accounts.BusinessUnit
-  alias AshEnterprise.Platform.Lifecycle
+  alias AshPlatform.Lifecycle
 
   setup do
     org = Ash.UUID.generate()

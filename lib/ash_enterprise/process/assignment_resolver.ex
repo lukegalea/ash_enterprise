@@ -198,7 +198,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
       %{team_ids: ids} when is_list(ids) ->
         ids
 
-      %{__ash_enterprise_context__: %AshEnterprise.Security.ActorContext{team_ids: ids}} ->
+      %{__ash_platform_context__: %AshEnterprise.Security.ActorContext{team_ids: ids}} ->
         ids
 
       %{id: id} when is_binary(id) ->

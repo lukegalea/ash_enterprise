@@ -42,7 +42,7 @@ defmodule AshEnterprise.Acp.SessionStore do
     {:ok, session}
   end
 
-  defp with_context(%{__ash_enterprise_context__: %ActorContext{}} = actor), do: actor
+  defp with_context(%{__ash_platform_context__: %ActorContext{}} = actor), do: actor
 
   defp with_context(%{__struct__: _} = user),
     do: ActorContext.attach(user, ActorContext.build(user))

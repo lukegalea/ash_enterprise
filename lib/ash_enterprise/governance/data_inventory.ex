@@ -113,7 +113,7 @@ defmodule AshEnterprise.Governance.DataInventory do
   @spec entry(module(), map()) :: map()
   def entry(resource, exceptions) do
     attributes = Ash.Resource.Info.attributes(resource)
-    platform? = AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource)
+    platform? = AshPlatform.SystemAttributes in Spark.extensions(resource)
     extensions = Spark.extensions(resource)
 
     sensitive = for a <- attributes, a.sensitive?, do: to_string(a.name)

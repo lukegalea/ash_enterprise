@@ -210,7 +210,7 @@ flowchart LR
 
 <!-- domain-map:context:platform:start -->
 
-Plane: **Platform** · Packages: `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md), [ADR 52](adr/0052-self-service-actions.md), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md)
+Plane: **Platform** · Packages: `ash_platform`, `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md), [ADR 52](adr/0052-self-service-actions.md), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md), [ADR 87](adr/0087-the-platform-base-ships-as-a-package.md)
 
 The base resource and its inherited concerns; the cross-substrate battery proving the seams.
 
@@ -218,7 +218,7 @@ The base resource and its inherited concerns; the cross-substrate battery provin
 
 | Term | Meaning |
 |---|---|
-| **base resource** | Every resource uses AshEnterprise.Platform.Resource; opting out is explicit and greppable, never silent. |
+| **base resource** | Every resource uses AshEnterprise.Platform.Resource, this application's declaration of the ash_platform base; opting out is explicit and greppable, never silent. |
 | **ActorContext** | Everything a policy check needs is precomputed once per request into ActorContext; a check that queries is a bug, not a slow path. |
 | **battery** | The cross-substrate integration battery, run over its own reference instantiation on dependency bumps. |
 
@@ -266,7 +266,7 @@ Identity: users, teams, from the published schema commons.
 
 <!-- domain-map:context:security:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Security` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md), [ADR 23](adr/0023-impersonation-is-attribution.md), [ADR 43](adr/0043-automation-authority-is-a-grant.md), [ADR 52](adr/0052-self-service-actions.md)
+Plane: **Platform** · Domain: `AshEnterprise.Security` · Packages: `ash_platform` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md), [ADR 23](adr/0023-impersonation-is-attribution.md), [ADR 43](adr/0043-automation-authority-is-a-grant.md), [ADR 52](adr/0052-self-service-actions.md)
 
 Authorization as data: (role, privilege, depth) grants as a pure union; the automation principal and its grants.
 
@@ -1505,6 +1505,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_strangler` | first-party | git @ 01f353ca | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ c9d16460 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_discrete_business_events` | first-party | git @ ed10420f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
+| `ash_platform` | first-party | git @ dd255276 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ c193b36d | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 77b8e93a | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |

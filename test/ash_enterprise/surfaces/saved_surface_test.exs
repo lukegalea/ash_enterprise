@@ -58,7 +58,7 @@ defmodule AshEnterprise.Surfaces.SavedSurfaceTest do
       principal_type: :user,
       resource_name: inspect(Person),
       record_id: person.id,
-      rights_mask: Security.AccessRight.to_mask([:read])
+      rights_mask: AshPlatform.Security.AccessRight.to_mask([:read])
     })
     |> Ash.create!(tenant: admin.tenant, authorize?: false)
   end

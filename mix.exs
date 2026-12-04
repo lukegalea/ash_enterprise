@@ -178,6 +178,7 @@ defmodule AshEnterprise.MixProject do
         {:ash_evidence, link: :markdown},
         {:ash_judgments, link: :markdown},
         {:ash_mdm, link: :markdown},
+        {:ash_platform, link: :markdown},
         {:ash_provenance, link: :markdown},
         {:ash_rules, link: :markdown},
         {:ash_journeys, link: :markdown},
@@ -453,6 +454,12 @@ defmodule AshEnterprise.MixProject do
       # `AshEnterprise.Application`.
       {:ash_bpmn, github: "lukegalea/ash_bpmn"},
       {:ash_decisions, github: "lukegalea/ash_decisions"},
+
+      # --- The platform base (ADR 0087) ------------------------------------------
+      # The base resource builder, the grant union's checks and policy set and the
+      # actor context machinery. This application declares its base, system actors
+      # and actor context through it, and keeps every concrete resource.
+      {:ash_platform, github: "lukegalea/ash_platform"},
 
       # --- Master data management (ADR 0054; roadmap mdm) ----------------------
       # `ash_mdm` builds on `ash_discrete_business_events` (declared above for

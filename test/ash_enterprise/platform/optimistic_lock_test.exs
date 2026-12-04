@@ -86,7 +86,7 @@ defmodule AshEnterprise.Platform.OptimisticLockTest do
     resources =
       for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
           resource <- Ash.Domain.Info.resources(domain),
-          AshEnterprise.Platform.SystemAttributes in Spark.extensions(resource),
+          AshPlatform.SystemAttributes in Spark.extensions(resource),
           not Spark.Dsl.Extension.get_opt(resource, [:platform], :facade?, false),
           do: resource
 

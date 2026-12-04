@@ -50,7 +50,7 @@ defmodule AshEnterprise.Agents.MorningBrief do
   ## Anyone may compose their own
 
   Composing, and opening and reading one's own briefs, are **self-service**
-  (ADR 0052, `AshEnterprise.Security.Checks.SelfService`): any active member
+  (ADR 0052, `AshPlatform.Security.Checks.SelfService`): any active member
   of the tenant may do them with no MorningBrief grant at all. `compose_today`
   is the actor's own by construction — it takes no owner, and the brief it
   opens is owned by the actor — and `start_for_date`, `read` and `latest`

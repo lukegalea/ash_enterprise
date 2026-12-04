@@ -23,9 +23,9 @@ defmodule AshEnterprise.Audit.EveryWriteTest do
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Audit.EventSource
   alias AshEnterprise.Platform.Correlation
-  alias AshEnterprise.Platform.SystemAttributes
   alias AshEnterprise.Security.Role
   alias AshEnterprise.Security.UserRole
+  alias AshPlatform.SystemAttributes
 
   setup do
     Correlation.start_new()

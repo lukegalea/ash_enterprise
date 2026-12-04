@@ -577,6 +577,10 @@ config :ash_judgments, :review_source, AshEnterprise.SystemOne.ReviewSource
 
 # MDM mapping targets: the host's golden-resource allowlist. A Mapping row
 # may only target what is declared here — fail closed (ADR 0054).
+# The host's actor context (ADR 0087): what the platform base's checks build a context
+# with for an actor that arrives without one.
+config :ash_platform, actor_context: AshEnterprise.Security.ActorContext
+
 config :ash_mdm, :allowed_targets, %{
   "AshEnterprise.Canonical.Person" => AshEnterprise.Canonical.Person,
   "AshEnterprise.Canonical.Account" => AshEnterprise.Canonical.Account

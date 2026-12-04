@@ -332,8 +332,8 @@ defmodule AshEnterprise.Erasure.Scope do
 
     policy action_type([:read, :create, :action]) do
       description "Adapters (system actors) and granted operators may look up and open scopes."
-      authorize_if AshEnterprise.Security.Checks.SystemActor
-      authorize_if AshEnterprise.Security.Checks.RoleGrant
+      authorize_if AshPlatform.Security.Checks.SystemActor
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
   end
 end

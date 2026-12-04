@@ -9,7 +9,7 @@ defmodule AshEnterprise.Documents.PaperClause.Changes.Admit do
 
   use Ash.Resource.Change
 
-  alias AshEnterprise.Platform.SystemActor
+  alias AshPlatform.SystemActor
 
   @impl true
   def change(changeset, _opts, context) do

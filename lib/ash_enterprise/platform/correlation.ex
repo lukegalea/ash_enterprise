@@ -162,7 +162,7 @@ defmodule AshEnterprise.Platform.Correlation do
       # what makes it useful: `metadata ? 'impersonator_id'` is the query for
       # "show me every support access this month". See
       # `AshEnterprise.Security.Impersonation`.
-      "impersonator_id" => AshEnterprise.Security.Impersonation.impersonator_id(actor),
+      "impersonator_id" => AshPlatform.Attribution.operator_id(actor),
       # An automation principal (ADR 0043) is not a user row either, so its name lives
       # here, beside the person it acted for: "this principal, for this person".
       "automation_principal" => automation_name(actor),
@@ -175,7 +175,7 @@ defmodule AshEnterprise.Platform.Correlation do
     |> Map.new()
   end
 
-  defp system_actor_name(%AshEnterprise.Platform.SystemActor{} = actor),
+  defp system_actor_name(%AshPlatform.SystemActor{} = actor),
     do: AshEnterprise.Platform.SystemActor.to_string(actor)
 
   defp system_actor_name(_), do: nil

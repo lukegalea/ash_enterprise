@@ -207,7 +207,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
       principal_type: :user,
       resource_name: inspect(AshEnterprise.Canonical.Person),
       record_id: candidate.golden_id,
-      rights_mask: Security.AccessRight.to_mask([:read])
+      rights_mask: AshPlatform.Security.AccessRight.to_mask([:read])
     })
     |> Ash.create!(tenant: org, authorize?: false)
   end

@@ -285,7 +285,7 @@ defmodule AshEnterprise.Credentialing.DemoData do
   defp column_privileges(columns) do
     wanted =
       MapSet.new(columns, fn {resource, field} ->
-        {Security.Checks.RoleGrant.field_key(resource, field), :read}
+        {AshPlatform.Security.Checks.RoleGrant.field_key(resource, field), :read}
       end)
 
     Security.Privilege

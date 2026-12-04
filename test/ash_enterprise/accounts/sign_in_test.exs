@@ -74,12 +74,12 @@ defmodule AshEnterprise.Accounts.SignInTest do
     # behaviour it produces. Any policy evaluated before the bypass can forbid the
     # nil actor that every sign-in necessarily has.
     #
-    # The tenant boundary (`AshEnterprise.Security.TenantBoundary`) sits ahead of it on
+    # The tenant boundary (`AshPlatform.Security.TenantBoundary`) sits ahead of it on
     # every platform resource, and cannot forbid a sign-in: `User` is not tenant-scoped,
     # and a nil actor is never in a foreign tenant.
     [boundary, first | _] = Ash.Policy.Info.policies(User)
 
-    assert [{AshEnterprise.Security.Checks.ForeignTenant, _}] = boundary.condition
+    assert [{AshPlatform.Security.Checks.ForeignTenant, _}] = boundary.condition
     refute Ash.Resource.Info.multitenancy_strategy(User)
     assert first.bypass?
     assert [{AshAuthentication.Checks.AshAuthenticationInteraction, _}] = first.condition
