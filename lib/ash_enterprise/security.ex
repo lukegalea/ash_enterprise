@@ -71,6 +71,10 @@ defmodule AshEnterprise.Security do
       the same scope is a no-op once approved. If no scoping business unit is
       given, the user's own is used.
       """
+
+      # The result is an `AshEnterprise.Execution.InvocationRequest`, so MCP
+      # clients are given its shape (ADR 0046).
+      output_schema? true
     end
   end
 
