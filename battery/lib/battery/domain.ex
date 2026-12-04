@@ -17,6 +17,7 @@ defmodule Battery.Domain do
     resource Battery.Platform.TeamMembership
     resource Battery.Platform.Privilege
     resource Battery.Platform.RolePrivilege
+    resource Battery.Platform.Role
     resource Battery.Platform.UserRole
     resource Battery.Platform.TeamRole
     resource Battery.Platform.AccessGrant

@@ -12,6 +12,21 @@ defmodule Battery.Platform.RolePrivilege do
 
   actions do
     defaults [:read, create: [:role_id, :depth, :privilege_id]]
+
+    # The host's grant path: an operator-only privilege only from a system actor, and a
+    # grant that makes a held role privileged stamped for review. The stamp is returned
+    # on the record, since this grant source has no event log of its own.
+    create :grant do
+      accept [:role_id, :depth, :privilege_id]
+
+      validate {AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor,
+                granted_by: "the operator task"}
+
+      change {AshPlatform.Security.Changes.StampPrivilegeGrant,
+              privileged_roles: Battery.Platform.PrivilegedRoles}
+
+      change Battery.Platform.Changes.ReturnAuditMetadata
+    end
   end
 
   multitenancy do

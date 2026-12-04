@@ -352,7 +352,8 @@ defmodule AshEnterprise.Platform.Seeder do
   landings, open and shred erasure scopes), assigned to them.
 
   The only path to those privileges: a tenant role cannot be granted them by
-  anyone but a system actor (`OperatorPrivilegeNeedsSystemActor`), and this
+  anyone but a system actor
+  (`AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`), and this
   runs as the `seed` system actor. Behind
   `mix ash_enterprise.platform.grant_operator --email <operator>`. Idempotent.
 
