@@ -66,3 +66,11 @@
 - A journey with `:docs` among its purposes needs a `kind` and narration on every step, is approved, and is published. One without `:docs` needs neither, is never approved, and never appears in a guide, tour, help article, manual or exported page. Do not add `:docs` to a journey only to run it: it is then documentation, and needs approving.
 - Read a journey's purposes from its IR with `AshJourneys.Purpose.of/1` or `docs?/1`, never from `ir["purpose"]` yourself: a journey with the default has no `"purpose"`, and may have no `"kind"` when it is not a documentation journey.
 - A path that publishes refuses a journey that is not a documentation journey with `AshJourneys.Purpose.refusal/1`'s reason (`Lock.verify/6`'s `:not_docs`). A host projection of its own does the same: never drop one without saying why.
+
+## Pending journeys
+
+- When a journey cannot run yet because the application lacks something it names, declare it `pending "<what it waits for>"`. Never comment its steps out: a pending journey is still compiled and verified.
+- Only references the host does not declare yet become blockers (`AshJourneys.Info.blockers/2`): an unknown surface; a row action, table, form, section, field, wizard step, table primary action or anchor id its surface's manifest does not declare; a world binding the world's `supplies?/1` refuses. Every other mistake fails as it does for any journey; do not mark a journey pending to silence one.
+- When a pending journey verifies with "is ready to run: remove `pending`", remove `pending`, run it and approve it. Never keep it pending by adding a reference that does not exist.
+- A pending journey is never run, approved or published. A runner skips it with its reason and blockers (`AshJourneys.Pending.reason/1`, `Info.blockers/2`); a host projection refuses it with `AshJourneys.Pending.refusal/1`'s reason (`Lock.verify/6`'s `:pending`). Read pending from the IR with `AshJourneys.Pending`, never `ir["pending"]` yourself.
+- A world that can tell which records it can seed implements `supplies?/1`; then a binding it refuses fails a journey that is not pending at compile time.
