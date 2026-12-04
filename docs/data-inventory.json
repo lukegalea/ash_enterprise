@@ -2,7 +2,7 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 209,
+    "resources": 210,
     "global_tables": 46,
     "egress_paths": 19,
     "tenant_scoped": 123,
