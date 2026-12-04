@@ -545,7 +545,7 @@ defmodule AshEnterprise.MixProject do
       # the archive (`AshEnterprise.Audit.EventLog`, `ArchivedEvent`, `ArchiveRun`).
       {:ash_events_chain, github: "lukegalea/ash_events_chain"},
       {:ash_archival, "~> 2.0"},
-      {:ash_oban, "~> 0.8"},
+      {:ash_oban, "~> 0.10"},
       {:ash_graphql, "~> 1.0"},
       {:ash_json_api, "~> 1.0"},
       {:bcrypt_elixir, "~> 3.0"},
