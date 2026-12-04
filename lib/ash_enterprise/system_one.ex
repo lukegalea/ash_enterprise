@@ -23,7 +23,21 @@ defmodule AshEnterprise.SystemOne do
   residency policy — host configuration, never discovery.
   """
 
-  use Ash.Domain, otp_app: :ash_enterprise
+  use Ash.Domain, otp_app: :ash_enterprise, extensions: [AshAi, AshAgent.Effects.Domain]
+
+  # Exposed to agents over `/mcp` (ADR 0061, S1-112). Each tool is a request: it records
+  # an invocation of the governed target and changes nothing. Certifying and revoking
+  # stay a person's act, a Judgment certifier's approval (or their own click on
+  # `/app/judgments`), after which the target runs as the requester.
+  tools do
+    tool :request_band_table_certification,
+         AshEnterprise.SystemOne.CalibrationRun,
+         :request_certification
+
+    tool :request_band_table_revocation,
+         AshEnterprise.SystemOne.BandTableCertification,
+         :request_revocation
+  end
 
   resources do
     resource AshEnterprise.SystemOne.Judgment do

@@ -77,17 +77,31 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
            target: :certify_and_publish, key: "certify", argument: :record_id}
     end
 
-    # What an agent calls: a request for `certify_and_publish`, waiting on a person.
+    # What an agent calls (and the `request_band_table_certification` tool): a request
+    # for `certify_and_publish`, waiting on a person.
     action :request_certification, :map do
       description """
-      Ask for the run's proposed band table to be certified and published. Nothing changes
-      until a person who may approve it does; it then runs as the requesting person.
+      Ask for a family's proposed band table to be certified and published. Nothing changes
+      until a Judgment certifier approves it; it then runs as you. Without record_id, the
+      request is for the family's newest calibration run awaiting certification. Asking
+      again for the same run returns the same request. The result is the request: its
+      status and the approval_url where it waits.
       """
 
-      argument :record_id, :uuid, allow_nil?: false, public?: true
+      argument :family, :string do
+        allow_nil? false
+        public? true
+        description "The question family whose band table to certify, such as house_style."
+      end
 
-      run {AshEnterprise.Execution.Actions.RequestInvocation,
-           target: :certify_and_publish, key: "certify", key_argument: :record_id}
+      argument :record_id, :uuid do
+        public? true
+
+        description "The calibration run to certify. Defaults to the family's newest run awaiting certification."
+      end
+
+      run {AshEnterprise.SystemOne.BandTableRequest,
+           subject: :run, target: :certify_and_publish, key: "certify", key_argument: :record_id}
     end
 
     # The calibration surface's report (AshJudgments.A2ui.Calibration): what
@@ -133,6 +147,12 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
     # bypass, which covers only the policies after it.
     policy action([:certify_and_publish, :certify_now, :request_certification]) do
       authorize_if AshEnterprise.SystemOne.Checks.PersonActor
+    end
+
+    # Asking needs the read grant on the runs a certifier holds: the request names a
+    # run, and the target reads it as the requester once it is approved.
+    policy action(:request_certification) do
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
 
     bypass AshPlatform.Security.Checks.SystemActor do

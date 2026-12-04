@@ -90,17 +90,36 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
            target: :revoke, key: "revoke", argument: :id}
     end
 
-    # What an agent calls: a request for `revoke`, waiting on a person.
+    # What an agent calls (and the `request_band_table_revocation` tool): a request for
+    # `revoke`, waiting on a person.
     action :request_revocation, :map do
       description """
-      Ask for a certification to be revoked. Nothing changes until a person who may approve
-      it does; it then runs as the requesting person.
+      Ask for the certification of a family's band table at one version to be revoked.
+      Nothing changes until a Judgment certifier approves it; it then runs as you. Asking
+      again while it waits returns the same request. The result is the request: its status
+      and the approval_url where it waits.
       """
 
-      argument :record_id, :uuid, allow_nil?: false, public?: true
+      argument :family, :string do
+        allow_nil? false
+        public? true
 
-      run {AshEnterprise.Execution.Actions.RequestInvocation,
-           target: :revoke, key: "revoke", key_argument: :record_id, rename: %{record_id: "id"}}
+        description "The question family whose band-table certification to revoke, such as house_style."
+      end
+
+      argument :definition_version, :string do
+        allow_nil? false
+        public? true
+
+        description "The certified band-table definition's version, as the certifications list it."
+      end
+
+      run {AshEnterprise.SystemOne.BandTableRequest,
+           subject: :certification,
+           target: :revoke,
+           key: "revoke",
+           key_argument: :record_id,
+           rename: %{record_id: "id"}}
     end
   end
 
@@ -147,6 +166,12 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
 
     policy action([:revoke_now, :request_revocation]) do
       authorize_if AshEnterprise.SystemOne.Checks.PersonActor
+    end
+
+    # Asking needs the read grant on the certifications a certifier holds: the request
+    # names one, and the target reads it as the requester once it is approved.
+    policy action(:request_revocation) do
+      authorize_if AshPlatform.Security.Checks.RoleGrant
     end
 
     policy action([:read, :certified]) do
