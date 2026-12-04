@@ -389,9 +389,9 @@ so one shred reaches them all ([ADR 0024](0024-audit-retention-and-erasure.md)).
 ## Amendment, 2026-12-03 — bounded delegation (D6)
 
 Decided by Luke on 2026-12-03. D6 was settled on 2026-10-23 as "Phase 6, by amendment of this ADR"; this is that
-amendment, brought forward for the native agent engine (the coding harness's `docs/design/native-ash-engine-path.md`
-§3.5). The evidence for the limits below is in its research (`docs/research/2026-12-03-gap/rlm-sota.md`): on a
-code-QA benchmark every level of recursion past the first lowered accuracy (66.0, 56.0, 54.0, 44.0 by depth).
+amendment, brought forward for a native agent engine built on `ash_agent`. The limits below follow published results
+on recursive language models: on a code-QA benchmark every level of recursion past the first lowered accuracy (66.0,
+56.0, 54.0, 44.0 by depth).
 
 **An agent may start a child run, through a governed `delegate` tool, within these bounds.**
 
