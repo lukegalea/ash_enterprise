@@ -335,6 +335,7 @@ defmodule AshEnterprise.MixProject do
       # runs. Not test-only: the declarations compile with the app.
       # `override: true` on both: ash_judgments declares them pinned by ref
       # (optional, for its acceptance judge); this app's mix.lock pins them.
+      # GAP: a library pin by ref forces hosts to override (lukegalea/ash_acceptance#12)
       {:ash_journeys, github: "lukegalea/ash_journeys", override: true},
       # Acceptance criteria, evidence compilation and the certification rules (JRN-91).
       {:ash_acceptance, github: "lukegalea/ash_acceptance", override: true},

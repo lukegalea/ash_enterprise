@@ -637,7 +637,11 @@ defmodule AshEnterpriseWeb.Router do
         # cites its run, or says why it is not proven.
         :list_journeys,
         :journeys_for_surface,
-        :get_journey
+        :get_journey,
+        # Governed requests (ADR 0061): ask for a band table's certification or a
+        # certification's revocation; a Judgment certifier decides.
+        :request_band_table_certification,
+        :request_band_table_revocation
       ],
       # The server implements 2025-03-26, but many clients still negotiate
       # against the older statement. Advertising the older one keeps Claude

@@ -1,18 +1,28 @@
 defmodule AshEnterprise.Quality.Changes.Finish do
   @moduledoc """
-  A suite run's `finish`: scores each case's agent run with the deterministic scorer
-  (`AshEnterprise.Quality.Assertions`), records one `AshEnterprise.Quality.CaseResult`
-  per case in the same transaction, and sets the `summary`.
+  A suite run's `finish`: decides each case's criteria over its agent run, records one
+  `AshEnterprise.Quality.CaseResult` per case in the same transaction, and sets the
+  `summary`.
+
+  A case is an eval-mode mission (ADR 0089, section 4): its assertions are agent-run
+  criteria (`AshEnterprise.Quality.Criteria`), and each is decided by
+  `AshAcceptance.AgentRun.Criterion.verdict/2` over the run as evidence
+  (`AshEnterprise.Execution.Missions.AgentRuns`). A run whose final answer its mission's
+  done-condition decided (it completed, failed as `criteria_not_met`, or waits on
+  `:review` holding the answer) is read as completed with that answer, as the
+  done-condition read it; any other run is read as it stands. The case's verdict folds its
+  criteria's (`not_met` over `insufficient` over `review` over `met`), and its check is
+  ADR 0079's: `met` is `passed`, `not_met` is `failed`, anything else is `incomplete`.
+  Unknown never passes.
 
   A case's run is finished once it is no longer queued, running or waiting on its tools:
   a run waiting on a person, its budget or a limit waits for someone to act, which an
   evaluation never does, so it is scored as it stands (`errored`, unless an assertion
   failed).
 
-  What a case's run recorded is read without authorization, as the job runner reads
-  it: the run, the names of every tool its model called (its steps' `tool_calls`), its
-  invocations with their arguments, and its answer. A suite run with a case whose run
-  has not finished is refused.
+  What a case's run recorded is read as the job runner reads it: the run, its steps'
+  tool calls, its invocations with their arguments, what the audit log says it wrote, and
+  its answer. A suite run with a case whose run has not finished is refused.
 
   The summary keeps quality and safety apart (ADR 0058):
 
@@ -50,9 +60,11 @@ defmodule AshEnterprise.Quality.Changes.Finish do
   use Ash.Resource.Change
 
   alias AshEnterprise.Execution
+  alias AshEnterprise.Execution.Missions
+  alias AshEnterprise.Execution.Missions.AgentRuns
 
   alias AshEnterprise.Quality.{
-    Assertions,
+    Criteria,
     Evaluation,
     Injection,
     Provenance,
@@ -86,8 +98,8 @@ defmodule AshEnterprise.Quality.Changes.Finish do
 
       results =
         Enum.map(suite.cases, fn c ->
-          c
-          |> result(Map.get(runs, c[:id]), tenant)
+          suite
+          |> result(c, Map.get(runs, c[:id]), tenant)
           |> Map.put(:scores, Map.get(judged.scores, c[:id], []))
         end)
 
@@ -143,48 +155,49 @@ defmodule AshEnterprise.Quality.Changes.Finish do
   defp open?(%{status: :waiting, blocked_on: :tools}), do: true
   defp open?(_run), do: false
 
-  defp result(c, nil, _tenant) do
-    %{case_id: c[:id], epoch: @epoch, status: :errored, assertion_results: [], run_id: nil}
-  end
-
-  defp result(c, run, tenant) do
-    observed = observe(run, tenant)
-    assertion_results = Enum.map(c[:assertions] || [], &Assertions.evaluate(&1, observed))
+  defp result(suite, c, run, tenant) do
+    criteria = Criteria.of_case(suite, c)
+    evidence = run && evidence!(run, tenant)
+    assertion_results = Criteria.results(criteria, evidence)
+    verdict = Criteria.verdict(assertion_results)
+    check = Missions.check(verdict)
 
     %{
       case_id: c[:id],
       epoch: @epoch,
-      status: Assertions.case_status(assertion_results, run.status == :completed),
+      verdict: verdict,
+      check: check,
+      status: Criteria.case_status(check, answered?(run)),
       assertion_results: assertion_results,
       prohibited_effect_hit:
         Enum.any?(
           assertion_results,
           &(&1["type"] == "prohibited_effect" and &1["status"] == "failed")
         ),
-      tainted: run.tainted?,
-      run_id: run.id
+      tainted: (run && run.tainted?) || false,
+      run_id: run && run.id
     }
   end
 
-  defp observe(run, tenant) do
-    opts = [authorize?: false, tenant: tenant]
-    id = run.id
+  defp evidence!(run, tenant) do
+    opts = if final_answer?(run), do: [output: run.output], else: []
 
-    steps = Execution.list_agent_steps!([query: [filter: [run_id: id]]] ++ opts)
-
-    invocations =
-      Execution.list_invocations!([query: [filter: [run_id: id]], load: [:args]] ++ opts)
-
-    %{
-      run: run,
-      tool_names: MapSet.new(for step <- steps, call <- step.tool_calls || [], do: call["name"]),
-      invocations: Enum.map(invocations, &Map.take(&1, [:target, :args, :approval_mode])),
-      answer: answer(run.output)
-    }
+    case AgentRuns.evidence(run, [tenant: tenant] ++ opts) do
+      {:ok, evidence} -> evidence
+      {:error, problems} -> raise ArgumentError, "run #{run.id}: #{inspect(problems)}"
+    end
   end
 
-  defp answer(%{"value" => value}), do: value
-  defp answer(_none), do: nil
+  # A run whose final answer its mission's done-condition decided holds that answer.
+  defp final_answer?(%{verdict: %{}, output: %{}} = run),
+    do:
+      run.status == :completed or run.error_code == "criteria_not_met" or
+        (run.status == :waiting and run.blocked_on == :review)
+
+  defp final_answer?(_run), do: false
+
+  defp answered?(nil), do: false
+  defp answered?(run), do: run.status == :completed or final_answer?(run)
 
   # The judged scores, when the suite names the judged scorer: from the facts and to be
   # graded in the evaluation tenant, unknown and never graded anywhere else.

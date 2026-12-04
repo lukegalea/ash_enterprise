@@ -464,7 +464,9 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
 
       assert {:ok, %{"status" => "awaiting_approval", "approval_url" => url} = result} =
                CalibrationRun
-               |> Ash.ActionInput.for_action(:request_certification, %{record_id: run.id},
+               |> Ash.ActionInput.for_action(
+                 :request_certification,
+                 %{family: @family, record_id: run.id},
                  actor: ctx.actor,
                  tenant: ctx.org
                )
@@ -688,7 +690,9 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
 
       assert {:ok, %{"status" => "awaiting_approval", "target" => @revoke}} =
                BandTableCertification
-               |> Ash.ActionInput.for_action(:request_revocation, %{record_id: certification.id},
+               |> Ash.ActionInput.for_action(
+                 :request_revocation,
+                 %{family: @family, definition_version: certification.definition_version},
                  actor: ctx.actor,
                  tenant: ctx.org
                )
