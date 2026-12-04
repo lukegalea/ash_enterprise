@@ -333,9 +333,11 @@ defmodule AshEnterprise.MixProject do
       # Journeys (lib/ash_enterprise/journeys/): how a persona reaches a goal,
       # declared once, walked by the browser tier and published from approved
       # runs. Not test-only: the declarations compile with the app.
-      {:ash_journeys, github: "lukegalea/ash_journeys"},
+      # `override: true` on both: ash_judgments declares them pinned by ref
+      # (optional, for its acceptance judge); this app's mix.lock pins them.
+      {:ash_journeys, github: "lukegalea/ash_journeys", override: true},
       # Acceptance criteria, evidence compilation and the certification rules (JRN-91).
-      {:ash_acceptance, github: "lukegalea/ash_acceptance"},
+      {:ash_acceptance, github: "lukegalea/ash_acceptance", override: true},
       # IANA zone data for the daily-loop surfaces' wall clock
       # (`AshEnterprise.Platform.LocalTime`). Already in the lock through
       # boxic_feel; declared because this app calls it directly.
