@@ -402,6 +402,18 @@ config :ash_judgments,
       # A whole policy's proposals in one structured answer outlasts the
       # 30 s local default.
       receive_timeout: 300_000
+    ],
+    [
+      # The decide and verdict stages of a mission's judge
+      # (`AshEnterprise.Execution.Missions.Judge`, `AshJudgments.Acceptance`):
+      # the same in-zone Splash runtime, as its own profile so the mission
+      # judge's calls are named apart from the proposal drafts.
+      name: :mission_judge,
+      model: splash_model,
+      base_url: {:system, "S1_GEN_BASE_URL"},
+      api_key: {:system, "S1_GEN_API_KEY", "in-zone-no-key"},
+      residency: :in_cluster,
+      region: :ca
     ]
   ],
   model_routes: %{
@@ -498,6 +510,38 @@ config :ash_acceptance, :judge,
   decider: {AshAcceptance.Adapters.Splash, splash},
   verdicter: {AshAcceptance.Adapters.Splash, splash},
   ledger: {AshEnterprise.Acceptance.FileLedger, []}
+
+# The judge of a mission's judged criteria (`AshEnterprise.Execution.Missions.Judge`,
+# ADR 0089): off unless AE_MISSION_JUDGE=1, so a judged criterion waits on a person.
+# On, it is an `ash_acceptance` judge whose decide and verdict stages are
+# `AshJudgments.Acceptance` over the in-zone `:mission_judge` profile above. Recall and
+# rerank are Voyage's, as for the certify compile, so the judge's residency is
+# `:sub_processor`: it judges only for a tenant with a recorded sub-processor opt-in, and
+# for none under REQUIRE_IN_ZONE_MODELS (`AshEnterprise.Zones.ResidencyPolicy`).
+#
+#   * AE_MISSION_JUDGE_LEDGER  the file every decision and verdict is appended to before
+#                              it is used (`AshEnterprise.Acceptance.FileLedger`); its
+#                              directory must exist. Unset, the judge does not load and a
+#                              judged criterion is `insufficient`.
+#
+# No band table is certified, so a judged criterion the model answers is `review`.
+if System.get_env("AE_MISSION_JUDGE") == "1" do
+  # GAP: an ash_acceptance ledger over the host's ash_judgments ledger (lukegalea/ash_judgments#56)
+  config :ash_enterprise, AshEnterprise.Execution.Missions.Judge,
+    residency: :sub_processor,
+    judge: [
+      embedder:
+        {AshAcceptance.Adapters.Voyage,
+         model: "voyage-4", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+      reranker:
+        {AshAcceptance.Adapters.Voyage,
+         model: "rerank-2.5", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
+      decider: {AshJudgments.Acceptance, profile: :mission_judge},
+      verdicter: {AshJudgments.Acceptance, profile: :mission_judge},
+      ledger:
+        {AshEnterprise.Acceptance.FileLedger, path: System.get_env("AE_MISSION_JUDGE_LEDGER")}
+    ]
+end
 
 # The credential registry's connector (ADR 0063): the one HTTP client for the registry
 # (`AshEnterprise.Credentialing.RegistryApi.Transport`) reads this at call time.

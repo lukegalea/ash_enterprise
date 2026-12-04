@@ -21,8 +21,19 @@
 - Prefer deterministic observations (`rows`, `cell`, `text`, `untranslated`,
   `lands_on`, `record`). Use `judged` only for what is genuinely visual or
   semantic, always with a `question`. A judged answer is never a pass on its own.
+- Declare `deterministic true` on a criterion whose every claim is one of its
+  deterministic observations: it is then decided by its facts alone, with no
+  judged contradiction search, and compiles without a judge. Do not declare it
+  to get past an unavailable judge on a criterion whose wording claims more
+  than its observations check: the judged contradiction search is what catches
+  that. Adding or removing it changes the criterion's hash, so bump `version`.
 - A criterion that cannot run in CI is `attested by:` a role, with no `observe`.
   It plans as `attested`, never as covered.
+- A prose criterion a person checked is attested, not waived: pass the
+  attestation in `attestations:` with the criterion's `version` and
+  `AshAcceptance.Compile.wording_hash/1` of its wording, computed when the
+  person attests. Never recompute the hash from the current wording to keep an
+  old attestation alive after the wording changed.
 - Run `mix ash_acceptance.plan --check`, `mix ash_acceptance.lock --check` and
   `mix ash_acceptance.export --sdlc --check` in CI. `unreachable` and `partial`
   fail the plan check: unknown is not pass. Fix them by adding or changing a
@@ -65,5 +76,14 @@
 - Agent-run criteria are data checked by `AgentRun.Criterion.problems/1`. Pass
   the runs that count to `AgentRun.Criterion.verdict/2` (a mission's final
   attempt, not its repairs). `insufficient` is never a pass.
+- Read a host's own records that are evidence but not runs into
+  `AshAcceptance.EvidenceRecord` through a module implementing
+  `AshAcceptance.EvidenceRecord.Source`. Give each its real observed-at time
+  and the end of its validity window; leave `valid_until` `nil` when the host
+  has none, and `fields` `nil` when it did not record them. Never stretch a
+  window to keep a stale record fresh: a stale record is `insufficient`, by
+  design. Pass `now:` to `Compile.run/4` when freshness must be decided at a
+  given time, and `manifests:` with `EvidenceRecord.digest/1` of each record as
+  stored now to `verify_statement/3`.
 - No product nouns in this package: it is generic. Product criteria, wording and
   data live in the product's own repository.
