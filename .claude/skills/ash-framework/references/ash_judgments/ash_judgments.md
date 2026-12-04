@@ -85,7 +85,7 @@ must not.
   access for tenants with no recorded setting; unknown tenants never opt in by silence.
 - `base_url` and `api_key` resolve from the environment at call time; never commit a
   literal key or endpoint to config or source.
-- Profiles are swappable data, never code. The homelab models are prototype
+- Profiles are swappable data, never code. Today's models are prototype
   instruments — models are re-chosen at launch — so no model id, endpoint or key
   literal belongs in source. Hosts that route models across hosts do it with a config
   map (`:model_routes`), whose missing entries fail loud rather than silently falling
@@ -141,6 +141,12 @@ missing dep is a structured error, never a crash:
   it, and the generator cannot add it later on its own; repair it with the
   `AshJudgments.Facts.TemporalPrimaryKey` custom statement, not a hand-written
   migration.
+- A fact's `value` (and a banding row's `fact_value`) is `AshJudgments.Facts.ScalarJson`,
+  stored in a `jsonb` column. A host whose column is still `text` (an earlier
+  ash_judgments) regenerates its migration and gives the type change the `USING` clause
+  in the type's moduledoc; the generator emits none and Postgres will not cast text to
+  jsonb on its own. Filter on `value` with the plain term (`value == ^"urgent"`), never
+  with JSON text.
 - `AshJudgments.Facts.Materialiser` is the sole writer of facts. Human verdicts win,
   an omission writes no fact, and exploratory observations are refused
   (`ExploratoryRefused`).
