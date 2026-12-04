@@ -346,8 +346,13 @@ end
   the server re-reads the page and rewrites its rows with `_selected` set
   (Select page / Clear). Carried rows are never echoed back. On a table
   without a query, Select page marks at most the bulk cap's worth of rows.
-- No `prompt_fields` on bulk actions, no bulk actions on related tables or
-  `display :board` tables,
+- A bulk action's `prompt_fields` ask once for the whole run: the toolbar
+  button becomes a Modal (`prompt` with `"bulk": true` opens it empty) and
+  its Confirm sends `bulk_invoke` with `"values"`, the same values for every
+  record. No `prompt_options` on a bulk action (no single row to scope to).
+- A record the action's policies forbid counts as `refused` and is listed
+  in `errors`; other errors are `failed`.
+- No bulk actions on related tables or `display :board` tables,
   and bulk actions are not exposed as LLM tools. Full contract in the
   bulk-actions topic.
 

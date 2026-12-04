@@ -7,9 +7,15 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
   eyes leaves them out of its candidates.
 
   While it waits only: once decided, its packet is read as before, by whoever's
-  grants reach it. Reads only. No act: deciding stays the candidates' (`TaskCandidacy`, and the
+  grants reach it. No decision: deciding stays the candidates' (`TaskCandidacy`, and the
   engine's candidacy check behind every door), so this widens what a requester
   sees of their own request and nothing about who decides it.
+
+  The acts the resource lists in `acts:` (`HumanTask.cancel_request`, withdrawing
+  the request) pass for a person. A generic action names no row, so the grant
+  cannot be narrower than that; the act reads its task as the actor through
+  `:requested_by_me` and cancels through `Intervention.cancel`, whose own grants
+  decide, so passing here is never enough on its own to cancel anything.
 
   False for system contexts, for a context with no person, and for an automation
   principal: the person an automation acts for reads their requests as
@@ -33,34 +39,39 @@ defmodule AshEnterprise.Security.Checks.RequestedApproval do
   @subject_type "Elixir.AshEnterprise.Execution.Invocation"
 
   @impl true
-  def describe(_opts),
-    do: "the task is the waiting approval of an invocation the actor requested"
+  def describe(opts) do
+    case Keyword.get(opts, :acts, []) do
+      [] ->
+        "the task is the waiting approval of an invocation the actor requested"
 
-  @impl true
-  def filter(actor, authorizer, _opts) do
-    context = ActorContext.for_actor(actor)
-
-    cond do
-      context.system? ->
-        false
-
-      is_nil(context.user_id) ->
-        false
-
-      not is_nil(context.automation) ->
-        false
-
-      authorizer.action.type == :read ->
-        user_id = context.user_id
-        key = Approval.key()
-
-        expr(
-          node_id == ^key and subject_type == ^@subject_type and status in [:open, :claimed] and
-            exists(requested_invocation, owner_id == ^user_id)
-        )
-
-      true ->
-        false
+      acts ->
+        "the task is the waiting approval of an invocation the actor requested; " <>
+          "#{Enum.map_join(acts, ", ", &inspect/1)} for a person"
     end
   end
+
+  @impl true
+  def filter(actor, authorizer, opts) do
+    context = ActorContext.for_actor(actor)
+
+    if person?(context), do: grant(context.user_id, authorizer.action, opts), else: false
+  end
+
+  # Only a signed-in person, not the system and not an automation, is granted.
+  defp person?(context),
+    do: context.system? != true and not is_nil(context.user_id) and is_nil(context.automation)
+
+  defp grant(user_id, %{type: :read}, _opts) do
+    key = Approval.key()
+
+    expr(
+      node_id == ^key and subject_type == ^@subject_type and status in [:open, :claimed] and
+        exists(requested_invocation, owner_id == ^user_id)
+    )
+  end
+
+  defp grant(_user_id, %{type: :action, name: name}, opts),
+    do: name in Keyword.get(opts, :acts, [])
+
+  defp grant(_user_id, _action, _opts), do: false
 end

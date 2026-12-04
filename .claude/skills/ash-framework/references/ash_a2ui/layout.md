@@ -965,6 +965,26 @@ topics for the full contracts.
   an underscore (`:high` with `:high_total`), and no cell may take another
   table's key (compile-verified).
 
+## Grouped lists
+
+- Group a list by a value with no enumeration of its own with a source-less
+  `sections` block and `from_rows? true`: the groups are the distinct
+  values of `scope_by` (a public attribute) the table's read returns as the
+  actor, ascending, each headed by its value and its total
+  (`/_lane_total_<group>`).
+
+  ```elixir
+  sections do
+    scope_by :name
+    from_rows? true
+  end
+  ```
+
+- It takes `select_context` and `bulk_actions` (per group), but no
+  `context_filter`/`require_context`, `display :board`, `values`, `labels`
+  or swimlanes (compile-verified). Prefer it to a `source` resource built
+  only to list the groups.
+
 ## Calendars
 
 - A calendar is a queried `:table` shown as a month, week or day grid.

@@ -67,12 +67,15 @@ defmodule AshEnterprise.Bpmn.HumanTask do
            :answer
          ]},
         # Asking for something lets the requester read the approval it waits on,
-        # and nothing more: no act (`RequestedApproval`).
-        AshEnterprise.Security.Checks.RequestedApproval
+        # and withdraw the request (`cancel_request`, whose cancel the grant
+        # union on the invocation still decides); never decide it
+        # (`RequestedApproval`).
+        {AshEnterprise.Security.Checks.RequestedApproval, acts: [:cancel_request]}
       ],
       # Deciding is a person's act (ADR 0055, "Approval binding"): neither engine
       # bypass nor a system actor reaches these doors; a candidate's grant does.
-      human_only: [:approve, :reject, :request_info, :resolve, :settle, :answer],
+      # Withdrawing a request is the requester's own act, likewise.
+      human_only: [:approve, :reject, :request_info, :resolve, :settle, :answer, :cancel_request],
       extra_extensions: [AshAgent.Effects, AshAi]
     ]
 
@@ -319,6 +322,15 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       prepare build(sort: [inserted_at: :asc, id: :asc])
     end
 
+    # The same tasks, newest first: the approvals page, whose groups put the most
+    # recent of each kind on top. A numbered list (ACP, the assistant) keeps
+    # `:awaiting_me`.
+    read :awaiting_me_newest do
+      description "The engine's `:awaiting_actor`, as `:awaiting_me`, newest first."
+      prepare AshBpmn.Resources.HumanTask.AwaitingActor
+      prepare build(sort: [inserted_at: :desc, id: :desc])
+    end
+
     # The approvals the actor asked for that still wait: the approval tasks of the
     # invocations they requested, oldest first. Read through the grant union, where
     # `RequestedApproval` lets a requester read them; deciding them is still the
@@ -330,7 +342,10 @@ defmodule AshEnterprise.Bpmn.HumanTask do
                node_id == "invocation.approval" and
                  subject_type == "Elixir.AshEnterprise.Execution.Invocation" and
                  status in [:open, :claimed] and
-                 exists(requested_invocation, owner_id == ^actor(:id))
+                 exists(
+                   requested_invocation,
+                   owner_id == ^actor(:id) and status == :awaiting_approval
+                 )
              )
 
       prepare build(sort: [inserted_at: :asc, id: :asc])
@@ -494,6 +509,24 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       run {AshEnterprise.Bpmn.Actions.DecideTask, outcome: :from_argument}
     end
 
+    action :cancel_request, :string do
+      description """
+      Withdraw a request of yours that still waits on this approval, saying why: the
+      recovery surface's cancel (`AshEnterprise.Execution.Intervention`), run as you,
+      which the grant union on the invocation decides and which records who cancelled
+      it and why. Only an approval task in your `requested_by_me` is withdrawn.
+      """
+
+      argument :record_id, :uuid, allow_nil?: false
+
+      argument :reason, :string,
+        allow_nil?: false,
+        constraints: [max_length: 2000],
+        description: "Why you are withdrawing it, in your own words."
+
+      run AshEnterprise.Bpmn.Actions.CancelRequest
+    end
+
     action :answer, :string do
       description """
       Answer a question you were asked: an agent's (`AshEnterprise.Execution.HumanInput`),
@@ -518,6 +551,14 @@ defmodule AshEnterprise.Bpmn.HumanTask do
     action :request_info, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :resolve, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :answer, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
+
+    action :cancel_request,
+      kind: :edit,
+      destructive?: true,
+      idempotent?: true,
+      open_world?: false,
+      approval: :confirm,
+      intent: :execute
   end
 
   # The assistant's names for a decision (`AshEnterprise.Assistant.Agent`): asking for

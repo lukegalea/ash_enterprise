@@ -65,19 +65,21 @@ test("an uncertain outcome is settled, simulated, rerun and cancelled, each act 
   await expect(rosa.locator(`#all-approve-${invocationId}`)).toHaveCount(1)
 
   // A committee member opens it from the tour and approves it on the approvals surface.
-  // The list holds every approval waiting on them, oldest first, and the seeded clinic
-  // already has an activation waiting: this request is the newest row.
+  // Their approvals are grouped by step, newest first, and the seeded clinic already
+  // has an activation waiting: this request is the first row of its step.
   const kenji = await signedIn(browser, COMMITTEE)
   await connected(kenji, "/app/showcase/credentialing")
   const approvalPath = (await kenji.locator(`#all-approve-${invocationId}`).getAttribute("href"))!
   await connected(kenji, approvalPath)
   const waiting = kenji
-    .getByRole("table", {name: "approval"})
-    .getByRole("row")
-    .filter({hasText: "activate_credential"})
-  await expect(waiting.last()).toBeVisible({timeout: 15_000})
+    .getByRole("listitem")
+    .filter({hasText: "Credential.activate_credential"})
+    .filter({has: kenji.getByRole("button", {name: "Approve", exact: true})})
+  await expect(waiting.first()).toBeVisible({timeout: 15_000})
   const before = await waiting.count()
-  await waiting.last().getByRole("button", {name: "Approve", exact: true}).click()
+  await waiting.first().getByRole("button", {name: "Approve", exact: true}).click()
+  // Approve asks for an optional comment; none here.
+  await kenji.getByRole("button", {name: "Confirm", exact: true}).click()
   await expect(waiting).toHaveCount(before - 1, {timeout: 15_000})
 
   // The operator finds it uncertain on the recovery surface.

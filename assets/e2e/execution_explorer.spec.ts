@@ -89,16 +89,24 @@ test("from the activation's effect to its approval, the matched rule, the judgme
   const coordinator = await as(browser, COORDINATOR)
   const invocation = await work(coordinator)
 
-  // A committee member approves it on the approvals surface (its row is the task's).
+  // A committee member approves it on the approvals surface. Their approvals are
+  // grouped by step, newest first (this project runs one spec at a time): this
+  // request is the first row of its step. The activation running below is what
+  // proves the right one was approved.
   const member = await as(browser, COMMITTEE)
   await connected(member, "/app/showcase/credentialing")
   await member.locator(`#awaiting-approve-${invocation}`).click()
   await expect(member).toHaveURL(/ctx(\[|%5B)task(\]|%5D)=/)
-  const task = new URL(member.url()).searchParams.get("ctx[task]")
-  await member.locator(`#row-${task}`).getByRole("button", {name: "Approve", exact: true}).click()
-  const confirm = member.getByRole("dialog").getByRole("button", {name: /^Approve/})
-  if (await confirm.isVisible().catch(() => false)) await confirm.click()
-  await expect(member.locator(`#row-${task}`)).toHaveCount(0, {timeout: 15_000})
+  const waiting = member
+    .getByRole("listitem")
+    .filter({hasText: "Credential.activate_credential"})
+    .filter({has: member.getByRole("button", {name: "Approve", exact: true})})
+  await expect(waiting.first()).toBeVisible({timeout: 15_000})
+  const before = await waiting.count()
+  await waiting.first().getByRole("button", {name: "Approve", exact: true}).click()
+  // Approve asks for an optional comment; none here.
+  await member.getByRole("button", {name: "Confirm", exact: true}).click()
+  await expect(waiting).toHaveCount(before - 1, {timeout: 15_000})
 
   // The activation runs within a minute of the approval.
   const admin = await as(browser, DEMO_ADMIN)
