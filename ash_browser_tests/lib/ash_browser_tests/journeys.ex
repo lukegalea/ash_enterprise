@@ -155,6 +155,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     Without `evidence: true` the manifest has none of these keys, byte for byte
     as before. An operated run, and a pseudo-locale run, never capture.
 
+    ## Pending journeys
+
+    A pending journey (`AshJourneys.Pending`) is never run. Its test, in each
+    locale and in the pseudo-locale, is generated skipped (`@tag skip:`), with
+    its reason and each blocker it waits for (`AshJourneys.Info.blockers/2`), so
+    the suite lists it without walking it; `run!/3` refuses one. Nothing it does
+    is evidence, and it is never counted as documenting a surface (`proven/3`).
+    A pending journey with no blocker left fails its module's verification, so
+    the suite never quietly skips a journey that could run.
+
     ## The pseudo-locale run
 
     `pseudo_locale: "xx_XA"` adds one more test per journey, which walks it in a
@@ -190,6 +200,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshJourneys.L10n
     alias AshJourneys.Lock
     alias AshJourneys.Manifest
+    alias AshJourneys.Pending
     alias AshJourneys.Preflight
     alias AshJourneys.Raster
 
@@ -239,6 +250,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           @tag tours: unquote(tours)
           @tag evidence: unquote(evidence)
           @tag browser_context_opts: AshBrowserTests.Journeys.framing(locale)
+          @tag skip: AshBrowserTests.Journeys.skip(module, name)
           test "journey #{name} (#{locale})", context do
             AshBrowserTests.Journeys.run!(@journeys_host, context.journey, context)
           end
@@ -251,6 +263,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           # A Gettext locale is spelled `en_XA`; the browser is told `en-XA`.
           @tag browser_context_opts:
                  AshBrowserTests.Journeys.framing(String.replace(locale, "_", "-"))
+          @tag skip: AshBrowserTests.Journeys.skip(module, name)
           test "journey #{name} (#{locale}, never approved)", context do
             AshBrowserTests.Journeys.run!(@journeys_host, context.journey, context)
           end
@@ -270,6 +283,28 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       |> planned()
       |> Enum.uniq_by(fn {module, name, _locale} -> {module, name} end)
       |> Enum.map(fn {module, name, _locale} -> {module, name, locale} end)
+    end
+
+    @doc """
+    Why the test of journey `name` of `module` is skipped: `false` when the journey
+    is not pending, else its pending reason and every blocker it waits for
+    (`AshJourneys.Info.blockers/2`). A pending journey is never run.
+    """
+    @spec skip(module(), atom()) :: String.t() | false
+    def skip(module, name) do
+      case Info.pending(module, name) do
+        nil ->
+          false
+
+        reason ->
+          blockers =
+            case Info.blockers(module, name) do
+              [] -> "nothing left: it is ready to run, remove `pending`"
+              blockers -> Enum.map_join(blockers, "; ", &Pending.describe/1)
+            end
+
+          "journey #{name} is pending (#{reason}); it waits for: #{blockers}"
+      end
     end
 
     @doc "Every journey and locale `modules` declare, as `{module, name, locale}`."
@@ -298,8 +333,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     The others are `unproven`, one entry per locale that is not current, with
     the lock's reasons; a journey whose purposes do not include `:docs` is never
     approved, so it is never counted and is `unproven` in each locale it declares
-    as `:not_docs`, with `AshJourneys.Purpose.refusal/1`'s reason. `opts` are
-    `AshJourneys.Lock.verify/6`'s.
+    as `:not_docs`, with `AshJourneys.Purpose.refusal/1`'s reason, and a pending
+    journey likewise as `:pending`, with `AshJourneys.Pending.refusal/1`'s.
+    `opts` are `AshJourneys.Lock.verify/6`'s.
     """
     @spec proven([module()], Path.t(), keyword()) ::
             {:ok, %{documented: [AshBrowserTests.Ledger.documented()], unproven: [unproven()]}}
@@ -329,9 +365,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         # A journey that is not documentation is never approved, so it is never
         # current: it is named in each locale it declares, with its purposes.
         not_docs =
-          for {id, reasons} <- Map.get(status, :not_docs, []),
+          for refusal <- [:not_docs, :pending],
+              {id, reasons} <- Map.get(status, refusal, []),
               locale <- declared[id].ir["locales"],
-              do: {id, locale, :not_docs, reasons}
+              do: {id, locale, refusal, reasons}
 
         unproven =
           Enum.sort(
@@ -762,7 +799,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     raises, after writing it, when the journey did not pass.
     """
     @spec run!(module(), {module(), atom(), String.t()}, map()) :: Manifest.t()
-    def run!(host, journey_ref, context) do
+    def run!(host, {module, name, _locale} = journey_ref, context) do
+      if reason = skip(module, name), do: raise(ExUnit.AssertionError, message: reason)
+
       run = host |> new_run(journey_ref, context, :test) |> evidence!()
       run_id = if run.pseudo?, do: "pseudo-" <> Candidates.run_id(), else: Candidates.run_id()
       claim = Candidates.claim!(File.cwd!(), run_id, run.ir["id"], run.locale)
