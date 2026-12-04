@@ -41,7 +41,8 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
    Administrator with no step. This is Dataverse's posture for its administrator.
 5. A sweep of "every read privilege" does not take a column. The demo Auditor role reads everything and is not handed
    the columns: a column is secured so that it is granted by name. A column's privilege is reserved or owner-only
-   exactly when its resource's are (`Privilege.base_resource_name/1`).
+   exactly when its resource's are (`AshPlatform.Security.PrivilegeCatalogue.base_resource_name/1`, formerly
+   `Privilege.base_resource_name/1`).
 6. A filter that reaches a secured column matches only where the reader may see it. Ash rewrites a client's filter; a
    filter the application builds for a person (a search box, a lookup through a relationship) is trusted as written,
    and would answer "which row has this number" one question at a time. So every authorized read of a platform

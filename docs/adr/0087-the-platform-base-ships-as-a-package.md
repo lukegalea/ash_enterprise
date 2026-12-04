@@ -101,8 +101,13 @@ the package in the same host-declares shape:
 - `AshEnterprise.Platform.PrivilegeSync` is `use AshPlatform.PrivilegeSync`, with the seeder behind its three
   callbacks.
 
-What each list holds (the operator-only and owner-only resources, the authority domains) and which roles are
-widened at boot stay this application's decisions. No table moves.
+The privilege catalogue's derivation follows: one privilege per verb per resource and one per secured column, with
+the depths each ownership model reaches, is `AshPlatform.Security.PrivilegeCatalogue.desired_privileges/2` over the
+resources this application names (`Seeder.platform_resources/0`: its domains' resources on the base, plus the ones it
+governs besides).
+
+What each list holds (the operator-only and owner-only resources, the authority domains, the governed resources) and
+which roles are widened at boot stay this application's decisions. No table moves.
 
 ## Reversal
 

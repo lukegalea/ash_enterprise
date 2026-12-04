@@ -34,6 +34,7 @@ defmodule AshEnterprise.Platform.Seeder do
   alias AshEnterprise.Accounts
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
+  alias AshPlatform.Security.PrivilegeCatalogue
 
   @fixed_password "password1234"
 
@@ -120,54 +121,17 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   @doc """
-  The privilege catalogue this build defines: one privilege per `(resource, verb)`
-  over `platform_resources/0`, and one `:read` privilege per secured field
-  (`AshEnterprise.Platform.Resource`'s `secured_fields`), keyed
+  The privilege catalogue this build defines, derived by
+  `AshPlatform.Security.PrivilegeCatalogue.desired_privileges/2` over
+  `platform_resources/0`: one privilege per `(resource, verb)`, and one `:read` privilege
+  per secured field (`AshEnterprise.Platform.Resource`'s `secured_fields`), keyed
   `"<Resource>#<field>"` and named `prvRead<Entity>.<field>`, with the resource's own
-  legal depths.
+  legal depths (narrowed to `:basic` for an owner-only resource,
+  `AshEnterprise.Security.Privilege.owner_only?/1`).
   """
   @spec desired_privileges() :: [map()]
-  def desired_privileges do
-    for resource <- platform_resources(),
-        privilege <- resource_privileges(resource) ++ field_privileges(resource),
-        do: privilege
-  end
-
-  defp resource_privileges(resource) do
-    for verb <- AshPlatform.Security.AccessRight.verbs(),
-        do: desired_privilege(resource, inspect(resource), verb, privilege_name(resource, verb))
-  end
-
-  defp field_privileges(resource) do
-    for field <- secured_fields(resource) do
-      desired_privilege(
-        resource,
-        AshPlatform.Security.Checks.RoleGrant.field_key(resource, field),
-        :read,
-        "#{privilege_name(resource, :read)}.#{field}"
-      )
-    end
-  end
-
-  defp secured_fields(resource) do
-    if platform_resource?(resource),
-      do: Spark.Dsl.Extension.get_opt(resource, [:platform], :secured_fields, []),
-      else: []
-  end
-
-  defp desired_privilege(resource, resource_name, verb, name) do
-    legal = Security.Privilege.legal_depths_for(resource, ownership_of(resource))
-
-    %{
-      resource_name: resource_name,
-      access_right: verb,
-      name: name,
-      can_be_basic: :basic in legal,
-      can_be_local: :local in legal,
-      can_be_deep: :deep in legal,
-      can_be_global: :global in legal
-    }
-  end
+  def desired_privileges,
+    do: PrivilegeCatalogue.desired_privileges(Security.Privilege, platform_resources())
 
   defp privilege_fields(privilege) do
     Map.take(privilege, [
@@ -476,13 +440,13 @@ defmodule AshEnterprise.Platform.Seeder do
         |> Ash.read!(actor: actor)
         |> Enum.reject(
           &(Security.Privilege.operator_only?(&1.resource_name) or MapSet.member?(held, &1.id) or
-              is_nil(Security.Privilege.widest_depth(&1)))
+              is_nil(PrivilegeCatalogue.widest_depth(&1)))
         )
         |> Enum.map(fn privilege ->
           %{
             role_id: role.id,
             privilege_id: privilege.id,
-            depth: Security.Privilege.widest_depth(privilege)
+            depth: PrivilegeCatalogue.widest_depth(privilege)
           }
         end)
 
@@ -734,7 +698,7 @@ defmodule AshEnterprise.Platform.Seeder do
       for {resource, verb} <- grants,
           privilege = privilege!(resource, verb, actor),
           not MapSet.member?(held, privilege.id),
-          do: {privilege, Security.Privilege.widest_depth(privilege)}
+          do: {privilege, PrivilegeCatalogue.widest_depth(privilege)}
 
     added = Enum.map(missing, fn {p, depth} -> {p.resource_name, p.access_right, depth} end)
 
@@ -955,7 +919,7 @@ defmodule AshEnterprise.Platform.Seeder do
       Enum.filter(
         privileges,
         &(not Security.Privilege.operator_only?(&1.resource_name) and
-            not is_nil(Security.Privilege.widest_depth(&1)))
+            not is_nil(PrivilegeCatalogue.widest_depth(&1)))
       )
 
     if grantable == [] do
@@ -975,7 +939,7 @@ defmodule AshEnterprise.Platform.Seeder do
           do: %{
             role_id: role.id,
             privilege_id: privilege.id,
-            depth: Security.Privilege.widest_depth(privilege)
+            depth: PrivilegeCatalogue.widest_depth(privilege)
           }
 
     AshEvents.Events.Seeder.bulk!(grants, Security.RolePrivilege,
@@ -1036,13 +1000,10 @@ defmodule AshEnterprise.Platform.Seeder do
   infrastructure rather than things a role grants access to.
   """
   def platform_resources do
-    :ash_enterprise
-    |> Application.get_env(:ash_domains, [])
-    |> Enum.flat_map(&Ash.Domain.Info.resources/1)
-    |> Enum.filter(&platform_resource?/1)
-    |> Enum.concat(additionally_governed())
-    |> Enum.uniq()
-    |> Enum.sort_by(&inspect/1)
+    PrivilegeCatalogue.platform_resources(
+      Application.get_env(:ash_enterprise, :ash_domains, []),
+      additionally_governed()
+    )
   end
 
   # Resources that are NOT platform resources -- they carry no ownership,
@@ -1067,24 +1028,5 @@ defmodule AshEnterprise.Platform.Seeder do
       AshEnterprise.Compliance.EventLog,
       AshCompliance.Resources.Finding
     ]
-  end
-
-  defp platform_resource?(resource) do
-    AshPlatform.SystemAttributes in Spark.extensions(resource)
-  end
-
-  defp ownership_of(resource) do
-    if platform_resource?(resource) do
-      Spark.Dsl.Extension.get_opt(resource, [:platform], :ownership, :user_owned)
-    else
-      # No ownership columns at all, so only Organization-level access is
-      # meaningful -- the same treatment Dataverse gives its own unowned tables.
-      :none
-    end
-  end
-
-  defp privilege_name(resource, verb) do
-    entity = resource |> Module.split() |> List.last()
-    "prv#{verb |> to_string() |> Macro.camelize()}#{entity}"
   end
 end

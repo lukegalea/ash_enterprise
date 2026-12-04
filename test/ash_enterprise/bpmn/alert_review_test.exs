@@ -146,7 +146,11 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
     RolePrivilege
     |> Ash.Changeset.for_create(
       :create,
-      %{role_id: role.id, privilege_id: privilege.id, depth: Privilege.widest_depth(privilege)},
+      %{
+        role_id: role.id,
+        privilege_id: privilege.id,
+        depth: AshPlatform.Security.PrivilegeCatalogue.widest_depth(privilege)
+      },
       actor: ctx.admin.actor,
       tenant: ctx.tenant
     )

@@ -57,6 +57,8 @@ defmodule AshEnterprise.Security.Privilege do
 
   @behaviour AshPlatform.Security.PrivilegeCatalogue
 
+  alias AshPlatform.Security.PrivilegeCatalogue
+
   postgres do
     table "privileges"
     repo AshEnterprise.Repo
@@ -138,18 +140,6 @@ defmodule AshEnterprise.Security.Privilege do
     define :read
   end
 
-  @doc """
-  Which depths are legal for a resource with the given ownership model.
-
-  Kept as a function rather than data so it stays in one place and the seeder,
-  the validations and the tests cannot disagree about it.
-  """
-  def legal_depths(:user_owned), do: [:basic, :local, :deep, :global]
-  def legal_depths(:owner_only), do: [:basic]
-  def legal_depths(:business_owned), do: [:local, :deep, :global]
-  def legal_depths(:organization_owned), do: [:global]
-  def legal_depths(:none), do: [:global]
-
   # Resources whose rows belong to no tenant yet carry tenants' content, or
   # whose writes reach across tenants: raw provider landings (every tenant's
   # users' mailboxes, calendars and Slack, sealed but decrypted on read) and
@@ -182,7 +172,7 @@ defmodule AshEnterprise.Security.Privilege do
   @impl AshPlatform.Security.PrivilegeCatalogue
   @spec operator_only?(String.t()) :: boolean()
   def operator_only?(resource_name) when is_binary(resource_name),
-    do: base_resource_name(resource_name) in @operator_only
+    do: PrivilegeCatalogue.base_resource_name(resource_name) in @operator_only
 
   @doc "The resource names `operator_only?/1` is true for."
   @spec operator_only_resources() :: [String.t()]
@@ -229,19 +219,10 @@ defmodule AshEnterprise.Security.Privilege do
   owner-only: grantable at `:basic` depth and no wider, whatever the
   resource's ownership model would otherwise allow.
   """
+  @impl AshPlatform.Security.PrivilegeCatalogue
   @spec owner_only?(String.t()) :: boolean()
   def owner_only?(resource_name) when is_binary(resource_name),
-    do: base_resource_name(resource_name) in @owner_only
-
-  @doc """
-  The resource a privilege's `resource_name` belongs to: the name itself, or, for a
-  secured column's privilege (`"AshEnterprise.Credentialing.Credential#number"`), the
-  part before `#`. A column's privilege is reserved or owner-only exactly when its
-  resource's are.
-  """
-  @spec base_resource_name(String.t()) :: String.t()
-  def base_resource_name(resource_name) when is_binary(resource_name),
-    do: resource_name |> String.split("#", parts: 2) |> hd()
+    do: PrivilegeCatalogue.base_resource_name(resource_name) in @owner_only
 
   @doc "The resource names `owner_only?/1` is true for."
   @spec owner_only_resources() :: [String.t()]
@@ -304,42 +285,9 @@ defmodule AshEnterprise.Security.Privilege do
   end
 
   defp compute_privileged_pairs do
-    AshPlatform.Security.PrivilegeCatalogue.authority_pairs(
+    PrivilegeCatalogue.authority_pairs(
       AshEnterprise.Platform.Seeder.platform_resources(),
       @authority_domains
     )
-  end
-
-  @doc """
-  The legal depths for privileges on `resource` (a module) with the given
-  ownership model: `legal_depths/1`, narrowed to `:basic` for an owner-only
-  resource.
-  """
-  @spec legal_depths_for(module(), atom()) :: [atom()]
-  def legal_depths_for(resource, ownership) do
-    if owner_only?(inspect(resource)),
-      do: legal_depths(:owner_only),
-      else: legal_depths(ownership)
-  end
-
-  @doc """
-  The widest depth a privilege can be granted at (`:global` down to
-  `:basic`), or nil if none. What an Administrator is auto-granted.
-  """
-  @spec widest_depth(%{
-          required(:can_be_global) => boolean(),
-          required(:can_be_deep) => boolean(),
-          required(:can_be_local) => boolean(),
-          required(:can_be_basic) => boolean(),
-          optional(atom()) => term()
-        }) :: atom() | nil
-  def widest_depth(privilege) do
-    cond do
-      privilege.can_be_global -> :global
-      privilege.can_be_deep -> :deep
-      privilege.can_be_local -> :local
-      privilege.can_be_basic -> :basic
-      true -> nil
-    end
   end
 end
