@@ -125,7 +125,7 @@ change its status in the same commit.
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
 | [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted, not built (2026-12-03) |
 | [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted, not built (2026-12-04) |
-| [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted, not built (2026-12-04) |
+| [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
 
 Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress (amended 2026-12-03: machine translation ships provisionally and is reviewed through one queue): its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
@@ -156,11 +156,12 @@ package, the host declares its base, system actors and actor context through it,
 integrations or kinds becomes an extension point that a host supplies entries to, declared on the resource where the
 entry is about one resource and as configured modules behind a behaviour otherwise, one registry per change, with
 migrations staying with each host. None is converted yet.
-0089 is `accepted, not built (2026-12-04)`: a mission is the goal-bound unit of agent work, a public `ash_agent`
-fragment binding a goal held as `ash_acceptance` criteria, an envelope, a write scope and an agent version, approved by
-a person. A done-condition decides when a run under it is done, agent runs become an `ash_acceptance` evidence source,
-the judge stays as behaviours in `ash_acceptance`, and the `Quality` suites become eval-mode missions. It amends 0056
-and 0058. Nothing is built.
+0089 is `accepted (2026-12-04)`: a mission is the goal-bound unit of agent work, a public `ash_agent` fragment binding
+a goal held as `ash_acceptance` criteria, an envelope, a write scope and an agent version, approved by a person. A
+done-condition decides when a run under it is done, agent runs become an `ash_acceptance` evidence source, the judge
+stays as behaviours in `ash_acceptance`, and the `Quality` suites become eval-mode missions. It amends 0056 and 0058.
+Its first two build steps are built in the packages and adopted here, with suite cases run as eval-mode missions; in-loop
+judging and the proof steps are not built.
 **0038–0047 are `accepted, not built (2026-09-28)`:** the decision is taken and none of it is built. A record with that
 status flips to plain `accepted` when its code lands, so `accepted` on its own keeps meaning code that exists.
 **0012–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to

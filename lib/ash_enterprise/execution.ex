@@ -35,6 +35,10 @@ defmodule AshEnterprise.Execution do
   recorded with who did it and why; `simulate_rerun/2` says what a rerun would run
   without running it.
 
+  A mission (`AshEnterprise.Execution.Mission`, ADR 0089) binds a goal held as acceptance
+  criteria to an agent version under an envelope; a person approves it, and a run started
+  under it is done when its criteria are met (`AshEnterprise.Execution.Missions`).
+
   `trace/2` follows one piece of work through every record it left, in order and as the
   caller may read them (`AshEnterprise.Execution.Entry`, over the sources registered in
   `AshEnterprise.ExecutionSources`).
@@ -99,8 +103,18 @@ defmodule AshEnterprise.Execution do
       define :list_release_manifests, action: :read
     end
 
+    resource AshEnterprise.Execution.Mission do
+      define :define_mission, action: :define
+      define :approve_mission, action: :approve, args: [:digest]
+      define :revise_mission, action: :revise
+      define :retire_mission, action: :retire
+      define :get_mission, action: :read, get_by: [:id]
+      define :list_missions, action: :read
+    end
+
     resource AshEnterprise.Execution.Run do
       define :start_agent_run, action: :start, args: [:agent, :input]
+      define :decide_agent_run, action: :decide, args: [:decision]
       define :get_agent_run, action: :read, get_by: [:id]
       define :get_agent_run_by_key, action: :read, get_by: [:run_key]
       define :list_agent_runs, action: :read
