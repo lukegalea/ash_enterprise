@@ -58,8 +58,9 @@ Ranked by how often this codebase has come near them.
    Another exception means editing the script in a reviewed pull request. The
    laws scripts of `ash_rules`, `ash_compliance`, `ash_judgments`, `ash_mdm`
    and `ash_evidence` refuse law-10 entries the same way.
-   The law also flags interpolated atoms (`:"x_#{y}"`, `:'#{y}'`, and keys
-   like `["#{y}": 1]`). At runtime, fix them: explicit clauses or a map over
+   The law also flags interpolated atoms (`:"x_#{y}"`, `:'#{y}'`, keys
+   like `["#{y}": 1]`, and `~w(... #{y} ...)a` with any delimiter, reported
+   on the line the sigil opens on). At runtime, fix them: explicit clauses or a map over
    the fixed set. An atom built at compile time from the source (a
    transformer over declared names, a module attribute over a literal list)
    carries `# law-10: compile-time — <reason of three or more words>` alone
