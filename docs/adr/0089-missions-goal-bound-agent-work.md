@@ -1,6 +1,8 @@
 # ADR 0089 — Missions: goal-bound agent work
 
-- **Status:** accepted, not built (2026-12-04)
+- **Status:** accepted (2026-12-04); build steps 1 and 2 built in their packages and adopted here, with suites as
+  eval-mode missions (2026-12-04); steps 3 and 4 not built; amended 2026-12-04: a prose criterion with no evidence
+  is `insufficient`
 - **Date:** 2026-12-04
 - **Decided:** by Luke, 2026-12-04 (the mission as a public `ash_agent` fragment, the done-condition behaviour, the
   judge staying as behaviours in `ash_acceptance`, one evaluation rig)
@@ -150,8 +152,9 @@ a run recorded, never a model:
   is inside the mission's write scope).
 
 The existing `record` observation already covers a business agent's writes. **The prose-only candidate is supported**:
-a mission whose goal has only prose criteria compiles, with no runs, to a candidate whose criteria are `review`, so a
-person decides it. `ash_acceptance` proves that with a package test.
+a mission whose goal has only prose criteria compiles, with no runs, to a candidate whose criteria are `insufficient`
+(amended 2026-12-04, below): there is no evidence for a person to review, so the criterion waits for a run to record
+some, or for a written waiver. `ash_acceptance` proves that with a package test.
 
 **One verdict lattice.** A mission's verdicts are `AshAcceptance.Verdict` values, and the done-condition, the suite
 gate, the process outcome and the proposal's check all read them. Unknown or insufficient never passes.
@@ -255,6 +258,35 @@ not a policy check.
   that wants no approval keeps that path.
 - `ash_acceptance` grows a second evidence source and must keep its compiler pure: the agent-run source reads rows a
   host fetched, as the journey source reads manifests.
+
+## Amendment (2026-12-04): a prose criterion with no evidence is `insufficient`
+
+Section 2 said a prose-only candidate's criteria are `review`. They are `insufficient`. A `review` verdict asks a person
+to look at evidence, and a prose criterion with no run has none to look at; worse, an empty `review` was folded into
+`met` by a reader that took "nothing left to review" for a pass. `insufficient` outranks `review`, passes the gate only
+with a written waiver, and has no review item. This is what `ash_acceptance` built (`AshAcceptance.Verdict.prose/1`):
+a prose criterion is `review` once a run has recorded evidence for it, and `insufficient` before. Unknown still never
+passes.
+
+## Built (2026-12-04)
+
+- `ash_acceptance` (step 1): agent runs as evidence (`AshAcceptance.AgentRun`, its `Source` behaviour and `Records`),
+  the deterministic observation kinds including the code kinds (`AgentRun.Observe`), agent-run criteria and their pure
+  verdict (`AgentRun.Criterion.verdict/2`), judged criteria over a run's atoms (`AgentRun.Judged`), and the prose-only
+  candidate.
+- `ash_agent` (step 2): the Mission fragment, its approval digest, the run binding (`mission_id`, the criteria lock and
+  the envelope's meters) and the staged done-condition behaviour.
+- This repository: `AshEnterprise.Execution.Mission` instantiates the fragment, approved by a person (`human_only`);
+  runs name it and `AshEnterprise.Execution.Missions.DoneCondition`, whose observed stage reads runs through
+  `AshEnterprise.Execution.Missions.AgentRuns` (steps, invocations and the audit log's writes) and whose journeys stage
+  reads a journey criterion from the journey's approved run (`AshJourneys.Lock.verify/6`); no judge is wired, so a
+  judged criterion waits on a person. A `Quality` suite run defines and approves one eval-mode mission per case, whose
+  criteria are the case's assertions (`AshEnterprise.Quality.Criteria`); `finish` decides each with
+  `Criterion.verdict/2` and records the case's verdict and its check (`met` or `attested` is `passed`, `not_met` is
+  `failed`, anything else is `incomplete`). `Quality.Assertions` keeps only the vocabulary; its measuring and the
+  scorers moved to `ash_acceptance`.
+- Not yet: the suite tables naming missions beyond the run's `mission_id`, certification over agent-run evidence, the
+  touched-journeys computation from a code change (step 4), in-loop judging (step 3), and the proof steps (step 4).
 
 ## Reversal
 

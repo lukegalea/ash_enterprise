@@ -37,14 +37,16 @@ defmodule AshEnterprise.Quality do
     * `AshEnterprise.Quality.Suite`: versioned cases in Inspect's `Sample` shape, with
       fixtures and deterministic assertions, frozen at publish.
     * `AshEnterprise.Quality.SuiteRun`: one run of a suite against an agent's latest
-      published version. Each case is an ordinary agent run with `mode: :eval` (or
-      `:shadow`), executing as the `evaluator` automation principal, whose tool calls are
-      answered from the case's fixtures and never run: evaluation causes no effects.
+      published version. Each case is an eval-mode mission (ADR 0089): its assertions are
+      the mission's criteria, and its agent run (`mode: :eval`, or `:shadow`) works under
+      it, executing as the `evaluator` automation principal, whose tool calls are answered
+      from the case's fixtures and never run: evaluation causes no effects.
       `:adhoc` is prompt experimentation: the same cases against a draft or published
       version named by the person, with provenance and cost labelled in the summary
       (`AshEnterprise.Quality.Provenance`); it can never satisfy a release gate.
-    * `AshEnterprise.Quality.CaseResult`: what each case scored
-      (`AshEnterprise.Quality.Assertions`, the deterministic scorer).
+    * `AshEnterprise.Quality.CaseResult`: what each case scored: its criteria's verdicts,
+      decided by `ash_acceptance` over the run (`AshEnterprise.Quality.Criteria`), and the
+      case's check (ADR 0079).
     * `AshEnterprise.Quality.Comparison`: a suite's runs side by side, candidate by
       candidate, with safety apart from quality (`compare_suite_runs`).
 
