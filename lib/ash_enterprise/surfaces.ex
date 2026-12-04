@@ -1840,6 +1840,15 @@ defmodule AshEnterprise.Surfaces do
   def names, do: Enum.map(helper(), &Atom.to_string(&1.key))
 
   @doc """
+  The names of the helper-hostable surfaces whose door is open for `actor`:
+  the ones `fetch_helper/2` would host for them.
+  """
+  @spec helper_names(term()) :: [String.t()]
+  def helper_names(actor) do
+    for surface <- helper(), open?(surface, actor), do: Atom.to_string(surface.key)
+  end
+
+  @doc """
   The helper's catalogue as prose, for a prompt. Uses `description`, not
   `blurb`: the description tells a *model* when to pick a surface, and
   putting that on screen reads as the application talking to itself.
