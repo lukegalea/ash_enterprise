@@ -724,7 +724,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       # group to clear, not a page of rows to scan.
       sections do
         scope_by :name
-        from_rows?(true)
+        from_rows? true
       end
 
       row_layout do
