@@ -10,9 +10,13 @@ defmodule AshEnterprise.Execution.Missions.DoneCondition do
     2. **Journeys.** Every criterion that names a journey is met when the journey's
        approved run proves it now (`AshEnterprise.Execution.Missions.Journeys`). The stage
        runs only when the observed criteria found nothing `not_met`.
-    3. **Judged.** Every other criterion is `insufficient`: no judge is wired, so a person
-       decides (`AshAgent.Run`'s `decide`). The judge behaviours stay in `ash_acceptance`
-       (ADR 0089, section 3).
+    3. **Judged.** Every other criterion is judged over the run's evidence by
+       `AshEnterprise.Execution.Missions.Judge`: the `ash_acceptance` judge, with
+       `AshJudgments.Acceptance` deciding over an `ash_judgments` profile. With no
+       certified band table its answer is `review`, so a person decides
+       (`AshAgent.Run`'s `decide`); with no judge configured, or one that is down, the
+       criterion is `insufficient` and a person decides too. The judge behaviours stay in
+       `ash_acceptance` (ADR 0089, section 3).
 
   A stage that cannot run makes the criteria it covers `insufficient`, never a pass.
   There is no self-check turn.
@@ -21,7 +25,7 @@ defmodule AshEnterprise.Execution.Missions.DoneCondition do
   use AshAgent.Mission.DoneCondition
 
   alias AshAgent.Mission.DoneCondition, as: Staged
-  alias AshEnterprise.Execution.Missions.{AgentRuns, Journeys}
+  alias AshEnterprise.Execution.Missions.{AgentRuns, Journeys, Judge}
 
   # Journey criteria are the journeys stage's: the staged check sees the others, and its
   # journeys stage is given these (a criterion with no `"observe"` would otherwise reach
@@ -43,6 +47,9 @@ defmodule AshEnterprise.Execution.Missions.DoneCondition do
   @impl true
   def evidence(run, _mission, output, opts),
     do: AgentRuns.evidence(run, tenant: opts[:tenant], output: output)
+
+  @impl true
+  def judge(criterion, _run, _mission, opts), do: Judge.verdict(criterion, opts)
 
   @impl true
   def journeys(_run, _mission, _observed, opts) do
