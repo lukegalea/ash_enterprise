@@ -88,9 +88,10 @@ you meant to make.
 | Date | Database | Mode | Result |
 | --- | --- | --- | --- |
 | — | the CI seed | sentinel | runs on every push; see the `backup-restore-drill` job |
+| 2026-12-04 | a deployment we operate, with its owner's agreement | known values | ok: values sampled from the 20 transformed columns that held any, none found in the copy; 11 excluded tables empty; validate, dump and restore clean; copy dropped |
 
-No copy of a deployment we operate has been made or drilled yet. Doing so reads that deployment's personal data,
-transformed in flight, into a scratch database, and waits for its owner's agreement. Record each run here.
+A known-value drill reads the deployment's personal data, transformed in flight, into a scratch database, so each
+run needs its owner's agreement. Record each run here.
 
 ## Not covered
 
