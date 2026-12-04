@@ -4,10 +4,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
   verdicts, each with its replay over those verdicts, for a person to activate
   or reject (`AshEnterprise.Mdm.MatchRuleProposal`).
 
-  A row shows how many pairs would change band and how many changes would undo
-  a steward's decision. Its detail shows the replay, the active and proposed
-  rules each measured against the stewards, every pair that would move, and
-  each rule's weight before and after.
+  A row shows how many changes would undo a steward's decision and whether the
+  held-out verdicts were enough to measure a lift (S1-108). Its detail shows
+  the replay, the active and proposed rules each measured against the stewards
+  on held-out verdicts the weights never saw, with the lift, or that the
+  held-out evidence is insufficient; every pair that would move; and each
+  rule's weight before and after.
 
   * **Activate** adopts the proposal: its rules become the active version.
   * **Reject** declines it: the active rules stay.
@@ -40,7 +42,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
     end
 
     component :table do
-      fields [:golden_resource, :status, :flips, :created_on]
+      fields [:golden_resource, :status, :flips, :held_out_evidence, :created_on]
       read_action :read
       query :default
       row_actions [:activate, :reject]
@@ -49,7 +51,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
       row_layout do
         title :golden_resource
         badge :status
-        meta [:flips, :created_on]
+        meta [:flips, :held_out_evidence, :created_on]
         columns 2
       end
     end
@@ -61,6 +63,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
         :golden_resource,
         :status,
         :flagged,
+        :held_out_evidence,
+        :held_out_n,
         :replay_summary,
         :changed_pairs_text,
         :tuning_text,
@@ -89,6 +93,14 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
 
     field :flips do
       label "Would undo a steward"
+    end
+
+    field :held_out_evidence do
+      label "Held-out evidence"
+    end
+
+    field :held_out_n do
+      label "Held-out verdicts measured"
     end
 
     field :created_on do

@@ -1,8 +1,12 @@
 defmodule AshEnterprise.Mdm.MatchReplay do
   @moduledoc """
   Replays a candidate rule set over the pairs stewards already decided, beside
-  the rule set it would replace (S1-84). Pure: the bands come from a function
-  the caller passes, so the caller decides which band table answers.
+  the rule set it would replace (S1-84), and measures both on held-out verdicts
+  only (S1-108). Pure: the bands come from a function the caller passes, so the
+  caller decides which band table answers.
+
+  The verdicts arrive split (`AshEnterprise.Mdm.VerdictSplit`): the tune set
+  the candidate rules were learned from and the held-out set they never saw.
 
   A pair is re-scored from its stored explanation, not from its records: each
   rule's contribution `c` was recorded when the pair was scored, so a new
@@ -13,18 +17,31 @@ defmodule AshEnterprise.Mdm.MatchReplay do
 
   A pair's outcome is its band, `admit`, `review` or `omit`. Against the
   steward's answer, `admit` agrees with a confirm and `omit` with a reject; the
-  opposite disagrees, and `review` defers to a person and is neither. Per
-  version:
+  opposite disagrees, and `review` defers to a person and is neither.
 
-    * `precision`: of the pairs it would admit, the share stewards confirmed;
-    * `recall`: of the pairs stewards confirmed, the share it would admit.
+  **What would change** is counted over every replayed verdict, on both sides
+  of the split: a pair whose band moves is a change, `toward_admit` or
+  `toward_omit` (with `review` between them). A change that lands against the
+  steward, a confirmed pair now omitted or a rejected one now admitted, where
+  the replaced rules did not, is a flip: the proposal would undo what a person
+  decided, whichever side of the split the pair is on. Each change names its
+  side (`set`).
 
-  Either is nil when its denominator is zero: no evidence is not a score.
+  **How well each version agrees with the stewards** is measured on the
+  held-out set only, so rules are never scored on the verdicts they were
+  learned from. Per version:
 
-  A pair whose band moves is a change, `toward_admit` or `toward_omit` (with
-  `review` between them). A change that lands against the steward, a confirmed
-  pair now omitted or a rejected one now admitted, where the replaced rules did
-  not, is a flip: the proposal would undo what a person decided.
+    * `precision`: of the held-out pairs it would admit, the share stewards
+      confirmed;
+    * `recall`: of the held-out pairs stewards confirmed, the share it would
+      admit;
+    * `lift`: the proposed version's precision and recall minus the active
+      one's.
+
+  Either ratio is nil when its denominator is zero, and a lift is nil when
+  either side is: no evidence is not a score. With fewer replayed held-out
+  verdicts than the minimum, the evidence is `insufficient` and there are no
+  per-version measures and no lift at all, only the count.
   """
 
   @order %{"omit" => 0, "review" => 1, "admit" => 2}
@@ -53,40 +70,87 @@ defmodule AshEnterprise.Mdm.MatchReplay do
     if Decimal.eq?(total, 0), do: Decimal.new(0), else: Decimal.div(sum, total)
   end
 
+  @typedoc "Verdicts split into the tune set and the held-out set."
+  @type split :: %{tune: [verdict()], held_out: [verdict()]}
+
   @doc """
-  Replays `verdicts` under `before` and `after`, banding each score with `band`
-  (a function from a score to `{:ok, band}` or `{:error, reason}`). Returns
-  `{:ok, %{summary: map, changed: [map]}}`, both JSON-safe, or the first
-  banding error.
+  Replays the `split` verdicts under `before` and `after`, banding each score
+  with `band` (a function from a score to `{:ok, band}` or `{:error, reason}`).
+  `minimum_held_out` is the fewest replayed held-out verdicts that count as
+  evidence. Returns `{:ok, %{summary: map, changed: [map]}}`, both JSON-safe,
+  or the first banding error.
   """
-  @spec replay([map()], [map()], [verdict()], (Decimal.t() -> {:ok, atom()} | {:error, term()})) ::
-          {:ok, %{summary: map(), changed: [map()]}} | {:error, term()}
-  def replay(before, after_rules, verdicts, band) do
-    {comparable, skipped} = Enum.split_with(verdicts, &comparable?(before, &1.explanation))
+  @spec replay(
+          [map()],
+          [map()],
+          split(),
+          (Decimal.t() -> {:ok, atom()} | {:error, term()}),
+          pos_integer()
+        ) :: {:ok, %{summary: map(), changed: [map()]}} | {:error, term()}
+  def replay(before, after_rules, %{tune: tune, held_out: held_out}, band, minimum_held_out) do
+    tagged = Enum.map(tune, &{"tune", &1}) ++ Enum.map(held_out, &{"held_out", &1})
+
+    {comparable, skipped} =
+      Enum.split_with(tagged, fn {_, v} -> comparable?(before, v.explanation) end)
 
     with {:ok, pairs} <- outcomes(comparable, before, after_rules, band) do
       changed = pairs |> Enum.reject(&(&1["before"] == &1["after"])) |> Enum.map(&change/1)
+      held_out_pairs = Enum.filter(pairs, &(&1["set"] == "held_out"))
 
       {:ok,
        %{
          summary: %{
-           "verdicts" => length(verdicts),
+           "verdicts" => length(tagged),
            "replayed" => length(pairs),
            "skipped" => length(skipped),
            "changed" => length(changed),
            "toward_admit" => Enum.count(changed, &(&1["direction"] == "toward_admit")),
            "toward_omit" => Enum.count(changed, &(&1["direction"] == "toward_omit")),
            "flips" => Enum.count(changed, & &1["flip"]),
-           "before" => stats(pairs, "before"),
-           "after" => stats(pairs, "after")
+           "held_out" => held_out_measure(held_out, held_out_pairs, minimum_held_out)
          },
          changed: changed
        }}
     end
   end
 
+  defp held_out_measure(verdicts, pairs, minimum) do
+    base = %{
+      "verdicts" => length(verdicts),
+      "replayed" => length(pairs),
+      "skipped" => length(verdicts) - length(pairs),
+      "minimum" => minimum
+    }
+
+    if length(pairs) < minimum do
+      Map.merge(base, %{
+        "evidence" => "insufficient",
+        "before" => nil,
+        "after" => nil,
+        "lift" => nil
+      })
+    else
+      before = stats(pairs, "before")
+      after_stats = stats(pairs, "after")
+
+      Map.merge(base, %{
+        "evidence" => "sufficient",
+        "before" => before,
+        "after" => after_stats,
+        "lift" => %{
+          "precision" => lift(before["precision"], after_stats["precision"]),
+          "recall" => lift(before["recall"], after_stats["recall"])
+        }
+      })
+    end
+  end
+
+  defp lift(nil, _after), do: nil
+  defp lift(_before, nil), do: nil
+  defp lift(before, after_value), do: rounded(Decimal.sub(after_value, before))
+
   defp outcomes(verdicts, before, after_rules, band) do
-    Enum.reduce_while(verdicts, {:ok, []}, fn verdict, {:ok, acc} ->
+    Enum.reduce_while(verdicts, {:ok, []}, fn {set, verdict}, {:ok, acc} ->
       score_before = score(before, verdict.explanation)
       score_after = score(after_rules, verdict.explanation)
 
@@ -94,6 +158,7 @@ defmodule AshEnterprise.Mdm.MatchReplay do
            {:ok, band_after} <- band.(score_after) do
         pair = %{
           "candidate_id" => verdict.id,
+          "set" => set,
           "verdict" => to_string(verdict.verdict),
           "before" => to_string(band_before),
           "after" => to_string(band_after),
