@@ -19,6 +19,16 @@ defmodule AshBrowserTests.JourneyTagsTest.Untagged do
     register: false
 end
 
+defmodule AshBrowserTests.JourneyTagsTest.Pending do
+  @moduledoc false
+  # A pending journey's generated tests, for a host that tags by metadata.
+  use AshBrowserTests.Journeys,
+    host: AshBrowserTests.Fixture.JourneyHost,
+    journeys: [AshBrowserTests.Fixture.PendingTaggedJourneys],
+    tag_metadata: [:proves],
+    register: false
+end
+
 defmodule AshBrowserTests.JourneyTagsTest do
   # What `mix test --only` selects among the generated journey tests, decided by
   # ExUnit's own filters over the tags the runner gives each test.
@@ -26,6 +36,7 @@ defmodule AshBrowserTests.JourneyTagsTest do
 
   alias AshBrowserTests.Fixture.BadlyTaggedJourneys
   alias AshBrowserTests.Fixture.TaggedJourneys
+  alias AshBrowserTests.JourneyTagsTest.Pending
   alias AshBrowserTests.JourneyTagsTest.Tagged
   alias AshBrowserTests.JourneyTagsTest.Untagged
   alias AshBrowserTests.Journeys
@@ -37,6 +48,18 @@ defmodule AshBrowserTests.JourneyTagsTest do
       nil -> flunk("#{inspect(module)} has no test #{inspect(name)}")
       test -> test.tags
     end
+  end
+
+  # What the runner does with each test under `mix test --only <filters>`: `:ok`
+  # runs it, `{:skipped, reason}` reports it skipped, `{:excluded, _}` leaves it out.
+  defp outcomes(module, filters) do
+    {include, exclude} = ExUnit.Filters.normalize(ExUnit.Filters.parse(filters), [:test])
+    tests = tests(module)
+
+    Map.new(tests, fn test ->
+      tags = Map.merge(test.tags, %{test: test.name, module: test.module})
+      {Atom.to_string(test.name), ExUnit.Filters.eval(include, exclude, tags, tests)}
+    end)
   end
 
   # The names of the tests `mix test --only <filters>` runs, decided as `mix test` and
@@ -205,6 +228,27 @@ defmodule AshBrowserTests.JourneyTagsTest do
 
       assert only(Untagged, ["proves=AC2"]) == set([])
       assert only(Untagged, ["journey:proves_one"]) == set(["journey proves_one (en)"])
+    end
+
+    test "a pending journey's tests carry its tags, and are selected only to be skipped" do
+      [test] = tests(Pending)
+
+      assert %{
+               journey: :proves_later,
+               locale: "en",
+               "journey_purpose=acceptance": true,
+               "proves=AC4": true,
+               skip: "journey proves_later is pending" <> _
+             } = test.tags
+
+      assert %{
+               "test journey proves_later (en)" =>
+                 {:skipped, "journey proves_later is pending" <> _}
+             } =
+               outcomes(Pending, ["proves=AC4"])
+
+      assert %{"test journey proves_later (en)" => {:excluded, _}} =
+               outcomes(Pending, ["proves=AC2"])
     end
 
     test "tag_metadata: takes a list of metadata keys" do

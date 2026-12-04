@@ -66,7 +66,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       * the base URL is not an http(s) URL or carries credentials before its
         host, or the deployment does not answer it (or answers it with a 5xx);
       * the journey is not one the configured modules declare, or not in that
-        locale;
+        locale, or it is pending (`AshJourneys.Pending`): a pending journey is
+        never run;
       * `JOURNEYS_CREDENTIALS_FILE` is not set, names no readable file, or the
         file is not a JSON object;
       * the lock under the project root pins no browser build, or the browser
@@ -90,6 +91,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshJourneys.Ir
     alias AshJourneys.Lock
     alias AshJourneys.Manifest
+    alias AshJourneys.Pending
 
     @credentials_env "JOURNEYS_CREDENTIALS_FILE"
     @callbacks [operated_begin: 3, operated_sign_in: 4, operated_finish: 4]
@@ -191,12 +193,18 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp journey(modules, journey_id, locale) do
       with {:ok, declared} <- Lock.declared(modules),
            {:ok, %{module: module, ir: ir}} <- declared_journey(declared, journey_id) do
-        if locale in ir["locales"],
-          do: {:ok, {module, String.to_existing_atom(journey_id), locale}},
-          else:
+        cond do
+          refusal = Pending.refusal(ir) ->
+            {:error, "journey #{journey_id} is #{refusal}"}
+
+          locale in ir["locales"] ->
+            {:ok, {module, String.to_existing_atom(journey_id), locale}}
+
+          true ->
             {:error,
              "journey #{journey_id} is not declared in locale #{inspect(locale)} " <>
                "(it declares #{Enum.join(ir["locales"], ", ")})"}
+        end
       else
         {:error, problems} when is_list(problems) ->
           {:error, "the configured journeys do not read: " <> Enum.join(problems, "; ")}

@@ -198,3 +198,30 @@ defmodule AshBrowserTests.Fixture.BadlyTaggedJourneys do
     end
   end
 end
+
+defmodule AshBrowserTests.Fixture.PendingTaggedJourneys do
+  @moduledoc false
+  # A pending journey with tagged metadata (`journey_tags_test.exs`): its tests are
+  # skipped and still carry the declaration's tags.
+  use AshJourneys.Journeys,
+    surfaces: AshBrowserTests.Fixture.JourneySurfaces,
+    personas: AshBrowserTests.Fixture.JourneyPersonas,
+    world: AshBrowserTests.Fixture.JourneyWorld
+
+  journey :proves_later do
+    version(1)
+    purpose(:acceptance)
+    pending("waits for a criterion the fixture does not meet yet")
+    title("Proves later")
+    goal("It will prove a criterion.")
+    outcome("It is proven, later.")
+    locales([:en])
+    metadata(proves: ["AC4"])
+
+    persona(:admin, :admin)
+
+    step :look, as: :admin do
+      open(:widget_criteria)
+    end
+  end
+end
