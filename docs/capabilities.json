@@ -31,7 +31,7 @@
   "pins": [
     {
       "dep": "ash_bpmn",
-      "lock": "441858c1ff85b78b6f633850f1840e8e09fcfb1c"
+      "lock": "84cbff99e125f3543f5787f627c52d59a9a2e62a"
     },
     {
       "dep": "ash_oban",
@@ -158,11 +158,13 @@
       "area": "workflow",
       "capability": "Scheduled starts",
       "status": "partial",
-      "summary": "A cron job starts work at a set hour, and the work runs as a process with a human approval in it.",
+      "summary": "A cron job starts work at a set hour, and the work runs as a process with a human approval in it. A process that declares ash:recurrence supersedes its own undecided run for the same key, so a person has one waiting task, not one per run.",
       "gap": "Schedules are fixed in code at compile time; there is no per-tenant schedule a person can change, and timer start events are refused.",
       "deps": ["ash_oban", "ash_bpmn"],
       "tests": [
         {"file": "test/ash_enterprise/daily_brief_loop_test.exs", "test": "scheduled at the compose hour, composed by the process, approved on Today"},
+        {"file": "test/ash_enterprise/morning_brief_test.exs", "test": "a new day's brief supersedes the owner's undecided one instead of piling up"},
+        {"dep": "ash_bpmn", "file": "test/ash_bpmn/recurrence_test.exs", "test": "supersedes the open run, cancels its task and says why on both"},
         {"dep": "ash_bpmn", "file": "test/ash_bpmn/triggers_runtime_test.exs", "test": "the cron fans one sweep per configured tenant"}
       ]
     },
