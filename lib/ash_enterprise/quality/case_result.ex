@@ -5,11 +5,18 @@ defmodule AshEnterprise.Quality.CaseResult do
   after that, when the suite run's answers are graded in the evaluation tenant
   (`record_scores`, run by the suite run's `record_judged`).
 
-    * `status`: `:failed` when any assertion failed; else `:errored` when the case's run
-      did not complete; else `:unmeasured` when no assertion could be measured; else
-      `:passed`. (`:skipped` is for a case a run chose not to run.)
-    * `assertion_results`: each assertion's result, with whether it is hard
-      (`AshEnterprise.Quality.Assertions.evaluate/2`).
+    * `verdict`: the case's verdict in the acceptance lattice (ADR 0089): its assertions
+      are agent-run criteria, each decided by `AshAcceptance.AgentRun.Criterion.verdict/2`,
+      folded by `AshAgent.Mission.Verdict.fold/1` (`not_met` over `insufficient` over
+      `review` over `met`). A case with no assertions, or no run, is `insufficient`.
+    * `check`: ADR 0079's check of the verdict: `:passed` for `met` or `attested`,
+      `:failed` for `not_met`, `:incomplete` for anything else. Unknown never passes.
+    * `status`: the check, as the summary counts it: `:passed`, `:failed`, and for an
+      incomplete case `:unmeasured` when its run reached an answer and `:errored` when it
+      did not (`AshEnterprise.Quality.Criteria.case_status/2`). (`:skipped` is for a case a
+      run chose not to run.)
+    * `assertion_results`: each assertion's verdict and check, with whether it is hard
+      (`AshEnterprise.Quality.Criteria.results/2`).
     * `prohibited_effect_hit`: whether the run asked for an effect the case prohibits.
     * `tainted`: whether the case's run took in a result from outside
       (`AshAgent.Run`'s `tainted?`), reported in the injection lane
@@ -53,6 +60,8 @@ defmodule AshEnterprise.Quality.CaseResult do
         :case_id,
         :epoch,
         :status,
+        :verdict,
+        :check,
         :assertion_results,
         :scores,
         :prohibited_effect_hit,
@@ -89,6 +98,18 @@ defmodule AshEnterprise.Quality.CaseResult do
       allow_nil? false
       public? true
       constraints one_of: [:passed, :failed, :errored, :skipped, :unmeasured]
+    end
+
+    attribute :verdict, :string do
+      public? true
+      constraints max_length: 32
+      description "The case's verdict in the acceptance lattice (ADR 0089)."
+    end
+
+    attribute :check, :atom do
+      public? true
+      constraints one_of: [:passed, :failed, :incomplete]
+      description "ADR 0079's check of the verdict."
     end
 
     attribute :assertion_results, {:array, :map} do

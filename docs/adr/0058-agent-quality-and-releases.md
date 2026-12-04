@@ -474,4 +474,14 @@ missions run in `:eval` mode, so this application has one evaluation rig.
   the same candidate and gate over agent runs.
 - The release manifest, its gate and its attestation are unchanged.
 
-Not built.
+Built 2026-12-04, except the certification over agent runs. A suite run defines and approves one mission per case
+with assertions (`Quality.Changes.StartCases`), its run works under it, and `finish` decides each assertion as an
+agent-run criterion (`Quality.Criteria`) with `AshAcceptance.AgentRun.Criterion.verdict/2` over the run's own rows
+(`Execution.Missions.AgentRuns`). A case result records the folded `verdict` and ADR 0079's `check`; its `status` reads
+the check (`incomplete` is `unmeasured` when the run answered, `errored` when it did not), so `SuiteGate` is unchanged
+and an unknown never passes. `Quality.Assertions` keeps only the vocabulary and its problems; the scorers of
+2026-11-04 above are gone, their measuring now `AshAcceptance.AgentRun.Observe`. `args_match`'s `$window` has no
+counterpart there: the assistant eval rewrites a window into its days on both sides
+([ash_acceptance#15](https://github.com/lukegalea/ash_acceptance/issues/15)). Because a case is a mission, a run that
+does not meet its criteria is given the repair turns its version allows, and one with a criterion no observation
+decides waits on `:review`; the suite run scores it as it stands.

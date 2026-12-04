@@ -26,8 +26,10 @@
 #   - AshEnterprise.Execution.Invocation: :encrypted_args — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Invocation: :encrypted_rejection_details — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Invocation: :encrypted_result — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Mission: :write_scope — the action targets and path globs a mission may change: configuration, no person's data
 #   - AshEnterprise.Execution.Run: :encrypted_input — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Run: :encrypted_output — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Run: :envelope — the mission's meters copied onto the run: token and tool-call limits and a deadline, numbers only
 #   - AshEnterprise.Execution.Step: :encrypted_parts — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Assistant.Thread: :encrypted_title — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
 #   - AshEnterprise.Assistant.Turn: :encrypted_content — ciphertext under the application vault key, which never travels with a copy; unreadable without production's vault key
@@ -228,12 +230,27 @@ dump:
         - name: "SetNull"
           params:
             column: "lease_token_digest"
+    - name: "exec_agent_missions"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "approved_by"
+            value: "{}"
+        - name: "Replace"
+          params:
+            column: "criteria"
+            value: "{}"
     - name: "exec_agent_runs"
       schema: "public"
       transformers:
         - name: "Replace"
           params:
             column: "variables"
+            value: "{}"
+        - name: "Replace"
+          params:
+            column: "verdict"
             value: "{}"
     - name: "exec_agent_steps"
       schema: "public"
