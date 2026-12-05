@@ -467,7 +467,8 @@ defmodule AshEnterprise.SystemOne.Support do
   @doc """
   Seeds one synthetic document version with `texts` as its addressed atoms
   (seq in order), through the evidence domain's code interfaces. Returns
-  `%{version_id:, atom_ids:}` — the orchestrator's input.
+  `%{version_id:, sha256:, parse_run_id:, atom_ids:}` — the orchestrator's
+  input, and the run and hash the lineage walk names.
   """
   def evidence_document(texts) do
     bytes = "synthetic bytes: " <> inspect(texts)
@@ -489,7 +490,7 @@ defmodule AshEnterprise.SystemOne.Support do
 
     AshEvidence.Domain.mark_parse_run_ok!(parse_run)
 
-    %{version_id: version.id, atom_ids: atom_ids}
+    %{version_id: version.id, sha256: sha256, parse_run_id: parse_run.id, atom_ids: atom_ids}
   end
 
   @doc "The audit events AshEvents wrote for one ledger action on one row."

@@ -104,4 +104,25 @@ defmodule AshEnterprise.Test.JudgedFacts do
       document: document
     }
   end
+
+  @doc """
+  Leaves `version_id`'s parse runs and atoms behind it, as a lineage walk sees
+  them when an erasure removes the version between the walk's reads.
+
+  Test-only raw SQL, on the evidence store's sandboxed transaction: a version's
+  runs and atoms are deleted with it by cascade, and no action deletes the row
+  without them, so the test turns the transaction's foreign-key triggers off
+  for the one statement.
+  """
+  def orphan_document_version!(version_id) do
+    repo = AshEvidence.Repo
+    Ecto.Adapters.SQL.query!(repo, "SET LOCAL session_replication_role = replica", [])
+
+    Ecto.Adapters.SQL.query!(repo, "DELETE FROM document_versions WHERE id = $1", [
+      Ecto.UUID.dump!(version_id)
+    ])
+
+    Ecto.Adapters.SQL.query!(repo, "SET LOCAL session_replication_role = DEFAULT", [])
+    :ok
+  end
 end

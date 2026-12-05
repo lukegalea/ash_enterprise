@@ -5,7 +5,9 @@ defmodule AshEnterprise.Provenance.Explainers.JudgedFact do
   (`AshJudgments.Explain`): the banding that admitted the fact, the DMN
   evaluation and the rules it matched, whether the band table is certified, the
   judgment observations the band table read, the instrument that answered each,
-  and the atoms those observations cited.
+  the atoms those observations cited, and past each atom the parse run that cut
+  it (its instrument and status) and the document version that run read (its
+  content hash), through `AshEvidence.Explanation.provenance/3`.
 
   The certification is read with `SystemOne.certifications_of_definition`, which
   matches the band table's key, version and content hash and answers status and
@@ -22,9 +24,9 @@ defmodule AshEnterprise.Provenance.Explainers.JudgedFact do
   `:unreadable`, not `:not_recorded`. A fact with no admission at all is the
   `:not_recorded` one. The atom text
   is never read — a step shows an atom's address and when it was recorded. An
-  atom that no longer resolves is an `:erased` gap; the atoms are the evidence
-  package's, which has no read policy of its own, so nothing is `:unreadable`
-  there.
+  atom, a parse run or a document version that no longer resolves is an
+  `:erased` gap; these are the evidence package's, which has no read policy of
+  its own, so nothing is `:unreadable` there.
 
   A fact whose value the reader may not see passes to the generic explainers,
   which mask it. The fact itself is not dispatched further: the answer's
