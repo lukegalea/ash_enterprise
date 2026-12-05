@@ -92,6 +92,21 @@ defmodule AshEnterprise.Provenance.WhyTest do
     assert behalf.on_behalf_of == "publisher@example.test"
   end
 
+  test "a used step whose record is an address names that address" do
+    version = Address.new!(base: @base, type: "document_version", id: "v1")
+
+    [row] =
+      Why.rows(
+        explanation(
+          [step(%{relation: :used, entity: version, activity: "parse_run:r1"})],
+          []
+        ),
+        %{}
+      )
+
+    assert row.from == Address.to_iri(version)
+  end
+
   test "an unreadable gap carries its kind and what it was of, and nothing else" do
     gap = Gap.new!(kind: :unreadable, of: address("task"))
     [row] = Why.rows(explanation([], [gap]), %{})

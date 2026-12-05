@@ -6,7 +6,9 @@ defmodule Battery.Integration.ProvenanceExplanationSeamTest do
   evaluation and a judged observation that cites ash_evidence atoms is
   explained on the ash_provenance contract: `AshJudgments.Explain.fact/3` walks
   fact -> banding -> evaluation -> observation, and hands the observation's
-  atoms to `AshEvidence.Explanation.provenance/3`. The result exports as PROV-O.
+  atoms to `AshEvidence.Explanation.provenance/3`, which walks on to the parse
+  run that cut them and the document version it read. The result exports as
+  PROV-O.
 
   Negative halves come first: every link the reader cannot see, or that is not
   there, is a typed gap and never a silent drop, an unreadable gap names nothing,
@@ -156,7 +158,9 @@ defmodule Battery.Integration.ProvenanceExplanationSeamTest do
       evaluation: evaluation,
       observation: observation,
       atom_ids: atom_ids,
-      atoms: atoms
+      atoms: atoms,
+      run: run,
+      version: version
     }
   end
 
@@ -177,6 +181,12 @@ defmodule Battery.Integration.ProvenanceExplanationSeamTest do
 
   defp kinds(%Explanation{gaps: gaps}), do: gaps |> Enum.map(& &1.kind) |> Enum.sort()
   defp relations(%Explanation{steps: steps}), do: Enum.map(steps, & &1.relation)
+
+  # The evidence package's walk past the atoms: every step of it names a parse run.
+  defp walk?(step), do: String.starts_with?(step.activity || "", "parse_run:")
+
+  defp chain_steps(%Explanation{steps: steps}, relation),
+    do: Enum.filter(steps, &(&1.relation == relation and not walk?(&1)))
 
   describe "where the answer stops" do
     test "a fact with no admission is not_recorded, never an invented chain" do
@@ -203,7 +213,7 @@ defmodule Battery.Integration.ProvenanceExplanationSeamTest do
       assert :not_recorded in kinds(e)
       assert :was_generated_by in relations(e)
       assert :was_derived_from in relations(e)
-      refute :used in relations(e)
+      assert chain_steps(e, :used) == []
     end
 
     test "an unreadable observation is a gap, never a dropped step" do
@@ -255,7 +265,7 @@ defmodule Battery.Integration.ProvenanceExplanationSeamTest do
       assert length(Enum.filter(relations, &(&1 == :was_derived_from))) == 1 + length(c.atom_ids)
 
       # the plan on the generating step is the band table that decided
-      [gen] = Enum.filter(e.steps, &(&1.relation == :was_generated_by))
+      [gen] = chain_steps(e, :was_generated_by)
       assert gen.plan.key == "bands_case_review"
       assert gen.execution_context == :live
 
@@ -266,13 +276,25 @@ defmodule Battery.Integration.ProvenanceExplanationSeamTest do
             do: s.antecedent.id
 
       assert Enum.sort(atoms) == Enum.sort(c.atom_ids)
+
+      # past the atoms: the parse run that cut them, its instrument, and the
+      # document version it read
+      cut = for s <- e.steps, s.relation == :was_generated_by, walk?(s), do: s.entity.id
+      assert Enum.sort(cut) == Enum.sort(c.atom_ids)
+
+      assert [%{agent_label: "battery-parse-instrument"}] =
+               Enum.filter(e.steps, &(&1.relation == :was_associated_with and walk?(&1)))
+
+      assert [used] = Enum.filter(e.steps, &(&1.relation == :used and walk?(&1)))
+      assert used.activity == "parse_run:" <> c.run.id
+      assert used.entity.type == "document_version" and used.entity.id == c.version.id
     end
 
     test "a shadow banding keeps its execution context on the explanation" do
       c = chain!(:shadow)
       e = explain!(c.fact, links(c))
 
-      [gen] = Enum.filter(e.steps, &(&1.relation == :was_generated_by))
+      [gen] = chain_steps(e, :was_generated_by)
       assert gen.execution_context == :shadow
     end
 

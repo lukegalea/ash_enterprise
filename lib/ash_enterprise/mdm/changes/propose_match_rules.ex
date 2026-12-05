@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
   1. reads the active rule set for the golden resource;
   2. reads every pair a steward confirmed or rejected and splits them by
      candidate id into a tune set and a held-out set
-     (`AshEnterprise.Mdm.VerdictSplit`, 70/30);
+     (`AshMdm.Tuning.Split` under `MatchReplay.split_options/0`, 70/30);
   3. asks `AshMdm.Tuning.propose/2` for new weights over the tune pairs whose
      explanation shows they were scored by that rule set's rules, and never
      shows it a held-out pair;
@@ -28,7 +28,8 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
 
   require Ash.Query
 
-  alias AshEnterprise.Mdm.{Banding, MatchCandidate, MatchReplay, MatchRuleSet, VerdictSplit}
+  alias AshEnterprise.Mdm.{Banding, MatchCandidate, MatchReplay, MatchRuleSet}
+  alias AshMdm.Tuning.Split
 
   @impl true
   def change(changeset, _opts, context) do
@@ -41,7 +42,7 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
     write = [tenant: tenant, actor: context.actor, authorize?: context.authorize?]
 
     with {:ok, base} <- active_rule_set(golden_resource, tenant),
-         split = tenant |> verdicts() |> VerdictSplit.split(),
+         split = tenant |> verdicts() |> Split.split(MatchReplay.split_options()),
          tune = Enum.filter(split.tune, &MatchReplay.comparable?(base.rules, &1.explanation)),
          %{rules: rules, report: report} = AshMdm.Tuning.propose(base.rules, tune),
          :ok <- moved(base.rules, rules),
@@ -52,7 +53,7 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
              rules,
              split,
              band(tenant, table),
-             VerdictSplit.minimum_held_out()
+             Keyword.fetch!(MatchReplay.split_options(), :minimum_held_out)
            ),
          {:ok, draft} <- draft(base, rules, write) do
       held_out = replay.summary["held_out"]
@@ -116,7 +117,7 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
   # The split's parameters and what fell on each side: the tune pairs the
   # weights were learned from, and a digest of the held-out ids they never saw.
   defp split_record(split, tune) do
-    Map.merge(VerdictSplit.describe(), %{
+    Map.merge(Split.describe(MatchReplay.split_options()), %{
       "tune" => length(tune),
       "held_out" => length(split.held_out),
       "held_out_digest" => digest(split.held_out)

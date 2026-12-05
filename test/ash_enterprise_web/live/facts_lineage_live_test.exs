@@ -4,8 +4,9 @@ defmodule AshEnterpriseWeb.FactsLineageLiveTest do
   `/app/judgments/facts` with a fact selected (`?ctx[fact]=<id>`, what a row's
   select button sets) and the lineage table under the facts lists where its value
   came from, read as that person. A fact with the whole chain lists its admission,
-  decision, certification, judgment, instrument and atoms; a link that is not there
-  is a gap row of its kind, never a blank and never a pass.
+  decision, certification, judgment, instrument and atoms, and past the atoms the
+  parse run that cut them and the document version it read; a link that is not
+  there is a gap row of its kind, never a blank and never a pass.
   """
 
   use AshEnterpriseWeb.ConnCase, async: false
@@ -106,7 +107,46 @@ defmodule AshEnterpriseWeb.FactsLineageLiveTest do
     atom_rows = Enum.filter(rows, &((&1["from"] || "") =~ "/addressed_atom/"))
     assert length(atom_rows) == length(chain.document.atom_ids)
 
+    # past the atoms: each was cut by the parse run, whose instrument and
+    # status are named once, and which read the document version
+    run_id = chain.document.parse_run_id
+    cut = Enum.filter(summaries, &(&1 == "cut by parse run #{run_id}"))
+    assert length(cut) == length(chain.document.atom_ids)
+
+    assert [run_row] = Enum.filter(rows, &(&1["by"] == "test-ingester"))
+    assert run_row["summary"] == "parse run #{run_id}, ok"
+
+    assert [document_row] =
+             Enum.filter(rows, &((&1["from"] || "") =~ "/document_version/"))
+
+    assert document_row["from"] =~ chain.document.version_id
+    assert document_row["summary"] =~ chain.document.sha256
+
+    refute Enum.any?(summaries, &(&1 =~ "over document"))
     refute inspect(rows) =~ "Fix the bug"
+  end
+
+  test "a document version gone behind its parse run is a gap at the document step", ctx do
+    BandTables.certify!(ctx.definition, %{
+      definition_version: "1",
+      content_hash: JudgedFacts.content_hash()
+    })
+
+    chain = JudgedFacts.judged_fact!(ctx.definition, ctx.operator.tenant)
+    JudgedFacts.orphan_document_version!(chain.document.version_id)
+
+    {_view, messages, rows} = open(ctx.reader, chain.fact)
+
+    assert Enum.any?(component_ids(messages), &String.contains?(&1, "lineage"))
+
+    # the chain up to the run still answers
+    assert Enum.any?(rows, &(&1["by"] == "test-ingester"))
+    refute Enum.any?(rows, &((&1["from"] || "") =~ "/document_version/"))
+
+    assert [gap] = Enum.filter(rows, &(&1["_values"]["kind"] == "gap"))
+    assert gap["what"] == "erased"
+    assert gap["summary"] == "the document version this run read is gone"
+    assert gap["from"] =~ "/parse_run/#{chain.document.parse_run_id}"
   end
 
   test "an uncertified table and a judgment that cites no atoms read as typed gaps", ctx do

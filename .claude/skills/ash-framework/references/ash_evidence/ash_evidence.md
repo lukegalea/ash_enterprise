@@ -137,3 +137,12 @@ layer (`AshEvidence.EvalSet`, `AshEvidence.EvalItem`,
 - Pass `existence_opts: [authorize?: false]` only when the host wants an atom the reader may not read reported as
   `:unreadable`. Without it every id that does not resolve is `:erased`.
 - Pass `receipts: %{atom_id => "<type>:<id>"}` to attach the erasure receipt to an erased atom.
+- The same call walks past each resolved atom: a `:was_generated_by` step to the parse run that cut it
+  (`"parse_run:<id>"`), and per run a `:was_associated_with` step (the run's `instrument`, its id and status) and a
+  `:used` step to the document version it read (`type: "document_version"`, id and content hash in the summary). Steps
+  are one per atom for the run link and one per run for the instrument and the version, never one per atom.
+- A run or version that does not resolve is a gap, never a drop: `:unreadable` when `:existence_opts` still finds it,
+  `:erased` otherwise. A missing run is a gap `of` the atom's address; a missing version is a gap `of` the run's
+  address (`type: "parse_run"`). A version's runs and atoms cascade with it, so `:erased` here means removed between
+  the walk's reads.
+- Show the walk's steps rather than copying a document hash or parser version into another step's summary.
