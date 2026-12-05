@@ -294,6 +294,20 @@ an extra's shape, not OSCAL's rules for its values (property names are tokens).
 `validate/1` needs the optional `{:jsv, "~> 0.26"}` dependency and raises
 without it.
 
+## OSCAL control mappings
+
+Read a mapping collection between two frameworks with
+`AshCompliance.Oscal.Mapping.parse/1`, and follow it with `targets/2` (from a
+source control) or `sources/2` (to a target control). Keep the document in your
+own repository and pin its `sha256`; the package stores nothing. A mapping
+relates requirements; it never makes one control's evidence count for another.
+That decision stays in your code, per relationship. Validate the document with
+`Mapping.validate/1` (needs `jsv`).
+When you re-import a revised mapping, compare it with the one you hold using
+`Mapping.diff/2` (two documents in, a sorted list of changes out) and revoke
+any approval made against a pair it reports as changed or removed. It refuses
+a collection that states one pair twice; do not pick one yourself.
+
 ## Evidence producers and the control-file check
 
 `mix ash_compliance.controls.check` passes a producer that merely exists.
@@ -322,4 +336,46 @@ A producer that files a finding when its own run fails sets the finding's
 `producer` to the collector its artifacts carry, and resolves the finding when
 a later run passes. While the finding is open and `:noncompliant`, the sweep
 counts none of that producer's evidence for the control, so an earlier pass
-never outlives a newer failure.
+never outlives a newer failure. Do it with `AshCompliance.Evidence.Failure`
+(below), not with your own `upsert_finding_grain` calls.
+
+## Evidence producers and the runner
+
+A producer that reads a machine-readable source (a scanner report, an agent's
+results log, a forge's API) implements `AshCompliance.Evidence.Producer`:
+`producer/0` (the collector name, as the control file row spells it),
+`evidence_controls/0` (every criterion it may record for), `collect/1` (one
+result per scope: `%{scope:, checks: [%{id:, status: :pass | :fail, criteria:}],
+collected_at:}`; it never writes), and optionally `scope?/2` (whether a scope
+belongs to it). Call `AshCompliance.Evidence.Runner.run(producer, org,
+config: ..., production_scopes: [...])` from your own scheduled job; do not
+record a producer's results yourself.
+
+- **Declare production.** Only scopes you pass in `:production_scopes` (and,
+  when the producer implements `scope?/2`, that it owns) are `:production`.
+  Everything else is recorded `:non_production` and never counts. Never list a
+  sandbox or test scope to make a criterion fresh.
+- **Implement `scope?/2`** for any producer whose scopes you declare. The runner
+  then opens an `evidence_producer_scope_missing` finding for each owned
+  production scope that reported nothing, so one healthy scope cannot keep a
+  criterion evidenced alone, and it refuses to count a result for a scope the
+  producer disowns.
+- **Return only verdicts you observed.** A check with a status other than
+  `:pass` or `:fail` is dropped, and a criterion outside `evidence_controls/0`
+  is never recorded. Never map "skipped" or "not applicable" to `:pass`.
+- **Errors are errors.** Return `{:error, reason}` when the source cannot be
+  read. The runner records nothing for an error, a raise, a throw, an exit, an
+  unexpected return or a malformed result (a scope returned twice included),
+  so the criterion goes stale and reads unknown.
+- **Writes fail closed.** The runner opens every finding, then records every
+  artifact, then resolves earlier findings, and stops at the first failed
+  write. Do not reorder this in a wrapper.
+- **Do not parse the gaps' prose.** Match findings on
+  `Runner.subject_type/0`, `Runner.check_failed_gap/0` and
+  `Runner.scope_missing_gap/0`.
+
+A producer that does not fit the runner (a test run reported once, an
+integrity job) uses `AshCompliance.Evidence.Failure.open/2` when its check
+fails and `Failure.resolve/2` when a later one passes, at a grain of its own
+choosing. Both default to `authorize?: false` as trusted machinery; pass
+`:actor` and `authorize?: true` when acting for a person.
