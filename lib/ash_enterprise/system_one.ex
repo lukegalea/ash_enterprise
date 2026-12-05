@@ -103,7 +103,8 @@ defmodule AshEnterprise.SystemOne do
   `lineage:` (a map or keyword with any of `run_id`, `step_id`,
   `tool_call_id`, `invocation_id`, `release_manifest`) is how an agent run
   hands its position to the ledger row; it is merged into `judgments`
-  and recorded on the ledger row.
+  and recorded on the ledger row. An action an agent runs as a tool reads
+  it from its action context with `AshJudgments.Lineage.from_context/1`.
 
   `judged_state:` is the state the caller projected for the judge
   (`AshEnterprise.SystemOne.JudgedState.project/2`), and
@@ -146,17 +147,9 @@ defmodule AshEnterprise.SystemOne do
     end
   end
 
-  @lineage_keys [:run_id, :step_id, :tool_call_id, :invocation_id, :release_manifest]
-
   # The agent-run lineage (ADR 0055) rides the judgments map under the flat
-  # keys `AshJudgments.Ledger.Record` reads; absent keys stay absent so a
-  # call outside an agent run records no lineage and hashes as before.
-  defp lineage_keys(nil), do: %{}
-
-  defp lineage_keys(lineage) do
-    lineage
-    |> Map.new()
-    |> Map.take(@lineage_keys)
-    |> Map.reject(fn {_key, value} -> is_nil(value) end)
-  end
+  # keys `AshJudgments.Ledger.Record` reads (`AshJudgments.Lineage.keys/0`);
+  # absent keys stay absent so a call outside an agent run records no
+  # lineage and hashes as before.
+  defp lineage_keys(lineage), do: AshJudgments.Lineage.take(lineage)
 end

@@ -36,13 +36,6 @@ defmodule AshEnterprise.SystemOne.Evidence.Worker do
 
   alias AshEnterprise.SystemOne.Evidence
 
-  # The agent-run lineage keys a job may carry (`Evidence.open_adjudication/1`),
-  # by their string names: args come back string-keyed, and only these become atoms.
-  @lineage_keys Map.new(
-                  [:run_id, :step_id, :tool_call_id, :invocation_id, :release_manifest],
-                  &{Atom.to_string(&1), &1}
-                )
-
   @impl true
   def perform(%Oban.Job{args: %{"claim" => claim} = args}) do
     case run_args(args) do
@@ -73,20 +66,13 @@ defmodule AshEnterprise.SystemOne.Evidence.Worker do
        subject: subject,
        predicate: predicate,
        profile: profile,
-       lineage: lineage(args["lineage"])
+       # The agent-run lineage the job carries (`Evidence.open_adjudication/1`) comes back
+       # string-keyed; only the lineage keys are read, and no atom is made.
+       lineage: AshJudgments.Lineage.take(args["lineage"])
      )}
   end
 
   defp run_args(args), do: {:error, "adjudication job args missing keys, got: #{inspect(args)}"}
-
-  defp lineage(%{} = lineage) do
-    for {key, value} <- lineage,
-        atom <- List.wrap(@lineage_keys[key]),
-        into: %{},
-        do: {atom, value}
-  end
-
-  defp lineage(_none), do: nil
 
   defp adjudicate(claim, opts) do
     case Evidence.adjudicate(claim, opts) do
