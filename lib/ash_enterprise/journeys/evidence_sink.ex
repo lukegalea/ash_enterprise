@@ -59,7 +59,8 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
 
   A failure files a finding for each control, status `:noncompliant` and severity `:high`,
   at the grain `{organization, control, "journey", "<id>/<locale>/<class>"}`, naming the
-  step that failed, with `producer` `"journey:<id>"`. Production and non-production
+  step that failed, with `producer` `"journey:<id>"`, and a pass resolves it, both through
+  `AshCompliance.Evidence.Failure` (`open/2`, `resolve/2`). Production and non-production
   failures are separate findings, so a test run that passes never closes what a
   production run found. While any such finding is open, the freshness sweep counts none
   of the journey's evidence for the control (`AshCompliance.Ownership.Freshness`): an
@@ -88,6 +89,7 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
 
   require Logger
 
+  alias AshCompliance.Evidence.Failure
   alias AshCompliance.Ownership.Evidence
   alias AshJourneys.{Approval, Ir, Lock, Manifest}
 
@@ -369,27 +371,17 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
     end
   end
 
+  # Trusted machinery, as ChainVerifyWorker files its finding: the run's own verdict.
   defp fail(run, control) do
-    grain = grain(run, control)
-
-    # Trusted machinery, as ChainVerifyWorker files its finding.
-    with {:ok, row} <- AshCompliance.Domain.upsert_finding_grain(grain, authorize?: false) do
-      first_seen = if row.first_seen_at, do: [], else: [{:set, :first_seen_at, run.now}]
-
-      ops =
-        first_seen ++
-          [
-            {:set, :status, :noncompliant},
-            {:set, :severity, :high},
-            {:set, :gap, @failed_gap},
-            {:set, :producer, producer(run.manifest.journey)},
-            {:set, :last_seen_at, run.now},
-            {:set, :resolved_at, nil},
-            {:set, :explanation, String.slice(failure(run), 0, 1_000)}
-          ]
-
-      apply_ops(row, ops)
-    end
+    run
+    |> grain(control)
+    |> Failure.open(
+      producer: producer(run.manifest.journey),
+      gap: @failed_gap,
+      explanation: failure(run),
+      now: run.now
+    )
+    |> ok()
   end
 
   defp failure(%{manifest: manifest, class: class}) do
@@ -404,23 +396,13 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
   # A pass closes the finding a failure in the same class of environment filed. The
   # finding keeps its status; resolved_at says when the journey passed again.
   defp resolve(run, control) do
-    %{subject_id: subject_id} = grain(run, control)
-
-    with {:ok, findings} <-
-           AshCompliance.Domain.findings_for_organization(run.org, authorize?: false) do
-      findings
-      |> Enum.filter(
-        &(&1.control_id == control and &1.subject_type == @subject_type and
-            &1.subject_id == subject_id and is_nil(&1.resolved_at))
-      )
-      |> all_ok(
-        &apply_ops(&1, [
-          {:set, :resolved_at, run.now},
-          {:set, :last_seen_at, run.now},
-          {:set, :explanation, "The journey passed again (run #{run.manifest.run_id})."}
-        ])
-      )
-    end
+    run
+    |> grain(control)
+    |> Failure.resolve(
+      explanation: "The journey passed again (run #{run.manifest.run_id}).",
+      now: run.now
+    )
+    |> ok()
   end
 
   defp grain(run, control) do
@@ -432,12 +414,8 @@ defmodule AshEnterprise.Journeys.EvidenceSink do
     }
   end
 
-  defp apply_ops(finding, ops) do
-    case AshCompliance.Domain.apply_finding_ops(finding, ops, authorize?: false) do
-      {:ok, _finding} -> :ok
-      {:error, error} -> {:error, error}
-    end
-  end
+  defp ok({:ok, _finding}), do: :ok
+  defp ok({:error, _error} = error), do: error
 
   defp short(hash) when is_binary(hash), do: binary_part(hash, 0, min(12, byte_size(hash)))
 end
