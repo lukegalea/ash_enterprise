@@ -15,13 +15,14 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
   alias AshEnterprise.Mdm.{
     Banding,
     MatchCandidate,
+    MatchReplay,
     MatchRuleProposal,
-    MatchRuleSet,
-    VerdictSplit
+    MatchRuleSet
   }
 
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI
+  alias AshMdm.Tuning.Split
 
   @golden "AshEnterprise.Canonical.Person"
 
@@ -69,7 +70,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUITest do
         MatchCandidate,
         %{
           id:
-            Stream.repeatedly(&Ash.UUID.generate/0) |> Enum.find(&(VerdictSplit.side(&1) == side)),
+            Stream.repeatedly(&Ash.UUID.generate/0)
+            |> Enum.find(&(Split.side(&1, MatchReplay.split_options()) == side)),
           organization_id: admin.tenant,
           staged_record_id: Ash.UUID.generate(),
           golden_resource: @golden,
