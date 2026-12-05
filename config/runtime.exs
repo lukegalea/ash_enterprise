@@ -484,7 +484,10 @@ config :ash_enterprise, AshEnterprise.SystemOne.QuestionProposal.Transport,
 #                                    zero-day retention on. Anything else: Voyage is
 #                                    refused, and so is the compile.
 #
-# The ledger is replaced per compile by a file beside the candidate
+# The ledger is chosen per compile (`AshEnterprise.Acceptance.Certify`): given a tenant,
+# on a deployment, the app's judgment ledger (`AshEnterprise.SystemOne.Judgment`, through
+# `AshJudgments.Acceptance.Ledger`) in that tenant; with none, on the certify job's hosted
+# runner, which holds no database, a file beside the candidate
 # (`AshEnterprise.Acceptance.FileLedger`). An unavailable judge stops the compile: no
 # other model is tried.
 voyage_zero_day? = System.get_env("AE_VOYAGE_ZERO_DAY_RETENTION") == "confirmed"
@@ -508,8 +511,7 @@ config :ash_acceptance, :judge,
     {AshAcceptance.Adapters.Voyage,
      model: "rerank-2.5", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
   decider: {AshAcceptance.Adapters.Splash, splash},
-  verdicter: {AshAcceptance.Adapters.Splash, splash},
-  ledger: {AshEnterprise.Acceptance.FileLedger, []}
+  verdicter: {AshAcceptance.Adapters.Splash, splash}
 
 # The judge of a mission's judged criteria (`AshEnterprise.Execution.Missions.Judge`,
 # ADR 0089): off unless AE_MISSION_JUDGE=1, so a judged criterion waits on a person.

@@ -10,10 +10,19 @@ defmodule AshEnterprise.Acceptance.Certify do
   `config/runtime.exs`), and writes, into the output directory:
 
     * `candidate.json`: the candidate (`AshAcceptance.Candidate.encode/1`);
-    * `ledger.jsonl`: every model decision and verdict, recorded before it was used
-      (`AshEnterprise.Acceptance.FileLedger`);
     * `runs/<run id>/<journey>/<locale>/`: each run the candidate used, manifest and
       figures, byte for byte, so a deployment can keep them before the gate reads them.
+
+  Every model decision and verdict is recorded before it is used, in one of two ledgers:
+
+    * given a `tenant` (a compile on a deployment we operate, with its database): this
+      application's judgment ledger (`AshEnterprise.SystemOne.Judgment`, through
+      `AshJudgments.Acceptance.Ledger`), a row of family `ash_acceptance` in that
+      tenant, written by the system actor, beside every other observation;
+    * with no tenant (the certify job's hosted runner, which holds no database of a
+      deployment): `ledger.jsonl` in the output directory
+      (`AshEnterprise.Acceptance.FileLedger`), which travels with the candidate in the
+      job's artifact.
 
   Only first-attempt runs of the commit's own tree are evidence
   (`AshAcceptance.Evidence.Collect`): a run of another tree, a retried or flaky run, a
@@ -48,6 +57,7 @@ defmodule AshEnterprise.Acceptance.Certify do
   alias AshEnterprise.Journeys.RunStore
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Quality
+  alias AshEnterprise.SystemOne.Judgment
   alias AshJourneys.Manifest
 
   # GAP: a compile from a directory of recorded runs, shared by hosts
@@ -58,9 +68,11 @@ defmodule AshEnterprise.Acceptance.Certify do
 
   @doc """
   Compiles a candidate (see the moduledoc). `opts`: `commit` and `tree_id` (full SHAs,
-  required), `out` (the output directory, required), `judge` (a keyword configuration;
-  default `config :ash_acceptance, :judge`, whose `ledger` is replaced by the file
-  ledger in `out`), `specs` and `journeys` (module lists; default: configured).
+  required), `out` (the output directory, required), `tenant` (the operating
+  organization's id: record in its judgment ledger; default: the file ledger in `out`),
+  `judge` (a keyword configuration; default `config :ash_acceptance, :judge`; its
+  `ledger` is always the one `tenant` chooses), `specs` and `journeys` (module lists;
+  default: configured).
   """
   @spec compile(Path.t(), keyword()) ::
           {:ok, %{candidate: Candidate.t(), out: Path.t(), used: [map()], excluded: [map()]}}
@@ -78,7 +90,7 @@ defmodule AshEnterprise.Acceptance.Certify do
          {:ok, journeys} <- journeys(opts[:journeys]),
          {:ok, runs} <- runs(runs_dir),
          :ok <- fresh(out),
-         {:ok, judge} <- judge(opts[:judge], Path.join(out, "ledger.jsonl")),
+         {:ok, judge} <- judge(opts[:judge], ledger(opts[:tenant], out)),
          {:ok, candidate} <-
            Compile.run(declared, journeys, Enum.map(runs, &elem(&1, 1)),
              tree: tree,
@@ -154,13 +166,22 @@ defmodule AshEnterprise.Acceptance.Certify do
 
   defp configured_judge(config, ledger) when is_list(config) do
     config
-    |> Keyword.put(:ledger, {FileLedger, path: ledger})
+    |> Keyword.put(:ledger, ledger)
     |> Judge.load()
     |> stopped()
   end
 
   defp configured_judge(_none, _ledger),
     do: {:error, {:judge_unavailable, Judge.Stop.new(:config, :not_configured, "no judge")}}
+
+  # On a deployment, the tenant's judgment ledger, written by the system actor; on the
+  # certify job's hosted runner, which holds no database, the file beside the candidate.
+  defp ledger(nil, out), do: {FileLedger, path: Path.join(out, "ledger.jsonl")}
+
+  defp ledger(tenant, _out),
+    do:
+      {AshJudgments.Acceptance.Ledger,
+       resource: Judgment, tenant: tenant, actor: SystemActor.system()}
 
   defp stopped({:error, %Judge.Stop{} = stop}), do: {:error, {:judge_unavailable, stop}}
   defp stopped({:error, message}) when is_binary(message), do: {:error, message}
