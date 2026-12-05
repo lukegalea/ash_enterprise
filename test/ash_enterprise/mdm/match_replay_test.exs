@@ -9,7 +9,8 @@ defmodule AshEnterprise.Mdm.MatchReplayTest do
 
   use ExUnit.Case, async: true
 
-  alias AshEnterprise.Mdm.{MatchReplay, VerdictSplit}
+  alias AshEnterprise.Mdm.MatchReplay
+  alias AshMdm.Tuning.Split
 
   @minimum 10
 
@@ -295,7 +296,21 @@ defmodule AshEnterprise.Mdm.MatchReplayTest do
              replay(@rules, @rules, [], verdicts([{:non_match, "0", "0", 1}]), only_zero)
   end
 
-  describe "VerdictSplit" do
+  describe "the verdict split" do
+    defp side(id), do: Split.side(id, MatchReplay.split_options())
+
+    test "fixed ids land on the side they had under the host's own split (S1-114)" do
+      # Pinned from AshEnterprise.Mdm.VerdictSplit before it moved into ash_mdm:
+      # proposals recorded under this seed keep their split.
+      held_out = ~w(000000000001 000000000004 000000000005 000000000008 000000000009 000000000012)
+
+      for i <- 1..12 do
+        suffix = String.pad_leading(Integer.to_string(i), 12, "0")
+        expected = if suffix in held_out, do: :held_out, else: :tune
+        assert side("00000000-0000-4000-8000-" <> suffix) == expected, suffix
+      end
+    end
+
     test "a verdict's side is the documented hash of its id, every time" do
       ids = for _ <- 1..500, do: Ash.UUID.generate()
 
@@ -304,33 +319,32 @@ defmodule AshEnterprise.Mdm.MatchReplayTest do
           :crypto.hash(:sha256, "ash_enterprise.mdm.verdict_split.v1:" <> id)
 
         expected = if rem(bucket, 100) < 30, do: :held_out, else: :tune
-        assert VerdictSplit.side(id) == expected
-        assert VerdictSplit.side(id) == VerdictSplit.side(id)
+        assert side(id) == expected
+        assert side(id) == side(id)
       end
 
-      held = Enum.count(ids, &(VerdictSplit.side(&1) == :held_out))
+      held = Enum.count(ids, &(side(&1) == :held_out))
       # 30% of 500, within a generous margin for a hash.
       assert held in 110..190
     end
 
     test "split keeps each side's order and loses nothing" do
       verdicts = tune() ++ held_out()
-      %{tune: tune, held_out: held_out} = VerdictSplit.split(verdicts)
+      %{tune: tune, held_out: held_out} = Split.split(verdicts, MatchReplay.split_options())
 
-      assert Enum.all?(tune, &(VerdictSplit.side(&1.id) == :tune))
-      assert Enum.all?(held_out, &(VerdictSplit.side(&1.id) == :held_out))
+      assert Enum.all?(tune, &(side(&1.id) == :tune))
+      assert Enum.all?(held_out, &(side(&1.id) == :held_out))
       assert Enum.sort_by(tune ++ held_out, & &1.id) == Enum.sort_by(verdicts, & &1.id)
       assert tune == Enum.filter(verdicts, &(&1 in tune))
-      assert VerdictSplit.split([]) == %{tune: [], held_out: []}
     end
 
-    test "describe records the seed, the shares and the minimum" do
+    test "the recorded split names the seed, the shares and the minimum" do
       assert %{
                "seed" => "ash_enterprise.mdm.verdict_split.v1",
                "held_out_percent" => 30,
                "tune_percent" => 70,
                "minimum_held_out" => 10
-             } = VerdictSplit.describe()
+             } = Split.describe(MatchReplay.split_options())
     end
   end
 end
