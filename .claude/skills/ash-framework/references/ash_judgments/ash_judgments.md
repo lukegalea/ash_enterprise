@@ -211,6 +211,15 @@ missing dep is a structured error, never a crash:
   only when non-nil, so a row without lineage hashes exactly as before.
 - Adding them to a host's ledger table is a nullable-columns migration; generate it with
   `mix ash.codegen`.
+- The generated judge actions record lineage from the action context first: when ash_agent
+  runs one as an agent's tool, `context.ash_agent` names the invocation (and, for a run's tool
+  call, the run, step and tool call). Then the `invocation_id` argument, then what the host put
+  in `context[:judgments]`. A malformed `ash_agent` context fails the action
+  (`AshJudgments.Lineage.InvalidContext`); no lineage is ever made up.
+- Read lineage with `AshJudgments.Lineage`, never by parsing `ash_agent` context or invocation
+  keys yourself: `from_context/1` in your own action that records a judgment
+  (`AshJudgments.Ledger.Record.record/5`), `take/1` for lineage that comes back string-keyed
+  from a job's args.
 
 ## Calibration
 
@@ -277,8 +286,8 @@ missing dep is a structured error, never a crash:
   that map, never an answer struct.
 - `judge_<name>`, `judge_<name>_matrix` and `judge_<name>_signals` take an optional
   `invocation_id` argument. It is recorded on the ledger row as `invocation_id` (agent-run
-  lineage), linking the row to the invocation that asked; a key a host already put in
-  `context[:judgments]` is overridden by the argument when both are given.
+  lineage), linking the row to the invocation that asked. It overrides a key a host put in
+  `context[:judgments]`, and an `ash_agent` action context overrides it (see Agent-run lineage).
 - `Bridge.Evidence.artifact_attrs/3` builds an `EvidenceArtifact` create input from a
   recorded judgment and its banding. It never writes: the host creates the artifact
   through its own domain.

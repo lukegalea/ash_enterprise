@@ -147,14 +147,10 @@ defmodule AshEnterprise.SystemOne.Evidence do
     end
   end
 
-  defp lineage_args(nil), do: %{}
-
   defp lineage_args(lineage) do
-    for {key, value} <- lineage,
-        key in [:run_id, :step_id, :tool_call_id, :invocation_id, :release_manifest],
-        not is_nil(value),
-        into: %{},
-        do: {Atom.to_string(key), to_string(value)}
+    lineage
+    |> AshJudgments.Lineage.take()
+    |> Map.new(fn {key, value} -> {Atom.to_string(key), to_string(value)} end)
   end
 
   @doc """
