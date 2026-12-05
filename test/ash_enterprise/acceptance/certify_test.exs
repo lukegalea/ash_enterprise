@@ -7,6 +7,9 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       into one candidate for `OFF-1`; runs of another tree, retried runs and a
       pseudo-locale run are excluded with their reasons and never read; every judged
       result is `review`; the ledger holds every model answer;
+    * compiled on the deployment (given a tenant), every decision and verdict is a row of
+      the tenant's judgment ledger, read back as its administrator; a ledger row that
+      cannot be written stops the compile;
     * the candidate is ingested with its runs on the deployment, the release gate refuses
       the tree, two people who hold the QA role decide the review items and sign, and the
       gate admits the tree;
@@ -306,6 +309,14 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
 
     defp opts(ctx, who), do: [actor: Map.fetch!(ctx, who), tenant: ctx.org]
 
+    defp ledger_rows(ctx) do
+      AshEnterprise.SystemOne.list_judgments!(
+        actor: ctx.admin,
+        tenant: ctx.org,
+        query: [filter: [family: "ash_acceptance"]]
+      )
+    end
+
     test "the candidate is kept with its runs, refused at the gate until two QA people sign, then admitted",
          %{tmp_dir: tmp} = ctx do
       runs = Path.join(tmp, "runs")
@@ -363,6 +374,67 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
 
       assert {:error, message} = Certify.ingest(out2, tenant: ctx.org, author_id: ctx.author.id)
       assert message =~ "already kept with another manifest"
+    end
+
+    test "compiled on the deployment, every decision and verdict is a row of the tenant's judgment ledger",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      run_id = runs!(runs)
+      out = Path.join(tmp, "out")
+
+      assert {:ok, %{candidate: candidate}} = compile(runs, out, tenant: ctx.org)
+      assert verdicts(candidate)["OFF-1/AC-3"] == "review"
+      assert candidate.versions["judge"]["ledger"] == "AshJudgments.Acceptance.Ledger"
+      refute File.exists?(Path.join(out, "ledger.jsonl"))
+
+      # Read back through Ash, as the tenant's administrator, in the tenant.
+      rows = ledger_rows(ctx)
+
+      assert rows |> Enum.map(& &1.answer_kind) |> Enum.uniq() |> Enum.sort() == [
+               :choice,
+               :evidence
+             ]
+
+      assert Enum.all?(rows, &(&1.organization_id == ctx.org))
+      assert Enum.all?(rows, &(&1.family == "ash_acceptance"))
+      assert Enum.all?(rows, &String.starts_with?(&1.question_id, "ash_acceptance:OFF-1/AC-"))
+      assert Enum.all?(rows, &(&1.run_id == run_id))
+
+      # The same compile with the file ledger records exactly as many entries.
+      file_out = Path.join(tmp, "file-out")
+      assert {:ok, _} = compile(runs, file_out)
+
+      assert file_out
+             |> Path.join("ledger.jsonl")
+             |> File.read!()
+             |> String.split("\n", trim: true)
+             |> length() ==
+               length(rows)
+
+      verdict = Enum.find(rows, &(&1.answer_kind == :evidence))
+      assert verdict.question_id =~ "ash_acceptance:OFF-1/AC-3#"
+      assert verdict.value == "supports"
+      assert verdict.state_ref["band"] == "review"
+      assert verdict.state_ref["tree"]["commit"] == LeaverRuns.tree().commit
+
+      # Another tenant's administrator reads none of them.
+      assert ledger_rows(tenant!()) == []
+    end
+
+    test "a judgment ledger that cannot write stops the compile: nothing is met, nothing written",
+         %{tmp_dir: tmp} do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+
+      # Not an organization id: no row can be written in it.
+      assert {:error, {:judge_unavailable, stop}} =
+               compile(runs, out, tenant: "not-an-organization")
+
+      assert stop.stage == :ledger
+      assert stop.reason == :record_failed
+      nothing_written!(out)
+      refute File.exists?(Path.join(out, "ledger.jsonl"))
     end
 
     test "a candidate that does not verify is refused, and nothing is kept",
