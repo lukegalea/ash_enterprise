@@ -14,12 +14,20 @@ defmodule AshEnterprise.Execution.Missions.Judge do
           reranker: {AshAcceptance.Adapters.Voyage, ...},
           decider: {AshJudgments.Acceptance, profile: :mission_judge},
           verdicter: {AshJudgments.Acceptance, profile: :mission_judge},
-          ledger: {AshEnterprise.Acceptance.FileLedger, path: ...}
+          ledger: {AshJudgments.Acceptance.Ledger, resource: AshEnterprise.SystemOne.Judgment}
         ]
 
   `judge` is an `AshAcceptance.Judge` configuration. Its decide and verdict stages are
   `AshJudgments.Acceptance` over an `ash_judgments` profile, so the model, its host and
   its residency are the profile's, declared beside the other instruments.
+
+  ## The ledger
+
+  Every decision and verdict is recorded before it is used, in this application's
+  judgment ledger (`AshEnterprise.SystemOne.Judgment`) through
+  `AshJudgments.Acceptance.Ledger`: a row of family `ash_acceptance` in the mission's
+  tenant, written by the system actor, beside every other observation. A row that
+  cannot be written stops the cascade, and the criterion is `insufficient`.
 
   `residency` is the strictest residency class any component sends the run's evidence
   to. The tenant must be allowed it (`AshEnterprise.Zones.ResidencyPolicy`): a
@@ -43,6 +51,8 @@ defmodule AshEnterprise.Execution.Missions.Judge do
   alias AshAcceptance.AgentRun.Judged
   alias AshAcceptance.Judge, as: AcceptanceJudge
   alias AshAgent.Mission.DoneCondition
+  alias AshEnterprise.Accounts.Organization
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Zones.ResidencyPolicy
 
   @doc """
@@ -56,7 +66,7 @@ defmodule AshEnterprise.Execution.Missions.Judge do
     with {:ok, config} <- configured(),
          :ok <- allowed(config, opts[:tenant]),
          {:ok, record} <- evidence(opts[:evidence]),
-         {:ok, judge} <- fetch(config[:judge]) do
+         {:ok, judge} <- fetch(in_tenant(config[:judge], opts[:tenant])) do
       Judged.verdict(judge, criterion, [record], tree: record.tree)
     else
       :off -> DoneCondition.unjudged(criterion)
@@ -82,6 +92,27 @@ defmodule AshEnterprise.Execution.Missions.Judge do
   defp evidence({:ok, %AshAcceptance.AgentRun{} = record}), do: {:ok, record}
   defp evidence({:error, reason}), do: {:insufficient, "no evidence: #{describe(reason)}"}
   defp evidence(_none), do: {:insufficient, "no evidence to judge over"}
+
+  # The ledger records in the mission's tenant, as the system actor: the ledger's
+  # configuration is part of the judge, so a judge is loaded (and its canaries run) once
+  # per tenant.
+  defp in_tenant(config, tenant) do
+    case config[:ledger] do
+      {AshJudgments.Acceptance.Ledger, ledger} ->
+        Keyword.put(
+          config,
+          :ledger,
+          {AshJudgments.Acceptance.Ledger,
+           Keyword.merge(ledger, tenant: tenant_id(tenant), actor: SystemActor.system())}
+        )
+
+      _other ->
+        config
+    end
+  end
+
+  defp tenant_id(%Organization{id: id}), do: id
+  defp tenant_id(tenant), do: tenant
 
   defp fetch(config) do
     key = {__MODULE__, :erlang.phash2(config)}
