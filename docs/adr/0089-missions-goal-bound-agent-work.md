@@ -281,7 +281,8 @@ passes.
   `AshEnterprise.Execution.Missions.AgentRuns` (steps, invocations and the audit log's writes) and whose journeys stage
   reads a journey criterion from the journey's approved run (`AshJourneys.Lock.verify/6`). Its judged stage is
   `AshEnterprise.Execution.Missions.Judge`, off unless `AE_MISSION_JUDGE=1`: an `ash_acceptance` judge whose decide
-  and verdict stages are `AshJudgments.Acceptance` over the `:mission_judge` profile. No band table is certified, so
+  and verdict stages are `AshJudgments.Acceptance` over the `:mission_judge` profile, each decision and verdict
+  recorded in the application's judgment ledger (`AshJudgments.Acceptance.Ledger`). No band table is certified, so
   a judged criterion the model answers is `review`, and one with no judge, or a judge that is down, is
   `insufficient`: either way a person decides. A `Quality` suite run defines and approves one eval-mode mission per case, whose
   criteria are the case's assertions (`AshEnterprise.Quality.Criteria`); `finish` decides each with
