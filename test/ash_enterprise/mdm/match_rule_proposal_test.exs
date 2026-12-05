@@ -23,12 +23,13 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
   alias AshEnterprise.Mdm.{
     Banding,
     MatchCandidate,
+    MatchReplay,
     MatchRuleProposal,
-    MatchRuleSet,
-    VerdictSplit
+    MatchRuleSet
   }
 
   alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshMdm.Tuning.Split
 
   @golden "AshEnterprise.Canonical.Person"
 
@@ -68,7 +69,9 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
 
   # A fresh candidate id on `side` of the verdict split.
   defp id_on(side),
-    do: Stream.repeatedly(&Ash.UUID.generate/0) |> Enum.find(&(VerdictSplit.side(&1) == side))
+    do:
+      Stream.repeatedly(&Ash.UUID.generate/0)
+      |> Enum.find(&(Split.side(&1, MatchReplay.split_options()) == side))
 
   # Decided pairs, as a steward's confirm or reject leaves them, on the given
   # side of the split. Seeded: the verdict machinery (merges, ledger rows) is

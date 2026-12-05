@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposal do
   `propose` (`AshEnterprise.Mdm.Changes.ProposeMatchRules`) reads the active
   rule set and every pair a steward confirmed or rejected, splits them by
   candidate id into a tune set and a held-out set
-  (`AshEnterprise.Mdm.VerdictSplit`, 70/30, S1-108), asks `AshMdm.Tuning` for
+  (`AshMdm.Tuning.Split`, 70/30, S1-108), asks `AshMdm.Tuning` for
   new rule weights from the tune set only, and writes them as a draft
   successor rule set. Before anyone can act on it, the proposal replays the
   verdicts under both versions through the tenant's band table
@@ -18,7 +18,7 @@ defmodule AshEnterprise.Mdm.MatchRuleProposal do
       its bands, its agreement with the stewards, its precision and recall,
       and the proposed version's lift in each;
     * `held_out_n` and `held_out_evidence`: how many held-out verdicts were
-      replayed, and whether that reaches the minimum (`VerdictSplit`). Below
+      replayed, and whether that reaches the minimum (10). Below
       it the evidence is `:insufficient` and there is no precision, recall or
       lift to read, never a lift computed from nothing;
     * `changed_pairs`: each pair whose band would move, on either side of the

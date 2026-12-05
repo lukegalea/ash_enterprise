@@ -5,8 +5,9 @@ defmodule AshEnterprise.Mdm.MatchReplay do
   only (S1-108). Pure: the bands come from a function the caller passes, so the
   caller decides which band table answers.
 
-  The verdicts arrive split (`AshEnterprise.Mdm.VerdictSplit`): the tune set
-  the candidate rules were learned from and the held-out set they never saw.
+  The verdicts arrive split (`AshMdm.Tuning.Split`, under `split_options/0`):
+  the tune set the candidate rules were learned from and the held-out set they
+  never saw.
 
   A pair is re-scored from its stored explanation, not from its records: each
   rule's contribution `c` was recorded when the pair was scored, so a new
@@ -28,8 +29,8 @@ defmodule AshEnterprise.Mdm.MatchReplay do
   side (`set`).
 
   **How well each version agrees with the stewards** is measured on the
-  held-out set only, so rules are never scored on the verdicts they were
-  learned from. Per version:
+  held-out set only (`AshMdm.Tuning.Split.measure/2`), so rules are never
+  scored on the verdicts they were learned from. Per version:
 
     * `precision`: of the held-out pairs it would admit, the share stewards
       confirmed;
@@ -45,6 +46,26 @@ defmodule AshEnterprise.Mdm.MatchReplay do
   """
 
   @order %{"omit" => 0, "review" => 1, "admit" => 2}
+  @bands %{"admit" => :admit, "review" => :review, "omit" => :omit}
+  @verdicts %{"match" => :match, "non_match" => :non_match}
+
+  # The split every proposal has recorded since S1-108. The seed is this
+  # host's, not ash_mdm's default: a pair keeps the side it had in every
+  # earlier proposal, so a later proposal never learns from a pair an earlier
+  # one was measured on.
+  @split_options [
+    seed: "ash_enterprise.mdm.verdict_split.v1",
+    held_out_percent: 30,
+    minimum_held_out: 10
+  ]
+
+  @doc """
+  The options of the verdict split (`AshMdm.Tuning.Split`): its seed, the
+  share held out (30 percent) and the fewest replayed held-out verdicts that
+  count as evidence (10).
+  """
+  @spec split_options() :: keyword()
+  def split_options, do: @split_options
 
   @typedoc "A pair a steward decided: its candidate id, its explanation and the verdict."
   @type verdict :: %{id: String.t(), explanation: map(), verdict: :match | :non_match}
@@ -114,40 +135,40 @@ defmodule AshEnterprise.Mdm.MatchReplay do
     end
   end
 
+  # The held-out measure is ash_mdm's; the bands it is given are this host's.
   defp held_out_measure(verdicts, pairs, minimum) do
-    base = %{
+    measure =
+      pairs
+      |> Enum.map(&outcome/1)
+      |> AshMdm.Tuning.Split.measure(Keyword.put(@split_options, :minimum_held_out, minimum))
+
+    %{
       "verdicts" => length(verdicts),
-      "replayed" => length(pairs),
-      "skipped" => length(verdicts) - length(pairs),
-      "minimum" => minimum
+      "replayed" => measure.measured,
+      "skipped" => length(verdicts) - measure.measured,
+      "minimum" => measure.minimum,
+      "evidence" => Atom.to_string(measure.evidence),
+      "before" => json(measure.before),
+      "after" => json(measure.after),
+      "lift" => json(measure.lift)
     }
-
-    if length(pairs) < minimum do
-      Map.merge(base, %{
-        "evidence" => "insufficient",
-        "before" => nil,
-        "after" => nil,
-        "lift" => nil
-      })
-    else
-      before = stats(pairs, "before")
-      after_stats = stats(pairs, "after")
-
-      Map.merge(base, %{
-        "evidence" => "sufficient",
-        "before" => before,
-        "after" => after_stats,
-        "lift" => %{
-          "precision" => lift(before["precision"], after_stats["precision"]),
-          "recall" => lift(before["recall"], after_stats["recall"])
-        }
-      })
-    end
   end
 
-  defp lift(nil, _after), do: nil
-  defp lift(_before, nil), do: nil
-  defp lift(before, after_value), do: rounded(Decimal.sub(after_value, before))
+  defp outcome(pair) do
+    %{
+      verdict: Map.fetch!(@verdicts, pair["verdict"]),
+      before: Map.fetch!(@bands, pair["before"]),
+      after: Map.fetch!(@bands, pair["after"])
+    }
+  end
+
+  defp json(nil), do: nil
+
+  defp json(map),
+    do: Map.new(map, fn {key, value} -> {Atom.to_string(key), json_value(value)} end)
+
+  defp json_value(%Decimal{} = value), do: Decimal.to_string(value, :normal)
+  defp json_value(value), do: value
 
   defp outcomes(verdicts, before, after_rules, band) do
     Enum.reduce_while(verdicts, {:ok, []}, fn {set, verdict}, {:ok, acc} ->
@@ -189,29 +210,6 @@ defmodule AshEnterprise.Mdm.MatchReplay do
 
   defp against?("match", band), do: band == "omit"
   defp against?("non_match", band), do: band == "admit"
-
-  defp stats(pairs, side) do
-    bands = Enum.frequencies_by(pairs, & &1[side])
-    confirmed = Enum.count(pairs, &(&1["verdict"] == "match"))
-    admitted = Map.get(bands, "admit", 0)
-    true_admits = Enum.count(pairs, &(&1["verdict"] == "match" and &1[side] == "admit"))
-
-    %{
-      "admit" => admitted,
-      "review" => Map.get(bands, "review", 0),
-      "omit" => Map.get(bands, "omit", 0),
-      "agree" => Enum.count(pairs, &agrees?(&1["verdict"], &1[side])),
-      "disagree" => Enum.count(pairs, &against?(&1["verdict"], &1[side])),
-      "precision" => ratio(true_admits, admitted),
-      "recall" => ratio(true_admits, confirmed)
-    }
-  end
-
-  defp agrees?("match", band), do: band == "admit"
-  defp agrees?("non_match", band), do: band == "omit"
-
-  defp ratio(_numerator, 0), do: nil
-  defp ratio(numerator, denominator), do: rounded(Decimal.div(numerator, denominator))
 
   defp rounded(decimal), do: decimal |> Decimal.round(4) |> Decimal.to_string(:normal)
 
