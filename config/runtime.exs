@@ -519,14 +519,12 @@ config :ash_acceptance, :judge,
 # `:sub_processor`: it judges only for a tenant with a recorded sub-processor opt-in, and
 # for none under REQUIRE_IN_ZONE_MODELS (`AshEnterprise.Zones.ResidencyPolicy`).
 #
-#   * AE_MISSION_JUDGE_LEDGER  the file every decision and verdict is appended to before
-#                              it is used (`AshEnterprise.Acceptance.FileLedger`); its
-#                              directory must exist. Unset, the judge does not load and a
-#                              judged criterion is `insufficient`.
+# Every decision and verdict is recorded before it is used, in the app's judgment ledger
+# (`AshEnterprise.SystemOne.Judgment`, through `AshJudgments.Acceptance.Ledger`), in the
+# mission's tenant.
 #
 # No band table is certified, so a judged criterion the model answers is `review`.
 if System.get_env("AE_MISSION_JUDGE") == "1" do
-  # GAP: an ash_acceptance ledger over the host's ash_judgments ledger (lukegalea/ash_judgments#56)
   config :ash_enterprise, AshEnterprise.Execution.Missions.Judge,
     residency: :sub_processor,
     judge: [
@@ -538,8 +536,7 @@ if System.get_env("AE_MISSION_JUDGE") == "1" do
          model: "rerank-2.5", api_key_env: "VOYAGE_API_KEY", zero_day_retention: voyage_zero_day?},
       decider: {AshJudgments.Acceptance, profile: :mission_judge},
       verdicter: {AshJudgments.Acceptance, profile: :mission_judge},
-      ledger:
-        {AshEnterprise.Acceptance.FileLedger, path: System.get_env("AE_MISSION_JUDGE_LEDGER")}
+      ledger: {AshJudgments.Acceptance.Ledger, resource: AshEnterprise.SystemOne.Judgment}
     ]
 end
 

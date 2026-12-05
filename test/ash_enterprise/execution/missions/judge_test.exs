@@ -14,6 +14,7 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.Missions
   alias AshEnterprise.Execution.Missions.Judge
+  alias AshEnterprise.SystemOne
   alias AshEnterprise.Test.Acceptance.StubJudge
   alias AshEnterprise.Test.Execution.JudgeWire
 
@@ -45,10 +46,6 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
       ]
     ])
 
-    ledger_dir =
-      Path.join(System.tmp_dir!(), "mission-judge-#{System.unique_integer([:positive])}")
-
-    File.mkdir_p!(ledger_dir)
     Judge.reset()
 
     on_exit(fn ->
@@ -64,13 +61,12 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
 
       JudgeWire.reset()
       Judge.reset()
-      File.rm_rf!(ledger_dir)
     end)
 
-    %{ledger: Path.join(ledger_dir, "ledger.jsonl")}
+    :ok
   end
 
-  defp configure!(ledger, opts \\ []) do
+  defp configure!(opts \\ []) do
     instrument =
       {AshJudgments.Acceptance, profile: :mission_judge_test, req_llm: JudgeWire, concurrency: 1}
 
@@ -84,7 +80,7 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
         reranker: reranker,
         decider: instrument,
         verdicter: instrument,
-        ledger: {AshEnterprise.Acceptance.FileLedger, path: ledger}
+        ledger: {AshJudgments.Acceptance.Ledger, resource: AshEnterprise.SystemOne.Judgment}
       ]
     )
   end
@@ -100,14 +96,14 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
      })}
   end
 
-  defp ledger_kinds(path),
-    do:
-      path
-      |> File.read!()
-      |> String.split("\n", trim: true)
-      |> Enum.map(&Jason.decode!(&1)["answer_kind"])
-      |> Enum.uniq()
-      |> Enum.sort()
+  # The judge's rows in the ledger, read back through Ash as `admin` in their tenant.
+  defp ledger_rows(admin) do
+    SystemOne.list_judgments!(
+      actor: admin.actor,
+      tenant: admin.tenant,
+      query: [filter: [family: "ash_acceptance", subject_id: @criterion["id"]]]
+    )
+  end
 
   describe "a mission run" do
     setup do
@@ -160,8 +156,8 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
     end
 
     test "with no certified band table, the model's supports is review: a person decides",
-         %{ledger: ledger} = ctx do
-      configure!(ledger)
+         ctx do
+      configure!()
 
       run = run_under_judged_mission!(ctx)
 
@@ -170,10 +166,29 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
       assert [%{"stage" => "judged", "verdict" => "review"} = entry] = run.verdict["criteria"]
       assert Enum.any?(entry["reasons"], &(&1 =~ "a person decides"))
 
-      # Every decision and the verdict were written before they were used.
-      assert ledger_kinds(ledger) == ["decision", "verdict"]
-
       %{admin: admin} = ctx.clinic
+
+      # Every decision and the verdict were recorded in the app's judgment ledger, in the
+      # mission's tenant, before they were used.
+      rows = ledger_rows(admin)
+
+      assert rows |> Enum.map(& &1.answer_kind) |> Enum.uniq() |> Enum.sort() == [
+               :choice,
+               :evidence
+             ]
+
+      assert Enum.all?(rows, &(&1.organization_id == admin.tenant))
+      assert Enum.all?(rows, &(&1.question_id == "ash_acceptance:#{@criterion["id"]}#judged"))
+      assert Enum.all?(rows, &(&1.run_id == run.id))
+
+      verdict = Enum.find(rows, &(&1.answer_kind == :evidence))
+      assert verdict.value == "supports"
+      assert verdict.state_ref["band"] == "review"
+      assert verdict.state_ref["band_table_version"] == nil
+
+      # Another tenant reads none of them.
+      other = clinic!()
+      assert ledger_rows(other.admin) == []
 
       decided =
         Execution.decide_agent_run!(run, :accept, actor: admin.actor, tenant: admin.tenant)
@@ -181,8 +196,8 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
       assert decided.status == :completed
     end
 
-    test "a judge that goes down is insufficient, never met", %{ledger: ledger} = ctx do
-      configure!(ledger)
+    test "a judge that goes down is insufficient, never met", ctx do
+      configure!()
       # Ready the judge while its instrument answers, then take the instrument away.
       assert {:ok, %{"verdict" => "review"}} =
                Judge.verdict(@criterion, evidence: evidence(), tenant: ctx.clinic.admin.tenant)
@@ -209,16 +224,16 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
     refute_received {:judge_called, _, _}
   end
 
-  test "a judge that cannot ready is insufficient with the reason", %{ledger: ledger} do
-    configure!(ledger)
+  test "a judge that cannot ready is insufficient with the reason" do
+    configure!()
     JudgeWire.put(:down)
 
     assert %{"verdict" => "insufficient", "reasons" => ["the judge is unavailable: " <> _]} =
              Judge.verdict(@criterion, evidence: evidence())
   end
 
-  test "no evidence is insufficient, and nothing is called", %{ledger: ledger} do
-    configure!(ledger)
+  test "no evidence is insufficient, and nothing is called" do
+    configure!()
 
     assert %{"verdict" => "insufficient", "reasons" => ["no evidence: SYNTHETIC: store down"]} =
              Judge.verdict(@criterion, evidence: {:error, "SYNTHETIC: store down"})
@@ -226,8 +241,8 @@ defmodule AshEnterprise.Execution.Missions.JudgeTest do
     refute_received {:judge_called, _, _}
   end
 
-  test "a sub-processor judge never judges for a tenant that has not opted in", %{ledger: ledger} do
-    configure!(ledger, residency: :sub_processor)
+  test "a sub-processor judge never judges for a tenant that has not opted in" do
+    configure!(residency: :sub_processor)
 
     assert %{"verdict" => "insufficient", "reasons" => [reason]} =
              Judge.verdict(@criterion, evidence: evidence(), tenant: Ecto.UUID.generate())
