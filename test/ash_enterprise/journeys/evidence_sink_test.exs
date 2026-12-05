@@ -527,6 +527,117 @@ defmodule AshEnterprise.Journeys.EvidenceSinkTest do
     end
   end
 
+  describe "the findings are those the sink wrote before it used AshCompliance.Evidence.Failure" do
+    # The sink's own open-and-resolve, as it was before `Failure.open/2` and `resolve/2`
+    # replaced it, kept here as the reference the findings are compared with.
+    defp reference_fail(org, control, subject_id, explanation, now) do
+      grain = %{
+        organization_id: org,
+        control_id: control,
+        subject_type: "journey",
+        subject_id: subject_id
+      }
+
+      row = Domain.upsert_finding_grain!(grain, authorize?: false)
+      first_seen = if row.first_seen_at, do: [], else: [{:set, :first_seen_at, now}]
+
+      Domain.apply_finding_ops!(
+        row,
+        first_seen ++
+          [
+            {:set, :status, :noncompliant},
+            {:set, :severity, :high},
+            {:set, :gap, "journey_failed"},
+            {:set, :producer, @producer},
+            {:set, :last_seen_at, now},
+            {:set, :resolved_at, nil},
+            {:set, :explanation, String.slice(explanation, 0, 1_000)}
+          ],
+        authorize?: false
+      )
+    end
+
+    defp reference_resolve(org, control, subject_id, run_id, now) do
+      org
+      |> Domain.findings_for_organization!(authorize?: false)
+      |> Enum.filter(
+        &(&1.control_id == control and &1.subject_type == "journey" and
+            &1.subject_id == subject_id and is_nil(&1.resolved_at))
+      )
+      |> Enum.each(
+        &Domain.apply_finding_ops!(
+          &1,
+          [
+            {:set, :resolved_at, now},
+            {:set, :last_seen_at, now},
+            {:set, :explanation, "The journey passed again (run #{run_id})."}
+          ],
+          authorize?: false
+        )
+      )
+    end
+
+    defp reference_explanation(manifest) do
+      step = Enum.find(manifest.steps, &(&1.status == :failed))
+
+      "Journey #{manifest.journey} (#{manifest.locale}) failed at step #{step.name}: " <>
+        "#{step.error} (run #{manifest.run_id}, commit #{manifest.commit}, " <>
+        "#{manifest.environment} environment, production)."
+    end
+
+    @compared [
+      :control_id,
+      :subject_type,
+      :subject_id,
+      :status,
+      :severity,
+      :gap,
+      :producer,
+      :first_seen_at,
+      :last_seen_at,
+      :resolved_at,
+      :explanation
+    ]
+
+    defp snapshot(org) do
+      org
+      |> journey_findings()
+      |> Enum.map(&Map.take(&1, @compared))
+      |> Enum.sort_by(& &1.control_id)
+    end
+
+    test "a failing run, failing again, then recovering", ctx do
+      audited!(ctx)
+      reference = Ash.UUID.generate()
+      subject_id = "revoke_a_leavers_access/en/production"
+      first = DateTime.add(@now, -3_600)
+      second = DateTime.add(@now, -60)
+
+      runs = [
+        {first, operated(failed(ctx.approved))},
+        {second, operated(failed(ctx.approved))},
+        {@now, operated(ctx.approved)}
+      ]
+
+      for {at, manifest} <- runs do
+        assert :ok = record(manifest, ctx, at)
+
+        for control <- ["CC6.2", "CC6.3"] do
+          if manifest.status == :failed,
+            do:
+              reference_fail(reference, control, subject_id, reference_explanation(manifest), at),
+            else: reference_resolve(reference, control, subject_id, manifest.run_id, at)
+        end
+
+        assert [_cc62, _cc63] = snapshot(ctx.org)
+        assert snapshot(ctx.org) == snapshot(reference)
+      end
+
+      assert [%{first_seen_at: ^first, last_seen_at: @now, resolved_at: @now}, _cc63] =
+               snapshot(ctx.org)
+    end
+  end
+
   describe "retries as the runner records them" do
     setup do
       root = Path.join(System.tmp_dir!(), "evidence_sink_#{System.unique_integer([:positive])}")
