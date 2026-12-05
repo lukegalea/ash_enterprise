@@ -2,8 +2,9 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
   @moduledoc """
   A judged fact explains itself (ADR 0078, section 4): the banding that admitted
   it, the DMN evaluation and the rules it matched, the observations the band
-  table read, and the atoms those cited — every record read as the reader, so a
-  record the reader may not read is an `:unreadable` gap that names nothing.
+  table read, the atoms those cited, and past each atom the parse run that cut it
+  and the document version that run read — every record read as the reader, so
+  a record the reader may not read is an `:unreadable` gap that names nothing.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -62,8 +63,14 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
     explanation
   end
 
+  # The chain's own steps of one relation, leaving out the evidence walk past
+  # the atoms (whose steps all name a parse run): `walk/1` has those.
   defp relations(explanation, relation),
-    do: Enum.filter(explanation.steps, &(&1.relation == relation))
+    do: Enum.filter(explanation.steps, &(&1.relation == relation and not walk?(&1)))
+
+  defp walk(explanation), do: Enum.filter(explanation.steps, &walk?/1)
+
+  defp walk?(step), do: String.starts_with?(step.activity || "", "parse_run:")
 
   defp kinds(explanation), do: Enum.map(explanation.gaps, & &1.kind)
 
@@ -88,6 +95,42 @@ defmodule AshEnterprise.Provenance.JudgedFactTest do
 
     assert explanation.gaps == []
     refute inspect(explanation) =~ "Fix the bug"
+  end
+
+  test "past each atom, the parse run that cut it and the document version it read", ctx do
+    chain = judged_fact!(ctx)
+    explanation = explain(reader!(ctx), chain.fact)
+    run = "parse_run:" <> chain.document.parse_run_id
+
+    generated = Enum.filter(walk(explanation), &(&1.relation == :was_generated_by))
+    assert Enum.sort(Enum.map(generated, & &1.entity.id)) == Enum.sort(chain.document.atom_ids)
+    assert Enum.all?(generated, &(&1.activity == run))
+
+    assert [%{agent_label: "test-ingester"} = instrument] =
+             Enum.filter(walk(explanation), &(&1.relation == :was_associated_with))
+
+    assert instrument.summary == "parse run #{chain.document.parse_run_id}, ok"
+
+    assert [used] = Enum.filter(walk(explanation), &(&1.relation == :used))
+    assert used.entity.type == "document_version"
+    assert used.entity.id == chain.document.version_id
+    assert used.summary =~ chain.document.sha256
+
+    assert explanation.gaps == []
+  end
+
+  test "a document version gone behind its run is an erased gap of the run", ctx do
+    chain = judged_fact!(ctx)
+    JudgedFacts.orphan_document_version!(chain.document.version_id)
+
+    explanation = explain(reader!(ctx), chain.fact)
+
+    assert [gap] = explanation.gaps
+    assert gap.kind == :erased
+    assert gap.of.type == "parse_run"
+    assert gap.of.id == chain.document.parse_run_id
+    assert gap.summary == "the document version this run read is gone"
+    assert Enum.filter(walk(explanation), &(&1.relation == :used)) == []
   end
 
   test "the band table's certification and each judgment's instrument are named", ctx do

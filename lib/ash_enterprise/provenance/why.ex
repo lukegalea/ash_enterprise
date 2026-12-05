@@ -131,9 +131,11 @@ defmodule AshEnterprise.Provenance.Why do
   defp digest(%EntityRef{}), do: ""
 
   # Where a step's answer came from: an antecedent's address, or, for a step
-  # that used a record (a recipe step's standing grant), that record's
-  # reference (`"<type>:<id>"`, with a keyed digest's prefix when it has one).
+  # that used a record (a recipe step's standing grant, the document version a
+  # parse run read), that record's address or reference (`"<type>:<id>"`, with
+  # a keyed digest's prefix when it has one).
   defp from(%Step{antecedent: %Address{} = antecedent}), do: ref(antecedent)
+  defp from(%Step{relation: :used, entity: %Address{} = entity}), do: ref(entity)
   defp from(%Step{relation: :used, entity: %EntityRef{} = entity}), do: ref(entity)
   defp from(%Step{}), do: nil
 
