@@ -163,7 +163,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     @doc """
     The Playwright selector of anchor `id` on `surface` of `app` in `locale`, from
     its provider's locator (`c:AshJourneys.AnchorProvider.locator/4`): by test id,
-    or by ARIA role and the accessible name it has in the locale.
+    or by ARIA role and the accessible name it has in the locale, inside its scope
+    when it has one.
     """
     @spec selector!(t(), atom(), String.t(), String.t()) :: String.t()
     def selector!(app, surface, id, locale),
@@ -186,9 +187,17 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       end
     end
 
-    @doc "The selector a locator names."
+    @doc """
+    The selector a locator names. A scoped locator chains its scope, outermost
+    first, before the anchor: each part is looked for inside the one before.
+    """
     @spec selector(map()) :: String.t()
-    def selector(%{testid: testid}), do: "internal:testid=[data-testid=#{JSON.encode!(testid)}s]"
+    def selector(%{scope: [_ | _] = scope} = locator) do
+      Enum.map_join(scope, " >> ", &testid_selector/1) <>
+        " >> " <> selector(Map.delete(locator, :scope))
+    end
+
+    def selector(%{testid: testid}), do: testid_selector(testid)
 
     def selector(%{role: role, name: name}),
       do: "internal:role=#{role}[name=#{JSON.encode!(name)}s]"
@@ -207,28 +216,106 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       raise ArgumentError, "the row anchor #{inspect(locator)} declares no key_attribute"
     end
 
-    @doc """
-    The anchors in `ids` that are not on the page within the wait: what an anchor
-    preflight reports.
+    defp testid_selector(testid), do: "internal:testid=[data-testid=#{JSON.encode!(testid)}s]"
+
+    @typedoc """
+    What an anchor preflight finds wrong with an anchor: it did not render within
+    the wait, a test id of its scope is not on the page, or its locator finds more
+    than one element.
     """
-    @spec missing(struct(), t(), atom(), [String.t()], String.t()) :: [String.t()]
-    def missing(conn, app, surface, ids, locale) do
+    @type anchor_problem :: :missing | {:scope_absent, String.t()} | {:matches, pos_integer()}
+
+    @doc """
+    What an anchor preflight finds wrong with the anchors in `ids`, each with its
+    problem (`t:anchor_problem/0`); `[]` when each is on the page exactly once. A
+    locator that finds several elements is a problem, never a pick of the first.
+    """
+    @spec preflight(struct(), t(), atom(), [String.t()], String.t()) ::
+            [{String.t(), anchor_problem()}]
+    def preflight(conn, app, surface, ids, locale) do
       frame_id = frame_id(conn)
 
-      Enum.reject(ids, fn id ->
-        selector = selector!(app, surface, id, locale)
+      Enum.flat_map(ids, fn id ->
+        locator = locator!(app, surface, id, locale)
 
-        match?(
-          {:ok, _},
-          Frame.wait_for_selector(frame_id,
-            selector: selector,
-            state: "attached",
-            strict: false,
-            timeout: @wait_ms
-          )
-        )
+        case Frame.wait_for_selector(frame_id,
+               selector: selector(locator),
+               state: "attached",
+               strict: true,
+               timeout: @wait_ms
+             ) do
+          {:ok, _element} ->
+            []
+
+          error ->
+            case matches(error) do
+              nil -> [{id, absent(frame_id, locator)}]
+              count -> [{id, {:matches, count}}]
+            end
+        end
       end)
     end
+
+    @doc "A preflight's problems as one sentence each, joined: what a step that fails it says."
+    @spec describe_problems([{String.t(), anchor_problem()}]) :: String.t()
+    def describe_problems(problems) do
+      {missing, others} = Enum.split_with(problems, &match?({_id, :missing}, &1))
+
+      missing =
+        case missing do
+          [] -> []
+          ids -> ["the anchors #{Enum.map_join(ids, ", ", &inspect(elem(&1, 0)))} did not render"]
+        end
+
+      others =
+        Enum.map(others, fn
+          {id, {:matches, count}} ->
+            "the anchor #{inspect(id)} matches #{count} elements; give it a scope in the " <>
+              "manifest so it names one"
+
+          {id, {:scope_absent, scope}} ->
+            "the anchor #{inspect(id)}: its scope #{inspect(scope)} is not on the page"
+        end)
+
+      Enum.join(missing ++ others, "; ")
+    end
+
+    # How many elements a strict wait found, from its strict mode violation, or nil.
+    defp matches({:error, error}) do
+      message =
+        case error do
+          %{error: %{message: message}} -> message
+          %{message: message} -> message
+          _other -> ""
+        end
+
+      case Regex.run(~r/strict mode violation: .* resolved to (\d+) elements/s, message) do
+        [_, count] -> String.to_integer(count)
+        nil -> nil
+      end
+    end
+
+    defp matches(_other), do: nil
+
+    # An anchor that did not render: the first test id of its scope, outermost
+    # first, that is not on the page either, or `:missing`.
+    defp absent(frame_id, %{scope: [_ | _] = scope}) do
+      scope
+      |> Enum.scan([], &(&2 ++ [&1]))
+      |> Enum.find_value(:missing, fn prefix ->
+        found =
+          Frame.wait_for_selector(frame_id,
+            selector: Enum.map_join(prefix, " >> ", &testid_selector/1),
+            state: "attached",
+            strict: false,
+            timeout: 100
+          )
+
+        if match?({:ok, _}, found), do: nil, else: {:scope_absent, List.last(prefix)}
+      end)
+    end
+
+    defp absent(_frame_id, _locator), do: :missing
 
     @doc "Clicks the element `selector` names."
     @spec click!(struct(), String.t(), String.t()) :: :ok
@@ -284,6 +371,12 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       read = read_text(frame_id, selector)
 
       cond do
+        match?({:matches, _}, read) ->
+          {:matches, count} = read
+
+          raise ExUnit.AssertionError,
+            message: "#{what}: #{selector} matches #{count} elements, never read as one"
+
         is_binary(read) and Enum.all?(texts, &String.contains?(read, collapse(&1))) ->
           read
 
@@ -301,13 +394,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp read_text(frame_id, selector) do
-      with {:ok, %{guid: element}} <-
-             Frame.wait_for_selector(frame_id,
-               selector: selector,
-               state: "attached",
-               strict: false,
-               timeout: 250
-             ),
+      with {:ok, %{guid: element}} <- wait_for_one(frame_id, selector),
            {:ok, text} when is_binary(text) <-
              ElementHandle.evaluate(element,
                expression:
@@ -317,7 +404,24 @@ if Code.ensure_loaded?(AshJourneys.Info) do
              ) do
         collapse(text)
       else
+        {:matches, _count} = several -> several
         _absent -> nil
+      end
+    end
+
+    defp wait_for_one(frame_id, selector) do
+      found =
+        Frame.wait_for_selector(frame_id,
+          selector: selector,
+          state: "attached",
+          strict: true,
+          timeout: 250
+        )
+
+      case {found, matches(found)} do
+        {{:ok, element}, _} -> {:ok, element}
+        {_error, nil} -> :absent
+        {_error, count} -> {:matches, count}
       end
     end
 

@@ -146,6 +146,14 @@ defmodule AshBrowserTests.Fixture.SecondApp do
     </select>
     <button type="button" id="save">#{save}</button>
     <p data-testid="item-saved" aria-live="polite"></p>
+    <section data-testid="item-notes">
+      <input data-testid="section-text" aria-label="Notes">
+      <button type="button" data-testid="section-clear">Clear</button>
+    </section>
+    <section data-testid="item-tags">
+      <input data-testid="section-text" aria-label="Tags">
+      <button type="button" data-testid="section-clear">Clear</button>
+    </section>
     <table data-testid="item-list">
       <tr data-testid="item-row" data-key="#{item.id}">
         <td class="title">#{esc.(item.title)}</td>
@@ -155,6 +163,11 @@ defmodule AshBrowserTests.Fixture.SecondApp do
     <script>
       const id = #{item.id}
       const field = (testid) => document.querySelector(`[data-testid="${testid}"]`)
+      for (const button of document.querySelectorAll('[data-testid="section-clear"]')) {
+        button.addEventListener("click", () => {
+          button.closest("section").querySelector('[data-testid="section-text"]').value = ""
+        })
+      }
       document.getElementById("save").addEventListener("click", async () => {
         const title = field("item-title").value
         const status = field("item-status").value

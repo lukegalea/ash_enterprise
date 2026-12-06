@@ -1975,23 +1975,24 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       |> Enum.map(&Enum.uniq/1)
     end
 
-    # Every anchor the step is about to act on renders on the page it opened, or
-    # the step fails naming each one that does not, before anything acts.
+    # Every anchor the step is about to act on renders on the page it opened, inside
+    # its scope and exactly once, or the step fails naming each one that does not,
+    # before anything acts. A locator that finds several elements fails: the step
+    # never acts on the first of them.
     defp anchor_preflight(acc, []), do: acc
 
     defp anchor_preflight(acc, ids) do
       if Apps.a2ui?(acc.app) do
         acc
       else
-        case Apps.missing(conn(acc), acc.app, acc.on, ids, acc.run.locale) do
+        case Apps.preflight(conn(acc), acc.app, acc.on, ids, acc.run.locale) do
           [] ->
             acc
 
-          missing ->
+          problems ->
             raise ExUnit.AssertionError,
               message:
-                "app #{acc.app.name}, surface #{acc.on}: the anchors " <>
-                  "#{Enum.map_join(missing, ", ", &inspect/1)} did not render"
+                "app #{acc.app.name}, surface #{acc.on}: #{Apps.describe_problems(problems)}"
         end
       end
     end

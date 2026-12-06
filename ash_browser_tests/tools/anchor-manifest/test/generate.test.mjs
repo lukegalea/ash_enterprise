@@ -19,10 +19,28 @@ test('the manifest and the report validate against their schemas', async () => {
   assertValid(v.report, report);
 });
 
-test('the vendored manifest schema matches the one ash_journeys publishes, when it is checked out', () => {
-  const published = path.resolve(toolDir, '../../deps/ash_journeys/priv/schemas/dom-anchors.schema.json');
-  if (!fs.existsSync(published)) return;
-  assert.deepEqual(JSON.parse(fs.readFileSync(published, 'utf8')), JSON.parse(fs.readFileSync(path.join(toolDir, 'schema/dom-anchors.schema.json'), 'utf8')));
+// The published schema is read from ash_browser_tests' own ash_journeys
+// dependency, at the commit its mix.lock pins. CI fetches that dependency
+// (`mix deps.get` in ash_browser_tests) in the same job before these tests run,
+// so there a missing dependency is a failure, never a skip.
+test('the vendored manifest schema is the one the locked ash_journeys publishes', (t) => {
+  const packageDir = path.resolve(toolDir, '../..');
+  const dep = path.join(packageDir, 'deps/ash_journeys');
+  const published = path.join(dep, 'priv/schemas/dom-anchors.schema.json');
+  if (!fs.existsSync(published)) {
+    const missing = `${published} is missing: run mix deps.get in ash_browser_tests first`;
+    if (process.env.CI) assert.fail(missing);
+    t.skip(missing);
+    return;
+  }
+
+  const lock = fs.readFileSync(path.join(packageDir, 'mix.lock'), 'utf8');
+  const locked = lock.match(/"ash_journeys": \{:git, "[^"]+", "([0-9a-f]{40})"/)?.[1];
+  assert.ok(locked, 'ash_browser_tests/mix.lock pins ash_journeys to a commit');
+  const checkedOut = spawnSync('git', ['-C', dep, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+  if (checkedOut.status === 0) assert.equal(checkedOut.stdout.trim(), locked, 'deps/ash_journeys is at the locked commit: run mix deps.get');
+
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(toolDir, 'schema/dom-anchors.schema.json'), 'utf8')), JSON.parse(fs.readFileSync(published, 'utf8')));
 });
 
 test('output is byte-identical across runs and independent of config key order', async () => {
@@ -38,16 +56,22 @@ test('output is byte-identical across runs and independent of config key order',
   assert.equal(stringify(a.report), stringify(c.report));
 });
 
-test('anchors and ids are sorted, and ids are unique within a surface and the global anchors', async () => {
+test('anchors are sorted, and an id with its scope is unique within a surface and the global anchors', async () => {
   const { manifest } = await run();
   const sorted = (xs) => [...xs].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+  const keys = (anchors) => anchors.map((a) => `${a.id} ${a.scope ?? ''}`);
   assert.deepEqual(ids(manifest.anchors), sorted(ids(manifest.anchors)));
   assert.deepEqual(Object.keys(manifest.surfaces), sorted(Object.keys(manifest.surfaces)));
   const global = new Set(ids(manifest.anchors));
   for (const { anchors } of Object.values(manifest.surfaces)) {
-    assert.deepEqual(ids(anchors), sorted(ids(anchors)));
-    assert.equal(new Set(ids(anchors)).size, anchors.length);
+    assert.deepEqual(keys(anchors), sorted(keys(anchors)));
+    assert.equal(new Set(keys(anchors)).size, anchors.length);
     for (const id of ids(anchors)) assert.ok(!global.has(id), `${id} repeats a global anchor`);
+    // An id more than one anchor has is told apart by scope, never left to the first match.
+    for (const id of new Set(ids(anchors))) {
+      const same = anchors.filter((a) => a.id === id);
+      if (same.length > 1) assert.ok(same.every((a) => a.scope), `${id} is repeated without a scope`);
+    }
   }
 });
 
@@ -58,18 +82,25 @@ test('files outside every surface give global anchors; the rest go to their surf
   assert.deepEqual(manifest.source, { app: 'fixture', generator: 'anchor-manifest', version: '0.1.0', files: 4 });
 });
 
-test('rows, key attributes and scoped ids', async () => {
+test('rows, key attributes and scoped anchors', async () => {
   const { manifest } = await run();
-  const items = Object.fromEntries(manifest.surfaces.items.anchors.map((a) => [a.id, a]));
+  const items = Object.fromEntries(manifest.surfaces.items.anchors.filter((a) => !a.scope).map((a) => [a.id, a]));
   assert.deepEqual(items['item-row'].steps, ['row']);
   assert.equal(items['item-row'].key_attribute, 'data-key');
   assert.equal(items['maybe-row'].key_attribute, 'data-id'); // found through ?.map
   assert.equal(items['group-row'].testid, 'group-row'); // found through ?.flatMap
-  // The same test id under two scopes is two anchors, told apart by scope.
-  assert.equal(items['item-confirm.confirm-cancel'].testid, 'confirm-cancel');
-  assert.equal(items['item-discard.confirm-cancel'].testid, 'confirm-cancel');
-  assert.match(items['item-discard.confirm-cancel'].description, /item-discard/);
-  assert.ok(!('confirm-cancel' in items));
+  // The same test id under two scopes is two anchors with one id, told apart by
+  // scope; the scope is never encoded in the id.
+  const cancels = manifest.surfaces.items.anchors.filter((a) => a.testid === 'confirm-cancel');
+  assert.deepEqual(cancels.map((a) => [a.id, a.scope]), [
+    ['confirm-cancel', 'item-confirm'],
+    ['confirm-cancel', 'item-discard'],
+  ]);
+  for (const a of cancels) assert.equal(a.description, undefined);
+  assert.ok(!manifest.surfaces.items.anchors.some((a) => a.id.includes('.confirm-cancel')));
+  // A test id inside one scope only needs none: its scope stays a note.
+  assert.equal(items['confirm-ok'].scope, undefined);
+  assert.match(items['confirm-ok'].description, /inside data-testid item-confirm/);
   // A testid is an anchor of its own: no role or name rides along.
   for (const a of manifest.surfaces.items.anchors.filter((x) => x.testid)) {
     assert.deepEqual(Object.keys(a).filter((k) => ['role', 'name_key', 'names'].includes(k)), []);
@@ -111,6 +142,36 @@ test('a surface anchor that repeats a global one is dropped; one that reuses its
   ], config, '0');
   assert.deepEqual(ids(manifest.surfaces.s.anchors), ['only-s']);
   assert.deepEqual(ids(manifest.surfaces.t.anchors), ['link.shared']);
+});
+
+test('a test id repeated under two scopes is two anchors with one id, valid in format 2; one outside both is a gap', () => {
+  const file = (anchors) => ({ file: 'items.tsx', surface: 'items', anchors, weak: [], gaps: [] });
+  const a = (line, scope) => ({ file: 'items.tsx', line, element: 'button', testid: 'clear-all', steps: ['click'], row: false, keyAttribute: null, scope, in_list: false });
+  const config = { defaultLocale: 'en', source: {} };
+
+  const { manifest, report } = buildOutputs([file([a(3, 'items-filters'), a(9, 'items-selection'), a(12, 'items-filters')])], config, '0');
+  assert.equal(manifest.format, 2);
+  assert.deepEqual(manifest.surfaces.items.anchors, [
+    { id: 'clear-all', testid: 'clear-all', steps: ['click'], scope: 'items-filters', sources: ['items.tsx:12', 'items.tsx:3'] },
+    { id: 'clear-all', testid: 'clear-all', steps: ['click'], scope: 'items-selection', sources: ['items.tsx:9'] },
+  ]);
+  assertValid(validators().manifest, manifest);
+  assert.deepEqual(report.gaps, []);
+
+  // An occurrence outside every scope would be found by both scoped locators' leaf: a gap, not an anchor.
+  const withBare = buildOutputs([file([a(3, 'items-filters'), a(9, 'items-selection'), a(20, null)])], config, '0');
+  assert.deepEqual(withBare.manifest.surfaces.items.anchors.map((x) => x.scope), ['items-filters', 'items-selection']);
+  assert.deepEqual(withBare.report.gaps, [
+    { file: 'items.tsx', line: 20, element: 'button', reason: 'repeated-anchor-without-scope', in_list: false, surface: 'items' },
+  ]);
+  assertValid(validators().manifest, withBare.manifest);
+  assertValid(validators().report, withBare.report);
+
+  // Inside one scope (and outside any), it stays one anchor named by its bare test
+  // id: no scope tells anything apart, and the runner's preflight fails its
+  // locator if it finds both.
+  const single = buildOutputs([file([a(3, 'items-filters'), a(4, null)])], config, '0');
+  assert.deepEqual(single.manifest.surfaces.items.anchors.map((x) => [x.id, x.scope]), [['clear-all', undefined]]);
 });
 
 test('the CLI writes the manifest and report, and --fail-on-gaps fails on a gap', () => {

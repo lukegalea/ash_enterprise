@@ -273,3 +273,103 @@ defmodule AshBrowserTests.Fixture.AppJourneys do
     end
   end
 end
+
+defmodule AshBrowserTests.Fixture.ScopedJourneys do
+  @moduledoc false
+  # Journeys over the second app addressed by a format 2 manifest, whose item
+  # page repeats a test id in two sections: each anchor of a repeated test id
+  # has a scope, and a journey names it as `scope/id`. The tests run them by hand.
+  use AshJourneys.Journeys,
+    apps: [
+      main: [surfaces: AshBrowserTests.Fixture.JourneySurfaces],
+      second: [
+        surfaces: AshBrowserTests.Fixture.SecondSurfaces,
+        anchors:
+          {AshJourneys.Anchors.Dom,
+           manifest: "test/support/fixture/anchors/second_app_scoped.json"}
+      ]
+    ],
+    default_app: :main,
+    personas: AshBrowserTests.Fixture.AppPersonas,
+    world: AshBrowserTests.Fixture.AppWorld,
+    probe: AshBrowserTests.Fixture.SecondProbe
+
+  journey :clears_one_section do
+    version(1)
+    kind(:how_to)
+    title("Clears one section")
+    goal("Only the tags section is cleared.")
+    outcome("The notes keep their text.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [item: {:item, "Kettle"}])
+
+    step :clears_the_tags, as: :admin, in: :second do
+      open(:item, item: :item)
+      say("The admin writes a note and a tag, then clears the tags.")
+      fill("item-notes/section.text", with: "Bring the lid")
+      fill("item-tags/section.text", with: "kitchen")
+      click("item-tags/section.clear")
+      expect(text: [{"item-notes/section.text", "Bring the lid"}, {"item.title", "Kettle"}])
+    end
+  end
+
+  journey :clicks_an_unscoped_repeat do
+    version(1)
+    kind(:how_to)
+    title("Clicks an unscoped repeat")
+    goal("The step fails before it acts: its anchor finds two buttons.")
+    outcome("Nothing is cleared.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [item: {:item, "Pan"}])
+
+    step :clears, as: :admin, in: :second do
+      open(:item, item: :item)
+      say("The admin clears a section, without saying which.")
+      fill("item.title", with: "Cleared pan")
+      click("any.clear")
+      expect(text: {"item.title", "Cleared pan"})
+    end
+  end
+
+  journey :clicks_in_a_scope_never_drawn do
+    version(1)
+    kind(:how_to)
+    title("Clicks in a scope never drawn")
+    goal("The step fails before it acts: its anchor's scope is not on the page.")
+    outcome("Nothing is cleared.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [item: {:item, "Pot"}])
+
+    step :clears_the_history, as: :admin, in: :second do
+      open(:item, item: :item)
+      say("The admin clears the history section.")
+      fill("item.title", with: "Cleared pot")
+      click("item-history/section.clear")
+      expect(text: {"item.title", "Cleared pot"})
+    end
+  end
+
+  journey :reads_an_unscoped_repeat do
+    version(1)
+    kind(:how_to)
+    title("Reads an unscoped repeat")
+    goal("The step fails: its text anchor finds two fields.")
+    outcome("Nothing is read.")
+    locales([:en])
+
+    persona(:admin, :admin)
+    world(bind: [item: {:item, "Cup"}])
+
+    step :reads, as: :admin, in: :second do
+      open(:item, item: :item)
+      say("The admin reads a section, without saying which.")
+      expect(text: {"any.text", "anything"})
+    end
+  end
+end

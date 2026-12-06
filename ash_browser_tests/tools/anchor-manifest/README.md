@@ -19,9 +19,10 @@ does not parse).
 
 ## What it emits
 
-`anchors.json` is format 1 of `priv/schemas/dom-anchors.schema.json` in `ash_journeys` (a
-copy is in `schema/`; a test compares it to the published one when `ash_journeys` is
-checked out beside this package). An anchor is one of:
+`anchors.json` is format 2 of `priv/schemas/dom-anchors.schema.json` in `ash_journeys`. A
+copy is in `schema/`. A test compares it with the one in `../../deps/ash_journeys`, at
+the commit `ash_browser_tests/mix.lock` pins, so run `mix deps.get` in `ash_browser_tests`
+first; the test skips without it locally and fails without it in CI. An anchor is one of:
 
 - a **test id**: a literal on one of `testIdProps`;
 - a **role and accessible name**: an explicit `role`, or the implicit one of `button`,
@@ -34,12 +35,21 @@ checked out beside this package). An anchor is one of:
   literal test id (`steps: ["row"]`). `key_attribute` is the first of `rowKeyAttributes`
   the row sets to a computed value, such as `data-key={item.id}`.
 
-Anchor ids come from the test id (`item-row`) or the role and key (`button.COMMON.SAVE`).
+Anchor ids come from the test id (`item-row`) or the role and key (`button.WIDGETS.REFRESH`).
 The same test id inside two different enclosing `data-testid` elements, such as two
-dialogs with a cancel button, becomes two anchors whose ids carry the scope
-(`item-confirm.confirm-cancel`), and each says `inside data-testid …` in its `description`.
-The manifest has no scope field, so the locator is still the bare test id: a journey that
-names a scoped anchor must not rely on it being unique on the page.
+dialogs with a cancel button, becomes two anchors with the same id (`confirm-cancel`), each
+with its enclosing test id as its `scope` (`item-confirm`, `item-discard`). The scope is
+never put in the id. A journey names each as `item-confirm/confirm-cancel`, and the runner
+looks for it only inside its scope. An occurrence of that test id outside every scope
+cannot be told apart from the scoped ones, so it is a gap (`repeated-anchor-without-scope`),
+not an anchor. A test id inside one enclosing test id only, or under none, needs no scope:
+the enclosing one is noted in its `description` (`inside data-testid …`).
+
+A scope is the nearest enclosing literal test id made of letters, digits, `_`, `.`, `:` and
+`-` (the characters a manifest scope holds); others are passed over. The generator emits
+the nearest scope only. When two scopes of one test id are nested in the page, the outer
+anchor's locator also finds the inner element, and the runner's anchor preflight fails the
+step that names it rather than acting on the first match.
 
 Files matching a `surfaces` glob give that surface's anchors, the rest the global ones. A
 surface anchor that repeats a global one is dropped.
@@ -50,7 +60,7 @@ surface anchor that repeats a global one is dropped.
   concatenation, `t(key)` with a computed key). `pattern` is the literal start when there is
   one (`item-delete-`). Never in the manifest.
 - **gaps**: an element a user acts on with no stable anchor: `no-anchor`,
-  `weak-anchor-only`, or `list-row-without-anchor`.
+  `weak-anchor-only`, `list-row-without-anchor`, or `repeated-anchor-without-scope`.
 
 Output is sorted and has no timestamps: two runs over the same tree are byte-identical.
 
