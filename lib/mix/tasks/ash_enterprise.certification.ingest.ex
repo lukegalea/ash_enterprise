@@ -4,9 +4,13 @@ defmodule Mix.Tasks.AshEnterprise.Certification.Ingest do
   @moduledoc """
   On a deployment we operate: takes the output of a certifying run (the certify
   workflow's `certification` artifact, unpacked) into the operating tenant
-  (`AshEnterprise.Acceptance.Certify.ingest/2`). Each run the candidate names is kept
-  first, and must hash to the digest the candidate gives it; then the candidate is
-  ingested, and its review items wait on `/app/certification/review`.
+  (`AshEnterprise.Acceptance.Certify.ingest/2`). The tenant must be an active
+  organization of this deployment. The judge entries the candidate rests on are checked
+  against it first (`ledger.jsonl`, every line, or the tenant's judgment ledger when the
+  candidate was compiled into one); each run the candidate names is kept, and must hash
+  to the digest the candidate gives it; then the ledger's entries are recorded in the
+  tenant's judgment ledger (those it already holds are skipped) and the candidate is
+  ingested, both or neither. Its review items wait on `/app/certification/review`.
 
       mix ash_enterprise.certification.ingest DIR --tenant <organization id> --author <email>
 
@@ -48,9 +52,12 @@ defmodule Mix.Tasks.AshEnterprise.Certification.Ingest do
 
     case Certify.ingest(dir, tenant: opts[:tenant], author_id: author.id, line: opts[:line]) do
       {:ok, candidate} ->
+        ledger = candidate.__metadata__[:ledger] || %{imported: 0, held: 0}
+
         Mix.shell().info(
           "candidate #{candidate.id} of #{candidate.tree_commit} is #{candidate.status}: " <>
-            "review it on /app/certification/review"
+            "review it on /app/certification/review " <>
+            "(#{ledger.imported} judge entries recorded, #{ledger.held} already held)"
         )
 
       {:error, message} ->

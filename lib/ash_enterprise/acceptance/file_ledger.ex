@@ -11,9 +11,9 @@ defmodule AshEnterprise.Acceptance.FileLedger do
   A write that fails stops the compile (`AshAcceptance.Judge.Stop`, stage `:ledger`):
   a model answer that is not recorded is not used.
 
-  The deployment's own ash_judgments ledger does not import these lines:
-  `mix ash_enterprise.certification.ingest` keeps the candidate and its runs, and the
-  file stays in the certify run's artifact.
+  A deployment imports these lines into its judgment ledger when it ingests the
+  candidate (`mix ash_enterprise.certification.ingest`), after checking every line
+  against the candidate (`AshEnterprise.Acceptance.LedgerImport`).
 
   Options: `path` (required), the file to append to; its directory must exist.
   """

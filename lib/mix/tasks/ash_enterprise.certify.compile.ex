@@ -13,8 +13,10 @@ defmodule Mix.Tasks.AshEnterprise.Certify.Compile do
   Every decision and verdict is recorded before it is used. With `--tenant`, on a
   deployment we operate, in this application's judgment ledger
   (`AshEnterprise.SystemOne.Judgment`) in that tenant, by the system actor: the task then
-  boots the repo. Without it, in `ledger.jsonl` under `--out`, and the task needs no
-  database: the certify workflow's hosted runner holds none.
+  boots the repo, and refuses an id that is not an active organization of the deployment
+  before anything is written. Without it, in `ledger.jsonl` under `--out`, and the task
+  needs no database: the certify workflow's hosted runner holds none. The ingest checks
+  that file against the candidate and records it in the deployment's judgment ledger.
 
   Exits 10 with `JUDGE_UNAVAILABLE stage=... reason=...` when the judge is unavailable
   (not configured, unreachable, a wrong canary or digest, a ledger that cannot write):
