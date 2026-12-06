@@ -32,6 +32,7 @@ defmodule AshEnterprise.Credentialing.Changes.ActivateInRegistry do
 
   alias AshEnterprise.Credentialing.RegistryApi
   alias AshEnterprise.Faults
+  alias AshEnterprise.Integration.Operations.Live
   alias AshEnterprise.Lineage
   alias AshEnterprise.Platform.Correlation
 
@@ -56,6 +57,7 @@ defmodule AshEnterprise.Credentialing.Changes.ActivateInRegistry do
       context
       |> RegistryApi.governed_opts(changeset.context[:ash_agent])
       |> Keyword.update!(:context, &Map.put(&1, :correlation_id, call_id))
+      |> Live.opts()
 
     case RegistryApi.activate(arguments, opts) do
       {:ok, %{"id" => reference}} when is_binary(reference) ->

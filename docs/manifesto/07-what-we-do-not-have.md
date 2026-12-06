@@ -419,13 +419,38 @@ the loop is built and used, and what is listed above as missing is open, tracked
   its source's. The mechanism is in `ash_strangler`; this repository supplies the `facade?: true` profile and the
   façade explainer.
 
-**What does not exist.** Explainers for planning, the ledger and strangler observations; the ledger and
+**What does not exist.** Explainers for the ledger and strangler observations; the ledger and
 signature integrity anchors; the generated ontology view a façade would appear in
 ([ADR 0081](../adr/0081-the-ontology-view-is-derived.md), proposed); and a façade of this application's own under an
 address, so the façade explainer is exercised only by test façades here.
 
 **→ Decided, 2026-11-30.** ADR 0078 and ADR 0083 are accepted and built in part; their 2026-11-30 amendments list what
 is open.
+
+## 15. What a what-if may touch
+
+*Added 2026-12-06.* A what-if must not reach a provider, send a message or write operational state. Part of that is
+built, and the record says which part.
+
+**What exists.**
+- *An execution context on every act* ([ADR 0080](../adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md)). `live`,
+  `scenario`, `eval` or `shadow`, stated by the code that starts the work and never from input. A process instance and a
+  declared operation call reach a provider only when live. Otherwise they answer from a stub that is declared, or are
+  refused with a typed error; a context that is missing, unknown or unreadable is refused, never taken for live. The
+  platform stamps the context on the audit write, and an audit event without one reads as not recorded.
+- *A plan is previewed before it is applied* (`ash_planning`, and the planning host here). A candidate counts what an apply
+  would schedule and unschedule without writing anything, a source that moved since the snapshot reads as stale with no
+  counts and its apply is refused, and an applied time explains itself down to the snapshot's inputs. A scenario's
+  paired comparison is labelled a simulation on every output.
+- *A provider-written value names its outbound call.* A credential's registry reference is explained down to the call that
+  returned it, by the call's own non-personal id.
+
+**What does not exist.** A shadow banding still records its band and materialises a fact. A writer that is neither a
+process step nor one of this application's own actions is not stamped from its own mode, so an evaluation run's writes
+carry no context. The preview is counts, not the edit set itself, and a what-if conditioned on the candidate roster plan
+is not built.
+
+**→ Decided, 2026-12-06.** ADR 0080 is accepted and built in part; its 2026-12-06 amendment lists what is open.
 
 ---
 

@@ -582,6 +582,7 @@ defmodule AshEnterprise.Mdm.BatchWorker do
           definition: definition,
           subject: candidate,
           actor: AshEnterprise.Platform.SystemActor.system(),
+          execution_context: :live,
           tenant: tenant,
           correlation_id: batch.correlation_id
         )

@@ -34,12 +34,29 @@ declaring anything.
   Compilation fails otherwise. A param the spec lists as a scalar, or not at all, is not checked.
 - Without a published spec, give every operation `documented_at` with the documentation URL.
 
+## Execution context
+
+- Every call states its execution context in the action's context:
+  `Provider.Api.list_files(%{}, actor: actor, context: %{execution_context: :live})`. The values
+  are `:live`, `:scenario`, `:eval` and `:shadow` (or their names as strings, for job args).
+- Set it where the work starts, from what started it (a live request or job, a scenario run, an
+  evaluation), and pass it on to every call that work makes. Never take it from user input.
+- Only `:live` reaches the provider. In any other context the section's `stub` answers, or the
+  call fails with reason `:effect_refused` (`provider_code` `"not_live"`).
+- A missing, unknown or unreadable context is refused with `:effect_refused` (`provider_code`
+  `"execution_context_missing"`, `"execution_context_unknown"` or
+  `"execution_context_unreadable"`), even with a stub declared. Never default it to `:live`; fix
+  the caller.
+- A `stub` implements `AshOperations.Transport`, answers from the request and `meta` alone, and
+  never makes a network call (never `use AshOperations.Http` for it). The disclosure gate is still
+  asked before it.
+
 ## Idempotency and ambiguity
 
 - `get`, `put` and `delete` default to idempotent; `post` and `patch` do not.
 - A non-idempotent operation must set `reconcile_with :some_list_read` or `reconcile_with :none`.
 - On `{:error, %AshOperations.Error{reason: :ambiguous}}`, never re-send. Wait for the provider's
-  settle window, then call `AshOperations.Reconcile.find/5`.
+  settle window, then call `AshOperations.Reconcile.find/5` with the same execution context.
 - On `:rate_limited`, use `retry_after_ms` to schedule a later attempt instead of sleeping.
 - A `:bad_request` with no `status` was never sent: an argument could not go on the wire, and
   `provider_code` names it (`invalid_path_param:<name>`, `invalid_query_param:<name>`,

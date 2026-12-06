@@ -37,6 +37,7 @@ defmodule AshEnterprise.Execution.Actions.StartProcess do
              definition: definition,
              subject: subject,
              actor: context.actor,
+             execution_context: :live,
              started_by_id: context.actor.id,
              tenant: context.tenant
            ) do

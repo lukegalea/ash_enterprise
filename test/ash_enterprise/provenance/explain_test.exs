@@ -41,8 +41,8 @@ defmodule AshEnterprise.Provenance.ExplainTest do
       generated = step(explanation, :was_generated_by)
       assert generated.granularity == :value
       assert generated.summary == "create capture"
-      # Not recorded on this write, and never read as live.
-      assert generated.execution_context == nil
+      # The platform stamps the context its own actions run in (ADR 0080): live work.
+      assert generated.execution_context == :live
 
       associated = step(explanation, :was_associated_with)
       assert associated.agent_label == writer.email
@@ -50,6 +50,29 @@ defmodule AshEnterprise.Provenance.ExplainTest do
 
       event = Audit.latest_event_for_record!(to_string(Task), task.id, "title", as(reader))
       assert Map.fetch!(correlation_ids, generated.activity) == event.correlation_id
+    end
+
+    test "a context the write stamped that is not one of the four reads as not recorded, never live",
+         %{admin: admin} do
+      writer =
+        member!(admin, "Writer", [
+          {Task, :read, :basic},
+          {EventLog, :read, :global},
+          {User, :read, :global}
+        ])
+
+      for stamped <- ["sandbox", "Live", "", nil] do
+        task =
+          Task.capture!(
+            "Send Dana the Q3 deck #{inspect(stamped)}",
+            %{},
+            as(writer) ++ [context: %{ash_events_metadata: %{"execution_context" => stamped}}]
+          )
+
+        {:ok, %{explanation: explanation}} = explain(writer, "task", task.id, "title")
+
+        assert step(explanation, :was_generated_by).execution_context == nil
+      end
     end
 
     test "a reader without the audit grant gets the record columns, and nothing from the log", %{

@@ -158,6 +158,7 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
 
   defp start_review!(candidate, org) do
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       definition: steward_definition!(org),
       subject: candidate,
       actor: SystemActor.process(),
