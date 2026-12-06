@@ -8,6 +8,7 @@ defmodule AshBrowserTests.JourneyAppsTest do
 
   alias AshBrowserTests.Fixture.AppJourneys
   alias AshBrowserTests.Fixture.AppsHost
+  alias AshBrowserTests.Fixture.ScopedJourneys
   alias AshBrowserTests.Fixture.SecondApp
   alias AshBrowserTests.Journeys
   alias AshBrowserTests.Journeys.Candidates
@@ -203,6 +204,56 @@ defmodule AshBrowserTests.JourneyAppsTest do
     end
   end
 
+  describe "a page that repeats a test id in two sections" do
+    # `ScopedJourneys` reads a format 2 manifest: each anchor of a repeated test
+    # id has a scope, and the runner looks for it only inside that scope.
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "a scoped anchor acts on the element inside its scope", context do
+      manifest = Journeys.run!(AppsHost, {ScopedJourneys, :clears_one_section, "en"}, context)
+
+      assert manifest.status == :passed
+      assert [%{status: :passed}] = manifest.steps
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "an unscoped anchor that finds two elements fails the step before it acts", context do
+      error =
+        assert_raise ExUnit.AssertionError, fn ->
+          Journeys.run!(AppsHost, {ScopedJourneys, :clicks_an_unscoped_repeat, "en"}, context)
+        end
+
+      assert error.message =~
+               ~s|app second, surface item: the anchor "any.clear" matches 2 elements; | <>
+                 "give it a scope in the manifest so it names one"
+
+      [item] = for {_id, %{title: "Pan"} = item} <- items(), do: item
+      assert item.title == "Pan"
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "an anchor whose scope is not on the page fails the step before it acts", context do
+      error =
+        assert_raise ExUnit.AssertionError, fn ->
+          Journeys.run!(AppsHost, {ScopedJourneys, :clicks_in_a_scope_never_drawn, "en"}, context)
+        end
+
+      assert error.message =~
+               ~s|app second, surface item: the anchor "item-history/section.clear": | <>
+                 ~s|its scope "item-history" is not on the page|
+    end
+
+    @tag browser_context_opts: Journeys.framing("en")
+    test "a text expectation never reads the first of several elements", context do
+      error =
+        assert_raise ExUnit.AssertionError, fn ->
+          Journeys.run!(AppsHost, {ScopedJourneys, :reads_an_unscoped_repeat, "en"}, context)
+        end
+
+      assert error.message =~ "matches 2 elements, never read as one"
+    end
+  end
+
   describe "request capture" do
     # The page's own record of its requests catches what the network side does
     # not see: here, a context whose route is gone.
@@ -343,6 +394,61 @@ defmodule AshBrowserTests.JourneyAppsTest do
 
       assert Apps.selector(%{role: "button", name: ~s|Say "hi"|}) ==
                ~s|internal:role=button[name="Say \\"hi\\""s]|
+    end
+
+    test "a scoped anchor is looked for inside each test id of its scope, outermost first" do
+      assert Apps.selector(%{testid: "section-clear", scope: ["item-page", "item-notes"]}) ==
+               ~s|internal:testid=[data-testid="item-page"s] >> | <>
+                 ~s|internal:testid=[data-testid="item-notes"s] >> | <>
+                 ~s|internal:testid=[data-testid="section-clear"s]|
+
+      assert Apps.selector(%{role: "button", name: "Clear", scope: ["item-notes"]}) ==
+               ~s|internal:testid=[data-testid="item-notes"s] >> internal:role=button[name="Clear"s]|
+
+      assert Apps.row_selector(
+               %{testid: "item-row", key_attribute: "data-key", scope: ["a"]},
+               "7"
+             ) ==
+               ~s|internal:testid=[data-testid="a"s] >> internal:testid=[data-testid="item-row"s] >> | <>
+                 ~s|internal:and="[data-key=\\"7\\"]"|
+    end
+
+    test "a format 1 manifest still loads, and its anchors resolve with no scope" do
+      apps = Apps.resolve!(AppsHost, AppJourneys, journey())
+      manifest = "test/support/fixture/anchors/second_app.json" |> File.read!() |> Jason.decode!()
+
+      assert manifest["format"] == 1
+      assert Apps.locator!(apps.second, :item, "item.title", "en") == %{testid: "item-title"}
+
+      assert Apps.selector!(apps.second, :item, "item.title", "en") ==
+               ~s|internal:testid=[data-testid="item-title"s]|
+    end
+
+    test "a format 2 anchor resolves with its scope; a shared id named alone does not" do
+      journey = AshJourneys.Info.journey!(ScopedJourneys, :clears_one_section)
+      apps = Apps.resolve!(AppsHost, ScopedJourneys, journey)
+
+      assert Apps.locator!(apps.second, :item, "item-tags/section.clear", "en") ==
+               %{testid: "section-clear", scope: ["item-tags"]}
+
+      error =
+        assert_raise ExUnit.AssertionError, fn ->
+          Apps.locator!(apps.second, :item, "section.clear", "en")
+        end
+
+      assert error.message =~ ~s|"section.clear" names 3 anchors of surface :item|
+    end
+
+    test "a preflight says each anchor's problem" do
+      assert Apps.describe_problems([
+               {"a", :missing},
+               {"b", {:matches, 3}},
+               {"c", :missing},
+               {"d/e", {:scope_absent, "d"}}
+             ]) ==
+               ~s|the anchors "a", "c" did not render; | <>
+                 ~s|the anchor "b" matches 3 elements; give it a scope in the manifest so it names one; | <>
+                 ~s|the anchor "d/e": its scope "d" is not on the page|
     end
   end
 

@@ -50,7 +50,7 @@
           "element": {"type": "string"},
           "surface": {"type": "string"},
           "scope": {"description": "The enclosing literal data-testid, when there is one.", "type": "string"},
-          "reason": {"enum": ["no-anchor", "weak-anchor-only", "list-row-without-anchor"]},
+          "reason": {"description": "repeated-anchor-without-scope: a test id the surface also has inside two or more scopes, used here outside any, so no locator tells it apart.", "enum": ["no-anchor", "weak-anchor-only", "list-row-without-anchor", "repeated-anchor-without-scope"]},
           "in_list": {"type": "boolean"}
         }
       }

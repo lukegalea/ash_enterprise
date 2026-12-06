@@ -226,6 +226,9 @@ function stepsFor(tag, attrs, role, interactive) {
   return ['click', 'text'];
 }
 
+// The characters of a scope in AshJourneys.Anchors.Dom's manifest, format 2.
+const SCOPE_ID = /^[A-Za-z0-9_][A-Za-z0-9_.:-]*$/;
+
 // ---- the scan ---------------------------------------------------------------
 
 /**
@@ -255,17 +258,20 @@ export function scanSource(code, file, config) {
       const here = { file, line, element: tag };
 
       const position = listPosition(path, config);
-      const scopeParent = path.findParent((p) => {
-        if (!p.isJSXElement()) return false;
+      // The scope is the nearest enclosing literal test id a manifest scope can
+      // hold (letters, digits, `_ . : -`); others are passed over.
+      const scopeOf = (p) => {
+        if (!p.isJSXElement()) return null;
         const a = attrMap(p.node.openingElement);
-        return config.testIdProps.some((prop) => a.has(prop) && valueOf(a.get(prop)).kind === 'static');
-      });
-      let scope = null;
-      if (scopeParent) {
-        const a = attrMap(scopeParent.node.openingElement);
-        const prop = config.testIdProps.find((p) => a.has(p) && valueOf(a.get(p)).kind === 'static');
-        scope = valueOf(a.get(prop)).value;
-      }
+        for (const prop of config.testIdProps) {
+          if (!a.has(prop)) continue;
+          const v = valueOf(a.get(prop));
+          if (v.kind === 'static' && SCOPE_ID.test(v.value)) return v.value;
+        }
+        return null;
+      };
+      const scopeParent = path.findParent((p) => scopeOf(p) !== null);
+      const scope = scopeParent ? scopeOf(scopeParent) : null;
 
       // Test ids.
       let testid = null;

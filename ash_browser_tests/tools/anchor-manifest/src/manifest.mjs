@@ -1,7 +1,8 @@
-// Turn scan results into the manifest (AshJourneys.Anchors.Dom's format 1) and
+// Turn scan results into the manifest (AshJourneys.Anchors.Dom's format 2) and
 // the report. Pure and deterministic: everything is sorted, nothing is dated.
 
 export const GENERATOR = 'anchor-manifest';
+export const MANIFEST_FORMAT = 2;
 export const REPORT_FORMAT = 1;
 
 const ID_CHARS = /[^A-Za-z0-9_.:-]+/g;
@@ -20,8 +21,12 @@ function baseId(a) {
 
 /**
  * Build one surface's anchors. The same testid under two different enclosing
- * scopes is two controls a journey must tell apart, so each gets its scope in
- * its id; the scope is also recorded in the anchor's description.
+ * scopes is two controls a journey must tell apart: each is an anchor with the
+ * same id and its own `scope`, which a journey names as `scope/id`. An
+ * occurrence of such a testid outside every scope cannot be told apart from
+ * the scoped ones (its locator finds them too), so it is a gap, not an anchor.
+ *
+ * @returns {{anchors: object[], gaps: object[]}}
  */
 function buildAnchors(scanned, locale) {
   const byBase = new Map();
@@ -31,18 +36,22 @@ function buildAnchors(scanned, locale) {
     byBase.get(id).push(a);
   }
 
-  const merged = new Map();
+  const groups = [];
+  const gaps = [];
   for (const [id, group] of byBase) {
-    const scopes = uniqSorted(group.map((a) => a.scope ?? ''));
-    for (const a of group) {
-      const finalId = scopes.length > 1 && a.scope ? `${slug(a.scope)}.${id}` : id;
-      if (!merged.has(finalId)) merged.set(finalId, { id: finalId, items: [] });
-      merged.get(finalId).items.push(a);
+    const scopes = uniqSorted(group.map((a) => a.scope).filter(Boolean));
+    if (scopes.length < 2) {
+      groups.push({ id, scope: null, items: group });
+      continue;
+    }
+    for (const scope of scopes) groups.push({ id, scope, items: group.filter((a) => a.scope === scope) });
+    for (const a of group.filter((x) => !x.scope)) {
+      gaps.push({ file: a.file, line: a.line, element: a.element, reason: 'repeated-anchor-without-scope', in_list: a.in_list });
     }
   }
 
-  return [...merged.values()]
-    .map(({ id, items }) => {
+  const anchors = groups
+    .map(({ id, scope, items }) => {
       const first = items[0];
       const anchor = { id };
       if (first.testid) anchor.testid = first.testid;
@@ -56,15 +65,18 @@ function buildAnchors(scanned, locale) {
       anchor.steps = uniqSorted(items.flatMap((i) => i.steps));
       const keyAttr = items.map((i) => i.keyAttribute).find(Boolean);
       if (keyAttr) anchor.key_attribute = keyAttr;
+      if (scope) anchor.scope = scope;
       const scopes = uniqSorted(items.map((i) => i.scope).filter(Boolean));
       const notes = [];
-      if (scopes.length) notes.push(`inside ${scopes.map((s) => `data-testid ${s}`).join(' or ')}`);
+      if (scopes.length && !scope) notes.push(`inside ${scopes.map((s) => `data-testid ${s}`).join(' or ')}`);
       if (items.some((i) => i.in_list && !i.row)) notes.push('rendered once per list row');
       if (notes.length) anchor.description = notes.join('; ');
       anchor.sources = uniqSorted(items.map((i) => `${i.file}:${i.line}`));
       return anchor;
     })
-    .sort((a, b) => cmp(a.id, b.id));
+    .sort((a, b) => cmp(a.id, b.id) || cmp(a.scope ?? '', b.scope ?? ''));
+
+  return { anchors, gaps };
 }
 
 /**
@@ -81,30 +93,39 @@ export function buildOutputs(files, config, version) {
     }
   }
 
+  const unscopedRepeats = [];
+  const built = (scanned, surface) => {
+    const { anchors, gaps } = buildAnchors(scanned, config.defaultLocale);
+    unscopedRepeats.push(...gaps.map((g) => withSurface(g, surface)));
+    return anchors;
+  };
+
   const manifest = {
-    format: 1,
+    format: MANIFEST_FORMAT,
     source: { ...config.source, generator: GENERATOR, version, files: files.length },
-    anchors: buildAnchors(globalScan, config.defaultLocale),
+    anchors: built(globalScan, null),
   };
   const surfaces = {};
   for (const id of [...bySurface.keys()].sort(cmp)) {
-    surfaces[id] = { anchors: buildAnchors(bySurface.get(id), config.defaultLocale) };
+    surfaces[id] = { anchors: built(bySurface.get(id), id) };
   }
-  // An id is unique within its surface and the global anchors. A surface anchor
-  // that repeats a global one is dropped; one that reuses the id for a different
-  // element gets its surface in its id.
-  const globalById = new Map(manifest.anchors.map((a) => [a.id, a]));
+  // An id names one element of its surface and the global anchors, or one per
+  // scope. A surface anchor that repeats a global one is dropped; one that reuses
+  // the id for a different element gets its surface in its id.
+  const globalById = new Map();
+  for (const a of manifest.anchors) globalById.set(a.id, [...(globalById.get(a.id) ?? []), a]);
+  const repeatsGlobal = (a) => (globalById.get(a.id) ?? []).some((g) => sameLocator(g, a));
   for (const [surface, { anchors }] of Object.entries(surfaces)) {
     surfaces[surface].anchors = anchors
-      .filter((a) => !(globalById.has(a.id) && sameLocator(globalById.get(a.id), a)))
+      .filter((a) => !repeatsGlobal(a))
       .map((a) => (globalById.has(a.id) ? { ...a, id: `${slug(surface)}.${a.id}` } : a))
-      .sort((a, b) => cmp(a.id, b.id));
+      .sort((a, b) => cmp(a.id, b.id) || cmp(a.scope ?? '', b.scope ?? ''));
   }
   if (Object.keys(surfaces).length) manifest.surfaces = surfaces;
 
   const order = (a, b) => cmp(a.file, b.file) || a.line - b.line || cmp(a.element, b.element) || cmp(a.reason ?? a.source ?? '', b.reason ?? b.source ?? '') || cmp(a.prop ?? '', b.prop ?? '');
   const weak = files.flatMap((f) => f.weak.map((w) => withSurface(w, f.surface))).sort(order);
-  const gaps = files.flatMap((f) => f.gaps.map((g) => withSurface(g, f.surface))).sort(order);
+  const gaps = [...files.flatMap((f) => f.gaps.map((g) => withSurface(g, f.surface))), ...unscopedRepeats].sort(order);
 
   const report = {
     format: REPORT_FORMAT,
@@ -123,7 +144,7 @@ export function buildOutputs(files, config, version) {
 }
 
 function sameLocator(a, b) {
-  return a.testid === b.testid && a.role === b.role && a.name_key === b.name_key && JSON.stringify(a.names) === JSON.stringify(b.names);
+  return a.testid === b.testid && a.role === b.role && a.name_key === b.name_key && JSON.stringify(a.names) === JSON.stringify(b.names) && a.scope === b.scope;
 }
 
 function withSurface(entry, surface) {

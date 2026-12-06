@@ -511,10 +511,15 @@ def url(:second, :item, %{item: item}), do: "https://second.test:4443/items/#{it
   `open` names (`open :item, item: :item`). `click`, `fill … with:`, `select`,
   `expect text:` and `expect row:` find their anchors through the app's provider: a
   test id, or an ARIA role and its accessible name in the run's locale. A row is the
-  row anchor's element whose `key_attribute` holds the bound record's id;
+  row anchor's element whose `key_attribute` holds the bound record's id. A scoped
+  anchor (format 2 of the manifest, named `scope/id` in a journey) is looked for only
+  inside each test id of its scope, outermost first: a chained Playwright selector;
 - after each `open` on a DOM app, every anchor the step acts on up to its first
-  `click` must render on the page, or the step fails naming each one that did not,
-  before anything acts;
+  `click` must render on the page exactly once, or the step fails before anything
+  acts, naming each anchor that did not render, each whose scope is not on the page,
+  and each whose locator finds more than one element. A runner never acts on, or
+  reads, the first of several elements: actions are strict, and an `expect text:`
+  whose anchor finds several fails the same way;
 - every request a persona's context makes to an app's `api_origins` is captured
   (`AshBrowserTests.Journeys.Requests`): from the network (a context route, which also
   sends the request a `traceparent` and a `baggage` of
@@ -564,10 +569,14 @@ optionally, which source files belong to which surface (the ids of the host's
 
 It emits an anchor for each literal `data-testid`, each ARIA role with a literal or
 translated accessible name, and each list row (an element returned from a `.map`,
-`?.map` or `.flatMap` callback, as a `row` anchor). The manifest validates against the
-schema `ash_journeys` publishes (`AshJourneys.Anchors.Dom.schema_path/0`). What it
+`?.map` or `.flatMap` callback, as a `row` anchor). A test id used inside two or more
+different enclosing `data-testid` elements becomes one anchor per enclosing test id,
+with the same id and that test id as its `scope`, so a journey names each as
+`scope/id`. The manifest is format 2 and validates against the schema `ash_journeys`
+publishes (`AshJourneys.Anchors.Dom.schema_path/0`). What it
 cannot make a stable anchor of goes to a second file, `anchors.report.json`: weak
-anchors (a computed test id or translation key) and gaps (a control with no anchor).
+anchors (a computed test id or translation key) and gaps (a control with no anchor, or a
+repeated test id used outside every scope).
 Neither is in the manifest, so a journey cannot name one. Run it in the app's CI and
 commit or publish the manifest the journeys compile against. See the tool's README for
 the options and what a static scan does not resolve.
@@ -665,6 +674,9 @@ It runs Chromium against a tiny Phoenix application in `test/support/fixture`. T
 Postgres repo's database is `ash_browser_tests_test`, using the standard `PG*` variables.
 
 The anchor-manifest tool has its own suite: `cd tools/anchor-manifest && npm ci && npm test`.
+Run `mix deps.get` here first: the suite compares the tool's copy of the manifest schema
+with the one in `deps/ash_journeys`, at the commit `mix.lock` pins, and fails in CI when
+that dependency is missing.
 
 ### Live backends
 
