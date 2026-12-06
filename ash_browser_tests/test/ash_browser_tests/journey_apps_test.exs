@@ -86,6 +86,14 @@ defmodule AshBrowserTests.JourneyAppsTest do
 
       assert is_number(graphql["duration_ms"]) and graphql["duration_ms"] >= 0
 
+      # The manifest names the server span that answered each expected request,
+      # in the request's own trace, so a reader can tell it from a capture alone.
+      assert %{"trace_id" => trace, "server" => %{"trace_id" => trace, "span_id" => span}} =
+               graphql
+
+      assert trace =~ ~r/\A[0-9a-f]{32}\z/ and span =~ ~r/\A[0-9a-f]{16}\z/
+      assert %{"server" => %{"trace_id" => patch_trace}, "trace_id" => patch_trace} = patch
+
       ir =
         AshJourneys.Ir.build(
           AshJourneys.Info.journey!(AppJourneys, manifest.journey |> String.to_existing_atom())
@@ -242,6 +250,41 @@ defmodule AshBrowserTests.JourneyAppsTest do
   test "a route names its ids" do
     assert Requests.route("/items/12/notes/0b9a6e1c-1f6c-4a53-9d7c-6a4f3b8f2e10/v2") ==
              "/items/:id/notes/:uuid/v2"
+  end
+
+  test "a request's manifest entry names no server span it cannot name" do
+    trace = "4bf92f3577b34da6a3ce929d0e0e4736"
+
+    request = %{
+      app: :main,
+      method: "POST",
+      route: "/graphql",
+      source: :network,
+      operation: nil,
+      operation_type: nil,
+      status: 200,
+      trace_id: trace
+    }
+
+    # Captured only: the trace it carried, and no server span.
+    entry = Requests.manifest_entry(request)
+    assert entry["trace_id"] == trace
+    refute Map.has_key?(entry, "server")
+
+    # Ids that are not W3C ids are left out rather than recorded.
+    for server <- [
+          %{trace_id: "deadbeef", span_id: "00f067aa0ba902b7"},
+          %{trace_id: trace, span_id: "send"},
+          %{trace_id: trace, span_id: "0000000000000000"},
+          %{trace_id: String.upcase(trace), span_id: "00f067aa0ba902b7"}
+        ] do
+      refute Map.has_key?(Requests.manifest_entry(Map.put(request, :server, server)), "server")
+    end
+
+    refute Map.has_key?(
+             Requests.manifest_entry(%{request | trace_id: String.duplicate("0", 32)}),
+             "trace_id"
+           )
   end
 
   test "a GraphQL request is named by its operation" do

@@ -27,6 +27,18 @@
   to get past an unavailable judge on a criterion whose wording claims more
   than its observations check: the judged contradiction search is what catches
   that. Adding or removing it changes the criterion's hash, so bump `version`.
+- A spec about more than one app gives `apps:` and `default_app:` with the same
+  names and default as the journeys. Name a criterion's app with `app :name` only
+  when it is not the default, and an observe block's with `observe app: :name,
+  after: [...]` only when it is not its criterion's; a block in another app needs
+  `after:` interactions in that app.
+- A claim about what a server did is `served` (backed only by the backend's span
+  in the request's own trace) or `record` (the stored state), never `request`:
+  the browser's capture of a request proves the client sent it, nothing more.
+  Do not read a capture-only `served` that is `unknown` as a pass.
+- Prove cross-app visibility with `visible {kind, fixture}, within: ms` over the
+  journey's `await`; never with a sleep or a retried screen check. A timed-out
+  or unrecorded await is `unknown`.
 - A criterion that cannot run in CI is `attested by:` a role, with no `observe`.
   It plans as `attested`, never as covered.
 - A prose criterion a person checked is attested, not waived: pass the

@@ -1504,7 +1504,7 @@ The documents surface: issuing real documents from the host's own data through t
 |---|---|---|---|
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
 | `ash_events_projections` | transitive | git @ 931d9fd0 | [Compliance](#compliance) | The projector engine behind compliance findings. |
-| `ash_strangler` | first-party | git @ 01f353ca | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
+| `ash_strangler` | first-party | git @ 7ab13080 | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ c9bc0820 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_discrete_business_events` | first-party | git @ ed10420f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_platform` | first-party | git @ 915e8854 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
@@ -1530,8 +1530,8 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_signatures` | first-party | git @ cb192d44 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ 62b29b14 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
-| `ash_journeys` | first-party | git @ a52d1771 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
-| `ash_acceptance` | first-party | git @ 0bcb9eee | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
+| `ash_journeys` | first-party | git @ 1554c7e9 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
+| `ash_acceptance` | first-party | git @ 8ffc0650 | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 
 <!-- domain-map:substrates:end -->
 
