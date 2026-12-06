@@ -12,13 +12,22 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
   journey expects get where they are going (`OperatedProof.settle/3`, at most
   `OperatedRun.settle_ms/0`): the job that advances a process to its task runs only once
   its start has committed, so inside the transaction it would never be seen.
+
+  After its transaction, a finish that closed the run closes what the run's walk opened
+  (`close_walk`, `AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk`), as the same
+  administrator persona, whatever the outcome, and answers the run as that left it. The
+  outcome, proof and evidence were committed first, so nothing the cleanup does changes
+  them; if the cleanup itself errors, the finish still answers the run it closed, and the
+  error is logged.
   """
 
   use Ash.Resource.Change
 
   require Ash.Query
+  require Logger
 
   alias AshEnterprise.Accounts.User
+  alias AshEnterprise.Compliance
   alias AshEnterprise.Journeys.{EvidenceSink, OperatedProof, OperatedRun, OperatedTenant}
   alias AshJourneys.Manifest
 
@@ -27,7 +36,27 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
     changeset
     |> Ash.Changeset.before_transaction(&settle(&1, context.actor))
     |> Ash.Changeset.before_action(&finish(&1, context.actor))
+    |> Ash.Changeset.after_transaction(&close_walk(&1, &2, context.actor))
   end
+
+  # Only for the finish that closed the run: a refused second finish closes nothing.
+  defp close_walk(changeset, {:ok, %{finished_at: %DateTime{}} = run}, actor)
+       when changeset.data.finished_at == nil do
+    case Compliance.close_operated_run_walk(run, actor: actor, tenant: run.organization_id) do
+      {:ok, closed} ->
+        {:ok, closed}
+
+      {:error, error} ->
+        Logger.warning(
+          "operated run #{run.id}: what its walk opened was not closed: " <>
+            Exception.message(error)
+        )
+
+        {:ok, run}
+    end
+  end
+
+  defp close_walk(_changeset, result, _actor), do: result
 
   # Only for a finish that will be judged; what it found is judged in `finish/2`.
   defp settle(changeset, actor) do
@@ -35,7 +64,7 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
     deadline = System.monotonic_time(:millisecond) + OperatedRun.settle_ms()
 
     with nil <- run.finished_at,
-         true <- actor != nil and Map.get(actor, :id) == administrator(run),
+         true <- actor != nil and Map.get(actor, :id) == OperatedRun.administrator(run),
          :ok <- in_window(run, DateTime.utc_now()),
          {:ok, journey} <- journey(run) do
       OperatedProof.settle(
@@ -57,7 +86,7 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
           message: "run #{run.id} was already finished (#{run.outcome}); a run is finished once"
         )
 
-      actor == nil or Map.get(actor, :id) != administrator(run) ->
+      actor == nil or Map.get(actor, :id) != OperatedRun.administrator(run) ->
         Ash.Changeset.add_error(changeset,
           message: "a run is finished by the administrator persona that began it"
         )
@@ -76,14 +105,6 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.Finish do
               Map.merge(%{finished_at: now, outcome: outcome, reasons: reasons}, details)
             )
         end
-    end
-  end
-
-  # The administrator persona is the one the journey's world binds as tenant_admin.
-  defp administrator(run) do
-    case Map.fetch(OperatedTenant.journeys(), run.journey) do
-      {:ok, %{ir: ir}} -> Map.get(run.bindings, OperatedTenant.admin_binding(ir))
-      :error -> nil
     end
   end
 

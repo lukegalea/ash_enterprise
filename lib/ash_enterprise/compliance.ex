@@ -76,6 +76,7 @@ defmodule AshEnterprise.Compliance do
         args: [:journey, :locale, :version, :declaration_hash]
 
       define :finish_operated_run, action: :finish, args: [:manifest]
+      define :close_operated_run_walk, action: :close_walk
       define :get_operated_run, action: :read, get_by: [:id]
     end
 
