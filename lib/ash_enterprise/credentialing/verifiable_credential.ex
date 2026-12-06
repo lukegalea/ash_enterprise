@@ -78,6 +78,10 @@ defmodule AshEnterprise.Credentialing.VerifiableCredential do
       because:
         "The registry's reference for the clinic's activation, not the issuer: VC 2.0 `issuer` names who issued the credential, which is mapped from the credential's `issuer`."
 
+    hide :registry_call_id,
+      because:
+        "The id of the outbound call that returned the registry's reference: how the clinic's own activation is explained, not a part of the credential a VC 2.0 document describes."
+
     hide :activated_at,
       because:
         "When the clinic activated the credential, not when it became valid: VC 2.0 `validFrom` is the latter, which the credential does not record."

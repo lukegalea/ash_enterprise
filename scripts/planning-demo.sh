@@ -20,13 +20,14 @@
 #   5. Demo step 3, why to snapshot inputs: an applied time carries its candidate, snapshot and
 #      execution context, and its explanation reaches one used step per snapshot input; a person
 #      who cannot read the task learns nothing of the plan.
-#   6. Demo step 4, the clinic's paired what-if: the clinic's own tests (from the checkout named
+#   6. Demo step 5, why on a provider-written value naming its outbound call: the coordinator asks
+#      for a credential's activation, a committee member approves it, and the governed act calls
+#      the registry (the demo's in-process fake) and records its reference with the call's own
+#      id; the explanation of the reference names that call and the write that recorded it, and
+#      a person with no credential grant learns nothing of either.
+#   7. Demo step 4, the clinic's paired what-if: the clinic's own tests (from the checkout named
 #      by CLINIC_DEMO_DIR) for the reproduced golden digest and for the paired difference with
 #      its SIMULATION label and its listed dropped runs.
-#
-# The fifth demo step, why on a provider-written value naming its outbound call, is not walked
-# here: the call correlation it needs (ash_operations) and the host explainer that reads it are
-# later tickets, and a step that passes without them would prove nothing.
 #
 # Environment:
 #   PLAN_PORT        the loopback port (default 4395)
@@ -89,7 +90,7 @@ STEP="0 preflight"
 command -v mix >/dev/null || fail "mix is not on PATH: run this inside 'devenv shell --'"
 [ -n "${PGPORT:-}" ] || fail "PGPORT is not set: run this inside 'devenv shell --'"
 [ -n "${CLINIC_DEMO_DIR:-}" ] && [ -d "$CLINIC_DEMO_DIR" ] ||
-  fail "CLINIC_DEMO_DIR must name a checkout of the clinic demo (step 6 runs there)"
+  fail "CLINIC_DEMO_DIR must name a checkout of the clinic demo (step 7 runs there)"
 case "$DB" in *plandemo*) ;; *) fail "PLAN_DB must contain \"plandemo\" so it can never be a shared database (got $DB)";; esac
 
 pg_pid="$(listener_pid "$PGPORT")"
@@ -132,16 +133,16 @@ case "$(ss -ltnH "sport = :$PORT" | awk '{print $4}')" in
 esac
 pass "instance up on 127.0.0.1:$PORT, loopback only"
 
-# --- 2-5. the steps ----------------------------------------------------------------------------
+# --- 2-6. the steps ----------------------------------------------------------------------------
 
-STEP="2-5 planning steps"
+STEP="2-6 planning steps"
 export PGHOST=127.0.0.1
 mix run scripts/planning_demo.exs 2>&1 | tee "$LOG_DIR/steps.log"
 [ "${PIPESTATUS[0]}" -eq 0 ] || fail "a step failed; see $LOG_DIR/steps.log"
 
-# --- 6. the clinic -------------------------------------------------------------------------------
+# --- 7. the clinic -------------------------------------------------------------------------------
 
-STEP="6 clinic"
+STEP="7 clinic"
 (
   cd "$CLINIC_DEMO_DIR"
   MIX_TEST_PARTITION=_plandemo mix test \
