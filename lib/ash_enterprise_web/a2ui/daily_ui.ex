@@ -80,6 +80,21 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
       fields [:signal, :value]
     end
 
+    component :chart, :pulse_chart do
+      action :pulse
+      type :stacked_bar
+      x(:signal)
+      y([:count])
+    end
+
+    field :pulse_chart do
+      label "Pulse"
+    end
+
+    field :count do
+      label "Count"
+    end
+
     action :approve do
       via {AshEnterprise.Agents.BriefDecision, :decide, ["approved"]}
       visible_when status: :pending_approval

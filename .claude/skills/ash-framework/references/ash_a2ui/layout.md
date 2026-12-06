@@ -1070,3 +1070,35 @@ topics for the full contracts.
 - ❌ Treating steps as a security boundary. They decide what is shown and
   when it is checked; the final submit validates every field, and
   authorization runs on that write.
+
+## Work surfaces (`layout`)
+
+- Place the surface's sections side by side with a `layout` (admin catalog
+  3.13) instead of a hand-written page:
+
+  ```elixir
+  layout :review do
+    column :queue, weight: 1, min: 280, components: [:table], contexts: [:candidate]
+    column :record, weight: 2, expanded: true, components: [:pair]
+    column :evidence, weight: 1, min: 280, collapse: true, components: [:evidence]
+  end
+  ```
+
+- Columns hold existing `:table` / `:detail` / `:report` components by
+  name and contexts by name; nothing new renders inside them. Exactly one
+  column is `expanded`; columns are never equal (`weight` / `min` are the
+  track). Two or three columns; a component in two columns, an unknown
+  component or context, an expanded collapsing column, or a layout beside
+  a `document_pane` does not compile.
+- A context a column places (its picker moves into the column) leaves the
+  top-of-page context row; a context with `picker false` contributes no
+  picker but still feeds the split view's `activateOn` (the first named
+  context).
+- Selection stays in the address; do not persist layout state. The
+  manifest's `l.tab.<column>` anchors name the columns for journeys and
+  tours; the row's "More actions" button is `t.reveal.actions`.
+- Row actions beyond the first two sit in the row's More actions menu;
+  keep `row_actions` minimal; an action the actor cannot run is not drawn,
+  and a row with none says why.
+- `AshA2ui.Dynamic` plans cannot declare a layout — the importer rejects
+  it visibly; keep composed surfaces declared.

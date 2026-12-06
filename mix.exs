@@ -329,7 +329,13 @@ defmodule AshEnterprise.MixProject do
       # Tier 3 in docs/manifesto/06-reversibility.md: confined to
       # lib/ash_enterprise_web/a2ui/ so removing it is a deletion, not a
       # refactor. ADR 0033 records the experience layer's adoption.
-      {:ash_a2ui, github: "lukegalea/ash_a2ui"},
+      # override: ash_agent_tools declares this package by git without a ref,
+      # so the pinned ref below cannot converge without it (the BLEEDING-EDGE
+      # row documents the pin and its removal).
+      {:ash_a2ui,
+       github: "lukegalea/ash_a2ui",
+       ref: "063b66e79907e626f2af30a360c5d69f6e5ce744",
+       override: true},
       # Journeys (lib/ash_enterprise/journeys/): how a persona reaches a goal,
       # declared once, walked by the browser tier and published from approved
       # runs. Not test-only: the declarations compile with the app.

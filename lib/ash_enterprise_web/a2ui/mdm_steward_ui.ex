@@ -22,10 +22,14 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
   such a golden exists, and Confirm match refuses one opened by id. There
   is no second security model and no unauthorized read.
 
-  The detail also shows the model's second opinion on the pair, when one was
-  asked (`AshEnterprise.Mdm.SecondOpinion`): read from the candidate's own
-  stamp, labelled uncalibrated until its band table is certified, and never
-  a button. It decides nothing here; the steward does.
+  The surface is a review work surface (ADR 0091): the queue, the pair and
+  the evidence sit side by side as three declared columns of the `layout`.
+  The middle column holds the staged-vs-golden pair; the evidence column
+  holds the matcher's per-rule explanation, the batch and review links, and
+  the model's second opinion on the pair, when one was asked
+  (`AshEnterprise.Mdm.SecondOpinion`): read from the candidate's own stamp,
+  labelled uncalibrated until its band table is certified, and never a
+  button. It decides nothing here; the steward does.
 
   Behind the `ont_steward_why` flag (with the Why page's own `ont_why`), the
   detail links the score to why the pair matched: the Why page, opened on the
@@ -70,7 +74,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
       end
     end
 
-    component :detail, :candidate_detail do
+    component :detail, :pair do
       context :candidate
 
       fields [
@@ -80,17 +84,38 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
         :staged_email,
         :golden_email,
         :email_survivor,
-        :score,
-        :score_why,
-        :explanation_text,
-        :second_opinion_text,
-        :golden_label,
-        :staged_batch_label,
-        :review_stage
+        :score
       ]
+    end
+
+    component :detail, :evidence do
+      context :candidate
+      fields [:explanation_text, :score_why, :golden_label, :staged_batch_label, :review_stage]
 
       # Offered only behind the steward's Why flag; otherwise no row at all.
       hide_empty [:score_why]
+    end
+
+    component :detail, :second_opinion do
+      context :candidate
+      fields [:second_opinion_text]
+    end
+
+    # GAP: bulk on a work-surface table renders the basic composition today —
+    # the admin catalog upgrades core tables only, so a bulk table never
+    # becomes the dataGrid the table contract (ADR 0095) describes. The
+    # queue keeps its bulk reject (upstream: ash_a2ui#bulk-in-datagrid);
+    # until then the contract is proven on core tables (the users surface).
+    layout :review do
+      column :queue, weight: 1, min: 280, components: [:table], contexts: [:candidate]
+      column :record, weight: 2, expanded: true, components: [:pair], label: "The pair"
+
+      column :evidence,
+        weight: 1,
+        min: 280,
+        collapse: true,
+        components: [:evidence, :second_opinion],
+        label: "Evidence"
     end
 
     # The verdicts themselves, labelled for the steward: no wrapper actions.

@@ -18,7 +18,7 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   search/sort/filter/pagination.
 - `ash_a2ui:relationships` — `belongs_to` form selects (inference,
   `option_*` defaults, `/options/<field>`) and `source` table columns.
-- `ash_a2ui:layout` — `group` form sections (labeled N-column grids),
+- `ash_a2ui:layout` — `layout` work surfaces (two or three columns of existing components side by side), `group` form sections (labeled N-column grids),
   `step` wizard pages on forms (Back/Next with server-side per-step
   validation, optional review step), `row_layout` card-style table rows
   (title + badge header, metadata grid), `display :board` boards (lanes
@@ -34,7 +34,7 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   runtime JSON surface spec, the resource allowlist, the server-held
   surface contract, LLM tool integration, and the spec lifecycle
   (serialize/deserialize, diff, promote to a DSL module).
-- `ash_a2ui:reports` — `:report` components (aggregate/report queries over
+- `ash_a2ui:reports` — `:report` components (aggregate/report queries over, `:chart` components (a generic action's rows drawn as a line or a stacked bar, with an optional band)
   generic actions) and `export` blocks (CSV file export via the
   `downloadFile` renderer function).
 - `ash_a2ui:diagrams` — `diagram` entities: a host source returning a

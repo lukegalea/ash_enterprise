@@ -61,7 +61,7 @@ defmodule AshEnterprise.TodayActionItemsTest do
 
     {:ok, pulse} = Today.pulse(ctx.opts)
 
-    assert %{value: "2 for today · 1 in your inbox"} =
+    assert %{value: "2 for today · 1 in your inbox", count: 3} =
              Enum.find(pulse, &(&1.signal == "Action items"))
   end
 end

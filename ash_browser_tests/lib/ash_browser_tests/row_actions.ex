@@ -213,7 +213,7 @@ defmodule AshBrowserTests.RowActions do
     # The manifest's own selector is `[data-a2ui-action="<action>"]`; scoping
     # it to the row keeps a label shared by two actions unambiguous.
     expression = """
-    (() => {
+    (async () => {
       #{Browser.walker()}
       #{@deep_text_js}
       const row = deep(document, `[__ROW_ATTR__=__ROW_ID__]`)[0]
@@ -236,6 +236,29 @@ defmodule AshBrowserTests.RowActions do
         ? control
         : [control, ...(control.shadowRoot ? [control.shadowRoot] : [])]
             .flatMap((root) => deep(root, "button, a"))[0]
+      // Contract row 3: from the third declared action on, a row's actions
+      // sit in the "More actions" menu, not in the row. When the named
+      // control is not visible, activate the row's reveal button first,
+      // then the control (whose accessible name does not change).
+      const visible = (el) => (el.checkVisibility ? el.checkVisibility() : !!(el.offsetParent || el.offsetHeight))
+      if (!visible(control)) {
+        const reveal = deep(row, '[data-a2ui-reveal="actions"]')
+        if (!reveal) return "no control named " + label + " and no More actions button"
+        const revealNative = reveal.matches("button, a")
+          ? reveal
+          : [reveal, ...(reveal.shadowRoot ? [reveal.shadowRoot] : [])]
+              .flatMap((root) => deep(root, "button, a"))[0]
+        ;(revealNative || reveal).click()
+        await new Promise((done) => setTimeout(done, 50))
+        const reopened = controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
+        if (!reopened) return "no control named " + label + " after opening More actions"
+        const reopenedNative = reopened.matches("button, a")
+          ? reopened
+          : [reopened, ...(reopened.shadowRoot ? [reopened.shadowRoot] : [])]
+              .flatMap((root) => deep(root, "button, a"))[0]
+        ;(reopenedNative || reopened).click()
+        return "clicked"
+      }
       ;(native || control).click()
       return "clicked"
     })()

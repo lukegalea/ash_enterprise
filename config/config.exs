@@ -775,9 +775,12 @@ config :esbuild,
     # live diagram appears (`loadMermaid` in app.js), never part of app.js. Named entries
     # (`out=in`) keep both files directly under `assets/js/` even though the second lives in
     # deps/. `/assets/*` stays external so app.js's `import("/assets/js/...")` is left for the
-    # browser to resolve.
+    # browser to resolve. The chart engine (`ash_a2ui_chart`, Observable Plot, ISC) is a third:
+    # the host owns the npm dependency, and `loadChart` in app.js imports it the first time a
+    # `:chart` component appears on a surface.
     args:
       ~w(app=js/app.js ash_a2ui_mermaid=../deps/ash_a2ui/priv/js/ash_a2ui_mermaid.js
+         ash_a2ui_chart=../deps/ash_a2ui/priv/js/ash_a2ui_chart.js
          --bundle --target=es2022 --outdir=../priv/static/assets/js
          --external:/fonts/* --external:/images/* --external:/assets/* --alias:@=.) ++
         ~w(--loader:.woff=dataurl --loader:.woff2=dataurl --loader:.ttf=dataurl
@@ -844,14 +847,16 @@ config :ash_journeys,
   journeys: [
     AshEnterprise.Journeys.Offboarding,
     AshEnterprise.Journeys.Teams,
-    AshEnterprise.Journeys.OffboardingAcceptance
+    AshEnterprise.Journeys.OffboardingAcceptance,
+    AshEnterprise.Journeys.StewardReview
   ]
 
 # This application's own acceptance criteria (`ash_acceptance`), in the journeys'
 # vocabulary: `mix ash_acceptance.plan --check`, `mix ash_acceptance.lock --check` and
 # `mix ash_acceptance.export --sdlc --check` sit in `check` and CI, and the certify
 # workflow compiles them (`mix ash_enterprise.certify.compile`).
-config :ash_acceptance, specs: [AshEnterprise.Acceptance.Offboarding]
+config :ash_acceptance,
+  specs: [AshEnterprise.Acceptance.Offboarding, AshEnterprise.Acceptance.MdmStewardReview]
 
 # The administrators' manual (`AshEnterprise.Journeys.Manuals`): a PDF per locale
 # derived from the approved runs, never approved itself. `mix ash_journeys.manual`

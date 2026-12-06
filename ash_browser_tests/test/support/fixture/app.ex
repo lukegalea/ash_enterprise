@@ -367,7 +367,13 @@ defmodule AshBrowserTests.Fixture.WidgetsLive do
   @impl true
   def mount(params, _session, socket) do
     widgets = if connected?(socket), do: read_widgets(), else: []
-    {:ok, assign(socket, widgets: widgets, fake: params["fake"], oban: params["oban"] == "1")}
+    {:ok,
+     assign(socket,
+       widgets: widgets,
+       fake: params["fake"],
+       oban: params["oban"] == "1",
+       open_menu: nil
+     )}
   end
 
   @impl true
@@ -382,13 +388,61 @@ defmodule AshBrowserTests.Fixture.WidgetsLive do
           <td>{widget.name}</td>
           <td>{if widget.active, do: "active", else: "inactive"}</td>
           <td>
-            <button phx-click="activate" phx-value-id={widget.id}>Activate</button>
+            <button data-a2ui-action="activate" phx-click="activate" phx-value-id={widget.id}>
+              Activate
+            </button>
+            <button data-a2ui-action="rename" phx-click="rename" phx-value-id={widget.id}>
+              Rename
+            </button>
+            <%!-- Contract row 3: the third action sits behind the row's
+                 "More actions" reveal, not in the row. The reveal really
+                 toggles: the archive control is hidden until it opens. --%>
+            <button
+              data-a2ui-reveal="actions"
+              phx-click="toggle_actions"
+              phx-value-id={widget.id}
+              aria-expanded={if @open_menu == widget.id, do: "true", else: "false"}
+            >
+              More actions
+            </button>
+            <span data-a2ui-more-actions hidden={@open_menu != widget.id}>
+              <button data-a2ui-action="archive" phx-click="archive" phx-value-id={widget.id}>
+                Archive
+              </button>
+            </span>
           </td>
         </tr>
       </tbody>
     </table>
     <deep-box id="deep"></deep-box>
     """
+  end
+
+  @impl true
+  def handle_event("toggle_actions", %{"id" => id}, socket) do
+    {:noreply, assign(socket, open_menu: if(socket.assigns.open_menu == id, do: nil, else: id))}
+  end
+
+  @impl true
+  def handle_event("rename", %{"id" => id}, socket) do
+    widgets =
+      Enum.map(socket.assigns.widgets, fn
+        %{id: ^id} = widget -> %{widget | name: widget.name <> " renamed"}
+        widget -> widget
+      end)
+
+    {:noreply, assign(socket, widgets: widgets)}
+  end
+
+  @impl true
+  def handle_event("archive", %{"id" => id}, socket) do
+    widgets =
+      Enum.map(socket.assigns.widgets, fn
+        %{id: ^id} = widget -> %{widget | name: widget.name <> " (archived)"}
+        widget -> widget
+      end)
+
+    {:noreply, assign(socket, widgets: widgets)}
   end
 
   @impl true

@@ -128,16 +128,16 @@ defmodule AshEnterprise.Agents.Today do
         inbox = Enum.reject(inbox, &MapSet.member?(today_ids, &1.id))
 
         case {length(today), length(inbox)} do
-          {0, 0} -> "nothing open"
-          {t, 0} -> "#{t} for today"
-          {0, i} -> "#{i} in your inbox to sort"
-          {t, i} -> "#{t} for today · #{i} in your inbox"
+          {0, 0} -> {"nothing open", 0}
+          {t, 0} -> {"#{t} for today", t}
+          {0, i} -> {"#{i} in your inbox to sort", i}
+          {t, i} -> {"#{t} for today · #{i} in your inbox", t + i}
         end
       else
-        {:error, _} -> "unavailable"
+        {:error, _} -> {"unavailable", 0}
       end
 
-    %{signal: "Action items", value: value}
+    %{signal: "Action items", value: elem(value, 0), count: elem(value, 1)}
   end
 
   @doc "The actor's most recent morning brief, with its draft rendered."
@@ -155,15 +155,15 @@ defmodule AshEnterprise.Agents.Today do
   def brief_status(:rejected), do: "rejected"
 
   defp approvals_row(opts) do
-    value =
+    {value, count} =
       case QueueDigest.awaiting(opts) do
-        {:ok, []} -> "none waiting"
-        {:ok, [_]} -> "1 waiting"
-        {:ok, tasks} -> "#{length(tasks)} waiting"
-        {:error, _} -> "unavailable"
+        {:ok, []} -> {"none waiting", 0}
+        {:ok, [_] = tasks} -> {"1 waiting", length(tasks)}
+        {:ok, tasks} -> {"#{length(tasks)} waiting", length(tasks)}
+        {:error, _} -> {"unavailable", 0}
       end
 
-    %{signal: "Approvals", value: value}
+    %{signal: "Approvals", value: value, count: count}
   end
 
   # PROD-9: people the MDM sweep thinks are one human, waiting for this
@@ -171,11 +171,14 @@ defmodule AshEnterprise.Agents.Today do
   # nothing to review (or nothing the reader may decide).
   defp people_rows(opts) do
     case AshEnterprise.Mdm.People.review_count(opts) do
-      {:ok, 1} ->
-        [%{signal: "People", value: "1 pair may be the same person — review"}]
-
-      {:ok, n} when n > 1 ->
-        [%{signal: "People", value: "#{n} pairs may be the same person — review"}]
+      {:ok, n} when n > 0 ->
+        [
+          %{
+            signal: "People",
+            value: "#{n} pairs may be the same person — review",
+            count: n
+          }
+        ]
 
       _none_or_unavailable ->
         []
@@ -191,12 +194,14 @@ defmodule AshEnterprise.Agents.Today do
       |> Ash.Query.limit(1)
       |> Ash.read(opts)
       |> case do
-        {:ok, [event]} -> "#{event.when} — #{event.title}"
-        {:ok, []} -> "nothing in the next two weeks"
-        {:error, _} -> "unavailable"
+        # `when` is text, so there is nothing to count: the row carries 0 and
+        # the pulse chart leaves it out of the plot (it stays in the table).
+        {:ok, [event]} -> {"#{event.when} — #{event.title}", 0}
+        {:ok, []} -> {"nothing in the next two weeks", 0}
+        {:error, _} -> {"unavailable", 0}
       end
 
-    %{signal: "Next up", value: value}
+    %{signal: "Next up", value: elem(value, 0), count: elem(value, 1)}
   end
 
   defp account_rows(opts) do
@@ -207,42 +212,52 @@ defmodule AshEnterprise.Agents.Today do
     |> Ash.read(opts)
     |> case do
       {:ok, []} ->
-        [%{signal: "Syncs", value: "no linked accounts"}]
+        [%{signal: "Syncs", value: "no linked accounts", count: 0}]
 
       {:ok, accounts} ->
         Enum.map(accounts, fn account ->
-          %{signal: "#{account.provider} sync", value: "#{account.health} · #{account.last_sync}"}
+          %{
+            signal: "#{account.provider} sync",
+            value: "#{account.health} · #{account.last_sync}",
+            count: 1
+          }
         end)
 
       {:error, _} ->
-        [%{signal: "Syncs", value: "unavailable"}]
+        [%{signal: "Syncs", value: "unavailable", count: 0}]
     end
   end
 
   defp inbox_row(system, opts) do
     label = if system == :gmail, do: "Inbox", else: "Slack"
 
-    value =
+    {value, conversation_count} =
       Conversation
       |> Ash.Query.for_read(system, %{}, opts)
       |> Ash.count(opts)
       |> case do
-        {:ok, 0} ->
-          if Admission.held?(system),
-            do: "held back until zone admission (ADR 0042)",
-            else: "no conversations yet"
+        {:ok, count} ->
+          text =
+            case count do
+              0 ->
+                if Admission.held?(system),
+                  do: "held back until zone admission (ADR 0042)",
+                  else: "no conversations yet"
 
-        {:ok, 1} ->
-          "1 conversation"
+              1 ->
+                "1 conversation"
 
-        {:ok, n} ->
-          "#{n} conversations"
+              n ->
+                "#{n} conversations"
+            end
+
+          {text, count}
 
         {:error, _} ->
-          "unavailable"
+          {"unavailable", 0}
       end
 
-    %{signal: label, value: value}
+    %{signal: label, value: value, count: conversation_count}
   end
 
   defp status(:confirmed), do: ""
