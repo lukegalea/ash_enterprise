@@ -104,7 +104,7 @@ defmodule AshEnterprise.SystemOne do
   `tool_call_id`, `invocation_id`, `release_manifest`) is how an agent run
   hands its position to the ledger row; it is merged into `judgments`
   and recorded on the ledger row. An action an agent runs as a tool reads
-  it from its action context with `AshJudgments.Lineage.from_context/1`.
+  it from its action context with `AshAgent.Lineage.from_context/1`.
 
   `judged_state:` is the state the caller projected for the judge
   (`AshEnterprise.SystemOne.JudgedState.project/2`), and

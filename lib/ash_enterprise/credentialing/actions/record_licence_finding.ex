@@ -17,7 +17,8 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
     * the model as requested (the run's, `AshEnterprise.Execution.AgentRuntime.model_label/1`);
     * the lineage: the run, the step, the tool call and the invocation that wrote it,
       read from the invocation the call runs as (`context.ash_agent`, through
-      `AshJudgments.Lineage.from_context/1`; a malformed one is refused, nothing recorded);
+      `AshAgent.Lineage.from_context/1`). A call outside an agent run, and a context that
+      is malformed or names no run, records no lineage: a run is never guessed;
     * the cited lines' text, sealed under the clinician's erasure scope
       (`AshEnterprise.SystemOne.Changes.SealJudgedState`), so erasing the clinician
       erases the text a finding quotes and leaves its digests.
@@ -51,7 +52,7 @@ defmodule AshEnterprise.Credentialing.Actions.RecordLicenceFinding do
          atoms = ReadLicenceText.atoms(document),
          {:ok, cited} <- cited(atoms, args.lines),
          {:ok, answer} <- answer(args, atoms, cited, question),
-         {:ok, lineage} <- AshJudgments.Lineage.from_context(input.context),
+         lineage = AshAgent.Lineage.from_context(input.context),
          {:ok, judgment} <- record(question, answer, document, cited, lineage, input) do
       {:ok,
        %{
