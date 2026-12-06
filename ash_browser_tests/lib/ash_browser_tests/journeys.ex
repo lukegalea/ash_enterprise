@@ -2047,9 +2047,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           :ok
       end
 
-      :ok = expect_server_span(acc, request, expected, what)
+      server = expect_server_span(acc, request, expected, what)
       node = acc.node && acc.node.index
-      %{acc | requests: List.replace_at(acc.requests, index, Map.put(request, :node, node))}
+      request = request |> Map.put(:node, node) |> Map.put(:server, server)
+      %{acc | requests: List.replace_at(acc.requests, index, request)}
     end
 
     defp await_request(acc, expected, deadline) do
@@ -2076,12 +2077,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       "#{request.method} #{request.route}#{name} (#{request.status || "no answer"})"
     end
 
+    # The server span that answered the request, as `%{trace_id:, span_id:}`, or
+    # `nil` when its app reads no backend. The manifest records it, so a reader
+    # of the run can tell a request the server is known to have handled from one
+    # only the browser saw.
     defp expect_server_span(acc, request, expected, what) do
       app = acc.run.apps[request.app]
 
       cond do
         app == nil or app.backend == nil ->
-          :ok
+          nil
 
         request.trace_id == nil ->
           raise ExUnit.AssertionError,
@@ -2097,14 +2102,14 @@ if Code.ensure_loaded?(AshJourneys.Info) do
                 Trace.http_server(method: method, route: route)
             end
 
-          _span =
+          span =
             Trace.assert_span(
               {:trace_id, request.trace_id},
               matcher,
               Keyword.merge([timeout: Forms.wait_ms()], app.backend)
             )
 
-          :ok
+          %{trace_id: span.trace_id, span_id: span.span_id}
       end
     end
 

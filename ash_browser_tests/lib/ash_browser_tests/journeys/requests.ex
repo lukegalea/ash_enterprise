@@ -539,6 +539,19 @@ defmodule AshBrowserTests.Journeys.Requests do
   @doc """
   A captured request as the run manifest records it (`AshJourneys.Manifest.Step`'s
   `requests`), with `node` when it matched an `expect request` of the step.
+
+  `trace_id` is the trace the request carried, and `server` the span of its own
+  trace that the backend recorded for it, when the step read one. Both are kept
+  only as W3C ids (lower-case hex, not all zeros); anything else is left out, so
+  the manifest never claims a server span it cannot name.
+
+      iex> AshBrowserTests.Journeys.Requests.manifest_entry(%{
+      ...>   app: :main, method: "POST", route: "/graphql", source: :network,
+      ...>   operation: nil, operation_type: nil, status: 200,
+      ...>   trace_id: "4bf92f3577b34da6a3ce929d0e0e4736",
+      ...>   server: %{trace_id: "4bf92f3577b34da6a3ce929d0e0e4736", span_id: "00f067aa0ba902b7"}
+      ...> })["server"]
+      %{"trace_id" => "4bf92f3577b34da6a3ce929d0e0e4736", "span_id" => "00f067aa0ba902b7"}
   """
   @spec manifest_entry(t()) :: map()
   def manifest_entry(request) do
@@ -553,7 +566,24 @@ defmodule AshBrowserTests.Journeys.Requests do
     |> put("status", request.status)
     |> put("duration_ms", request[:duration_ms] && round_ms(request.duration_ms))
     |> put("node", request[:node])
+    |> put("trace_id", w3c_id(request[:trace_id], 32))
+    |> put("server", server(request[:server]))
   end
+
+  defp server(%{trace_id: trace_id, span_id: span_id}) do
+    with trace_id when is_binary(trace_id) <- w3c_id(trace_id, 32),
+         span_id when is_binary(span_id) <- w3c_id(span_id, 16) do
+      %{"trace_id" => trace_id, "span_id" => span_id}
+    end
+  end
+
+  defp server(_other), do: nil
+
+  defp w3c_id(id, length) when is_binary(id) and byte_size(id) == length do
+    if id =~ ~r/\A[0-9a-f]+\z/ and id != String.duplicate("0", length), do: id
+  end
+
+  defp w3c_id(_id, _length), do: nil
 
   defp put(map, _key, nil), do: map
   defp put(map, key, value), do: Map.put(map, key, value)
