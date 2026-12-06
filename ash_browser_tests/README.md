@@ -536,6 +536,42 @@ HAR file beside the manifest (`requests.har`, recorded in the manifest's `har` w
 hash), redacted: methods, URLs with query values replaced, statuses and times, and no
 headers, cookies or bodies.
 
+### Generating a manifest for a non-A2UI app
+
+For a React app, `tools/anchor-manifest/` scans the JSX and writes the manifest
+`AshJourneys.Anchors.Dom` reads, so it is not written by hand. It is a small Node tool
+(Node 22, three dependencies), not part of the Elixir package or its Hex/git
+dependency; run it from a checkout of this repository.
+
+```bash
+cd ash_browser_tests/tools/anchor-manifest && npm ci
+node bin/anchor-manifest.mjs --config /path/to/app/anchor-manifest.config.json \
+  --out /path/to/host/priv/anchors/second.json
+```
+
+A config names the globs, the translation functions and props, the test id props and,
+optionally, which source files belong to which surface (the ids of the host's
+`AshJourneys.SurfaceRegistry`):
+
+```json
+{
+  "include": ["src/**/*.tsx"],
+  "testIdProps": ["data-testid"],
+  "translationFunctions": ["t"],
+  "surfaces": {"item": ["src/routes/item/**"], "items": ["src/routes/items/**"]}
+}
+```
+
+It emits an anchor for each literal `data-testid`, each ARIA role with a literal or
+translated accessible name, and each list row (an element returned from a `.map`,
+`?.map` or `.flatMap` callback, as a `row` anchor). The manifest validates against the
+schema `ash_journeys` publishes (`AshJourneys.Anchors.Dom.schema_path/0`). What it
+cannot make a stable anchor of goes to a second file, `anchors.report.json`: weak
+anchors (a computed test id or translation key) and gaps (a control with no anchor).
+Neither is in the manifest, so a journey cannot name one. Run it in the app's CI and
+commit or publish the manifest the journeys compile against. See the tool's README for
+the options and what a static scan does not resolve.
+
 ### Operated mode
 
 The same steps can walk a deployment that is already running, a deployment we
@@ -627,6 +663,8 @@ mix test
 
 It runs Chromium against a tiny Phoenix application in `test/support/fixture`. The real
 Postgres repo's database is `ash_browser_tests_test`, using the standard `PG*` variables.
+
+The anchor-manifest tool has its own suite: `cd tools/anchor-manifest && npm ci && npm test`.
 
 ### Live backends
 
