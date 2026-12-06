@@ -164,14 +164,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     and each step that ran:
 
       * `interactions`: each action the step attempted (`open`, `fill`,
-        `next_step`, `back`, `submit`, `open_row`, `search`, `row_action`), by its
+        `next_step`, `back`, `submit`, `open_row`, `search`, `row_action`, and on
+        a DOM app `click` and `select`), by its
         node's index in the step's body in the journey's IR, its type, its
         surface and target (`id`, `form` or `table`, as the IR names them), the
         record it acted on when there is one, and whether it was `performed` or
         `failed`. An action after the one that failed was not attempted and is
         not listed;
-      * `expectations`: each `expect`, `shows` and `task` node of the step's
-        body: `passed`, `failed`, or `not_run` when the step stopped before it;
+      * `expectations`: each `expect`, `shows`, `task`, `text`, `row` and
+        `request` node of the step's body: `passed`, `failed`, or `not_run` when
+        the step stopped before it;
       * `audit`: what `c:AshBrowserTests.Journeys.Host.assert_audit/3` answered
         for each row action and submit it proved (empty when the step expects no
         audit row);
@@ -186,6 +188,33 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     Without `evidence: true` the manifest has none of these keys, byte for byte
     as before. An operated run, and a pseudo-locale run, never capture.
+
+    ## More than one app
+
+    A journey module that walks more than one app (`AshJourneys.Journeys`'s
+    `apps:`) is run the same way, with each persona in one browser context for
+    every app it walks (`AshBrowserTests.Journeys.Apps`):
+
+      * a persona signs in to the default app through
+        `c:AshBrowserTests.Journeys.Host.sign_in/3`, and to each other app it
+        walks through `c:AshJourneys.Persona.sign_in/3`, in the same context;
+      * `open` on another app visits `c:AshBrowserTests.Journeys.Host.url/3`;
+        `click`, `fill … with:`, `select`, `expect text:` and `expect row:` find
+        their anchors through the app's provider
+        (`c:AshJourneys.AnchorProvider.locator/4`). After each `open` on a DOM app,
+        every anchor the step acts on up to its first `click` must render, or the
+        step fails before it acts;
+      * the requests each context makes to the apps' API origins are captured
+        and traced (`AshBrowserTests.Journeys.Requests`) and recorded in each
+        step's `requests`; `expect request:` waits for its request, answered
+        below 400, and, when its app's spans are read, for the server's span
+        under the trace id it carried;
+      * `await` asks the journey module's probe (`AshJourneys.Probe.await/7`) and
+        records each measurement in the step's `awaits`; one that times out
+        errors the step.
+
+    `har: true` (off by default) writes the captured requests beside the manifest
+    as a redacted HAR file, recorded in the manifest's `har`.
 
     ## Pending journeys
 
@@ -218,8 +247,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshBrowserTests.FailureCapture
     alias AshBrowserTests.Figure
     alias AshBrowserTests.Forms
+    alias AshBrowserTests.Journeys.Apps
     alias AshBrowserTests.Journeys.Candidates
     alias AshBrowserTests.Journeys.Evidence
+    alias AshBrowserTests.Journeys.Requests
     alias AshBrowserTests.Journeys.Tours
     alias AshBrowserTests.Journeys.Untranslated
     alias AshBrowserTests.Ledger
@@ -234,6 +265,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshJourneys.Manifest
     alias AshJourneys.Pending
     alias AshJourneys.Preflight
+    alias AshJourneys.Probe
     alias AshJourneys.Raster
 
     @compile {:no_warn_undefined,
@@ -255,6 +287,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       {pseudo_locale, opts} = Keyword.pop(opts, :pseudo_locale)
       {tours, opts} = Keyword.pop(opts, :tours, false)
       {evidence, opts} = Keyword.pop(opts, :evidence, false)
+      {har, opts} = Keyword.pop(opts, :har, false)
       {tag_metadata, opts} = Keyword.pop(opts, :tag_metadata, [])
 
       unless is_list(tag_metadata) and Enum.all?(tag_metadata, &is_atom/1) do
@@ -273,6 +306,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
               "AshBrowserTests.Journeys: :evidence is true or false, got #{inspect(evidence)}"
       end
 
+      unless is_boolean(har) do
+        raise ArgumentError,
+              "AshBrowserTests.Journeys: :har is true or false, got #{inspect(har)}"
+      end
+
       opts = Keyword.put_new(opts, :timeout, 180_000)
 
       quote do
@@ -288,6 +326,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           @tag AshBrowserTests.Journeys.tags(ref, unquote(tag_metadata))
           @tag tours: unquote(tours)
           @tag evidence: unquote(evidence)
+          @tag har: unquote(har)
           @tag browser_context_opts: AshBrowserTests.Journeys.framing(locale)
           @tag skip: AshBrowserTests.Journeys.skip(module, name)
           test "journey #{name} (#{locale})", context do
@@ -896,7 +935,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       run = host |> new_run(journey_ref, context, :test) |> evidence!()
       run_id = if run.pseudo?, do: "pseudo-" <> Candidates.run_id(), else: Candidates.run_id()
       claim = Candidates.claim!(File.cwd!(), run_id, run.ir["id"], run.locale)
-      run = %{run | dir: claim.dir}
+      run = %{run | dir: claim.dir, run_id: run_id}
 
       {run, results, failure} =
         case prepare(run) do
@@ -937,9 +976,12 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         context: context,
         key: context[:test_key],
         dir: nil,
+        run_id: nil,
+        apps: %{},
         bindings: %{},
         conns: %{},
         captures: %{},
+        requests: %{},
         walked: %{},
         left: %{},
         texts: nil,
@@ -960,15 +1002,15 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     @spec resolve!(map()) :: map()
     def resolve!(run) do
       :ok = preflight!(run)
-      %{run | texts: texts!(run)}
+      %{run | texts: texts!(run), apps: Apps.resolve!(run.host, run.module, run.journey)}
     end
 
     defp prepare(run) do
       run = run |> resolve!() |> tours!()
       bindings = seed!(run)
       run = %{run | bindings: bindings}
-      {conns, captures} = sign_in_personas(run)
-      {:ok, %{run | conns: conns, captures: captures}}
+      {conns, captures, requests} = sign_in_personas(run)
+      {:ok, %{run | conns: conns, captures: captures, requests: requests}}
     rescue
       error -> {:error, error, __STACKTRACE__}
     end
@@ -1086,18 +1128,28 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     # persona gets a new context in the same browser, through the setup the case
     # template ran for the first. Its user agent carries the same sandbox
     # metadata, so its requests share the test's sandbox and its spans the test's
-    # key.
+    # key. When an app the journey walks needs certificate errors ignored, the
+    # first persona gets a new context too, made with that option.
+    #
+    # Each persona's context captures its requests to the apps' API origins
+    # (`AshBrowserTests.Journeys.Requests`) from before it opens anything. It
+    # signs in to the default app through the host, and to each other app it
+    # walks through its persona module, in the same context.
     defp sign_in_personas(%{journey: journey, module: module, host: host} = run) do
       personas = Info.persona_module(module)
+      https? = Apps.ignore_https_errors?(run.apps)
+      context = if https?, do: ignoring_https_errors(run.context), else: run.context
 
       signed_in =
         journey.personas
         |> Enum.with_index()
         |> Enum.map(fn {persona, index} ->
           {conn, capture} =
-            if index == 0,
+            if index == 0 and not https?,
               do: {run.context.conn, run.context[:browser_failures]},
-              else: new_context(run.context, persona.name)
+              else: new_context(context, persona.name)
+
+          requests = Requests.start!(conn, Map.values(run.apps), run_id: run.run_id)
 
           actor =
             case personas.actor(persona.role, persona.name, run.bindings) do
@@ -1105,11 +1157,61 @@ if Code.ensure_loaded?(AshJourneys.Info) do
               {:error, reason} -> raise "persona #{persona.name} has no actor: #{inspect(reason)}"
             end
 
-          {persona.name, host.sign_in(conn, actor, host_context(run, persona.name)), capture}
+          conn = host.sign_in(conn, actor, host_context(run, persona.name))
+
+          conn =
+            journey.steps
+            |> Enum.filter(&(&1.as == persona.name and &1.app != nil))
+            |> Enum.map(& &1.app)
+            |> Enum.uniq()
+            |> Enum.reduce(conn, &sign_in_to_app(personas, &2, persona, actor, &1, run))
+
+          {persona.name, conn, capture, requests}
         end)
 
-      {Map.new(signed_in, fn {name, conn, _capture} -> {name, conn} end),
-       for({name, _conn, capture} <- signed_in, capture != nil, into: %{}, do: {name, capture})}
+      {Map.new(signed_in, fn {name, conn, _capture, _requests} -> {name, conn} end),
+       for(
+         {name, _conn, capture, _requests} <- signed_in,
+         capture != nil,
+         into: %{},
+         do: {name, capture}
+       ),
+       for(
+         {name, _conn, _capture, requests} <- signed_in,
+         requests != nil,
+         into: %{},
+         do: {name, requests}
+       )}
+    end
+
+    defp sign_in_to_app(personas, conn, persona, actor, app, run) do
+      unless function_exported?(personas, :sign_in, 3) do
+        raise ArgumentError,
+              "#{inspect(personas)} implements no sign_in/3, so persona #{persona.name} cannot " <>
+                "sign in to app #{inspect(app)}"
+      end
+
+      signing_in = %{
+        name: persona.name,
+        role: persona.role,
+        actor: actor,
+        bindings: run.bindings,
+        locale: run.locale
+      }
+
+      case personas.sign_in(conn, signing_in, app) do
+        {:ok, conn} ->
+          conn
+
+        {:error, reason} ->
+          raise "persona #{persona.name} did not sign in to app #{inspect(app)}: #{inspect(reason)}"
+      end
+    end
+
+    defp ignoring_https_errors(context) do
+      Map.update(context, :browser_context_opts, [ignore_https_errors: true], fn opts ->
+        Keyword.put(opts || [], :ignore_https_errors, true)
+      end)
     end
 
     defp new_context(context, persona) do
@@ -1159,13 +1261,19 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp run_step(run, %Dsl.Step{} = step, surface, n) do
       label = "#{String.pad_leading(Integer.to_string(n), 2, "0")}-#{step.name}"
-      {run, tour} = tour_check(run, step, surface)
+      app = run.apps[step.app || Info.default_app(run.module)]
+      {run, tour} = if Apps.a2ui?(app), do: tour_check(run, step, surface), else: {run, :none}
       evidence? = evidence?(run)
-      body = if evidence?, do: evidence_body(run, step), else: step.body
+      # Every entity carries its node in the IR: an `await` and an `expect
+      # request` are recorded by it in any run.
+      body = indexed_body(run, step)
+      requests = run.requests[step.as]
+      :ok = Requests.step(requests, Map.fetch!(run.conns, step.as), label)
 
       acc = %{
         run: run,
         step: step,
+        app: app,
         surface: surface,
         cursor: cursor(run, label),
         figures: [],
@@ -1182,6 +1290,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         interactions: [],
         expectations: [],
         audits: [],
+        node: nil,
+        halt: nil,
+        awaits: [],
+        requests: [],
+        preflights: preflights(step.body),
         started_at: DateTime.utc_now()
       }
 
@@ -1191,6 +1304,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         |> Kernel.++([:end_of_step])
         |> Enum.reduce_while({acc, nil}, fn entity, {acc, nil} ->
           case attempt(acc, entity) do
+            {:ok, %{halt: {error, stacktrace}} = after_entity} ->
+              {:halt, {observe(%{after_entity | halt: nil}, entity, :error), {error, stacktrace}}}
+
             {:ok, after_entity} ->
               {:cont, {observe(after_entity, entity, :ok), nil}}
 
@@ -1199,6 +1315,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           end
         end)
 
+      acc = take_requests(acc, true)
       error = error || browser_failures(acc.run)
 
       cursor = acc.cursor && Cursor.close(acc.cursor)
@@ -1216,6 +1333,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         tasks: acc.tasks,
         shown: acc.shown,
         tour_checked: acc.tour_checked,
+        awaits: acc.awaits,
+        requests: Enum.map(acc.requests, &Requests.manifest_entry/1),
+        captured_requests: acc.requests,
         error: error && Exception.message(elem(error, 0))
       }
 
@@ -1409,10 +1529,91 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp act(acc, %Dsl.Figure{frame: :dialog} = figure), do: capture(acc, figure)
     defp act(acc, %Dsl.Figure{} = figure), do: acc |> confirm_pending() |> capture(figure)
 
-    defp act(acc, %Dsl.Open{surface: surface}) do
+    defp act(acc, %Dsl.Open{surface: surface, bindings: params}) do
       acc = confirm_pending(acc)
-      conn = PhoenixTest.visit(conn(acc), acc.run.host.path(surface, acc.run.bindings))
-      %{acc | on: surface} |> put_conn(conn) |> put_walked(%{rows: %{}, forms: %{}})
+
+      bindings =
+        Map.merge(acc.run.bindings, Map.new(params, fn {k, b} -> {k, binding!(acc.run, b)} end))
+
+      conn = PhoenixTest.visit(conn(acc), Apps.url(acc.run.host, acc.app, surface, bindings))
+      [anchors | preflights] = if acc.preflights == [], do: [[]], else: acc.preflights
+
+      %{acc | on: surface, preflights: preflights}
+      |> put_conn(conn)
+      |> put_walked(%{rows: %{}, forms: %{}})
+      |> anchor_preflight(anchors)
+    end
+
+    # A DOM app's fields and controls are found by their anchors
+    # (`AshBrowserTests.Journeys.Apps.selector!/4`).
+    defp act(acc, %Dsl.Fill{form: nil, anchor: id, with: value}) do
+      acc = confirm_pending(acc)
+      what = "fill #{inspect(id)}"
+      :ok = Apps.fill!(conn(acc), dom_selector!(acc, id), to_string(value), what)
+      acc
+    end
+
+    defp act(acc, %Dsl.Click{anchor: id}) do
+      acc = confirm_pending(acc)
+      :ok = Apps.click!(conn(acc), dom_selector!(acc, id), "click #{inspect(id)}")
+      acc
+    end
+
+    defp act(acc, %Dsl.Select{anchor: id, option: option}) do
+      acc = confirm_pending(acc)
+      what = "select #{inspect(id)} #{inspect(option)}"
+      :ok = Apps.select!(conn(acc), dom_selector!(acc, id), option, what)
+      acc
+    end
+
+    defp act(acc, %Dsl.Await{visible: {kind, binding}, within: within}) do
+      record = binding!(acc.run, binding)
+      app = acc.app.name
+      context = host_context(acc.run, acc.step.as)
+
+      {status, measured} =
+        case Probe.await(Info.probe(acc.run.module), app, kind, record, within, context) do
+          {:ok, measured} -> {"visible", measured}
+          {:timeout, measured} -> {"timeout", measured}
+          {:error, reason, measured} -> {"error", Map.put(measured, :reason, inspect(reason))}
+        end
+
+      entry =
+        %{
+          "kind" => Atom.to_string(kind),
+          "binding" => Atom.to_string(binding),
+          "app" => Atom.to_string(app),
+          "status" => status,
+          "within" => within,
+          "waited_ms" => measured.waited_ms,
+          "attempts" => measured.attempts
+        }
+        |> put_present("node", acc.node && acc.node.index)
+        |> put_present("stalled_at", measured[:stalled_at] && to_string(measured.stalled_at))
+        |> put_present("reason", measured[:reason])
+
+      acc = %{acc | awaits: acc.awaits ++ [entry]}
+      what = "await #{kind} #{binding} within #{within} ms"
+
+      # A record that never became visible is not a failed expectation but a
+      # system that did not finish: the step errors.
+      case entry do
+        %{"status" => "visible", "waited_ms" => waited} when waited <= within ->
+          acc
+
+        %{"status" => "visible", "waited_ms" => waited} ->
+          halt(acc, %ExUnit.AssertionError{message: "#{what}: it took #{waited} ms"})
+
+        %{"status" => "timeout"} ->
+          stage = if entry["stalled_at"], do: " (stalled at #{entry["stalled_at"]})", else: ""
+
+          halt(acc, %RuntimeError{
+            message: "#{what}: not visible after #{measured.waited_ms} ms#{stage}"
+          })
+
+        %{"status" => "error"} ->
+          halt(acc, %RuntimeError{message: "#{what}: the probe failed: #{entry["reason"]}"})
+      end
     end
 
     defp act(acc, %Dsl.Fill{form: id, values: values}) do
@@ -1607,10 +1808,15 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp act(acc, %Dsl.Expect{} = expect) do
-      acc
-      |> act({:expect_part, :expect, expect})
-      |> expect_shows(expect)
-      |> expect_task(expect)
+      acc =
+        acc
+        |> act({:expect_part, :expect, expect})
+        |> expect_shows(expect)
+        |> expect_task(expect)
+
+      acc = Enum.reduce(expect.text, acc, &act(&2, {:expect_part, :text, &1}))
+      acc = if expect.row, do: act(acc, {:expect_part, :row, expect.row}), else: acc
+      Enum.reduce(expect.request, acc, &act(&2, {:expect_part, :request, &1}))
     end
 
     # A run that captures evidence walks an `expect` as the parts the IR has
@@ -1621,7 +1827,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       acc =
         if expect.lands_on do
-          path = acc.run.host.path(expect.lands_on, acc.run.bindings)
+          path = Apps.url(acc.run.host, acc.app, expect.lands_on, acc.run.bindings)
+          path = if acc.app.default?, do: path, else: URI.parse(path).path
           conn = PhoenixTest.assert_path(conn(acc), path, timeout: 15_000)
           %{put_conn(acc, conn) | on: expect.lands_on}
         else
@@ -1637,7 +1844,28 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     defp act(acc, {:expect_part, :shows, expect}), do: expect_shows(acc, expect)
     defp act(acc, {:expect_part, :task, expect}), do: expect_task(acc, expect)
-    defp act(acc, {:node, entity, _ref}), do: act(acc, entity)
+
+    defp act(acc, {:expect_part, :text, {id, text}}) do
+      acc = settle(confirm_pending(acc))
+      what = "expect text #{inspect(id)}"
+      _read = Apps.await_text!(conn(acc), dom_selector!(acc, id), [text], what)
+      acc
+    end
+
+    defp act(acc, {:expect_part, :row, {id, opts}}) do
+      acc = settle(confirm_pending(acc))
+      binding = Keyword.fetch!(opts, :on)
+      key = to_string(binding!(acc.run, binding).id)
+      locator = Apps.locator!(acc.app, acc.on, id, acc.run.locale)
+      what = "expect row #{inspect(id)} on #{binding}"
+      texts = List.wrap(Keyword.get(opts, :text, []))
+      _read = Apps.await_text!(conn(acc), Apps.row_selector(locator, key), texts, what)
+      acc
+    end
+
+    defp act(acc, {:expect_part, :request, expected}), do: expect_request(acc, expected)
+
+    defp act(acc, {:node, entity, ref}), do: act(%{acc | node: ref}, entity)
 
     # The form as the persona has it open, opening it first when it is not.
     defp open_form(acc, id) do
@@ -1706,6 +1934,178 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp settle(acc) do
       {conn, _state} = AshBrowserTests.Settle.wait!(conn(acc))
       put_conn(acc, conn)
+    end
+
+    # The step stops here, keeping what the entity measured before it did.
+    defp halt(acc, error) do
+      {_, stacktrace} = Process.info(self(), :current_stacktrace)
+      %{acc | halt: {error, stacktrace}}
+    end
+
+    defp put_present(map, _key, nil), do: map
+    defp put_present(map, key, value), do: Map.put(map, key, value)
+
+    # --- DOM apps ----------------------------------------------------------------------
+
+    defp dom_selector!(acc, id), do: Apps.selector!(acc.app, acc.on, id, acc.run.locale)
+
+    # For each `open` of the step, in order, the anchors its `fill`, `select` and
+    # `click` entries use up to and including its first `click`, before the next
+    # `open`: what must be on the page it opened before anything acts. What
+    # appears only once something was clicked is waited for where it is used.
+    defp preflights(body) do
+      body
+      |> Enum.chunk_while(
+        nil,
+        fn
+          %Dsl.Open{}, nil -> {:cont, {[], false}}
+          %Dsl.Open{}, {ids, _clicked} -> {:cont, Enum.reverse(ids), {[], false}}
+          _entity, nil -> {:cont, nil}
+          _entity, {_ids, true} = chunk -> {:cont, chunk}
+          %Dsl.Click{anchor: id}, {ids, false} -> {:cont, {[id | ids], true}}
+          %Dsl.Fill{form: nil, anchor: id}, {ids, false} -> {:cont, {[id | ids], false}}
+          %Dsl.Select{anchor: id}, {ids, false} -> {:cont, {[id | ids], false}}
+          _entity, chunk -> {:cont, chunk}
+        end,
+        fn
+          nil -> {:cont, nil}
+          {ids, _clicked} -> {:cont, Enum.reverse(ids), nil}
+        end
+      )
+      |> Enum.map(&Enum.uniq/1)
+    end
+
+    # Every anchor the step is about to act on renders on the page it opened, or
+    # the step fails naming each one that does not, before anything acts.
+    defp anchor_preflight(acc, []), do: acc
+
+    defp anchor_preflight(acc, ids) do
+      if Apps.a2ui?(acc.app) do
+        acc
+      else
+        case Apps.missing(conn(acc), acc.app, acc.on, ids, acc.run.locale) do
+          [] ->
+            acc
+
+          missing ->
+            raise ExUnit.AssertionError,
+              message:
+                "app #{acc.app.name}, surface #{acc.on}: the anchors " <>
+                  "#{Enum.map_join(missing, ", ", &inspect/1)} did not render"
+        end
+      end
+    end
+
+    # --- Requests ----------------------------------------------------------------------
+
+    defp take_requests(acc, all?) do
+      case acc.run.requests[acc.step.as] do
+        nil -> acc
+        pid -> %{acc | requests: acc.requests ++ Requests.take(pid, conn(acc), all?)}
+      end
+    catch
+      :exit, _closed -> acc
+    end
+
+    # The step made the request: one it has not matched yet, answered below 400.
+    # Waited for, as a page's request follows the click that made it. When its
+    # app's spans are read, the server's span for it must be found by the trace
+    # id it carried.
+    defp expect_request(acc, expected) do
+      what = "expect request #{Requests.describe(expected)}"
+
+      if acc.run.requests[acc.step.as] == nil do
+        raise ArgumentError,
+              "#{what}: no app the journey walks declares API origins " <>
+                "(c:AshBrowserTests.Journeys.Host.app/1), so its requests are not captured"
+      end
+
+      deadline = System.monotonic_time(:millisecond) + Forms.wait_ms()
+      {acc, index} = await_request(acc, expected, deadline)
+
+      if index == nil do
+        seen =
+          case acc.requests do
+            [] -> "none"
+            requests -> Enum.map_join(requests, ", ", &describe_captured/1)
+          end
+
+        raise ExUnit.AssertionError,
+          message: "#{what}: the step made no such request (it made #{seen})"
+      end
+
+      request = Enum.at(acc.requests, index)
+
+      cond do
+        request.status == nil ->
+          raise ExUnit.AssertionError, message: "#{what}: it had no answer"
+
+        request.status >= 400 ->
+          raise ExUnit.AssertionError, message: "#{what}: it was answered #{request.status}"
+
+        true ->
+          :ok
+      end
+
+      :ok = expect_server_span(acc, request, expected, what)
+      node = acc.node && acc.node.index
+      %{acc | requests: List.replace_at(acc.requests, index, Map.put(request, :node, node))}
+    end
+
+    defp await_request(acc, expected, deadline) do
+      acc = take_requests(acc, false)
+
+      index =
+        Enum.find_index(acc.requests, &(&1[:node] == nil and Requests.matches?(&1, expected)))
+
+      cond do
+        index != nil ->
+          {acc, index}
+
+        System.monotonic_time(:millisecond) < deadline ->
+          Process.sleep(50)
+          await_request(acc, expected, deadline)
+
+        true ->
+          {acc, nil}
+      end
+    end
+
+    defp describe_captured(request) do
+      name = if request.operation, do: " #{request.operation_type} #{request.operation}", else: ""
+      "#{request.method} #{request.route}#{name} (#{request.status || "no answer"})"
+    end
+
+    defp expect_server_span(acc, request, expected, what) do
+      app = acc.run.apps[request.app]
+
+      cond do
+        app == nil or app.backend == nil ->
+          :ok
+
+        request.trace_id == nil ->
+          raise ExUnit.AssertionError,
+            message: "#{what}: it carried no trace id, so its server span cannot be read"
+
+        true ->
+          matcher =
+            case expected do
+              {:graphql, operation, type} ->
+                Trace.graphql_operation(operation: operation, type: type)
+
+              {:http, method, route} ->
+                Trace.http_server(method: method, route: route)
+            end
+
+          _span =
+            Trace.assert_span(
+              {:trace_id, request.trace_id},
+              matcher,
+              Keyword.merge([timeout: Forms.wait_ms()], app.backend)
+            )
+
+          :ok
+      end
     end
 
     # --- Expectations ------------------------------------------------------------------
@@ -2217,8 +2617,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         raise ArgumentError, "surface #{acc.surface} has no #{kind} #{inspect(id)}"
     end
 
-    defp manifest!(%{run: run, surface: surface}) do
-      registry = Info.surface_registry(run.module)
+    defp manifest!(%{run: run, surface: surface, app: app}) do
+      registry = app.app.surfaces
 
       case registry.surface(surface) do
         %{ui: ui} when ui != nil ->
@@ -2258,15 +2658,18 @@ if Code.ensure_loaded?(AshJourneys.Info) do
                     Dsl.Submit,
                     Dsl.OpenRow,
                     Dsl.Search,
-                    Dsl.RowAction
+                    Dsl.RowAction,
+                    Dsl.Click,
+                    Dsl.Select
                   ] ++ @anchored
 
     # The step's body, each entity as `{:node, entity, ref}`, `ref` naming its
     # node in the step's body in the IR (`%{index:, node:}`, or `nil`), and each
     # `expect` as its parts. The IR builds one node per entity, except an
-    # `expect` with `shows` or a `task`, whose `shows` and `task` nodes follow
-    # its own (which it has only when it expects anything else).
-    defp evidence_body(run, step) do
+    # `expect` with `shows`, a `task`, `text`, a `row` or a `request`, whose
+    # `shows`, `task`, `text`, `row` and `request` nodes follow its own (which
+    # it has only when it expects anything else), in that order.
+    defp indexed_body(run, step) do
       name = Atom.to_string(step.name)
       ir_step = Enum.find(run.ir["steps"], &(&1["name"] == name)) || %{"body" => []}
 
@@ -2281,10 +2684,27 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       {shows, nodes} = if expect.shows != [], do: take_node(nodes, "shows"), else: {nil, nodes}
       {task, nodes} = if expect.task, do: take_node(nodes, "task"), else: {nil, nodes}
 
+      {texts, nodes} =
+        Enum.map_reduce(expect.text, nodes, fn text, nodes ->
+          {node, nodes} = take_node(nodes, "text")
+          {{:node, {:expect_part, :text, text}, node}, nodes}
+        end)
+
+      {row, nodes} = if expect.row, do: take_node(nodes, "row"), else: {nil, nodes}
+
+      {requests, nodes} =
+        Enum.map_reduce(expect.request, nodes, fn request, nodes ->
+          {node, nodes} = take_node(nodes, "request")
+          {{:node, {:expect_part, :request, request}, node}, nodes}
+        end)
+
       parts =
         [{:node, {:expect_part, :expect, expect}, own}] ++
           if(expect.shows != [], do: [{:node, {:expect_part, :shows, expect}, shows}], else: []) ++
-          if expect.task, do: [{:node, {:expect_part, :task, expect}, task}], else: []
+          if(expect.task, do: [{:node, {:expect_part, :task, expect}, task}], else: []) ++
+          texts ++
+          if(expect.row, do: [{:node, {:expect_part, :row, expect.row}, row}], else: []) ++
+          requests
 
       {parts, nodes}
     end
@@ -2359,15 +2779,13 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         expectations: Enum.sort_by(acc.expectations ++ not_run, & &1["node"]),
         audit:
           Enum.map(acc.audits, fn {acted, answer} -> Evidence.audit_entry(acted, answer) end),
-        snapshot: Evidence.snapshot(conn(acc), a2ui_surface_id(acc.run, acc.on))
+        snapshot: Evidence.snapshot(conn(acc), a2ui_surface_id(acc.run, acc.app, acc.on))
       }
     end
 
     # The A2UI surface id of `surface`, `nil` for a surface with no A2UI UI.
-    defp a2ui_surface_id(run, surface) do
-      registry = Info.surface_registry(run.module)
-
-      case registry.surface(surface) do
+    defp a2ui_surface_id(run, app, surface) do
+      case Apps.a2ui?(app) && app.app.surfaces.surface(surface) do
         %{ui: ui} when ui != nil ->
           AshA2ui.Manifest.for_surface(ui, run.host.manifest_opts(run.locale)).surface_id
 
@@ -2447,6 +2865,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             tasks: result.tasks,
             shown: result.shown,
             tour_checked: if(tours?(run), do: Map.get(result, :tour_checked) == true),
+            awaits: Map.get(result, :awaits, []),
+            requests: Map.get(result, :requests, []),
             error: result.error
           ]
 
@@ -2483,8 +2903,36 @@ if Code.ensure_loaded?(AshJourneys.Info) do
           do: fields ++ [capture: Evidence.capture(), tree: run.tree, stack: run.stack],
           else: fields
 
+      fields =
+        case har!(run, claim, results) do
+          nil -> fields
+          har -> fields ++ [har: har]
+        end
+
       struct!(Manifest, fields)
     end
+
+    @har "requests.har"
+
+    # A run asked for a HAR (`har: true`) writes its captured requests beside the
+    # manifest, redacted (`AshBrowserTests.Journeys.Requests.har/2`), when it
+    # captured any.
+    defp har!(run, claim, results) do
+      steps =
+        for result <- results,
+            requests = Map.get(result, :captured_requests, []),
+            requests != [],
+            do: {result.label, requests}
+
+      if har?(run) and steps != [] do
+        json = steps |> Requests.har(browser(run.context)) |> Jason.encode!(pretty: true)
+        File.write!(Path.join(claim.dir, @har), json)
+        %{file: @har, sha256: :crypto.hash(:sha256, json) |> Base.encode16(case: :lower)}
+      end
+    end
+
+    defp har?(%{mode: mode, pseudo?: pseudo?, context: context}),
+      do: mode == :test and not pseudo? and context[:har] == true
 
     defp run_status(steps) do
       statuses = Enum.map(steps, & &1.status)
