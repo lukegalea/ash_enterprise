@@ -13,3 +13,6 @@
   secrets, personal data, or the text of the value itself.
 - Set `bounds` honestly: `cut?: true` whenever the walk stopped at `max_depth` or `max_steps`.
 - Export with `AshProvenance.Export.ProvO.to_jsonld/1` and encode the returned map yourself.
+- For a value an agent run produced, build the explanation with `AgentRun.explain/3` from the host's run, mission,
+  verdict and evidence. Pass `evidence: nil` when it was not recorded and `[]` when the verdict rests on nothing; never
+  pass `[]` for "not recorded".
