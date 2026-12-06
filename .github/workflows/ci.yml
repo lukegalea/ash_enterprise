@@ -1251,6 +1251,19 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
         run: mix test
 
+      # The anchor-manifest tool is plain Node with three small dependencies: no
+      # Elixir, no browser, so it runs on its own and takes a few seconds.
+      - name: "Browser tests: anchor-manifest tool install"
+        id: anchor-manifest-deps
+        if: ${{ !cancelled() }}
+        working-directory: ash_browser_tests/tools/anchor-manifest
+        run: npm ci --ignore-scripts
+
+      - name: "Browser tests: anchor-manifest tool tests"
+        if: ${{ !cancelled() && steps.anchor-manifest-deps.outcome == 'success' }}
+        working-directory: ash_browser_tests/tools/anchor-manifest
+        run: npm test
+
       - name: "Browser tests: upload screenshots from a failure"
         if: ${{ !cancelled() && steps.browser-tests-test.outcome == 'failure' }}
         uses: actions/upload-artifact@v4
