@@ -1,6 +1,6 @@
 # ADR 0080 — What-if is a scenario on the simulation twin, and every act carries its execution context
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted (2026-12-06), built in part; see the 2026-12-06 amendment
 - **Date:** 2026-11-19
 - **Related:** [ADR 0058](0058-agent-quality-and-releases.md) (effect-free evaluation runs, and why they do not use a
   rolled-back transaction), [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (a consequential act is a
@@ -192,3 +192,29 @@ would happen, and it only ever refuses.
 - **R2 on a shadow projection** could instead replay the log in memory with `TimeTravel` and `Verify`, which is cheaper
   to build and costs O(events) per read. Switching is a change to the rung's engine; nothing else here depends on which
   one it is.
+
+## Amendment, 2026-12-06 — what is built
+
+Phase 2a built the parts of this decision that sit on the effect path. Each line says where it is proved.
+
+- **Decision 3, the stamp.** `Platform.Changes.StampCorrelation` stamps `execution_context` on the audit metadata of every
+  write: `live` for the platform's own actions, the instance's context for a write a process step makes, and nothing for
+  a process step whose context is missing or not one of the four. The audit explainer reads a missing or unrecognised
+  stamp as "not recorded", never as live. An audit event written before the stamp keeps reading as not recorded.
+- **Decision 5, the two library paths.** A process instance records its context, a service or send task reaches its
+  callee only in `:live` (otherwise a stub the process declares, or a typed refusal), and a declared operation call sends
+  only in `:live` (otherwise the section's stub, or a typed refusal). A missing, unknown or unreadable context is refused
+  in both, with a stub declared or not. This host states `:live` where its own live work starts: every process start in
+  `lib`, and every declared operation call through `Integration.Operations.Live`. A call refused for its context
+  classifies as denied for a governed invocation, and an outbound delivery refused for it is not retried. The battery
+  proves the seam end to end (`effects_outside_live_test.exs`): no `:scenario`, `:eval` or `:shadow` process run or
+  operation call reaches the provider's transport or the disclosure gate.
+- **Decision 6, the apply guard**, in `ash_planning`: a `:scenario` candidate is refused with `scenario_world`.
+- **Decisions 8 and 9, per-run projection rows and common random numbers**, in `ash_discrete_business_events` and
+  exercised by the battery (`simulation_per_run_rows_test.exs`, `crn_identity_test.exs`, `planning_plan_dependent_compare_test.exs`).
+
+**Not built:** the `:shadow` banding still records its band and materialises a fact, so decision 5's banding line is
+open; the scenario ladder beyond what is listed above; and any writer other than a process step or this application's
+own actions that runs outside `:live` (an evaluation run's writes are not stamped from its mode). A context the host did
+not state is refused where the effect would happen, so a path that has not adopted the stamp finds out at its first
+effect rather than by one that should not have happened.

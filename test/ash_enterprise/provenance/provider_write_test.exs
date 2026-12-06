@@ -154,7 +154,10 @@ defmodule AshEnterprise.Provenance.ProviderWriteTest do
       reader = %{actor: coordinator[:actor]}
 
       assert {:ok, %{explanation: explanation}} = explain(reader, ctx.tenant, activated)
-      assert [_call] = call_steps(explanation)
+      assert [call] = call_steps(explanation)
+
+      # The context is the audit event's to say: not readable here, so not recorded, never live.
+      assert call.execution_context == nil
 
       refute Enum.any?(
                explanation.steps,
@@ -179,6 +182,9 @@ defmodule AshEnterprise.Provenance.ProviderWriteTest do
       assert step.relation == :was_generated_by
       assert step.summary =~ "credential_registry activate call"
       assert step.value == {:value, "act-31"}
+
+      # The write that recorded it was stamped live work, and the call takes that context.
+      assert step.execution_context == :live
 
       # The write that recorded it follows, as the audit explainer reports it.
       assert Enum.any?(

@@ -93,7 +93,7 @@ defmodule AshEnterprise.Platform.CorrelationTest do
     end
 
     test "a write by the platform's own action is stamped live", ctx do
-      [event] = ctx.org |> create_bu("Root") |> events_for()
+      [event] = "Root" |> create_bu(ctx.org) |> events_for()
 
       assert event.metadata["execution_context"] == "live"
     end
