@@ -37,12 +37,24 @@ defmodule AshEnterprise.Acceptance.Certify do
 
   ## `ingest/2`: on a deployment we operate
 
-  Keeps each run the candidate names (`AshEnterprise.Journeys.RunStore`), checking each
-  manifest hashes to the digest the candidate gives it, then ingests the candidate
+  Verifies the candidate, and the judge entries it rests on against it
+  (`AshEnterprise.Acceptance.LedgerImport`): a file ledger beside it must hold every
+  entry the candidate implies and nothing else, each unchanged; a candidate compiled
+  into a judgment ledger must have its entries in the ingesting tenant's already. Then
+  keeps each run the candidate names (`AshEnterprise.Journeys.RunStore`), checking each
+  manifest hashes to the digest the candidate gives it, and, in one transaction, records
+  the file ledger's entries in the tenant's judgment ledger (each one it already holds is
+  skipped, so an ingest repeated adds nothing) and ingests the candidate
   (`AshEnterprise.Quality.ingest_certification_candidate/3`), by the `oban` system
   actor, authored by the person who started the certifying run. From there two people
   who hold the QA role review and sign it on `/app/certification/review`, and the
   release gate (`AshEnterprise.Quality.release_gate/2`) admits the tree.
+
+  ## The tenant
+
+  Both halves take the operating organization's id as the tenant (a compile only on a
+  deployment), and refuse, before anything is written, an id that is not an active
+  organization of this deployment: one that names none, or a deactivated or archived one.
   """
 
   require Ash.Query
@@ -53,10 +65,12 @@ defmodule AshEnterprise.Acceptance.Certify do
 
   alias AshAcceptance.{Candidate, Compile, Judge, Specs}
   alias AshAcceptance.Evidence.Run
-  alias AshEnterprise.Acceptance.{EvidenceWorld, FileLedger}
+  alias AshEnterprise.Acceptance.{EvidenceWorld, FileLedger, LedgerImport}
+  alias AshEnterprise.Accounts
   alias AshEnterprise.Journeys.RunStore
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Quality
+  alias AshEnterprise.Repo
   alias AshEnterprise.SystemOne.Judgment
   alias AshJourneys.Manifest
 
@@ -85,7 +99,8 @@ defmodule AshEnterprise.Acceptance.Certify do
   def compile(runs_dir, opts) do
     out = Keyword.fetch!(opts, :out)
 
-    with {:ok, tree} <- tree(opts),
+    with :ok <- organization(opts[:tenant]),
+         {:ok, tree} <- tree(opts),
          {:ok, declared} <- declared(opts[:specs]),
          {:ok, journeys} <- journeys(opts[:journeys]),
          {:ok, runs} <- runs(runs_dir),
@@ -218,27 +233,75 @@ defmodule AshEnterprise.Acceptance.Certify do
   # --- on a deployment ----------------------------------------------------------------
 
   @doc """
-  Keeps the runs a certifying run's output directory `dir` holds and ingests its
-  candidate (see the moduledoc). `opts`: `tenant` (the operating organization's id) and
-  `author_id` (the person who started the run), both required; `line` (default
-  `"main"`).
+  Keeps the runs a certifying run's output directory `dir` holds, records its judge
+  entries and ingests its candidate (see the moduledoc). `opts`: `tenant` (the operating
+  organization's id) and `author_id` (the person who started the run), both required;
+  `line` (default `"main"`). The candidate's `:ledger` metadata says how many judge
+  entries were recorded (`imported`) and how many the ledger already held (`held`).
   """
   @spec ingest(Path.t(), keyword()) :: {:ok, struct()} | {:error, String.t()}
   def ingest(dir, opts) do
     tenant = Keyword.fetch!(opts, :tenant)
     author_id = Keyword.fetch!(opts, :author_id)
 
-    with {:ok, json} <- read_candidate(dir),
+    with :ok <- organization(tenant),
+         {:ok, json} <- read_candidate(dir),
+         {:ok, ledger} <- LedgerImport.plan(dir, json, tenant),
          :ok <- keep_runs(dir, json["runs"] || []) do
       params = if opts[:line], do: %{line: opts[:line]}, else: %{}
 
-      case Quality.ingest_certification_candidate(json, author_id, params,
-             actor: SystemActor.oban(),
-             tenant: tenant
-           ) do
-        {:ok, candidate} -> {:ok, candidate}
-        {:error, error} -> {:error, Exception.message(error)}
-      end
+      # The judge entries and the candidate they stand behind, both or neither.
+      Repo.transaction(fn -> record_and_ingest(ledger, json, author_id, params, tenant) end)
+      |> transacted()
+    end
+  end
+
+  defp record_and_ingest(ledger, json, author_id, params, tenant) do
+    with {:ok, recorded} <- LedgerImport.record(ledger, tenant),
+         {:ok, candidate} <- ingest_candidate(json, author_id, params, tenant) do
+      Ash.Resource.put_metadata(candidate, :ledger, recorded)
+    else
+      {:error, message} -> Repo.rollback(message)
+    end
+  end
+
+  # An Ash action that fails inside the transaction rolls it back with its own error.
+  defp transacted({:ok, candidate}), do: {:ok, candidate}
+  defp transacted({:error, message}) when is_binary(message), do: {:error, message}
+
+  defp transacted({:error, error}),
+    do: {:error, Exception.message(Ash.Error.to_error_class(error))}
+
+  defp ingest_candidate(json, author_id, params, tenant) do
+    case Quality.ingest_certification_candidate(json, author_id, params,
+           actor: SystemActor.oban(),
+           tenant: tenant
+         ) do
+      {:ok, candidate} -> {:ok, candidate}
+      {:error, error} -> {:error, Exception.message(error)}
+    end
+  end
+
+  # The tenant a compile records in, or an ingest keeps in, is an active organization of
+  # this deployment, resolved before anything is written: an id that names none, or one
+  # deactivated or archived, is refused. The ledger's `organization_id` carries no
+  # foreign key (no tenant column of this application does: tenancy is the platform
+  # base's attribute, not a relationship), so this is where an unknown tenant stops.
+  defp organization(nil), do: :ok
+
+  defp organization(id) do
+    case Accounts.get_organization(id,
+           actor: SystemActor.system(),
+           query: [select: [:id, :lifecycle_status]]
+         ) do
+      {:ok, %{lifecycle_status: :active}} ->
+        :ok
+
+      {:ok, %{lifecycle_status: status}} ->
+        {:error, "organization #{id} is #{status}: nothing is recorded or kept in it"}
+
+      {:error, _} ->
+        {:error, "no organization #{id} on this deployment: nothing is recorded or kept in it"}
     end
   end
 

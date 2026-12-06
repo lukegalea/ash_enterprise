@@ -8,8 +8,15 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       pseudo-locale run are excluded with their reasons and never read; every judged
       result is `review`; the ledger holds every model answer;
     * compiled on the deployment (given a tenant), every decision and verdict is a row of
-      the tenant's judgment ledger, read back as its administrator; a ledger row that
-      cannot be written stops the compile;
+      the tenant's judgment ledger, read back as its administrator;
+    * a tenant that is not an active organization of the deployment (unknown, not an id,
+      deactivated, archived) is refused by the compile and the ingest before anything is
+      written;
+    * the ingest records the file ledger's entries in the tenant's judgment ledger, and an
+      ingest repeated adds nothing; it refuses, writing nothing, a ledger missing an entry,
+      a line of another candidate, a changed line (an answer, a hash), a line naming a
+      tenant, no ledger at all, and a candidate whose entries are in another tenant's
+      judgment ledger;
     * the candidate is ingested with its runs on the deployment, the release gate refuses
       the tree, two people who hold the QA role decide the review items and sign, and the
       gate admits the tree;
@@ -24,7 +31,8 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
 
   import AshEnterprise.Test.CertificationFixtures, only: [tenant!: 0, qa!: 1, items: 1, reload: 1]
 
-  alias AshEnterprise.Acceptance.Certify
+  alias AshEnterprise.Acceptance.{Certify, LedgerImport}
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Quality
   alias AshEnterprise.Test.Acceptance.{LeaverRuns, StubJudge}
 
@@ -54,6 +62,19 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
   end
 
   defp verdicts(candidate), do: Map.new(candidate.criteria, &{&1["id"], &1["verdict"]})
+
+  defp candidate_tree,
+    do: %{"commit" => LeaverRuns.tree().commit, "id" => LeaverRuns.tree().id}
+
+  defp organization!(id), do: AshEnterprise.Accounts.get_organization!(id, authorize?: false)
+
+  defp flush_judge_calls do
+    receive do
+      {:judge_called, _, _} -> flush_judge_calls()
+    after
+      0 -> :ok
+    end
+  end
 
   defp nothing_written!(out) do
     refute File.exists?(Path.join(out, "candidate.json"))
@@ -421,20 +442,285 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       assert ledger_rows(tenant!()) == []
     end
 
-    test "a judgment ledger that cannot write stops the compile: nothing is met, nothing written",
-         %{tmp_dir: tmp} do
+    defp ingest(out, ctx), do: Certify.ingest(out, tenant: ctx.org, author_id: ctx.author.id)
+
+    defp lines(out),
+      do:
+        out
+        |> Path.join("ledger.jsonl")
+        |> File.read!()
+        |> String.split("\n", trim: true)
+        |> Enum.map(&Jason.decode!/1)
+
+    defp write_lines!(out, entries),
+      do:
+        File.write!(
+          Path.join(out, "ledger.jsonl"),
+          Enum.map_join(entries, "", &(Jason.encode!(&1) <> "\n"))
+        )
+
+    # Changes the first line `pick` selects with `fun`.
+    defp tamper!(out, pick, fun) do
+      entries = lines(out)
+      i = Enum.find_index(entries, pick)
+      write_lines!(out, List.update_at(entries, i, fun))
+    end
+
+    defp verdict?(entry), do: entry["answer_kind"] == "verdict"
+
+    defp candidates(ctx),
+      do: Quality.list_certification_candidates!(actor: SystemActor.oban(), tenant: ctx.org)
+
+    defp nothing_ingested!(ctx) do
+      assert ledger_rows(ctx) == []
+      assert candidates(ctx) == []
+    end
+
+    test "the ingest records every line of the file ledger in the tenant's judgment ledger, once",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      run_id = runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+      entries = lines(out)
+
+      assert {:ok, candidate} = ingest(out, ctx)
+      assert candidate.__metadata__.ledger == %{imported: length(entries), held: 0}
+
+      rows = ledger_rows(ctx)
+      assert length(rows) == length(entries)
+      assert Enum.all?(rows, &(&1.organization_id == ctx.org and &1.run_id == run_id))
+
+      assert rows |> Enum.map(& &1.answer_kind) |> Enum.frequencies() ==
+               entries
+               |> Enum.map(&if(verdict?(&1), do: :evidence, else: :choice))
+               |> Enum.frequencies()
+
+      verdict = Enum.find(rows, &(&1.answer_kind == :evidence))
+      line = Enum.find(entries, &(verdict?(&1) and &1["question_id"] == verdict.question_id))
+      assert verdict.state_digest == line["state_digest"]
+      assert verdict.question_hash == line["question_hash"]
+      assert verdict.state_ref["tree"] == candidate_tree()
+
+      # Ingested again: the candidate is refused as kept, and the ledger gains nothing.
+      assert {:error, _} = ingest(out, ctx)
+      assert length(ledger_rows(ctx)) == length(entries)
+    end
+
+    test "entries the tenant's ledger already holds are not recorded again",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+
+      # The same runs, compiled into the tenant's ledger and into a file.
+      assert {:ok, _} = compile(runs, Path.join(tmp, "held"), tenant: ctx.org)
+      held = length(ledger_rows(ctx))
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+
+      assert {:ok, candidate} = ingest(out, ctx)
+      assert candidate.__metadata__.ledger == %{imported: 0, held: held}
+      assert length(ledger_rows(ctx)) == held
+    end
+
+    test "a candidate compiled into the tenant's judgment ledger is ingested there, and only there",
+         %{tmp_dir: tmp} = ctx do
       runs = Path.join(tmp, "runs")
       runs!(runs)
       out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out, tenant: ctx.org)
+      rows = length(ledger_rows(ctx))
 
-      # Not an organization id: no row can be written in it.
-      assert {:error, {:judge_unavailable, stop}} =
-               compile(runs, out, tenant: "not-an-organization")
+      other = Map.merge(tenant!(), %{author: ctx.author})
+      assert {:error, message} = ingest(out, other)
+      assert message =~ "another tenant's judgment ledger"
+      nothing_ingested!(other)
 
-      assert stop.stage == :ledger
-      assert stop.reason == :record_failed
-      nothing_written!(out)
-      refute File.exists?(Path.join(out, "ledger.jsonl"))
+      assert {:ok, candidate} = ingest(out, ctx)
+      assert candidate.__metadata__.ledger == %{imported: 0, held: 0}
+      assert length(ledger_rows(ctx)) == rows
+
+      # A ledger file put beside it is not its ledger.
+      write_lines!(out, [%{"question_id" => "x"}])
+      assert {:error, message} = ingest(out, ctx)
+      assert message =~ "not its"
+    end
+
+    test "a ledger line changed after it was recorded refuses the ingest, and nothing is written",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+      original = lines(out)
+
+      for {pick, field, value} <- [
+            {&verdict?/1, "value", "contradicts"},
+            {&verdict?/1, "state_digest", String.duplicate("0", 64)},
+            {&verdict?/1, "question_hash", String.duplicate("1", 64)},
+            {&verdict?/1, "band", "admitted"},
+            {&(not verdict?(&1)), "probabilities", %{"supports" => 1.0}},
+            {&(not verdict?(&1)), "model_digest", "sha256:another"},
+            {&(not verdict?(&1)), "run_ids", ["another-run"]}
+          ] do
+        write_lines!(out, original)
+        tamper!(out, pick, &Map.put(&1, field, value))
+
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ "differs from the candidate in #{field}"
+        nothing_ingested!(ctx)
+      end
+
+      write_lines!(out, original)
+      assert {:ok, _} = ingest(out, ctx)
+    end
+
+    test "a ledger that is not the candidate's refuses the ingest, and nothing is written",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+      original = lines(out)
+
+      # Another candidate's line: the same criteria over another run.
+      other_runs = Path.join(tmp, "other-runs")
+      runs!(other_runs)
+      other_out = Path.join(tmp, "other-out")
+      assert {:ok, _} = compile(other_runs, other_out)
+      foreign = other_out |> lines() |> Enum.find(&verdict?/1)
+
+      cases = [
+        {original ++ [foreign], "is not one of this candidate's judge entries"},
+        {tl(original), "lacks 1 judge entries"},
+        {original ++ [List.last(original)], "is not one of this candidate's judge entries"},
+        {List.update_at(original, 0, &Map.put(&1, "organization_id", tenant!().org)),
+         "names a tenant"},
+        {List.update_at(original, 0, &Map.put(&1, "extra", true)), "unknown fields"},
+        {List.update_at(original, 0, &Map.put(&1, "tree", %{"commit" => "c", "id" => "d"})),
+         "is not one of this candidate's judge entries"}
+      ]
+
+      for {entries, expected} <- cases do
+        write_lines!(out, entries)
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ expected
+        nothing_ingested!(ctx)
+      end
+
+      File.write!(Path.join(out, "ledger.jsonl"), "{not json\n")
+      assert {:error, "ledger line 1 is not a JSON object"} = ingest(out, ctx)
+
+      # A file cut short in its last line: the cut line is not an entry.
+      whole = Enum.map_join(original, "", &(Jason.encode!(&1) <> "\n"))
+      File.write!(Path.join(out, "ledger.jsonl"), binary_part(whole, 0, byte_size(whole) - 40))
+      assert {:error, message} = ingest(out, ctx)
+      assert message =~ "is not a JSON object"
+      nothing_ingested!(ctx)
+
+      File.write!(Path.join(out, "ledger.jsonl"), "")
+      assert {:error, message} = ingest(out, ctx)
+      assert message =~ "lacks"
+      nothing_ingested!(ctx)
+
+      File.rm!(Path.join(out, "ledger.jsonl"))
+      assert {:error, message} = ingest(out, ctx)
+      assert message =~ "the ledger file is missing"
+      nothing_ingested!(ctx)
+
+      write_lines!(out, original)
+      assert {:ok, _} = ingest(out, ctx)
+      assert length(ledger_rows(ctx)) == length(original)
+    end
+
+    test "a write that fails leaves no entry imported, and the ingest does not report success",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+      entries = lines(out)
+      json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
+
+      # The candidate is already kept in the tenant, so the ingest fails after the ledger
+      # entries were recorded: the whole ingest is undone.
+      assert {:ok, _} =
+               Quality.ingest_certification_candidate(json, ctx.author.id, %{},
+                 actor: SystemActor.oban(),
+                 tenant: ctx.org
+               )
+
+      assert ledger_rows(ctx) == []
+      assert {:error, message} = ingest(out, ctx)
+      assert is_binary(message)
+      assert ledger_rows(ctx) == []
+
+      # An entry the ledger refuses, after valid ones were recorded in the same transaction.
+      assert {:ok, {:import, planned}} = LedgerImport.plan(out, json, ctx.org)
+      bad = Map.put(List.last(entries), "answer_kind", "not-a-kind")
+
+      assert {:error, _} =
+               AshEnterprise.Repo.transaction(fn ->
+                 case LedgerImport.record({:import, planned ++ [{0, bad}]}, ctx.org) do
+                   {:ok, _} -> :recorded
+                   {:error, message} -> AshEnterprise.Repo.rollback(message)
+                 end
+               end)
+
+      assert ledger_rows(ctx) == []
+    end
+
+    test "a tenant that is not an active organization is refused before anything is written",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+      flush_judge_calls()
+
+      deactivated = tenant!()
+
+      deactivated.org
+      |> organization!()
+      |> Ash.update!(%{}, action: :deactivate, authorize?: false)
+
+      archived = tenant!()
+      archived.org |> organization!() |> Ash.destroy!(authorize?: false)
+
+      for {tenant, refusal} <- [
+            {Ecto.UUID.generate(), "no organization"},
+            {"not-an-organization", "no organization"},
+            {deactivated.org, "is inactive"},
+            {archived.org, "no organization"}
+          ] do
+        compiled = Path.join(tmp, "out-#{System.unique_integer([:positive])}")
+        assert {:error, message} = compile(runs, compiled, tenant: tenant)
+        assert message =~ refusal
+        refute File.exists?(compiled)
+        refute_received {:judge_called, _, _}
+
+        assert {:error, message} = Certify.ingest(out, tenant: tenant, author_id: ctx.author.id)
+        assert message =~ refusal
+      end
+
+      for tenant <- [deactivated.org, archived.org] do
+        assert AshEnterprise.SystemOne.list_judgments!(authorize?: false, tenant: tenant) == []
+      end
+
+      # The task says so and exits 1.
+      Mix.shell(Mix.Shell.Process)
+      on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
+      tree = LeaverRuns.tree()
+      task_out = Path.join(tmp, "task-out")
+
+      assert catch_exit(
+               Mix.Tasks.AshEnterprise.Certify.Compile.run(
+                 ~w(--runs #{runs} --commit #{tree.commit} --tree #{tree.id} --out #{task_out} --tenant #{Ecto.UUID.generate()})
+               )
+             ) == {:shutdown, 1}
+
+      assert_received {:mix_shell, :error, ["CERTIFY_COMPILE_REFUSED no organization" <> _]}
+      refute File.exists?(task_out)
     end
 
     test "a candidate that does not verify is refused, and nothing is kept",
