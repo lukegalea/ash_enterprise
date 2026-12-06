@@ -476,6 +476,66 @@ step. Every value is redacted of token-shaped values before it is written
 (`AshJourneys.Manifest.Measurement`). Without `evidence: true` (the default) the
 manifest has none of these keys. Operated runs and the pseudo-locale never capture.
 
+### More than one app
+
+A journey module may walk more than one app (`AshJourneys.Journeys`'s `apps:`), such as
+an A2UI app and a second app with no A2UI, addressed by a DOM anchor manifest
+(`AshJourneys.Anchors.Dom`). The host describes each app other than the default one
+with `app/1` and opens its surfaces with `url/3`; the default app keeps `path/2`:
+
+```elixir
+@impl true
+def app(:main), do: nil
+
+def app(:second),
+  do: %{
+    origin: "https://second.test:4443",
+    api_origins: ["https://api.second.test:4443"],
+    graphql_paths: ["/graphql"],
+    ignore_https_errors: true,
+    backend: [backend: MyApp.E2E.SecondSpans]
+  }
+
+@impl true
+def url(:second, :item, %{item: item}), do: "https://second.test:4443/items/#{item.id}"
+```
+
+`AshBrowserTests.Journeys.Apps` documents the keys. Then, in a run:
+
+- each persona has one browser context for every app it walks. It signs in to the
+  default app through the host's `sign_in/3`, and to each other app through its persona
+  module's `sign_in/3` (`AshJourneys.Persona`), which puts that app's session into the
+  same context. An app with `ignore_https_errors: true` makes every persona's context
+  ignore certificate errors;
+- `open` on another app visits `url/3`, with the world's bindings and the records the
+  `open` names (`open :item, item: :item`). `click`, `fill … with:`, `select`,
+  `expect text:` and `expect row:` find their anchors through the app's provider: a
+  test id, or an ARIA role and its accessible name in the run's locale. A row is the
+  row anchor's element whose `key_attribute` holds the bound record's id;
+- after each `open` on a DOM app, every anchor the step acts on up to its first
+  `click` must render on the page, or the step fails naming each one that did not,
+  before anything acts;
+- every request a persona's context makes to an app's `api_origins` is captured
+  (`AshBrowserTests.Journeys.Requests`): from the network (a context route, which also
+  sends the request a `traceparent` and a `baggage` of
+  `journey.step=<step>,journey.run=<run>`), with a fallback to the page's own record of
+  its `fetch` and `XMLHttpRequest` calls for what the network side misses. Each step's
+  manifest entry records them in `requests`: app, method, route (ids as `:id` and
+  `:uuid`), GraphQL operation and type, status, duration and source;
+- `expect request:` waits for the step to make the request, answered below 400, and
+  records which node it matched. When the app names a `backend`, the server span for it
+  must be found under the trace id it carried (`Trace.graphql_operation/1`,
+  `Trace.http_server/1`);
+- `await visible: {kind, binding}, within: ms` asks the journey module's probe
+  (`AshJourneys.Probe`) until the record is visible, and records the measurement in the
+  step's `awaits`. A timeout errors the step: the system did not finish, which is not
+  a failed expectation.
+
+`use AshBrowserTests.Journeys, har: true` also writes the run's captured requests as a
+HAR file beside the manifest (`requests.har`, recorded in the manifest's `har` with its
+hash), redacted: methods, URLs with query values replaced, statuses and times, and no
+headers, cookies or bodies.
+
 ### Operated mode
 
 The same steps can walk a deployment that is already running, a deployment we

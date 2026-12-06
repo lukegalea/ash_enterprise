@@ -14,14 +14,36 @@ defmodule AshBrowserTests.Journeys.Host do
   journeys only in its own test suite leaves them out.
   """
 
-  @doc "The path that opens surface `surface`, for `open` and `expect lands_on:`."
+  @doc """
+  The path that opens surface `surface` of the default app, for `open` and
+  `expect lands_on:`. `bindings` are the world's records by binding name, and
+  the records the `open` names by its parameters' names.
+  """
   @callback path(surface :: atom(), bindings :: %{atom() => term()}) :: String.t()
+
+  @doc """
+  An app of a journey module with more than one app (`AshJourneys.Journeys`'s
+  `apps:`), as a run needs it: where it is served, its API origins, how its
+  spans are read. Required for every app a journey walks other than the
+  default one; the keys are `AshBrowserTests.Journeys.Apps`'s.
+  """
+  @callback app(app :: atom()) :: map()
+
+  @doc """
+  The URL that opens surface `surface` of app `app`, for `open` on an app other
+  than the default one (whose surfaces `path/2` opens). `bindings` are the
+  world's records by binding name, and the records the `open` names by its
+  parameters' names.
+  """
+  @callback url(app :: atom(), surface :: atom(), bindings :: %{atom() => term()}) :: String.t()
 
   @doc """
   Signs the browser session `conn` in as `actor`, the one
   `c:AshJourneys.Persona.actor/3` returned for the persona, and returns it. The
   persona's browser context already has the journey's locale
-  (`AshBrowserTests.Journeys.framing/1`).
+  (`AshBrowserTests.Journeys.framing/1`). This signs in to the default app; a
+  persona that walks another app is signed in to it by its persona module
+  (`c:AshJourneys.Persona.sign_in/3`), in the same browser context.
   """
   @callback sign_in(conn :: struct(), actor :: term(), context :: map()) :: struct()
 
@@ -201,7 +223,9 @@ defmodule AshBrowserTests.Journeys.Host do
               context :: map()
             ) :: {:ok, String.t()} | {:error, String.t()}
 
-  @optional_callbacks mask: 1,
+  @optional_callbacks app: 1,
+                      url: 3,
+                      mask: 1,
                       assert_audit: 3,
                       created: 2,
                       visible_data: 1,

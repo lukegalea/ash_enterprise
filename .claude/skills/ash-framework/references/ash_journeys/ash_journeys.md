@@ -74,3 +74,14 @@
 - When a pending journey verifies with "is ready to run: remove `pending`", remove `pending`, run it and approve it. Never keep it pending by adding a reference that does not exist.
 - A pending journey is never run, approved or published. A runner skips it with its reason and blockers (`AshJourneys.Pending.reason/1`, `Info.blockers/2`); a host projection refuses it with `AshJourneys.Pending.refusal/1`'s reason (`Lock.verify/6`'s `:pending`). Read pending from the IR with `AshJourneys.Pending`, never `ir["pending"]` yourself.
 - A world that can tell which records it can seed implements `supplies?/1`; then a binding it refuses fails a journey that is not pending at compile time.
+
+## More than one app
+
+- A module whose journeys walk more than one app gives `apps:` (each `[surfaces: registry, anchors: provider]`) and `default_app:` instead of `surfaces:`. Never give both. An app without `anchors:` is drawn with A2UI (`AshJourneys.Anchors.A2ui`).
+- Say which app a step walks with `step :name, as: :persona, in: :app do … end`. Leave `in:` out for the default app: a journey on the default app keeps the IR and hash it had before apps existed, so never write `in:` everywhere to be explicit.
+- On an app addressed by `AshJourneys.Anchors.Dom`, name anchors by their manifest id in `click`, `fill "anchor", with: value`, `select "anchor", option: value`, `expect text: {anchor, text}` and `expect row: {anchor, on: binding, text: [...]}`. Never write a CSS selector: it is a compile error. Add a missing anchor to the app (a `data-testid`, or a role and translation key) and to its manifest; never point at markup the manifest does not declare.
+- Keep the DOM manifest generated from the app's source and committed beside the journeys; it is valid against `priv/schemas/dom-anchors.schema.json` (`AshJourneys.Anchors.Dom.schema_path/0`). Give each anchor the `steps` that may name it, and a row anchor its `key_attribute`.
+- Wait for a cause with `await visible: {kind, binding}, within: ms`, answered by the host's `AshJourneys.Probe` (`probe:` option). Never wait with a sleep, or by retrying until the page changes. A timeout is an errored step, never a pass; raise `within` only for a real bound, and fix a stalled stage rather than hide it.
+- `expect request: {:graphql, operation, type}` or `{:http, method, "/route/:id"}` proves a step reached an app's API. It is evidence of the request only; prove server-side effects with `expect record:` or a trace.
+- Sign each persona in to each app with `c:AshJourneys.Persona.sign_in/3`, into the runner's one context per persona. Provision the accounts once with the seeded world; never create accounts per run.
+- Read a step's app from its IR with `AshJourneys.Info.step_app/2`, and an app's registry with `AshJourneys.Info.surface_registry/2`, never `ir["app"]` yourself.

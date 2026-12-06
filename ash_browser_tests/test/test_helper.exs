@@ -54,6 +54,9 @@ Application.put_env(
 
 {:ok, _} = Endpoint.start_link()
 
+# The second app the multi-app journeys walk, on a port of its own.
+:ok = AshBrowserTests.Fixture.SecondApp.start!()
+
 {:ok, _} =
   Oban.start_link(
     name: Oban,

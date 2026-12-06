@@ -74,6 +74,41 @@ defmodule AshBrowserTests.Trace do
   @spec job_consumer(keyword()) :: keyword()
   def job_consumer(filters \\ []), do: [kind: :consumer] ++ filters
 
+  @doc """
+  A span for one GraphQL operation, by the OpenTelemetry GraphQL attributes.
+  `operation:` filters on `graphql.operation.name`, `type:` on
+  `graphql.operation.type` (`:query`, `:mutation` or `:subscription`, or the
+  string).
+  """
+  @spec graphql_operation(keyword()) :: keyword()
+  def graphql_operation(filters \\ []) do
+    filters = Keyword.replace_lazy(filters, :type, &stringify/1)
+
+    [attribute: "graphql.operation.name"] ++
+      attribute_filters(filters,
+        operation: "graphql.operation.name",
+        type: "graphql.operation.type"
+      )
+  end
+
+  @doc """
+  An HTTP server span, by the OpenTelemetry HTTP attributes. `method:` filters on
+  `http.request.method` (written upper case), `route:` on `http.route`.
+  """
+  @spec http_server(keyword()) :: keyword()
+  def http_server(filters \\ []) do
+    filters = Keyword.replace_lazy(filters, :method, &(&1 |> stringify() |> upcase()))
+
+    [attribute: "http.request.method"] ++
+      attribute_filters(filters, method: "http.request.method", route: "http.route")
+  end
+
+  defp stringify(value) when is_atom(value), do: Atom.to_string(value)
+  defp stringify(value), do: value
+
+  defp upcase(value) when is_binary(value), do: String.upcase(value)
+  defp upcase(value), do: value
+
   defp attribute_filters(filters, known) do
     Enum.flat_map(filters, fn {key, value} = filter ->
       case Keyword.fetch(known, key) do
