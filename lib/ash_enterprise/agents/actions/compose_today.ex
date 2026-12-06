@@ -86,6 +86,7 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
              definition: definition,
              subject: brief,
              actor: context.actor,
+             execution_context: :live,
              tenant: context.tenant
            ) do
       {:ok,

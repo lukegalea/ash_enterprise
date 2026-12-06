@@ -764,6 +764,7 @@ defmodule AshEnterprise.Process.StandingGrantTest do
 
       own =
         AshBpmn.start_instance!(AshEnterprise.Bpmn,
+          execution_context: :live,
           definition: definition,
           subject: ctx.clinic.credential,
           actor: SystemActor.process(),

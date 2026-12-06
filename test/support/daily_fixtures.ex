@@ -419,6 +419,7 @@ defmodule AshEnterprise.Test.DailyFixtures do
       |> Ash.create!()
 
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       process: "morning.brief",
       subject: brief,
       actor: actor,

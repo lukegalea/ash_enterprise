@@ -87,6 +87,7 @@ defmodule AshEnterprise.MorningBriefTest do
 
     instance =
       AshBpmn.start_instance!(AshEnterprise.Bpmn,
+        execution_context: :live,
         process: "morning.brief",
         subject: brief,
         actor: user,

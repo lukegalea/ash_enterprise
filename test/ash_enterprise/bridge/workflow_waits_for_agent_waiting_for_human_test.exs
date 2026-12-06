@@ -263,6 +263,7 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
   # the nurse is the person it runs the agent as.
   defp start_instance(clinic, definition, credential) do
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       definition: definition,
       subject: credential,
       actor: SystemActor.process(),

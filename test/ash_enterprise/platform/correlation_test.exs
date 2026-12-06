@@ -80,6 +80,62 @@ defmodule AshEnterprise.Platform.CorrelationTest do
     end
   end
 
+  describe "the execution context" do
+    defp create_bu_in(name, org, context) do
+      BusinessUnit
+      |> Ash.Changeset.for_create(:create, %{name: name},
+        authorize?: false,
+        tenant: org,
+        actor: SystemActor.seed(),
+        context: context
+      )
+      |> Ash.create!()
+    end
+
+    test "a write by the platform's own action is stamped live", ctx do
+      [event] = ctx.org |> create_bu("Root") |> events_for()
+
+      assert event.metadata["execution_context"] == "live"
+    end
+
+    test "a write a process step makes carries the context the engine set, not live", ctx do
+      for context <- [:scenario, :eval, :shadow] do
+        bu = create_bu_in("Step #{context}", ctx.org, %{ash_bpmn: %{execution_context: context}})
+        [event] = events_for(bu)
+
+        assert event.metadata["execution_context"] == Atom.to_string(context)
+      end
+    end
+
+    test "a process step whose context is missing or unreadable is stamped with nothing", ctx do
+      # Not live by being unreadable: the audit explainer reads a missing stamp as "not
+      # recorded" (ADR 0080).
+      for {name, value} <- [
+            {"sandbox", :sandbox},
+            {"none", nil},
+            {"notloaded", %Ash.NotLoaded{field: :execution_context}},
+            {"forbidden", %Ash.ForbiddenField{field: :execution_context}}
+          ] do
+        bu = create_bu_in("Odd #{name}", ctx.org, %{ash_bpmn: %{execution_context: value}})
+        [event] = events_for(bu)
+
+        refute Map.has_key?(event.metadata, "execution_context")
+      end
+
+      bu = create_bu_in("No context key", ctx.org, %{ash_bpmn: %{trigger_depth: 1}})
+      refute Map.has_key?(hd(events_for(bu)).metadata, "execution_context")
+    end
+
+    test "a write that stamps a context of its own keeps it", ctx do
+      bu =
+        create_bu_in("Own", ctx.org, %{ash_events_metadata: %{"execution_context" => "scenario"}})
+
+      [event] = events_for(bu)
+
+      assert event.metadata["execution_context"] == "scenario"
+    end
+  end
+
   describe "explicit propagation" do
     test "with_correlation/2 joins work done in another scope", ctx do
       originating = Correlation.id()

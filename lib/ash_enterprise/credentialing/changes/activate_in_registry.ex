@@ -28,6 +28,7 @@ defmodule AshEnterprise.Credentialing.Changes.ActivateInRegistry do
 
   alias AshEnterprise.Credentialing.RegistryApi
   alias AshEnterprise.Faults
+  alias AshEnterprise.Integration.Operations.Live
   alias AshEnterprise.Lineage
   alias AshEnterprise.Platform.Correlation
 
@@ -45,7 +46,10 @@ defmodule AshEnterprise.Credentialing.Changes.ActivateInRegistry do
       disclosure_ref: credential.id
     }
 
-    opts = RegistryApi.governed_opts(context, changeset.context[:ash_agent])
+    opts =
+      context
+      |> RegistryApi.governed_opts(changeset.context[:ash_agent])
+      |> Live.opts()
 
     case RegistryApi.activate(arguments, opts) do
       {:ok, %{"id" => reference}} when is_binary(reference) ->
