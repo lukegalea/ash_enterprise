@@ -49,11 +49,6 @@ defmodule AshEnterprise.Legacy.UserViewMigrationTest do
 
   test "up, down and up again leave the view, the ledger function and the privileges as they were",
        %{migration: migration} do
-    # A later strangler migration (20261206075334) replaces the ledger function again, so a fully
-    # migrated database is not what this migration's `up` leaves. One round trip first makes the
-    # state its `up` writes the one compared against.
-    run!(migration, :down)
-    run!(migration, :up)
     before = snapshot()
 
     run!(migration, :down)
