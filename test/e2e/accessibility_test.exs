@@ -79,6 +79,9 @@ defmodule AshEnterpriseWeb.E2E.AccessibilityTest do
       conn,
       """
       (async () => {
+        // Let any in-flight LiveView patch settle, so the sweep reads a
+        // finished DOM rather than a mid-update one.
+        await new Promise((done) => setTimeout(done, 2000))
         #{axe}
         const results = await axe.run(document, {resultTypes: ["violations"]})
         return {
@@ -86,7 +89,7 @@ defmodule AshEnterpriseWeb.E2E.AccessibilityTest do
             id: v.id,
             impact: v.impact,
             help: v.help,
-            nodes: v.nodes.length
+            nodes: v.nodes.map((n) => n.html.slice(0, 160))
           })),
           rendered: document.body.innerText.includes(#{inspect(must_render)})
         }
@@ -104,6 +107,7 @@ defmodule AshEnterpriseWeb.E2E.AccessibilityTest do
 
     assert answer.rendered, "the sweep ran before #{path} drew its content"
 
+    IO.inspect(answer.violations, label: "axe violations (all)", limit: :infinity)
     blocking = Enum.filter(answer.violations, &(&1.impact in ["serious", "critical"]))
 
     assert blocking == [], """

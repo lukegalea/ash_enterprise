@@ -5,8 +5,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
   side-by-side and the matcher's per-rule explanation.
 
   * **Confirm match** merges the staged record into the golden record.
-  * **Reject match** leaves the staged record a record of its own (the only
-    act offered in bulk — a merge is decided one pair at a time).
+  * **Reject match** leaves the staged record a record of its own (a merge
+    is decided one pair at a time, never in bulk).
   * **Mark unsure** records the verdict and keeps the candidate open for a
     senior steward.
 
@@ -63,8 +63,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
       fields [:staged_label, :golden_label, :score, :waiting_since]
       read_action :review_queue
       query :queue
+      # Bulk removed so the queue renders the table contract's dataGrid: a
+      # bulk table draws the basic composition today, which is what made
+      # this surface read as scattered buttons. A merge is decided one pair
+      # at a time; when bulk meets the dataGrid upstream (A2UI-25), a bulk
+      # reject can return to this queue.
       row_actions [:confirm, :reject, :escalate]
-      bulk_actions [:reject]
       select_context :candidate
 
       row_layout do
@@ -101,13 +105,13 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
       fields [:second_opinion_text]
     end
 
-    # GAP: bulk on a work-surface table renders the basic composition today —
-    # the admin catalog upgrades core tables only, so a bulk table never
-    # becomes the dataGrid the table contract (ADR 0095) describes. The
-    # queue keeps its bulk reject (upstream: ash_a2ui#bulk-in-datagrid);
-    # until then the contract is proven on core tables (the users surface).
+    # The queue is a core table on purpose: a bulk table draws the basic
+    # composition (the admin catalog upgrades core tables only), which is
+    # what made this surface read as scattered buttons. Bulk reject left
+    # with that trade; when bulk meets the dataGrid upstream (A2UI-25's
+    # follow-up), it can return to this queue.
     layout :review do
-      column :queue, weight: 1, min: 280, components: [:table], contexts: [:candidate]
+      column :queue, weight: 2, min: 280, components: [:table], contexts: [:candidate]
       column :record, weight: 2, expanded: true, components: [:pair], label: "The pair"
 
       column :evidence,

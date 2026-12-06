@@ -106,6 +106,14 @@ defmodule AshEnterpriseWeb.A2ui.UserUI do
       fields [:email, :lifecycle_status, :created_on, :manager, :reports]
     end
 
+    # Record inspector (ADR 0091): the detail sits beside the list, not below
+    # it. Selecting a row puts the person in the address; at phone width the
+    # selection activates the record tab, and the list tab returns.
+    layout :directory do
+      column :list, weight: 4, components: [:table]
+      column :record, weight: 2, min: 320, expanded: true, components: [:user_detail], label: "Record"
+    end
+
     field :manager do
       label "Manager"
       link :manager

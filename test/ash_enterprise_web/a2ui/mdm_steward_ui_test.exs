@@ -2,11 +2,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
   @moduledoc """
   The steward queue (`MdmStewardUI`) driven through ash_a2ui's own handler,
   as the people who click it: the queue and its staged-vs-golden diff read
-  under the reader's policies, the three verdicts, bulk reject (and only
-  reject), and the refusals — a person without the update grant cannot
-  confirm or bulk-reject, a person without a read grant sees nothing, and a
-  candidate whose golden the reader may not read is neither listed, opened
-  nor confirmable.
+  under the reader's policies, the three verdicts and the refusals — a
+  person without the update grant cannot confirm, a person without a read
+  grant sees nothing, and a candidate whose golden the reader may not read
+  is neither listed, opened nor confirmable. The queue is a core table (the
+  table contract's dataGrid), so it declares no bulk action: a bulk table
+  renders the basic composition, and a merge is decided one pair at a time.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -99,18 +100,6 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
     )
   end
 
-  defp bulk(person, action, candidates) do
-    AshA2ui.ActionHandler.handle(
-      MdmStewardUI,
-      AshEnterprise.A2uiMessage.ash_action(MdmStewardUI, "bulk_invoke", %{
-        "action" => action,
-        "component" => "table",
-        "records" => Enum.map(candidates, &%{"id" => &1.id, "_selected" => true})
-      }),
-      actor: person.actor,
-      tenant: person.tenant
-    )
-  end
 
   # A steward who may read the queue, the staged rows and the goldens they
   # own (Person is owner-only), but holds no update grant on the candidates.
@@ -292,43 +281,6 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
 
       assert reload(candidate, admin.tenant).status == :pending
       assert reload(candidate, admin.tenant).human_verdict_ref == nil
-    end
-  end
-
-  describe "bulk" do
-    test "Reject match runs over a selection", %{admin: admin} do
-      candidates = [candidate!(admin, "Ann Dup"), candidate!(admin, "Bob Dup")]
-
-      assert {:ok, _messages} = bulk(admin, "reject", candidates)
-
-      assert Enum.map(candidates, &reload(&1, admin.tenant).status) == [:rejected, :rejected]
-    end
-
-    test "is offered for reject only: no bulk confirm, no bulk unsure", %{admin: admin} do
-      candidates = [candidate!(admin, "Ann Dup"), candidate!(admin, "Bob Dup")]
-
-      for action <- ["confirm", "escalate"] do
-        assert {:error, _messages} = bulk(admin, action, candidates)
-      end
-
-      assert Enum.map(candidates, &reload(&1, admin.tenant).status) == [:pending, :pending]
-      assert Enum.all?(candidates, &(reload(&1, admin.tenant).human_verdict_ref == nil))
-    end
-
-    test "a person without the update grant cannot bulk-reject", %{admin: admin} do
-      candidates = [candidate!(admin, "Ann Dup"), candidate!(admin, "Bob Dup")]
-      reader = reader!(admin)
-
-      assert {:error, _messages} = bulk(reader, "reject", candidates)
-      assert Enum.map(candidates, &reload(&1, admin.tenant).status) == [:pending, :pending]
-    end
-
-    test "ids the reader cannot read are refused, never acted on", %{admin: admin} do
-      candidate = candidate!(admin, "Ann Dup")
-      stranger = member!(admin, "No grants", [])
-
-      assert {:error, _messages} = bulk(stranger, "reject", [candidate])
-      assert reload(candidate, admin.tenant).status == :pending
     end
   end
 
