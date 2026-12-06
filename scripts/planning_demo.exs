@@ -12,11 +12,18 @@ defmodule PlanningDemo do
   require Ash.Query
 
   alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Canonical.Task
+  alias AshEnterprise.Credentialing
+  alias AshEnterprise.Credentialing.Credential
+  alias AshEnterprise.Execution
+  alias AshEnterprise.Execution.Approval
   alias AshEnterprise.Planning
   alias AshEnterprise.Planning.DemoData
   alias AshEnterprise.Platform.DemoTenant
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Provenance
+  alias AshEnterprise.Security.ActorContext
 
   @preview [:preview_status, :preview_schedules, :preview_unschedules]
 
@@ -40,6 +47,7 @@ defmodule PlanningDemo do
     preview_counts!(people, tenant, handles)
     stale_refusal!(people, tenant, handles)
     why_to_snapshot_inputs!(people, tenant, handles)
+    why_names_the_outbound_call!(people, tenant, admin)
   end
 
   # --- steps ---------------------------------------------------------------------------------
@@ -277,6 +285,161 @@ defmodule PlanningDemo do
       "why: a planned time names its candidate, model plan and context, and one used step per snapshot input; the outsider learns nothing"
     )
   end
+
+  # Demo step 5: a value a provider wrote names the outbound call that returned it. The
+  # coordinator asks for a credential's activation, a committee member approves it, the
+  # governed act calls the registry (the demo's in-process fake) and records its reference with
+  # the call's own id; the explanation of the reference names that call and the write.
+  defp why_names_the_outbound_call!(people, tenant, admin) do
+    clinic = Credentialing.DemoData.populate(tenant)
+    credential = Enum.find(clinic.credentials, &(&1.number == "DEMO-PT-0001"))
+    activate = "AshEnterprise.Credentialing.Credential.activate_credential"
+    as_person = fn user -> [actor: person(user, tenant), tenant: tenant] end
+    oban = [actor: SystemActor.oban(), tenant: tenant]
+
+    expect!(
+      is_nil(credential.registry_reference) and is_nil(credential.registry_call_id),
+      "the credential starts with no registry reference and no call",
+      nil,
+      {credential.registry_reference, credential.registry_call_id}
+    )
+
+    row =
+      Execution.invoke!(
+        activate,
+        %{"id" => credential.id},
+        %{key: "planning-demo:activate:#{credential.id}"},
+        as_person.(clinic.coordinator)
+      )
+
+    expect!(
+      row.status == :awaiting_approval,
+      "the request waits for a second person",
+      :awaiting_approval,
+      row.status
+    )
+
+    task =
+      HumanTask
+      |> Ash.Query.filter(subject_id == ^row.id and node_id == ^Approval.key())
+      |> Ash.read_one!(authorize?: false, tenant: tenant)
+
+    HumanTask
+    |> Ash.ActionInput.for_action(
+      :approve,
+      %{record_id: task.id},
+      as_person.(hd(clinic.committee))
+    )
+    |> Ash.run_action!()
+
+    Execution.apply_invocation_decision!(row, oban)
+    settled = await_invocation!(row.id, oban)
+
+    expect!(
+      settled.status == :succeeded,
+      "the governed activation ran and succeeded",
+      :succeeded,
+      settled.status
+    )
+
+    activated = Ash.get!(Credential, credential.id, authorize?: false, tenant: tenant)
+
+    expect!(
+      is_binary(activated.registry_reference) and is_binary(activated.registry_call_id),
+      "the credential records the registry's reference and the call's own id",
+      :both,
+      {activated.registry_reference, activated.registry_call_id}
+    )
+
+    address = "#{Provenance.base()}/credential/#{credential.id}#registry_reference"
+
+    {:ok, %{explanation: explanation}} =
+      Provenance.explain(address, actor: person(clinic.coordinator, tenant), tenant: tenant)
+
+    [call | _] = explanation.steps
+
+    expect!(
+      call.relation == :was_generated_by and
+        call.activity == "operation_call:" <> activated.registry_call_id,
+      "the first step is the outbound call, by its own id",
+      "operation_call:" <> activated.registry_call_id,
+      call.activity
+    )
+
+    expect!(
+      call.summary =~ "credential_registry activate call",
+      "it names the provider and the operation",
+      "credential_registry activate call",
+      call.summary
+    )
+
+    # The coordinator may not read the audit log: the call is named, the event is not.
+    refute!(
+      Enum.any?(explanation.steps, &audit_step?/1),
+      "a reader without the audit grant is not shown the audit event"
+    )
+
+    # A person who may read it is also shown the write that recorded the reference.
+    {:ok, %{explanation: audited}} =
+      Provenance.explain(address, actor: person(admin, tenant), tenant: tenant)
+
+    expect!(
+      Enum.any?(audited.steps, &audit_step?/1),
+      "the write that recorded it follows, as an audit event",
+      :an_audit_step,
+      Enum.map(audited.steps, & &1.activity)
+    )
+
+    expect!(
+      hd(audited.steps).activity == call.activity,
+      "the audited answer names the same call",
+      call.activity,
+      hd(audited.steps).activity
+    )
+
+    shown = inspect(explanation) <> inspect(audited)
+
+    refute!(
+      shown =~ credential.number,
+      "the answer carries not the licence number the registry was sent"
+    )
+
+    outsider =
+      Provenance.explain("#{Provenance.base()}/credential/#{credential.id}#registry_reference",
+        actor: people.outsider,
+        tenant: tenant
+      )
+
+    refute!(
+      inspect(outsider) =~ activated.registry_call_id,
+      "a person with no credential grant learns nothing of the call"
+    )
+
+    pass(
+      "why: a registry reference names the outbound call that returned it, and the write that recorded it; the outsider learns nothing"
+    )
+  end
+
+  # Waits for the execution job (this VM's queue, or the instance's) to settle the row.
+  defp await_invocation!(id, opts) do
+    _ = Oban.drain_queue(queue: :execution)
+
+    Enum.reduce_while(1..60, nil, fn _, _ ->
+      row = Execution.get_invocation!(id, opts)
+
+      if row.status in [:ready, :running, :executing] do
+        Process.sleep(500)
+        {:cont, row}
+      else
+        {:halt, row}
+      end
+    end)
+  end
+
+  defp audit_step?(step),
+    do: is_binary(step.activity) and String.starts_with?(step.activity, "audit_event:")
+
+  defp person(user, tenant), do: ActorContext.attach(user, ActorContext.build(user, tenant: tenant))
 
   # --- plumbing ------------------------------------------------------------------------------
 

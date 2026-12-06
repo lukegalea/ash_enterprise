@@ -182,6 +182,16 @@ defmodule AshEnterprise.Credentialing.Credential do
       description "The registry's reference for the activation."
     end
 
+    attribute :registry_call_id, :uuid do
+      public? false
+
+      description """
+      The correlation id of the outbound call that wrote `registry_reference`: the call's own
+      id (`AshOperations`' `meta.correlation_id`), never read from the call's payload. It is
+      not personal data. What explains the reference joins on it (ADR 0078).
+      """
+    end
+
     attribute :activated_at, :utc_datetime_usec do
       public? true
     end

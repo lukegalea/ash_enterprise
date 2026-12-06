@@ -13,7 +13,7 @@ defmodule AshEnterprise.Provenance.Registry do
   ontology-facade explainer for a resource that carries `AshStrangler.Facade`,
   then the derived-value explainer, the audit explainer and the record columns.
   Package explainers (judged facts, a person's folded MDM values, a match
-  candidate's score and a task's planned schedule) are the `@package_explainers` list. A facade needs no entry of its own to be explained,
+  candidate's score, a task's planned schedule and a provider-written reference) are the `@package_explainers` list. A facade needs no entry of its own to be explained,
   only a type token in `@pairs`. The MDM records an explanation names (a
   statement and the source, landing and staged rows behind it) have tokens of
   their own, so an address the answer gives can be followed.
@@ -69,7 +69,9 @@ defmodule AshEnterprise.Provenance.Registry do
     {AshEnterprise.Canonical.Task, :scheduled_start_at,
      AshEnterprise.Provenance.Explainers.PlannedSchedule},
     {AshEnterprise.Canonical.Task, :scheduled_end_at,
-     AshEnterprise.Provenance.Explainers.PlannedSchedule}
+     AshEnterprise.Provenance.Explainers.PlannedSchedule},
+    {AshEnterprise.Credentialing.Credential, :registry_reference,
+     AshEnterprise.Provenance.Explainers.ProviderWrite}
   ]
 
   @doc "The resource a type token addresses."
