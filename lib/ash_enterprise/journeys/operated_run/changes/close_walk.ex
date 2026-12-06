@@ -13,8 +13,10 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk do
       with that key;
     * it is about the record the run bound as that task's subject, or about an occurrence
       of that record, as the proof finds it (`AshEnterprise.Journeys.ProcessTasks.instances/4`);
-    * it started at or after the run's begin, and before the begin of any later run in the
-      tenant;
+    * it started inside the run: at or after its begin and before its finish. A later run
+      begins only after this one finished, so none of its instances is this run's; and an
+      instance started after the finish (the same record offboarded again, by anyone) is
+      not the walk's, however often the cleanup runs;
     * it is still `:running`.
 
   Each is cancelled through `AshBpmn.cancel_instance/2` as the run's administrator persona,
@@ -48,8 +50,6 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk do
   """
 
   use Ash.Resource.Change
-
-  require Ash.Query
 
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Journeys.{OperatedProof, OperatedRun, OperatedTenant, ProcessTasks}
@@ -117,14 +117,12 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk do
   defp walk(%{begun_at: %DateTime{}, organization_id: tenant} = run) when is_binary(tenant) do
     case Map.fetch(OperatedTenant.journeys(), run.journey) do
       {:ok, %{ir: ir}} ->
-        before = next_begin(run)
-
         ir
         |> OperatedProof.expected_tasks()
         |> Enum.map(fn {_step, task} -> {task["process"], task["subject"]} end)
         |> Enum.uniq()
         |> Enum.reduce({[], []}, fn {process, subject}, {instances, unclosed} ->
-          {found, missing} = task_instances(run, process, subject, before)
+          {found, missing} = task_instances(run, process, subject)
           {instances ++ found, unclosed ++ missing}
         end)
 
@@ -135,13 +133,13 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk do
 
   defp walk(_run), do: {[], []}
 
-  defp task_instances(run, process, subject, before) do
+  defp task_instances(run, process, subject) do
     case subject(run, subject) do
       {:ok, record} ->
         found =
           ProcessTasks.instances(process, record, run.organization_id,
             since: run.begun_at,
-            before: before,
+            before: run.finished_at,
             status: :running
           )
 
@@ -162,19 +160,6 @@ defmodule AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk do
       {:ok, user}
     else
       _missing -> :error
-    end
-  end
-
-  # A later run's walk starts its own instances; none of them is this run's.
-  defp next_begin(run) do
-    OperatedRun
-    |> Ash.Query.filter(id != ^run.id and begun_at > ^run.begun_at)
-    |> Ash.Query.sort(begun_at: :asc)
-    |> Ash.Query.limit(1)
-    |> Ash.read_one!(tenant: run.organization_id, authorize?: false)
-    |> case do
-      nil -> nil
-      later -> later.begun_at
     end
   end
 
