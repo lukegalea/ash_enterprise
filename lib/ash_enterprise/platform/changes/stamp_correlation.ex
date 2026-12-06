@@ -22,6 +22,14 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
   (`Correlation.with_trigger_depth/2`); and, for a governed invocation executed later by
   another worker, the instance its `bpmn:<instance>:<token>:<node>` key names.
 
+  It also stamps the execution context the write ran in (ADR 0080), as `execution_context`: the
+  context the writing process step carries (`context.ash_bpmn.execution_context`), nothing for a
+  process step whose context is missing or not one of the four (it reads as not recorded, never
+  as live), and `"live"` for the platform's own actions, which are live work. A
+  process a subscription starts from this write reads the stamp
+  (`AshBpmn.ExecutionContext`), and the audit explainer reports it. A write that stamps a
+  context of its own (an applied plan's) keeps it, as every key of existing metadata does.
+
   It also stamps the write's tenant, which is what makes a per-tenant audit trail
   possible at all — `AshEnterprise.Audit.EventLog`'s chain trigger lifts it back
   out into a real, indexed `organization_id` column, and
@@ -49,6 +57,7 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
       |> put_tenant(changeset.tenant)
       |> put_invocation(changeset.context)
       |> put_trigger_depth(changeset.context, changeset.tenant)
+      |> put_execution_context(changeset.context)
       |> Map.merge(existing)
 
     changeset
@@ -108,6 +117,21 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
   end
 
   defp put_trigger_depth(metadata, _context, _tenant), do: metadata
+
+  # A write a process step makes carries the context its instance runs in, so a subscription
+  # never starts a live process from a scenario's write. A step whose context is missing or not
+  # one of the four is stamped with nothing, which reads as "not recorded": it is never made
+  # live by being unreadable. Anything that is not a process step is this application's own
+  # action, which is live work.
+  defp put_execution_context(metadata, %{ash_bpmn: %{} = bpmn}) do
+    case AshBpmn.ExecutionContext.cast(Map.get(bpmn, :execution_context)) do
+      {:ok, context} -> Map.put(metadata, "execution_context", Atom.to_string(context))
+      {:error, _problem} -> metadata
+    end
+  end
+
+  defp put_execution_context(metadata, _context),
+    do: Map.put(metadata, "execution_context", "live")
 
   # Temporal safety (AST-149, the earlier audit's judgment carried to the
   # SystemOne facts host): pure changeset-context plumbing — the

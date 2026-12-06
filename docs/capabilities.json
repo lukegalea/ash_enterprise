@@ -31,7 +31,7 @@
   "pins": [
     {
       "dep": "ash_bpmn",
-      "lock": "84cbff99e125f3543f5787f627c52d59a9a2e62a"
+      "lock": "1f72b8768161cf2a5cbfbbc5bd7fed1c875af248"
     },
     {
       "dep": "ash_oban",
@@ -605,15 +605,17 @@
       "area": "enterprise",
       "capability": "Where a value came from",
       "status": "partial",
-      "summary": "Any value a person can read can be asked to explain itself: PROV-DM steps and typed gaps, read as that person, where a hidden value is masked, an unreadable source is a gap with no identifier, the assistant names no person to a caller outside the zone, and a golden person's name and email and a match's score explain themselves from their statements and rule set, showing no competitor's value and no compared value.",
-      "gap": "Explainers for planning, the ledger and strangler observations, and the ledger and signature integrity anchors, are not built (ADR 0078, 2026-11-30 amendments).",
+      "summary": "Any value a person can read can be asked to explain itself: PROV-DM steps and typed gaps, read as that person, where a hidden value is masked, an unreadable source is a gap with no identifier, the assistant names no person to a caller outside the zone, a golden person's name and email and a match's score explain themselves from their statements and rule set, showing no competitor's value and no compared value, an applied plan's schedule explains itself down to the snapshot's inputs, and a provider-written reference names the outbound call that returned it.",
+      "gap": "Explainers for the ledger and strangler observations, and the ledger and signature integrity anchors, are not built (ADR 0078, 2026-11-30 amendments).",
       "deps": [],
       "tests": [
         {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a title a person set names the write, its actor and its correlation id"},
         {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a writer the reader may not read is a person, never an id"},
         {"file": "test/ash_enterprise_web/mcp_explain_test.exs", "test": "a caller with no in-zone agent run is told only that a person acted"},
         {"file": "test/ash_enterprise/provenance/golden_value_test.exs", "test": "a merged record the reader cannot read lost: answered, with one unreadable gap"},
-        {"file": "test/ash_enterprise/provenance/match_score_test.exs", "test": "a golden the reader cannot read hides the candidate: not found, like no candidate"}
+        {"file": "test/ash_enterprise/provenance/match_score_test.exs", "test": "a golden the reader cannot read hides the candidate: not found, like no candidate"},
+        {"file": "test/ash_enterprise/provenance/provider_write_test.exs", "test": "names the call that returned it, by the id the call carried"},
+        {"file": "test/ash_enterprise/provenance/provider_write_test.exs", "test": "a reader without the credential grants learns nothing of the call"}
       ]
     },
     {
@@ -632,6 +634,35 @@
         {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "a viewer reads the rows the source would give them, and no others"},
         {"file": "test/ash_enterprise/platform/facade_profile_test.exs", "test": "finishing a work item completes the source task: one audit row, on the source"},
         {"file": "test/ash_enterprise/provenance/facade_test.exs", "test": "is derived from the source value, which the source's own explainers then answer"}
+      ]
+    },
+    {
+      "id": "execution-context",
+      "area": "enterprise",
+      "capability": "Only live work has effects",
+      "status": "partial",
+      "summary": "Every act carries one of four execution contexts, stated where live work starts and never from input. A process instance and a declared operation call reach a provider only in the live context: any other context answers from a declared stub or is refused, and a missing, unknown or unreadable context is refused, never taken for live. The platform stamps the context on every audit write, and a call refused for it is denied and never retried.",
+      "gap": "Only the process engine and declared operations refuse outside the live context here; a shadow banding records its band and still materialises a fact (ADR 0080, 2026-12-06 amendment).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/platform/correlation_test.exs", "test": "a write by the platform's own action is stamped live"},
+        {"file": "test/ash_enterprise/platform/correlation_test.exs", "test": "a process step whose context is missing or unreadable is stamped with nothing"},
+        {"file": "test/ash_enterprise/provenance/explain_test.exs", "test": "a context the write stamped that is not one of the four reads as not recorded, never live"},
+        {"file": "test/ash_enterprise/integration/operations_failure_class_test.exs", "test": "a call refused for its execution context is denied with its code, never retried"}
+      ]
+    },
+    {
+      "id": "planning-preview",
+      "area": "enterprise",
+      "capability": "A plan is previewed before it is applied",
+      "status": "partial",
+      "summary": "A planning candidate says how many times an apply would schedule and unschedule, from the snapshot it was planned from and without writing anything; a source that moved since the snapshot reads as stale with no counts, and the apply is refused. An applied time carries its candidate, its snapshot digest and its execution context, and explains itself down to the snapshot's inputs.",
+      "gap": "The preview is counts, not the edits themselves: the edit set in the review packet, and a candidate-conditioned what-if on the roster plan, are not built (ADR 0082).",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/planning/planned_schedule_test.exs", "test": "loading the preview, however often, writes nothing: no event, no row, no change"},
+        {"file": "test/ash_enterprise/planning/planned_schedule_test.exs", "test": "a source that moved since the snapshot reads as stale, without counts"},
+        {"file": "test/ash_enterprise/planning/planned_schedule_test.exs", "test": "every task the apply placed carries the candidate, the snapshot and the context"}
       ]
     }
   ]

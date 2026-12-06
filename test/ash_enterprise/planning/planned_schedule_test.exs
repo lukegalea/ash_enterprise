@@ -120,6 +120,40 @@ defmodule AshEnterprise.Planning.PlannedScheduleTest do
                )
     end
 
+    test "loading the preview, however often, writes nothing: no event, no row, no change", ctx do
+      tenant = ctx.w.aopts[:tenant]
+
+      footprint = fn ->
+        candidate = Planning.get_planning_candidate!(ctx.candidate.id, ctx.w.aopts)
+
+        %{
+          events: Ash.count!(AshEnterprise.Audit.EventLog, authorize?: false, tenant: tenant),
+          planning:
+            for resource <- [
+                  Planning.Run,
+                  Planning.Candidate,
+                  Planning.CheckResult,
+                  Planning.Binding,
+                  Planning.ModelVersion
+                ] do
+              {resource, Ash.count!(resource, authorize?: false, tenant: tenant)}
+            end,
+          tasks:
+            Task.read!(ctx.w.aopts) |> Enum.map(&{&1.id, &1.scheduled_start_at, &1.modified_on}),
+          candidate:
+            Map.take(candidate, [:disposition, :freshness, :version_number, :modified_on])
+        }
+      end
+
+      before = footprint.()
+
+      for _ <- 1..3 do
+        assert %{preview_status: :ready} = preview(ctx.w, ctx.candidate)
+      end
+
+      assert footprint.() == before
+    end
+
     test "a current candidate counts what the apply would write, and writes nothing", ctx do
       assert %{preview_status: :ready, preview_schedules: 2, preview_unschedules: 0} =
                preview(ctx.w, ctx.candidate)

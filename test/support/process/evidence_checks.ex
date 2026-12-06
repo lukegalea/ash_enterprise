@@ -77,6 +77,7 @@ defmodule AshEnterprise.Test.Process.EvidenceChecks do
   """
   def start!(clinic, definition, starter \\ nil) do
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
+      execution_context: :live,
       definition: definition,
       subject: clinic.credential,
       actor: SystemActor.process(),
