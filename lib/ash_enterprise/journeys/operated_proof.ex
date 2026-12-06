@@ -502,7 +502,12 @@ defmodule AshEnterprise.Journeys.OperatedProof do
   defp kind_after(step, acted),
     do: if(MapSet.member?(acted, step), do: :contradicted, else: :incomplete)
 
-  defp expected_tasks(ir) do
+  @doc """
+  The process tasks `ir` expects, as `[{step, task}]` in the declared order: each `task` is
+  the step's `expect task:` entry, with its `"process"`, `"task"`, `"state"` and `"subject"`.
+  """
+  @spec expected_tasks(map()) :: [{String.t(), map()}]
+  def expected_tasks(ir) do
     for step <- ir["steps"],
         %{"type" => "task"} = task <- step["body"],
         do: {step["name"], task}

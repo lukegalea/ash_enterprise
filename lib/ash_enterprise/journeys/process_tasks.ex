@@ -124,7 +124,15 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
     end
   end
 
-  defp instance(process, %{id: subject_id}, tenant, since) do
+  @doc """
+  Every instance of process `process` about `subject` (a record with an `id`) in organization
+  `tenant`, found as `state/4` finds one, oldest first: under a definition with that key,
+  with the subject, or an occurrence about it, as its subject. Options: `:since` and
+  `:before` (`DateTime`s) count only instances started at or after `since` and strictly
+  before `before`; `:status` only instances in that status. Read, never made.
+  """
+  @spec instances(String.t(), map(), String.t(), keyword()) :: [Instance.t()]
+  def instances(process, %{id: subject_id}, tenant, opts \\ []) do
     definitions =
       Definition
       |> Ash.Query.filter(key == ^process)
@@ -143,8 +151,16 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
     |> Ash.Query.filter(
       subject_id in ^[subject_id | occurrences] and definition_id in ^definitions
     )
-    |> started_since(since)
+    |> started_since(opts[:since])
+    |> started_before(opts[:before])
+    |> in_status(opts[:status])
+    |> Ash.Query.sort(inserted_at: :asc, id: :asc)
     |> Ash.read!(authorize?: false, tenant: tenant)
+  end
+
+  defp instance(process, %{id: subject_id} = subject, tenant, since) do
+    process
+    |> instances(subject, tenant, since: since)
     |> case do
       [instance] ->
         {:ok, instance}
@@ -161,6 +177,12 @@ defmodule AshEnterprise.Journeys.ProcessTasks do
 
   defp started_since(query, nil), do: query
   defp started_since(query, since), do: Ash.Query.filter(query, inserted_at >= ^since)
+
+  defp started_before(query, nil), do: query
+  defp started_before(query, before), do: Ash.Query.filter(query, inserted_at < ^before)
+
+  defp in_status(query, nil), do: query
+  defp in_status(query, status), do: Ash.Query.filter(query, status == ^status)
 
   defp since_text(nil), do: ""
   defp since_text(since), do: " since #{DateTime.to_iso8601(since)}"
