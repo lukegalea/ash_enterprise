@@ -171,7 +171,16 @@ defmodule AshEnterprise.Agents.Today do
   # nothing to review (or nothing the reader may decide).
   defp people_rows(opts) do
     case AshEnterprise.Mdm.People.review_count(opts) do
-      {:ok, n} when n > 0 ->
+      {:ok, 1} ->
+        [
+          %{
+            signal: "People",
+            value: "1 pair may be the same person — review",
+            count: 1
+          }
+        ]
+
+      {:ok, n} when n > 1 ->
         [
           %{
             signal: "People",
