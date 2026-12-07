@@ -35,6 +35,13 @@ Before the first test run, do the pre-flight:
   a full disk has crashed both the cluster and the runs that depended on it.
 - **Deps.** If `mix.lock` changed since the worktree was seeded, run `mix deps.get`.
 
+The pre-commit hook (`scripts/mix-format-hook.sh`) formats the staged Elixir files inside devenv, in the
+worktree being committed, using that worktree's `deps/` and `_build/`. It refuses the commit for an
+unformatted file, a failing `mix format` (a dependency that does not compile, a stale lock: run
+`mix deps.get`) or one that does not finish within `MIX_FORMAT_HOOK_TIMEOUT` seconds (default 600). It
+skips, saying formatting was NOT checked, only when devenv or `deps/` is missing. A syntax error is not
+caught by it (Spark.Formatter returns a file it cannot parse unchanged); compiling catches that.
+
 ## 2. Run the local checks, not the whole suite
 
 ```bash
