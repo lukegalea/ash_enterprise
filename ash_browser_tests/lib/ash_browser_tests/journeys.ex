@@ -197,8 +197,15 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       * a persona signs in to the default app through
         `c:AshBrowserTests.Journeys.Host.sign_in/3`, and to each other app it
-        walks through `c:AshJourneys.Persona.sign_in/3`, in the same context;
-      * `open` on another app visits `c:AshBrowserTests.Journeys.Host.url/3`;
+        walks through `c:AshJourneys.Persona.sign_in/3`, in the same context,
+        except on an app that names a session provider
+        (`AshBrowserTests.Journeys.SessionProvider`): its session is installed
+        instead, asked for again before each step once it is about to expire,
+        and every value of it is scrubbed from all the run writes;
+      * `open` on another app visits `c:AshBrowserTests.Journeys.Host.url/3`,
+        through the app's boot gate, cookie wait, in-app navigation and bounded
+        retries when it declares them (`AshBrowserTests.Journeys.Navigation`);
+        a step that passed with a retry is flaky, never evidence;
         `click`, `fill … with:`, `select`, `expect text:` and `expect row:` find
         their anchors through the app's provider
         (`c:AshJourneys.AnchorProvider.locator/4`). After each `open` on a DOM app,
@@ -212,6 +219,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       * `await` asks the journey module's probe (`AshJourneys.Probe.await/7`) and
         records each measurement in the step's `awaits`; one that times out
         errors the step.
+
+    Every step that fails or errors, on any app, records its failure snapshot
+    (`AshBrowserTests.Journeys.FailureSnapshot`): a screenshot, the page's
+    accessibility snapshot and its path, each unmeasured as `no_page` when there
+    is no page to read.
 
     `har: true` (off by default) writes the captured requests beside the manifest
     as a redacted HAR file, recorded in the manifest's `har`.
@@ -250,7 +262,11 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias AshBrowserTests.Journeys.Apps
     alias AshBrowserTests.Journeys.Candidates
     alias AshBrowserTests.Journeys.Evidence
+    alias AshBrowserTests.Journeys.FailureSnapshot
+    alias AshBrowserTests.Journeys.Navigation
     alias AshBrowserTests.Journeys.Requests
+    alias AshBrowserTests.Journeys.Secrets
+    alias AshBrowserTests.Journeys.Session
     alias AshBrowserTests.Journeys.Tours
     alias AshBrowserTests.Journeys.Untranslated
     alias AshBrowserTests.Ledger
@@ -986,6 +1002,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         left: %{},
         texts: nil,
         tours: nil,
+        sessions: %{},
+        secrets: [],
+        booted: MapSet.new(),
         tree: nil,
         stack: nil,
         started_at: nil,
@@ -1009,8 +1028,17 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       run = run |> resolve!() |> tours!()
       bindings = seed!(run)
       run = %{run | bindings: bindings}
-      {conns, captures, requests} = sign_in_personas(run)
-      {:ok, %{run | conns: conns, captures: captures, requests: requests}}
+      {conns, captures, requests, sessions} = sign_in_personas(run)
+
+      {:ok,
+       %{
+         run
+         | conns: conns,
+           captures: captures,
+           requests: requests,
+           sessions: sessions,
+           secrets: sessions |> Map.values() |> Enum.flat_map(&Session.secrets(&1.session))
+       }}
     rescue
       error -> {:error, error, __STACKTRACE__}
     end
@@ -1139,6 +1167,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       personas = Info.persona_module(module)
       https? = Apps.ignore_https_errors?(run.apps)
       context = if https?, do: ignoring_https_errors(run.context), else: run.context
+      default = Info.default_app(module)
 
       signed_in =
         journey.personas
@@ -1157,31 +1186,119 @@ if Code.ensure_loaded?(AshJourneys.Info) do
               {:error, reason} -> raise "persona #{persona.name} has no actor: #{inspect(reason)}"
             end
 
-          conn = host.sign_in(conn, actor, host_context(run, persona.name))
+          walks =
+            journey.steps
+            |> Enum.filter(&(&1.as == persona.name))
+            |> Enum.map(&(&1.app || default))
+            |> then(&Enum.uniq([default | &1]))
+
+          # An app with a session provider is signed in by it, and by nothing else.
+          sessions =
+            for name <- walks, run.apps[name].session != nil, into: %{} do
+              held = %{persona: persona, actor: actor, app: name}
+              {{persona.name, name}, Map.put(held, :session, fetch_session!(run, held))}
+            end
+
+          Enum.each(sessions, fn {_key, held} -> Session.install!(conn, held.session) end)
 
           conn =
-            journey.steps
-            |> Enum.filter(&(&1.as == persona.name and &1.app != nil))
-            |> Enum.map(& &1.app)
-            |> Enum.uniq()
+            if Map.has_key?(sessions, {persona.name, default}),
+              do: conn,
+              else: host.sign_in(conn, actor, host_context(run, persona.name))
+
+          conn =
+            walks
+            |> Enum.reject(&(&1 == default or Map.has_key?(sessions, {persona.name, &1})))
             |> Enum.reduce(conn, &sign_in_to_app(personas, &2, persona, actor, &1, run))
 
-          {persona.name, conn, capture, requests}
+          {persona.name, conn, capture, requests, sessions}
         end)
 
-      {Map.new(signed_in, fn {name, conn, _capture, _requests} -> {name, conn} end),
+      {Map.new(signed_in, fn {name, conn, _capture, _requests, _sessions} -> {name, conn} end),
        for(
-         {name, _conn, capture, _requests} <- signed_in,
+         {name, _conn, capture, _requests, _sessions} <- signed_in,
          capture != nil,
          into: %{},
          do: {name, capture}
        ),
        for(
-         {name, _conn, _capture, requests} <- signed_in,
+         {name, _conn, _capture, requests, _sessions} <- signed_in,
          requests != nil,
          into: %{},
          do: {name, requests}
-       )}
+       ), signed_in |> Enum.map(&elem(&1, 4)) |> Enum.reduce(%{}, &Map.merge/2)}
+    end
+
+    # The session `held.persona` has on app `held.app` now, from the app's
+    # provider: a provider that fails, raises or answers an expired session
+    # raises, so the run (at its start) or the step (before it) errors and never
+    # passes on a session it did not get.
+    defp fetch_session!(run, held) do
+      app = run.apps[held.app]
+      {provider, opts} = app.session
+
+      asked = %{
+        name: held.persona.name,
+        role: held.persona.role,
+        actor: held.actor,
+        app: held.app,
+        locale: run.locale
+      }
+
+      what =
+        "persona #{held.persona.name}: the session provider #{inspect(provider)} of app #{held.app}"
+
+      answer =
+        try do
+          provider.session(asked, opts)
+        rescue
+          error -> {:error, "raised #{inspect(error.__struct__)}: #{Exception.message(error)}"}
+        catch
+          :exit, reason -> {:error, "exited: #{inspect(reason, limit: 5)}"}
+        end
+
+      with {:ok, session} <- answer,
+           {:ok, session} <- Session.check(session) do
+        if Session.stale?(session, DateTime.utc_now(), 0) do
+          raise "#{what} answered a session that expired at " <>
+                  "#{DateTime.to_iso8601(session.expires_at)}; an expired session is never used"
+        end
+
+        session
+      else
+        {:error, reason} when is_binary(reason) ->
+          {reason, _count} = AshJourneys.Manifest.Measurement.redact(reason)
+          raise "#{what} failed: #{Secrets.scrub(reason, run.secrets)}"
+
+        _other ->
+          raise "#{what} answered neither {:ok, session} nor {:error, reason}"
+      end
+    end
+
+    # Before a step, every session its persona holds that is expired, or will be
+    # within its app's refresh margin, is asked for again and installed: an
+    # expired session is never reused.
+    defp refresh_sessions(acc) do
+      now = DateTime.utc_now()
+
+      Enum.reduce(acc.run.sessions, acc, fn
+        {{persona, app_name} = key, held}, acc when persona == acc.step.as ->
+          margin = acc.run.apps[app_name].session_refresh_ms
+
+          if Session.stale?(held.session, now, margin) do
+            session = fetch_session!(acc.run, held)
+            :ok = Session.install!(conn(acc), session)
+
+            acc
+            |> put_in([:run, :sessions, key], %{held | session: session})
+            |> update_in([:run, :secrets], &Enum.uniq(&1 ++ Session.secrets(session)))
+          else
+            acc
+          end
+
+        _other, acc ->
+          acc
+      end)
     end
 
     defp sign_in_to_app(personas, conn, persona, actor, app, run) do
@@ -1294,13 +1411,14 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         halt: nil,
         awaits: [],
         requests: [],
+        retries: [],
         preflights: preflights(step.body),
         started_at: DateTime.utc_now()
       }
 
       {acc, error} =
-        body
-        |> with_tour(tour)
+        [:refresh_sessions]
+        |> Kernel.++(with_tour(body, tour))
         |> Kernel.++([:end_of_step])
         |> Enum.reduce_while({acc, nil}, fn entity, {acc, nil} ->
           case attempt(acc, entity) do
@@ -1317,6 +1435,12 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
       acc = take_requests(acc, true)
       error = error || browser_failures(acc.run)
+      secrets = acc.run.secrets
+
+      # What the page showed when the step stopped, in any run.
+      failure =
+        error &&
+          FailureSnapshot.take(Map.get(acc.run.conns, step.as), acc.run.dir, label, secrets)
 
       cursor = acc.cursor && Cursor.close(acc.cursor)
 
@@ -1336,13 +1460,37 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         awaits: acc.awaits,
         requests: Enum.map(acc.requests, &Requests.manifest_entry/1),
         captured_requests: acc.requests,
+        retries: acc.retries,
+        failure: failure,
         error: error && Exception.message(elem(error, 0))
       }
 
       result = if evidence?, do: Map.merge(result, step_evidence(acc, body)), else: result
 
-      failure = error && {label <> " (as #{step.as})", elem(error, 0), elem(error, 1)}
+      # No value of a session the run installed leaves the step: not in what the
+      # manifest, the HAR and the failure snapshot record, nor in its error.
+      result =
+        Map.new(result, fn
+          {:cursor, cursor} -> {:cursor, cursor}
+          {key, value} -> {key, Secrets.scrub(value, secrets)}
+        end)
+
+      failure =
+        error &&
+          {label <> " (as #{step.as})", scrub_exception(elem(error, 0), secrets), elem(error, 1)}
+
       {result, acc.run, failure}
+    end
+
+    defp scrub_exception(error, []), do: error
+
+    defp scrub_exception(%ExUnit.AssertionError{message: message} = error, secrets),
+      do: %{error | message: Secrets.scrub(message, secrets)}
+
+    defp scrub_exception(error, secrets) do
+      message = Exception.message(error)
+      scrubbed = Secrets.scrub(message, secrets)
+      if scrubbed == message, do: error, else: %RuntimeError{message: scrubbed}
     end
 
     # What the step checks of its surface's tour (`AshBrowserTests.Journeys.Tours`).
@@ -1510,6 +1658,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     end
 
     defp act(acc, :end_of_step), do: confirm_pending(acc)
+    defp act(acc, :refresh_sessions), do: refresh_sessions(acc)
 
     # The tour's check never confirms a pending dialog: a figure of it may follow.
     defp act(_acc, {:tour, {:refused, message}}),
@@ -1535,13 +1684,44 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       bindings =
         Map.merge(acc.run.bindings, Map.new(params, fn {k, b} -> {k, binding!(acc.run, b)} end))
 
-      conn = PhoenixTest.visit(conn(acc), Apps.url(acc.run.host, acc.app, surface, bindings))
-      [anchors | preflights] = if acc.preflights == [], do: [[]], else: acc.preflights
+      url = Apps.url(acc.run.host, acc.app, surface, bindings)
+      booted = {acc.step.as, acc.app.name}
 
-      %{acc | on: surface, preflights: preflights}
-      |> put_conn(conn)
-      |> put_walked(%{rows: %{}, forms: %{}})
-      |> anchor_preflight(anchors)
+      {result, outcome} =
+        case Navigation.visit(conn(acc), acc.app, url,
+               booted?: MapSet.member?(acc.run.booted, booted),
+               requests: acc.run.requests[acc.step.as],
+               locale: acc.run.locale
+             ) do
+          {:ok, conn, outcome} -> {{:ok, conn}, outcome}
+          {:error, error, outcome} -> {{:error, error}, outcome}
+        end
+
+      acc = %{
+        acc
+        | retries: acc.retries ++ outcome.retries,
+          requests: acc.requests ++ outcome.taken
+      }
+
+      acc =
+        if outcome.booted?,
+          do: update_in(acc, [:run, :booted], &MapSet.put(&1, booted)),
+          else: acc
+
+      case result do
+        {:ok, conn} ->
+          [anchors | preflights] = if acc.preflights == [], do: [[]], else: acc.preflights
+
+          %{acc | on: surface, preflights: preflights}
+          |> put_conn(conn)
+          |> put_walked(%{rows: %{}, forms: %{}})
+          |> anchor_preflight(anchors)
+
+        # The page did not load or the app did not boot: the step errors, and
+        # keeps the retries it made.
+        {:error, error} ->
+          halt(acc, error)
+      end
     end
 
     # A DOM app's fields and controls are found by their anchors
@@ -2873,6 +3053,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             tour_checked: if(tours?(run), do: Map.get(result, :tour_checked) == true),
             awaits: Map.get(result, :awaits, []),
             requests: Map.get(result, :requests, []),
+            retries: Map.get(result, :retries, []),
+            failure: Map.get(result, :failure),
             error: result.error
           ]
 
@@ -2968,6 +3150,20 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         "journey #{manifest.journey} (#{manifest.locale}) passed after #{retries} " <>
           "retr#{if retries == 1, do: "y", else: "ies"}: flaky, so not approvable (#{dir})"
       )
+    end
+
+    defp warn_if_flaky(%Manifest{status: :passed} = manifest, dir) do
+      case for step <- manifest.steps, step.retries != [], do: step.name do
+        [] ->
+          :ok
+
+        names ->
+          IO.puts(
+            :stderr,
+            "journey #{manifest.journey} (#{manifest.locale}) passed after retrying inside " <>
+              "step(s) #{Enum.join(names, ", ")}: flaky, so not approvable (#{dir})"
+          )
+      end
     end
 
     defp warn_if_flaky(_manifest, _dir), do: :ok

@@ -41,6 +41,15 @@ names or tags in config or scripts by hand.
   and `Host.url/3`. A missing one fails the run before the first step, naming it.
 - Sign-in to another app is the persona module's `sign_in/3`, in the persona's one
   browser context. Provision the account once, outside the run; never per run.
+- An app may instead name a session provider (`session: {provider, opts}`,
+  `AshBrowserTests.Journeys.SessionProvider`): the runner asks it at the start and
+  again before expiry, installs the cookies and `localStorage` it answers, and
+  scrubs every value from all it writes. Never put a session value in a journey,
+  an anchor manifest, a log line or an error message.
+- A single-page app declares how it loads (`boot:`, `cookie:`, `navigation:
+  :in_app`, `network_retries:`) in `Host.app/1`, never in the journey. A pass that
+  needed a retry is flaky and never evidence; do not raise `network_retries` to
+  make a run green.
 - DOM steps name anchors, never CSS. The provider gives a test id, or an ARIA role
   and its name in the run's locale.
 - Only requests to a declared API origin are captured and traced. Declare the origin
