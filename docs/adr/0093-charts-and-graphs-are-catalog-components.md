@@ -46,7 +46,7 @@ JS.
   payload and the text (ONT-119, ONT-141, AEG-50). Weights, tones and an as-of scrub on `liveDiagram` follow.
   elkjs (EPL-2.0) is excluded although it passes a strict CSP (ONT-49); bpmn-js and dmn-js stay under the bpmn.io
   licence with its watermark.
-- The first conversions after the dogfood's pulse: calibration surfaces that show ECE and Brier as scalars
+- The first conversions after the deployment's pulse: calibration surfaces that show ECE and Brier as scalars
   (S1-71, AEG-67, AEG-76) and the automated-share report (S1-77).
 
 ## Does it consume ActorContext?
