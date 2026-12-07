@@ -107,7 +107,6 @@ defmodule AshEnterpriseWeb.E2E.AccessibilityTest do
 
     assert answer.rendered, "the sweep ran before #{path} drew its content"
 
-    IO.inspect(answer.violations, label: "axe violations (all)", limit: :infinity)
     blocking = Enum.filter(answer.violations, &(&1.impact in ["serious", "critical"]))
 
     assert blocking == [], """

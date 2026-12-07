@@ -100,7 +100,6 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUITest do
     )
   end
 
-
   # A steward who may read the queue, the staged rows and the goldens they
   # own (Person is owner-only), but holds no update grant on the candidates.
   defp reader!(admin) do

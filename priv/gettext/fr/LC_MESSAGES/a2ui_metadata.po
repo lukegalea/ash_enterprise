@@ -906,6 +906,10 @@ msgstr "Identifiant de corrélation"
 msgid "Cost center"
 msgstr "Centre de coûts"
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
+msgid "Count"
+msgstr "Nombre"
+
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "Counts"
 msgstr "Totaux"

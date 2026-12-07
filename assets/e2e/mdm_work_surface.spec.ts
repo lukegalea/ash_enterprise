@@ -28,8 +28,10 @@ async function axe(page, tags: string[]) {
 }
 
 test.describe("steward work surface accessibility", () => {
+  test.use({viewport: DESK})
+
   test("zero serious or critical violations at desk width, and no column clips", async ({page}) => {
-    await signIn(page, {viewport: DESK})
+    await signIn(page)
     await page.goto("/app/mdm")
     await expect(page.locator("ash-admin-data-grid")).toBeVisible({timeout: 30_000})
 
@@ -56,8 +58,11 @@ test.describe("steward work surface accessibility", () => {
     expect(clipped, "the grid clips outside the viewport at desk width").toBe(false)
   })
 
-  test("zero serious or critical violations at phone width, tab strip visible", async ({page}) => {
-    await signIn(page, {viewport: PHONE})
+test.describe("steward work surface accessibility at phone width", () => {
+  test.use({viewport: PHONE})
+
+  test("zero serious or critical violations, tab strip visible", async ({page}) => {
+    await signIn(page)
     await page.goto("/app/mdm")
     await expect(page.locator("ash-admin-data-grid")).toBeVisible({timeout: 30_000})
 
@@ -82,4 +87,6 @@ test.describe("steward work surface accessibility", () => {
     })
     expect(tabs, "the layout's tab strip is visible at phone width").toBe(3)
   })
+})
+
 })

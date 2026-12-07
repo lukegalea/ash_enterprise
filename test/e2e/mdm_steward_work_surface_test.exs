@@ -24,8 +24,8 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
 
   require Ash.Query
 
-  alias AshEnterprise.Test.DailyFixtures
   alias AshBrowserTests.Browser
+  alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
   @desk %{width: 1440, height: 900}

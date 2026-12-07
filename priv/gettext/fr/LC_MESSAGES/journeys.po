@@ -112,3 +112,35 @@ msgstr "Que faire"
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Who"
 msgstr "Qui"
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Decide a match candidate"
+msgstr "Statuer sur un candidat"
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Each candidate has a verdict: rejected, confirmed, or marked unsure."
+msgstr "Chaque candidat reçoit un verdict : rejeté, confirmé ou marqué incertain."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Each candidate in the steward queue gets a person's verdict."
+msgstr "Chaque candidat de la file du gardien reçoit le verdict d'une personne."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Not sure? %{action} records your verdict and keeps the candidate open for a senior steward."
+msgstr "Incertain ? %{action} enregistre votre verdict et laisse le candidat ouvert pour un gardien senior."
+
+#: lib/ash_enterprise/journeys/teams.ex
+msgid "Open %{surface}. The queue lists every candidate waiting for a verdict; choose one to read the pair beside it."
+msgstr "Ouvrez %{surface}. La file liste chaque candidat en attente d'un verdict ; choisissez-en un pour lire la paire à côté."
+
+#: lib/ash_enterprise/journeys/teams.ex
+msgid "The staged record and the possible duplicate sit side by side, with the reason they matched on the right."
+msgstr "L'enregistrement en transit et le doublon possible sont côte à côte, avec la raison de la correspondance à droite."
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "When they are different people, %{action} keeps the staged record as a record of its own."
+msgstr "Quand ce sont deux personnes distinctes, %{action} garde l'enregistrement en transit comme enregistrement à part entière."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "When they are the same person, %{action} merges the staged record into the golden one."
+msgstr "Quand c'est la même personne, %{action} fusionne l'enregistrement en transit dans le golden."

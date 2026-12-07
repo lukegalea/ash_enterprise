@@ -231,34 +231,30 @@ defmodule AshEnterprise.Agents.Today do
   defp inbox_row(system, opts) do
     label = if system == :gmail, do: "Inbox", else: "Slack"
 
-    {value, conversation_count} =
-      Conversation
-      |> Ash.Query.for_read(system, %{}, opts)
-      |> Ash.count(opts)
-      |> case do
-        {:ok, count} ->
-          text =
-            case count do
-              0 ->
-                if Admission.held?(system),
-                  do: "held back until zone admission (ADR 0042)",
-                  else: "no conversations yet"
-
-              1 ->
-                "1 conversation"
-
-              n ->
-                "#{n} conversations"
-            end
-
-          {text, count}
-
-        {:error, _} ->
-          {"unavailable", 0}
-      end
+    {value, conversation_count} = conversation_text(system, opts)
 
     %{signal: label, value: value, count: conversation_count}
   end
+
+  defp conversation_text(system, opts) do
+    Conversation
+    |> Ash.Query.for_read(system, %{}, opts)
+    |> Ash.count(opts)
+    |> case do
+      {:ok, count} -> {conversation_label(system, count), count}
+      {:error, _} -> {"unavailable", 0}
+    end
+  end
+
+  defp conversation_label(_system, 1), do: "1 conversation"
+
+  defp conversation_label(system, 0) do
+    if Admission.held?(system),
+      do: "held back until zone admission (ADR 0042)",
+      else: "no conversations yet"
+  end
+
+  defp conversation_label(_system, n), do: "#{n} conversations"
 
   defp status(:confirmed), do: ""
   defp status(other), do: to_string(other)

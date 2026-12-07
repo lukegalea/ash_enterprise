@@ -9,8 +9,8 @@ defmodule AshEnterpriseWeb.E2E.RecordInspectorTest do
 
   use AshBrowserTests.Case, async: false
 
-  alias AshEnterprise.Test.DailyFixtures
   alias AshBrowserTests.Browser
+  alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
   @phone %{width: 390, height: 844}

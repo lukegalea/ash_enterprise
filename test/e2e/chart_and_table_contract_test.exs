@@ -12,8 +12,8 @@ defmodule AshEnterpriseWeb.E2E.ChartAndTableContractTest do
 
   use AshBrowserTests.Case, async: true
 
-  alias AshEnterprise.Test.DailyFixtures
   alias AshBrowserTests.Browser
+  alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.E2E.Login
 
   defp eval_js(conn, expression, parent, ref) do
