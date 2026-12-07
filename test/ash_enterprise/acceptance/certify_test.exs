@@ -581,6 +581,55 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       assert {:ok, _} = ingest(out, ctx)
     end
 
+    test "a decision on an atom no criterion cited is checked against the candidate, not for shape",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+      json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
+      entries = lines(out)
+
+      cited =
+        json["criteria"]
+        |> Enum.flat_map(&Map.keys(&1["evidence"] || %{}))
+        |> MapSet.new()
+
+      # The judged observation decides up to 20 atoms and shortlists 6: the ledger
+      # holds a decision on an atom no criterion cites.
+      decision =
+        Enum.find(entries, fn entry ->
+          entry["answer_kind"] == "decision" and
+            Enum.all?(entry["atom_ids"], &(not MapSet.member?(cited, &1)))
+        end)
+
+      assert decision
+
+      # Changed after the compile: refused. A shape-only check would accept any
+      # 64-hex digest here, and the tenant ledger would record a digest that matches
+      # no judged state.
+      tampered = String.duplicate("0", 64)
+      refute tampered == decision["state_digest"]
+
+      write_lines!(
+        out,
+        Enum.map(entries, fn entry ->
+          if entry == decision, do: Map.put(entry, "state_digest", tampered), else: entry
+        end)
+      )
+
+      assert {:error, message} = ingest(out, ctx)
+      assert message =~ "differs from the candidate in state_digest"
+      nothing_ingested!(ctx)
+
+      # The same line unchanged ingests; ingesting again adds nothing.
+      write_lines!(out, entries)
+      assert {:ok, _} = ingest(out, ctx)
+      assert length(ledger_rows(ctx)) == length(entries)
+      assert {:error, _} = ingest(out, ctx)
+      assert length(ledger_rows(ctx)) == length(entries)
+    end
+
     test "a ledger that is not the candidate's refuses the ingest, and nothing is written",
          %{tmp_dir: tmp} = ctx do
       runs = Path.join(tmp, "runs")

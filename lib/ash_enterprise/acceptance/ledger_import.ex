@@ -17,7 +17,8 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   verdict (shortlist, cited atoms, reason, band). From those, `expected/1` rebuilds every
   entry the judge recorded, field for field: the question and its hash, the criterion's
   version, the answer, the model identity and prompt version the candidate names, the
-  tree, the locale, and the state digest and runs of each atom the candidate carries.
+  tree, the locale, and the state digest and runs of each atom the entry judged (every
+  decisioned atom is carried).
 
   ## A file ledger: `plan/3` verifies every line before anything is written
 
@@ -33,10 +34,10 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
       model, a run);
     * an entry the candidate rests on that no line records, or one recorded twice.
 
-  A decision on an atom the candidate does not carry (it carries only the atoms its
-  criteria cite as evidence: every shortlisted and cited atom) has its state digest
-  checked for shape and its run checked to be one the candidate used; every other field
-  of it is checked against the candidate.
+  The candidate carries the digest and run of every atom its criteria cite as evidence
+  and of every atom a decision judged. An entry on an atom the candidate does not carry
+  is refused, because its state digest and runs cannot be checked: there is no
+  shape-only match.
 
   ## A judgment ledger: the entries are already in a tenant
 
@@ -79,8 +80,6 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
 
   @tenant_fields ~w(organization_id tenant)
 
-  @sha256 ~r/\A[0-9a-f]{64}\z/
-
   @typedoc "What an ingest does with the candidate's judge entries."
   @type plan :: {:import, [{pos_integer(), map()}]} | :held
 
@@ -98,9 +97,15 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   @sobelow_skip ["Traversal.FileModule"]
   def plan(dir, json, tenant) do
     path = Path.join(dir, @file_name)
-    expected = expected(json)
     file? = File.exists?(path)
 
+    case expected(json) do
+      {:ok, expected} -> plan_entries(expected, json, path, file?, tenant)
+      {:error, _} = error -> error
+    end
+  end
+
+  defp plan_entries(expected, json, path, file?, tenant) do
     case get_in(json, ["versions", "judge", "ledger"]) do
       nil when not file? ->
         if expected == [],
@@ -251,10 +256,6 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
     do:
       "#{entry["answer_kind"]} of #{entry["question_id"]} (#{entry["locale"]}) on #{inspect(entry["atom_ids"])}"
 
-  # What the candidate cannot say exactly, it bounds.
-  defp same?(:sha256, value), do: is_binary(value) and Regex.match?(@sha256, value)
-  defp same?({:one_run_of, runs}, value), do: match?([_], value) and hd(value) in runs
-
   defp same?(want, value) when is_number(want) and is_number(value), do: want == value
 
   defp same?(%{} = want, %{} = value),
@@ -273,17 +274,31 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
 
   @doc """
   Every judge entry the candidate `json` rests on, as the compile recorded it (see the
-  moduledoc). A field the candidate cannot give exactly is bounded: `:sha256` (a state
-  digest of an atom it does not carry) or `{:one_run_of, run_ids}`.
+  moduledoc). Every field is exact: a decision or verdict on an atom the candidate does
+  not carry is refused, because its state digest and runs cannot be checked.
   """
-  @spec expected(map()) :: [map()]
+  @spec expected(map()) :: {:ok, [map()]} | {:error, String.t()}
   def expected(json) do
     ctx = context(json)
 
-    for c <- list(json["criteria"]),
-        r <- list(c["judged"]) ++ list(c["contradictions"]),
-        entry <- cascade(c, r, ctx),
-        do: entry
+    json["criteria"]
+    |> list()
+    |> Enum.reduce_while({:ok, []}, fn c, {:ok, acc} ->
+      case results(c, ctx) do
+        {:ok, entries} -> {:cont, {:ok, acc ++ entries}}
+        {:error, _} = error -> {:halt, error}
+      end
+    end)
+  end
+
+  defp results(c, ctx) do
+    (list(c["judged"]) ++ list(c["contradictions"]))
+    |> Enum.reduce_while({:ok, []}, fn r, {:ok, acc} ->
+      case cascade(c, r, ctx) do
+        {:ok, entries} -> {:cont, {:ok, acc ++ entries}}
+        {:error, _} = error -> {:halt, error}
+      end
+    end)
   end
 
   defp context(json) do
@@ -292,7 +307,6 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
     %{
       tree: json["tree"],
       atoms: map(json["atoms"]),
-      used: for(run <- list(json["runs"]), uniq: true, do: run["run_id"]),
       identities: map(judge["components"]),
       prompts: map(judge["prompts"])
     }
@@ -319,59 +333,97 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
       "tree" => ctx.tree
     }
 
-    decisions = for d <- r["decisions"] || [], do: decision(base, d, ctx)
+    with {:ok, decisions} <- decisions(list(r["decisions"]), base, ctx) do
+      add_verdict(r["model_verdict"], base, r, ctx, decisions)
+    end
+  end
 
-    if r["model_verdict"],
-      do: decisions ++ [verdict(base, r, ctx)],
-      else: decisions
+  defp add_verdict(model_verdict, _base, _r, _ctx, decisions)
+       when model_verdict in [nil, false],
+       do: {:ok, decisions}
+
+  defp add_verdict(_model, base, r, ctx, decisions) do
+    with {:ok, entry} <- verdict(base, r, ctx), do: {:ok, decisions ++ [entry]}
+  end
+
+  defp decisions(list, base, ctx) do
+    list
+    |> Enum.reduce_while({:ok, []}, fn d, {:ok, acc} ->
+      case decision(base, d, ctx) do
+        {:ok, entry} -> {:cont, {:ok, [entry | acc]}}
+        {:error, _} = error -> {:halt, error}
+      end
+    end)
+    |> case do
+      {:ok, entries} -> {:ok, Enum.reverse(entries)}
+      error -> error
+    end
   end
 
   defp decision(base, d, ctx) do
     identity = ctx.identities["decider"] || %{}
     atoms = [d["atom"]]
 
-    Map.merge(base, %{
-      "answer_kind" => "decision",
-      "value" => d["answer"],
-      "probabilities" => d["probabilities"],
-      "confidence" => (d["probabilities"] || %{})[d["answer"]],
-      "reason" => nil,
-      "cited_ids" => [],
-      "atom_ids" => atoms,
-      "state_digest" => state_digest(atoms, ctx),
-      "model_version" => identity["model"],
-      "model_digest" => identity["digest"],
-      "runtime_version" => identity["runtime"],
-      "profile" => "decision",
-      "prompt_version" => ctx.prompts["decision"],
-      "band" => d["band"],
-      "band_table_version" => nil,
-      "run_ids" => run_ids(atoms, ctx)
-    })
+    case carried(atoms, ctx) do
+      {:ok, carried} ->
+        {:ok,
+         Map.merge(base, %{
+           "answer_kind" => "decision",
+           "value" => d["answer"],
+           "probabilities" => d["probabilities"],
+           "confidence" => (d["probabilities"] || %{})[d["answer"]],
+           "reason" => nil,
+           "cited_ids" => [],
+           "atom_ids" => atoms,
+           "state_digest" => state_digest(carried),
+           "model_version" => identity["model"],
+           "model_digest" => identity["digest"],
+           "runtime_version" => identity["runtime"],
+           "profile" => "decision",
+           "prompt_version" => ctx.prompts["decision"],
+           "band" => d["band"],
+           "band_table_version" => nil,
+           "run_ids" => run_ids(carried)
+         })}
+
+      :not_carried ->
+        {:error,
+         "the candidate does not carry atom #{inspect(d["atom"])}, the subject of a decision: " <>
+           "its ledger row cannot be verified, so the ingest is refused"}
+    end
   end
 
   defp verdict(base, r, ctx) do
     identity = ctx.identities["verdicter"] || %{}
     atoms = r["shortlist"] || []
 
-    Map.merge(base, %{
-      "answer_kind" => "verdict",
-      "value" => r["verdict"],
-      "probabilities" => nil,
-      "confidence" => nil,
-      "reason" => r["reason"],
-      "cited_ids" => r["cited"] || [],
-      "atom_ids" => atoms,
-      "state_digest" => state_digest(atoms, ctx),
-      "model_version" => identity["model"],
-      "model_digest" => identity["digest"],
-      "runtime_version" => identity["runtime"],
-      "profile" => "generative",
-      "prompt_version" => ctx.prompts["verdict"],
-      "band" => r["band"],
-      "band_table_version" => r["band_table_version"],
-      "run_ids" => run_ids(atoms, ctx)
-    })
+    case carried(atoms, ctx) do
+      {:ok, carried} ->
+        {:ok,
+         Map.merge(base, %{
+           "answer_kind" => "verdict",
+           "value" => r["verdict"],
+           "probabilities" => nil,
+           "confidence" => nil,
+           "reason" => r["reason"],
+           "cited_ids" => r["cited"] || [],
+           "atom_ids" => atoms,
+           "state_digest" => state_digest(carried),
+           "model_version" => identity["model"],
+           "model_digest" => identity["digest"],
+           "runtime_version" => identity["runtime"],
+           "profile" => "generative",
+           "prompt_version" => ctx.prompts["verdict"],
+           "band" => r["band"],
+           "band_table_version" => r["band_table_version"],
+           "run_ids" => run_ids(carried)
+         })}
+
+      :not_carried ->
+        {:error,
+         "the candidate does not carry an atom of the verdict on #{r["criterion"]}: " <>
+           "its ledger row cannot be verified, so the ingest is refused"}
+    end
   end
 
   defp carried(ids, ctx) do
@@ -379,19 +431,10 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
     if length(found) == length(ids), do: {:ok, found}, else: :not_carried
   end
 
-  defp state_digest(ids, ctx) do
-    case carried(ids, ctx) do
-      {:ok, atoms} -> EvAtom.sha256(Enum.map_join(atoms, "\n", & &1["digest"]))
-      :not_carried -> :sha256
-    end
-  end
+  defp state_digest(atoms),
+    do: EvAtom.sha256(Enum.map_join(atoms, "\n", & &1["digest"]))
 
-  defp run_ids(ids, ctx) do
-    case carried(ids, ctx) do
-      {:ok, atoms} -> atoms |> Enum.map(& &1["run"]) |> Enum.uniq() |> Enum.sort()
-      :not_carried -> {:one_run_of, ctx.used}
-    end
-  end
+  defp run_ids(atoms), do: atoms |> Enum.map(& &1["run"]) |> Enum.uniq() |> Enum.sort()
 
   # --- the tenant's ledger -----------------------------------------------------------
 
