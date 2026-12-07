@@ -22,7 +22,7 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
   alias AshCompliance.Domain
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Audit.EventLog
-  alias AshEnterprise.Bpmn.Instance
+  alias AshEnterprise.Bpmn.{HumanTask, Instance, ProcessEvent}
   alias AshEnterprise.Compliance
 
   alias AshEnterprise.Journeys.{
@@ -34,7 +34,7 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
     World
   }
 
-  alias AshEnterprise.Platform.Correlation
+  alias AshEnterprise.Platform.{Correlation, DemoData, Seeder, SystemActor}
   alias AshEnterprise.Security.AuthenticationAudit
   alias AshEnterprise.Test.DailyFixtures
   alias AshJourneys.{Ir, Manifest}
@@ -735,6 +735,432 @@ defmodule AshEnterprise.Journeys.OperatedRunTest do
       assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
       assert Enum.any?(reasons, &(&1 =~ "no accounts.offboard_leaver instance is about"))
       assert waits(ctx) != []
+    end
+  end
+
+  # A run's walk starts an offboarding instance, which opens a review task nobody is meant
+  # to do (`AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk`).
+  describe "closing what the walk opened" do
+    defp instances(tenant),
+      do:
+        Instance
+        |> Ash.Query.sort(inserted_at: :asc)
+        |> Ash.read!(authorize?: false, tenant: tenant)
+
+    defp status_of(instance),
+      do:
+        Ash.get!(Instance, instance.id, authorize?: false, tenant: instance.organization_id).status
+
+    defp cancelled_event(instance) do
+      ProcessEvent
+      |> Ash.Query.filter(instance_id == ^instance.id and kind == :instance_cancelled)
+      |> Ash.read_one!(authorize?: false, tenant: instance.organization_id)
+    end
+
+    defp review_statuses(instance) do
+      HumanTask
+      |> Ash.Query.filter(instance_id == ^instance.id)
+      |> Ash.read!(authorize?: false, tenant: instance.organization_id)
+      |> Enum.map(& &1.status)
+    end
+
+    # The leaver as begin left them: a run activates the leaver a previous one deactivated.
+    defp fresh(ctx), do: %{ctx | leaver: reload(ctx.leaver)}
+
+    # Another person in the operated tenant's root business unit.
+    defp member!(ctx) do
+      root = DemoData.root_business_unit!(ctx.tenant, SystemActor.seed())
+
+      "journeys-other-#{System.unique_integer([:positive])}@example.com"
+      |> Seeder.provision_user!(Base.encode64(:crypto.strong_rand_bytes(18)))
+      |> Ash.Changeset.for_update(
+        :assign_to_business_unit,
+        %{owning_business_unit_id: root.id},
+        authorize?: false
+      )
+      |> Ash.update!()
+    end
+
+    test "a passed run cancels the instance its walk started, and stays a pass", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+
+      assert {:ok, finished} = finish(run, manifest(run), ctx)
+      assert finished.outcome == :passed, inspect(finished.reasons)
+      assert finished.reasons == []
+      assert {[_cc62], [_cc63], []} = written!(ctx.tenant)
+
+      assert [instance] = instances(ctx.tenant)
+      assert instance.status == :cancelled
+      assert review_statuses(instance) == [:cancelled]
+
+      admin = ctx.admin.id
+
+      assert %{data: %{"cancelled_by_id" => ^admin, "reason" => reason}} =
+               cancelled_event(instance)
+
+      assert reason =~ run.id
+    end
+
+    test "a refused run and a failed run close their walks too", ctx do
+      publish!(ctx)
+
+      # Refused: finished after its window. The cron's sweep started the instance.
+      refused = begin!(ctx)
+      walk!(ctx)
+      ProcessTasks.sweep!(ctx.tenant)
+      late = DateTime.add(refused.begun_at, -(OperatedRun.window_minutes() * 60 + 60), :second)
+      refused = Ash.Seed.update!(refused, %{begun_at: late})
+
+      assert {:ok, %{outcome: :refused}} = finish(refused, manifest(refused), ctx)
+      assert [first] = instances(ctx.tenant)
+      assert first.status == :cancelled
+      assert cancelled_event(first).data["reason"] =~ refused.id
+
+      # Failed: the leaver's next request was never turned away.
+      failed = begin!(ctx)
+      walk!(fresh(ctx), signed_out: false)
+      assert {:ok, %{outcome: :failed}} = finish(failed, manifest(failed), ctx)
+      assert [again, second] = instances(ctx.tenant)
+      assert again.id == first.id
+      assert second.status == :cancelled
+      assert cancelled_event(second).data["reason"] =~ failed.id
+    end
+
+    test "never cancels an instance its walk did not start", ctx do
+      publish!(ctx)
+
+      # Before the run: the same leaver's instance, as an earlier run leaves it.
+      act!(ctx.leaver, :deactivate, ctx.admin)
+      ProcessTasks.sweep!(ctx.tenant)
+      assert [earlier] = instances(ctx.tenant)
+
+      # In another tenant: an instance of the same process about the same account id.
+      %{user: other_admin, organization: elsewhere} = DailyFixtures.tenant!()
+      World.install_drafts!("offboarding", other_admin, elsewhere.id)
+
+      [definition] =
+        AshEnterprise.Bpmn.Definition
+        |> Ash.Query.filter(key == "accounts.offboard_leaver")
+        |> Ash.read!(authorize?: false, tenant: elsewhere.id)
+
+      foreign =
+        Ash.Seed.seed!(
+          Instance,
+          %{
+            definition_id: definition.id,
+            subject_type: "AshEnterprise.Accounts.User",
+            subject_id: ctx.leaver.id,
+            status: :running,
+            organization_id: elsewhere.id
+          },
+          tenant: elsewhere.id
+        )
+
+      run = begin!(ctx)
+      walk!(fresh(ctx))
+
+      # During the run: another leaver, deactivated by the same administrator.
+      other = member!(ctx)
+      act!(other, :deactivate, ctx.admin)
+
+      assert {:ok, finished} = finish(run, manifest(run), ctx)
+      assert finished.outcome == :passed, inspect(finished.reasons)
+
+      by_status = ctx.tenant |> instances() |> Enum.group_by(& &1.status, & &1.id)
+      assert [walked] = by_status[:cancelled]
+      assert cancelled_event(Ash.get!(Instance, walked, authorize?: false, tenant: ctx.tenant))
+
+      assert walked != earlier.id
+      assert status_of(earlier) == :running
+      assert length(by_status[:running]) == 2
+      assert status_of(foreign) == :running
+    end
+
+    test "a cancel refused leaves a passed run passed, with a reason, and is not evidence",
+         ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+
+      # The administrator persona no longer holds the grant a cancel needs.
+      AshEnterprise.Security.RolePrivilege
+      |> Ash.Query.filter(
+        role.name == "Administrator" and privilege.resource_name == ^inspect(Instance) and
+          privilege.access_right == :write
+      )
+      |> Ash.read!(authorize?: false, tenant: ctx.tenant)
+      |> Enum.each(&Ash.destroy!(&1, authorize?: false, tenant: ctx.tenant))
+
+      assert {:ok, finished} = finish(run, manifest(run), ctx)
+      assert finished.outcome == :passed
+      assert [reason] = finished.reasons
+      assert reason =~ "closing the walk" and reason =~ "was left running"
+      assert reason =~ "may not cancel it"
+
+      assert [instance] = instances(ctx.tenant)
+      assert instance.status == :running
+
+      # The evidence is the finish's, recorded before any cancel ran.
+      assert {[cc62], [_cc63], []} = written!(ctx.tenant)
+      refute cc62.content =~ "closing the walk"
+
+      stored = Ash.get!(OperatedRun, run.id, tenant: ctx.tenant, authorize?: false)
+      assert stored.outcome == :passed
+      assert stored.reasons == [reason]
+      assert stored.proof == finished.proof
+    end
+
+    test "missing or unknown bindings, or an unknown journey, cancel nothing", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+      ProcessTasks.sweep!(ctx.tenant)
+      assert [instance] = instances(ctx.tenant)
+
+      finished = fn changes ->
+        OperatedRun
+        |> Ash.get!(run.id, tenant: ctx.tenant, authorize?: false)
+        |> Ash.Seed.update!(
+          Map.merge(%{finished_at: DateTime.utc_now(), outcome: :errored, reasons: []}, changes)
+        )
+      end
+
+      for bindings <- [
+            Map.delete(run.bindings, "leaver"),
+            Map.put(run.bindings, "leaver", Ash.UUID.generate()),
+            Map.put(run.bindings, "leaver", nil)
+          ] do
+        assert {:ok, closed} =
+                 Compliance.close_operated_run_walk(finished.(%{bindings: bindings}), opts(ctx))
+
+        assert [reason] = closed.reasons
+        assert reason =~ "no accounts.offboard_leaver instance was cancelled"
+        assert reason =~ "bound leaver to no account"
+        assert status_of(instance) == :running
+      end
+
+      # A journey this deployment no longer runs: no administrator persona to close it as.
+      assert {:error, error} =
+               Compliance.close_operated_run_walk(
+                 finished.(%{journey: "no_such_journey"}),
+                 opts(ctx)
+               )
+
+      assert Exception.message(error) =~ "closed by the administrator persona"
+      assert status_of(instance) == :running
+    end
+
+    test "an open run, or anyone but its administrator, closes nothing", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+      ProcessTasks.sweep!(ctx.tenant)
+      assert [instance] = instances(ctx.tenant)
+
+      assert {:error, error} = Compliance.close_operated_run_walk(run, opts(ctx))
+      assert Exception.message(error) =~ "is still open"
+
+      run = Ash.Seed.update!(run, %{finished_at: DateTime.utc_now(), outcome: :errored})
+      assert {:error, _error} = Compliance.close_operated_run_walk(run, opts(ctx, ctx.leaver))
+      assert status_of(instance) == :running
+
+      assert {:ok, %{reasons: []}} = Compliance.close_operated_run_walk(run, opts(ctx))
+      assert status_of(instance) == :cancelled
+    end
+
+    test "a later run's instance is not an earlier run's", ctx do
+      publish!(ctx)
+      earlier = begin!(ctx)
+      walk!(ctx)
+      ProcessTasks.sweep!(ctx.tenant)
+      earlier = Ash.Seed.update!(earlier, %{finished_at: DateTime.utc_now(), outcome: :errored})
+
+      _later = begin!(ctx)
+      walk!(fresh(ctx))
+      ProcessTasks.sweep!(ctx.tenant)
+      assert [first, second] = instances(ctx.tenant)
+
+      assert {:ok, %{reasons: []}} = Compliance.close_operated_run_walk(earlier, opts(ctx))
+      assert status_of(first) == :cancelled
+      assert status_of(second) == :running
+    end
+
+    test "closing a finished run's walk again never cancels an instance started after it finished",
+         ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+      assert {:ok, %{outcome: :passed} = finished} = finish(run, manifest(run), ctx)
+      assert [walked] = instances(ctx.tenant)
+      assert walked.status == :cancelled
+
+      # After the finish, and with no later run begun, the same leaver is offboarded again:
+      # not by this run's walk.
+      act!(reload(ctx.leaver), :activate, ctx.admin)
+      act!(reload(ctx.leaver), :deactivate, ctx.admin)
+      ProcessTasks.sweep!(ctx.tenant)
+      assert [_walked, afterwards] = instances(ctx.tenant)
+      assert afterwards.status == :running
+
+      assert {:ok, _closed} = Compliance.close_operated_run_walk(finished, opts(ctx))
+      assert status_of(afterwards) == :running
+    end
+  end
+
+  # The P5 exit review's evidence lens: each is an attempt to record what this deployment
+  # did not see, and each must be refused.
+  describe "attempts to record what the deployment did not see" do
+    defp sandbox_manifest! do
+      Path.join(Application.app_dir(:ash_enterprise), "priv/journeys/en/#{@id}/manifest.json")
+      |> File.read!()
+      |> Jason.decode!()
+    end
+
+    defp artifacts(ctx) do
+      {cc62, cc63, _findings} = written!(ctx.tenant)
+      {length(cc62), length(cc63)}
+    end
+
+    test "a sandbox run's manifest relabelled operated is never a pass", ctx do
+      publish!(ctx)
+
+      # As recorded: a test run.
+      run = begin!(ctx)
+      walk!(ctx)
+      sandbox = sandbox_manifest!()
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} =
+               finish(run, Map.put(sandbox, "commit", run.commit), ctx)
+
+      assert Enum.any?(reasons, &(&1 =~ "not an operated one"))
+
+      # Relabelled operated, figures and all.
+      run = begin!(ctx)
+      walk!(fresh(ctx))
+
+      relabelled =
+        sandbox
+        |> Map.merge(%{"environment" => "operated", "commit" => run.commit})
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} = finish(run, relabelled, ctx)
+      assert Enum.any?(reasons, &(&1 =~ "the manifest does not read"))
+
+      # Relabelled and made to read as an operated run, its own correlation ids and span ids
+      # kept, and not walked here.
+      run = begin!(ctx)
+      {:ok, approved} = Manifest.from_json(sandbox)
+      now = DateTime.utc_now()
+
+      kept =
+        %{
+          approved
+          | environment: :operated,
+            run_id: "operated-#{System.unique_integer([:positive])}",
+            commit: run.commit,
+            capture: nil,
+            tree: nil,
+            stack: nil,
+            started_at: now,
+            finished_at: now,
+            steps:
+              Enum.map(
+                approved.steps,
+                &%{
+                  &1
+                  | figures: [],
+                    cursor: nil,
+                    snapshot: nil,
+                    interactions: nil,
+                    expectations: nil,
+                    audit: nil
+                }
+              )
+        }
+        |> Manifest.encode()
+        |> Jason.decode!()
+
+      assert {:ok, read} = Manifest.from_json(kept)
+      assert Enum.any?(read.steps, &(&1.correlation_id != nil))
+
+      assert {:ok, %{outcome: :failed}} = finish(run, kept, ctx)
+      assert artifacts(ctx) == {0, 0}
+
+      # Straight to the sink, with no deployment's proof.
+      assert {:error, {:not_evidence, reasons}} =
+               EvidenceSink.record(read, ctx.ir, organization_id: ctx.tenant)
+
+      assert Enum.any?(reasons, &(&1 =~ "proof" or &1 =~ "deployment"))
+      assert artifacts(ctx) == {0, 0}
+    end
+
+    test "a finish replayed into a later run proves nothing there", ctx do
+      publish!(ctx)
+      first = begin!(ctx)
+      walk!(ctx)
+      replayed = manifest(first)
+      assert {:ok, %{outcome: :passed} = finished} = finish(first, replayed, ctx)
+      assert artifacts(ctx) == {1, 1}
+
+      # Yesterday's run, so the later one is a first attempt.
+      yesterday = DateTime.add(finished.begun_at, -1, :day)
+      Ash.Seed.update!(finished, %{begun_at: yesterday, finished_at: yesterday})
+
+      # Not walked again: the first run's rows are outside the later run's window.
+      later = begin!(ctx)
+      assert {:ok, %{outcome: outcome}} = finish(later, replayed, ctx)
+      refute outcome == :passed
+      assert artifacts(ctx) == {1, 1}
+
+      # Walked again, with the same manifest: a run counts once.
+      Ash.Seed.update!(
+        Ash.get!(OperatedRun, later.id, tenant: ctx.tenant, authorize?: false),
+        %{begun_at: yesterday, finished_at: yesterday}
+      )
+
+      again = begin!(ctx)
+      walk!(fresh(ctx))
+
+      assert {:ok, %{outcome: :refused, reasons: reasons}} =
+               finish(again, %{replayed | "commit" => again.commit}, ctx)
+
+      assert Enum.any?(reasons, &(&1 =~ "already recorded"))
+      assert artifacts(ctx) == {1, 1}
+    end
+
+    test "the operated persona reaches no run through another tenant", ctx do
+      %{organization: elsewhere} = DailyFixtures.tenant!()
+      publish!(ctx)
+      run = begin!(ctx)
+      walk!(ctx)
+
+      through_elsewhere = [actor: ctx.admin, tenant: elsewhere.id]
+
+      assert {:error, _error} =
+               Compliance.finish_operated_run(run, manifest(run), through_elsewhere)
+
+      assert {:error, _error} = Compliance.close_operated_run_walk(run, through_elsewhere)
+
+      stored = Ash.get!(OperatedRun, run.id, tenant: ctx.tenant, authorize?: false)
+      assert stored.finished_at == nil
+      assert artifacts(ctx) == {0, 0}
+    end
+
+    test "a step proven by a row written before the step it follows is out of order", ctx do
+      publish!(ctx)
+      run = begin!(ctx)
+
+      # The leaver is turned away before the administrator deactivates them: the row that
+      # proves the last step comes before the row of the step it follows.
+      door!(fn -> AuthenticationAudit.admitted(:password, ctx.admin.id) end)
+      door!(fn -> AuthenticationAudit.admitted(:password, ctx.leaver.id) end)
+      door!(fn -> AuthenticationAudit.session_ended(ctx.leaver.id) end)
+      act!(ctx.leaver, :deactivate, ctx.admin)
+
+      assert {:ok, %{outcome: :failed, reasons: reasons}} = finish(run, manifest(run), ctx)
+      assert Enum.any?(reasons, &(&1 =~ "out of the declared order"))
+      assert artifacts(ctx) == {0, 0}
     end
   end
 

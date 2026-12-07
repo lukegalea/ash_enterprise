@@ -45,6 +45,7 @@ defmodule AshEnterprise.Credentialing.Actions.OpenCase do
             definition: definition,
             subject: credential,
             actor: SystemActor.process(),
+            execution_context: :live,
             started_by_id: actor.id,
             correlation_id: Correlation.id(),
             tenant: tenant

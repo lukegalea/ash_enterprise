@@ -391,6 +391,20 @@ defmodule PlanningDemo do
     )
 
     expect!(
+      hd(audited.steps).execution_context == :live,
+      "the call names the execution context the write was stamped with",
+      :live,
+      hd(audited.steps).execution_context
+    )
+
+    expect!(
+      is_nil(call.execution_context),
+      "a reader who cannot read the audit event is not told a context: not recorded, never live",
+      nil,
+      call.execution_context
+    )
+
+    expect!(
       hd(audited.steps).activity == call.activity,
       "the audited answer names the same call",
       call.activity,

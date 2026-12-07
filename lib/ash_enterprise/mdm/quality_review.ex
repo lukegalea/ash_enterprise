@@ -144,6 +144,7 @@ defmodule AshEnterprise.Mdm.QualityReview do
             definition: definition,
             subject: subject,
             actor: AshEnterprise.Platform.SystemActor.system(),
+            execution_context: :live,
             tenant: tenant,
             correlation_id: control_id
           )

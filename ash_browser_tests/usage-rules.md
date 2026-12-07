@@ -33,3 +33,18 @@ names or tags in config or scripts by hand.
   `journey_ref`.
 - `--only` makes the run fail when nothing matches, so a misspelled id is a red
   run, not a silent empty one.
+
+## Journeys over more than one app
+
+- The default app opens with `Host.path/2`; every other app needs `Host.app/1` (its
+  origin, `api_origins`, `graphql_paths`, `ignore_https_errors`, `backend`, `trace`)
+  and `Host.url/3`. A missing one fails the run before the first step, naming it.
+- Sign-in to another app is the persona module's `sign_in/3`, in the persona's one
+  browser context. Provision the account once, outside the run; never per run.
+- DOM steps name anchors, never CSS. The provider gives a test id, or an ARIA role
+  and its name in the run's locale.
+- Only requests to a declared API origin are captured and traced. Declare the origin
+  the browser actually calls, which may differ from the page's.
+- `expect request:` proves a request was made and answered below 400; with a
+  `backend` for the app, it also proves the server's span by the request's trace id.
+- An `await` that times out errors the step instead of failing it.

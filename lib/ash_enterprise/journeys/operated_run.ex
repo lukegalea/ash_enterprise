@@ -70,9 +70,28 @@ defmodule AshEnterprise.Journeys.OperatedRun do
   finish. A second finish is refused and writes nothing, as is a finish by anyone but the
   administrator persona.
 
+  ## Closing what the walk opened
+
+  A walk starts real work here: deactivating the leaver starts an offboarding process, which
+  opens a review task for an administrator. Nobody is meant to do that review, and each run
+  starts its own, so a finish that closes the run then closes what its walk opened
+  (`close_walk`, `AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk`), whatever the
+  outcome: a passed, failed, errored or refused run alike. It runs after the finish has
+  committed, as the same administrator persona, and cancels only the running instances of a
+  process the journey expects a task of, about the record the run bound as that task's
+  subject, started inside the run. A cancel that fails adds a reason to the run and changes
+  nothing else: the outcome, the proof and the evidence are the finish's, recorded before
+  any cancel ran.
+
+  The cleanup is the runner's, not a declared step of the journey. The journey says what a
+  person does to offboard someone; an administrator who cancelled the review they had just
+  caused would not be offboarding anyone. A declared step would also change the journey's IR
+  and so its approved hash, and could not be proven the way the other steps are (a cancel
+  is engine work, not a row action of a surface). See the change's moduledoc.
+
   ## Who may
 
-  `begin` and `finish` are a person's acts (`human_only`), on the ordinary grants of this
+  `begin`, `finish` and `close_walk` are a person's acts (`human_only`), on the ordinary grants of this
   resource, which the operated tenant's Administrator role holds; and the checks above keep
   them to the operated tenant's administrator persona. Organization-owned, with no lifecycle:
   a run is begun and finished, never deactivated. `optimistic_lock?` so two finishes of one
@@ -84,7 +103,7 @@ defmodule AshEnterprise.Journeys.OperatedRun do
     ownership: :organization_owned,
     lifecycle?: false,
     optimistic_lock?: true,
-    human_only: [:begin, :finish]
+    human_only: [:begin, :finish, :close_walk]
 
   @window_minutes 30
 
@@ -99,6 +118,21 @@ defmodule AshEnterprise.Journeys.OperatedRun do
   """
   @spec settle_ms() :: non_neg_integer()
   def settle_ms, do: Application.get_env(:ash_enterprise, :operated_run_settle_ms, 30_000)
+
+  @doc """
+  The account id of `run`'s administrator persona: the binding the journey's world binds as
+  `:tenant_admin`. `nil` when the journey is no longer one this deployment runs operated.
+  """
+  @spec administrator(map()) :: Ash.UUID.t() | nil
+  def administrator(run) do
+    case Map.fetch(AshEnterprise.Journeys.OperatedTenant.journeys(), run.journey) do
+      {:ok, %{ir: ir}} ->
+        Map.get(run.bindings || %{}, AshEnterprise.Journeys.OperatedTenant.admin_binding(ir))
+
+      :error ->
+        nil
+    end
+  end
 
   postgres do
     table "journey_operated_runs"
@@ -218,6 +252,13 @@ defmodule AshEnterprise.Journeys.OperatedRun do
       require_atomic? false
       argument :manifest, :map, allow_nil?: false
       change AshEnterprise.Journeys.OperatedRun.Changes.Finish
+    end
+
+    update :close_walk do
+      description "Cancels what a finished run's walk started; a cancel that fails adds a reason."
+      accept []
+      require_atomic? false
+      change AshEnterprise.Journeys.OperatedRun.Changes.CloseWalk
     end
   end
 end
