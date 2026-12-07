@@ -12,11 +12,12 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     * the escalated candidate's review stage in the evidence panel and its
       second opinion labelled as the model's, reached by the deep link.
 
-  The queue table is NOT the table interaction contract (ADR 0095): it
-  declares bulk reject, and a bulk table renders the basic composition by
-  the admin catalog's contract — core tables only upgrade to the dataGrid.
-  The contract is proven where the renderer actually draws it, on the users
-  surface (test/e2e/chart_and_table_contract_test.exs).
+  The queue IS the table interaction contract (ADR 0095) and a compact
+  table (ADR 0091, `display :compact`): the dataGrid draws it in the
+  queue's narrow column — one-line rows, the leading columns that fit,
+  Select beside More actions. The contract's full shape is proven where the
+  renderer draws a wide grid too, on the users surface
+  (test/e2e/chart_and_table_contract_test.exs).
   """
 
   use AshBrowserTests.Case, async: false
@@ -135,7 +136,46 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
           const tabs = split.shadowRoot
             ? split.shadowRoot.querySelector("[role='tablist']")
             : split.querySelector("[role='tablist']")
-          return {boxes, increasing, positive, tabStripShown: !!tabs && tabs.offsetParent !== null}
+          const grid = deep(document, "ash-admin-data-grid")
+          if (!grid) return {error: "no grid"}
+          const gridRoot = grid.renderRoot ?? grid
+          const frame = gridRoot.querySelector(".grid-frame")
+          const cards = gridRoot.querySelector(".grid-cards")
+          if (!frame) return {error: "no grid frame"}
+          const row = frame.querySelector("tbody tr")
+          if (!row) return {error: "no queue rows"}
+          const rows = frame.querySelectorAll("tbody tr").length
+          const inlineActions = [...row.querySelectorAll(".cell-actions .row-action")].filter(
+            (wrapper) => !wrapper.closest(".am-row-menu")
+          )
+          // The band and the row actions settle one render after the rows:
+          // answer only once the compact mark and the first inline action
+          // are both drawn.
+          if (inlineActions.length === 0 || !grid.hasAttribute("data-compact")) {
+            return {error: "queue not settled"}
+          }
+          return {
+            boxes, increasing, positive, tabStripShown: !!tabs && tabs.offsetParent !== null,
+            rows,
+            queue: {
+              frameShown: frame.offsetParent !== null,
+              cardsShown: !!cards && cards.offsetParent !== null,
+              rowHeight: Math.round(row.getBoundingClientRect().height),
+              shownColumns: [...row.children].filter(
+                (cell) => !cell.hidden && !cell.classList.contains("cell-actions")
+              ).length,
+              inline: inlineActions
+                .filter((wrapper) => {
+                  // The wrapper draws display: contents — no boxes of its
+                  // own; the rendered control is its button.
+                  const button = wrapper.querySelector("button") || wrapper
+                  return button.getClientRects().length > 0
+                })
+                .map((wrapper) => wrapper.getAttribute("data-a2ui-action")),
+              scrollWidth: frame.scrollWidth,
+              clientWidth: frame.clientWidth,
+            },
+          }
         })()
         """,
         parent,
@@ -144,6 +184,118 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
 
     assert %{increasing: true, positive: true, tabStripShown: false} = answer
     assert length(answer.boxes) == 3
+    # The queue is a compact table (ADR 0091, display :compact): the grid
+    # stays a grid in its narrow column — no cards, one-line rows, the
+    # leading columns that fit, Select the only inline action, no overflow.
+    assert %{
+             frameShown: true,
+             cardsShown: false,
+             rowHeight: row_height,
+             shownColumns: shown_columns,
+             inline: ["context_select"],
+             scrollWidth: scroll_width,
+             clientWidth: client_width
+           } = answer.queue
+
+    assert row_height <= 34
+    # At the harness's 1280×720 desk window the queue's column is ~538px:
+    # three leading columns fit with the fourth pruned, the frame never
+    # overflows. The number that fits is whatever the width holds; the
+    # overflow pin is the contract.
+    assert shown_columns >= 1 and shown_columns <= 3
+    assert scroll_width <= client_width
+  end
+
+  @tag browser_context_opts: [viewport: %{width: 390, height: 844}]
+  test "at phone width the queue is the first tab while nothing is selected", context do
+    %{admin: admin} = queue()
+
+    conn =
+      context.conn
+      |> Login.as(admin)
+      |> PhoenixTest.visit("/app/mdm")
+      |> Browser.assert_connected()
+
+    parent = self()
+    ref = make_ref()
+
+    answer =
+      eval_js(
+        conn,
+        """
+        (() => {
+          const deep = (root, selector) => {
+            const found = root.querySelector(selector)
+            if (found) return found
+            for (const node of root.querySelectorAll("*")) {
+              const inner = node.shadowRoot && deep(node.shadowRoot, selector)
+              if (inner) return inner
+            }
+            return null
+          }
+          const split = deep(document, "ash-admin-split-view")
+          if (!split) return {error: "no split view"}
+          return {active: split.getAttribute("data-active")}
+        })()
+        """,
+        parent,
+        ref
+      )
+
+    # Nothing is selected: the surface rests on its list column
+    # (splitView.listColumn), not the expanded record.
+    assert %{active: "queue"} = answer
+  end
+
+  test "selecting a row marks it current", context do
+    %{admin: admin} = queue()
+
+    conn =
+      context.conn
+      |> Login.as(admin)
+      |> PhoenixTest.visit("/app/mdm")
+      |> Browser.assert_connected()
+
+    parent = self()
+    ref = make_ref()
+
+    answer =
+      eval_js(
+        conn,
+        """
+        (async () => {
+          const deep = (root, selector) => {
+            const found = root.querySelector(selector)
+            if (found) return found
+            for (const node of root.querySelectorAll("*")) {
+              const inner = node.shadowRoot && deep(node.shadowRoot, selector)
+              if (inner) return inner
+            }
+            return null
+          }
+          const grid = deep(document, "ash-admin-data-grid")
+          if (!grid) return {error: "no grid"}
+          const gridRoot = grid.renderRoot ?? grid
+          const row = gridRoot.querySelector("tbody tr")
+          if (!row) return {error: "no queue rows"}
+          const control = row.querySelector('[data-a2ui-action="context_select"] button')
+          if (!control) return {error: "no select control"}
+          control.click()
+          await new Promise((done) => setTimeout(done, 600))
+          const rows = [...gridRoot.querySelectorAll("tbody tr")]
+          return {
+            first: {current: row.getAttribute("aria-current")},
+            second: {current: rows[1] && rows[1].getAttribute("aria-current")},
+            address: String(location.search),
+          }
+        })()
+        """,
+        parent,
+        ref
+      )
+
+    assert %{first: %{current: "true"}, second: %{current: nil}, address: address} = answer
+    assert address =~ ~r/ctx(\[|%5B)candidate(\]|%5D)=/
   end
 
   @tag browser_context_opts: [viewport: %{width: 390, height: 844}]

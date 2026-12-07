@@ -334,7 +334,7 @@ defmodule AshEnterprise.MixProject do
       # row documents the pin and its removal).
       {:ash_a2ui,
        github: "lukegalea/ash_a2ui",
-       ref: "fb0162625d4fa74d84fc011efd3520b5994163c9",
+       ref: "b51a0d73801c0792557954c93d53680c1131ec37",
        override: true},
       # Journeys (lib/ash_enterprise/journeys/): how a persona reaches a goal,
       # declared once, walked by the browser tier and published from approved

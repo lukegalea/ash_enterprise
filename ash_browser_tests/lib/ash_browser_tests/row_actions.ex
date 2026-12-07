@@ -225,9 +225,26 @@ defmodule AshBrowserTests.RowActions do
       const label = __LABEL__
       const byName = (el) =>
         (el.getAttribute("aria-label") || deepText(el) || "").trim() === label
-      const control =
+      let control =
         controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
-      if (!control) return "no control named " + label
+      // Contract row 3, and the compact band's single inline action: from
+      // the nth action on, a row's actions sit in the row's "More actions"
+      // menu — and a closed menu draws nothing, so the control may not
+      // exist in the DOM at all until the reveal opens it.
+      if (!control) {
+        // `deep` collects every match: the row has exactly one reveal.
+        const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
+        if (!reveal) return "no control named " + label + " and no More actions button"
+        const revealNative = reveal.matches("button, a")
+          ? reveal
+          : [reveal, ...(reveal.shadowRoot ? [reveal.shadowRoot] : [])]
+              .flatMap((root) => deep(root, "button, a"))[0]
+        ;(revealNative || reveal).click()
+        await new Promise((done) => setTimeout(done, 50))
+        control =
+          controls.find(byName) || deep(row, "button, a, atlas-button").find(byName)
+        if (!control) return "no control named " + label + " after opening More actions"
+      }
       // The click lands on the native button a person presses: the first
       // button or link under the control, through shadow roots (an
       // atlas-a2ui-button wraps an atlas-button whose own shadow root draws
@@ -239,10 +256,13 @@ defmodule AshBrowserTests.RowActions do
       // Contract row 3: from the third declared action on, a row's actions
       // sit in the "More actions" menu, not in the row. When the named
       // control is not visible, activate the row's reveal button first,
-      // then the control (whose accessible name does not change).
+      // then the control (whose accessible name does not change). The
+      // visibility check lands on the native control: a manifest wrapper
+      // draws display: contents and has no box of its own.
       const visible = (el) => (el.checkVisibility ? el.checkVisibility() : !!(el.offsetParent || el.offsetHeight))
-      if (!visible(control)) {
-        const reveal = deep(row, '[data-a2ui-reveal="actions"]')
+      if (!visible(native)) {
+        // `deep` collects every match: the row has exactly one reveal.
+        const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
         if (!reveal) return "no control named " + label + " and no More actions button"
         const revealNative = reveal.matches("button, a")
           ? reveal

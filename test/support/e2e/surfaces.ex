@@ -329,6 +329,10 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
         "cand-#{System.unique_integer([:positive])}@example.test"
       )
 
+    # The row's text is the staged label, a calculation the fixture does
+    # not load; the helper stringifies it server-side.
+    candidate = Ash.load!(candidate, :staged_label, tenant: org, actor: person)
+
     %{
       text: to_string(candidate.staged_label),
       id: candidate.id,

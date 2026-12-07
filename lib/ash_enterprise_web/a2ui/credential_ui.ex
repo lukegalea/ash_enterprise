@@ -45,6 +45,9 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:number, :clinician_name, :kind, :status, :expires_on, :registry_reference]
       read_action :read
       query :default
@@ -75,6 +78,21 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
         :activated_at,
         :document_findings
       ]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:credential]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:credential_detail],
+        label: "Record"
     end
 
     component :form do

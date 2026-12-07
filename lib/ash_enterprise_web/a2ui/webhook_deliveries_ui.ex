@@ -29,6 +29,10 @@ defmodule AshEnterpriseWeb.A2ui.WebhookDeliveriesUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
+
       fields [
         :event_type,
         :subject_id,
@@ -73,6 +77,21 @@ defmodule AshEnterpriseWeb.A2ui.WebhookDeliveriesUI do
         :delivered_at,
         :occurred_at
       ]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:delivery]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:delivery_detail],
+        label: "Record"
     end
 
     action :redeliver do

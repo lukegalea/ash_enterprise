@@ -1100,5 +1100,13 @@ topics for the full contracts.
 - Row actions beyond the first two sit in the row's More actions menu;
   keep `row_actions` minimal; an action the actor cannot run is not drawn,
   and a row with none says why.
+- A list that sits in a work-surface column declares `display :compact`:
+  it stays a grid at every container width (cards only under 48rem of
+  window) and, narrower than 48rem of container, keeps one-line rows, the
+  leading columns that fit and the first row action alone beside More
+  actions. A full-width list gains nothing from it.
+- A `select_context` table marks the row whose record is open
+  (`aria-current="true"` and the row-active background) — never mark it
+  yourself.
 - `AshA2ui.Dynamic` plans cannot declare a layout — the importer rejects
   it visibly; keep composed surfaces declared.

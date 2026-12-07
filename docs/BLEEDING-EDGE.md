@@ -113,7 +113,7 @@ confined so that removing one is a deletion, not a refactor.
 
 | Package | Used here for | Git dependencies of its own | Publishable to Hex now? |
 |---|---|---|---|
-| `ash_a2ui` | agent-renderable UI surfaces (ADR 0033) | none | yes — pinned by ref `fb01626` to the draft pull request that adds the `layout` entity, the `:chart` component and the table interaction contract (ADR 0091, 0093, 0095; [ash_a2ui#175](https://github.com/lukegalea/ash_a2ui/pull/175)) while it is open; the pin bump lands with that pull request's merge |
+| `ash_a2ui` | agent-renderable UI surfaces (ADR 0033) | none | yes — pinned by ref `b51a0d7` to the draft pull request that adds the `layout` entity, the `:chart` component and the table interaction contract (ADR 0091, 0093, 0095; [ash_a2ui#175](https://github.com/lukegalea/ash_a2ui/pull/175)); `display :compact`, `splitView.listColumn` and the current-row mark; the pin bump lands with that pull request's merge |
 | `ash_strangler` | strangler-fig read model over `legacy.*` (ADR 0009), and facades over canonical resources with their explain hop (ADR 0083) | `ash_provenance` (optional) | after `ash_provenance` |
 | `ash_greenmask` | the generated greenmask config for pseudonymised copies (ADR 0032, `greenmask.yml`) | none | yes |
 | `ash_operations` | declared provider operations: the credential registry connector and webhook ingress (ADR 0063) | none | yes |

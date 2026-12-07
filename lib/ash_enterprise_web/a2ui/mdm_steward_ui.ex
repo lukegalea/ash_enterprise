@@ -24,6 +24,9 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
   The surface is a review work surface (ADR 0091): the queue, the pair and
   the evidence sit side by side as three declared columns of the `layout`.
+  The queue is a compact table (`display :compact`): judged against the
+  window, it keeps one-line rows, the leading columns that fit, and Select
+  beside More actions in its column.
   The middle column holds the staged-vs-golden pair; the evidence column
   holds the matcher's per-rule explanation, the batch and review links, and
   the model's second opinion on the pair, when one was asked
@@ -60,6 +63,9 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:staged_label, :golden_label, :score, :waiting_since]
       read_action :review_queue
       query :queue
@@ -111,7 +117,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
     # with that trade; when bulk meets the dataGrid upstream (A2UI-25's
     # follow-up), it can return to this queue.
     layout :review do
-      column :queue, weight: 2, min: 280, components: [:table], contexts: [:candidate]
+      column :queue, weight: 3, min: 280, components: [:table], contexts: [:candidate]
       column :record, weight: 2, expanded: true, components: [:pair], label: "The pair"
 
       column :evidence,

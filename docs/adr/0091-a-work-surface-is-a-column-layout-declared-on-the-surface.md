@@ -7,6 +7,16 @@
   [ADR 0070](0070-upstream-first-placement.md) (upstream-first placement),
   [ADR 0086](0086-a-journey-is-one-declaration-with-proven-projections.md) (journeys and their projections)
 
+- **Amendment 2026-12-07 (compact lists):** a record inspector's list declares
+  `display :compact` — judged against the window, it stays a grid in its narrow column, and in a container
+  narrower than 48rem it draws compact: single-line rows, the leading columns that fit, the first row action alone
+  beside More actions. A layout whose columns name the selection context opens on its list column while nothing
+  is selected (`splitView.listColumn`) and returns to it when the selection clears. The row whose record is open
+  carries `aria-current="true"` and the row-active background. Adopted on twelve surfaces: the steward queue plus
+  the record inspectors on `/app/users`, `/app/acknowledgements`, `/app/audit`, `/app/business-units`,
+  `/app/compliance/catalogs`, `/app/credentialing`, `/app/mdm/match-rules`, `/app/teams`,
+  `/app/judgments/question-proposals`, `/app/webhook-deliveries` and `/app/webhook-endpoints`.
+
 ## Context
 
 A review surface needs its panes side by side — a queue, the record under review, the evidence. Every pane is

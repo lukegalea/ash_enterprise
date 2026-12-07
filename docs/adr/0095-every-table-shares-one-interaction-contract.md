@@ -1,6 +1,6 @@
 # ADR 0095 — Every table shares one interaction contract
 
-- **Status:** accepted (2026-12-06); built in part — row 10's sort half (an unreadable column is neither the default sort nor offered as a sort key) ships in the next catalog minor; rows 1–9 and row 10's first half (bulk re-authorizes every row) are built
+- **Status:** accepted (2026-12-06); built in part — row 10's sort half (an unreadable column is neither the default sort nor offered as a sort key) ships in the next catalog minor; rows 1–9 and row 10's first half (bulk re-authorizes every row) are built. **Amendment 2026-12-07 (compact lists, catalog 3.22):** row 3 gains the compact band's one inline action, and row 11 (the row whose record is open carries `aria-current`) is built
 - **Date:** 2026-12-06
 - **Related:** [ADR 0033](0033-experience-layer-adoption.md) (the experience layer),
   [ADR 0050](0050-neobrutalism-design-system.md) (the design system),
@@ -27,7 +27,7 @@ and reaches every table on every host.
 |---|---|
 | 1 | Rows take a visible focus ring; ArrowDown / ArrowUp move it row to row, Home / End to the ends; Enter runs the row's primary action |
 | 2 | A row's checkbox toggles bulk selection only; a row click runs the primary action; one gesture never does both |
-| 3 | The first two declared row actions are quiet buttons in the row; the rest sit in a "More actions" menu; `a` on a focused row opens it |
+| 3 | The first two declared row actions are quiet buttons in the row; the rest sit in a "More actions" menu; `a` on a focused row opens it; in a `display :compact` list narrower than 48rem of container the first row action alone is inline |
 | 4 | At most one filled button per row — the `primary_action`, when declared; every other control quiet |
 | 5 | When a row leaves the grid after its action, focus moves to the next row's primary control, else the previous row's, else the grid's first control |
 | 6 | The column header and the toolbar stick to the top of the surface's scroll area while rows scroll |
@@ -35,6 +35,7 @@ and reaches every table on every host.
 | 8 | Skeleton rows while a read is pending; an empty state with a one-line reason and no primary button; an error in `/ui/feedback` |
 | 9 | An action the actor cannot run is not drawn; a row left with no runnable action shows why, reading `ActorContext` only, never a query |
 | 10 | A bulk action re-authorizes every row when it runs; a column the actor may not read is neither the default sort nor offered as a sort key |
+| 11 | The row whose record is open carries `aria-current="true"` and the row-active background |
 
 - The contract is the catalog's behaviour from contract 3.13.0. No property is removed, so it is an additive
   minor; a host takes it when it bumps the pin.
