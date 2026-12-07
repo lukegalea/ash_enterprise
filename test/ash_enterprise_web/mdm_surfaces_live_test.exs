@@ -145,10 +145,13 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
     assert encoded =~ "mdm_steward"
     assert encoded =~ candidate.id
     assert encoded =~ "Ann Dup Existing"
-    # The three verdicts, labelled, and bulk reject.
+    # The three verdicts, labelled, through the table contract's dataGrid:
+    # Select beside More actions, and no bulk composition.
     assert encoded =~ "Confirm match"
+    assert encoded =~ "Reject match"
     assert encoded =~ "Mark unsure"
-    assert encoded =~ "bulk_invoke"
+    assert encoded =~ "context_select"
+    refute encoded =~ "bulk_invoke"
   end
 
   test "the import-batch board shows a batch in its lane", %{conn: conn, org: org, admin: admin} do

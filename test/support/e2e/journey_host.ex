@@ -114,6 +114,8 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     |> Enum.flat_map(&pair_value(candidate, &1))
   end
 
+  defp record_data(_other), do: []
+
   defp pair_value(candidate, field) do
     case Ash.load(candidate, [field], authorize?: false) do
       {:ok, loaded} -> loaded_value(loaded, field)
@@ -127,8 +129,6 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       value -> [to_string(value)]
     end
   end
-
-  defp record_data(_other), do: []
 
   defp team_names(%{__metadata__: %{journey_role: :tenant_admin}} = admin) do
     Team

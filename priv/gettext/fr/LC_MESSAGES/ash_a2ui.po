@@ -126,7 +126,7 @@ msgstr[1] "+%{count} de plus"
 
 #: lib/ash_a2ui/encoder.ex:1514
 msgid "Actions"
-msgstr ""
+msgstr "Actions"
 
 #: lib/ash_a2ui/diagram.ex:306
 msgid "Active"
@@ -173,8 +173,8 @@ msgstr "Modifications enregistrées."
 #: lib/ash_a2ui/action_handler.ex:3955
 msgid "Chart complete: %{count} row."
 msgid_plural "Chart complete: %{count} rows."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Graphique terminé : %{count} ligne."
+msgstr[1] "Graphique terminé : %{count} lignes."
 
 #: lib/ash_a2ui/bulk.ex:457
 #: lib/ash_a2ui/encoder.ex:5402
@@ -315,7 +315,7 @@ msgstr "Non vérifié"
 
 #: lib/ash_a2ui/action_handler.ex:3485
 msgid "Nothing is left in this group."
-msgstr ""
+msgstr "Il ne reste rien dans ce groupe."
 
 #: lib/ash_a2ui/action_handler.ex:2225
 msgid "Nothing to save."
