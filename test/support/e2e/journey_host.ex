@@ -92,7 +92,8 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
   # A match candidate is the pair its surface shows: the staged label, the
   # two names, the emails, which side survived, the score, the matcher's
-  # explanation and the batch label.
+  # explanation and the batch label. A name the surface projects that the
+  # candidate does not load (`review_stage` is one) contributes nothing.
   defp record_data({_binding, %AshEnterprise.Mdm.MatchCandidate{} = candidate}) do
     fields = [
       :staged_label,
@@ -104,16 +105,24 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       :email_survivor,
       :score,
       :explanation_text,
-      :staged_batch_label,
-      :review_stage
+      :staged_batch_label
     ]
 
-    candidate = Ash.load!(Ash.reload!(candidate, authorize?: false), fields, authorize?: false)
+    candidate = Ash.reload!(candidate, authorize?: false)
 
     fields
-    |> Enum.map(&Ash.get_field(candidate, &1))
-    |> Enum.reject(&is_nil/1)
-    |> Enum.map(&to_string/1)
+    |> Enum.flat_map(fn field ->
+      case Ash.load(candidate, [field], authorize?: false) do
+        {:ok, loaded} ->
+          case Map.get(loaded, field) do
+            nil -> []
+            value -> [to_string(value)]
+          end
+
+        _not_loadable ->
+          []
+      end
+    end)
   end
 
   defp record_data(_other), do: []

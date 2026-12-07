@@ -273,6 +273,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
                 Ash,
                 Ash.Resource.Info,
                 AshA2ui.Manifest,
+                AshBrowserTests.Journeys.Candidates,
                 AshBrowserTests.Journeys.Evidence,
                 AshStateMachine.Info,
                 PhoenixTest.Playwright
