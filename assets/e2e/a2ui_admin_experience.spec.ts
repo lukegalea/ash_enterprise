@@ -156,8 +156,17 @@ test.describe.serial("a2ui admin experience", () => {
       .filter({hasText: teamName})
     await expect(createdRow).toHaveCount(1)
 
-    // Edit it: the panel opens in edit mode with the record's values.
-    await createdRow.getByRole("button", {name: "Edit"}).click()
+    // Edit it: the panel opens in edit mode with the record's values. The
+    // Edit control may sit behind the row's More actions menu (contract row
+    // 3, and a compact list keeps one action inline) — a menu item is
+    // role=menuitem, an inline one role=button.
+    const reveal = createdRow.locator('[data-a2ui-reveal="actions"]')
+    if (await reveal.count()) {
+      await reveal.first().click()
+      await createdRow.getByRole("menuitem", {name: "Edit"}).click()
+    } else {
+      await createdRow.getByRole("button", {name: "Edit"}).click()
+    }
     const panel = page.locator("ash-admin-record-panel")
     await expect(panel.locator("section.panel")).toHaveAttribute("aria-label", "Edit team")
     await expect(nameInput(page)).toHaveValue(teamName)

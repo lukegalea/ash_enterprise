@@ -90,14 +90,30 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     Enum.reject([team.name, team.description], &is_nil/1)
   end
 
-  # A match candidate is the staged label its queue row shows.
+  # A match candidate is the pair its surface shows: the staged label, the
+  # two names, the emails, which side survived, the score, the matcher's
+  # explanation and the batch label.
   defp record_data({_binding, %AshEnterprise.Mdm.MatchCandidate{} = candidate}) do
-    candidate =
-      candidate
-      |> Ash.reload!(authorize?: false)
-      |> Ash.load!(:staged_label, authorize?: false)
+    fields = [
+      :staged_label,
+      :staged_name,
+      :golden_name,
+      :name_survivor,
+      :staged_email,
+      :golden_email,
+      :email_survivor,
+      :score,
+      :explanation_text,
+      :staged_batch_label,
+      :review_stage
+    ]
 
-    [to_string(candidate.staged_label)]
+    candidate = Ash.load!(Ash.reload!(candidate, authorize?: false), fields, authorize?: false)
+
+    fields
+    |> Enum.map(&Ash.get_field(candidate, &1))
+    |> Enum.reject(&is_nil/1)
+    |> Enum.map(&to_string/1)
   end
 
   defp record_data(_other), do: []

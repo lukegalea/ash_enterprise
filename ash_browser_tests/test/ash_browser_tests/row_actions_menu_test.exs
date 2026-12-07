@@ -90,7 +90,7 @@ defmodule AshBrowserTests.RowActionsMenuTest do
 
     PhoenixTest.Playwright.evaluate(
       conn,
-      "document.querySelector('[data-a2ui-reveal=\'actions\']').getAttribute('aria-expanded')",
+      ~s{document.querySelector('[data-a2ui-reveal="actions"]').getAttribute('aria-expanded')},
       &send(parent, {ref, &1})
     )
 
