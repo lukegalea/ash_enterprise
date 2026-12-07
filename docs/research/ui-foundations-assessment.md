@@ -13,7 +13,7 @@ Six decisions, argued in ADR 0090–0095:
 5. **Generative UI (ADR 0094):** `AshA2ui.Dynamic` stays the single path; no raw A2UI, HTML or iframe UI.
 6. **Tables (ADR 0095):** one interaction contract in the catalog's `dataGrid` reaches every table on every host.
 
-Probe result: see §7 — recorded when `scripts/research/foundation_probe.mjs` runs.
+Probe result (§7): run 2026-12-06; the theme and axe checks stayed harness-incorrect for every candidate, so by the decision rule no external base is adopted and the stock catalog stands (ADR 0090).
 
 ## 1. Component foundations against the hard gates
 
