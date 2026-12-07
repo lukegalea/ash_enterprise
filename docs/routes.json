@@ -306,6 +306,13 @@
       "verb": "GET"
     },
     {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.DecideAMatchCandidate",
+      "path": "/app/guide/decide_a_match_candidate",
+      "verb": "GET"
+    },
+    {
       "action": "show",
       "kind": "controller",
       "module": "AshEnterpriseWeb.GuideFigureController",

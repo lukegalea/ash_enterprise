@@ -6,7 +6,7 @@ kind: "how-to"
 locale: "fr"
 version: 1
 declaration: "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137"
-commit: "a90b28875ba2220ce3408fb40ffc91d2f4bb58b0"
+commit: "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8"
 ---
 
 # Créer une équipe et la renommer
@@ -15,14 +15,14 @@ Une nouvelle équipe est créée, sous le nom qu'elle doit porter.
 
 1. Ouvrez **Équipes**, commencez une nouvelle équipe, puis renseignez les champs **Nom**, **Description** et **Type d’équipe**.
 
-   ![Ouvrez Équipes, commencez une nouvelle équipe, puis renseignez les champs Nom, Description et Type d’équipe.](../../../site/src/assets/journeys/1f9e32053333738516809bb806f3e17e947752cd12b76023ba0c8beb94a9d935.png)
+   ![Ouvrez Équipes, commencez une nouvelle équipe, puis renseignez les champs Nom, Description et Type d’équipe.](../../../site/src/assets/journeys/dd9ace255cc27cb17d0e621b247a33aee75a8be5f42d1f5b68567125b01aff45.png)
 
-   ![Ouvrez Équipes, commencez une nouvelle équipe, puis renseignez les champs Nom, Description et Type d’équipe.](../../../site/src/assets/journeys/486f1179b41f2f8453faadb747917ad4401bb562198bf53c65288058e50129c1.png)
+   ![Ouvrez Équipes, commencez une nouvelle équipe, puis renseignez les champs Nom, Description et Type d’équipe.](../../../site/src/assets/journeys/d07919cc7e241c93f29ce2b08c4186358f53801b7a3a80b20b343634136d4b53.png)
 
 2. Ouvrez la ligne de l'équipe, modifiez le champ **Nom**, puis enregistrez.
 
-   ![Ouvrez la ligne de l'équipe, modifiez le champ Nom, puis enregistrez.](../../../site/src/assets/journeys/131b616194da3a64b20648e1dc000155f3ab0f3199054ee90b011fd17735dcc5.png)
+   ![Ouvrez la ligne de l'équipe, modifiez le champ Nom, puis enregistrez.](../../../site/src/assets/journeys/42da02b8acc49f02614fb8438d724113fbe47853a5e1cf51120645708a5f577e.png)
 
-   ![Ouvrez la ligne de l'équipe, modifiez le champ Nom, puis enregistrez.](../../../site/src/assets/journeys/f8091dbf8118f9309460643484ba5cc9093ff27aacc5607d237d25e0c02ad3d2.png)
+   ![Ouvrez la ligne de l'équipe, modifiez le champ Nom, puis enregistrez.](../../../site/src/assets/journeys/0bdcd3c6ac238ce91b7fd67b0a00808a27fd7a8c52d02dc039aa881f338e8608.png)
 
 L'équipe apparaît dans la liste sous son nouveau nom.

@@ -36,6 +36,7 @@ defmodule AshEnterpriseWeb.DailyLive do
     defmacro __using__(opts) do
       ui = Keyword.fetch!(opts, :ui)
       reports = Keyword.get(opts, :reports, [])
+      charts = Keyword.get(opts, :charts, [])
       inbox = Keyword.get(opts, :inbox)
       compose_brief? = Keyword.get(opts, :compose_brief?, false)
 
@@ -57,6 +58,7 @@ defmodule AshEnterpriseWeb.DailyLive do
         alias AshEnterpriseWeb.DailyLive
 
         @daily_reports unquote(reports)
+        @daily_charts unquote(charts)
         @daily_inbox unquote(inbox)
         @daily_compose_brief unquote(compose_brief?)
 
@@ -84,7 +86,7 @@ defmodule AshEnterpriseWeb.DailyLive do
               socket
             )
 
-          {:noreply, DailyLive.run_reports(socket, unquote(ui), @daily_reports)}
+          {:noreply, DailyLive.run_actions(socket, unquote(ui), @daily_reports, @daily_charts)}
         end
 
         def handle_async(:daily_reports, result, socket),
@@ -100,7 +102,7 @@ defmodule AshEnterpriseWeb.DailyLive do
           {:noreply,
            socket
            |> DailyLive.composed_brief(result)
-           |> DailyLive.run_reports(unquote(ui), @daily_reports)}
+           |> DailyLive.run_actions(unquote(ui), @daily_reports, @daily_charts)}
         end
 
         @impl true
@@ -108,7 +110,7 @@ defmodule AshEnterpriseWeb.DailyLive do
           {:noreply, socket} =
             AshA2ui.LiveRenderer.handle_message(__ash_a2ui_config__(), message, socket)
 
-          {:noreply, DailyLive.run_reports(socket, unquote(ui), @daily_reports)}
+          {:noreply, DailyLive.run_actions(socket, unquote(ui), @daily_reports, @daily_charts)}
         end
 
         # A reference link: the renderer navigates to the deep link, which
@@ -178,15 +180,19 @@ defmodule AshEnterpriseWeb.DailyLive do
   @doc false
   # Dispatches every report through the handler, off the LiveView process
   # (zero jank: the LiveView coordinates, it does not read).
-  def run_reports(socket, _ui, []), do: socket
+  # The reports and charts that run on arrival, over one async: the same
+  # action-handler path a Run click takes, as the actor, with no renderer
+  # waiting on the response.
+  def run_actions(socket, _ui, [], []), do: socket
 
-  def run_reports(socket, ui, reports) do
+  def run_actions(socket, ui, reports, charts) do
     opts =
       [actor: socket.assigns.ash_a2ui_actor, tenant: socket.assigns.ash_a2ui_tenant] ++
         AshEnterpriseWeb.Locale.a2ui_opts(socket.assigns[:locale])
 
     start_async(socket, :daily_reports, fn ->
-      Enum.flat_map(reports, &report_messages(ui, &1, opts))
+      Enum.flat_map(reports, &report_messages(ui, &1, opts)) ++
+        Enum.flat_map(charts, &chart_messages(ui, &1, opts))
     end)
   end
 
@@ -196,6 +202,19 @@ defmodule AshEnterpriseWeb.DailyLive do
   defp report_messages(ui, name, opts) do
     message =
       AshEnterprise.A2uiMessage.ash_action(ui, "report", %{
+        "component" => to_string(name),
+        "params" => %{}
+      })
+
+    {_ok_or_error, messages} = AshA2ui.ActionHandler.handle(ui, message, opts)
+    Enum.reject(messages, &Map.has_key?(&1, "agentFunctionResponse"))
+  end
+
+  # The "chart" call a chart's Run button sends; the chart element binds its
+  # points to the reserved path the response writes.
+  defp chart_messages(ui, name, opts) do
+    message =
+      AshEnterprise.A2uiMessage.ash_action(ui, "chart", %{
         "component" => to_string(name),
         "params" => %{}
       })
@@ -337,6 +356,7 @@ defmodule AshEnterpriseWeb.DailyLive do
     use AshEnterpriseWeb.DailyLive.Surface,
       ui: AshEnterpriseWeb.A2ui.TodayUI,
       reports: [:agenda, :pulse],
+      charts: [:pulse_chart],
       compose_brief?: true
   end
 

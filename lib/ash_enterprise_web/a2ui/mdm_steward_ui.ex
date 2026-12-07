@@ -5,8 +5,8 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
   side-by-side and the matcher's per-rule explanation.
 
   * **Confirm match** merges the staged record into the golden record.
-  * **Reject match** leaves the staged record a record of its own (the only
-    act offered in bulk — a merge is decided one pair at a time).
+  * **Reject match** leaves the staged record a record of its own (a merge
+    is decided one pair at a time, never in bulk).
   * **Mark unsure** records the verdict and keeps the candidate open for a
     senior steward.
 
@@ -22,10 +22,17 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
   such a golden exists, and Confirm match refuses one opened by id. There
   is no second security model and no unauthorized read.
 
-  The detail also shows the model's second opinion on the pair, when one was
-  asked (`AshEnterprise.Mdm.SecondOpinion`): read from the candidate's own
-  stamp, labelled uncalibrated until its band table is certified, and never
-  a button. It decides nothing here; the steward does.
+  The surface is a review work surface (ADR 0091): the queue, the pair and
+  the evidence sit side by side as three declared columns of the `layout`.
+  The queue is a compact table (`display :compact`): judged against the
+  window, it keeps one-line rows, the leading columns that fit, and Select
+  beside More actions in its column.
+  The middle column holds the staged-vs-golden pair; the evidence column
+  holds the matcher's per-rule explanation, the batch and review links, and
+  the model's second opinion on the pair, when one was asked
+  (`AshEnterprise.Mdm.SecondOpinion`): read from the candidate's own stamp,
+  labelled uncalibrated until its band table is certified, and never a
+  button. It decides nothing here; the steward does.
 
   Behind the `ont_steward_why` flag (with the Why page's own `ont_why`), the
   detail links the score to why the pair matched: the Why page, opened on the
@@ -56,11 +63,18 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:staged_label, :golden_label, :score, :waiting_since]
       read_action :review_queue
       query :queue
+      # Bulk removed so the queue renders the table contract's dataGrid: a
+      # bulk table draws the basic composition today, which is what made
+      # this surface read as scattered buttons. A merge is decided one pair
+      # at a time; when bulk meets the dataGrid upstream (A2UI-25), a bulk
+      # reject can return to this queue.
       row_actions [:confirm, :reject, :escalate]
-      bulk_actions [:reject]
       select_context :candidate
 
       row_layout do
@@ -70,7 +84,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
       end
     end
 
-    component :detail, :candidate_detail do
+    component :detail, :pair do
       context :candidate
 
       fields [
@@ -80,17 +94,38 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
         :staged_email,
         :golden_email,
         :email_survivor,
-        :score,
-        :score_why,
-        :explanation_text,
-        :second_opinion_text,
-        :golden_label,
-        :staged_batch_label,
-        :review_stage
+        :score
       ]
+    end
+
+    component :detail, :evidence do
+      context :candidate
+      fields [:explanation_text, :score_why, :golden_label, :staged_batch_label, :review_stage]
 
       # Offered only behind the steward's Why flag; otherwise no row at all.
       hide_empty [:score_why]
+    end
+
+    component :detail, :second_opinion do
+      context :candidate
+      fields [:second_opinion_text]
+    end
+
+    # The queue is a core table on purpose: a bulk table draws the basic
+    # composition (the admin catalog upgrades core tables only), which is
+    # what made this surface read as scattered buttons. Bulk reject left
+    # with that trade; when bulk meets the dataGrid upstream (A2UI-25's
+    # follow-up), it can return to this queue.
+    layout :review do
+      column :queue, weight: 3, min: 280, components: [:table], contexts: [:candidate]
+      column :record, weight: 2, expanded: true, components: [:pair], label: "The pair"
+
+      column :evidence,
+        weight: 1,
+        min: 280,
+        collapse: true,
+        components: [:evidence, :second_opinion],
+        label: "Evidence"
     end
 
     # The verdicts themselves, labelled for the steward: no wrapper actions.

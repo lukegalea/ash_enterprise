@@ -105,15 +105,15 @@ defmodule AshEnterprise.Journeys.FigureStoreTest do
             assert %{kind: :region, page: 1} = atom
             assert %{unit: :px, page_w: 1280.0, page_h: 800.0, bbox: bbox} = atom.geometry
             assert_in_delta bbox.x0, 34.0 / 1280, 1.0e-9
-            assert_in_delta bbox.y0, 414.5 / 800, 1.0e-9
-            assert_in_delta bbox.x1, (34.0 + 1212.0) / 1280, 1.0e-9
-            assert_in_delta bbox.y1, (414.5 + 47.5) / 800, 1.0e-9
+            assert_in_delta bbox.y0, 401.0 / 800, 1.0e-9
+            assert_in_delta bbox.x1, (34.0 + 853.140625) / 1280, 1.0e-9
+            assert_in_delta bbox.y1, (401.0 + 34.296875) / 800, 1.0e-9
 
             assert run.config["highlight"] == %{
                      "x" => 34.0,
-                     "y" => 414.5,
-                     "width" => 1212.0,
-                     "height" => 47.5
+                     "y" => 401.0,
+                     "width" => 853.140625,
+                     "height" => 34.296875
                    }
 
           _no_highlight ->
@@ -255,7 +255,7 @@ defmodule AshEnterprise.Journeys.FigureStoreTest do
       entry = entry("en")
       bytes = approved_bytes("find_the_person.people")
       people = meta(%{step: "find_the_person", figure: "people"})
-      shot = %{x: 34.0, y: 414.5, width: 1212.0, height: 47.5}
+      shot = %{x: 34.0, y: 401.0, width: 853.140625, height: 34.296875}
 
       # A box the run did not record, and a box for a figure that declares none.
       assert {:error, {:not_approved, reason}} =
@@ -282,9 +282,9 @@ defmodule AshEnterprise.Journeys.FigureStoreTest do
 
       assert run.config["highlight"] == %{
                "x" => 34.0,
-               "y" => 414.5,
-               "width" => 1212.0,
-               "height" => 47.5
+               "y" => 401.0,
+               "width" => 853.140625,
+               "height" => 34.296875
              }
 
       assert run.config["browser"] == %{

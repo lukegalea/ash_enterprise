@@ -304,7 +304,7 @@ defmodule AshEnterpriseWeb.A2ui.StewardWhyTest do
     for {ui, id} <- [
           {MdmGoldenUI, "detail_person_detail_field_name_why"},
           {MdmGoldenUI, "detail_person_detail_field_email_why"},
-          {MdmStewardUI, "detail_candidate_detail_field_score_why"}
+          {MdmStewardUI, "detail_evidence_field_score_why"}
         ] do
       assert %{"hideWhenEmpty" => true} = component(ui, id, steward), id
     end

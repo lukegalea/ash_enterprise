@@ -42,6 +42,9 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       fields [:golden_resource, :status, :flips, :held_out_evidence, :created_on]
       read_action :read
       query :default
@@ -71,6 +74,21 @@ defmodule AshEnterpriseWeb.A2ui.MdmMatchRuleProposalUI do
         :base_rule_set_id,
         :rule_set_id
       ]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list as a
+    # compact table, not below it. Selecting a row puts the record in the
+    # address; at phone width the selection activates the record tab, and
+    # the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:proposal]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:proposal_detail],
+        label: "Record"
     end
 
     action :activate do

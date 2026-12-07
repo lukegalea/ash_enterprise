@@ -7,6 +7,7 @@
     "@a2ui/markdown-it": "^0.1.1",
     "@a2ui/web_core": "file:vendor/a2ui/a2ui-web_core-0.15.0-main.8bf644a.tgz",
     "@lit/context": "^1.1.6",
+    "@observablehq/plot": "0.6.19",
     "bpmn-js": "^18.0.0",
     "cytoscape": "^3.34.3",
     "dmn-js": "^17.10.1",

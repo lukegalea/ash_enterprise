@@ -252,6 +252,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     (`pseudo-<run id>`), beside the real run, and is never approvable: the journey
     declares no such locale, so `mix ash_journeys.approve` refuses it, and it never
     stops the real run from being approved.
+
+    ## The evidence run
+
+    A journey whose purposes do not include `:docs` (`purpose [:acceptance]` and
+    the like) is never approved or published, and `mix ash_journeys.approve`
+    refuses a whole run that holds one. Its walk is recorded under a run id of
+    its own (`evidence-<run id>`), beside the approvable run and never inside it,
+    so a run of documentation journeys stays approvable while the walk keeps what
+    it evidenced — the certify workflow compiles acceptance criteria from these
+    runs, and the documentation ledger counts nothing from an evidence run.
     """
 
     alias AshBrowserTests.Anchors
@@ -289,6 +299,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
                 Ash,
                 Ash.Resource.Info,
                 AshA2ui.Manifest,
+                AshBrowserTests.Journeys.Candidates,
                 AshBrowserTests.Journeys.Evidence,
                 AshStateMachine.Info,
                 PhoenixTest.Playwright
@@ -949,7 +960,7 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       if reason = skip(module, name), do: raise(ExUnit.AssertionError, message: reason)
 
       run = host |> new_run(journey_ref, context, :test) |> evidence!()
-      run_id = if run.pseudo?, do: "pseudo-" <> Candidates.run_id(), else: Candidates.run_id()
+      run_id = run_id(run)
       claim = Candidates.claim!(File.cwd!(), run_id, run.ir["id"], run.locale)
       run = %{run | dir: claim.dir, run_id: run_id}
 
@@ -976,6 +987,22 @@ if Code.ensure_loaded?(AshJourneys.Info) do
 
     # What one run of a journey in a locale carries from step to step. `mode` is
     # `:test` (`run!/3`) or `:operated` (`AshBrowserTests.Journeys.Operated`).
+
+    # The run id one walk is recorded under. A journey whose purposes do not
+    # include `:docs` is never approved or published (`AshJourneys.Purpose`),
+    # and `mix ash_journeys.approve` refuses a whole run that holds one, so its
+    # walk goes under its own id, beside the approvable run and never inside it.
+    # The certify workflow compiles acceptance criteria from these runs, so the
+    # walk keeps its evidence; the documentation ledger counts nothing from it.
+    @spec run_id(map()) :: String.t()
+    defp run_id(%{pseudo?: true}), do: "pseudo-" <> Candidates.run_id()
+
+    defp run_id(%{ir: ir}) do
+      if AshJourneys.Purpose.docs?(ir),
+        do: Candidates.run_id(),
+        else: "evidence-" <> Candidates.run_id()
+    end
+
     @doc false
     @spec new_run(module(), {module(), atom(), String.t()}, map(), :test | :operated) :: map()
     def new_run(host, {module, name, locale}, context, mode) do

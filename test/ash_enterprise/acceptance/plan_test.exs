@@ -42,20 +42,28 @@ defmodule AshEnterprise.Acceptance.PlanTest do
 
   defp plan_check, do: Mix.Tasks.AshAcceptance.Plan.run(["--check"])
 
-  test "the configured criteria are this application's offboarding criteria" do
-    assert declared() |> Map.keys() |> Enum.sort() == ["OFF-1/AC-1", "OFF-1/AC-2", "OFF-1/AC-3"]
+  test "the configured criteria are this application's offboarding and steward criteria" do
+    assert declared() |> Map.keys() |> Enum.sort() == [
+             "MDM-1/AC-1",
+             "MDM-1/AC-2",
+             "MDM-1/AC-3",
+             "MDM-1/AC-4",
+             "MDM-1/AC-5",
+             "OFF-1/AC-1",
+             "OFF-1/AC-2",
+             "OFF-1/AC-3"
+           ]
   end
 
   test "every criterion is reachable on the configured journeys, by the acceptance journey only" do
     report = plan(Application.fetch_env!(:ash_journeys, :journeys))
 
     assert Plan.failing(report) == []
-    assert report["journeys"] == %{"declared" => 3, "eligible" => 1}
+    assert report["journeys"] == %{"declared" => 4, "eligible" => 2}
 
     for entry <- report["criteria"] do
       assert entry["status"] == "reachable", inspect(entry)
       assert entry["candidates"] != []
-      assert Enum.all?(entry["candidates"], &(&1["journey"] == "a_leaver_loses_access"))
     end
 
     assert [%{"step" => "deactivate"}] = entry(report, "OFF-1/AC-1")["candidates"]
@@ -64,6 +72,15 @@ defmodule AshEnterprise.Acceptance.PlanTest do
              ["leaver_is_signed_in", "signed_out"]
 
     assert [%{"step" => "open_the_users"}] = entry(report, "OFF-1/AC-3")["candidates"]
+
+    # The steward criteria are evidenced by the steward journey's steps.
+    for id <- ~w(MDM-1/AC-1 MDM-1/AC-2 MDM-1/AC-3 MDM-1/AC-4 MDM-1/AC-5) do
+      entry = entry(report, id)
+      assert Enum.all?(entry["candidates"], &(&1["journey"] == "decide_a_match_candidate"))
+    end
+
+    assert entry(report, "MDM-1/AC-1")["candidates"] |> Enum.map(& &1["step"]) |> Enum.sort() ==
+             ["confirm_the_match", "mark_it_unsure", "read_the_pair_and_the_evidence"]
   end
 
   test "the plan check passes on the configured journeys" do
@@ -72,7 +89,7 @@ defmodule AshEnterprise.Acceptance.PlanTest do
     try do
       plan_check()
       assert_received {:mix_shell, :info, [summary]}
-      assert summary =~ "3 reachable, 0 partial, 0 unreachable"
+      assert summary =~ "8 reachable, 0 partial, 0 unreachable"
     after
       Mix.shell(Mix.Shell.IO)
     end
@@ -84,7 +101,16 @@ defmodule AshEnterprise.Acceptance.PlanTest do
     assert %{"status" => "unreachable", "missing" => [%{"dimension" => "interaction"}]} =
              entry(report, "OFF-1/AC-1")
 
-    assert Enum.map(Plan.failing(report), & &1["id"]) == ["OFF-1/AC-1"]
+    # The steward journey is not configured either, so its five criteria are
+    # unreachable beside the offboarding one.
+    assert Enum.map(Plan.failing(report), & &1["id"]) == [
+             "MDM-1/AC-1",
+             "MDM-1/AC-2",
+             "MDM-1/AC-3",
+             "MDM-1/AC-4",
+             "MDM-1/AC-5",
+             "OFF-1/AC-1"
+           ]
 
     Mix.shell(Mix.Shell.Process)
 
@@ -112,7 +138,7 @@ defmodule AshEnterprise.Acceptance.PlanTest do
       Mix.shell(Mix.Shell.Process)
 
       try do
-        assert_raise Mix.Error, ~r/3 criteria/, &plan_check/0
+        assert_raise Mix.Error, ~r/8 criteria/, &plan_check/0
       after
         Mix.shell(Mix.Shell.IO)
       end

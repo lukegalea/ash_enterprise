@@ -86,10 +86,20 @@ defmodule AshBrowserTests.Fixture.Widget do
     repo(AshBrowserTests.Fixture.Repo)
   end
 
-  attributes do
-    uuid_primary_key(:id)
-    attribute(:name, :string, allow_nil?: false, public?: true)
-    attribute(:active, :boolean, allow_nil?: false, default: false, public?: true)
+  # The surface journeys act on: its manifest names the table and row actions
+  # `JourneyWidgetsLive` draws, and the journey verifiers check against.
+  a2ui do
+    surface_id("widgets")
+    title("Widgets")
+
+    component :table, :widgets do
+      fields([:name, :active])
+      row_actions([:activate, :remove])
+    end
+
+    action :activate do
+      visible_when(active: false)
+    end
   end
 
   actions do
@@ -107,20 +117,10 @@ defmodule AshBrowserTests.Fixture.Widget do
     destroy(:remove)
   end
 
-  # The surface journeys act on: its manifest names the table and row actions
-  # `JourneyWidgetsLive` draws, and the journey verifiers check against.
-  a2ui do
-    surface_id("widgets")
-    title("Widgets")
-
-    component :table, :widgets do
-      fields([:name, :active])
-      row_actions([:activate, :remove])
-    end
-
-    action :activate do
-      visible_when(active: false)
-    end
+  attributes do
+    uuid_primary_key(:id)
+    attribute(:name, :string, allow_nil?: false, public?: true)
+    attribute(:active, :boolean, allow_nil?: false, default: false, public?: true)
   end
 end
 
@@ -137,43 +137,6 @@ defmodule AshBrowserTests.Fixture.Gadget do
   postgres do
     table("gadgets")
     repo(AshBrowserTests.Fixture.Repo)
-  end
-
-  attributes do
-    uuid_primary_key(:id)
-
-    attribute(:name, :string,
-      allow_nil?: false,
-      public?: true,
-      constraints: [max_length: 20]
-    )
-
-    attribute(:kind, :atom,
-      allow_nil?: false,
-      public?: true,
-      default: :tool,
-      constraints: [one_of: [:tool, :toy]]
-    )
-
-    attribute(:note, :string, public?: true)
-    create_timestamp(:inserted_at)
-  end
-
-  actions do
-    defaults([:read])
-
-    create :create do
-      primary?(true)
-      accept([:name, :kind, :note])
-
-      # A rule only the server knows: what a journey's fill casts, it refuses.
-      validate(match(:name, ~r/^[A-Z]/), message: "must start with a capital letter")
-    end
-
-    update :update do
-      primary?(true)
-      accept([:name, :kind, :note])
-    end
   end
 
   a2ui do
@@ -205,6 +168,43 @@ defmodule AshBrowserTests.Fixture.Gadget do
       end
     end
   end
+
+  actions do
+    defaults([:read])
+
+    create :create do
+      primary?(true)
+      accept([:name, :kind, :note])
+
+      # A rule only the server knows: what a journey's fill casts, it refuses.
+      validate(match(:name, ~r/^[A-Z]/), message: "must start with a capital letter")
+    end
+
+    update :update do
+      primary?(true)
+      accept([:name, :kind, :note])
+    end
+  end
+
+  attributes do
+    uuid_primary_key(:id)
+
+    attribute(:name, :string,
+      allow_nil?: false,
+      public?: true,
+      constraints: [max_length: 20]
+    )
+
+    attribute(:kind, :atom,
+      allow_nil?: false,
+      public?: true,
+      default: :tool,
+      constraints: [one_of: [:tool, :toy]]
+    )
+
+    attribute(:note, :string, public?: true)
+    create_timestamp(:inserted_at)
+  end
 end
 
 defmodule AshBrowserTests.Fixture.Gizmo do
@@ -222,45 +222,6 @@ defmodule AshBrowserTests.Fixture.Gizmo do
   postgres do
     table("gizmos")
     repo(AshBrowserTests.Fixture.Repo)
-  end
-
-  attributes do
-    uuid_primary_key(:id)
-    attribute(:name, :string, allow_nil?: false, public?: true)
-
-    attribute(:status, :atom,
-      allow_nil?: false,
-      public?: true,
-      default: :open,
-      constraints: [one_of: [:open, :closed]]
-    )
-
-    attribute(:site, :string, public?: true, default: "Dock")
-    attribute(:site_count, :integer, public?: true, default: 2)
-    attribute(:sites, {:array, :string}, public?: true, default: ["Yard", "Shed"])
-    attribute(:archived, :boolean, allow_nil?: false, public?: true, default: false)
-  end
-
-  actions do
-    defaults([:read])
-
-    read :current do
-      filter(expr(archived == false))
-    end
-
-    read :archived do
-      filter(expr(archived == true))
-    end
-
-    create :create do
-      primary?(true)
-      accept([:name, :status, :site, :site_count, :sites, :archived])
-    end
-
-    update :update do
-      primary?(true)
-      accept([:name])
-    end
   end
 
   a2ui do
@@ -315,6 +276,45 @@ defmodule AshBrowserTests.Fixture.Gizmo do
       update_action(:update)
     end
   end
+
+  actions do
+    defaults([:read])
+
+    read :current do
+      filter(expr(archived == false))
+    end
+
+    read :archived do
+      filter(expr(archived == true))
+    end
+
+    create :create do
+      primary?(true)
+      accept([:name, :status, :site, :site_count, :sites, :archived])
+    end
+
+    update :update do
+      primary?(true)
+      accept([:name])
+    end
+  end
+
+  attributes do
+    uuid_primary_key(:id)
+    attribute(:name, :string, allow_nil?: false, public?: true)
+
+    attribute(:status, :atom,
+      allow_nil?: false,
+      public?: true,
+      default: :open,
+      constraints: [one_of: [:open, :closed]]
+    )
+
+    attribute(:site, :string, public?: true, default: "Dock")
+    attribute(:site_count, :integer, public?: true, default: 2)
+    attribute(:sites, {:array, :string}, public?: true, default: ["Yard", "Shed"])
+    attribute(:archived, :boolean, allow_nil?: false, public?: true, default: false)
+  end
 end
 
 defmodule AshBrowserTests.Fixture.Worker do
@@ -367,7 +367,14 @@ defmodule AshBrowserTests.Fixture.WidgetsLive do
   @impl true
   def mount(params, _session, socket) do
     widgets = if connected?(socket), do: read_widgets(), else: []
-    {:ok, assign(socket, widgets: widgets, fake: params["fake"], oban: params["oban"] == "1")}
+
+    {:ok,
+     assign(socket,
+       widgets: widgets,
+       fake: params["fake"],
+       oban: params["oban"] == "1",
+       open_menu: nil
+     )}
   end
 
   @impl true
@@ -382,13 +389,61 @@ defmodule AshBrowserTests.Fixture.WidgetsLive do
           <td>{widget.name}</td>
           <td>{if widget.active, do: "active", else: "inactive"}</td>
           <td>
-            <button phx-click="activate" phx-value-id={widget.id}>Activate</button>
+            <button data-a2ui-action="activate" phx-click="activate" phx-value-id={widget.id}>
+              Activate
+            </button>
+            <button data-a2ui-action="rename" phx-click="rename" phx-value-id={widget.id}>
+              Rename
+            </button>
+            <%!-- Contract row 3: the third action sits behind the row's
+                 "More actions" reveal, not in the row. The reveal really
+                 toggles: the archive control is hidden until it opens. --%>
+            <button
+              data-a2ui-reveal="actions"
+              phx-click="toggle_actions"
+              phx-value-id={widget.id}
+              aria-expanded={if @open_menu == widget.id, do: "true", else: "false"}
+            >
+              More actions
+            </button>
+            <span data-a2ui-more-actions hidden={@open_menu != widget.id}>
+              <button data-a2ui-action="archive" phx-click="archive" phx-value-id={widget.id}>
+                Archive
+              </button>
+            </span>
           </td>
         </tr>
       </tbody>
     </table>
     <deep-box id="deep"></deep-box>
     """
+  end
+
+  @impl true
+  def handle_event("toggle_actions", %{"id" => id}, socket) do
+    {:noreply, assign(socket, open_menu: if(socket.assigns.open_menu == id, do: nil, else: id))}
+  end
+
+  @impl true
+  def handle_event("rename", %{"id" => id}, socket) do
+    widgets =
+      Enum.map(socket.assigns.widgets, fn
+        %{id: ^id} = widget -> %{widget | name: widget.name <> " renamed"}
+        widget -> widget
+      end)
+
+    {:noreply, assign(socket, widgets: widgets)}
+  end
+
+  @impl true
+  def handle_event("archive", %{"id" => id}, socket) do
+    widgets =
+      Enum.map(socket.assigns.widgets, fn
+        %{id: ^id} = widget -> %{widget | name: widget.name <> " (archived)"}
+        widget -> widget
+      end)
+
+    {:noreply, assign(socket, widgets: widgets)}
   end
 
   @impl true
@@ -955,7 +1010,10 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
                       +{gizmo.site_count} more
                     </button>
                   </span>
-                  <ul :if={@revealed == gizmo.id} {attr(@anchors["gizmos.reveal.site"].revealed_selector)}>
+                  <ul
+                    :if={@revealed == gizmo.id}
+                    {attr(@anchors["gizmos.reveal.site"].revealed_selector)}
+                  >
                     <li :for={site <- gizmo.sites}>{site}</li>
                   </ul>
                 </td>
@@ -987,7 +1045,11 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
           </span>
         </nav>
       </a2ui-surface>
-      <a2ui-surface :if={@fault == "double_surface"} data-surface={@manifest.surface_id} data-model="{}">
+      <a2ui-surface
+        :if={@fault == "double_surface"}
+        data-surface={@manifest.surface_id}
+        data-model="{}"
+      >
       </a2ui-surface>
     </main>
     <script phx-no-curly-interpolation>

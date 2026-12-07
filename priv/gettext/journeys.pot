@@ -38,8 +38,24 @@ msgstr ""
 msgid "Create a team and rename it"
 msgstr ""
 
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Decide a match candidate"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Each candidate has a verdict: rejected, confirmed, or marked unsure."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Each candidate in the steward queue gets a person's verdict."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Every step passed on its first attempt in run %{run}, at commit %{commit}."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Not sure? %{action} records your verdict and keeps the candidate open for a senior steward."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
@@ -54,6 +70,10 @@ msgstr ""
 msgid "Open %{surface}, start a new team, and give it a %{name}, a %{description} and a %{type}."
 msgstr ""
 
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "Open %{surface}. The queue lists every candidate waiting for a verdict; choose one to read the pair beside it."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "Open the team's row, change its %{name}, and save."
 msgstr ""
@@ -64,6 +84,10 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Step"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Steward"
 msgstr ""
 
 #: lib/ash_enterprise/journeys/offboarding.ex
@@ -87,6 +111,10 @@ msgstr ""
 msgid "The person who is leaving is still signed in, with the app open."
 msgstr ""
 
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "The staged record and the possible duplicate sit side by side, with the reason they matched on the right."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "The team is listed under its new name."
 msgstr ""
@@ -106,6 +134,14 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "What to do"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "When they are different people, %{action} keeps the staged record as a record of its own."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/steward_review.ex
+msgid "When they are the same person, %{action} merges the staged record into the golden one."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex

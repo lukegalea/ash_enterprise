@@ -118,12 +118,15 @@ const ashCatalog = createAshA2uiCatalog({
 // appears and never on a page without one. app.js is an IIFE bundle, so the
 // mermaid bundle has no exports and publishes itself on window.AshA2uiMermaid.
 // Without it, a diagram renders as its list of nodes and markers.
+// `loadChart` draws `:chart` components the same way (Observable Plot,
+// window.AshA2uiChart).
 const ashAdminCatalog = createAshAdminCatalog({
   basicCatalog: ashCatalog,
   A2uiLitElement,
   A2uiController,
   lit: {html, css, nothing},
-  loadMermaid: () => import("/assets/js/ash_a2ui_mermaid.js").then(() => window.AshA2uiMermaid)
+  loadMermaid: () => import("/assets/js/ash_a2ui_mermaid.js").then(() => window.AshA2uiMermaid),
+  loadChart: () => import("/assets/js/ash_a2ui_chart.js").then(() => window.AshA2uiChart)
 })
 
 configureAshA2ui({
