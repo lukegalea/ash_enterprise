@@ -4,7 +4,7 @@
 - A journey's steps reference declared symbols, such as surface ids, Ash actions and A2UI row-action ids. Never write a CSS selector or a URL in a journey.
 - Narration (`say`, `note`, `title`, `goal`, `outcome`) is authored prose held as gettext msgids. Never generate it from the steps.
 - Documentation, help and agent answers read only approved runs (`priv/journeys/`). Never render from a declaration or a raw run.
-- A run that passed only after a retry is flaky. It is never approved and never counts as evidence.
+- A run that passed only after a retry is flaky, and so is a step inside which the runner retried a navigation or reloaded a page that did not boot (its `retries`). Neither is ever approved or counted as evidence.
 - This package never runs a browser and never records evidence itself. Hosts implement the evidence and figure-store behaviours.
 - Every step of a documentation journey (purposes include `:docs`, the default) has narration: at least one `say`. A `note` is an aside, not narration.
 - Interpolate labels the application renders with `ui/1` (`ui(:surface_id)`, `ui({:row_action, id})`, `ui({:field, form_or_section, name})`, `ui({:step, form, step})`, `ui({:primary_action, table})`, `ui({:section, id})`), never by writing the label into the msgid. Each `%{name}` placeholder needs exactly one binding.

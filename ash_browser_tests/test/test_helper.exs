@@ -57,6 +57,9 @@ Application.put_env(
 # The second app the multi-app journeys walk, on a port of its own.
 :ok = AshBrowserTests.Fixture.SecondApp.start!()
 
+# The single-page app the navigation and session journeys walk, on a port of its own.
+:ok = AshBrowserTests.Fixture.SpaApp.start!()
+
 {:ok, _} =
   Oban.start_link(
     name: Oban,
