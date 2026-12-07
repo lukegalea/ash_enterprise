@@ -111,18 +111,21 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     candidate = Ash.reload!(candidate, authorize?: false)
 
     fields
-    |> Enum.flat_map(fn field ->
-      case Ash.load(candidate, [field], authorize?: false) do
-        {:ok, loaded} ->
-          case Map.get(loaded, field) do
-            nil -> []
-            value -> [to_string(value)]
-          end
+    |> Enum.flat_map(&pair_value(candidate, &1))
+  end
 
-        _not_loadable ->
-          []
-      end
-    end)
+  defp pair_value(candidate, field) do
+    case Ash.load(candidate, [field], authorize?: false) do
+      {:ok, loaded} -> loaded_value(loaded, field)
+      _not_loadable -> []
+    end
+  end
+
+  defp loaded_value(loaded, field) do
+    case Map.get(loaded, field) do
+      nil -> []
+      value -> [to_string(value)]
+    end
   end
 
   defp record_data(_other), do: []

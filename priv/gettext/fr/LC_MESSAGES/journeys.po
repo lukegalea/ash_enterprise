@@ -44,6 +44,10 @@ msgid "Every step passed on its first attempt in run %{run}, at commit %{commit}
 msgstr "Chaque étape a réussi dès la première tentative lors de l'exécution %{run}, au commit %{commit}."
 
 #: lib/ash_enterprise/journeys/manuals.ex
+msgid "Steward"
+msgstr "Gardien"
+
+#: lib/ash_enterprise/journeys/manuals.ex
 msgid "Note"
 msgstr "Remarque"
 

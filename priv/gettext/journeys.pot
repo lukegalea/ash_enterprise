@@ -86,6 +86,10 @@ msgstr ""
 msgid "Step"
 msgstr ""
 
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Steward"
+msgstr ""
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The next thing they do in the app sends them to sign in."
 msgstr ""
