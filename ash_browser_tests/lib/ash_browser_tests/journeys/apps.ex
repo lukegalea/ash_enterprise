@@ -36,7 +36,22 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         with (`AshBrowserTests.Backend.spans_for/3`), or `nil` (the default)
         when its spans are not read;
       * `:trace`, whether its API requests are sent a `traceparent` and a
-        `baggage` header (default `true`).
+        `baggage` header (default `true`);
+      * `:boot`, `:cookie`, `:navigation` and `:network_retries`, how its pages
+        are opened when it is not a plain page load: a boot gate, a cookie to
+        wait for after its first boot, in-app navigation for a single-page app,
+        and a bounded retry of a load that fails on the network
+        (`AshBrowserTests.Journeys.Navigation`):
+
+            boot: [request: {:graphql, "Viewer", :query}, within: 60_000],
+            cookie: [name: "shared_session", within: 30_000],
+            navigation: :in_app,
+            network_retries: 2
+
+      * `:session`, a session provider that signs each persona in to it
+        (`AshBrowserTests.Journeys.SessionProvider`), as `{provider, opts}`, and
+        `:session_refresh_ms`, how long before a session expires the runner asks
+        for a fresh one (default 60 000).
 
     The default app may be described too, to capture and trace its API requests;
     it still opens its surfaces with `c:AshBrowserTests.Journeys.Host.path/2`.
@@ -46,7 +61,10 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     alias PlaywrightEx.ElementHandle
     alias PlaywrightEx.Frame
 
-    @keys ~w(origin api_origins graphql_paths ignore_https_errors backend trace)a
+    @keys ~w(origin api_origins graphql_paths ignore_https_errors backend trace boot cookie
+             navigation network_retries session session_refresh_ms)a
+    @within_ms 30_000
+    @refresh_ms 60_000
     @wait_ms 5_000
 
     @typedoc "An app as a run sees it."
@@ -59,7 +77,16 @@ if Code.ensure_loaded?(AshJourneys.Info) do
             graphql_paths: [String.t()],
             ignore_https_errors: boolean(),
             backend: keyword() | nil,
-            trace?: boolean()
+            trace?: boolean(),
+            boot:
+              %{request: tuple(), within: pos_integer()}
+              | %{anchor: {atom(), String.t()}, within: pos_integer()}
+              | nil,
+            cookie: %{name: String.t() | Regex.t(), within: pos_integer()} | nil,
+            navigation: :full | :in_app,
+            network_retries: non_neg_integer(),
+            session: {module(), keyword()} | nil,
+            session_refresh_ms: non_neg_integer()
           }
 
     @doc """
@@ -79,7 +106,8 @@ if Code.ensure_loaded?(AshJourneys.Info) do
     defp describe!(host, module, name, default?) do
       declared =
         cond do
-          function_exported?(host, :app, 1) -> host.app(name)
+          # A host no test has used yet may not be loaded.
+          Code.ensure_loaded?(host) and function_exported?(host, :app, 1) -> host.app(name)
           default? -> nil
           true -> missing!(host, name, "app/1")
         end
@@ -102,18 +130,137 @@ if Code.ensure_loaded?(AshJourneys.Info) do
       unless is_list(api_origins),
         do: invalid!(host, name, ":api_origins is a list, got #{inspect(api_origins)}")
 
+      api_origins = Enum.map(api_origins, &origin!(&1, host, name, false))
+
       %{
         name: name,
         default?: default?,
         app: Info.app!(module, name),
         origin: origin,
-        api_origins: Enum.map(api_origins, &origin!(&1, host, name, false)),
+        api_origins: api_origins,
         graphql_paths: Map.get(declared, :graphql_paths, ["/graphql"]),
         ignore_https_errors: Map.get(declared, :ignore_https_errors, false) == true,
         backend: Map.get(declared, :backend),
-        trace?: Map.get(declared, :trace, true) != false
+        trace?: Map.get(declared, :trace, true) != false,
+        boot: boot!(Map.get(declared, :boot), api_origins, host, name),
+        cookie: cookie!(Map.get(declared, :cookie), host, name),
+        navigation: navigation!(Map.get(declared, :navigation, :full), origin, host, name),
+        network_retries:
+          count!(Map.get(declared, :network_retries, 0), :network_retries, host, name),
+        session: session!(Map.get(declared, :session), host, name),
+        session_refresh_ms:
+          count!(
+            Map.get(declared, :session_refresh_ms, @refresh_ms),
+            :session_refresh_ms,
+            host,
+            name
+          )
       }
     end
+
+    defp boot!(nil, _api_origins, _host, _name), do: nil
+
+    defp boot!(opts, api_origins, host, name) when is_list(opts) do
+      within = Keyword.get(opts, :within, @within_ms)
+
+      unless is_integer(within) and within > 0,
+        do:
+          invalid!(
+            host,
+            name,
+            ":boot's :within is a number of milliseconds, got #{inspect(within)}"
+          )
+
+      case Keyword.drop(opts, [:within]) do
+        [request: {:graphql, operation, type}]
+        when is_binary(operation) and type in [:query, :mutation, :subscription] ->
+          requests!(api_origins, host, name)
+          %{request: {:graphql, operation, type}, within: within}
+
+        [request: {:http, method, "/" <> _ = route}] when is_atom(method) ->
+          requests!(api_origins, host, name)
+          %{request: {:http, method, route}, within: within}
+
+        [anchor: {surface, id}] when is_atom(surface) and is_binary(id) ->
+          %{anchor: {surface, id}, within: within}
+
+        _other ->
+          invalid!(
+            host,
+            name,
+            ":boot is [request: {:graphql, operation, type} | {:http, method, route}] or " <>
+              "[anchor: {surface, id}], with an optional :within, got #{inspect(opts)}"
+          )
+      end
+    end
+
+    defp boot!(other, _api_origins, host, name),
+      do: invalid!(host, name, ":boot is a keyword list, got #{inspect(other)}")
+
+    defp requests!([], host, name),
+      do:
+        invalid!(
+          host,
+          name,
+          "a :boot request gate needs API origins, where its requests are captured"
+        )
+
+    defp requests!(_api_origins, _host, _name), do: :ok
+
+    defp cookie!(nil, _host, _name), do: nil
+
+    defp cookie!(opts, host, name) when is_list(opts) do
+      within = Keyword.get(opts, :within, @within_ms)
+
+      case Keyword.get(opts, :name) do
+        cookie when (is_binary(cookie) and cookie != "") or is_struct(cookie, Regex) ->
+          if is_integer(within) and within > 0 and Keyword.keys(opts) -- [:name, :within] == [],
+            do: %{name: cookie, within: within},
+            else:
+              invalid!(host, name, ":cookie is [name: name, within: ms], got #{inspect(opts)}")
+
+        _other ->
+          invalid!(host, name, ":cookie needs a :name, a string or a regex, got #{inspect(opts)}")
+      end
+    end
+
+    defp cookie!(other, host, name),
+      do: invalid!(host, name, ":cookie is a keyword list, got #{inspect(other)}")
+
+    defp navigation!(:full, _origin, _host, _name), do: :full
+
+    defp navigation!(:in_app, nil, host, name),
+      do: invalid!(host, name, "navigation: :in_app needs the app's :origin")
+
+    defp navigation!(:in_app, _origin, _host, _name), do: :in_app
+
+    defp navigation!(other, _origin, host, name),
+      do: invalid!(host, name, ":navigation is :full or :in_app, got #{inspect(other)}")
+
+    defp count!(n, _key, _host, _name) when is_integer(n) and n >= 0, do: n
+
+    defp count!(other, key, host, name),
+      do: invalid!(host, name, "#{inspect(key)} is a whole number, got #{inspect(other)}")
+
+    defp session!(nil, _host, _name), do: nil
+
+    defp session!(provider, host, name) when is_atom(provider),
+      do: session!({provider, []}, host, name)
+
+    defp session!({provider, opts}, host, name) when is_atom(provider) and is_list(opts) do
+      if Code.ensure_loaded?(provider) and function_exported?(provider, :session, 2),
+        do: {provider, opts},
+        else:
+          invalid!(
+            host,
+            name,
+            ":session names #{inspect(provider)}, which implements no " <>
+              "AshBrowserTests.Journeys.SessionProvider session/2"
+          )
+    end
+
+    defp session!(other, host, name),
+      do: invalid!(host, name, ":session is {provider, opts}, got #{inspect(other)}")
 
     defp origin!(nil, _host, _name, true), do: nil
 
