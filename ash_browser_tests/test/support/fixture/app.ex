@@ -70,7 +70,7 @@ defmodule AshBrowserTests.Fixture.Domain do
   use Ash.Domain, validate_config_inclusion?: false
 
   resources do
-    allow_unregistered? true
+    allow_unregistered?(true)
   end
 end
 
@@ -82,45 +82,45 @@ defmodule AshBrowserTests.Fixture.Widget do
     extensions: [AshA2ui]
 
   postgres do
-    table "widgets"
-    repo AshBrowserTests.Fixture.Repo
+    table("widgets")
+    repo(AshBrowserTests.Fixture.Repo)
   end
 
   # The surface journeys act on: its manifest names the table and row actions
   # `JourneyWidgetsLive` draws, and the journey verifiers check against.
   a2ui do
-    surface_id "widgets"
-    title "Widgets"
+    surface_id("widgets")
+    title("Widgets")
 
     component :table, :widgets do
-      fields [:name, :active]
-      row_actions [:activate, :remove]
+      fields([:name, :active])
+      row_actions([:activate, :remove])
     end
 
     action :activate do
-      visible_when active: false
+      visible_when(active: false)
     end
   end
 
   actions do
-    defaults [:read]
+    defaults([:read])
 
     create :create do
-      accept [:name]
+      accept([:name])
     end
 
     update :activate do
-      accept []
-      change set_attribute(:active, true)
+      accept([])
+      change(set_attribute(:active, true))
     end
 
-    destroy :remove
+    destroy(:remove)
   end
 
   attributes do
-    uuid_primary_key :id
-    attribute :name, :string, allow_nil?: false, public?: true
-    attribute :active, :boolean, allow_nil?: false, default: false, public?: true
+    uuid_primary_key(:id)
+    attribute(:name, :string, allow_nil?: false, public?: true)
+    attribute(:active, :boolean, allow_nil?: false, default: false, public?: true)
   end
 end
 
@@ -135,73 +135,75 @@ defmodule AshBrowserTests.Fixture.Gadget do
     extensions: [AshA2ui]
 
   postgres do
-    table "gadgets"
-    repo AshBrowserTests.Fixture.Repo
+    table("gadgets")
+    repo(AshBrowserTests.Fixture.Repo)
   end
 
   a2ui do
-    surface_id "gadgets"
-    title "Gadgets"
+    surface_id("gadgets")
+    title("Gadgets")
 
     query :gadgets_query do
-      search_fields [:name]
+      search_fields([:name])
     end
 
     component :table, :gadgets do
-      fields [:name, :kind]
-      query :gadgets_query
+      fields([:name, :kind])
+      query(:gadgets_query)
 
       primary_action do
-        label "Open"
+        label("Open")
       end
     end
 
     component :form do
-      fields [:name, :kind, :note]
+      fields([:name, :kind, :note])
 
       step :what do
-        fields [:name]
+        fields([:name])
       end
 
       step :how do
-        fields [:kind, :note]
+        fields([:kind, :note])
       end
     end
   end
 
   actions do
-    defaults [:read]
+    defaults([:read])
 
     create :create do
-      primary? true
-      accept [:name, :kind, :note]
+      primary?(true)
+      accept([:name, :kind, :note])
 
       # A rule only the server knows: what a journey's fill casts, it refuses.
-      validate match(:name, ~r/^[A-Z]/), message: "must start with a capital letter"
+      validate(match(:name, ~r/^[A-Z]/), message: "must start with a capital letter")
     end
 
     update :update do
-      primary? true
-      accept [:name, :kind, :note]
+      primary?(true)
+      accept([:name, :kind, :note])
     end
   end
 
   attributes do
-    uuid_primary_key :id
+    uuid_primary_key(:id)
 
-    attribute :name, :string,
+    attribute(:name, :string,
       allow_nil?: false,
       public?: true,
       constraints: [max_length: 20]
+    )
 
-    attribute :kind, :atom,
+    attribute(:kind, :atom,
       allow_nil?: false,
       public?: true,
       default: :tool,
       constraints: [one_of: [:tool, :toy]]
+    )
 
-    attribute :note, :string, public?: true
-    create_timestamp :inserted_at
+    attribute(:note, :string, public?: true)
+    create_timestamp(:inserted_at)
   end
 end
 
@@ -218,99 +220,100 @@ defmodule AshBrowserTests.Fixture.Gizmo do
     extensions: [AshA2ui]
 
   postgres do
-    table "gizmos"
-    repo AshBrowserTests.Fixture.Repo
+    table("gizmos")
+    repo(AshBrowserTests.Fixture.Repo)
   end
 
   a2ui do
-    surface_id "gizmos"
-    title "Gizmos"
+    surface_id("gizmos")
+    title("Gizmos")
 
     query :gizmos_query do
-      search_fields [:name]
-      sortable [:name, :status]
-      filters [:status]
-      page_size 2
-      default_sort name: :asc
-      default_preset :current
-      preset_picker false
+      search_fields([:name])
+      sortable([:name, :status])
+      filters([:status])
+      page_size(2)
+      default_sort(name: :asc)
+      default_preset(:current)
+      preset_picker(false)
 
       preset :current do
-        read_action :current
+        read_action(:current)
       end
 
       preset :archived do
-        read_action :archived
+        read_action(:archived)
       end
 
       card :open do
-        label "Open"
-        filters status: [:open]
+        label("Open")
+        filters(status: [:open])
       end
 
       card :closed do
-        label "Closed"
-        filters status: [:closed]
+        label("Closed")
+        filters(status: [:closed])
       end
     end
 
     component :table, :gizmos do
-      fields [:name, :status, :site, :site_count, :sites]
-      read_action :current
-      query :gizmos_query
+      fields([:name, :status, :site, :site_count, :sites])
+      read_action(:current)
+      query(:gizmos_query)
 
       primary_action do
-        label "Open"
+        label("Open")
       end
 
       column :site do
-        more :site_count
-        more_values :sites
+        more(:site_count)
+        more_values(:sites)
       end
     end
 
     component :form do
-      fields [:name]
-      update_action :update
+      fields([:name])
+      update_action(:update)
     end
   end
 
   actions do
-    defaults [:read]
+    defaults([:read])
 
     read :current do
-      filter expr(archived == false)
+      filter(expr(archived == false))
     end
 
     read :archived do
-      filter expr(archived == true)
+      filter(expr(archived == true))
     end
 
     create :create do
-      primary? true
-      accept [:name, :status, :site, :site_count, :sites, :archived]
+      primary?(true)
+      accept([:name, :status, :site, :site_count, :sites, :archived])
     end
 
     update :update do
-      primary? true
-      accept [:name]
+      primary?(true)
+      accept([:name])
     end
   end
 
   attributes do
-    uuid_primary_key :id
-    attribute :name, :string, allow_nil?: false, public?: true
+    uuid_primary_key(:id)
+    attribute(:name, :string, allow_nil?: false, public?: true)
 
-    attribute :status, :atom,
+    attribute(:status, :atom,
       allow_nil?: false,
       public?: true,
       default: :open,
       constraints: [one_of: [:open, :closed]]
+    )
 
-    attribute :site, :string, public?: true, default: "Dock"
-    attribute :site_count, :integer, public?: true, default: 2
-    attribute :sites, {:array, :string}, public?: true, default: ["Yard", "Shed"]
-    attribute :archived, :boolean, allow_nil?: false, public?: true, default: false
+    attribute(:site, :string, public?: true, default: "Dock")
+    attribute(:site_count, :integer, public?: true, default: 2)
+    attribute(:sites, {:array, :string}, public?: true, default: ["Yard", "Shed"])
+    attribute(:archived, :boolean, allow_nil?: false, public?: true, default: false)
   end
 end
 
