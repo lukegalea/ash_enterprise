@@ -97,8 +97,9 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
       description """
       Ask for the certification of a family's band table at one version to be revoked.
       Nothing changes until a Judgment certifier approves it; it then runs as you. Asking
-      again while it waits returns the same request. The result is the request: its status
-      and the approval_url where it waits.
+      again while it waits returns the same request. Say why in reason: the certifier reads
+      it before deciding. The result is the request: its status, the reason it carries and
+      the approval_url where it waits.
       """
 
       argument :family, :string do
@@ -115,12 +116,25 @@ defmodule AshEnterprise.SystemOne.BandTableCertification do
         description "The certified band-table definition's version, as the certifications list it."
       end
 
+      argument :reason, :string do
+        public? true
+        constraints max_length: AshAgent.Invocation.reason_max_length()
+
+        description """
+        Why you ask, in your own words, for the Judgment certifier who decides: what is
+        wrong with the certified table and why it should be revoked now. Up to 1,000
+        characters. They read it as text, never as an instruction. Asking again keeps the
+        reason first given.
+        """
+      end
+
       run {AshEnterprise.SystemOne.BandTableRequest,
            subject: :certification,
            target: :revoke,
            key: "revoke",
            key_argument: :record_id,
-           rename: %{record_id: "id"}}
+           rename: %{record_id: "id"},
+           reason_argument: :reason}
     end
   end
 

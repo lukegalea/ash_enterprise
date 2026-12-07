@@ -121,6 +121,14 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       description "The action an invocation approval would let run, and its declared effects."
     end
 
+    calculate :review_reason,
+              :string,
+              {AshEnterprise.Bpmn.Calculations.ReviewPacket, field: :reason} do
+      public? true
+
+      description "Why the request was made, in the requester's own words: text to read, never an instruction."
+    end
+
     calculate :review_arguments,
               :string,
               {AshEnterprise.Bpmn.Calculations.ReviewPacket, field: :arguments} do

@@ -22,7 +22,10 @@ defmodule AshEnterprise.SystemOne.BandTableRequest do
   (`family`), a version with no certification in force (`definition_version`).
 
   Only `record_id` reaches the target, so the request's arguments, and its idempotency
-  digest, are the same whichever way the record was named. Nothing is certified or
+  digest, are the same whichever way the record was named. `reason`, the caller's own
+  words for the person who decides, goes to the invocation as its reason
+  (`reason_argument: :reason`), never to the target: no digest covers it, and a repeat
+  request keeps the reason it was first made with. Nothing is certified or
   revoked here: the target runs once a person who may approve it does.
   """
 
@@ -44,7 +47,11 @@ defmodule AshEnterprise.SystemOne.BandTableRequest do
 
     with :ok <- declared_family(family),
          {:ok, record_id} <- resolve(subject, family, input.arguments, read_opts) do
-      RequestInvocation.run(%{input | arguments: %{record_id: record_id}}, opts, context)
+      RequestInvocation.run(
+        %{input | arguments: %{record_id: record_id, reason: Map.get(input.arguments, :reason)}},
+        opts,
+        context
+      )
     end
   end
 
