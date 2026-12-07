@@ -95,7 +95,10 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       LeaverRuns.pseudo!(runs, "pseudo-#{run_id}")
       out = Path.join(tmp, "out")
 
-      assert {:ok, %{candidate: candidate, used: used, excluded: excluded}} = compile(runs, out)
+      # The compile is scoped to the offboarding criteria, as its name says: the
+      # host declares MDM-1 too, and this run records no steward journey.
+      assert {:ok, %{candidate: candidate, used: used, excluded: excluded}} =
+               compile(runs, out, specs: [AshEnterprise.Acceptance.Offboarding])
 
       assert candidate.tree == %{
                "commit" => LeaverRuns.tree().commit,
@@ -343,7 +346,10 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       runs = Path.join(tmp, "runs")
       runs!(runs)
       out = Path.join(tmp, "out")
-      assert {:ok, _} = compile(runs, out)
+
+      # Offboarding's criteria only: this run records no steward journey, and the
+      # host's MDM-1 criteria would otherwise hold the candidate insufficient.
+      assert {:ok, _} = compile(runs, out, specs: [AshEnterprise.Acceptance.Offboarding])
 
       assert {:ok, candidate} = Certify.ingest(out, tenant: ctx.org, author_id: ctx.author.id)
       commit = LeaverRuns.tree().commit
