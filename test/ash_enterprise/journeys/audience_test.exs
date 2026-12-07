@@ -120,6 +120,11 @@ defmodule AshEnterprise.Journeys.AudienceTest do
                tenant_admin: true,
                member: true
              },
+             "decide_a_match_candidate" => %{
+               surfaces: ["steward"],
+               tenant_admin: true,
+               member: true
+             },
              "revoke_a_leavers_access" => %{surfaces: ["users"], tenant_admin: true, member: true}
            }
   end

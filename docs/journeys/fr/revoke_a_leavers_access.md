@@ -6,7 +6,7 @@ kind: "how-to"
 locale: "fr"
 version: 2
 declaration: "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd"
-commit: "a90b28875ba2220ce3408fb40ffc91d2f4bb58b0"
+commit: "9ad198f5de4dd413fa3a11d59f6355a4be17d3a8"
 ---
 
 # Révoquer l'accès d'une personne qui s'en va
@@ -17,13 +17,13 @@ La personne qui s'en va ne peut plus utiliser l'application.
 
 2. Ouvrez **Utilisateurs** et trouvez la personne qui s'en va.
 
-   ![Ouvrez Utilisateurs et trouvez la personne qui s'en va.](../../../site/src/assets/journeys/4c5a5ce0a76b8115ea1aa7f3d671f314ad8ca8fd7034098e62e71596c40ce2e6.png)
+   ![Ouvrez Utilisateurs et trouvez la personne qui s'en va.](../../../site/src/assets/journeys/fd8183b4fdb0d8fb042c526ef092cc8a95855b8fdc0a369ba91c352a4ecc2c9d.png)
 
 3. Choisissez **Désactiver** sur sa ligne, puis confirmez.
 
    ![Choisissez Désactiver sur sa ligne, puis confirmez.](../../../site/src/assets/journeys/3a39e3e173d3f5aa3bb68fdadb419c53b655120e89fde7985e2614cfb567ea2e.png)
 
-   ![Choisissez Désactiver sur sa ligne, puis confirmez.](../../../site/src/assets/journeys/b838b1e8a1c72bc8c471704f1cf411437d888b49c06cbd2cb0a95e89004ee4e0.png)
+   ![Choisissez Désactiver sur sa ligne, puis confirmez.](../../../site/src/assets/journeys/032f28b6370876d74980ffaa0f10d655b220177932f64dcaa47fdbb1a2a5926a.png)
 
    > [!WARNING]
    > Sa prochaine action dans l'application la renvoie vers la page de connexion.
