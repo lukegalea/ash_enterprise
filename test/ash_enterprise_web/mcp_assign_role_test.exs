@@ -157,7 +157,7 @@ defmodule AshEnterpriseWeb.McpAssignRoleTest do
     assert schema["type"] == "object"
 
     assert Enum.sort(Map.keys(schema["properties"])) ==
-             ~w(approval_url error_code failure_class invocation_id status target)
+             ~w(approval_url error_code failure_class invocation_id reason status target)
 
     # Never null when present; the rest are nullable.
     assert schema["properties"]["status"]["type"] == "string"

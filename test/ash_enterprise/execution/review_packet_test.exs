@@ -35,6 +35,7 @@ defmodule AshEnterprise.Execution.ReviewPacketTest do
 
   @packet [
     :review_target,
+    :review_reason,
     :review_arguments,
     :review_digest,
     :review_currency,
@@ -139,6 +140,8 @@ defmodule AshEnterprise.Execution.ReviewPacketTest do
 
       assert packet.review_target =~ @retitle
       assert packet.review_target =~ "approval four_eyes"
+      # Asked without a reason: the packet says so, never an empty field.
+      assert packet.review_reason == "None given."
       assert packet.review_arguments =~ "title (string, optional): #{title}"
       assert packet.review_arguments =~ "id (string): #{ctx.note.id}"
       assert packet.review_digest == row.approval_digest
@@ -208,6 +211,7 @@ defmodule AshEnterprise.Execution.ReviewPacketTest do
       assert packet.currency == {:unknown, :unreadable}
       assert packet.arguments == :unreadable
       assert packet.target == :unreadable
+      assert packet.reason == :unreadable
       assert packet.digest == :unreadable
     end
 

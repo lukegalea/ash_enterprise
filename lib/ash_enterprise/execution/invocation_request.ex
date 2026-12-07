@@ -11,7 +11,8 @@ defmodule AshEnterprise.Execution.InvocationRequest do
 
   Every key is always present. `invocation_id`, `target` and `status` are never
   nil; `failure_class` and `error_code` are set when the request was rejected,
-  and `approval_url` when it waits for an approval.
+  `reason` when the request was made with one (the first one: a repeat request
+  keeps it), and `approval_url` when it waits for an approval.
   """
 
   use Ash.Type.NewType,
@@ -40,6 +41,11 @@ defmodule AshEnterprise.Execution.InvocationRequest do
         error_code: [
           type: :string,
           description: "The error the rejection carries, when it was rejected."
+        ],
+        reason: [
+          type: :string,
+          description:
+            "The reason the request carries, as its approver reads it: the one it was first made with."
         ],
         approval_url: [
           type: :string,

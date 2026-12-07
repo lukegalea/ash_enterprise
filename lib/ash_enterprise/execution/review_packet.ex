@@ -6,6 +6,10 @@ defmodule AshEnterprise.Execution.ReviewPacket do
 
     * **Target**: the action that would run and what its effects declaration says it
       does.
+    * **Reason**: why the request was made, in the requester's own words (the
+      invocation's `reason`, `AshAgent.Invocation`), or nil when none was given. It is
+      the requester's text, an agent's as often as a person's: the reviewer reads it as
+      a claim to check, it is rendered as escaped text, and it binds nothing.
     * **Arguments**: the request's arguments, named and typed by the target's input
       schema (the one a model is shown, `AshAi.Tool.Schema.for_action/3`), with the
       subject's key for an update or a destroy.
@@ -52,6 +56,7 @@ defmodule AshEnterprise.Execution.ReviewPacket do
 
   @sections [
     :target,
+    :reason,
     :arguments,
     :digest,
     :currency,
@@ -102,6 +107,7 @@ defmodule AshEnterprise.Execution.ReviewPacket do
   defp section(:arguments, %{invocation: invocation, opts: opts}),
     do: arguments(invocation, Target.resolve(invocation.target), opts)
 
+  defp section(:reason, %{invocation: invocation}), do: invocation.reason
   defp section(:digest, %{invocation: invocation}), do: invocation.approval_digest
   defp section(:currency, %{invocation: invocation}), do: currency(invocation)
 

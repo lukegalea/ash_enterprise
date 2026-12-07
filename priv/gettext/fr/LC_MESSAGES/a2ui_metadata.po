@@ -4139,6 +4139,10 @@ msgstr "Pourquoi c'est demandé"
 msgid "Why it matched"
 msgstr "Pourquoi cela correspond"
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Why it was asked"
+msgstr "Motif de la demande"
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Why they matched"
 msgstr "Pourquoi ils correspondent"
