@@ -90,6 +90,16 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     Enum.reject([team.name, team.description], &is_nil/1)
   end
 
+  # A match candidate is the staged label its queue row shows.
+  defp record_data({_binding, %AshEnterprise.Mdm.MatchCandidate{} = candidate}) do
+    candidate =
+      candidate
+      |> Ash.reload!(authorize?: false)
+      |> Ash.load!(:staged_label, authorize?: false)
+
+    [to_string(candidate.staged_label)]
+  end
+
   defp record_data(_other), do: []
 
   defp team_names(%{__metadata__: %{journey_role: :tenant_admin}} = admin) do

@@ -381,11 +381,55 @@ if Code.ensure_loaded?(AshJourneys.Tour) do
         """)
 
       if found != true and System.monotonic_time(:millisecond) < deadline do
+        open_row_menus(conn, anchor)
         Process.sleep(@poll_ms)
         await_anchor(conn, anchor, deadline)
       else
         :ok
       end
+    end
+
+    # Contract row 3, and the compact band's single inline action: a row
+    # action beyond the inline ones lives in the row's closed "More actions"
+    # menu, which draws nothing until it opens. When a tour step anchors on
+    # such an action, walk the rows opening each reveal until the anchor
+    # resolves — the tour then points at the open menu's item.
+    defp open_row_menus(conn, anchor) do
+      row_selector =
+        case anchor do
+          %{row: %{selector: selector}} -> selector
+          %{"row" => %{"selector" => selector}} -> selector
+          _missing_row -> nil
+        end
+
+      if row_selector do
+        eval(conn, """
+        (() => {
+          const deep = (root, selector, found = []) => {
+            for (const el of root.querySelectorAll("*")) {
+              if (el.matches(selector)) found.push(el)
+              if (el.shadowRoot) deep(el.shadowRoot, selector, found)
+            }
+            return found
+          }
+          const native = (el) => el.matches("button, a")
+            ? el
+            : [el, ...(el.shadowRoot ? [el.shadowRoot] : [])].flatMap((root) => deep(root, "button, a"))[0]
+          const rows = deep(document, #{Jason.encode!(row_selector)})
+          for (const row of rows) {
+            const reveal = deep(row, '[data-a2ui-reveal="actions"]')[0]
+            const button = reveal && (native(reveal) || reveal)
+            if (!button || button.getAttribute("aria-expanded") === "true") continue
+            button.click()
+            const found = window.#{@global}.resolveAnchor(#{Jason.encode!(anchor)})
+            if (!(found.error === "missing" || found.noRow)) return true
+          }
+          return false
+        })()
+        """)
+      end
+
+      :ok
     end
 
     defp deadline, do: System.monotonic_time(:millisecond) + @wait_ms
