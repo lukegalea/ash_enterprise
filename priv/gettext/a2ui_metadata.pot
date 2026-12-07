@@ -4111,6 +4111,10 @@ msgstr ""
 msgid "Why it matched"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+msgid "Why it was asked"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Why they matched"
 msgstr ""

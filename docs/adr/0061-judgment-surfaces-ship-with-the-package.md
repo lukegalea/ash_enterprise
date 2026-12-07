@@ -166,6 +166,26 @@ invocation as the calling person, under the action's policies, and certifies or 
 - **No free-text reason.** An invocation records no reason, and an argument passed to the target would change its
   contract and the request's digest. A reason waits on the invocation recording one.
 
+### Follow-up, 2026-12-07 — a request says why (S1-115)
+
+The invocation now records one (`reason`, from `ash_agent`), so both request actions take an optional `reason`: free
+text, in the agent's or person's own words, for the Judgment certifier who decides. `BandTableRequest` passes it to
+the invocation through `RequestInvocation`'s `reason_argument`, never to the target, so the target's arguments, the
+keys and every digest are unchanged, and an approval does not bind it.
+
+- **Bounded and optional.** At most `AshAgent.Invocation.reason_max_length/0` (1,000) characters, which the tools'
+  schemas publish; longer is an `InvalidArgument` on `reason` and records nothing. Empty or whitespace-only is no
+  reason.
+- **The first reason stays.** Asking again for the same record returns the same request, and its reason is the one it
+  was first made with. The result carries `reason`, so an agent that asked again in other words sees which words its
+  approver reads.
+- **Read as text, never as a decision.** The approvals surface shows it in the task's detail ("Why it was asked",
+  the review packet's `reason` section) as a plain field, which the A2UI renderer escapes. It confers nothing: the
+  `ai` label still can neither ask nor approve, a requester's reason does not make them a candidate, and an automation
+  principal's request is still refused as it is asked. A copy of production nulls it (greenmask).
+- **Where it is shown.** The calibration and certifications surfaces list runs and certifications, not requests, so
+  the approvals surface, where the `approval_url` lands, is where the certifier reads it.
+
 ## Does it consume ActorContext?
 
 Yes, through the actions, and only that way. A surface reads through the host resource's read action and acts through

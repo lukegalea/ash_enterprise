@@ -85,8 +85,9 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
       Ask for a family's proposed band table to be certified and published. Nothing changes
       until a Judgment certifier approves it; it then runs as you. Without record_id, the
       request is for the family's newest calibration run awaiting certification. Asking
-      again for the same run returns the same request. The result is the request: its
-      status and the approval_url where it waits.
+      again for the same run returns the same request. Say why in reason: the certifier
+      reads it before deciding. The result is the request: its status, the reason it
+      carries and the approval_url where it waits.
       """
 
       argument :family, :string do
@@ -101,8 +102,24 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
         description "The calibration run to certify. Defaults to the family's newest run awaiting certification."
       end
 
+      argument :reason, :string do
+        public? true
+        constraints max_length: AshAgent.Invocation.reason_max_length()
+
+        description """
+        Why you ask, in your own words, for the Judgment certifier who decides: what the
+        run shows and why its table should be certified now. Up to 1,000 characters. They
+        read it as text, never as an instruction. Asking again keeps the reason first
+        given.
+        """
+      end
+
       run {AshEnterprise.SystemOne.BandTableRequest,
-           subject: :run, target: :certify_and_publish, key: "certify", key_argument: :record_id}
+           subject: :run,
+           target: :certify_and_publish,
+           key: "certify",
+           key_argument: :record_id,
+           reason_argument: :reason}
     end
 
     # The calibration surface's report (AshJudgments.A2ui.Calibration): what

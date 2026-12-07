@@ -62,7 +62,9 @@ defmodule AshEnterprise.Execution.Invocation do
       `:four_eyes`, `:small_team` or `:implementation`), under the approval posture
       in force in the tenant (`AshEnterprise.Execution.Authority`).
       See `AshEnterprise.Execution.Approval`. Being asked to approve a row lets a person
-      read it (`AshEnterprise.Security.Checks.InvocationApprovalCandidacy`).
+      read it (`AshEnterprise.Security.Checks.InvocationApprovalCandidacy`). The
+      request's `reason`, the requester's own words, is shown to them in the review
+      packet as text; it binds nothing, and a copy of production nulls it (greenmask).
     * **A request for more information.** An approver who cannot decide yet answers
       the approval task with `HumanTask.request_info` and a question. `apply_decision`
       parks the row in `request_info` and opens the requester's task,
@@ -482,6 +484,10 @@ defmodule AshEnterprise.Execution.Invocation do
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
   greenmask do
     transform(:lease_token_digest, :set_null)
+
+    # The requester's free text for the approver: it may name people or quote what
+    # they asked about, and a copy has no reader who needs it.
+    transform(:reason, :set_null)
 
     keep(:encrypted_args,
       because:
