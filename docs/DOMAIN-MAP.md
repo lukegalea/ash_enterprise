@@ -1504,7 +1504,7 @@ The documents surface: issuing real documents from the host's own data through t
 |---|---|---|---|
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
 | `ash_events_projections` | transitive | git @ 931d9fd0 | [Compliance](#compliance) | The projector engine behind compliance findings. |
-| `ash_strangler` | first-party | git @ 01f353ca | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
+| `ash_strangler` | first-party | git @ d8da22db | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ c9bc0820 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_discrete_business_events` | first-party | git @ ed10420f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_platform` | first-party | git @ 915e8854 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
