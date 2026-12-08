@@ -6,7 +6,7 @@ defmodule AshEnterprise.Governance.OntologyTest do
   """
   use ExUnit.Case, async: true
 
-  alias AshEnterprise.Governance.{GeneratedJSON, Ontology}
+  alias AshEnterprise.Governance.{BackingDeclarations, DataInventory, GeneratedJSON, Ontology}
   alias Mix.Tasks.AshEnterprise.Ontology.Overlay, as: Task
 
   @root Path.expand("../../..", __DIR__)
@@ -203,6 +203,194 @@ defmodule AshEnterprise.Governance.OntologyTest do
     end
   end
 
+  defp entry(document, module), do: Enum.find(document["resources"], &(&1["module"] == module))
+
+  defp action_entry(document, module, name) do
+    document
+    |> entry(module)
+    |> Map.fetch!("actions")
+    |> Enum.find(&(&1["name"] == name))
+  end
+
+  describe "backing facet kinds" do
+    test "the facet kinds come in ADR 0081's precedence, each from a declaration" do
+      document = Ontology.build()
+
+      assert entry(document, "AshEnterprise.Credentialing.VerifiableCredential")["kind"] ==
+               "facade"
+
+      assert entry(document, "AshEnterprise.Legacy.User")["kind"] == "strangled"
+      assert entry(document, "AshEnterprise.Canonical.CalendarEvent")["kind"] == "projected"
+      assert entry(document, "AshEnterprise.Canonical.Person")["kind"] == "folded"
+
+      kinds = Enum.uniq(Enum.map(document["resources"], & &1["kind"]))
+      assert Enum.all?(kinds, &(&1 in ~w(facade strangled union derived projected folded owned)))
+    end
+
+    test "a strangled facet carries its declared phase" do
+      assert Ontology.build()
+             |> entry("AshEnterprise.Legacy.User")
+             |> Map.fetch!("phase") == "read_from_legacy"
+
+      owned = Enum.find(Ontology.build()["resources"], &(&1["kind"] == "owned"))
+      assert owned["phase"] == nil
+    end
+
+    test "a projected facet's hop names the recorded source with its relation parts" do
+      hop =
+        Ontology.build()
+        |> entry("AshEnterprise.Canonical.CalendarEvent")
+        |> Map.fetch!("hops")
+
+      assert [%{"kind" => "projected", "resource" => "AshEnterprise.Ingestion.SourceObject"}] =
+               hop
+
+      assert %{"repo" => _, "schema" => _, "table" => _} = hd(hop)["relation"]
+    end
+
+    test "a folded facet's hop names the assertion source and lists the folded attributes" do
+      hop =
+        Ontology.build()
+        |> entry("AshEnterprise.Canonical.Person")
+        |> Map.fetch!("hops")
+
+      assert [
+               %{
+                 "kind" => "folded",
+                 "resource" => "AshEnterprise.Mdm.AttributeAssertion",
+                 "attributes" => attributes
+               }
+             ] = hop
+
+      assert Enum.sort(attributes) == ["email", "name"]
+    end
+
+    test "the folded host list is what the fold's code declares" do
+      declaration =
+        Enum.find(BackingDeclarations.folded(), &(&1.resource == AshEnterprise.Canonical.Person))
+
+      assert declaration.fold == AshEnterprise.Mdm.Refold
+
+      assert Enum.map(declaration.attributes, &to_string/1) ==
+               AshEnterprise.Mdm.Refold.attributes()
+
+      assert declaration.source == AshEnterprise.Mdm.AttributeAssertion
+
+      # The golden resource the MDM merge itself names is the folded one.
+      assert declaration.resource == AshEnterprise.Canonical.Person
+      assert Code.ensure_loaded?(declaration.fold)
+    end
+
+    test "the projected host list is a projector the host actually runs" do
+      for declaration <- BackingDeclarations.projected() do
+        assert declaration.projector.systems() != []
+        assert declaration.system in declaration.projector.systems()
+        assert Code.ensure_loaded?(declaration.source)
+      end
+    end
+  end
+
+  describe "action edges" do
+    test "an action's effects carry its declared writes" do
+      document = Ontology.build()
+
+      cursor =
+        document
+        |> entry("AshEnterprise.Audit.ExportCursor")
+        |> Map.fetch!("actions")
+
+      advance = Enum.find(cursor, &(&1["name"] == "advance"))
+
+      assert %{"op" => "atomic_update", "target" => "exported_count"} in advance["effects"]
+      assert Enum.any?(advance["effects"], &(&1["op"] == "attribute_write"))
+
+      assert Enum.all?(Enum.flat_map(document["resources"], & &1["actions"]), fn action ->
+               effects = Map.get(action, "effects", [])
+               Enum.all?(effects, &(is_map_key(&1, "op") and is_map_key(&1, "target")))
+             end)
+    end
+
+    test "an action's consequence and posture are read from its effects declaration" do
+      document = Ontology.build()
+
+      read =
+        document
+        |> entry("AshEnterprise.Accounts.Organization")
+        |> Map.fetch!("actions")
+        |> Enum.find(&(&1["action_type"] == "read"))
+
+      assert read["consequence"] == "read"
+
+      declared =
+        Enum.flat_map(document["resources"], & &1["actions"])
+        |> Enum.filter(&Map.has_key?(&1, "posture"))
+
+      # Every action with a declared posture names an approval the declaration allows.
+      assert Enum.all?(declared, fn action ->
+               action["posture"]["approval"] in ~w(none confirm four_eyes)
+             end)
+    end
+
+    test "an Oban edge names the trigger or schedule that runs the action" do
+      task =
+        Ontology.build()
+        |> entry("AshEnterprise.Canonical.Task")
+        |> Map.fetch!("actions")
+        |> Enum.find(&(&1["name"] == "reassess_judgments"))
+
+      assert [%{"kind" => "trigger", "name" => "reassess_judgments", "queue" => queue}] =
+               task["oban"]
+
+      assert is_binary(queue)
+    end
+
+    test "BPMN and recipe edges come from the packs under priv/packs" do
+      document = Ontology.build()
+
+      open = action_entry(document, "AshEnterprise.Automation.Incident", "open")
+
+      assert "incident.triage" in open["bpmn"]
+      assert "incident.triage.opened" in open["recipes"]
+
+      # An action no pack recipe matches carries no such keys.
+      read =
+        document
+        |> entry("AshEnterprise.Accounts.Organization")
+        |> Map.fetch!("actions")
+        |> Enum.find(&(&1["action_type"] == "read"))
+
+      refute Map.has_key?(read, "bpmn")
+      refute Map.has_key?(read, "recipes")
+    end
+
+    test "signal and listener edges come from the emit and signals_in declarations" do
+      actions = Ontology.actions(AshEnterprise.Test.OntologyEdges.Widget)
+
+      create = Enum.find(actions, &(&1["name"] == "create_with_signal"))
+      assert create["emits"] == ["AshEnterprise.Test.OntologyEdges.Signals.widget_created"]
+
+      handle = Enum.find(actions, &(&1["name"] == "handle_widget_created"))
+      assert handle["listens"] == ["AshEnterprise.Test.OntologyEdges.Signals.widget_created"]
+
+      refute Map.has_key?(create, "listens")
+      refute Map.has_key?(handle, "emits")
+    end
+  end
+
+  describe "section coverage" do
+    test "every Spark section the inventoried resources use has a mapping" do
+      section_map = Ontology.section_map()
+      used = Enum.flat_map(DataInventory.resources(), &sections_of/1) |> Enum.uniq()
+
+      assert used != []
+
+      for section <- used do
+        assert Map.has_key?(section_map, section),
+               "no mapping for Spark section #{section}: the overlay would silently ignore it"
+      end
+    end
+  end
+
   defp paths(value, prefix \\ [])
   defp paths(%{} = map, prefix), do: Enum.flat_map(map, fn {k, v} -> paths(v, prefix ++ [k]) end)
   defp paths(list, prefix) when is_list(list), do: Enum.flat_map(list, &paths(&1, prefix))
@@ -212,5 +400,14 @@ defmodule AshEnterprise.Governance.OntologyTest do
 
   defp manifest_module(%{"id" => id}) do
     id |> String.split("#", parts: 2) |> hd() |> String.replace_prefix("ash:v0:", "")
+  end
+
+  defp sections_of(resource) do
+    [Ash.Resource.Dsl | Ash.Resource.Info.extensions(resource)]
+    |> Enum.flat_map(fn extension ->
+      extension.sections()
+      |> List.wrap()
+      |> Enum.map(fn section -> inspect(extension) <> "." <> Atom.to_string(section.name) end)
+    end)
   end
 end

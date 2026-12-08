@@ -589,8 +589,8 @@ defmodule AshEnterprise.MixProject do
       # HELD at 2.7.10 (2026-12-08): 2.7.11's compile-time DSL-state fast path
       # races a domain's __before_compile__ against its resources' beams and
       # fails the build with a misleading "is not a Spark DSL module"
-      # (intermittent, scheduler-dependent). Fix PR'd upstream; lift at the
-      # next spark release carrying it.
+      # (intermittent, scheduler-dependent). Fix PR'd upstream
+      # (ash-project/spark#311); lift at the next spark release carrying it.
       {:spark, "2.7.10"},
       {:ash, "~> 3.34"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
