@@ -28,6 +28,7 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
 |---|---|---|---|
 | `ash_events` | [ash-project/ash_events](https://github.com/ash-project/ash_events), Hex 0.8.2 | [lukegalea/ash_events](https://github.com/lukegalea/ash_events), branch `main-no-rollback` (this app, with `override: true`) | Upstream `main`, unreleased, which carries [#113](https://github.com/ash-project/ash_events/pull/113): `record_as_of?` records a temporal write's `as_of` on its event and replay restores it. Needed for audited temporal resources. Plus one commit of ours: a data layer's `{:error, :no_rollback, error}` reaches the caller as an error instead of crashing the action wrapper. |
 | `boxic_dmn` | `boxic_dmn` in [koenusz/boxic](https://github.com/koenusz/boxic), Hex 0.3.0 | [lukegalea/boxic_dmn](https://github.com/lukegalea/boxic_dmn) at `6280f2f` (`ash_decisions`; arrives here transitively) | `Boxic.DMN.evaluate_with_trace/3,4`, which returns the matched rule ids and hit policy with the value. This is the provenance a decision's audit trail is built on. It also relaxes the Elixir requirement to `~> 1.18`. Versioned `0.4.0`. |
+| `spark` | [ash-project/spark](https://github.com/ash-project/spark), Hex 2.7.11 | [lukegalea/spark](https://github.com/lukegalea/spark), branch `fix/persisted-compile-race` at `c6c9758` (this app, with `override: true`) | A recovery in the compile-time DSL-state fast path: when a reader process finds a module mid-transition (open in another compiler process, closed before the read), `persisted!/3` and `fetch_persisted!/3` wait for the beam and retry the real API instead of reraising the misleading "is not a Spark DSL module" and failing the build. Proposed as [#311](https://github.com/ash-project/spark/pull/311). |
 
 ### `ash_events`: path back
 
@@ -86,6 +87,24 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
   - The fork relaxed the Elixir requirement. Check upstream's requirement against this app's Elixir before switching.
 - **Runtime note:** `boxic_dmn` validates DMN by shelling out to `xmllint`, so `libxml2` is a runtime dependency (see
   `devenv.nix` and the boot check in `AshEnterprise.Application`). That is true of upstream too.
+
+### `spark`: path back
+
+- **Upstream status:** [PR #311](https://github.com/ash-project/spark/pull/311) is open (2026-12-08); spark's CI does
+  not run on a fork's first pull request until a maintainer approves the workflows. 2.7.11 is the latest release and
+  carries the race.
+- **The gap:** spark 2.7.11's fast path reads DSL state from module attributes while a module is compiled
+  (`dsl_state_finalized?/1`). The predicate and the read are not atomic across compiler processes: a domain's
+  `__before_compile__` (code-interface generation) reading a resource as the resource closes gets an
+  `ArgumentError`, the rescue chain retries the same read, probes a `persisted/1` that Spark modules never define,
+  and reraises "`Mod` is not a Spark DSL module". Forced recompiles of one dependency fail roughly one run in
+  fifteen locally and on every CI runner; spark 2.7.10 never does.
+- **What moved with it:** nothing in this app's code. The pin replaces the `{:spark, "2.7.10"}` hold that followed
+  the ash 3.40.0 bump, so the current Hex line of both resolves as one.
+- **Who declares it:** this app only, `override: true` (ash declares `spark ~> 2.0` from Hex).
+- **Steps back to Hex:** when a release carries #311, replace the declaration with `{:spark, "~> <release>"}`, drop
+  the override, run `mix deps.update spark` and `elixir scripts/battery-pins-check.exs --sync` with a `battery`
+  deps get, then delete this subsection and the table row.
 
 ### Dev tooling forks (not part of the build)
 

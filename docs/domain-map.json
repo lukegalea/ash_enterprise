@@ -1538,6 +1538,15 @@
       "role": "Audit/event ledger with as-of capture/replay (ADR 0002)."
     },
     {
+      "package": "spark",
+      "repo": "lukegalea/spark",
+      "kind": "fork",
+      "context": [
+        "platform"
+      ],
+      "role": "The DSL framework under ash and every ash_* package; forked for the compile-time DSL-state race (spark#311, BLEEDING-EDGE section 1)."
+    },
+    {
       "package": "ash_events_projections",
       "repo": "lukegalea/ash_events_projections",
       "kind": "transitive",
