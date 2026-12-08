@@ -13,6 +13,7 @@ defmodule AshEnterprise.Planning.CandidateExecutionContextTest do
 
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Planning
+  alias AshEnterprise.Planning.CheckPipeline
 
   setup do
     publish_requirements!()
@@ -60,5 +61,29 @@ defmodule AshEnterprise.Planning.CandidateExecutionContextTest do
     events = events_for(candidate)
     assert length(events) >= 2
     assert Enum.all?(events, &(&1.metadata["execution_context"] == "scenario"))
+  end
+
+  test "a scenario run's machinery and its check result are stamped scenario", %{w: w} do
+    run =
+      Planning.request_planning_run!(
+        %{
+          binding_id: w.binding.id,
+          model_version_id: w.mv.id,
+          world: :scenario,
+          scenario_ref: "what-if-1"
+        },
+        w.aopts ++ [authorize?: true]
+      )
+
+    {solved, _payload} = solved!(%{w | run: run})
+    assert :ok = CheckPipeline.process(solved)
+
+    run_events = events_for(solved)
+    assert length(run_events) >= 4
+    assert Enum.all?(run_events, &(&1.metadata["execution_context"] == "scenario"))
+
+    [check] = Planning.list_planning_check_results!(w.aopts)
+    assert [event] = events_for(check)
+    assert event.metadata["execution_context"] == "scenario"
   end
 end
