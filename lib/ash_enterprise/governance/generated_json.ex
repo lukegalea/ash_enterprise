@@ -141,18 +141,26 @@ defmodule AshEnterprise.Governance.GeneratedJSON do
     committed_keys = Enum.map(committed_value, &entry_key/1)
     built_keys = Enum.map(built_value, &entry_key/1)
 
-    if committed_keys == built_keys and Enum.all?(committed_keys, &(&1 != nil)) do
-      committed_value
-      |> Enum.zip(built_value)
-      |> Enum.with_index(fn {c, b}, i ->
-        diff(path ++ ["#{Enum.at(committed_keys, i)}"], c, b)
-      end)
-      |> List.flatten()
-    else
-      [
-        {join(path), :changed, "a list of #{length(committed_value)}",
-         "a list of #{length(built_value)}"}
-      ]
+    cond do
+      committed_keys == built_keys and Enum.all?(committed_keys, &(&1 != nil)) ->
+        committed_value
+        |> Enum.zip(built_value)
+        |> Enum.with_index(fn {c, b}, i ->
+          diff(path ++ ["#{Enum.at(committed_keys, i)}"], c, b)
+        end)
+        |> List.flatten()
+
+      length(committed_value) == length(built_value) ->
+        committed_value
+        |> Enum.zip(built_value)
+        |> Enum.with_index(fn {c, b}, i -> diff(path ++ ["#{i}"], c, b) end)
+        |> List.flatten()
+
+      true ->
+        [
+          {join(path), :changed, "a list of #{length(committed_value)}",
+           "a list of #{length(built_value)}"}
+        ]
     end
   end
 

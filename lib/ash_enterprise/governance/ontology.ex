@@ -3,7 +3,7 @@ defmodule AshEnterprise.Governance.Ontology do
   The generated ontology overlay (`docs/ontology.json`, format
   `ash_enterprise.ontology/1`): one entry per inventoried resource saying what
   kind of backing it has, where its rows live, which actions it offers and how
-  it links ([ADR 0081](../adr/0081-the-ontology-view-is-derived.md)).
+  it links ([ADR 0081](../../../docs/adr/0081-the-ontology-view-is-derived.md)).
 
   ## What it is built from
 
