@@ -75,6 +75,46 @@ topics for the full contracts.
   (`AshA2ui.Dynamic`) specs have no step vocabulary; the importer rejects
   them visibly.
 
+## A page's place in a flow of pages (`flow_progress`)
+
+- A flow whose steps are whole pages (each its own surface, with its own
+  tables, documents and actions) shows where a page sits with
+  `flow_progress` (admin catalog 3.23). Every page declares the same steps
+  and names itself as `current`:
+
+  ```elixir
+  flow_progress do
+    current :details
+    label "Steps"                  # the list's accessible name; default "Progress"
+
+    flow_step :template, label: "Choose a template"
+    flow_step :source, label: "Choose a source", skip_when_page: :from_source
+    flow_step :details, label: "Check details"
+  end
+  ```
+
+- Steps before `current` are done, steps after it are todo. A step with
+  `skip_when_page` is skipped while that host page value is set (present,
+  and neither empty nor `false`): pass it with `build_surface(..., page:
+  %{from_source: id})` or `page_fn` on `AshA2ui.LiveRenderer`. A change of
+  the page values re-sends `/flow` with `/page`.
+- The surface carries a `flowProgress` component (`flow_progress`), first
+  in the entityPage body, its `steps` bound to `/flow/steps`: each
+  `{name, label, state, stateLabel, number?}`, `state` one of `done`,
+  `current`, `todo`, `skipped`. `number` counts the steps not skipped; a
+  skipped step has none. `stateLabel` is the state in the reader's words.
+  A host catalog redraws `flowProgress` as its own stepper (an ADR 0001
+  swap); the stock element draws a nav over an ordered list, the current
+  step marked `aria-current="step"`.
+- Labels are translated in the metadata domain; the state words are the
+  library's. The basic catalog draws none.
+- `current` must name a step, step names are unique, and the current step
+  takes no `skip_when_page` (all compile-verified).
+- Not a wizard: `step` entities on a `:form` split one form over one action
+  on one surface. Use `flow_progress` when a step is a page of its own.
+  Moving between pages is the host's (links, buttons, `push_navigate`); the
+  flow progress only shows the place.
+
 ## Card-style table rows
 
 - Give a table the record-card shape (title + status badge header, labeled
@@ -549,6 +589,29 @@ topics for the full contracts.
   on the bar's record. A refusal saves nothing, keeps the changes, puts
   each field's error at its input (`/ui/edit_errors/<card>/<field>`) and
   says the rest as the outcome. Authorization is the actions' own policies.
+- `update_action_when` (detail cards only) saves some records through
+  another update action: `update_action_when imported_editable: :edit`
+  pairs a boolean field of the record with an update action. On a record
+  where a pair's field is `true` (the first that is wins) the card offers
+  editing whatever `visible` says, and the save runs that pair's action
+  instead of `update_action`, with the values cast against it and its own
+  validations, changes and policies. Only the editable fields that action
+  accepts open as inputs there: each other field gets its own flag
+  (`_editable_<card>_<field>`), and a save naming it is refused. A record
+  on which no pair holds and `visible` does not is read-only. Use it when
+  one card shows records two different writes own, such as records
+  imported from another system that are edited through the action that
+  writes back to it, beside records corrected in place.
+
+  ```elixir
+  editable do
+    fields [:name, :value, :summary]
+    update_action :correct
+    visible :correctable
+    update_action_when imported_editable: :edit   # :edit takes :name and :value
+  end
+  ```
+
 - A value kept on a related record is edited through its relationship:
   `edit [:term, :ends_on]` names an attribute of the record a `belongs_to`
   or `has_one` leads to. The input starts from, and is typed by, that
