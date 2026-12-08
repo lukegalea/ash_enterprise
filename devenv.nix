@@ -78,6 +78,11 @@ in
     zlib
     graphviz # AshDiagram's Graphviz renderer (Mermaid renders client-side)
 
+    # Lean's toolchain manager, for the proofs under `test/laws/`. The toolchain
+    # itself is not pinned here: elan reads `lean-toolchain` from the repository, and
+    # `ELAN_HOME` below keeps the download beside this project's other state.
+    elan
+
     # `xmllint`, for DMN. `boxic_dmn` -- the engine under `ash_decisions` -- validates a DMN
     # document against the normative XSD by shelling out to it, so it is a *runtime*
     # dependency of the application and not a development convenience. Without it every model
@@ -113,6 +118,7 @@ in
   env = {
     MIX_HOME = "${stateDir}/mix";
     HEX_HOME = "${stateDir}/hex";
+    ELAN_HOME = "${stateDir}/elan";
 
     # MIX_ENV is deliberately NOT set. Exporting it pins the environment for
     # every mix invocation, so `mix test` runs in :dev -- config/test.exs is
@@ -151,7 +157,7 @@ in
   };
 
   enterShell = ''
-    mkdir -p "$MIX_HOME" "$HEX_HOME" "${stateDir}/erlang-history"
+    mkdir -p "$MIX_HOME" "$HEX_HOME" "$ELAN_HOME" "${stateDir}/erlang-history"
     export PATH="$MIX_HOME/bin:$MIX_HOME/escripts:$HEX_HOME/bin:$PATH"
 
     # Cap open files at 65536, soft AND hard.
