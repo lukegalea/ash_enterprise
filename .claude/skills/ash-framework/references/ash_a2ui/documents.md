@@ -89,3 +89,180 @@ drawn beside the surface's sections with each value boxed on its page
 - ❌ Stamping or editing a PDF in the browser.
 - ❌ Wiring hover or focus between values and regions in the host, or
   sending an action for it: the pane does it, in the browser only.
+
+# Editable documents
+
+Rules for `editable_document` entities: a template's text with the values
+of an action's inputs edited where they sit, submitted through that action
+(admin catalog 3.22). See `AshA2ui.EditableDocument` and ADR 0012.
+
+## Declaring
+
+- Reach for it when a person checks values in the text of a template
+  before a record is created from them. A record that exists already is
+  `editable` on a `:detail` card; a stored file to read is a
+  `document_pane`.
+
+  ```elixir
+  editable_document :agreement do
+    label "Service agreement"
+    hint "Click any highlighted or underlined value to edit it."
+    source {MyApp.AgreementDocument, :document, []}
+    action :generate                # a create or generic action
+    fields [:starts_on, :ends_on, :renewal, :client, :sites]
+    kinds fee: :money               # only where the type does not say
+    submit_label "Generate"
+    pending_status "%{count} pending review"
+    pending_status_one "1 pending review"
+    pending_argument :pending       # optional: the values still waiting
+    submit_while_pending false      # optional: needs pending_argument
+
+    rows :lines do                  # an {:array, _} input of the action
+      columns [:site, :service, :price]
+      total :price
+      total_label "Total value"
+      add_label "Add line"          # omit: rows can only be removed
+    end
+  end
+  ```
+
+- `fields` and `rows` are the allowlist: only those inputs are read from
+  the client. Every other input the action needs (the record the document
+  was started from) comes from the source's `inputs`, read again on submit
+  as the actor. Never put it in a field.
+- A value's kind comes from the input's Ash type: `:date`, a number type,
+  AshMoney's money, a `one_of` atom or `Ash.Type.Enum` (a choice), an
+  `{:array, _}` (a comma-separated list), else text. Rows columns read the
+  item type: a map's `fields` constraint, or an embedded resource. Declare
+  `kinds` only where the type does not say (an amount kept as a map).
+- Labels (and the empty placeholder, `[Label]`) come from `field` entities
+  of the same name, else the humanized name.
+
+## A value that is a record (`record_choice`)
+
+- When a value is one record the person picks (a property, a service),
+  declare a `record_choice` of the same name: inside `editable_document`
+  for a field, inside `rows` for a column (admin catalog 3.24).
+
+  ```elixir
+  editable_document :agreement do
+    fields [:site_id, :starts_on]
+
+    record_choice :site_id do
+      resource MyApp.Site
+      read_action :active          # default: the primary read
+      option_label :name           # default: name, title, label, username, email
+      option_search [:name, :city] # public string attributes; omit: no search
+    end
+
+    rows :lines do
+      columns [:service_id, :price]
+
+      record_choice :service_id do
+        resource MyApp.Service
+      end
+    end
+  end
+  ```
+
+- The options are a read of `resource` through `read_action`, run as the
+  actor with the surface's tenant: a record the actor cannot read is never
+  offered. Put who may pick what in the resource's policies or the read
+  action, never in the source or the template.
+- The input stays a plain value (a `:uuid` argument or attribute). The
+  chosen record's `option_value` (its primary key by default) is cast by
+  the input's own type. A record choice on a list input is refused at
+  compile time: it chooses one record.
+- The source's `values` give a starting value as the record's id (or the
+  record). One the actor cannot read starts as no value (`missing` when it
+  was filled), and its label never reaches the client.
+- Without `option_search`, the first `option_limit` options are offered and
+  the element narrows them by label. With it, typing sends `option_search`
+  (context `document`, `field`: the choice's key, `search`) and the server
+  writes the options to `/document/<name>/choices/<key>`. Declare
+  `option_search` rather than raising `option_limit`.
+- A picked value is drafted as `{text: label, value, state: "typed"}`.
+  `document_check` and `document_submit` read every chosen value again as
+  the actor: one the actor cannot read, or text with no picked value, is
+  refused at the value. Never trust a value because it was offered.
+
+## The source
+
+- Return `{:ok, %{blocks: blocks, values: values, filled: filled, inputs:
+  inputs}}`, as the actor; `{:error, reason}` draws "This document is
+  unavailable." and refuses a submit.
+- Blocks are `%{kind: :title | :heading | :paragraph, text: "... {field} ..."}`
+  (or `runs: ["text", %{field: :name}]`), `%{kind: :rows, field: :lines}`
+  and `%{kind: :page_break}`. A `{placeholder}` naming no declared field
+  stays text; a run naming one raises: it is a bug in the source.
+- `filled` lists the values the system was to fill in, for a person to
+  review: a list, or a map of field to where it came from ("From the quote
+  request"), shown beside the value. One with a value starts `filled`; one
+  you could not find (left out of `values`) starts `missing`, waiting to be
+  typed or confirmed blank. A value with no entry starts typed, or empty.
+  Never guess a value to avoid `missing`.
+- `currency` is what an amount typed without one takes; `addable: false`
+  turns adding rows off for this render.
+
+## On the client
+
+- The drafts are `/ui/document/<name>` (`values` and `rows`, each value
+  `{text, state}`, and a record choice's also `value`); states are
+  `filled`, `missing`, `reviewed`, `typed` and `empty`; the first two wait
+  for a person.
+  A refresh of the whole data model keeps them; a surface created again
+  starts from the source.
+- The browser never parses or totals: a kept value sends
+  `document_check` (quiet), and the server writes each value's message and
+  the rows' totals to `/ui/document_check/<name>`. `document_submit` parses
+  every text again and runs the action; the action's errors land on their
+  values (a row's at its row).
+- A success writes `/ui/feedback` with the `success_message` and, as its
+  `result`, the created record's `id` (or a generic action's map result).
+  Navigating to it is the host's.
+
+## Values still waiting for review
+
+- To refuse a submit while values wait, add a list argument to the action
+  (`argument :pending, {:array, :string}`) and name it in
+  `pending_argument`. Every submit fills it with the values the drafts
+  still hold as `filled` or `missing`: a field by name (`"starts_on"`), a
+  rows cell as `"<rows>.<position>.<column>"` (`"lines.1.price"`, the row
+  by its position among the rows submitted). `[]` when nothing waits.
+- Refuse in the action, each key at its value, so the message lands there:
+  `field: :starts_on`, or `field: :price, path: [:lines, 1]`. Match the
+  keys against the action's inputs; never `String.to_atom/1` them.
+- `submit_while_pending false` disables the submit while any value waits
+  (admin catalog 3.25). It needs `pending_argument`: the button is not the
+  rule, the action is. Leave it out on a page whose submit may go ahead
+  with values waiting (a Next).
+- The list is the client's word on the person's progress. Use it to stop
+  a submit, not as proof that anyone reviewed anything.
+
+## Drawing it in a design system
+
+- Swap `editableDocument` (ADR 0001, section 6): subclass the stock
+  element, draw from `documentView(props, this.editing())` and call its
+  `startEdit`, `keepEdit`, `cancelEdit`, `confirm`, `removeRow`, `addRow`
+  and `submit`, and for a record choice `search` and `pick`. Or override
+  only its seams: `renderHole`, `renderChoice` (a record choice being
+  edited), `renderRows`, `renderBlock` and `renderBar`. `choiceOptions`,
+  `keepChoice` and `searchSpec` are the record choice's pure helpers. A
+  swapped bar disables its submit on the view's `submitDisabled` (3.25).
+- Put `data-a2ui-hole` (the value's `key`) on each drawn value and
+  `data-a2ui-hole-value` on its focusable control: confirming moves focus
+  through them.
+
+## Avoid
+
+- ❌ Parsing, formatting or totalling a value in the browser.
+- ❌ Sending a value the document does not show as a field, or reading the
+  review states on the server other than through `pending_argument`:
+  they are the person's progress.
+- ❌ `submit_while_pending false` without the action refusing a non-empty
+  `pending_argument`.
+- ❌ Saving drafts anywhere but the surface's data model.
+- ❌ A free-text field for a value that is a record, or the record's id
+  typed by hand: declare a `record_choice`.
+- ❌ Filtering a record choice's options in the source or the browser for
+  who may see them: that is the read action's and the policies' job.
