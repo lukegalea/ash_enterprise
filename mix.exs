@@ -592,7 +592,7 @@ defmodule AshEnterprise.MixProject do
       # with a misleading "is not a Spark DSL module". Back to Hex at the
       # release carrying it; docs/BLEEDING-EDGE.md section 1 has the row.
       {:spark,
-       github: "lukegalea/spark", ref: "fb6be36ee19d6ee3d785e9c3675fa15d83cb2fdb", override: true},
+       github: "lukegalea/spark", ref: "c6c97582e09e428e2fc0eb5492f03caf250dac45", override: true},
       {:ash, "~> 3.34"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
       {:phoenix, "~> 1.8.9"},
