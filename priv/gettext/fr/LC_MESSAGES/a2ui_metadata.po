@@ -865,6 +865,7 @@ msgstr "Empreinte du contenu"
 msgid "Content hash (batches pin this)"
 msgstr "Empreinte du contenu (les lots s’y rattachent)"
 
+#: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "Context"
 msgstr "Contexte"
@@ -1348,6 +1349,11 @@ msgstr "Escalader"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 msgid "Escalation"
 msgstr "Escalade"
+
+#: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+msgctxt "one_of:execution_context"
+msgid "Eval"
+msgstr "Évaluation"
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgid "Evaluated at"
@@ -2027,6 +2033,11 @@ msgstr "Compte lié"
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "List"
 msgstr "Liste"
+
+#: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+msgctxt "one_of:execution_context"
+msgid "Live"
+msgstr "En direct"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Live for"
@@ -3241,6 +3252,11 @@ msgstr "Enregistrer le XML"
 msgid "Scenario"
 msgstr "Scénario"
 
+#: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+msgctxt "one_of:execution_context"
+msgid "Scenario"
+msgstr "Scénario"
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:world"
 msgid "Scenario"
@@ -3442,6 +3458,11 @@ msgstr "Régler"
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 msgid "Severity"
 msgstr "Gravité"
+
+#: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
+msgctxt "one_of:execution_context"
+msgid "Shadow"
+msgstr "Ombre"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Share"
@@ -4164,7 +4185,7 @@ msgstr "Pourquoi c'est demandé"
 msgid "Why it matched"
 msgstr "Pourquoi cela correspond"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:670
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:685
 msgid "Why it was asked"
 msgstr "Motif de la demande"
 

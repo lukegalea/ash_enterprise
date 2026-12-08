@@ -139,6 +139,7 @@ defmodule AshEnterprise.Lineage.Transport do
 
   defp deliver(event) do
     case poster() do
+      nil -> AshOpenLineage.Transport.Req.send(event)
       fun when is_function(fun, 1) -> fun.(event)
       module -> module.send(event)
     end
@@ -150,5 +151,5 @@ defmodule AshEnterprise.Lineage.Transport do
     do:
       :ash_enterprise
       |> Application.get_env(__MODULE__, [])
-      |> Keyword.get(:poster, AshOpenLineage.Transport.Req)
+      |> Keyword.get(:poster)
 end

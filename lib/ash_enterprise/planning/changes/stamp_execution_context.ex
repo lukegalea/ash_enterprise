@@ -51,7 +51,7 @@ defmodule AshEnterprise.Planning.Changes.StampExecutionContext do
   end
 
   # A check result reads the world its candidate copied from its run at propose.
-  defp candidate_world(changeset, context) do
+  defp candidate_world(changeset, _context) do
     with candidate_id when is_binary(candidate_id) <-
            Ash.Changeset.get_attribute(changeset, :candidate_id),
          {:ok, %{world: world}} <-
@@ -59,8 +59,7 @@ defmodule AshEnterprise.Planning.Changes.StampExecutionContext do
              AshEnterprise.Planning.Candidate,
              candidate_id,
              authorize?: false,
-             tenant: context.tenant,
-             select: [:world]
+             tenant: changeset.tenant
            ) do
       {:ok, world}
     else
