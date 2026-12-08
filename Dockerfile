@@ -78,8 +78,11 @@ RUN mix assets.deploy
 COPY config/runtime.exs config/
 COPY rel rel
 # The release copies the control file into its priv (`copy_control_file/1` in mix.exs):
-# the freshness sweep and the audit package read it at run time.
+# the freshness sweep and the audit package read it at run time. The ontology
+# overlay travels the same way (`copy_ontology_file/1`): it is generated, so
+# the committed file is what a release carries.
 COPY docs/controls.json docs/controls.json
+COPY docs/ontology.json docs/ontology.json
 RUN mix release
 
 # --- runtime -----------------------------------------------------------------

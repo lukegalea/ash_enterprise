@@ -282,6 +282,14 @@ jobs:
       - name: Check the data inventory is generated
         run: mix ash_enterprise.data_inventory --check
 
+      # docs/ontology.json is the generated overlay of the model: each
+      # resource's backing kind and declared relation, its actions and
+      # relationships, keyed by the semantic manifest's digest. A resource
+      # added or changed without regenerating it fails here, and an overlay
+      # that drifted is a model map that disagrees with the code.
+      - name: Check the ontology overlay is generated
+        run: mix ash_enterprise.ontology.overlay --check
+
       # docs/adr/README.md indexes every ADR and each ADR carries its own
       # status. Same reasoning as the gates above: an index that can disagree
       # with the record it points at will, and an ADR that says `proposed`
