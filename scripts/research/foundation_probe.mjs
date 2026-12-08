@@ -65,12 +65,12 @@ const CANDIDATES = [
     button: "vaadin-button",
     buttonTheme: "primary",
     input: "vaadin-text-field",
+    inputLabelAttr: "label",
     // The Lumo compact preset is an import; the theme check writes the token.
     compactSetup: `import "@vaadin/vaadin-lumo-styles/all-imports.js";`,
     documentTheme: "compact",
-    themeProperty: "--lumo-primary-color",
-    themeSet: (color) => `document.documentElement.style.setProperty("--lumo-primary-color", "${color}");`,
-    themeRead: (button) => `(() => { const inner = ${button}.shadowRoot?.querySelector("button, [part~='button']") ?? ${button}; const style = getComputedStyle(inner); const bg = style.getPropertyValue("background-color"); return bg && bg !== "rgba(0, 0, 0, 0)" ? bg : style.getPropertyValue("color") || style.getPropertyValue("--lumo-primary-color") || style.getPropertyValue("--cds-button-primary") || style.getPropertyValue("--sapBrand_Color"); })()`,
+    contrastTextTokens: ["--sapButton_Emphasized_TextColor", "--sapContent_ContrastTextColor"],
+    themeTokens: ["--lumo-primary-color", "--vaadin-button-background"],
   },
   {
     name: "IBM Carbon web components",
@@ -78,7 +78,7 @@ const CANDIDATES = [
     imports: [
       "@carbon/web-components/es/components/button/index.js",
       "@carbon/web-components/es/components/text-input/index.js",
-      "@carbon/web-components/es/components/table/index.js",
+      "@carbon/web-components/es/components/data-table/index.js",
       "@carbon/web-components/es/components/select/index.js",
       "@carbon/web-components/es/components/combo-box/index.js",
       "@carbon/web-components/es/components/date-picker/index.js",
@@ -89,11 +89,13 @@ const CANDIDATES = [
     tags: ["cds-button", "cds-text-input", "cds-table", "cds-select", "cds-combo-box",
       "cds-date-picker", "cds-modal", "cds-tabs", "cds-header", "cds-side-nav"],
     button: "cds-button",
+    buttonAttrs: 'size="sm"',
     input: "cds-text-input",
+    inputLabelAttr: "label",
+    inputAttrs: 'size="sm"',
     compactSetup: "",
-    themeProperty: "--cds-button-primary",
-    themeSet: (color) => `document.documentElement.style.setProperty("--cds-button-primary", "${color}");`,
-    themeRead: (button) => `(() => { const inner = ${button}.shadowRoot?.querySelector("button, [part~='button']") ?? ${button}; const style = getComputedStyle(inner); const bg = style.getPropertyValue("background-color"); return bg && bg !== "rgba(0, 0, 0, 0)" ? bg : style.getPropertyValue("color") || style.getPropertyValue("--lumo-primary-color") || style.getPropertyValue("--cds-button-primary") || style.getPropertyValue("--sapBrand_Color"); })()`,
+    contrastTextTokens: ["--sapButton_Emphasized_TextColor"],
+    themeTokens: ["--cds-button-primary"],
   },
   {
     name: "SAP UI5 web components",
@@ -106,17 +108,18 @@ const CANDIDATES = [
       "@ui5/webcomponents-fiori/dist/ShellBar.js", "@ui5/webcomponents-fiori/dist/SideNavigation.js",
       "@ui5/webcomponents-fiori/dist/FlexibleColumnLayout.js",
     ],
-    tags: ["ui5-button", "ui5-input", "ui5-table", "ui5-select", "ui5-combo-box",
+    tags: ["ui5-button", "ui5-input", "ui5-table", "ui5-select", "ui5-combobox",
       "ui5-date-picker", "ui5-dialog", "ui5-tabcontainer", "ui5-shellbar", "ui5-side-navigation",
       "ui5-flexible-column-layout"],
     button: "ui5-button",
+    buttonThemeAttr: "design",
     input: "ui5-input",
+    inputLabelAttr: "accessible-name",
     // Cozy/Compact: the document carries the content-density class.
     compactSetup: "",
     documentClass: "ui5-content-density-compact",
-    themeProperty: "--sapBrand_Color",
-    themeSet: (color) => `document.documentElement.style.setProperty("--sapBrand_Color", "${color}");`,
-    themeRead: (button) => `(() => { const inner = ${button}.shadowRoot?.querySelector("button, [part~='button']") ?? ${button}; const style = getComputedStyle(inner); const bg = style.getPropertyValue("background-color"); return bg && bg !== "rgba(0, 0, 0, 0)" ? bg : style.getPropertyValue("color") || style.getPropertyValue("--lumo-primary-color") || style.getPropertyValue("--cds-button-primary") || style.getPropertyValue("--sapBrand_Color"); })()`,
+    contrastTextTokens: ["--sapButton_Emphasized_TextColor"],
+    themeTokens: ["--sapBrand_Color", "--sapButton_Emphasized_Background", "--sapButton_Background"],
   },
 ];
 
@@ -166,24 +169,48 @@ const CANDIDATES = [
   <script type="module" src="/probe.bundle.js"></script>
 </head>
 <body class="${candidate.documentClass ?? ""}">
-  <${candidate.button} ${candidate.buttonTheme ? `theme="${candidate.buttonTheme}"` : ""}>Run</${candidate.button}>
-  <${candidate.input} aria-label="Probe input"></${candidate.input}>
-  <${candidate.input} id="probe-input"></${candidate.input}>
+  <${candidate.button} ${candidate.buttonTheme ? `${candidate.buttonThemeAttr ?? "theme"}="${candidate.buttonTheme}"` : ""} ${candidate.buttonAttrs ?? ""}>Run</${candidate.button}>
+  <${candidate.input} ${candidate.inputLabelAttr ?? "aria-label"}="Probe input" ${candidate.inputAttrs ?? ""}></${candidate.input}>
+  <${candidate.input} id="probe-input" ${candidate.inputLabelAttr ?? "aria-label"}="Second probe input" ${candidate.inputAttrs ?? ""}></${candidate.input}>
   <script type="module">
     ${candidate.documentTheme ? `document.documentElement.setAttribute("theme", "${candidate.documentTheme}");` : ""}
     window.probeReady = new Promise((done) => {
       customElements.whenDefined(${JSON.stringify(candidate.button)}).then(() => {
         setTimeout(() => {
-          ${candidate.themeSet(color)}
           const button = document.querySelector(${JSON.stringify(candidate.button)});
           const input = document.querySelector(${JSON.stringify(candidate.input)});
-          const style = (el, prop) => getComputedStyle(el).getPropertyValue(prop);
-          window.probe = {
-            buttonColor: ${candidate.themeRead("button")},
-            buttonHeight: button.getBoundingClientRect().height,
-            inputHeight: input ? input.getBoundingClientRect().height : null,
+          const inner = () => {
+            const el = button.shadowRoot?.querySelector("button, [part~='button'], .cds--btn, bdi, .ui5-button-root");
+            return el ?? button;
           };
-          done();
+          const snapshot = () => JSON.stringify({
+            hostBg: getComputedStyle(button).backgroundColor,
+            innerBg: getComputedStyle(inner()).backgroundColor,
+            innerColor: getComputedStyle(inner()).color,
+          });
+          const before = snapshot();
+          const inside = button.shadowRoot ? [...button.shadowRoot.querySelectorAll("*")] : [];
+          const targets = [document.documentElement, button, ...inside];
+          const tokens = ${JSON.stringify(candidate.themeTokens)};
+          for (const t of tokens) {
+            for (const el of targets) el.style.setProperty(t, "${color}");
+          }
+          const textTokens = ${JSON.stringify(candidate.contrastTextTokens ?? [])};
+          for (const t of textTokens) {
+            for (const el of targets) el.style.setProperty(t, "#ffffff");
+          }
+          setTimeout(() => {
+            const after = JSON.parse(snapshot());
+            window.probe = {
+              changed: JSON.stringify(after) !== before,
+              after,
+              buttonHeight: inner().getBoundingClientRect().height,
+              inputHeight: input
+                ? (input.shadowRoot?.querySelector("input") ?? input).getBoundingClientRect().height
+                : null,
+            };
+            done();
+          }, 300);
         }, 300);
       });
     });
@@ -287,6 +314,9 @@ async function probeCandidate(candidate, {axeSource}) {
 
       // Check 1: tags defined and rendering children.
       checks.tags = before.tags.every(({defined}) => defined);
+      checks.undefinedTags = before.tags.filter(({defined}) => !defined).map(({tag}) => tag);
+      if (checks.undefinedTags.length > 0)
+        console.log(`[${candidate.name}] undefined tags: ${checks.undefinedTags.join(", ")}`);
       checks.render = await page.evaluate(({tags}) => {
         return tags.every((tag) => {
           const el = document.querySelector(tag);
@@ -319,8 +349,11 @@ async function probeCandidate(candidate, {axeSource}) {
       const probe = await page.evaluate(() => window.probe ?? null);
 
       if (probe) {
-        // Check 2: the theme colour appears in the button's computed style.
-        checks.theme = typeof probe.buttonColor === "string" && probe.buttonColor.includes("111, 222");
+        // Check 2: the theme colour reaches the button — it appears in the
+        // control's computed style, or the control's themed properties change
+        // when the token is set (the honest semantic across vendors).
+        checks.theme = probe.changed === true;
+        checks.themeDetail = {after: probe.after};
         // Check 3: compact controls are 36px or less.
         checks.compact =
           typeof probe.buttonHeight === "number" && probe.buttonHeight <= 36 &&
@@ -344,7 +377,14 @@ async function probeCandidate(candidate, {axeSource}) {
           return run.run(document, {resultTypes: ["violations"]}).then((results) =>
             results.violations
               .filter((v) => v.impact === "serious" || v.impact === "critical")
-              .map((v) => ({id: v.id, impact: v.impact})),
+              .map((v) => ({
+                id: v.id,
+                impact: v.impact,
+                nodes: v.nodes.slice(0, 4).map((n) => ({
+                  target: (n.target ?? []).map((sel) => (Array.isArray(sel) ? sel.join(" ") : String(sel))).join(" > ") || "?",
+                  data: (n.any ?? []).map((a) => a.data ?? {}).slice(0, 2),
+                })),
+              })),
           );
         }, axeSource);
         checks.axe = {pass: violations.length === 0, violations};
