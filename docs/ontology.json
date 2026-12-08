@@ -6,7 +6,7 @@
     "version": "0.1.0"
   },
   "manifest_digest": "sha256:0fde4bbcd07654194341c044694067de9267abafb094f50c955b4ce60d1a9454",
-  "digest": "sha256:80cb7a6da1d09f07cf6dcce69c451e1bf7290fe8c8956716d3d9361f1b95e81e",
+  "digest": "sha256:fbd303cb5b27c3ce4d823a28e22e842100490270f6fad21987d16daceabfabb4",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -4173,8 +4173,7 @@
           "kind": "facade",
           "relation": null,
           "resource": "AshEnterprise.Credentialing.VerifiableCredential",
-          "source": "AshEnterprise.Credentialing.Credential",
-          "mapping_version": "fbd99d359148c4a83a309bd4483de3ec5c1f401c6b3325e8a7d51f1b502640b7"
+          "source": "AshEnterprise.Credentialing.Credential"
         },
         {
           "kind": "owned",
@@ -4184,8 +4183,7 @@
             "table": "credentialing_credentials"
           },
           "resource": "AshEnterprise.Credentialing.Credential",
-          "source": null,
-          "mapping_version": null
+          "source": null
         }
       ],
       "actions": [
@@ -6235,8 +6233,7 @@
             "table": "users"
           },
           "resource": "AshEnterprise.Legacy.User",
-          "source": "AshEnterprise.Legacy.Twins.Users",
-          "mapping_version": "f5d29a2ab95dd550acdd02400b7080f3f7e2324f90563d28a2229fc65b27cc1d"
+          "source": "AshEnterprise.Legacy.Twins.Users"
         }
       ],
       "actions": [

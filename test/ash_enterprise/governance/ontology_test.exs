@@ -113,7 +113,7 @@ defmodule AshEnterprise.Governance.OntologyTest do
       assert entry["kind"] == "strangled"
       assert [hop] = entry["hops"]
       assert hop["kind"] == "strangled"
-      assert hop["mapping_version"]
+      refute Map.has_key?(hop, "mapping_version")
 
       twin = AshStrangler.Info.twin(AshEnterprise.Legacy.User)
 
@@ -161,6 +161,7 @@ defmodule AshEnterprise.Governance.OntologyTest do
       for hop <- entry["hops"] do
         refute Map.has_key?(hop, "dataset")
         refute Map.has_key?(hop, "edges")
+        refute Map.has_key?(hop, "mapping_version")
       end
     end
 

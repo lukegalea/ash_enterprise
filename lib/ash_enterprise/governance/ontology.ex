@@ -27,21 +27,24 @@ defmodule AshEnterprise.Governance.Ontology do
 
   ## What it never contains
 
-  The overlay describes the code, not a deployment. A hop's `relation` is
-  `%{repo, schema, table}` as declared (`AshStrangler.Facade.Hop.relation/1`);
-  the package's `dataset` is deliberately not read, because it carries the
-  repo's host, port and database. Two builds of the same code therefore
-  produce the same file on every machine, and a test asserts that no entry
-  carries a host, port or database key.
+  The overlay describes the code, not a deployment and not a toolchain. A
+  hop's `relation` is `%{repo, schema, table}` as declared
+  (`AshStrangler.Facade.Hop.relation/1`); the package's `dataset` is
+  deliberately not read, because it carries the repo's host, port and
+  database, and the hop's `mapping_version` is not projected either, because
+  it is a hash over the compiled DSL state and so varies with the compiler
+  that built the resource. Two builds of the same code therefore produce the
+  same file on every machine, and a test asserts that no entry carries a
+  host, port or database key.
 
   ## Determinism
 
   Resources are sorted by module, actions and relationships by name, and hops
   keep the chain's order. `GeneratedJSON.digest/1` of the body (without the
   `digest` key) is the file's top-level `digest`; `manifest_digest` is the
-  semantic manifest's own RFC digest. Both are stable across builds, and
-  `mix ash_enterprise.ontology.overlay --check` fails when the committed file
-  is not what the declarations render now.
+  digest of the inventoried manifest view. Both are stable across builds and
+  environments, and `mix ash_enterprise.ontology.overlay --check` fails when
+  the committed file is not what the declarations render now.
   """
 
   alias AshEnterprise.Governance.{DataInventory, GeneratedJSON}
@@ -51,7 +54,7 @@ defmodule AshEnterprise.Governance.Ontology do
 
   @key_order ~w(format note generator manifest_digest digest resources module domain kind
                 relation hops actions relationships name action_type primary type destination
-                resource source mapping_version repo schema table)
+                resource source repo schema table)
 
   @doc "The file's format tag."
   @spec format() :: String.t()
@@ -176,10 +179,17 @@ defmodule AshEnterprise.Governance.Ontology do
       "kind" => Atom.to_string(hop.kind),
       "resource" => inspect(hop.resource),
       "source" => inspect_or_nil(hop.source),
-      "mapping_version" => hop.mapping_version,
       "relation" => relation_map(hop.relation)
     }
   end
+
+  # `mapping_version` is deliberately not projected. It is a sha256 over
+  # `:erlang.term_to_binary/2` of the COMPILED DSL state (ash_strangler's
+  # MappingVersion), so it describes the toolchain that built the resource,
+  # not the declaration: the same source renders a different hash on a
+  # different compiler build, which would make a committed model map
+  # disagree across machines. The overlay attests declarations only, and a
+  # consumer that needs the live mapping version reads it from the package.
 
   # The resource's own declared relation: the table it owns, the view a
   # strangled/union/derived resource is. `nil` over storage that is not

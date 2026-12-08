@@ -70,14 +70,16 @@ defmodule AshEnterprise.Governance.GeneratedJSON do
   @sobelow_skip ["Traversal.FileModule"]
   @spec check!(Path.t(), String.t(), String.t()) :: :ok
   def check!(path, content, regenerate) do
-    if File.exists?(path) and File.read!(path) == content do
+    committed = if File.exists?(path), do: File.read!(path)
+
+    if committed == content do
       Mix.shell().info("#{path} is current.")
     else
       Mix.shell().error("""
 
       #{path} is out of date with the declarations it is generated from.
 
-      #{drift_report(path, content)}
+      #{drift_report(committed, content)}
       Run `#{regenerate}` and commit the result.
       """)
 
@@ -87,9 +89,7 @@ defmodule AshEnterprise.Governance.GeneratedJSON do
 
   @max_paths 5
 
-  defp drift_report(path, content) do
-    committed = if File.exists?(path), do: File.read!(path)
-
+  defp drift_report(committed, content) do
     with {:ok, %{} = committed_map} <- Jason.decode(committed || ""),
          {:ok, %{} = built_map} <- Jason.decode(content),
          differing when differing != [] <- first_paths(committed_map, built_map) do
