@@ -6,6 +6,12 @@ defmodule AshEnterprise.MixProject do
       app: :ash_enterprise,
       version: "0.1.0",
       elixir: "~> 1.20",
+      # EEF-CVE-2026-141127 (5.9) is fixed in ash 3.40.0, which breaks the
+      # host's compile — its action_inputs persisted lookup refuses
+      # fragment-backed resources (signatures, compliance, credentialing;
+      # ticket on the AEG board). Accepted with the OSV waiver in
+      # .github/osv-scanner.toml, same expiry; clears at the adaptation.
+      hex: [ignore_advisories: ["EEF-CVE-2026-141127"]],
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
