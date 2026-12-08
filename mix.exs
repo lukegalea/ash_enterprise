@@ -6,12 +6,6 @@ defmodule AshEnterprise.MixProject do
       app: :ash_enterprise,
       version: "0.1.0",
       elixir: "~> 1.20",
-      # EEF-CVE-2026-141127 (5.9) is fixed in ash 3.40.0, which breaks the
-      # host's compile — its action_inputs persisted lookup refuses
-      # fragment-backed resources (signatures, compliance, credentialing;
-      # ticket on the AEG board). Accepted with the OSV waiver in
-      # .github/osv-scanner.toml, same expiry; clears at the adaptation.
-      hex: [ignore_advisories: ["EEF-CVE-2026-141127"]],
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
@@ -592,6 +586,12 @@ defmodule AshEnterprise.MixProject do
       {:assent, "~> 0.3.2", override: true},
       {:ash_postgres, "~> 2.0"},
       {:ash_phoenix, "~> 2.0"},
+      # HELD at 2.7.10 (2026-12-08): 2.7.11's compile-time DSL-state fast path
+      # races a domain's __before_compile__ against its resources' beams and
+      # fails the build with a misleading "is not a Spark DSL module"
+      # (intermittent, scheduler-dependent). Fix PR'd upstream
+      # (ash-project/spark#311); lift at the next spark release carrying it.
+      {:spark, "2.7.10"},
       {:ash, "~> 3.34"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
       {:phoenix, "~> 1.8.9"},
