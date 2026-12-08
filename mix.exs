@@ -558,12 +558,6 @@ defmodule AshEnterprise.MixProject do
       {:nimble_csv, "~> 1.2"},
       {:open_api_spex, "~> 3.0"},
       {:ash_state_machine, "~> 0.2"},
-      # spark 2.7.11 breaks a cold compile: a domain's code interface reads a
-      # fragment-backed resource another process is still compiling and fails
-      # with "<Resource> is not a Spark DSL module". Held at 2.7.10 (the last
-      # good release) until the upstream fix lands; see docs/BLEEDING-EDGE.md.
-      # ash 3.40.0 accepts spark >= 2.7.6, so this does not hold ash back.
-      {:spark, "== 2.7.10"},
       # FORK -- see docs/BLEEDING-EDGE.md for its path back to Hex.
       # Upstream main, which carries ash_events#113 (record_as_of?: a temporal
       # write's as_of on its event, restored on replay) and is unreleased, plus
@@ -592,6 +586,12 @@ defmodule AshEnterprise.MixProject do
       {:assent, "~> 0.3.2", override: true},
       {:ash_postgres, "~> 2.0"},
       {:ash_phoenix, "~> 2.0"},
+      # HELD at 2.7.10 (2026-12-08): 2.7.11's compile-time DSL-state fast path
+      # races a domain's __before_compile__ against its resources' beams and
+      # fails the build with a misleading "is not a Spark DSL module"
+      # (intermittent, scheduler-dependent). Fix PR'd upstream
+      # (ash-project/spark#311); lift at the next spark release carrying it.
+      {:spark, "2.7.10"},
       {:ash, "~> 3.34"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
       {:phoenix, "~> 1.8.9"},

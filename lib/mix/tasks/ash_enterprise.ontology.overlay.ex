@@ -8,8 +8,10 @@ defmodule Mix.Tasks.AshEnterprise.Ontology.Overlay do
       mix ash_enterprise.ontology.overlay --check   # fail if the file is out of date
 
   The overlay is read from the same resource list as the data inventory, from
-  the semantic manifest (`AshAgentTools.semantic_manifest/1`) and from
-  `ash_strangler`'s facade and strangler declarations. It is a committed,
+  the semantic manifest (`AshAgentTools.semantic_manifest/1`), from
+  `ash_strangler`'s facade, strangler, union and derived declarations, from
+  the host lists in `BackingDeclarations` and from the recipe packs under
+  `priv/packs/`. It is a committed,
   generated file because `ash_agent_tools` is a dev and test dependency: the
   file, not the generator, is what a release carries. `--check` fails when the
   committed file is not what the declarations render now, the way
