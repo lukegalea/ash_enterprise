@@ -13,7 +13,7 @@ Six decisions, argued in ADR 0090–0095:
 5. **Generative UI (ADR 0094):** `AshA2ui.Dynamic` stays the single path; no raw A2UI, HTML or iframe UI.
 6. **Tables (ADR 0095):** one interaction contract in the catalog's `dataGrid` reaches every table on every host.
 
-Probe result (§7): run 2026-12-06; the theme and axe checks stayed harness-incorrect for every candidate, so by the decision rule no external base is adopted and the stock catalog stands (ADR 0090).
+Probe result (§7): re-run completed 2026-12-08 with the harness finished — every candidate fails exactly one check (Vaadin: a labelled text field measures 56 px in compact mode; Carbon: not themeable by CSS custom properties, compiled literals; UI5: emphasized-button contrast 1.13:1 under a re-coloured background), so by the decision rule no external base is adopted and the stock catalog stands (ADR 0090).
 
 ## 1. Component foundations against the hard gates
 
@@ -81,7 +81,23 @@ The Portal UX Agent splits planning from rendering: the LLM produces a constrain
 
 ## 7. Open questions
 
-- **Which permissive foundation wins the probe?** `scripts/research/foundation_probe.mjs` ran on 2026-12-06 for Vaadin core, IBM Carbon and SAP UI5 (results in `tmp/foundation-probe-results.json` on the branch; the script is kept for re-runs — OpenBridge on 2027-05-11). The harness proved install, one-`lit`, render (upgraded elements), compact height (Vaadin 32/32 px, UI5 26/26 px) and gzip; the theme-read and axe-label checks remained harness-incorrect after five instrumented laps (custom elements need vendor-specific label props and shadow-pierced colour reads), so those two checks are **unverified for every candidate**. No candidate therefore passes checks 1–4 completely, and by ADR 0090's rule **no external base is adopted now; the stock catalog stays**. The paper gates (§1) still single out Vaadin core as the first candidate for the element swaps when the theme/axe harness is finished.
+- **Which permissive foundation wins the probe?** The harness is finished (2026-12-08): it waits for
+  element upgrades, reads themed colours through shadow roots, sets each vendor's tokens on the control
+  and every element inside it (registered custom properties do not inherit), and uses each vendor's own
+  label mechanism (`label` for Vaadin and Carbon, `accessible-name` for UI5). The completed run, per
+  candidate: **Vaadin core** — tags, one `lit`, theme (the set colour reaches host and control), compact
+  32/32 px, axe clean, gzip 124 860 B; fails only **compact for a text field that carries a visible
+  label** (56 px — the label rides on the control). **IBM Carbon** — tags, one `lit`, compact 32/32 px
+  (`size="sm"`), axe clean, gzip 263 463 B; fails only **themeability by CSS custom properties** — its
+  compiled literals ignore `--cds-button-primary` even set on every element of the control; theming
+  means Carbon's theme classes or an SCSS recompile. **SAP UI5** — tags (with the v2 `ui5-combobox`
+  name), one `lit`, theme (`--sapButton_Emphasized_Background` reaches the control), compact 24/26 px,
+  gzip 270 301 B; fails only **axe contrast on the emphasized button** — a host that re-colours the
+  background gets 1.13:1 (`fg #0064d9` on `bg #006fde`), and neither `--sapButton_Emphasized_TextColor`
+  nor `--sapContent_ContrastTextColor` reaches the text. Each candidate fails exactly one of checks 1–4,
+  so by ADR 0090's rule **no external base is adopted now; the stock catalog stays**, and Vaadin core
+  remains the first candidate for the element swaps when its failing check is fixed (or OpenBridge on
+  2027-05-11).
 - **When does OpenBridge's code become adoptable?** Release 2.1.1 turns Apache-2.0 on 2027-05-11; re-run the probe then.
 - **Does a second journey framing make phone-width behaviour acceptance evidence?** The lock pins 1280×800; a JRN ticket asks for 390×844.
 - **Should `layout` and `:chart` join the dynamic vocabulary?** Not yet (ADR 0094); a second composed use first.
