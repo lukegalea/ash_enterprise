@@ -78,7 +78,7 @@ defmodule AshEnterprise.MixProject do
         # Bakes the ERTS into the release, so the runtime image needs no Erlang
         # installed and cannot drift from what the release was built against.
         include_erts: true,
-        steps: [:assemble, &copy_control_file/1, :tar]
+        steps: [:assemble, &copy_control_file/1, &copy_ontology_file/1, :tar]
       ]
     ]
   end
@@ -104,6 +104,29 @@ defmodule AshEnterprise.MixProject do
 
     File.mkdir_p!(Path.dirname(target))
     File.cp!("docs/controls.json", target)
+    release
+  end
+
+  # The ontology overlay is generated from the semantic manifest by
+  # `mix ash_enterprise.ontology.overlay` (a dev/test dependency, so the file is
+  # the carrier). A release has no docs directory, so it travels the same way
+  # the control file does: into the release's priv.
+  @doc false
+  def copy_ontology_file(%Mix.Release{} = release) do
+    vsn = release.applications |> Map.fetch!(:ash_enterprise) |> Keyword.fetch!(:vsn)
+
+    target =
+      Path.join([
+        release.path,
+        "lib",
+        "ash_enterprise-#{vsn}",
+        "priv",
+        "ontology",
+        "ontology.json"
+      ])
+
+    File.mkdir_p!(Path.dirname(target))
+    File.cp!("docs/ontology.json", target)
     release
   end
 
