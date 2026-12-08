@@ -23,16 +23,3 @@ the assets require zod ^3.25. It validates, in the browser, payloads this
 server rendered; an oversized collection would exhaust the viewer's own tab.
 Clears when the @a2ui packages and the assets move to zod 4.
 """
-
-[[IgnoredVulns]]
-id = "EEF-CVE-2026-141127"
-ignoreUntil = 2026-12-22T00:00:00Z
-reason = """
-ash 3.40.0 breaks the host's compile: its action_inputs persisted lookup
-calls Spark.Dsl.Extension.persisted! on fragment-backed resources
-(AshEnterprise.Signatures.Signer, the compliance domain, credentialing)
-and raises "is not a Spark DSL module" in three host files. The CRITICAL
-ash_authentication advisory is cleared by this bump (4.15.3); the ash
-5.9 rides on this dated waiver until the host adapts to 3.40.0.
-Clears when the adaptation lands (AEG follow-up ticket).
-"""

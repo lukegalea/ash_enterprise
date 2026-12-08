@@ -123,6 +123,17 @@ no OAuth strategy (provider OAuth goes through Nango), so `assent` is only loade
 - **Path back:** `ash_authentication` 5.0 requires `~> 0.3.0` (5.0.0-rc.15 as of 2026-10-31). Move to the first 5.x
   release, then drop the override and run `mix deps.update assent`.
 
+`spark` is held at `2.7.10` (`{:spark, "2.7.10"}`, added 2026-12-08). `2.7.11` breaks a cold compile: a
+domain's code interface builds its docs by reading a resource another process is still compiling, and the read
+fails with "`<Resource>` is not a Spark DSL module" — the fragment-backed resources (`AshPlanning.Fragment.*`,
+`AshSignatures.*`, the compliance resources) are where it fires. A warm build hides it, so it merged once with a
+red CI (PR #310). The fix is PR'd upstream (ash-project/spark#311). `ash` 3.40.0 requires `spark >= 2.7.6`, so
+the hold does not block the ash advisory fix.
+
+- **Path back:** lift at the first spark release carrying spark#311, and prove it under a cold build before
+  moving: drop the declaration, `mix deps.update spark`, `rm -rf _build` and `scripts/pre-ci`. When that is
+  green, delete the row.
+
 ## 2. Unreleased first-party packages
 
 These are our own libraries. They are public on GitHub, declared as `github:` dependencies that track `main`, and
