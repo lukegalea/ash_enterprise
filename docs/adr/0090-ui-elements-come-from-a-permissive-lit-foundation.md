@@ -32,11 +32,20 @@ completeness, maintenance or licence.
 - Elements for generated surfaces come from one permissive Lit foundation, bound through the catalog's stable seams
   (swaps and `deps.renderActionButton`, ash_a2ui ADR 0001 §6). Default: Vaadin core. The probe
   (`scripts/research/foundation_probe.mjs`) can only overturn it: a candidate with strictly more passed checks wins;
-  if none passes checks 1–4, no external base is adopted. **Probe run 2026-12-06** (Vaadin core, IBM Carbon, SAP UI5;
-  results on the ui-foundations branch, script kept): install, one-`lit`, render, compact-height and gzip checks
-  executed; theme and axe-label checks stayed harness-incorrect (vendor-specific labels, shadow-pierced colour reads)
-  and are unverified for every candidate — so by this rule **no external base is adopted now and the stock catalog
-  stays**. Finish the harness, re-run, and record the winner here before any element swap.
+  if none passes checks 1–4, no external base is adopted. **Probe runs 2026-12-06 (harness incomplete:
+  theme and axe checks unverified for every candidate) and 2026-12-08 (harness completed: upgrade
+  waits, shadow-piercing reads, per-vendor label mechanisms, registered-property-aware token sets).
+  The 12-08 run's verdict, each candidate failing exactly one check:** Vaadin core — theme ✓,
+  axe ✓, gzip 124 860 B, but a text field that carries a visible label measures 56 px (the label
+  rides on the control; the control alone is 32 px); IBM Carbon — tags/compact/axe ✓ at 263 463 B,
+  but **not themeable by CSS custom properties**: its compiled literals ignore `--cds-button-primary`
+  even set on every element of the control (theming means its theme classes or an SCSS recompile);
+  SAP UI5 — theme/compact ✓ at 270 301 B, but an emphasized button whose background a host
+  re-colours fails contrast 1.13:1 (its label text is the brand blue `#0064d9`, and neither
+  `--sapButton_Emphasized_TextColor` nor `--sapContent_ContrastTextColor` reaches the text).
+  **By the rule, no candidate passes checks 1–4: no external base is adopted now and the stock
+  catalog stays.** Re-run when any candidate fixes its failing check (or OpenBridge at 2027-05-11);
+  the recorded numbers live in `docs/research/ui-foundations-assessment.md` §7.
 - No HEEx component kit is added. Mishka Chelekom and Phia UI fail the gates; Petal Components is the recorded
   fallback.
 - OpenBridge's code is not adopted before 2027-05-11, when 2.1.1 becomes Apache-2.0; its concepts are adopted in
