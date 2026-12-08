@@ -193,6 +193,10 @@ defmodule AshEnterprise.Execution.Invocation do
 
     change AshEnterprise.Execution.Changes.SealingScope, on: [:create]
 
+    # A tool call of an eval or shadow run carries that run's mode; the audit event of
+    # every transition says so, never live (ADR 0080).
+    change AshEnterprise.Platform.Changes.StampModeExecutionContext
+
     change {AshEnterprise.Erasure.Changes.SealUnderScope,
             fields: [:args, :result, :rejection_details]},
            on: [:create, :update]

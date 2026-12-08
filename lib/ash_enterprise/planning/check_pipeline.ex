@@ -30,7 +30,9 @@ defmodule AshEnterprise.Planning.CheckPipeline do
   run id as the correlation), `COMPLETE` or `FAIL`, carrying ONLY the digest facet
   `AshOpenLineage.Event.snapshot_facet/2`: `digest`, `purpose`, `input_count`,
   `definition_kinds`. Never actor, tenant or data; the tenant goes to the store as transport
-  metadata, not into the event.
+  metadata, not into the event. The run's `world` travels as the transport's
+  `execution_context`, so a scenario's event is stored labelled `scenario` and is never
+  posted to an OpenLineage backend.
   """
 
   require Logger
@@ -49,6 +51,9 @@ defmodule AshEnterprise.Planning.CheckPipeline do
 
   @job_namespace "planning"
   @job_name "solve_check"
+
+  # A planning run's `world` as the execution context its event states (ADR 0080).
+  @contexts %{operational: :live, scenario: :scenario}
 
   @spec process(struct()) :: :ok | {:error, term()}
   def process(%Run{} = run) do
@@ -171,7 +176,8 @@ defmodule AshEnterprise.Planning.CheckPipeline do
       )
 
     AshOpenLineage.Transport.dispatch(AshOpenLineage.transport(), event, %{
-      tenant: run.organization_id
+      tenant: run.organization_id,
+      execution_context: Map.get(@contexts, run.world)
     })
   rescue
     error -> Logger.warning("planning lineage emit failed: #{Exception.message(error)}")

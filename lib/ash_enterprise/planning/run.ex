@@ -69,6 +69,10 @@ defmodule AshEnterprise.Planning.Run do
     change {Changes.PinModel, stage: :prepare}, on: [:update], where: action_is(:prepare)
     change {Changes.ScopeAndOwner, from: :requester}, on: [:create]
 
+    # Every write of the run — request, prepare, start, record_result — carries the run's
+    # own world (ADR 0080): a scenario's machinery is never stamped live.
+    change Changes.StampExecutionContext
+
     change {AshEnterprise.Erasure.Changes.SealUnderScope,
             fields: [:problem_payload, :result_payload]},
            on: [:create, :update]
