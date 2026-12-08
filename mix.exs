@@ -6,12 +6,6 @@ defmodule AshEnterprise.MixProject do
       app: :ash_enterprise,
       version: "0.1.0",
       elixir: "~> 1.20",
-      # EEF-CVE-2026-141127 (5.9) is fixed in ash 3.40.0, which breaks the
-      # host's compile — its action_inputs persisted lookup refuses
-      # fragment-backed resources (signatures, compliance, credentialing;
-      # ticket on the AEG board). Accepted with the OSV waiver in
-      # .github/osv-scanner.toml, same expiry; clears at the adaptation.
-      hex: [ignore_advisories: ["EEF-CVE-2026-141127"]],
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
@@ -564,6 +558,12 @@ defmodule AshEnterprise.MixProject do
       {:nimble_csv, "~> 1.2"},
       {:open_api_spex, "~> 3.0"},
       {:ash_state_machine, "~> 0.2"},
+      # spark 2.7.11 breaks a cold compile: a domain's code interface reads a
+      # fragment-backed resource another process is still compiling and fails
+      # with "<Resource> is not a Spark DSL module". Held at 2.7.10 (the last
+      # good release) until the upstream fix lands; see docs/BLEEDING-EDGE.md.
+      # ash 3.40.0 accepts spark >= 2.7.6, so this does not hold ash back.
+      {:spark, "== 2.7.10"},
       # FORK -- see docs/BLEEDING-EDGE.md for its path back to Hex.
       # Upstream main, which carries ash_events#113 (record_as_of?: a temporal
       # write's as_of on its event, restored on replay) and is unreleased, plus
