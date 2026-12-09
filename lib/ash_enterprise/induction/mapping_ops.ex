@@ -139,6 +139,45 @@ defmodule AshEnterprise.Induction.MappingOps do
     }
   end
 
+  @doc """
+  Runs the search for one target field and RECORDS the answer on the
+  mapping's proposal provenance (`AshEnterprise.Mdm.MappingProposal`, stage
+  `:deterministic_only`) — the same row an LLM proposal lands on, so a person
+  reviewing the mapping sees what the search said beside everything else
+  they were shown. Requires actor and tenant: the create runs under the
+  caller's grants, and drafting is the last thing this module does — the
+  draft is activated, edited or rejected by a person.
+  """
+  @spec file_proposal(String.t(), [{term(), term()}], keyword()) ::
+          {:ok, AshEnterprise.Mdm.MappingProposal.t()} | {:error, term()}
+  def file_proposal(mapping_id, pairs, opts \\ [])
+      when is_binary(mapping_id) and is_list(pairs) do
+    tenant = Keyword.fetch!(opts, :tenant)
+    actor = Keyword.fetch!(opts, :actor)
+
+    with {:ok, result} <- propose_field_op(pairs, opts) do
+      posterior = result.posterior
+
+      AshEnterprise.Mdm.MappingProposal
+      |> Ash.Changeset.for_create(:record, %{
+        mapping_id: mapping_id,
+        stage: :deterministic_only,
+        raw: %{
+          "candidates" =>
+            Enum.map(result.candidates, fn c ->
+              %{"rule" => c.rule, "total_score" => c.total_score, "exact" => c.exact?}
+            end),
+          "pairs" => result.stats.pairs,
+          "posterior" => %{
+            "unknown_share" => posterior.unknown_share,
+            "calibrated" => false
+          }
+        }
+      })
+      |> Ash.create(tenant: tenant, actor: actor)
+    end
+  end
+
   @doc "The argument-closed operator grid this search enumerates."
   @spec op_grid() :: [{String.t(), map()}]
   def op_grid, do: @op_grid

@@ -110,7 +110,7 @@ declared operations (Ash/Spark introspection, never string munging), the Gate 0 
 pre-registered pass bar on synthetic fixtures before any real cohort, proposals filed through ADR 0079, and
 what-if checks on the ADR 0080 scenario twin.
 
-- **Phase 1 — `ash_mdm` (built 2026-12-09; proposal filing next).** Built:
+- **Phase 1 — `ash_mdm` (built 2026-12-09).** Built:
   `AshEnterprise.Induction.MappingOps.propose_field_op/2` — the argument-closed operator grid (`identity`,
   `trim`, `collapse_whitespace`, `fold_accents`, `case` down/up, `parse_decimal`, `parse_date` none/mdy/dmy)
   searched per target field over recorded `{source, target}` pairs, every candidate evaluated through
@@ -121,8 +121,11 @@ what-if checks on the ADR 0080 scenario twin.
   each single-rule drop, the `AshMdm.Tuning` output with each drop and the floored rules dropped) measured on
   the held-out verdict split through `AshMdm.Tuning.Split.measure/2`, ranked by precision lift, then recall
   lift, then simplicity; variants with insufficient evidence rank last. Both proven on synthetic fixtures with
-  planted answers (`mapping_ops_test.exs`, `match_rule_search_test.exs`). Not built: the proposal filing that
-  hands a recovered operator or variant to `Mdm.Proposal` / `MappingProposal` as a draft for a person.
+  planted answers (`mapping_ops_test.exs`, `match_rule_search_test.exs`). The filing is built too:
+  `MappingOps.file_proposal/3` records the search on the mapping's proposal provenance
+  (`Mdm.MappingProposal`, stage `:deterministic_only` — the same row an LLM proposal lands on), greenmask
+  replaces it in production copies like every proposer's raw output, and the draft is activated, edited or
+  rejected by a person. Phase 1 is complete.
 - **Phase 2 — `ash_decisions`.** Target: multi-column decision-table rows inside an immutable versioned DMN
   bundle. Space: rows as term tuples over the table's declared inputs, checked by
   `AshDecisions.Verification.DecisionTable` (region algebra: completeness and overlap are compile-time facts, so
