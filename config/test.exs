@@ -372,3 +372,10 @@ config :ash_enterprise, AshEnterprise.Documents.Paper,
     AshEnterprise.Test.Paper.ActivitySummary,
     AshEnterprise.Test.Paper.ActivitySummaryBrief
   ]
+
+# The boot-time orphan sweeps read their LOCAL registries through a task
+# outside the SQL sandbox's ownership, racing the first tests that start the
+# app — a flake, not a fixture (the sweeps exist for the real instance, and
+# the agents test calls its sweep directly).
+config :ash_enterprise, :agents, sweep_orphans_on_boot?: false
+config :ash_enterprise, :planning, sweep_orphans_on_boot?: false

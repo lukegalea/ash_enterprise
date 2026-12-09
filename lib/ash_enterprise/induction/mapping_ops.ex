@@ -24,7 +24,6 @@ defmodule AshEnterprise.Induction.MappingOps do
   alias AshEnterprise.Induction.MappingOps.EnumerateOps
   alias AshEnterprise.Induction.MappingOps.Space
   alias AshEnterprise.Induction.MappingOps.Scorer
-  alias AshMdm.Mapping.Evaluator
 
   @op_grid [
     {"identity", %{}},
@@ -69,12 +68,12 @@ defmodule AshEnterprise.Induction.MappingOps do
              advisory?: true
            }}
           | {:error, term()}
+  def propose_field_op(pairs, opts \\ [])
+
   def propose_field_op([], _opts), do: {:error, :empty_pairs}
 
-  def propose_field_op(pairs, opts \\ []) when is_list(pairs) do
+  def propose_field_op(pairs, opts) when is_list(pairs) do
     if Enum.all?(pairs, &match?({_, _}, &1)) do
-      top_k = Keyword.get(opts, :top_k, 20)
-
       search_opts =
         @search_defaults
         |> Keyword.merge(Keyword.take(opts, [:seed, :max_evaluations]))

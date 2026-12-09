@@ -18,11 +18,11 @@ defmodule AshEnterprise.Induction.MappingOps.Space do
   def canonical_key({op, args} = _candidate), do: {op, args}
 
   @impl true
-  def valid?({op, args} = candidate, context), do: candidate in Map.fetch!(context, :op_grid)
+  def valid?(candidate, context), do: candidate in Map.fetch!(context, :op_grid)
 
   @impl true
-  def evaluate({op, args} = _candidate, {source, target} = _case_item, _context) do
-    rule = rule({op, args})
+  def evaluate(candidate, {source, _target}, _context) do
+    rule = rule(candidate)
 
     # A rule the evaluator refuses on this value (unparseable, wrong type)
     # writes nothing: the pair is a miss, not a crash — the operator stays in
