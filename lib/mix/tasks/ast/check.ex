@@ -207,7 +207,7 @@ defmodule Mix.Tasks.Ast.Check do
       |> List.flatten()
       |> Enum.uniq()
       |> Enum.filter(&relative_link?/1)
-      |> Enum.reject(&File.exists?(Path.expand(local_path(&1))))
+      |> Enum.reject(&(File.exists?(Path.expand(local_path(&1))) or path_dep_link?(&1)))
       |> case do
         [] -> []
         broken -> Enum.map(broken, &"#{@agents_md}: broken link -> #{&1}")
@@ -229,6 +229,23 @@ defmodule Mix.Tasks.Ast.Check do
     target
     |> String.split("#", parts: 2)
     |> hd()
+  end
+
+  # A `deps/<app>/...` link also resolves when `<app>` is a path dependency:
+  # usage_rules.sync hardcodes the deps/ prefix in the links it writes, but a
+  # path dependency's tree lives at its own path (`{:app, path: "..."}` in
+  # mix.exs), so `deps/ash_induction/usage-rules.md` is really
+  # `ash_induction/usage-rules.md`. Docs/BLEEDING-EDGE.md §3 records the
+  # dependency bug; this allowance goes when the sync links the real path.
+  defp path_dep_link?(link) do
+    case Regex.run(~r{^deps/([^/]+)/(.+)$}, link) do
+      [_, app, rest] ->
+        path = Mix.Project.deps_paths()[String.to_existing_atom(app)]
+        is_binary(path) and File.exists?(Path.join(path, rest))
+
+      _ ->
+        false
+    end
   end
 
   # -- semantic manifests ----------------------------------------------------
