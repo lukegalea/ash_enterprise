@@ -207,6 +207,11 @@ defmodule AshEnterprise.MixProject do
         {:ash_journeys, link: :markdown},
         {:ash_acceptance, link: :markdown},
         {:ash_versions, link: :markdown},
+        # The DSL framework under ash, pinned to the fork carrying the
+        # compile-time race fix (BLEEDING-EDGE section 1). Linked: its rules
+        # matter when writing a Spark extension or debugging DSL state — as
+        # the 3.40.0 adaptation showed — not day to day.
+        {:spark, link: :markdown},
         :phoenix,
         {:igniter, link: :markdown},
         {:reactor, link: :markdown},
@@ -226,7 +231,7 @@ defmodule AshEnterprise.MixProject do
           "ash-framework": [
             description:
               "Use when writing or modifying Ash resources, domains, actions, policies, or extensions.",
-            usage_rules: [:ash, ~r/^ash_/]
+            usage_rules: [:ash, :spark, ~r/^ash_/]
           ],
           "phoenix-web": [
             description: "Use when working on LiveViews, controllers, components, or the router.",

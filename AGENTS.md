@@ -2886,6 +2886,12 @@ _Versions of Ash records: a registry of versioned artifacts with semantic diffs,
 
 [ash_versions usage rules](deps/ash_versions/usage-rules.md)
 <!-- ash_versions-end -->
+<!-- spark-start -->
+## spark usage
+_Generic tooling for building DSLs_
+
+[spark usage rules](deps/spark/usage-rules.md)
+<!-- spark-end -->
 <!-- phoenix:ecto-start -->
 ## phoenix:ecto usage
 ## Ecto Guidelines
