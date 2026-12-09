@@ -112,6 +112,7 @@ defmodule AshInduction.Bongard do
     opts = Keyword.validate!(opts, @defaults)
     ingroup = cohort(ingroup)
     outgroup = cohort(outgroup)
+    schema = canonical_schema(schema)
 
     with :ok <- validate_cohorts(ingroup, outgroup),
          :ok <- validate_schema(schema),
@@ -210,8 +211,8 @@ defmodule AshInduction.Bongard do
 
   defp validate_triples(triples, schema) do
     Enum.find_value(triples, :ok, fn
-      {subject, name, _value} when is_atom(name) ->
-        if Map.has_key?(schema, name) do
+      {subject, name, _value} when is_atom(name) or is_binary(name) ->
+        if Map.has_key?(schema, name_key(name)) do
           nil
         else
           {:error, {:unknown_predicate, name, subject}}
@@ -221,6 +222,15 @@ defmodule AshInduction.Bongard do
         {:error, {:invalid_triple, other}}
     end)
   end
+
+  # Predicate names canonicalize to strings for every lookup: the kernel
+  # accepts either form from its caller and stores the caller's own form in
+  # the separator, so nothing here makes an atom from a string.
+  defp name_key(name) when is_atom(name), do: Atom.to_string(name)
+  defp name_key(name) when is_binary(name), do: name
+  defp name_key(name), do: name
+
+  defp canonical_schema(schema), do: Map.new(schema, fn {k, v} -> {name_key(k), v} end)
 
   defp validate_opts(opts) do
     max_predicates = Keyword.fetch!(opts, :max_predicates)
@@ -243,6 +253,18 @@ defmodule AshInduction.Bongard do
       else
         acc
       end
+    end)
+  end
+
+  defp by_pred_entry(by_pred, name) do
+    Enum.find_value(by_pred, %{}, fn {key, per_subject} ->
+      if name_key(key) == name_key(name), do: per_subject, else: nil
+    end)
+  end
+
+  defp caller_name(by_pred, name) do
+    Enum.find_value(by_pred, name, fn {key, _} ->
+      if name_key(key) == name_key(name), do: key, else: nil
     end)
   end
 
@@ -273,10 +295,12 @@ defmodule AshInduction.Bongard do
 
         lacks =
           Enum.any?(universe, fn subject ->
-            not Map.has_key?(Map.get(by_pred, name, %{}), subject)
+            not Map.has_key?(by_pred_entry(by_pred, name), subject)
           end)
 
         if lacks and missing in [false, :no_fact] do
+          # The caller's own name form, so the stored probe matches.
+          name = caller_name(by_pred, name)
           for op <- [:has, :neg], do: {op, name, false}
         else
           []
@@ -290,7 +314,7 @@ defmodule AshInduction.Bongard do
   # evaluator's designated-set probe: exact matches, present-but-different,
   # and absence resolved by the schema's missing declaration.
   defp single_probe_masks({op, name, value}, by_pred, schema, index, universe_count) do
-    per_subject = Map.get(by_pred, name, %{})
+    per_subject = by_pred_entry(by_pred, name)
 
     {exact, any} =
       Enum.reduce(per_subject, {0, 0}, fn {subject, values}, {exact, any} ->
@@ -311,7 +335,7 @@ defmodule AshInduction.Bongard do
     mismatch = any &&& bnot(exact)
 
     {present_absent, mismatch_absent, unknown_absent} =
-      case split_absent(Map.get(Map.fetch!(schema, name) || %{}, :missing), value) do
+      case split_absent(Map.get(Map.fetch!(schema, name_key(name)) || %{}, :missing), value) do
         :present -> {absent, 0, 0}
         :mismatch -> {0, absent, 0}
         :unknown -> {0, 0, absent}
@@ -363,6 +387,10 @@ defmodule AshInduction.Bongard do
   end
 
   defp contradicting?({op1, name, value}, {op2, name, value}), do: op1 != op2
+
+  defp contradicting?({op1, n1, value}, {op2, n2, value}),
+    do: op1 != op2 and name_key(n1) == name_key(n2)
+
   defp contradicting?(_, _), do: false
 
   # --- separators ---------------------------------------------------------------

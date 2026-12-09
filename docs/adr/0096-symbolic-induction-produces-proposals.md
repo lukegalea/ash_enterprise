@@ -75,10 +75,11 @@ activate, never authorize.
 4. **Gate 0 precedes any search learner: the four-way split discipline in code.** `optimise`, `calibration`,
    `test` and `audit` are disjoint by construction and their disjointness travels with the artifacts. In this
    host, `AshEnterprise.SystemOne.Splits` partitions eval-set documents, refuses an optimise/calibration overlap
-   or hash collision, and is enforced at publication (`BandTablePublication`) and at proposal time
-   (`MatchRuleProposal` gains a disjoint held-out replay that trains on the optimise split only). The general
-   shape belongs in `ash_judgments` (see the upstream row in `docs/UPSTREAM-EXCEPTIONS.md`); until that lands,
-   the host carries it.
+   or hash collision, and is enforced at publication (`BandTablePublication`). The MDM proposal path's held-out
+   split is carried natively by `ash_mdm` (`AshMdm.Tuning.Split` under `MatchReplay.split_options/0`, landed
+   with S1-108/S1-114) — weights are learned on the tune set, the lift is reported on the held-out set, and the
+   split's parameters are recorded on the proposal. The calibration half's general shape belongs in
+   `ash_judgments` (see the upstream row in `docs/UPSTREAM-EXCEPTIONS.md`); until that lands, the host carries it.
 
 5. **The posterior is advisory until calibrated.** `calibrated?: false` is a property, not a comment: raw MDL
    softmax orders candidates for a person to read. Probabilities enter a decision only through the earned
@@ -110,8 +111,9 @@ policy check queries, and no proposed rule, band or grant reaches a serving path
 - The host gains a general propose-from-evidence capability whose every use names its target IR, its splits and
   its human; the ledger question "how is a rule proposed from evidence, and how do you know it generalises?"
   (roadmap `q60`) has a code answer, not a prose one.
-- The four-way split is now enforced in code for the System One calibration and the MDM proposal paths; the
-  `ash_judgments` extraction is tracked upstream with an exit condition and a removal date.
+- The four-way split is now enforced in code for the System One calibration path, and the MDM proposal path
+  earns its lift on a held-out verdict split carried natively by `ash_mdm`; the `ash_judgments` calibration
+  extraction is tracked upstream with an exit condition and a removal date.
 - The kernel is immediately publishable as a sparse dependency (zero deps), and its suite runs cold in CI's
   `quick` job.
 - Proposal review surfaces gain a split line ("disjoint held-out (N optimise / M held-out)") so a reviewer sees

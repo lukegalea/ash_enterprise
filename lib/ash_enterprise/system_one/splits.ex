@@ -16,7 +16,8 @@ defmodule AshEnterprise.SystemOne.Splits do
     * `verify_calibration_run/2` — at publication time (ADR 0041), a run
       whose manifest says non-disjoint, or whose optimise hash collides with
       its calibration split or its own eval set, is refused alongside the
-      package verifier's findings.
+      package verifier's findings. (The MDM proposal path's held-out verdict
+      split is `ash_mdm`'s own — `AshMdm.Tuning.Split` — not this module's.)
 
   `:audit` is never assigned by `assign_split/2`: audit membership comes
   only from audit sampling, never from a hash draw.

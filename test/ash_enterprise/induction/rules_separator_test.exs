@@ -88,12 +88,14 @@ defmodule AshEnterprise.Induction.RulesSeparatorTest do
   # Each planted separator with the error its honest counts earn: the
   # unknown-cohort rule leaves 4 subjects unknown on each side, and unknown
   # costs half.
+  # Predicate names and one_of values in the prepared evidence speak strings:
+  # `AshRules.Facts.prepare/2` normalises them to the wire form.
   defp planted_cohorts do
     [
-      {cohort_one(), [{:has, :jurisdiction, :regulated}], 0.0},
-      {cohort_two(), [{:has, :jurisdiction, :regulated}, {:has, :risk_tier, :high}], 0.0},
-      {cohort_neg(), [{:neg, :review_completed, true}], 0.0},
-      {cohort_unknown(), [{:has, :sanctions_cleared, true}], 4.0}
+      {cohort_one(), [{:has, "jurisdiction", "regulated"}], 0.0},
+      {cohort_two(), [{:has, "jurisdiction", "regulated"}, {:has, "risk_tier", "high"}], 0.0},
+      {cohort_neg(), [{:neg, "review_completed", true}], 0.0},
+      {cohort_unknown(), [{:has, "sanctions_cleared", true}], 4.0}
     ]
   end
 
@@ -136,7 +138,7 @@ defmodule AshEnterprise.Induction.RulesSeparatorTest do
         RulesSeparator.explain_cohort(@bundle, triples, in_group, out_group)
 
       has_true =
-        Enum.find(separators, &(&1.separator.predicates == [{:has, :sanctions_cleared, true}]))
+        Enum.find(separators, &(&1.separator.predicates == [{:has, "sanctions_cleared", true}]))
 
       assert has_true.separator.ingroup_in == 6
       assert has_true.separator.ingroup_unknown == 4

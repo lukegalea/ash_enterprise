@@ -227,16 +227,9 @@ defmodule AshEnterprise.Mdm.MatchRuleProposal do
       description "Proposes new match-rule weights from the steward verdicts, replayed over them."
       accept [:golden_resource]
 
-      # ADR 0047 §7: the default stays the in-sample diagnostic replay; a
-      # disjoint held-out replay trains on the optimise split only and is
-      # scored on the held-out verdicts (Splits.assign_split draw or explicit
-      # ids). Nothing here decides — the proposal is still only a proposal.
-      argument :split_mode, :atom,
-        constraints: [one_of: [:in_sample, :deterministic_holdout]],
-        default: :in_sample
-
-      argument :held_out_ids, {:array, :uuid}, allow_nil?: true
-
+      # ADR 0047 §7: the proposal carries the verdict split (AshMdm.Tuning.Split
+      # under MatchReplay.split_options/0) — weights are learned on the tune set
+      # and the lift is reported on the held-out set. Nothing here decides.
       change AshEnterprise.Mdm.Changes.ProposeMatchRules
     end
 

@@ -20,7 +20,7 @@ the primary source and this tree on 2026-12-08. Six corrections, each verified i
 | # | The report said | The tree says |
 |---|---|---|
 | 1 | ADR 0047 is "accepted, not built" | Partly built: `AshMdm.Tuning` (Fellegi–Sunter weight learning), `AshEnterprise.Mdm.MatchReplay` (replay over steward verdicts), `AshJudgments.Calibration` (band-table proposals), four proposal resources. The index carries the dated correction. |
-| 2 | A 4-way split discipline exists to adopt | It existed only in prose. Built under this programme: `AshEnterprise.SystemOne.Splits`, enforced at `CalibrationInput`, `BandTablePublication` and `Mdm.MatchRuleProposal` — with an upstream extraction row in `docs/UPSTREAM-EXCEPTIONS.md`. |
+| 2 | A 4-way split discipline exists to adopt | It existed only in prose. Built under this programme: `AshEnterprise.SystemOne.Splits`, enforced at `CalibrationInput` and `BandTablePublication` — with an upstream extraction row in `docs/UPSTREAM-EXCEPTIONS.md`. The MDM proposal path's held-out split landed natively in `ash_mdm` (S1-108/S1-114) while this programme ran; this plan adopts it rather than its own interim. |
 | 3 | Induction needs a new proposal state machine | ADR 0079 owns proposals; there are already four state machines. The kernel stays value-only; the host files proposals through its existing machinery. |
 | 4 | The rules IR is numeric ranges | `AshRules.Ir` is `:has`/`:neg` triple conjunctions, strict `===`, three-valued absence (`missing: false | :unknown | :no_fact`), clause-order short-circuiting (`AshRules.Evaluator.Set`). |
 | 5 | `ash_decisions` needs a reviewer-override resource | Verdicts already live in `ash_judgments` (`HumanVerdict`), `ash_mdm` (`StewardVerdict` via `MatchCandidate`) and `ash_compliance` (`PolicyOverride`). Nothing new is wanted. |
@@ -48,11 +48,11 @@ Built in the host, zero migrations:
   into the run's record hash by the package's own derive change.
 - `SystemOne.BandTablePublication` folds `verify_calibration_run/2` findings into its existing
   `{:error, {:not_verified, findings}}` refusal.
-- `Mdm.MatchRuleProposal.propose` gains `split_mode` and `held_out_ids`: the default stays the in-sample
-  diagnostic replay (byte-identical summary); `:deterministic_holdout` (or explicit ids) trains `AshMdm.Tuning`
-  on the optimise split only and replays only on the held-out verdicts through `MatchReplay.replay_split/5`,
-  which records both digests and counts on the proposal. `Mdm.Calculations.ReplayText` names the split to the
-  reviewer.
+- The MDM proposal path's held-out split is carried natively by `ash_mdm` since S1-108/S1-114
+  (`AshMdm.Tuning.Split` under `MatchReplay.split_options/0` — seed, 30 % held-out, a ten-verdict minimum):
+  `propose` tunes on the tune set, replays the held-out set, records the split's parameters and the lift on the
+  proposal, and `Mdm.Calculations.ReplayText` names it to the reviewer. Explicit per-id holdouts remain an
+  `ash_mdm` option to propose upstream if a caller ever needs one.
 
 **Upstream extraction (ADR 0070).** The general shape belongs in `ash_judgments`:
 
@@ -146,3 +146,34 @@ callback is added to the kernel for it (ADR 0070's brake).
 4. No unasked predicates in interviews (ADR 0076).
 5. No `Code.eval`, no persisted AST, no wall-clock timeouts in the kernel.
 6. Probabilities are advisory until calibrated on a disjoint split (ADR 0041); `calibrated?` is `false` until then.
+
+## §7 For other consumers (and for the coding harness)
+
+Everything above is the durable handoff: this file for the programme, [ADR 0096](../adr/0096-symbolic-induction-produces-proposals.md)
+for the decision, `ash_induction/README.md` and `ash_induction/usage-rules.md` for the kernel's contract, and
+roadmap `q60` for the ledger claim with its proof test. A consumer outside this repository — the coding harness,
+say — takes the kernel as a sparse dependency (no deps of its own):
+
+```elixir
+{:ash_induction,
+ git: "https://github.com/lukegalea/ash_enterprise.git",
+ sparse: "ash_induction"}
+```
+
+and then does exactly what §5 prescribes, with its own corpora as the recorded evidence:
+
+- **One `Space` per target IR.** The harness's closed IRs are its own: law detectors (`AshAgentTools.Laws.Source`
+  kinds over source text), judge prompt variants, CI-failure clusters. The IR's own checker stays the sandbox;
+  the kernel never runs code.
+- **Proposers mine recorded outcomes.** The harness already records what works: eval runs, judge verdicts, CI
+  failures, iron-law hits. `Proposer`s are bounded functions over those corpora; a crash is recorded and skipped.
+- **Gate 0 before tuning anything.** Whatever the harness calibrates (judge thresholds, law precision claims)
+  gets an `optimise` split disjoint from its `calibration` split, carried as a manifest. `ash_mdm`'s
+  `AshMdm.Tuning.Split` and this host's `AshEnterprise.SystemOne.Splits` are the two worked examples of the shape.
+- **The posterior stays advisory.** `calibrated?: false` until the consumer earns calibration on a disjoint
+  held-out split; `disagreement_entropy/1` orders a human-review queue without replacing random audit sampling.
+- **Deterministic lineage.** Same seed and options, same result: every proposal can cite the exact search that
+  produced it, and the citation replays.
+
+Red lines travel with the kernel (ADR 0096 §Decision 7): nothing induces on authorization or live compliance
+paths, nothing auto-adopts, and the activating person is the author of record.
