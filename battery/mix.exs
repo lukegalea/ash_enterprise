@@ -84,10 +84,7 @@ defmodule AshEnterpriseBattery.MixProject do
       {:ash_events_chain, github: "lukegalea/ash_events_chain"},
 
       # --- Platform base --------------------------------------------------------
-      # The fix PR'd upstream as ash-project/spark#311; the host's mix.exs and
-      # docs/BLEEDING-EDGE.md section 1 carry the reason and the path back.
-      {:spark,
-       github: "lukegalea/spark", ref: "c6c97582e09e428e2fc0eb5492f03caf250dac45", override: true},
+      {:spark, "~> 2.7.12"},
       {:ash_postgres, "~> 2.0"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, ">= 0.0.0"},
