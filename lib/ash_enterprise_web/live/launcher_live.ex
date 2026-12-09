@@ -43,7 +43,9 @@ defmodule AshEnterpriseWeb.LauncherLive do
   the surfaces declared for that audience (`Surfaces.for_audience/2`), so a
   reviewer, a builder and an operator each see their own launcher. It only
   narrows: the doors and policies still decide what is listed at all, and an
-  unknown name shows everything.
+  unknown name shows everything. The Builders view is empty for a person
+  without the builder capability (`ActorContext.builder?/1`); the audience tag
+  says who a surface is for, the grant says who may build.
 
   ## Finding a record
 
@@ -117,7 +119,10 @@ defmodule AshEnterpriseWeb.LauncherLive do
   end
 
   # The audience view. Narrowing only: the groups were read through the doors
-  # and policies on mount.
+  # and policies on mount. The Builders view has one more condition, because
+  # belonging to an audience is not the capability: without the builder grant
+  # (`ActorContext.builder?/1`) it is empty, not a list of other people's
+  # builder apps.
   @impl true
   def handle_params(params, _uri, socket) do
     audience = Surfaces.audience(params["for"])
@@ -126,6 +131,7 @@ defmodule AshEnterpriseWeb.LauncherLive do
       socket.assigns.all_groups
       |> Enum.map(&%{&1 | surfaces: Surfaces.for_audience(&1.surfaces, audience)})
       |> Enum.reject(&(&1.surfaces == []))
+      |> builder_view(audience, socket.assigns[:current_user])
 
     {:noreply,
      assign(socket,
@@ -137,6 +143,12 @@ defmodule AshEnterpriseWeb.LauncherLive do
          |> Enum.reject(&(&1.surfaces == []))
      )}
   end
+
+  defp builder_view(groups, :builder, actor) do
+    if ActorContext.builder?(actor), do: groups, else: []
+  end
+
+  defp builder_view(groups, _audience, _actor), do: groups
 
   # A brief or a task changed: re-read the summary. Whatever arrives on those
   # topics (a Notification, a Broadcast, a bare map) means the same thing.

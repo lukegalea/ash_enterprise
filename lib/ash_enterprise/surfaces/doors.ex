@@ -23,6 +23,10 @@ defmodule AshEnterprise.Surfaces.Doors do
     * `:lineage` — a read grant on `AshEnterprise.Lineage.Run`: every
       Administrator, and any role given it as a grant row.
     * `:audit` — a read grant on `AshEnterprise.Audit.EventLog`.
+    * `:builder` — the builder capability
+      (`AshEnterprise.Security.Privilege.builder_capability/0`) reaches in the
+      actor's precomputed context (`ActorContext.builder?/1`). It is a grant, not a
+      role name: a role called "Builder" that holds none does not open it.
     * `:why` — the `ont_why` flag is on for the actor (ADR 0072). A flag offers a
       page and never authorizes it: the page reads as the actor, through the
       policies of every record it asks about.
@@ -52,6 +56,11 @@ defmodule AshEnterprise.Surfaces.Doors do
   def open?(:signed_in, _actor), do: true
   def open?(:why, actor), do: Flags.enabled?(ActorContext.for_actor(actor), "ont_why")
 
+  # The builder capability is a grant, never a role name
+  # (`ActorContext.builder?/1`), and its own predicate because a system actor
+  # bypasses grants but is not a person who builds: it opens no builder page.
+  def open?(:builder, actor), do: ActorContext.builder?(actor)
+
   def open?(door, actor) when is_map_key(@gates, door) do
     context = ActorContext.for_actor(actor)
     grant = ActorContext.grant(context, Map.fetch!(@gates, door), :read)
@@ -67,6 +76,7 @@ defmodule AshEnterprise.Surfaces.Doors do
   def audience(:compliance), do: "people with a compliance grant"
   def audience(:lineage), do: "people with a lineage grant"
   def audience(:audit), do: "people with an audit grant"
+  def audience(:builder), do: "people with the builder capability"
   def audience(:why), do: "people who have it turned on"
   def audience(:guide), do: "people who can open the surfaces it acts on"
   def audience(_door), do: "signed-in people"

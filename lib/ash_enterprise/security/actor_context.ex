@@ -72,6 +72,34 @@ defmodule AshEnterprise.Security.ActorContext do
   # The most candidate tasks a context carries (see "Candidacy").
   @max_task_ids 1_000
 
+  @doc """
+  Whether `actor` holds the builder capability: the grant
+  `AshEnterprise.Security.Privilege.builder_capability/0` reaches, at any depth,
+  in the actor's precomputed context.
+
+  This is the public predicate a host (or a package) uses to gate its own builder
+  pages, beside `AshEnterprise.Surfaces.Doors.open?(:builder, actor)`. It is
+  grant-driven and never a role-name check: a role called "Builder" that holds
+  no grant is not a builder, and a role called anything else that holds the
+  grant is. Removing the grant row removes the answer with no code change.
+
+  Bypasses get nothing. A system actor, an agent (`SystemActor` named `:ai`) and
+  an automation principal have no person's grants, so they are never builders;
+  the capability belongs to a person in a tenant. The check reads only the
+  context and never queries.
+  """
+  @spec builder?(term()) :: boolean()
+  def builder?(actor) do
+    context = for_actor(actor)
+
+    not context.system? and not is_nil(context.user_id) and is_nil(context.automation) and
+      reachable?(grant(context, AshEnterprise.Security.Privilege.builder_capability(), :read))
+  end
+
+  defp reachable?(%AshPlatform.Security.ActorContext.Grant{} = grant) do
+    grant.global? or grant.basic? or MapSet.size(grant.business_unit_ids) > 0
+  end
+
   def extend(context, _user, _opts) do
     %{user_id: user_id, team_ids: team_ids, organization_id: tenant} = context
 

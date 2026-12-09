@@ -20,7 +20,7 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
   @moduletag evidence: true
 
   import Phoenix.LiveViewTest
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, make_builder!: 2]
 
   require Ash.Query
 
@@ -110,6 +110,11 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
   describe "with the history seeded" do
     setup do
       %{organization: demo, clinic: clinic} = DemoTenant.run!()
+      # The explorer (the builder capability's page) is where the tour's deep
+      # links land: the coordinator, the director and the committee open them.
+      for user <- [clinic.coordinator, clinic.director | clinic.committee],
+          do: make_builder!(user, demo.id)
+
       report = History.run!(demo)
       assert History.complete?(report)
       %{demo: demo, clinic: clinic, report: Map.new(report, &{&1.beat, &1.ref})}
@@ -325,7 +330,11 @@ defmodule AshEnterpriseWeb.ShowcaseTourIndexLiveTest do
   describe "without the history" do
     setup do
       admin = tenant!()
-      %{clinic: DemoData.populate(admin.tenant)}
+      clinic = DemoData.populate(admin.tenant)
+      # The explorer is behind the builder capability now, and this describe's
+      # deep links open it as the clinic coordinator.
+      make_builder!(clinic.coordinator, admin.tenant)
+      %{clinic: clinic}
     end
 
     test "a failure with no record says so, and its beat keeps the demo-build note", %{

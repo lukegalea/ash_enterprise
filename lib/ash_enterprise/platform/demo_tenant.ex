@@ -37,8 +37,9 @@ defmodule AshEnterprise.Platform.DemoTenant do
   alias AshEnterprise.Mdm.DemoData, as: MdmData
   alias AshEnterprise.Mdm.WhyDemoData, as: MdmWhyData
   alias AshEnterprise.Planning.DemoData, as: PlanningData
-  alias AshEnterprise.Platform.{DemoData, Seeder}
+  alias AshEnterprise.Platform.{DemoData, Seeder, SystemActor}
   alias AshEnterprise.Provenance.DemoData, as: ProvenanceData
+  alias AshEnterprise.Security
   alias AshEnterprise.Showcase.Search
 
   # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
@@ -199,6 +200,51 @@ defmodule AshEnterprise.Platform.DemoTenant do
   def run!(opts \\ []) do
     opts = Keyword.put_new_lazy(opts, :password, &Seeder.default_password!/0)
     organization = provision!(opts)
-    Map.put(populate!(organization, opts), :organization, organization)
+    demo = populate!(organization, opts)
+    make_admin_builder!(organization.id)
+
+    Map.put(demo, :organization, organization)
+  end
+
+  # The demo administrator walks the execution explorer (its door is the builder
+  # capability, AEG-126), so the demo tenant's admin holds the seeded Builder
+  # role beside the Administrator one. Idempotent: a second `run!` finds the
+  # assignment and skips it.
+  defp make_admin_builder!(tenant) do
+    actor = SystemActor.seed()
+
+    role =
+      Security.Role
+      |> Ash.Query.filter(name == ^Seeder.builder_role())
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    user =
+      User
+      |> Ash.Query.filter(email == ^@admin_email)
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    already? =
+      role && user &&
+        Security.UserRole
+        |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
+        |> Ash.exists?(actor: actor, tenant: tenant)
+
+    unit =
+      BusinessUnit
+      |> Ash.Query.filter(is_nil(parent_business_unit_id))
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    if role && user && unit && not already? do
+      Security.UserRole
+      |> Ash.Changeset.for_create(
+        :assign,
+        %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit.id},
+        actor: actor,
+        tenant: tenant
+      )
+      |> Ash.create!()
+    end
+
+    :ok
   end
 end

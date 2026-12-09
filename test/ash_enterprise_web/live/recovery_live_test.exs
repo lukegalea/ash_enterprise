@@ -23,7 +23,7 @@ defmodule AshEnterpriseWeb.RecoveryLiveTest do
 
   import Phoenix.LiveViewTest
   import Ecto.Query, only: [from: 2]
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1]
 
   alias AshEnterprise.Credentialing.DemoData
   alias AshEnterprise.Execution
@@ -35,7 +35,7 @@ defmodule AshEnterpriseWeb.RecoveryLiveTest do
 
   setup do
     on_exit(&Faults.disarm_all/0)
-    admin = tenant!()
+    admin = tenant!(builder?: true)
     %{admin: admin, tenant: admin.tenant, clinic: DemoData.populate(admin.tenant)}
   end
 

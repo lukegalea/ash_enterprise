@@ -38,7 +38,7 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
   @moduletag evidence: true
 
   import Phoenix.LiveViewTest
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1, member!: 3]
 
   require Ash.Query
 
@@ -64,7 +64,7 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
   setup do
     TestJobs.clear()
-    admin = tenant!()
+    admin = tenant!(builder?: true)
     clinic = DemoData.populate(admin.tenant)
     Oban.drain_queue(queue: :execution)
     %{admin: admin, tenant: admin.tenant, clinic: clinic}
@@ -580,7 +580,11 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
   describe "what is not there is not read as there" do
     test "a viewer who may read none of it sees nothing of it", ctx do
       %{correlation_id: correlation_id, activation: activation} = work!(ctx)
-      porter = member!(ctx.admin, "Porter #{System.unique_integer([:positive])}", [])
+
+      porter =
+        member!(ctx.admin, "Porter #{System.unique_integer([:positive])}", [
+          {AshEnterprise.Security.Privilege.builder_capability(), :read, :global}
+        ])
 
       {:ok, view, _html} = live(sign_in(porter.user), ~p"/app/explorer")
       assert has_element?(view, "#explorer-recent-none")

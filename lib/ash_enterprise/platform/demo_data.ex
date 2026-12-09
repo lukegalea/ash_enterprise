@@ -113,9 +113,12 @@ defmodule AshEnterprise.Platform.DemoData do
   The platform privileges for `rights`, each `{resource_module, access_right}`: what a demo
   role is granted (`ensure_role!/7`).
   """
-  @spec privileges_for([{module(), atom()}]) :: [Security.Privilege.t()]
+  @spec privileges_for([{module() | String.t(), atom()}]) :: [Security.Privilege.t()]
   def privileges_for(rights) do
-    wanted = MapSet.new(rights, fn {resource, right} -> {inspect(resource), right} end)
+    wanted =
+      MapSet.new(rights, fn {resource, right} ->
+        {if(is_binary(resource), do: resource, else: inspect(resource)), right}
+      end)
 
     Security.Privilege
     |> Ash.read!(actor: SystemActor.seed())
@@ -216,9 +219,10 @@ defmodule AshEnterprise.Platform.DemoData do
     end)
   end
 
-  # Each role grants something, and the three differ in *depth* rather than only
-  # in which privileges they hold -- depth is the part of this model that a list
-  # of role names cannot show.
+  # Each role grants something, and the first three differ in *depth* rather than
+  # only in which privileges they hold -- depth is the part of this model that a
+  # list of role names cannot show. All four are recipes: the Builder's grants,
+  # including the capability, are what make a person a builder.
   defp create_roles(root, tenant, actor) do
     privileges = Ash.read!(Security.Privilege, actor: actor)
 
@@ -226,12 +230,15 @@ defmodule AshEnterprise.Platform.DemoData do
     # tenant's golden records (ADR 0054), which an auditor that "changes
     # nothing" must not be handed by sweeping up every read. Nor a secured
     # column's privilege ("Resource#field"): a column is secured so that it is
-    # granted by name, and "every read" is a sweep, not a name.
+    # granted by name, and "every read" is a sweep, not a name. Nor the builder
+    # capability: reading everything is not building, and the Builder recipe is
+    # a separate role.
     reads =
       Enum.filter(
         privileges,
         &(&1.access_right == :read and &1.resource_name != inspect(AshEnterprise.Mdm.Egress) and
-            not String.contains?(&1.resource_name, "#"))
+            not String.contains?(&1.resource_name, "#") and
+            not Security.Privilege.builder_only?(&1.resource_name))
       )
 
     people_writes =
@@ -267,6 +274,18 @@ defmodule AshEnterprise.Platform.DemoData do
         "Reads people and teams in their own business unit only.",
         Enum.filter(people_writes, &(&1.access_right == :read)),
         :local,
+        root,
+        tenant,
+        actor
+      ),
+      # The builder recipe's grants, including the builder capability itself
+      # (`AshEnterprise.Security.Privilege.builder_capability/0`). A person holds
+      # it through this role; no page checks the role's name.
+      ensure_role!(
+        Seeder.builder_role(),
+        "Builds processes, decisions and recipes, and follows their runs in the execution explorer.",
+        privileges_for(Seeder.builder_grants()),
+        :global,
         root,
         tenant,
         actor
@@ -347,12 +366,16 @@ defmodule AshEnterprise.Platform.DemoData do
 
   # Scoped to the holder's own unit, not the root: a role assigned at the root
   # reaches the whole tenant regardless of its depth, which would hide the very
-  # distinction the three roles were built to show.
+  # distinction the roles were built to show.
   defp assign_roles(users, roles, units, tenant, actor) do
-    [auditor, team_lead, support] = roles
+    [auditor, team_lead, support, builder] = roles
 
     pairs = [
       {Enum.find(users, &(&1.email |> to_string() == "aisha@example.com")), team_lead,
+       units["Engineering"]},
+      # The team lead who also builds: two grants on one person, so the launcher's
+      # Builders view is visibly a *recipe* rather than a job title.
+      {Enum.find(users, &(&1.email |> to_string() == "aisha@example.com")), builder,
        units["Engineering"]},
       {Enum.find(users, &(&1.email |> to_string() == "soren@example.com")), team_lead,
        units["Operations"]},
