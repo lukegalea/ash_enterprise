@@ -124,7 +124,6 @@ defmodule AshEnterprise.SystemOne.InductionRefutation do
 
     read :read do
       primary? true
-      prepare build(sort: [inserted_at: :desc])
     end
 
     read :for_space do
