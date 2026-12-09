@@ -23,6 +23,7 @@ defmodule AshEnterprise.Induction.RulesSeparator do
   through the ordinary ADR 0079 machinery; nothing here adopts anything.
   """
 
+  alias AshEnterprise.Induction.Refutations
   alias AshInduction.Bongard
   alias AshInduction.Bongard.Separator
   alias AshRules.Evaluator.Set
@@ -53,6 +54,12 @@ defmodule AshEnterprise.Induction.RulesSeparator do
   `facts_or_triples` is a prepared `AshRules.Facts` struct or raw triples
   (validated against the fact schema first, like every evaluator). Cohorts
   are collections of subject terms, disjoint, both non-empty.
+
+  `except_keys:` takes refuted canonical keys (`AshEnterprise.Induction.
+  Refutations.key_for/1`); separators with those keys are dropped from the
+  result and counted in `stats[:excepted]`. Advisory suppression only: the
+  search itself still saw them, and the posterior is computed over the
+  unfiltered ranking.
 
   Returns `{:ok, %{separators: separators, posterior: posterior, stats:
   stats, advisory?: true}}` where each separator carries the IR predicates,
@@ -85,6 +92,9 @@ defmodule AshEnterprise.Induction.RulesSeparator do
          {:ok, triples} <- prepared_triples(schema_or_bundle, facts_or_triples) do
       bongard_opts = Keyword.take(opts, @bongard_opts)
 
+      except_keys =
+        opts |> Keyword.get(:except_keys, []) |> Enum.to_list() |> MapSet.new()
+
       with {:ok, %{separators: separators, posterior: posterior, stats: stats}} <-
              Bongard.separate(
                ingroup_subjects,
@@ -95,11 +105,16 @@ defmodule AshEnterprise.Induction.RulesSeparator do
              ) do
         {compiled, dropped} = compile_separators(schema_or_bundle, separators)
 
+        {banned, kept} =
+          Enum.split_with(compiled, fn sep ->
+            MapSet.member?(except_keys, Refutations.key_for(sep.separator.predicates))
+          end)
+
         {:ok,
          %{
-           separators: compiled,
+           separators: kept,
            posterior: posterior,
-           stats: Map.put(stats, :uncompilable, dropped),
+           stats: Map.put(stats, :uncompilable, dropped) |> Map.put(:excepted, length(banned)),
            advisory?: true
          }}
       end
