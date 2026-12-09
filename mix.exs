@@ -599,13 +599,10 @@ defmodule AshEnterprise.MixProject do
       {:assent, "~> 0.3.2", override: true},
       {:ash_postgres, "~> 2.0"},
       {:ash_phoenix, "~> 2.0"},
-      # The fix PR'd upstream as ash-project/spark#311: spark 2.7.11's
-      # compile-time DSL-state fast path races a domain's __before_compile__
-      # against its resources' open-to-loaded transition and fails the build
-      # with a misleading "is not a Spark DSL module". Back to Hex at the
-      # release carrying it; docs/BLEEDING-EDGE.md section 1 has the row.
-      {:spark,
-       github: "lukegalea/spark", ref: "c6c97582e09e428e2fc0eb5492f03caf250dac45", override: true},
+      # Declared directly for the usage-rules link (mix.exs's usage_rules/0
+      # needs a direct dependency); resolved transitively before. 2.7.12
+      # carries the compile-time DSL-state race fix (spark#311).
+      {:spark, "~> 2.7"},
       {:ash, "~> 3.34"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
       {:phoenix, "~> 1.8.9"},
