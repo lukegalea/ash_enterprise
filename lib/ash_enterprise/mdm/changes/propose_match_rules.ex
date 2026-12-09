@@ -34,20 +34,27 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
     golden_resource = Ash.Changeset.get_attribute(changeset, :golden_resource)
     write = [tenant: tenant, actor: context.actor, authorize?: context.authorize?]
 
+    split_mode = Ash.Changeset.get_argument(changeset, :split_mode) || :in_sample
+    held_out_ids = Ash.Changeset.get_argument(changeset, :held_out_ids)
+    disjoint? = split_mode == :deterministic_holdout or is_list(held_out_ids)
+
     with {:ok, base} <- active_rule_set(golden_resource, tenant),
          verdicts = verdicts(tenant),
          comparable = Enum.filter(verdicts, &MatchReplay.comparable?(base.rules, &1.explanation)),
-         %{rules: rules, report: report} = AshMdm.Tuning.propose(base.rules, comparable),
+         {train, held_out} = comparable_split(comparable, disjoint?, held_out_ids, tenant),
+         :ok <- verify_split_sizes(disjoint?, train, held_out),
+         %{rules: rules, report: report} = AshMdm.Tuning.propose(base.rules, train),
          :ok <- moved(base.rules, rules),
          {:ok, table} <- Banding.definition(tenant),
-         {:ok, replay} <- MatchReplay.replay(base.rules, rules, verdicts, band(tenant, table)),
+         {:ok, replay} <-
+           replay_for(disjoint?, base, rules, verdicts, train, held_out, tenant, table),
          {:ok, draft} <- draft(base, rules, write) do
       Ash.Changeset.force_change_attributes(changeset, %{
         base_rule_set_id: base.id,
         rule_set_id: draft.id,
         band_table_id: table.id,
         proposer: "AshMdm.Tuning #{Application.spec(:ash_mdm, :vsn)}",
-        verdicts_digest: digest(comparable),
+        verdicts_digest: digest(train),
         tuning: Enum.map(report, &json_safe/1),
         replay: replay.summary,
         changed_pairs: replay.changed,
@@ -60,6 +67,58 @@ defmodule AshEnterprise.Mdm.Changes.ProposeMatchRules do
       {:error, error} ->
         Ash.Changeset.add_error(changeset, error)
     end
+  end
+
+  # ADR 0047 §7: the default replay stays the in-sample diagnostic (weights
+  # learned and replayed over the same verdicts). A disjoint replay trains on
+  # the optimise split only and is scored on the held-out verdicts — explicit
+  # ids win, otherwise a salted deterministic draw carves the split.
+  defp comparable_split(comparable, disjoint?, held_out_ids, tenant)
+
+  defp comparable_split(comparable, false, nil, _tenant), do: {comparable, []}
+
+  defp comparable_split(comparable, _disjoint?, held_out_ids, _tenant)
+       when is_list(held_out_ids) do
+    held_out = MapSet.new(held_out_ids, &to_string/1)
+
+    {held_out_verdicts, optimise} =
+      Enum.split_with(comparable, &MapSet.member?(held_out, to_string(&1.id)))
+
+    {optimise, held_out_verdicts}
+  end
+
+  defp comparable_split(comparable, true, nil, tenant) do
+    salt = "mdm_match_rules:" <> to_string(tenant)
+    weights = [optimise: 60, calibration: 40, test: 0]
+
+    {optimise, held_out} =
+      Enum.split_with(comparable, fn verdict ->
+        AshEnterprise.SystemOne.Splits.assign_split(verdict.id, salt: salt, weights: weights) ==
+          :optimise
+      end)
+
+    {optimise, held_out}
+  end
+
+  defp verify_split_sizes(false, _train, _held_out), do: :ok
+
+  defp verify_split_sizes(true, train, held_out)
+       when train != [] and held_out != [],
+       do: :ok
+
+  defp verify_split_sizes(true, _train, _held_out),
+    do:
+      {:error, :golden_resource,
+       "insufficient comparable verdicts for disjoint optimise/held-out split"}
+
+  # The in-sample diagnostic replays every verdict the tenant has (the
+  # replay skips the incomparable ones itself), exactly as before Gate 0.
+  defp replay_for(false, base, rules, verdicts, _train, _held_out, tenant, table) do
+    MatchReplay.replay(base.rules, rules, verdicts, band(tenant, table))
+  end
+
+  defp replay_for(true, base, rules, _verdicts, train, held_out, tenant, table) do
+    MatchReplay.replay_split(base.rules, rules, train, held_out, band(tenant, table))
   end
 
   defp active_rule_set(golden_resource, tenant) do

@@ -83,7 +83,7 @@ change its status in the same commit.
 | [0044](0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) | Documents are addressed atoms; evidence is an assertion | accepted (2026-09-28); evidence assertions built (verified 2026-10-23) |
 | [0045](0045-system-one-in-tooling-is-advisory.md) | System One in developer and agent tooling is advisory | accepted (2026-09-28); the host's advisory standards review built, the tooling package's model tier not built (verified 2026-10-23) |
 | [0046](0046-the-declaration-is-the-output-contract.md) | The declaration is the output contract | accepted (2026-09-28); wire-schema contracts built for proposals, the one shared type-to-schema mapping not built (verified 2026-10-23) |
-| [0047](0047-learning-produces-proposals.md) | Learning produces proposals | accepted (2026-09-28); person-confirmed proposal records built, offline learners not built (verified 2026-10-23) |
+| [0047](0047-learning-produces-proposals.md) | Learning produces proposals | accepted (2026-09-28); person-confirmed proposal records built, and the statistical learner is built since 2026-11-19 (`AshMdm.Tuning` + `Mdm.MatchReplay`, Gate 0 split discipline per [0087](0087-symbolic-induction-produces-proposals.md)); search learners tracked under 0087 (verified 2026-12-08) |
 | [0048](0048-a-judgment-is-a-predicate-over-any-set.md) | A judgment is a predicate over any set | accepted (2026-10-02) |
 | [0049](0049-temporal-resources-are-the-validity-substrate.md) | Temporal resources are the platform's validity substrate | accepted (2026-10-06; in progress) |
 | [0050](0050-neobrutalism-design-system.md) | A neobrutalism token system, dark by default, replaces daisyUI | accepted |
@@ -98,7 +98,7 @@ change its status in the same commit.
 | [0059](0059-version-number-is-an-optimistic-lock.md) | `version_number` is an optimistic lock; human-only and machinery-only actions narrow the bypasses | accepted; amended 2026-11-13: the check on a constant-projected version is `ash_strangler`'s |
 | [0060](0060-localization-through-gettext-and-library-catalogs.md) | Localization through Gettext and library-shipped catalogs | accepted, in progress |
 | [0061](0061-judgment-surfaces-ship-with-the-package.md) | Judgment surfaces ship with ash_judgments; a host binds them to its own resources | accepted |
-| [0062](0062-planning-proposes-declarations-and-people-commit.md) | Planning proposes; declarations and people commit | accepted, not built (2026-11-05) |
+| [0062](0062-planning-proposes-declarations-and-people-commit.md) | Planning proposes; declarations and people commit | accepted — built (Phase 2 landed 2026-11-06) |
 | [0063](0063-declared-operations-are-a-package.md) | Declared provider operations are a package (`ash_operations`); the credential registry is the reference | proposed (2026-11-06; registry connector and webhook ingress built) |
 | [0064](0064-production-environments-are-a-separate-domain-from-compliance.md) | Production environments are a separate domain from compliance | accepted (2026-11-09; seam built in `ash_compliance`) |
 | [0065](0065-signoz-and-glitchtip-observability-backends.md) | SigNoz for traces, logs and metrics; GlitchTip for error triage | accepted (2026-11-12), amended 2026-11-26 with 0086 |
@@ -112,8 +112,8 @@ change its status in the same commit.
 | [0073](0073-secured-columns-are-grants.md) | Secured columns are grants: a column a row grant does not hand over | accepted (2026-11-14), built for reads |
 | [0074](0074-signatures-are-a-package.md) | Signatures are a package (`ash_signatures`): a request over hashed document versions, signed in-platform, with providers behind one asynchronous seam | accepted, not built (2026-11-16) |
 | [0075](0075-outbound-webhooks-are-a-declared-operation.md) | Outbound webhooks are a declared operation: a signed CloudEvent nudge per audited write | accepted (2026-11-17), built |
-| [0076](0076-what-to-ask-is-what-a-requirement-cannot-yet-decide.md) | What to ask is what a requirement cannot yet decide | accepted, not built (2026-11-18) |
-| [0077](0077-a-candidate-is-judged-against-recorded-history.md) | A candidate is judged against recorded history | accepted, not built (2026-11-18) |
+| [0076](0076-what-to-ask-is-what-a-requirement-cannot-yet-decide.md) | What to ask is what a requirement cannot yet decide | accepted, built in part (2026-11-18) |
+| [0077](0077-a-candidate-is-judged-against-recorded-history.md) | A candidate is judged against recorded history | accepted, built in part (2026-11-18) |
 | [0078](0078-values-explain-themselves.md) | Values explain themselves: an address per value, PROV-DM steps and typed gaps, read as the reader (amends thesis 3) | accepted (2026-11-30), built in part |
 | [0079](0079-a-proposal-is-fenced-checked-and-remembered.md) | A proposal is fenced, checked and remembered | proposed (2026-11-19) |
 | [0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md) | What-if is a scenario on the simulation twin, and every act carries its execution context | proposed (2026-11-19) |
@@ -123,6 +123,7 @@ change its status in the same commit.
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
+| [0087](0087-symbolic-induction-produces-proposals.md) | Symbolic induction produces proposals: a pure search kernel over closed IRs, ranked with an out-of-model share, behind Gate 0 split discipline | proposed (2026-12-08), built in part |
 
 Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress: its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
@@ -147,6 +148,11 @@ passing run of the same version recorded. Built: the declaration and its verifie
 (`docs/journeys/`) and the in-app guide (`/guide <journey>`). Not built: the evidence and figure sinks, the agent
 tools and the Cucumber Messages export. It amends 0065: a span links a journey step to its audit rows, and the audit
 row is the proof.
+0087 is `proposed (2026-12-08), built in part`. Symbolic induction produces proposals: the pure `ash_induction`
+kernel (search, posterior with an out-of-model share, three-valued Bongard separator) and the host's Phase 0
+adapter (`AshEnterprise.Induction.RulesSeparator`) exist, with Gate 0 — the four-way split discipline
+(`AshEnterprise.SystemOne.Splits`) enforced on the calibration and MDM proposal paths. Phases 1–4 of the vertical
+sequencing are not built. It amends thesis 8 (0038): models observe; induction proposes; declarations decide.
 **0038–0047 are `accepted, not built (2026-09-28)`:** the decision is taken and none of it is built. A record with that
 status flips to plain `accepted` when its code lands, so `accepted` on its own keeps meaning code that exists.
 **0012–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to
@@ -212,7 +218,17 @@ this index is where the current status lives.
 | 0044 | evidence adjudication over `ash_evidence` documents, recorded as assertions (`SystemOne.Evidence`, `SystemOne.EvidenceAssertion`) | — |
 | 0045 | the advisory standards review over this repository's own code, which never fails a build (`AshEnterprise.Standards`) | the `:model` tier and explicit promotion thresholds in the agent tooling package |
 | 0046 | decode-time wire schemas, validated after decode, for question proposals (a static schema with no confidence field, `SystemOne.QuestionProposal.Schema`) and filter proposals (derived per call from the declared queryables, `SystemOne.Filter.Schema`) | the one generated type-to-JSON-Schema mapping shared by every consumer |
-| 0047 | proposal records that only a person adopts: question proposals, filter proposals and action-item proposals (`SystemOne.QuestionProposal`, `SystemOne.FilterProposal`, `Canonical.Commitments`) | optimisers, distillation and other offline learners |
+| 0047 | proposal records that only a person adopts: question proposals, filter proposals and action-item proposals (`SystemOne.QuestionProposal`, `SystemOne.FilterProposal`, `Canonical.Commitments`); since 2026-11-19 also the statistical learner (`AshMdm.Tuning`, `Mdm.MatchReplay`) with Gate 0 split discipline (see the 2026-12-08 correction below) | general search learners over closed IRs — tracked under [0087](0087-symbolic-induction-produces-proposals.md) |
+
+## Correction, 2026-12-08: 0047's statistical learner is built
+
+The table above says 0047's "not built" column is "optimisers, distillation and other offline learners". That was
+true on 2026-10-23 and is no longer. `AshMdm.Tuning` (Fellegi–Sunter weight learning) and
+`AshEnterprise.Mdm.MatchReplay` landed with ADR 0047's proposal records on 2026-11-19, and on 2026-12-08 the
+four-way split discipline their calibration claims rest on was enforced in code
+(`AshEnterprise.SystemOne.Splits`), with a disjoint held-out replay on the MDM proposal path. General search
+learners over closed IRs — the remaining sense of "offline learner" — are proposed under
+[0087](0087-symbolic-induction-produces-proposals.md), with its Phase 0 adapter built.
 
 0055–0058 record the agent runtime decided on 2026-10-22 and 2026-10-23: one governed invocation for every
 consequential act, the runtime as a separate package the host instantiates, a per-action effects declaration, and

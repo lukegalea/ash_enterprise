@@ -664,6 +664,26 @@
       "carry": "Its own suite runs in this repository's CI (the telemetry job); it depends on nothing in the application."
     },
     {
+      "name": "ash_induction",
+      "module": "AshInduction",
+      "repo": "https://github.com/lukegalea/ash_enterprise/tree/main/ash_induction",
+      "purpose": "Deterministic symbolic induction for Ash applications: bounded search over a closed target IR that proposes candidate declarations from recorded evidence, ranked with an explicit out-of-model share.",
+      "used_for": "The Phase 0 separator search (ADR 0087): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides — persisted proposals stay in the host's ADR 0079 machinery.",
+      "adr": "0087",
+      "declared": "path",
+      "only": null,
+      "ref": null,
+      "version": "0.1.0",
+      "stated_status": null,
+      "maturity": "used-and-tested-here",
+      "battery": false,
+      "distribution": "git only: a sparse git dependency on this repository (sparse: \"ash_induction\")",
+      "builds_on": [],
+      "hex_name": "free",
+      "hex_path": "Not on the BLEEDING-EDGE path: it lives in this repository and has its own mix project and CI job.",
+      "carry": "A pure search kernel with no extension, no migrations and no database: the host declares one Space per target IR and keeps every proposal, approval and activation. Its own suite runs in this repository's CI (the induction job); it depends on nothing in the application."
+    },
+    {
       "name": "ash_browser_tests",
       "module": "AshBrowserTests",
       "repo": "https://github.com/lukegalea/ash_enterprise/tree/main/ash_browser_tests",

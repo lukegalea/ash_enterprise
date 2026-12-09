@@ -182,6 +182,9 @@ defmodule AshEnterprise.MixProject do
         {:ash_rules, link: :markdown},
         {:ash_journeys, link: :markdown},
         {:ash_versions, link: :markdown},
+        # Specialised: matters only when proposing candidate declarations from
+        # recorded evidence (ADR 0087) — a pure kernel, no Ash surface.
+        {:ash_induction, link: :markdown},
         :phoenix,
         {:igniter, link: :markdown},
         {:reactor, link: :markdown},
@@ -485,6 +488,11 @@ defmodule AshEnterprise.MixProject do
       {:opentelemetry_ecto, "~> 1.2"},
       # The runtime observability package this repository publishes (telemetry/).
       {:ash_enterprise_telemetry, path: "telemetry"},
+      # The symbolic-induction kernel this repository publishes (ash_induction/):
+      # zero-dependency, pure search over closed IRs. Path, like the telemetry
+      # package, because this repository is its home and Phase 0 (ADR 0087)
+      # consumes it from the host.
+      {:ash_induction, path: "ash_induction"},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is

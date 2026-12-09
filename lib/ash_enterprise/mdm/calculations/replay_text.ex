@@ -43,12 +43,10 @@ defmodule AshEnterprise.Mdm.Calculations.ReplayText do
         "#{replay["flips"]} would undo a steward's decision",
         version("Active rules", replay["before"]),
         version("Proposed rules", replay["after"])
-      ],
+      ] ++ split_line(replay),
       "\n"
     )
   end
-
-  defp text(:changed_pairs, %{changed_pairs: []}), do: "No pair would change band."
 
   defp text(:changed_pairs, %{changed_pairs: pairs}) do
     Enum.map_join(pairs, "\n", fn pair ->
@@ -66,6 +64,17 @@ defmodule AshEnterprise.Mdm.Calculations.ReplayText do
   end
 
   defp text(_part, _record), do: nil
+
+  # The disjoint held-out replay (ADR 0047 §7) names its split; the default
+  # in-sample diagnostic stays as it was.
+  defp split_line(%{"split_mode" => "disjoint_held_out"} = replay) do
+    [
+      "Split: disjoint held-out (#{replay["optimise_count"]} optimise / " <>
+        "#{replay["held_out_count"]} held-out)"
+    ]
+  end
+
+  defp split_line(_replay), do: []
 
   defp version(label, stats) do
     "#{label}: #{stats["admit"]} admit, #{stats["review"]} review, #{stats["omit"]} omit; " <>

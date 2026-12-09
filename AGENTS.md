@@ -2866,6 +2866,12 @@ _Versions of Ash records: a registry of versioned artifacts with semantic diffs,
 
 [ash_versions usage rules](deps/ash_versions/usage-rules.md)
 <!-- ash_versions-end -->
+<!-- ash_induction-start -->
+## ash_induction usage
+_ash_induction_
+
+[ash_induction usage rules](deps/ash_induction/usage-rules.md)
+<!-- ash_induction-end -->
 <!-- phoenix:ecto-start -->
 ## phoenix:ecto usage
 ## Ecto Guidelines

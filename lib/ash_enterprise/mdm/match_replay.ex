@@ -85,6 +85,45 @@ defmodule AshEnterprise.Mdm.MatchReplay do
     end
   end
 
+  @doc """
+  The ADR 0047 §7 held-out replay: `before`/`after` weights are scored ONLY
+  over `held_out_verdicts`, disjoint from the `optimise_verdicts` the learner
+  trained on. Refuses an overlap (`{:error, {:split_overlap, ids}}`) and an
+  empty held-out split (`{:error, :empty_held_out_split}`); the summary gains
+  the split's digests and counts so the proposal remembers what it was earned
+  on. `replay/4`'s shape and keys are unchanged.
+  """
+  @spec replay_split([map()], [map()], [verdict()], [verdict()], (Decimal.t() ->
+                                                                    {:ok, atom()}
+                                                                    | {:error, term()})) ::
+          {:ok, %{summary: map(), changed: [map()]}} | {:error, term()}
+  def replay_split(before, after_rules, optimise_verdicts, held_out_verdicts, band) do
+    with :ok <-
+           AshEnterprise.SystemOne.Splits.verify_disjoint(
+             Enum.map(optimise_verdicts, & &1.id),
+             Enum.map(held_out_verdicts, & &1.id)
+           ),
+         :ok <-
+           if(held_out_verdicts == [],
+             do: {:error, :empty_held_out_split},
+             else: :ok
+           ),
+         {:ok, replay} <- replay(before, after_rules, held_out_verdicts, band) do
+      split_summary = %{
+        "split_mode" => "disjoint_held_out",
+        "disjoint" => true,
+        "optimise_count" => length(optimise_verdicts),
+        "optimise_digest" =>
+          AshEnterprise.SystemOne.Splits.split_digest(Enum.map(optimise_verdicts, & &1.id)),
+        "held_out_count" => length(held_out_verdicts),
+        "held_out_digest" =>
+          AshEnterprise.SystemOne.Splits.split_digest(Enum.map(held_out_verdicts, & &1.id))
+      }
+
+      {:ok, %{replay | summary: Map.merge(replay.summary, split_summary)}}
+    end
+  end
+
   defp outcomes(verdicts, before, after_rules, band) do
     Enum.reduce_while(verdicts, {:ok, []}, fn verdict, {:ok, acc} ->
       score_before = score(before, verdict.explanation)

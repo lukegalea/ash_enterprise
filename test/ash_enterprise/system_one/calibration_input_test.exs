@@ -125,4 +125,95 @@ defmodule AshEnterprise.SystemOne.CalibrationInputTest do
   defp write(dir, doc) do
     File.write!(Path.join(dir, "#{@family}.eval-set.json"), Jason.encode!(doc))
   end
+
+  # --- Gate 0: split-aware documents (ADR 0041/0047) ---------------------------
+
+  defp split_pair(question, p, gold, split) do
+    Map.put(pair(question, p, gold), "split", split)
+  end
+
+  test "a split document calibrates only on its calibration pairs", %{dir: dir} do
+    weak = Info.question(Dependency, :package_licence_is_weak_copyleft)
+
+    pairs = [
+      split_pair(weak, 0.9, true, "optimise"),
+      split_pair(weak, 0.8, false, "calibration"),
+      split_pair(weak, 0.7, true, "calibration"),
+      split_pair(weak, 0.6, false, "test")
+    ]
+
+    write(dir, doc(pairs))
+
+    assert {:ok, input} = CalibrationInput.load(@family, :eval_set)
+    assert length(input.pairs) == 2
+    assert input.n_per_class == %{"true" => 1, "false" => 1}
+    assert input.split_manifest["disjoint"] == true
+
+    assert input.split_manifest["counts"] == %{
+             "optimise" => 1,
+             "calibration" => 2,
+             "test" => 1,
+             "audit" => 0
+           }
+  end
+
+  test "a document with mixed split annotations is refused", %{dir: dir} do
+    weak = Info.question(Dependency, :package_licence_is_weak_copyleft)
+
+    pairs = [
+      split_pair(weak, 0.9, true, "optimise"),
+      pair(weak, 0.8, false)
+    ]
+
+    write(dir, doc(pairs))
+
+    assert CalibrationInput.load(@family, :eval_set) == {:error, :mixed_split_annotations}
+
+    assert_raise ArgumentError, ~r/mixed_split_annotations/, fn ->
+      bytes = File.read!(Path.join(dir, "#{@family}.eval-set.json"))
+      CalibrationInput.input(Jason.decode!(bytes), bytes)
+    end
+  end
+
+  test "a document whose optimise ids overlap its calibration ids is refused", %{dir: dir} do
+    weak = Info.question(Dependency, :package_licence_is_weak_copyleft)
+
+    pairs = [
+      split_pair(weak, 0.9, true, "optimise"),
+      split_pair(weak, 0.8, false, "calibration")
+    ]
+
+    doc = doc(pairs)
+    shared = Ash.UUID.generate()
+    doc = Map.put(doc, "optimise_ids", [shared])
+
+    doc =
+      Map.update!(doc, "pairs", fn pairs ->
+        List.update_at(pairs, 1, &Map.put(&1, "id", shared))
+      end)
+
+    write(dir, doc)
+
+    assert {:error, {:split_overlap, [^shared]}} = CalibrationInput.load(@family, :eval_set)
+  end
+
+  test "a document whose optimise hash collides with its calibration split is refused", %{
+    dir: dir
+  } do
+    weak = Info.question(Dependency, :package_licence_is_weak_copyleft)
+
+    pairs = [
+      split_pair(weak, 0.9, true, "optimise"),
+      split_pair(weak, 0.8, false, "calibration") |> Map.put("id", "cal-1")
+    ]
+
+    doc =
+      doc(pairs)
+      |> Map.put("optimise_split_hash", AshEnterprise.SystemOne.Splits.split_digest(["cal-1"]))
+
+    write(dir, doc)
+
+    assert {:error, :optimise_calibration_hash_collision} =
+             CalibrationInput.load(@family, :eval_set)
+  end
 end

@@ -10,6 +10,8 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
 
   use AshEnterprise.DataCase, async: false
 
+  require Ash.Query
+
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
   alias AshEnterprise.Mdm
@@ -282,6 +284,98 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
                  actor: admin.actor,
                  tenant: admin.tenant
                )
+    end
+
+    # --- Gate 0: the disjoint held-out replay (ADR 0047 §7) ---------------------
+
+    test "a deterministic holdout proposal trains on optimise and replays on held-out", %{
+      admin: admin,
+      base: base
+    } do
+      history!(admin)
+      # Tuning needs at least ten match and ten non-match observations to move
+      # a weight, so the history grows past the carve-out.
+      decided!(admin, [{:confirmed, "1", "1", 30}, {:rejected, "0", "0", 30}])
+
+      proposal =
+        Mdm.propose_match_rules!(@golden, %{split_mode: :deterministic_holdout},
+          actor: SystemActor.proposer(),
+          tenant: admin.tenant
+        )
+
+      summary = reload(proposal, admin).replay
+
+      assert summary["split_mode"] == "disjoint_held_out"
+      assert summary["disjoint"] == true
+      # Every comparable verdict sits in exactly one split.
+      assert summary["optimise_count"] + summary["held_out_count"] == 84
+      assert summary["optimise_count"] > 0
+      assert summary["held_out_count"] > 0
+
+      assert summary["optimise_digest"] != summary["held_out_digest"]
+      assert String.starts_with?(summary["optimise_digest"], "sha256:")
+      assert String.starts_with?(summary["held_out_digest"], "sha256:")
+      # The counts describe the held-out split only, and the digests were
+      # carried from the splits that produced them.
+      assert summary["verdicts"] == summary["held_out_count"]
+
+      # Weights were learned from the optimise split only: a different draw
+      # (a different tenant salt) still yields a proposal, but the held-out
+      # replay is what the proposal carries.
+      assert reload(proposal, admin).verdicts_digest != nil
+      assert rule_set(base.id, admin).status == :active
+    end
+
+    test "an explicit held_out_ids split is honoured and disjoint", %{admin: admin} do
+      history!(admin)
+
+      # One more comparable, confirmed pair, held out by its own id.
+      held_out_candidate =
+        Ash.Seed.seed!(
+          MatchCandidate,
+          %{
+            organization_id: admin.tenant,
+            staged_record_id: Ash.UUID.generate(),
+            golden_resource: @golden,
+            golden_id: Ash.UUID.generate(),
+            score: Decimal.new("0.7"),
+            band: :review,
+            status: :confirmed,
+            explanation: %{
+              "email_exact" => %{"w" => "1.0", "c" => "1"},
+              "name_fuzzy" => %{"w" => "1.0", "c" => "1"}
+            }
+          },
+          tenant: admin.tenant
+        )
+
+      held_out = [held_out_candidate.id]
+
+      proposal =
+        Mdm.propose_match_rules!(@golden, %{held_out_ids: held_out},
+          actor: SystemActor.proposer(),
+          tenant: admin.tenant
+        )
+
+      summary = reload(proposal, admin).replay
+
+      assert summary["split_mode"] == "disjoint_held_out"
+      assert summary["held_out_count"] == 1
+      assert summary["optimise_count"] == 24
+      assert summary["held_out_digest"] == AshEnterprise.SystemOne.Splits.split_digest(held_out)
+    end
+
+    test "a holdout proposal without enough comparable verdicts is refused", %{admin: admin} do
+      # Only one comparable verdict: no disjoint split can carve it.
+      decided!(admin, [{:confirmed, "1", "1", 1}])
+
+      assert {:error, %Ash.Error.Invalid{} = error} =
+               Mdm.propose_match_rules(@golden, %{split_mode: :deterministic_holdout},
+                 actor: SystemActor.proposer(),
+                 tenant: admin.tenant
+               )
+
+      assert Exception.message(error) =~ "disjoint optimise/held-out split"
     end
   end
 end
