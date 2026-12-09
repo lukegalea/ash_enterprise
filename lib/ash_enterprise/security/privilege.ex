@@ -178,6 +178,41 @@ defmodule AshEnterprise.Security.Privilege do
   @spec operator_only_resources() :: [String.t()]
   def operator_only_resources, do: @operator_only
 
+  # The builder capability: one privilege that names no resource and grants no
+  # rows. It exists so "may build" is a grant like any other — held by the
+  # seeded Builder role, checked as a conjunct (`ActorContext.builder?/1`) by the
+  # pages and registry doors Builders open. A role called "Builder" that holds
+  # no grant is therefore not a builder, and removing the grant removes the
+  # capability without a code change.
+  #
+  # The Administrator auto-grant skips it for the same reason it skips the
+  # operator-only resources: "everything a tenant role can be given" must not
+  # answer "may build", or the capability would be indistinguishable from
+  # being an administrator. Unlike an operator-only privilege, a tenant role may
+  # grant it (`RolePrivilege` has no validation refusing it): an administrator
+  # assigns the Builder role in the role admin.
+  @builder_only ["AshEnterprise.Security.Builder"]
+
+  @doc """
+  The privilege name that carries the builder capability. It is a grant key, not
+  a resource: the check reads it from the actor's precomputed `ActorContext`.
+  """
+  @spec builder_capability() :: String.t()
+  def builder_capability, do: hd(@builder_only)
+
+  @doc """
+  Whether privileges on `resource_name` are the builder capability's: never
+  auto-granted to a tenant's Administrator. The grant may be made by any actor
+  with write on the role, unlike an `operator_only?/1` privilege.
+  """
+  @spec builder_only?(String.t()) :: boolean()
+  def builder_only?(resource_name) when is_binary(resource_name),
+    do: PrivilegeCatalogue.base_resource_name(resource_name) in @builder_only
+
+  @doc "The privilege names `builder_only?/1` is true for."
+  @spec builder_only_resources() :: [String.t()]
+  def builder_only_resources, do: @builder_only
+
   # User-owned rows holding one person's own mail, Slack and calendar,
   # projected from the linked accounts they own (ADR 0042, ADR 0024), the
   # business events derived from them (ADR 0051), the joins derived from them

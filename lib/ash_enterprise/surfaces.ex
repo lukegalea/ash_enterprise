@@ -613,12 +613,12 @@ defmodule AshEnterprise.Surfaces do
       door: :audit,
       acp: %{command: "audit trail", aliases: ["audit"]}
     },
-    # One piece of work on one timeline, read as the viewer (AGT-50). Its door is open:
-    # the trace shows only what the person may read, so a closed door would explain
-    # nothing the trace does not.
+    # One piece of work on one timeline, read as the viewer (AGT-50). The builder
+    # capability's page: its door is the grant, so a person without it is told
+    # rather than shown an empty trace.
     %Surface{
       key: :explorer,
-      audience: [:operator, :reviewer],
+      audience: [:operator, :reviewer, :builder],
       label: dgettext_noop("default", "Execution explorer"),
       blurb:
         dgettext_noop(
@@ -630,7 +630,8 @@ defmodule AshEnterprise.Surfaces do
       icon: "hero-queue-list",
       path: "/app/explorer",
       live: AshEnterpriseWeb.ExplorerLive,
-      resource: AshEnterprise.Execution.Entry
+      resource: AshEnterprise.Execution.Entry,
+      door: :builder
     },
 
     # --- Processes ----------------------------------------------------------

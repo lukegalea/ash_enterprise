@@ -127,11 +127,33 @@ defmodule AshEnterprise.Platform.Seeder do
   per secured field (`AshEnterprise.Platform.Resource`'s `secured_fields`), keyed
   `"<Resource>#<field>"` and named `prvRead<Entity>.<field>`, with the resource's own
   legal depths (narrowed to `:basic` for an owner-only resource,
-  `AshEnterprise.Security.Privilege.owner_only?/1`).
+  `AshEnterprise.Security.Privilege.owner_only?/1`), plus the builder capability
+  (`AshEnterprise.Security.Privilege.builder_capability/0`).
+
+  The builder capability is the one entry that names no resource: it grants no
+  rows, so the only thing it can say is whether the holder may build. It is
+  seeded here so a tenant can grant it like any other privilege; the
+  Administrator auto-grant skips it (`Privilege.builder_only?/1`).
   """
   @spec desired_privileges() :: [map()]
   def desired_privileges,
-    do: PrivilegeCatalogue.desired_privileges(Security.Privilege, platform_resources())
+    do:
+      PrivilegeCatalogue.desired_privileges(Security.Privilege, platform_resources()) ++
+        capability_privileges()
+
+  defp capability_privileges do
+    [
+      %{
+        resource_name: Security.Privilege.builder_capability(),
+        access_right: :read,
+        name: "prvReadBuilder",
+        can_be_basic: false,
+        can_be_local: false,
+        can_be_deep: false,
+        can_be_global: true
+      }
+    ]
+  end
 
   defp privilege_fields(privilege) do
     Map.take(privilege, [
@@ -148,11 +170,12 @@ defmodule AshEnterprise.Platform.Seeder do
   @doc """
   Provisions a tenant: organization, root business unit, default team, an
   administrator role granting everything at `:global` (bar the operator-only
-  privileges, and `:basic` on the owner-only ones), the starter Data Steward
+  privileges, the builder capability, and `:basic` on the owner-only ones), the starter Data Steward
   role (`ensure_data_steward_role/2`), the starter Judgment certifier role
   (`ensure_judgment_certifier_role/2`, assigned to nobody), the starter QA role
   (`ensure_qa_role/2`, assigned to nobody), the starter On-call
-  role (`ensure_on_call_role/2`, assigned to nobody), and an admin user.
+  role (`ensure_on_call_role/2`, assigned to nobody), the starter Builder role
+  (`ensure_builder_role/2`, assigned to nobody), and an admin user.
 
   The admin signs in with `password:`; without one, with `default_password!/0`, which
   raises before anything is written where the fixed password is not allowed.
@@ -212,6 +235,7 @@ defmodule AshEnterprise.Platform.Seeder do
     _certifier = ensure_judgment_certifier_role(tenant, dry_run?: false)
     _qa = ensure_qa_role(tenant, dry_run?: false)
     _on_call = ensure_on_call_role(tenant, dry_run?: false)
+    _builder = ensure_builder_role(tenant, dry_run?: false)
     user = seed_admin_user(email, password, root, organization)
 
     Security.UserRole
@@ -439,7 +463,9 @@ defmodule AshEnterprise.Platform.Seeder do
         Security.Privilege
         |> Ash.read!(actor: actor)
         |> Enum.reject(
-          &(Security.Privilege.operator_only?(&1.resource_name) or MapSet.member?(held, &1.id) or
+          &(Security.Privilege.operator_only?(&1.resource_name) or
+              Security.Privilege.builder_only?(&1.resource_name) or
+              MapSet.member?(held, &1.id) or
               is_nil(PrivilegeCatalogue.widest_depth(&1)))
         )
         |> Enum.map(fn privilege ->
@@ -674,6 +700,65 @@ defmodule AshEnterprise.Platform.Seeder do
     |> Enum.map(&ensure_on_call_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true)))
   end
 
+  @builder "Builder"
+
+  @builder_description "Builds processes, decisions and recipes, and follows their runs in the " <>
+                         "execution explorer. The builder capability is a grant, not a role name: " <>
+                         "a role called Builder that holds none builds nothing. Seeded by the " <>
+                         "platform."
+
+  # The recipe: read on the three authoring catalogues, the explorer's trace, and
+  # the builder capability itself. The capability is a privilege name, not a
+  # resource (`Privilege.builder_capability/0`); the rest are ordinary row grants,
+  # so a Builder sees the definitions and subscriptions they build on. The
+  # Administrator auto-grant skips the capability (`Privilege.builder_only?/1`),
+  # so holding every other grant does not make a person a builder.
+  @builder_grants [
+    {AshEnterprise.Bpmn.Definition, :read},
+    {AshEnterprise.Decisions.Definition, :read},
+    {AshEnterprise.Bpmn.Subscription, :read},
+    {AshEnterprise.Execution.Entry, :read},
+    {Security.Privilege.builder_capability(), :read}
+  ]
+
+  @doc "The starter builder role's name."
+  @spec builder_role() :: String.t()
+  def builder_role, do: @builder
+
+  @doc """
+  The recipe the Builder role carries: `{resource_or_privilege_name, verb}` pairs,
+  each granted at its widest depth. The last is the builder capability
+  (`AshEnterprise.Security.Privilege.builder_capability/0`).
+  """
+  @spec builder_grants() :: [{module() | String.t(), atom()}]
+  def builder_grants, do: @builder_grants
+
+  @doc """
+  Makes sure `tenant` has the starter **Builder** role, holding the builder
+  recipe (`builder_grants/0`).
+
+  Same contract as `ensure_data_steward_role/2`: idempotent, additive, dry run
+  by default, assigns the role to nobody. Who builds is the tenant's choice: an
+  administrator gives the role to a person in the role admin. A role named
+  "Builder" without the capability grant reaches no builder page, because the
+  pages check the grant rather than the name.
+  """
+  @spec ensure_builder_role(Ash.UUID.t(), keyword()) :: map()
+  def ensure_builder_role(tenant, opts \\ []) do
+    ensure_role(tenant, @builder, @builder_description, @builder_grants, opts)
+  end
+
+  @doc """
+  `ensure_builder_role/2` across tenants, as `regrant_data_steward/1`.
+  """
+  @spec regrant_builder(keyword()) :: [map()]
+  def regrant_builder(opts \\ []) do
+    opts
+    |> Keyword.get(:tenant)
+    |> steward_tenants()
+    |> Enum.map(&ensure_builder_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true)))
+  end
+
   defp ensure_role(tenant, name, description, grants, opts) do
     dry_run? = Keyword.get(opts, :dry_run?, true)
     actor = SystemActor.seed()
@@ -769,7 +854,7 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   defp privilege!(resource, verb, actor) do
-    name = inspect(resource)
+    name = if is_binary(resource), do: resource, else: inspect(resource)
 
     Security.Privilege
     |> Ash.Query.filter(resource_name == ^name and access_right == ^verb)
@@ -919,6 +1004,7 @@ defmodule AshEnterprise.Platform.Seeder do
       Enum.filter(
         privileges,
         &(not Security.Privilege.operator_only?(&1.resource_name) and
+            not Security.Privilege.builder_only?(&1.resource_name) and
             not is_nil(PrivilegeCatalogue.widest_depth(&1)))
       )
 
