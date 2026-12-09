@@ -28,6 +28,10 @@ metadata:
 - [temporal](references/ash/temporal.md)
 - [testing](references/ash/testing.md)
 
+### spark
+
+- [spark](references/spark/spark.md)
+
 ### ash_a2ui
 
 - [ash_a2ui](references/ash_a2ui/ash_a2ui.md)
@@ -216,7 +220,7 @@ metadata:
 ## Searching Documentation
 
 ```sh
-mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acceptance -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_induction -p ash_journeys -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_open_lineage -p ash_operations -p ash_paper -p ash_phoenix -p ash_planning -p ash_platform -p ash_postgres -p ash_provenance -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler -p ash_versions
+mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acceptance -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_induction -p ash_journeys -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_open_lineage -p ash_operations -p ash_paper -p ash_phoenix -p ash_planning -p ash_platform -p ash_postgres -p ash_provenance -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler -p ash_versions
 ```
 
 ## Available Mix Tasks
@@ -248,6 +252,12 @@ mix usage_rules.search_docs "search term" -p ash -p ash_a2ui -p ash_acceptance -
 - `mix ash.signals` - Prints the signals of your application, and what emits and listens to them
 - `mix ash.tear_down` - Runs all tear_down tasks for any extension on any resource/domain in your application.
 - `mix compile.ash_signals`
+- `mix spark.cheat_sheets` - Creates cheat sheets for each Extension provided. Useful for CI with `--check` flag.
+- `mix spark.cheat_sheets.docs`
+- `mix spark.cheat_sheets_in_search` - Includes generated cheat sheets in the search bar
+- `mix spark.formatter` - Manages a variable called `spark_locals_without_parens` in the .formatter.exs from a list of DSL extensions.
+- `mix spark.install` - Installs spark by adding the `Spark.Formatter` plugin, and providing a basic configuration for it in `config.exs`.
+- `mix spark.replace_doc_links` - Replaces any spark dsl specific doc links with text appropriate for hex docs.
 - `mix ash_a2ui.gen.gettext` - Copies ash_a2ui's .pot file for interface translation
 - `mix ash_a2ui.gettext.extract` - Extracts ash_a2ui's translatable strings into a .pot file
 - `mix ash_a2ui.gettext.extract_metadata` - Extracts your A2UI surfaces' display labels into a .pot file

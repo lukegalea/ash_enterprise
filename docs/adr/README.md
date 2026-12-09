@@ -264,3 +264,25 @@ agent evaluation with gated releases. The effects declaration and the invocation
 0055 and 0056 carry amendments of 2026-10-29: the coding-agent
 bridge's approval half moves onto the invocation while its sessions stay separate, ash_ai and req_llm are upgraded
 wherever needed, and the package's dependency tree allows one Phoenix edge (ash_ai -> ash_json_api -> phoenix).
+
+## UI foundations, 2026-12-06 (ADR 0090–0095)
+
+The six decisions behind the work-surface layer, recorded together with the
+research that produced them
+([0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md),
+[0091](0091-a-work-surface-is-a-column-layout-declared-on-the-surface.md),
+[0092](0092-attention-is-state-and-advice-is-not-command.md),
+[0093](0093-charts-and-graphs-are-catalog-components.md),
+[0094](0094-generative-ui-stays-catalog-bound.md),
+[0095](0095-every-table-shares-one-interaction-contract.md)):
+0090 keeps the stock element catalog — the foundation probe
+(`scripts/research/foundation_probe.mjs`) tested Vaadin core, IBM Carbon web
+components and SAP UI5 against the hard gates and none passed 1–4, so no
+external base is adopted; the probe is re-run for OpenBridge on 2027-05-11,
+when its current line converts from AGLP to Apache-2.0. 0091 makes a work
+surface a column layout declared on the surface, 0092 separates attention state
+from advice, 0093 makes charts catalog components (`:chart` is built; graph and
+process overlays are later), 0094 keeps generative UI catalog-bound, and 0095
+gives every table one interaction contract. 0091, 0093 and 0095 are built in
+`ash_a2ui` and adopted in the host; 0090, 0092 and 0094 are accepted, not
+built. Host adoption: #302; the probe and its verdict: #316.

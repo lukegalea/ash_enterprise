@@ -19,6 +19,7 @@ documentation references function "Ecto.Changeset.validate_number/2" but it is u
 documentation references module "mix ash_a2ui.install.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
 documentation references module "mix ash_admin.install.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
 documentation references module "mix ash_ai.gen.chat.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
+documentation references module "mix spark.cheat_sheets.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
 documentation references module "mix ash_ai.gen.mcp.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
 documentation references module "mix ash_ai.gen.mcp_oauth.docs" but it is hidden	.claude/skills/ash-framework/SKILL.md
 documentation references module "mix ash_ai.gen.usage_rules" but it is hidden	.claude/skills/ash-framework/SKILL.md
