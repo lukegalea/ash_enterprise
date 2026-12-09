@@ -760,18 +760,6 @@
       "override": false,
       "adds": "evaluate_with_trace, which returns the matched rule ids and hit policy with the value: the provenance a decision's audit trail is built on.",
       "path_back": "Propose evaluate_with_trace upstream; when a Hex release carries it, ash_decisions moves to Hex and this application only runs mix deps.update."
-    },
-    {
-      "name": "spark",
-      "upstream": "https://github.com/ash-project/spark",
-      "upstream_hex": "2.7.11",
-      "fork": "https://github.com/lukegalea/spark",
-      "branch": "fix/persisted-compile-race",
-      "ref": "c6c97582e09e428e2fc0eb5492f03caf250dac45",
-      "declared": "direct",
-      "override": true,
-      "adds": "A recovery in the compile-time DSL-state fast path: a reader that finds a module mid-transition waits for the compiler process to finish (Code.ensure_compiled) and retries the real API, instead of reraising 'is not a Spark DSL module' and failing the build (proposed as ash-project/spark#311).",
-      "path_back": "When a release carries #311, declare {:spark, '~> <release>'}, drop the override, run mix deps.update spark and sync the battery pins, then delete this entry and the BLEEDING-EDGE row."
     }
   ],
   "overrides": [
