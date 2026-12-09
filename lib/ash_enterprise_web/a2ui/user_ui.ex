@@ -49,6 +49,9 @@ defmodule AshEnterpriseWeb.A2ui.UserUI do
     end
 
     component :table do
+      # A narrow column beside its record: the grid stays a grid (ADR 0091,
+      # display :compact) — one-line rows, the leading columns that fit.
+      display :compact
       # Only PUBLIC attributes may appear here -- the DSL verifies this at
       # compile time and lists the valid alternatives, which is how
       # `confirmed_at` (private) was caught rather than shipping as a blank
@@ -104,6 +107,20 @@ defmodule AshEnterpriseWeb.A2ui.UserUI do
     component :detail, :user_detail do
       context :user
       fields [:email, :lifecycle_status, :created_on, :manager, :reports]
+    end
+
+    # Record inspector (ADR 0091): the detail sits beside the list, not below
+    # it. Selecting a row puts the person in the address; at phone width the
+    # selection activates the record tab, and the list tab returns.
+    layout :directory do
+      column :list, weight: 5, components: [:table], contexts: [:user]
+
+      column :record,
+        weight: 2,
+        min: 320,
+        expanded: true,
+        components: [:user_detail],
+        label: "Record"
     end
 
     field :manager do

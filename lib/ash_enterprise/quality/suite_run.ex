@@ -106,6 +106,13 @@ defmodule AshEnterprise.Quality.SuiteRun do
     end
   end
 
+  changes do
+    # The suite's mode is its cases' execution context (ADR 0080): an offline or adhoc
+    # run is an eval, a shadow run a shadow. Never live, on its start or any later write.
+    change {AshEnterprise.Platform.Changes.StampModeExecutionContext,
+            mapping: %{offline: :eval, shadow: :shadow, adhoc: :eval}}
+  end
+
   actions do
     defaults [:read]
 

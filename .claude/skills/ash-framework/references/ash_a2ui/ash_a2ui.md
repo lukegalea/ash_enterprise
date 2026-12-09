@@ -18,9 +18,10 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   search/sort/filter/pagination.
 - `ash_a2ui:relationships` — `belongs_to` form selects (inference,
   `option_*` defaults, `/options/<field>`) and `source` table columns.
-- `ash_a2ui:layout` — `group` form sections (labeled N-column grids),
+- `ash_a2ui:layout` — `layout` work surfaces (two or three columns of existing components side by side), `group` form sections (labeled N-column grids),
   `step` wizard pages on forms (Back/Next with server-side per-step
-  validation, optional review step), `row_layout` card-style table rows
+  validation, optional review step), `flow_progress` (a page's place in
+  a flow of several pages), `row_layout` card-style table rows
   (title + badge header, metadata grid), `display :board` boards (lanes
   over an attribute's values, optionally split into swimlanes), and
   `display :calendar` calendars (a month/week/day window over a queried
@@ -34,7 +35,7 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
   runtime JSON surface spec, the resource allowlist, the server-held
   surface contract, LLM tool integration, and the spec lifecycle
   (serialize/deserialize, diff, promote to a DSL module).
-- `ash_a2ui:reports` — `:report` components (aggregate/report queries over
+- `ash_a2ui:reports` — `:report` components (aggregate/report queries over, `:chart` components (a generic action's rows drawn as a line or a stacked bar, with an optional band)
   generic actions) and `export` blocks (CSV file export via the
   `downloadFile` renderer function).
 - `ash_a2ui:diagrams` — `diagram` entities: a host source returning a
@@ -43,7 +44,10 @@ Sub-rules (addressable as `ash_a2ui:<name>`):
 - `ash_a2ui:documents` — `document_pane` entities: a record's source
   document beside the surface's sections, its regions from the `:detail`
   fields' review citations, the switch kept in the address, and pdf.js
-  loaded lazily by the host (`loadPdf`, `wasmUrl`).
+  loaded lazily by the host (`loadPdf`, `wasmUrl`); and `editable_document`
+  entities: a template's values edited in place (filled, missing,
+  reviewed, typed, empty), with unsaved rows and a total, parsed and submitted on the server;
+  a value can be a record the reader may read (`record_choice`).
 - `ash_a2ui:shell` — the command palette (ctrl+p), the surface launcher
   (ctrl+k) and `/open <surface> [id | n]`: `AshA2ui.Shell`'s key table and
   slash grammar, the `AshA2ui.Shell.Host` lists in ACP wire shapes, and
@@ -380,7 +384,9 @@ end
   `"export"` (`ash_a2ui:reports`), `"bulk_invoke"` / `"bulk_select"`
   (tables with `bulk_actions`), `"wizard_next"`, `"wizard_back"` (only
   on forms declaring `step`s — see `ash_a2ui:layout`), and
-  `"open_surface"` (the basic catalog's opt-in reference-link Buttons: the
+  `"document_check"` / `"document_submit"` (`editable_document`, and
+  `"option_search"` with `"document"` for its record choices, see
+  `ash_a2ui:documents`), `"open_surface"` (the basic catalog's opt-in reference-link Buttons: the
   field/surface pair is validated against the surface's to-one link
   fields, the record id is not; no follow-up messages, the transport
   navigates — see `ash_a2ui:relationships`).

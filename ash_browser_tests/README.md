@@ -541,6 +541,61 @@ HAR file beside the manifest (`requests.har`, recorded in the manifest's `har` w
 hash), redacted: methods, URLs with query values replaced, statuses and times, and no
 headers, cookies or bodies.
 
+### A single-page app, and sessions from a provider
+
+An app's description may also say how to load it and how a persona is signed in to it.
+These keys belong to the environment, not to the journey, so a journey reads the same
+whichever way its apps are reached:
+
+```elixir
+def app(:spa),
+  do: %{
+    origin: "https://spa.test",
+    # The app has booted once this request was made (or an anchor rendered).
+    boot: [request: {:http, :get, "/api/me"}, within: 10_000],
+    # ...and, on its first load only, once this cookie is set.
+    cookie: [name: "shared_session", within: 10_000],
+    # After the first load, `open` moves inside the app with a history push.
+    navigation: :in_app,
+    # A load that fails on the network is made once more before the step errors.
+    network_retries: 1,
+    # Each persona is signed in by a session provider, asked again before expiry.
+    session:
+      {AshBrowserTests.Journeys.SessionProvider.File, path: "tmp/sessions/{persona}.json"},
+    session_refresh_ms: 60_000
+  }
+```
+
+- **Boot gate.** `boot: [request: {:graphql, op, type} | {:http, method, route}]` or
+  `boot: [anchor: {surface, id}]`, each with `within:` (ms). A gate that does not fire
+  in time counts as a retry, and once the retries are spent the step errors. It does
+  not fail, because the app never got as far as being checked.
+- **Cookie wait.** `cookie: [name:, within:]` waits on the first load for the app to set
+  the cookie.
+- **In-app navigation.** `navigation: :in_app` makes every `open` after the app has
+  booted a `history.pushState` plus a `popstate` on the page already open, as a link
+  inside the app would. A page on another origin is loaded in full, as before.
+- **Retries.** `network_retries:` bounds how many times a load is made again after a
+  network error (`net::ERR_…`) or a boot gate that did not fire. Each retry is recorded
+  in the step's `retries`. A step that passed with any retry is *flaky*
+  (`AshJourneys.RunEvidence`), is never evidence, and is never approved.
+- **Sessions.** `session: {provider, opts}` names an
+  `AshBrowserTests.Journeys.SessionProvider`. Each persona that walks the app asks it
+  for a session at the start of the run, which is a set of cookies and `localStorage`
+  entries with an expiry. The runner installs that session instead of calling
+  `sign_in/3` for the app. Before each step it asks again for any session that has
+  expired, or will expire within `session_refresh_ms`. An expired session is never
+  used, and a provider that fails errors the run (at the start) or the step (later).
+  `AshBrowserTests.Journeys.SessionProvider.File` reads a Playwright storage state
+  written by a script outside the run, from a file only its owner can read. Every
+  value of every installed session is scrubbed from the manifest, the HAR, the step's
+  error and its failure snapshot.
+
+Every step that fails or errors records a **failure snapshot** in its `failure`: a
+screenshot written beside the manifest (`<step>.failure.png`, with its hash), the
+accessibility snapshot of the page, and its path. If there is no page to read, each
+of the three is unmeasured as `no_page`, so the step still records what it can.
+
 ### Generating a manifest for a non-A2UI app
 
 For a React app, `tools/anchor-manifest/` scans the JSX and writes the manifest

@@ -80,6 +80,21 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
       fields [:signal, :value]
     end
 
+    component :chart, :pulse_chart do
+      action :pulse
+      type :stacked_bar
+      x(:signal)
+      y([:count])
+    end
+
+    field :pulse_chart do
+      label "Pulse"
+    end
+
+    field :count do
+      label "Count"
+    end
+
     action :approve do
       via {AshEnterprise.Agents.BriefDecision, :decide, ["approved"]}
       visible_when status: :pending_approval
@@ -682,7 +697,8 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
   one reason (`HumanTask.cancel_request`: the recovery surface's cancel,
   whose grants decide). On a request an
   agent or a person made (an invocation), the detail carries its review
-  packet (`AshEnterprise.Execution.ReviewPacket`): what would run, with what,
+  packet (`AshEnterprise.Execution.ReviewPacket`): what would run, why it was
+  asked (the requester's own words, as text), with what,
   the digest approved, whether that still binds, the evidence and decisions
   behind it, due and escalation; and Ask for more information parks it until
   the requester answers (`HumanTask.request_info`). An open task is any
@@ -778,6 +794,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
         :subject_detail,
         :review_currency,
         :review_target,
+        :review_reason,
         :review_arguments,
         :review_digest,
         :review_evidence,
@@ -878,6 +895,12 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     field :review_target do
       label "Would run"
+    end
+
+    # The requester's own words, an agent's as often as a person's: shown as
+    # text (A2UI renders every field value escaped), never as markup.
+    field :review_reason do
+      label "Why it was asked"
     end
 
     field :review_arguments do

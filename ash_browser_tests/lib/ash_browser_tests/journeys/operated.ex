@@ -1,5 +1,10 @@
 if Code.ensure_loaded?(AshJourneys.Info) do
   defmodule AshBrowserTests.Journeys.Operated do
+    # `Candidates` is defined only when `AshJourneys.Run` is loadable (see
+    # candidates.ex); a host without journeys compiles this module against a
+    # code path without it.
+    @compile {:no_warn_undefined, [AshBrowserTests.Journeys.Candidates]}
+
     @moduledoc """
     Walks one journey, in one locale, against a deployment that is already
     running: operated mode. `mix ash_browser_tests.operated` runs it from the

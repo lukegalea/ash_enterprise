@@ -82,9 +82,13 @@ jobs:
       # dependency at its locked commit (in the purl); Syft reads the
       # repository URL as the version, which would make the coverage check
       # below meaningless for the first-party git packages.
+      # 0.12.1: its hex_core requirement admits the fixed line (0.21.1+);
+      # 0.12.0 resolves hex_core 0.20.1, which carries EEF-CVE-2026-141137
+      # and EEF-CVE-2026-141265 (HIGH), and escript.install refuses on
+      # advisories.
       - name: Generate the Elixir SBOM (CycloneDX)
         run: |
-          mix escript.install hex sbom 0.12.0 --force
+          mix escript.install hex sbom 0.12.1 --force
           ~/.mix/escripts/mix_sbom cyclonedx --format json --only prod --force \
             --no-vulnerabilities --no-enhance-metadata --output sbom-elixir.cdx.json .
 

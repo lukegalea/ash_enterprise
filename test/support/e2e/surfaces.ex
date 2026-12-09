@@ -85,7 +85,7 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
   #
   # `/app` (the launcher) is deliberately absent: it is a plain route, not a
   # registry surface, so there is no key to name it by.
-  @adopted [:today, :calendar, :inbox, :users, :teams, :roles, :business_units]
+  @adopted [:today, :calendar, :inbox, :users, :teams, :roles, :business_units, :steward]
 
   # The adopted surfaces whose A2UI manifests are adopted too: their row actions
   # are generated tests, and their row actions, forms and primary actions are in
@@ -96,7 +96,10 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
     "users" => AshEnterpriseWeb.A2ui.UserUI,
     "teams" => AshEnterpriseWeb.A2ui.TeamUI,
     "roles" => AshEnterpriseWeb.A2ui.RoleUI,
-    "business_units" => AshEnterpriseWeb.A2ui.BusinessUnitUI
+    "business_units" => AshEnterpriseWeb.A2ui.BusinessUnitUI,
+    # Looked up by `manifest(surface.id)` — the id from the registry key
+    # `:steward` — not by the manifest's declared surface_id.
+    "steward" => AshEnterpriseWeb.A2ui.MdmStewardUI
   }
 
   # The generator's default surface chain is `[browser_connect(), live_mount()]`
@@ -294,9 +297,73 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
     %{text: to_string(user.email), id: user.id, record_id: user.id, action: action, admin: admin}
   end
 
+  # A review-banded match candidate in the fresh admin's tenant. The three
+  # verdict actions are person-gated (the Data Steward role), so the seeded
+  # admin holds the role: the role is created for the tenant and assigned
+  # through the idempotent `UserRole.assign`.
+  @impl true
+  def row_for(%Surface{id: "steward"}, %{ash_action: action}, _context) do
+    admin = DailyFixtures.tenant!()
+    org = admin.tenant
+    person = admin.user
+
+    AshEnterprise.Platform.Seeder.ensure_data_steward_role(org, dry_run?: false)
+
+    role =
+      AshEnterprise.Security.Role
+      |> Ash.Query.filter(name == ^AshEnterprise.Platform.Seeder.data_steward_role())
+      |> Ash.read_one!(tenant: org, authorize?: false)
+
+    AshEnterprise.Security.UserRole
+    |> Ash.Changeset.for_create(:assign, %{user_id: person.id, role_id: role.id},
+      tenant: org,
+      authorize?: false
+    )
+    |> Ash.create!(tenant: org, authorize?: false)
+
+    {candidate, _staged, _golden} =
+      AshEnterprise.Mdm.TestSupport.staged_candidate!(
+        org,
+        person,
+        "Cand #{System.unique_integer([:positive])}",
+        "cand-#{System.unique_integer([:positive])}@example.test"
+      )
+
+    # The row's text is the staged label, a calculation the fixture does
+    # not load; the helper stringifies it server-side.
+    candidate = Ash.load!(candidate, :staged_label, tenant: org, actor: person)
+
+    %{
+      text: to_string(candidate.staged_label),
+      id: candidate.id,
+      record_id: candidate.id,
+      action: action,
+      admin: admin,
+      inputs: %{}
+    }
+  end
+
   @impl true
   def row_action_chain(%{ash_action: action}),
     do: [Trace.handle_event(), Trace.ash_action(action: action)]
+
+  @impl true
+  def assert_audit(correlation_id, %{row: %{record_id: record_id, action: action}} = _ctx)
+      when action in [:confirm, :reject, :escalate] do
+    assert is_binary(correlation_id), "the handle_event span carries no ash.correlation_id"
+
+    events =
+      EventLog
+      |> Ash.Query.filter(correlation_id == ^correlation_id and record_id == ^record_id)
+      |> Ash.read!(authorize?: false)
+
+    assert Enum.any?(
+             events,
+             &(&1.resource == AshEnterprise.Mdm.MatchCandidate and &1.action == action)
+           ),
+           "no audit row for #{action} on #{record_id} with correlation id #{correlation_id}; " <>
+             "rows with that correlation and record: #{inspect(Enum.map(events, & &1.action))}"
+  end
 
   @impl true
   def assert_audit(correlation_id, %{row: %{record_id: record_id, action: action}}) do

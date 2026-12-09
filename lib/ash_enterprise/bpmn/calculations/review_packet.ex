@@ -5,6 +5,8 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
   task. `field:` names the section:
 
     * `:target` — `Credential.activate_credential · edit, reaches outside, approval four_eyes`;
+    * `:reason` — why it was asked, in the requester's words, or `None given.`; the
+      requester's text as it was written, which the surface renders as escaped text;
     * `:arguments` — one line per input, named and typed by the target's schema;
     * `:digest` — the approval digest the decision binds;
     * `:currency` — `Current`, `Stale: subject_changed`, `Unknown: …`, `Decided: ready`;
@@ -28,6 +30,7 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
 
   @fields [
     :target,
+    :reason,
     :arguments,
     :digest,
     :currency,
@@ -78,6 +81,9 @@ defmodule AshEnterprise.Bpmn.Calculations.ReviewPacket do
       described -> "#{name} · #{described}"
     end
   end
+
+  def render(:reason, nil), do: "None given."
+  def render(:reason, reason) when is_binary(reason), do: reason
 
   def render(:arguments, {:ok, []}), do: "None."
 

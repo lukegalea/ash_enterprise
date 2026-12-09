@@ -230,6 +230,9 @@ dump:
         - name: "SetNull"
           params:
             column: "lease_token_digest"
+        - name: "SetNull"
+          params:
+            column: "reason"
     - name: "exec_agent_missions"
       schema: "public"
       transformers:

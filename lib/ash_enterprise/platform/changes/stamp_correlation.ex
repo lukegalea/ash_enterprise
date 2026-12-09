@@ -22,11 +22,14 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
   (`Correlation.with_trigger_depth/2`); and, for a governed invocation executed later by
   another worker, the instance its `bpmn:<instance>:<token>:<node>` key names.
 
-  It also stamps the execution context the write ran in (ADR 0080), as `execution_context`: the
-  context the writing process step carries (`context.ash_bpmn.execution_context`), nothing for a
-  process step whose context is missing or not one of the four (it reads as not recorded, never
-  as live), and `"live"` for the platform's own actions, which are live work. A
-  process a subscription starts from this write reads the stamp
+  It also stamps the execution context the write ran in (ADR 0080), as `execution_context`, in
+  this order: an explicit context the write supplies in its action context
+  (`context.execution_context`, which an agent run, an invocation or a suite run sets from its
+  own mode); the context the writing process step carries
+  (`context.ash_bpmn.execution_context`); and `"live"` for the platform's own actions, which
+  are live work. A process step whose context is missing or not one of the four stamps
+  nothing, and so does an explicit one that does not cast: a known non-live is never raised to
+  live by being unreadable. A process a subscription starts from this write reads the stamp
   (`AshBpmn.ExecutionContext`), and the audit explainer reports it. A write that stamps a
   context of its own (an applied plan's) keeps it, as every key of existing metadata does.
 
@@ -117,6 +120,16 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
   end
 
   defp put_trigger_depth(metadata, _context, _tenant), do: metadata
+
+  # An explicit context a bookkeeping write supplies from its row's own mode (an agent run, an
+  # invocation, a suite run) is read before the process-step and live readings. A value that
+  # is not one of the four stamps nothing: a known non-live is never raised to live.
+  defp put_execution_context(metadata, %{execution_context: value}) when not is_nil(value) do
+    case AshBpmn.ExecutionContext.cast(value) do
+      {:ok, context} -> Map.put(metadata, "execution_context", Atom.to_string(context))
+      {:error, _problem} -> metadata
+    end
+  end
 
   # A write a process step makes carries the context its instance runs in, so a subscription
   # never starts a live process from a scenario's write. A step whose context is missing or not

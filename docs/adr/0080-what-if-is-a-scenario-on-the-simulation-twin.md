@@ -212,9 +212,15 @@ Phase 2a built the parts of this decision that sit on the effect path. Each line
 - **Decision 6, the apply guard**, in `ash_planning`: a `:scenario` candidate is refused with `scenario_world`.
 - **Decisions 8 and 9, per-run projection rows and common random numbers**, in `ash_discrete_business_events` and
   exercised by the battery (`simulation_per_run_rows_test.exs`, `crn_identity_test.exs`, `planning_plan_dependent_compare_test.exs`).
+- **Decision 3, a row's own mode, and the lineage transport** (2026-12-08). An agent run, each of its tool calls and a
+  quality suite run stamp `execution_context` from their own `mode`; a planning run stamps its `world` on every write of
+  its machinery, and a check result from its candidate's run. `StampCorrelation` reads a supplied context ahead of its
+  `live` fallback, and an unreadable one stamps nothing. The lineage transport carries the context in its host metadata
+  and a run facet, refuses to post a non-live event to an OpenLineage backend, and stores the run tagged with it, so
+  `/app/lineage` tells a scenario, evaluation or shadow run from live. Outbound fan-out delivers only an event stamped
+  `live`; an unlabelled one is not proof of live work.
 
 **Not built:** the `:shadow` banding still records its band and materialises a fact, so decision 5's banding line is
-open; the scenario ladder beyond what is listed above; and any writer other than a process step or this application's
-own actions that runs outside `:live` (an evaluation run's writes are not stamped from its mode). A context the host did
-not state is refused where the effect would happen, so a path that has not adopted the stamp finds out at its first
-effect rather than by one that should not have happened.
+open, and the scenario ladder beyond what is listed above. A context the host did not state is refused where the effect
+would happen, so a path that has not adopted the stamp finds out at its first effect rather than by one that should not
+have happened.

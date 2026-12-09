@@ -5,6 +5,8 @@
 - **Supersedes:** [ADR 0006](0006-design-system.md) (daisyUI 5 + Phoenix core_components)
 - **Note 2026-10-17:** the "legacy parties" surface in the contrast sweep below was removed from this
   repository with the rest of the contracting proof of concept. The sweep result stands as recorded.
+- **Amendment 2026-12-06 (ADR 0090):** the "no component library" clause no longer holds; the token sheet, the two
+  bridges and dark-by-default stand.
 
 ## Context
 

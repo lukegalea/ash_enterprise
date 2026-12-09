@@ -34,7 +34,11 @@ defmodule AshEnterprise.Journeys.ApprovedHashesTest do
       "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
     # First approved in #193 (2026-11-30), en and fr.
     {"create_and_rename_a_team", 1} =>
-      "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137"
+      "d6a6de9ca9bf0b2ad4a914b6cb5f038ae3b12ed30e2707699db30de7e2fea137",
+    # First approved from CI run 47883855654 (2026-12-07), en and fr: the steward
+    # review surface and its three row actions.
+    {"decide_a_match_candidate", 1} =>
+      "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f"
   }
 
   setup_all do

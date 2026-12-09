@@ -39,6 +39,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     today calendar inbox slack people action_items approvals accounts erasure
     lineage audit flight brief_flight steward_flight directory mdm_golden legacy_users
     guide_revoke_a_leavers_access guide_create_and_rename_a_team
+    guide_decide_a_match_candidate
   )a
 
   defp renderer?(module) do

@@ -99,3 +99,21 @@ actions) and `export` blocks (server-generated CSV via a
   empty in the table), never the value.
 - CSV is RFC-4180 (`AshA2ui.Csv`), headers are the humanized (or declared)
   field labels, translated in the metadata domain like every other label.
+
+## `:chart` components
+
+- Draw a generic action's rows with `component :chart, <name>`: `action`,
+  `params` (like a report), `type :line | :stacked_bar`, `x`, `y` and the
+  optional `band` (two numbers, or two row keys for a range per x). All
+  shape rules compile-verify; `band` is `:line` only.
+- The action runs actor-scoped like a report run; rows land at
+  `/chart/<name>/points` trimmed to `[x | y | band keys]`. Keep the
+  action cheap: the whole response rewrites the points.
+- Label a simulated series through its `field` label — there is no chart
+  option for it until a second use exists (0/1/N).
+- A `field` override labels the chart, a series or a param, shared with
+  the surface's other components; `param_placeholders` applies as for a
+  report.
+- Charts need the admin catalog and the host's chart engine entry
+  (`@observablehq/plot`, ISC — the host owns the dependency). The basic
+  catalog and `AshA2ui.Dynamic` plans leave them out.

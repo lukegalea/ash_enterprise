@@ -95,7 +95,10 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       LeaverRuns.pseudo!(runs, "pseudo-#{run_id}")
       out = Path.join(tmp, "out")
 
-      assert {:ok, %{candidate: candidate, used: used, excluded: excluded}} = compile(runs, out)
+      # The compile is scoped to the offboarding criteria, as its name says: the
+      # host declares MDM-1 too, and this run records no steward journey.
+      assert {:ok, %{candidate: candidate, used: used, excluded: excluded}} =
+               compile(runs, out, specs: [AshEnterprise.Acceptance.Offboarding])
 
       assert candidate.tree == %{
                "commit" => LeaverRuns.tree().commit,
@@ -343,7 +346,10 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       runs = Path.join(tmp, "runs")
       runs!(runs)
       out = Path.join(tmp, "out")
-      assert {:ok, _} = compile(runs, out)
+
+      # Offboarding's criteria only: this run records no steward journey, and the
+      # host's MDM-1 criteria would otherwise hold the candidate insufficient.
+      assert {:ok, _} = compile(runs, out, specs: [AshEnterprise.Acceptance.Offboarding])
 
       assert {:ok, candidate} = Certify.ingest(out, tenant: ctx.org, author_id: ctx.author.id)
       commit = LeaverRuns.tree().commit
@@ -573,6 +579,55 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
 
       write_lines!(out, original)
       assert {:ok, _} = ingest(out, ctx)
+    end
+
+    test "a decision on an atom no criterion cited is checked against the candidate, not for shape",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out)
+      json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
+      entries = lines(out)
+
+      cited =
+        json["criteria"]
+        |> Enum.flat_map(&Map.keys(&1["evidence"] || %{}))
+        |> MapSet.new()
+
+      # The judged observation decides up to 20 atoms and shortlists 6: the ledger
+      # holds a decision on an atom no criterion cites.
+      decision =
+        Enum.find(entries, fn entry ->
+          entry["answer_kind"] == "decision" and
+            Enum.all?(entry["atom_ids"], &(not MapSet.member?(cited, &1)))
+        end)
+
+      assert decision
+
+      # Changed after the compile: refused. A shape-only check would accept any
+      # 64-hex digest here, and the tenant ledger would record a digest that matches
+      # no judged state.
+      tampered = String.duplicate("0", 64)
+      refute tampered == decision["state_digest"]
+
+      write_lines!(
+        out,
+        Enum.map(entries, fn entry ->
+          if entry == decision, do: Map.put(entry, "state_digest", tampered), else: entry
+        end)
+      )
+
+      assert {:error, message} = ingest(out, ctx)
+      assert message =~ "differs from the candidate in state_digest"
+      nothing_ingested!(ctx)
+
+      # The same line unchanged ingests; ingesting again adds nothing.
+      write_lines!(out, entries)
+      assert {:ok, _} = ingest(out, ctx)
+      assert length(ledger_rows(ctx)) == length(entries)
+      assert {:error, _} = ingest(out, ctx)
+      assert length(ledger_rows(ctx)) == length(entries)
     end
 
     test "a ledger that is not the candidate's refuses the ingest, and nothing is written",

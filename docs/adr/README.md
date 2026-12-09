@@ -126,6 +126,12 @@ change its status in the same commit.
 | [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted, not built (2026-12-03) |
 | [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted, not built (2026-12-04) |
 | [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
+| [0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md) | UI elements for generated surfaces come from one permissive Lit foundation (default Vaadin core), chosen by probe; concepts are borrowed from OpenBridge and the enterprise systems | accepted, not built (2026-12-06) |
+| [0091](0091-a-work-surface-is-a-column-layout-declared-on-the-surface.md) | A work surface is a `layout` of two or three columns of existing components; five archetypes are compositions | accepted (2026-12-06) |
+| [0092](0092-attention-is-state-and-advice-is-not-command.md) | Attention is stateful records with a lifecycle, never toasts; advice is a recommendation beside a value, never a button | accepted, not built (2026-12-06) |
+| [0093](0093-charts-and-graphs-are-catalog-components.md) | Charts and graphs are catalog components: `:chart` (Observable Plot) now; the `graph` increment and process overlays later | accepted (2026-12-06), built in part: the chart component |
+| [0094](0094-generative-ui-stays-catalog-bound.md) | Generative UI stays catalog-bound: `AshA2ui.Dynamic` is the single path, the renderer owns adaptation | accepted, not built (2026-12-06) |
+| [0095](0095-every-table-shares-one-interaction-contract.md) | Every table shares one interaction contract in the admin catalog's `dataGrid`; hosts write none of it | accepted (2026-12-06), built in part: row 10's sort half next minor |
 
 Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress (amended 2026-12-03: machine translation ships provisionally and is reviewed through one queue): its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
@@ -238,3 +244,25 @@ agent evaluation with gated releases. The effects declaration and the invocation
 0055 and 0056 carry amendments of 2026-10-29: the coding-agent
 bridge's approval half moves onto the invocation while its sessions stay separate, ash_ai and req_llm are upgraded
 wherever needed, and the package's dependency tree allows one Phoenix edge (ash_ai -> ash_json_api -> phoenix).
+
+## UI foundations, 2026-12-06 (ADR 0090–0095)
+
+The six decisions behind the work-surface layer, recorded together with the
+research that produced them
+([0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md),
+[0091](0091-a-work-surface-is-a-column-layout-declared-on-the-surface.md),
+[0092](0092-attention-is-state-and-advice-is-not-command.md),
+[0093](0093-charts-and-graphs-are-catalog-components.md),
+[0094](0094-generative-ui-stays-catalog-bound.md),
+[0095](0095-every-table-shares-one-interaction-contract.md)):
+0090 keeps the stock element catalog — the foundation probe
+(`scripts/research/foundation_probe.mjs`) tested Vaadin core, IBM Carbon web
+components and SAP UI5 against the hard gates and none passed 1–4, so no
+external base is adopted; the probe is re-run for OpenBridge on 2027-05-11,
+when its current line converts from AGLP to Apache-2.0. 0091 makes a work
+surface a column layout declared on the surface, 0092 separates attention state
+from advice, 0093 makes charts catalog components (`:chart` is built; graph and
+process overlays are later), 0094 keeps generative UI catalog-bound, and 0095
+gives every table one interaction contract. 0091, 0093 and 0095 are built in
+`ash_a2ui` and adopted in the host; 0090, 0092 and 0094 are accepted, not
+built. Host adoption: #302; the probe and its verdict: #316.

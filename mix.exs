@@ -72,7 +72,7 @@ defmodule AshEnterprise.MixProject do
         # Bakes the ERTS into the release, so the runtime image needs no Erlang
         # installed and cannot drift from what the release was built against.
         include_erts: true,
-        steps: [:assemble, &copy_control_file/1, :tar]
+        steps: [:assemble, &copy_control_file/1, &copy_ontology_file/1, :tar]
       ]
     ]
   end
@@ -98,6 +98,29 @@ defmodule AshEnterprise.MixProject do
 
     File.mkdir_p!(Path.dirname(target))
     File.cp!("docs/controls.json", target)
+    release
+  end
+
+  # The ontology overlay is generated from the semantic manifest by
+  # `mix ash_enterprise.ontology.overlay` (a dev/test dependency, so the file is
+  # the carrier). A release has no docs directory, so it travels the same way
+  # the control file does: into the release's priv.
+  @doc false
+  def copy_ontology_file(%Mix.Release{} = release) do
+    vsn = release.applications |> Map.fetch!(:ash_enterprise) |> Keyword.fetch!(:vsn)
+
+    target =
+      Path.join([
+        release.path,
+        "lib",
+        "ash_enterprise-#{vsn}",
+        "priv",
+        "ontology",
+        "ontology.json"
+      ])
+
+    File.mkdir_p!(Path.dirname(target))
+    File.cp!("docs/ontology.json", target)
     release
   end
 
@@ -184,6 +207,11 @@ defmodule AshEnterprise.MixProject do
         {:ash_journeys, link: :markdown},
         {:ash_acceptance, link: :markdown},
         {:ash_versions, link: :markdown},
+        # The DSL framework under ash, pinned to the fork carrying the
+        # compile-time race fix (BLEEDING-EDGE section 1). Linked: its rules
+        # matter when writing a Spark extension or debugging DSL state — as
+        # the 3.40.0 adaptation showed — not day to day.
+        {:spark, link: :markdown},
         :phoenix,
         {:igniter, link: :markdown},
         {:reactor, link: :markdown},
@@ -203,7 +231,7 @@ defmodule AshEnterprise.MixProject do
           "ash-framework": [
             description:
               "Use when writing or modifying Ash resources, domains, actions, policies, or extensions.",
-            usage_rules: [:ash, ~r/^ash_/]
+            usage_rules: [:ash, :spark, ~r/^ash_/]
           ],
           "phoenix-web": [
             description: "Use when working on LiveViews, controllers, components, or the router.",
@@ -563,6 +591,13 @@ defmodule AshEnterprise.MixProject do
       {:assent, "~> 0.3.2", override: true},
       {:ash_postgres, "~> 2.0"},
       {:ash_phoenix, "~> 2.0"},
+      # The fix PR'd upstream as ash-project/spark#311: spark 2.7.11's
+      # compile-time DSL-state fast path races a domain's __before_compile__
+      # against its resources' open-to-loaded transition and fails the build
+      # with a misleading "is not a Spark DSL module". Back to Hex at the
+      # release carrying it; docs/BLEEDING-EDGE.md section 1 has the row.
+      {:spark,
+       github: "lukegalea/spark", ref: "c6c97582e09e428e2fc0eb5492f03caf250dac45", override: true},
       {:ash, "~> 3.34"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
       {:phoenix, "~> 1.8.9"},

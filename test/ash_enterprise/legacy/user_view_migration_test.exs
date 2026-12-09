@@ -67,6 +67,12 @@ defmodule AshEnterprise.Legacy.UserViewMigrationTest do
 
     run!(migration, :up)
 
+    # This migration is no longer the newest one: a later strangler migration replaced the ledger
+    # function it installs, and the suite starts from a database migrated to the newest version. The
+    # subject here is this migration's own view, tables and restore, not today's function, so replay
+    # the current layer's statements (all idempotent) before comparing.
+    replay_current_layer!()
+
     assert snapshot() == before
   end
 
@@ -83,6 +89,12 @@ defmodule AshEnterprise.Legacy.UserViewMigrationTest do
   end
 
   defp tables, do: ["strangler_observations", "strangler_receipts"]
+
+  defp replay_current_layer! do
+    for %{up: up} <- AshStrangler.Migration.statements(AshEnterprise.Legacy.User) do
+      Repo.query!(up)
+    end
+  end
 
   # `Code.require_file/1` returns the file's modules only the first time it loads it.
   defp migration_module do

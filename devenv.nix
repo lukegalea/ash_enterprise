@@ -78,6 +78,11 @@ in
     zlib
     graphviz # AshDiagram's Graphviz renderer (Mermaid renders client-side)
 
+    # Lean's toolchain manager, for the proofs under `test/laws/`. The toolchain
+    # itself is not pinned here: elan reads `lean-toolchain` from the repository, and
+    # `ELAN_HOME` below keeps the download beside this project's other state.
+    elan
+
     # `xmllint`, for DMN. `boxic_dmn` -- the engine under `ash_decisions` -- validates a DMN
     # document against the normative XSD by shelling out to it, so it is a *runtime*
     # dependency of the application and not a development convenience. Without it every model
@@ -113,6 +118,7 @@ in
   env = {
     MIX_HOME = "${stateDir}/mix";
     HEX_HOME = "${stateDir}/hex";
+    ELAN_HOME = "${stateDir}/elan";
 
     # MIX_ENV is deliberately NOT set. Exporting it pins the environment for
     # every mix invocation, so `mix test` runs in :dev -- config/test.exs is
@@ -151,7 +157,7 @@ in
   };
 
   enterShell = ''
-    mkdir -p "$MIX_HOME" "$HEX_HOME" "${stateDir}/erlang-history"
+    mkdir -p "$MIX_HOME" "$HEX_HOME" "$ELAN_HOME" "${stateDir}/erlang-history"
     export PATH="$MIX_HOME/bin:$MIX_HOME/escripts:$HEX_HOME/bin:$PATH"
 
     # Cap open files at 65536, soft AND hard.
@@ -382,30 +388,22 @@ in
   # ---------------------------------------------------------------------------
   # Git hooks
   # ---------------------------------------------------------------------------
-  # pre-commit runs hooks in a minimal environment that does NOT inherit the
-  # `env` block above. devenv's stock mix-format hook therefore cannot find the
-  # project-local HEX_HOME, and fails with a confusing
-  # "Could not find an SCM for dependency :ash_credo" -- mix is really telling
-  # you it has no Hex at all. So point the hook back at our state directory.
+  # The hook runs scripts/mix-format-hook.sh, which formats inside devenv (directly from a
+  # devenv shell, otherwise through `devenv shell` of the main checkout) in the checkout
+  # being committed, with that checkout's own deps/ and _build/. It skips, saying that
+  # formatting was NOT checked, only when devenv or deps/ is missing; an unformatted file, a
+  # failing `mix format` or one that does not finish in time refuses the commit.
   #
-  # MIX_BUILD_ROOT keeps the hook out of `_build/dev`. `mix format` evaluates
-  # mix.exs and loads the dependency load paths, which can (re)build into the
-  # project build tree. Left at the default `_build`, every hook run with the
-  # devenv-pinned Elixir invalidates the `_build/dev` tree built by the
-  # interactive toolchain -- and the next `mix compile` invalidates it right
-  # back: two compiler versions fighting over one build directory, so every
-  # commit and every compile pays a full rebuild. The hook gets its own tree
-  # (git-ignored via `/_build/`); it warms once and never touches `_build/dev`.
+  # It used to run the pinned `mix format` outside devenv, into a _build/hook tree of its own.
+  # That tree went stale when the lock moved and then failed to compile dependencies in
+  # fresh worktrees, and the run could hang on the build lock. Inside devenv the hook shares
+  # the toolchain and build with every other mix command, so there is no second tree. The
+  # entry is relative: the hook runner runs it from the root of the checkout being committed.
   git-hooks.hooks.mix-format = {
     enable = true;
     files = "\\.(ex|exs|heex)$";
     pass_filenames = true;
-    entry = toString (pkgs.writeShellScript "mix-format-hook" ''
-      export MIX_HOME="${stateDir}/mix"
-      export HEX_HOME="${stateDir}/hex"
-      export MIX_BUILD_ROOT="$PWD/_build/hook"
-      exec ${config.languages.elixir.package}/bin/mix format "$@"
-    '');
+    entry = "scripts/mix-format-hook.sh";
   };
 
   dotenv.enable = true; # .env carries OPENAI_API_KEY / ANTHROPIC_API_KEY etc.

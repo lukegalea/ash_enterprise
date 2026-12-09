@@ -90,7 +90,45 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     Enum.reject([team.name, team.description], &is_nil/1)
   end
 
+  # A match candidate is the pair its surface shows: the staged label, the
+  # two names, the emails, which side survived, the score, the matcher's
+  # explanation and the batch label. A name the surface projects that the
+  # candidate does not load (`review_stage` is one) contributes nothing.
+  defp record_data({_binding, %AshEnterprise.Mdm.MatchCandidate{} = candidate}) do
+    fields = [
+      :staged_label,
+      :staged_name,
+      :golden_name,
+      :name_survivor,
+      :staged_email,
+      :golden_email,
+      :email_survivor,
+      :score,
+      :explanation_text,
+      :staged_batch_label
+    ]
+
+    candidate = Ash.reload!(candidate, authorize?: false)
+
+    fields
+    |> Enum.flat_map(&pair_value(candidate, &1))
+  end
+
   defp record_data(_other), do: []
+
+  defp pair_value(candidate, field) do
+    case Ash.load(candidate, [field], authorize?: false) do
+      {:ok, loaded} -> loaded_value(loaded, field)
+      _not_loadable -> []
+    end
+  end
+
+  defp loaded_value(loaded, field) do
+    case Map.get(loaded, field) do
+      nil -> []
+      value -> [to_string(value)]
+    end
+  end
 
   defp team_names(%{__metadata__: %{journey_role: :tenant_admin}} = admin) do
     Team

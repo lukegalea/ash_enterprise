@@ -132,6 +132,10 @@ defmodule AshEnterprise.Execution.Run do
     change AshEnterprise.Execution.Changes.SealingScope, on: [:create]
     change AshEnterprise.Execution.Changes.ProcessOrigin, on: [:create]
 
+    # An eval or shadow run's bookkeeping says so on its audit event (ADR 0080):
+    # its own `mode`, never a caller's context.
+    change AshEnterprise.Platform.Changes.StampModeExecutionContext
+
     # A run that reaches a final state announces it to the processes waiting for it, in the
     # same transaction (`AshEnterprise.Execution.RunFinished`).
     change AshEnterprise.Execution.Changes.EmitRunFinished,

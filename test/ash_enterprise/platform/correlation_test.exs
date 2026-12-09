@@ -126,6 +126,22 @@ defmodule AshEnterprise.Platform.CorrelationTest do
       refute Map.has_key?(hd(events_for(bu)).metadata, "execution_context")
     end
 
+    test "an explicitly supplied context is stamped ahead of the live fallback", ctx do
+      for context <- [:scenario, :eval, :shadow, "shadow"] do
+        bu = create_bu_in("Explicit #{context}", ctx.org, %{execution_context: context})
+        [event] = events_for(bu)
+
+        assert event.metadata["execution_context"] == to_string(context)
+      end
+    end
+
+    test "an explicit context that is not one of the four stamps nothing, never live", ctx do
+      bu = create_bu_in("Explicit bad", ctx.org, %{execution_context: :sandbox})
+      [event] = events_for(bu)
+
+      refute Map.has_key?(event.metadata, "execution_context")
+    end
+
     test "a write that stamps a context of its own keeps it", ctx do
       bu =
         create_bu_in("Own", ctx.org, %{ash_events_metadata: %{"execution_context" => "scenario"}})

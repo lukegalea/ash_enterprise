@@ -84,6 +84,7 @@ defmodule AshEnterpriseWeb.A2ui.LineageUI do
       fields [
         :label,
         :state,
+        :execution_context,
         :first_event_at,
         :last_event_at,
         :job_count,
@@ -112,6 +113,7 @@ defmodule AshEnterpriseWeb.A2ui.LineageUI do
       fields [
         :label,
         :state,
+        :execution_context,
         :first_event_at,
         :last_event_at,
         :job_count,
@@ -164,6 +166,10 @@ defmodule AshEnterpriseWeb.A2ui.LineageUI do
 
     field :state do
       label "State"
+    end
+
+    field :execution_context do
+      label "Context"
     end
 
     field :first_event_at do

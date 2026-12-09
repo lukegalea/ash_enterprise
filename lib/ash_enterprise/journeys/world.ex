@@ -55,7 +55,7 @@ defmodule AshEnterprise.Journeys.World do
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
 
-  @kinds [:tenant_admin, :member]
+  @kinds [:tenant_admin, :member, :match_candidate]
   @organization "Example Corp"
 
   # What the `recipe_runner` must hold, at global depth, for a pack's steps to run: the
@@ -71,7 +71,14 @@ defmodule AshEnterprise.Journeys.World do
 
   # The people a criterion may name (`fixtures/0`). A journey may bind others; a
   # criterion naming one outside this list is refused when it compiles.
-  @fixtures [{:tenant_admin, "admin"}, {:member, "dana"}]
+  @fixtures [
+    {:tenant_admin, "admin"},
+    {:member, "dana"},
+    {:tenant_admin, "steward"},
+    {:match_candidate, "Cand 1"},
+    {:match_candidate, "Cand 2"},
+    {:match_candidate, "Cand 3"}
+  ]
 
   @doc "The name of the organization every journey's world seeds."
   @spec organization_name() :: String.t()
@@ -115,7 +122,28 @@ defmodule AshEnterprise.Journeys.World do
 
           {binding, {:member, name}} ->
             {binding, role(DemoData.ensure_user!(email(name), root, tenant, password()), :member)}
+
+          {binding, {:match_candidate, name}} ->
+            {binding, match_candidate(tenant, seeded.user, root, name)}
         end)
+
+      # A steward persona holds the Data Steward role: the verdict actions are
+      # person-gated, and the journey's steps run them as the steward.
+      if Enum.any?(bind, &match?({_, {:match_candidate, _}}, &1)) do
+        Seeder.ensure_data_steward_role(tenant, dry_run?: false)
+
+        role =
+          AshEnterprise.Security.Role
+          |> Ash.Query.filter(name == ^Seeder.data_steward_role())
+          |> Ash.read_one!(tenant: tenant, authorize?: false)
+
+        AshEnterprise.Security.UserRole
+        |> Ash.Changeset.for_create(:assign, %{user_id: seeded.user.id, role_id: role.id},
+          tenant: tenant,
+          authorize?: false
+        )
+        |> Ash.create!(tenant: tenant, authorize?: false)
+      end
 
       Enum.each(packs, &make_live!(&1, seeded.user, root, tenant))
       {:ok, bindings}
@@ -257,6 +285,18 @@ defmodule AshEnterprise.Journeys.World do
       nil -> raise "the pack installed no draft #{inspect(resource)} #{key}"
       draft -> draft
     end
+  end
+
+  # A review-banded candidate the journey's steps can open by name: the same
+  # seven production actions the browser fixture runs
+  # (`AshEnterprise.Mdm.TestSupport.staged_candidate!/4`), with the candidate's
+  # staged label carrying the bind name.
+  defp match_candidate(tenant, admin, _root, name) do
+    candidate =
+      DemoData.review_candidates(tenant, admin, 1, prefix: name)
+      |> List.first()
+
+    Ash.Resource.put_metadata(candidate, :journey_record, name)
   end
 
   defp role(user, kind), do: Ash.Resource.put_metadata(user, :journey_role, kind)

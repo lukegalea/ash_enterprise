@@ -152,7 +152,7 @@
  {
   "law": "11",
   "file": "ash_browser_tests/test/support/fixture/app.ex",
-  "text": "def handle_event(\"create\", _params, socket) do",
+  "text": "def handle_event(\"toggle_actions\", %{\"id\" => id}, socket) do",
   "reason": "A test fixture LiveView with no actors or policies to authorize against, only compiled in the package's test environment. Its span tree is what the suite asserts on."
  },
  {

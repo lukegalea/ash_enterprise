@@ -393,4 +393,106 @@ defmodule AshEnterprise.Platform.DemoData do
       )
       |> Ash.create!()
   end
+
+  @doc """
+  The steward queue's demo data: `count` review-banded match candidates, the
+  same seven production actions the browser fixture
+  (`AshEnterprise.Mdm.TestSupport.staged_candidate!/4`) performs, in the same
+  order, under `tenant:` and `authorize?: false` (a seeder is machinery, not a
+  person), returning the candidates oldest first. `opts[:prefix]` names the
+  first candidate's staged record; the rest number from it.
+  """
+  def review_candidates(tenant, admin, count, opts \\ []) when count >= 1 do
+    prefix = Keyword.get(opts, :prefix, "Cand")
+
+    mapping =
+      AshEnterprise.Mdm.Mapping
+      |> Ash.Changeset.for_create(:draft,
+        direction: :ingress,
+        source: "manual_csv",
+        stream: "acme_contacts",
+        target_resource: "AshEnterprise.Canonical.Person",
+        field_rules: person_field_rules(),
+        observed_schema: %{"Email" => %{}, "Full Name" => %{}}
+      )
+      |> Ash.create!(tenant: tenant, authorize?: false)
+
+    mapping =
+      mapping
+      |> Ash.Changeset.for_update(:validate, %{}, tenant: tenant, authorize?: false)
+      |> Ash.update!(tenant: tenant, authorize?: false)
+      |> Ash.reload!(tenant: tenant, authorize?: false)
+      |> Ash.Changeset.for_update(:activate, %{activation_note: "demo seeder"},
+        actor: admin,
+        tenant: tenant,
+        authorize?: false
+      )
+      |> Ash.update!(tenant: tenant, authorize?: false)
+
+    Enum.map(1..count, fn n ->
+      name = "#{prefix} #{n}"
+      email = "cand-#{n}-#{System.unique_integer([:positive])}@example.test"
+
+      golden =
+        AshEnterprise.Canonical.Person
+        |> Ash.Changeset.for_create(:upsert_from_source, %{
+          name: name <> " Existing",
+          email: nil,
+          owner_id: admin.id,
+          owning_business_unit_id: admin.owning_business_unit_id
+        })
+        |> Ash.create!(tenant: tenant, authorize?: false)
+
+      {:ok, source_record} =
+        AshEnterprise.Mdm.Landing.land_row(
+          tenant,
+          "acme_contacts",
+          %{"Full Name" => name, "Email" => email},
+          row_key: "cand-#{System.unique_integer([:positive])}"
+        )
+
+      batch =
+        AshEnterprise.Mdm.ImportBatch
+        |> Ash.Changeset.for_create(
+          :open,
+          %{mapping_id: mapping.id, source_slug: "acme_contacts"},
+          tenant: tenant,
+          authorize?: false
+        )
+        |> Ash.create!(tenant: tenant, authorize?: false)
+
+      staged =
+        AshEnterprise.Mdm.StagedRecord
+        |> Ash.Changeset.for_create(:stage, %{
+          batch_id: batch.id,
+          source_record_id: source_record.id,
+          mapped: %{"name" => name, "email" => email}
+        })
+        |> Ash.create!(tenant: tenant, authorize?: false)
+
+      AshEnterprise.Mdm.MatchCandidate
+      |> Ash.Changeset.for_create(:create, %{
+        staged_record_id: staged.id,
+        golden_resource: "AshEnterprise.Canonical.Person",
+        golden_id: golden.id,
+        score: Decimal.new("0.72"),
+        explanation: %{"rules" => [%{"rule" => "email_exact", "score" => "1.0"}]}
+      })
+      |> Ash.create!(tenant: tenant, authorize?: false)
+      |> then(fn candidate ->
+        candidate
+        |> Ash.Changeset.for_update(:update, %{band: :review}, tenant: tenant, authorize?: false)
+        |> Ash.update!(tenant: tenant, authorize?: false)
+      end)
+    end)
+  end
+
+  # The mapping's field rules for the demo queue: the same person rules the
+  # browser fixture drafts, written out so the seeder needs no test support.
+  defp person_field_rules do
+    [
+      %{"path" => "Email", "target" => "email", "op" => "trim", "args" => %{}},
+      %{"path" => "Full Name", "target" => "name", "op" => "identity", "args" => %{}}
+    ]
+  end
 end

@@ -435,7 +435,7 @@ defmodule AshBrowserTests.Forms do
     {conn, _state} = Settle.wait!(conn)
 
     expression = """
-    (() => {
+    (async () => {
       #{Browser.walker()}
       #{visible_js()}
       const scope = #{Jason.encode!(scope)}
@@ -444,13 +444,31 @@ defmodule AshBrowserTests.Forms do
         ? el
         : [el, ...(el.shadowRoot ? [el.shadowRoot] : [])].flatMap((root) => deep(root, "button, a"))[0]
       const scopes = scope === null ? [document] : deep(document, scope).filter(shown)
-      for (const root of scopes) {
+      const hunt = (root) => {
         const candidates = control === null ? [root] : deep(root, control)
         for (const el of candidates) {
           const target = control === null ? el : native(el) || el
           if (shown(target)) {
             target.click()
             return true
+          }
+        }
+        return false
+      }
+      for (const root of scopes) {
+        if (hunt(root)) return true
+      }
+      // A closed "More actions" menu draws nothing (contract row 3, and the
+      // compact band's single inline action): when the named control is
+      // missing inside a row scope, open the row's reveal and hunt again.
+      for (const root of scopes) {
+        const reveal = deep(root, '[data-a2ui-reveal="actions"]')[0]
+        if (reveal) {
+          const revealNative = native(reveal) || reveal
+          if (shown(revealNative)) {
+            revealNative.click()
+            await new Promise((done) => setTimeout(done, 60))
+            if (hunt(root)) return true
           }
         }
       }
