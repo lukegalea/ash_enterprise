@@ -22,8 +22,8 @@ defmodule AshEnterprise.Induction.MappingOps do
   """
 
   alias AshEnterprise.Induction.MappingOps.EnumerateOps
-  alias AshEnterprise.Induction.MappingOps.Space
   alias AshEnterprise.Induction.MappingOps.Scorer
+  alias AshEnterprise.Induction.MappingOps.Space
 
   @op_grid [
     {"identity", %{}},
