@@ -27,7 +27,16 @@ defmodule AshEnterprise.SurfacesTest do
 
       assert Enum.all?(
                surfaces,
-               &(&1.door in [:signed_in, :operator, :compliance, :lineage, :audit, :why, :guide])
+               &(&1.door in [
+                   :signed_in,
+                   :operator,
+                   :compliance,
+                   :lineage,
+                   :audit,
+                   :builder,
+                   :why,
+                   :guide
+                 ])
              )
     end
 
