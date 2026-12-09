@@ -1,6 +1,6 @@
 # ADR 0077 — A candidate is judged against recorded history
 
-- **Status:** accepted, not built (2026-11-18)
+- **Status:** accepted, built in part (2026-11-18): the kernel is built (`AshPaper` with `mix paper.impact`, `AshDecisions.Replay`, the impact resources and validations); the clinic-letter end-to-end path is not
 - **Date:** 2026-11-18
 - **Related:** [ADR 0067](0067-a-document-is-a-pure-function-of-recorded-inputs.md) (a document is a pure function of
   recorded inputs), [ADR 0068](0068-paper-separates-schema-layout-theme-and-wording.md) (the four axes, block

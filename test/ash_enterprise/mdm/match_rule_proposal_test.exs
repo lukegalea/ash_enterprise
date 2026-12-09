@@ -16,6 +16,8 @@ defmodule AshEnterprise.Mdm.MatchRuleProposalTest do
 
   use AshEnterprise.DataCase, async: false
 
+  require Ash.Query
+
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
   alias AshEnterprise.Mdm

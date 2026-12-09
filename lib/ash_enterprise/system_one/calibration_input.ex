@@ -56,7 +56,8 @@ defmodule AshEnterprise.SystemOne.CalibrationInput do
          {:ok, bytes} <- read(path),
          {:ok, doc} <- Jason.decode(bytes),
          :ok <- same_family(doc, family),
-         :ok <- own_questions(doc) do
+         :ok <- own_questions(doc),
+         :ok <- check_splits(doc) do
       {:ok, input(doc, bytes)}
     end
   end
@@ -74,8 +75,14 @@ defmodule AshEnterprise.SystemOne.CalibrationInput do
       {:error, reason} -> raise ArgumentError, inspect(reason)
     end
 
+    split_pairs =
+      case AshEnterprise.SystemOne.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
+        {:ok, %{pairs: split_pairs}} -> split_pairs
+        {:error, reason} -> raise ArgumentError, inspect(reason)
+      end
+
     kind = answer_kind(doc["answer_kind"])
-    pairs = Enum.map(doc["pairs"], &pair(kind, &1))
+    pairs = Enum.map(split_pairs, &pair(kind, &1))
 
     %{
       answer_kind: kind,
@@ -90,8 +97,23 @@ defmodule AshEnterprise.SystemOne.CalibrationInput do
       tenant: doc["tenant"],
       created_by: doc["created_by"],
       observations_digest: doc["observations_digest"],
-      n_per_class: n_per_class(pairs)
+      n_per_class: n_per_class(pairs),
+      split_manifest: split_manifest(doc)
     }
+  end
+
+  defp split_manifest(doc) do
+    case AshEnterprise.SystemOne.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
+      {:ok, %{manifest: manifest}} -> manifest
+      {:error, reason} -> raise ArgumentError, inspect(reason)
+    end
+  end
+
+  defp check_splits(doc) do
+    case AshEnterprise.SystemOne.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
+      {:ok, _partitioned} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   @doc """
@@ -110,6 +132,15 @@ defmodule AshEnterprise.SystemOne.CalibrationInput do
   @spec run_attrs(String.t(), map(), keyword()) :: map()
   def run_attrs(family, %{answer_kind: :noul} = input, opts \\ []) do
     metrics = AshJudgments.Calibration.Metrics.noul_metrics(input.pairs)
+
+    # Split metadata lives in metrics, never pass_bar: pass_bar_finding/1
+    # compares every pass_bar key against metrics numerically. DeriveRun
+    # hashes metrics, so the manifest is part of the run's record hash with
+    # no migration.
+    metrics =
+      if is_map(input[:split_manifest]),
+        do: Map.put(metrics, "splits", input.split_manifest),
+        else: metrics
 
     %{
       family: family,

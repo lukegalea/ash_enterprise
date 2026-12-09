@@ -2892,6 +2892,12 @@ _Generic tooling for building DSLs_
 
 [spark usage rules](deps/spark/usage-rules.md)
 <!-- spark-end -->
+<!-- ash_induction-start -->
+## ash_induction usage
+_ash_induction_
+
+[ash_induction usage rules](deps/ash_induction/usage-rules.md)
+<!-- ash_induction-end -->
 <!-- phoenix:ecto-start -->
 ## phoenix:ecto usage
 ## Ecto Guidelines

@@ -226,6 +226,10 @@ defmodule AshEnterprise.Mdm.MatchRuleProposal do
     create :propose do
       description "Proposes new match-rule weights from the steward verdicts, replayed over them."
       accept [:golden_resource]
+
+      # ADR 0047 §7: the proposal carries the verdict split (AshMdm.Tuning.Split
+      # under MatchReplay.split_options/0) — weights are learned on the tune set
+      # and the lift is reported on the held-out set. Nothing here decides.
       change AshEnterprise.Mdm.Changes.ProposeMatchRules
     end
 
