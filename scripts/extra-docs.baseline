@@ -35,3 +35,10 @@ documentation references module "mix compile.phoenix" but it is hidden	.claude/s
 documentation references module "mix phx.gen.auth.hashing_library" but it is hidden	.claude/skills/phoenix-web/SKILL.md
 documentation references module "mix phx.gen.auth.injector" but it is hidden	.claude/skills/phoenix-web/SKILL.md
 documentation references module "mix phx.gen.auth.migration" but it is hidden	.claude/skills/phoenix-web/SKILL.md
+
+# AGENTS.md, from the ash_induction usage-rules section (inlined by
+# usage_rules.sync). usage_rules builds every link as deps/<app>/usage-rules.md,
+# but ash_induction is a path dependency (ash_induction/ in this repository), so
+# no deps/ entry exists for the sync's link to point at. The fix is upstream:
+# the sync would have to use the dep's real :path. See docs/plans/ash-induction.md.
+documentation references file "deps/ash_induction/usage-rules.md" but it does not exist	AGENTS.md

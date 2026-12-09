@@ -1,0 +1,148 @@
+# The induction programme
+
+**Status: partly built (2026-12-08)** — see [ADR 0096](../adr/0096-symbolic-induction-produces-proposals.md).
+Built: the pure `ash_induction` kernel, Gate 0 (the four-way split discipline, in the host with an upstream
+extraction row), and Phase 0 (the `ash_rules` separator adapter with planted-rule recovery and exact evaluator
+parity). Planned: Phases 1–4. Deferred: Phase 5.
+
+This document specifies how the repository takes on symbolic induction — bounded search over a closed target IR
+that proposes candidate declarations from recorded evidence — without breaking the doctrine the platform already
+argued: models observe, declarations decide ([thesis 8](../manifesto/08-models-observe-declarations-decide.md)),
+learning produces proposals and only a person activates ([ADR 0047](../adr/0047-learning-produces-proposals.md)),
+a proposal is fenced, checked and remembered ([ADR 0079](../adr/0079-a-proposal-is-fenced-checked-and-remembered.md)),
+thresholds are earned on held-out data ([ADR 0041](../adr/0041-thresholds-are-dmn-earned-by-calibration.md)).
+
+## §1 The verified audit
+
+The research report this programme came from (a Perplexity deep-research on the AlexNot paper) was audited against
+the primary source and this tree on 2026-12-08. Six corrections, each verified in code:
+
+| # | The report said | The tree says |
+|---|---|---|
+| 1 | ADR 0047 is "accepted, not built" | Partly built: `AshMdm.Tuning` (Fellegi–Sunter weight learning), `AshEnterprise.Mdm.MatchReplay` (replay over steward verdicts), `AshJudgments.Calibration` (band-table proposals), four proposal resources. The index carries the dated correction. |
+| 2 | A 4-way split discipline exists to adopt | It existed only in prose. Built under this programme: `AshEnterprise.SystemOne.Splits`, enforced at `CalibrationInput`, `BandTablePublication` and `Mdm.MatchRuleProposal` — with an upstream extraction row in `docs/UPSTREAM-EXCEPTIONS.md`. |
+| 3 | Induction needs a new proposal state machine | ADR 0079 owns proposals; there are already four state machines. The kernel stays value-only; the host files proposals through its existing machinery. |
+| 4 | The rules IR is numeric ranges | `AshRules.Ir` is `:has`/`:neg` triple conjunctions, strict `===`, three-valued absence (`missing: false | :unknown | :no_fact`), clause-order short-circuiting (`AshRules.Evaluator.Set`). |
+| 5 | `ash_decisions` needs a reviewer-override resource | Verdicts already live in `ash_judgments` (`HumanVerdict`), `ash_mdm` (`StewardVerdict` via `MatchCandidate`) and `ash_compliance` (`PolicyOverride`). Nothing new is wanted. |
+| 6 | A calibrated Bayesian posterior is the win | `bayes_posterior.py` is a 60-line display-only Boltzmann softmax; its ablations show proposers carry most of the lift and ~half of the demonstration-exact programs fail held-out data. The kernel ships `calibrated?: false` and earns calibration only through ADR 0041's path. |
+
+Ported: the engine, not the ARC DSL. Of the repository's ~1 MB, the reusable core is `search_transform.py`,
+`score_transform.py`, `bayes_posterior.py` and the solver loop (~65 KB). Programs become terms in the target IR,
+run by the IR's own evaluator; the sandbox is the IR's checker, not stripped builtins.
+
+## §2 Gate 0 — the split discipline (built, host interim)
+
+The discipline: `optimise` (what a learner may touch), `calibration` (what a claim is earned on), `test`
+(held back), `audit` (drawn only by audit sampling) are disjoint by construction, and the disjointness travels
+with the artifacts.
+
+Built in the host, zero migrations:
+
+- `AshEnterprise.SystemOne.Splits` — deterministic salted SHA-256 draws (`assign_split/2`, never `:audit`),
+  set digests (`split_digest/1`), overlap refusal (`verify_disjoint/2`), eval-set document partition
+  (`partition_eval_pairs/2`: legacy passthrough, mixed-annotation refusal, optimise/calibration collision
+  refusal, empty-calibration refusal, a manifest with counts and hashes), and publication-time verification
+  (`verify_calibration_run/2`).
+- `SystemOne.CalibrationInput` partitions before mapping pairs; the manifest rides in `run_attrs` under
+  `metrics["splits"]` — never in `pass_bar`, which the package verifier compares numerically — and is hashed
+  into the run's record hash by the package's own derive change.
+- `SystemOne.BandTablePublication` folds `verify_calibration_run/2` findings into its existing
+  `{:error, {:not_verified, findings}}` refusal.
+- `Mdm.MatchRuleProposal.propose` gains `split_mode` and `held_out_ids`: the default stays the in-sample
+  diagnostic replay (byte-identical summary); `:deterministic_holdout` (or explicit ids) trains `AshMdm.Tuning`
+  on the optimise split only and replays only on the held-out verdicts through `MatchReplay.replay_split/5`,
+  which records both digests and counts on the proposal. `Mdm.Calculations.ReplayText` names the split to the
+  reviewer.
+
+**Upstream extraction (ADR 0070).** The general shape belongs in `ash_judgments`:
+
+- `Calibration.Fragment` and `Calibration.SampleFragment` gain an optional `split_manifest` map (schema v2:
+  `{"disjoint": bool, "calibration_split_hash": ..., "optimise_split_hash": ..., "test_split_hash": ...,
+  "audit_split_hash": ..., "counts": {...}}`) and `Calibration.verify/3` gains the disjointness and
+  collision findings this host's `Splits.verify_calibration_run/2` implements.
+- The eval-set JSON schema gains optional `"split"` per pair, optional document-level `"optimise_ids"`, and the
+  same refusals (`mixed_split_annotations`, `invalid_split`, `split_overlap`,
+  `optimise_calibration_hash_collision`, `empty_calibration_split`).
+- Host exit: `ash_judgments` ships it, this repo bumps the pin, deletes `Splits`'s seam wiring and removes the
+  `docs/UPSTREAM-EXCEPTIONS.md` row (remove by 2027-03-31).
+
+## §3 The kernel (built)
+
+`ash_induction` — a sparse package, zero dependencies, zero DB:
+
+- `AshInduction.Space` — one per target IR: `root/1`, `canonical_key/1`, `valid?/2`, `evaluate/3`, `complexity/2`
+  (a lower bound on every island score, so pruning is sound).
+- `AshInduction.Proposer` — bounded, pure, rng-threaded; a crash is recorded and the search continues.
+- `AshInduction.Scorer` — non-negative per-case costs; an optional structural distance feeds a second island.
+- `AshInduction.Search` — execution-guided evolution: per-generation proposer seeds derived from
+  `(seed, generation, proposer)`, deduplication by canonical key, complexity branch-and-bound across three
+  islands (total, structural, per-case), all-time elites for parents, early stop and an evaluation budget.
+  Deterministic in seed and options, identical across `concurrency`.
+- `AshInduction.Posterior` — log-sum-exp Boltzmann over the ranked top-k plus a synthetic out-of-model entry;
+  `predict_distribution/3` pools predictions and routes broken candidates to out-of-model;
+  `disagreement_entropy/1` orders a Phase 4 queue. `calibrated?` is always `false`.
+- `AshInduction.Bongard` — three-valued separator search over `:has`/`:neg` probes with the target evaluator's
+  exact semantics: strict `===`, absence by the schema's `missing`, clause-order conjunction (both orders scored
+  when unknowns can differ), a chance-level dummy so unseparable cohorts hand their mass to out-of-model.
+
+## §4 Phase 0 — the `ash_rules` separator (built)
+
+`AshEnterprise.Induction.RulesSeparator.explain_cohort/5` takes a `KycRules`-style bundle, admitted facts, and
+two cohorts; validates the facts through `AshRules.Facts.prepare/2`; searches; compiles every surviving
+separator into `AshRules.Ir.Predicate`s over a designated `subject` variable; validates them with
+`AshRules.Evaluator.Set.compile/2` (uncompilable candidates are dropped and counted); and returns IR predicates,
+compiled set plans, kernel counts and the posterior. `verify_parity/5` runs the evaluator's own membership and
+counts both cohorts.
+
+Proof: `test/ash_enterprise/induction/rules_separator_test.exs` — planted one-predicate (`:has`, `:neg` under
+`:no_fact`), two-predicate conjunction and unknown-absence cohorts recovered; every separator's counts equal
+`AshRules.Evaluator.Set`'s partition; `unknown` never folds into `in`/`out`; uncorrelated cohorts hand their
+mass to out-of-model; uncompilable candidates are counted. Roadmap: `q60`, item `ai-governance`.
+
+Pre-registered pass bar (met): recovery of all four planted separators with exact parity on synthetic cohorts
+over the real KYC fact schema. Kill criteria: a planted separator unrecovered, or any parity drift — the kernel
+or the adapter is wrong, and the phase stops.
+
+## §5 Phases 1–4 (planned, MDM-first)
+
+Each phase follows the same shape: one closed IR, one `Space`, a proposer catalog derived from the IR's own
+declared operations (Ash/Spark introspection, never string munging), the Gate 0 split on every learner, a
+pre-registered pass bar on synthetic fixtures before any real cohort, proposals filed through ADR 0079, and
+what-if checks on the ADR 0080 scenario twin.
+
+- **Phase 1 — `ash_mdm` (next).** Target: the 17 closed mapping operations and match-rule weights.
+  Space: mapping op + parameter assignments over source/target field pairs; the match-rule space extends the
+  existing `AshMdm.Tuning` output with structural variants (drop rule, add rule, split fuzzy rule). Split:
+  steward verdicts by `Splits.assign_split` (built). Pass bar: on synthetic steward verdicts over seeded
+  candidates, the learned mapping recovers the planted transformation with ≥ 0.95 precision on the held-out
+  split, and every proposal's `changed_pairs` replays honestly. Surface: `Mdm.Proposal` / `MappingProposal`
+  (ADR 0079 fragments).
+- **Phase 2 — `ash_decisions`.** Target: multi-column decision-table rows inside an immutable versioned DMN
+  bundle. Space: rows as term tuples over the table's declared inputs, checked by
+  `AshDecisions.Verification.DecisionTable` (region algebra: completeness and overlap are compile-time facts, so
+  an overlapping proposal is refused, not ranked). Split: judgment-ledger verdicts per question family.
+  Pass bar: recovers a planted table on synthetic inputs with zero overlap findings and calibration earned on
+  the held-out split through the existing `Calibration` path.
+- **Phase 3 — `ash_agent_tools`.** Target: project laws (`extra_laws` predicates over Elixir/HEEx source text)
+  and `Gate` questions. Space: the law registry's detector kinds (`:line`, `:mount`, `:window`, `:file`) with
+  pattern candidates over recorded hit/miss histories. Pass bar: a planted law recovered from a corpus of
+  flagged files with precision ≥ 0.9 on held-out files; proposals enter the same gated release flow as ADR 0058
+  evaluations. Wake/sleep: the "sleep" pass mines the rejection memory (ADR 0079) and the recorded hit ledger to
+  seed new proposer candidates; nothing trains on the live tree.
+- **Phase 4 — the disagreement queue.** When top candidates disagree about a subject (posterior entropy above a
+  calibrated threshold), the subject is queued for a person — a review queue, never a substitute for the random
+  audit sample (`m = 200` stands). Queue membership is advisory metadata on a proposal; it never gates a
+  compliance outcome and never reorders an ADR 0076 interview.
+
+**Phase 5 — deferred (out of core).** The ODE-dynamics variant needs numeric curve fitting outside pure Elixir's
+comfort zone; it stays a research tier behind its own adapter if it ever earns a caller. No option, field or
+callback is added to the kernel for it (ADR 0070's brake).
+
+## §6 Red lines (restated from ADR 0096)
+
+1. No induction on `ActorContext`, row grants, or compliance guards/projectors.
+2. No live verdict from a proposed rule; the scenario twin only (ADR 0080).
+3. No replacement of random audit sampling.
+4. No unasked predicates in interviews (ADR 0076).
+5. No `Code.eval`, no persisted AST, no wall-clock timeouts in the kernel.
+6. Probabilities are advisory until calibrated on a disjoint split (ADR 0041); `calibrated?` is `false` until then.

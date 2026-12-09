@@ -59,7 +59,8 @@ defmodule AshEnterprise.SystemOne.BandTablePublication do
   end
 
   defp verified_definition(ref, certification, run) do
-    with :ok <- Calibration.verify(ref, certification, run),
+    with :ok <- AshEnterprise.SystemOne.Splits.verify_calibration_run(run, certification),
+         :ok <- Calibration.verify(ref, certification, run),
          {:ok, draft} <- draft_definition(ref.definition_key) do
       {:ok, draft}
     else

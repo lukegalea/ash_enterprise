@@ -207,6 +207,9 @@ defmodule AshEnterprise.MixProject do
         {:ash_journeys, link: :markdown},
         {:ash_acceptance, link: :markdown},
         {:ash_versions, link: :markdown},
+        # Specialised: matters only when proposing candidate declarations from
+        # recorded evidence (ADR 0096) — a pure kernel, no Ash surface.
+        {:ash_induction, link: :markdown},
         :phoenix,
         {:igniter, link: :markdown},
         {:reactor, link: :markdown},
@@ -483,7 +486,7 @@ defmodule AshEnterprise.MixProject do
       {:ash_bpmn, github: "lukegalea/ash_bpmn"},
       {:ash_decisions, github: "lukegalea/ash_decisions"},
 
-      # --- The platform base (ADR 0087) ------------------------------------------
+      # --- The platform base (ADR 0096) ------------------------------------------
       # The base resource builder, the grant union's checks and policy set and the
       # actor context machinery. This application declares its base, system actors
       # and actor context through it, and keeps every concrete resource.
@@ -525,6 +528,11 @@ defmodule AshEnterprise.MixProject do
       {:opentelemetry_ecto, "~> 1.2"},
       # The runtime observability package this repository publishes (telemetry/).
       {:ash_enterprise_telemetry, path: "telemetry"},
+      # The symbolic-induction kernel this repository publishes (ash_induction/):
+      # zero-dependency, pure search over closed IRs. Path, like the telemetry
+      # package, because this repository is its home and Phase 0 (ADR 0096)
+      # consumes it from the host.
+      {:ash_induction, path: "ash_induction"},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is

@@ -347,4 +347,53 @@ defmodule AshEnterprise.Mdm.MatchReplayTest do
              } = Split.describe(MatchReplay.split_options())
     end
   end
+
+  # --- Gate 0: the disjoint held-out replay (ADR 0047 §7) ----------------------
+
+  defp id_verdicts(spec) do
+    for {{verdict, email, name}, i} <- Enum.with_index(spec) do
+      %{
+        id: "verdict-#{i}",
+        verdict: verdict,
+        explanation: explanation(email, name)
+      }
+    end
+  end
+
+  test "replay_split scores only the held-out split and records both digests" do
+    verdicts =
+      id_verdicts([{:match, "1", "1"}, {:match, "1", "0.5"}, {:non_match, "0", "1"}])
+
+    {optimise, held_out} = Enum.split(verdicts, 2)
+    after_rules = proposed(fixture())
+
+    assert {:ok, %{summary: summary}} =
+             MatchReplay.replay_split(@rules, after_rules, optimise, held_out, &band/1)
+
+    assert summary["split_mode"] == "disjoint_held_out"
+    assert summary["disjoint"] == true
+    assert summary["optimise_count"] == 2
+    assert summary["held_out_count"] == 1
+
+    assert summary["optimise_digest"] ==
+             AshEnterprise.SystemOne.Splits.split_digest(["verdict-0", "verdict-1"])
+
+    assert summary["held_out_digest"] ==
+             AshEnterprise.SystemOne.Splits.split_digest(["verdict-2"])
+
+    # The counts describe the held-out split only.
+    assert summary["verdicts"] == 1
+    assert summary["replayed"] == 1
+  end
+
+  test "replay_split refuses an overlap and an empty held-out split" do
+    verdicts = id_verdicts([{:match, "1", "1"}, {:non_match, "0", "0"}])
+    after_rules = proposed(fixture())
+
+    assert {:error, {:split_overlap, ["verdict-0", "verdict-1"]}} =
+             MatchReplay.replay_split(@rules, after_rules, verdicts, verdicts, &band/1)
+
+    assert {:error, :empty_held_out_split} =
+             MatchReplay.replay_split(@rules, after_rules, verdicts, [], &band/1)
+  end
 end
