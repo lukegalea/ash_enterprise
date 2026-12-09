@@ -186,3 +186,7 @@ and then does exactly what §5 prescribes, with its own corpora as the recorded 
 
 Red lines travel with the kernel (ADR 0096 §Decision 7): nothing induces on authorization or live compliance
 paths, nothing auto-adopts, and the activating person is the author of record.
+
+## Addendum — 2026-12-09: superseded from Phase 2 on
+
+PR #326 landed this plan's Phase 0 (the `ash_rules` separator), Gate 0 (the four-way split discipline) and Phase 1 (the `ash_mdm` mapping search and its disjoint held-out lift). The external review that started the programme then grew into **[the Ash Synthesis programme](ash-synthesis.md)**, which subsumes the remaining phases: what this plan called Phases 2–4 are re-staged there as the decision-table Space (S2), the harness's verified-transformation learning, and the disagreement queue, with the problem contract, the four separated records, the assurance ladder and the stopping rules made explicit. Phase 5 (dynamics discovery) stays deferred as before. Read that plan for what is next; this one stands as the audit and the record of what landed.
