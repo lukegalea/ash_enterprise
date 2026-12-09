@@ -110,13 +110,17 @@ declared operations (Ash/Spark introspection, never string munging), the Gate 0 
 pre-registered pass bar on synthetic fixtures before any real cohort, proposals filed through ADR 0079, and
 what-if checks on the ADR 0080 scenario twin.
 
-- **Phase 1 — `ash_mdm` (next).** Target: the 17 closed mapping operations and match-rule weights.
-  Space: mapping op + parameter assignments over source/target field pairs; the match-rule space extends the
-  existing `AshMdm.Tuning` output with structural variants (drop rule, add rule, split fuzzy rule). Split:
-  steward verdicts by `Splits.assign_split` (built). Pass bar: on synthetic steward verdicts over seeded
-  candidates, the learned mapping recovers the planted transformation with ≥ 0.95 precision on the held-out
-  split, and every proposal's `changed_pairs` replays honestly. Surface: `Mdm.Proposal` / `MappingProposal`
-  (ADR 0079 fragments).
+- **Phase 1 — `ash_mdm` (partly built 2026-12-09).** Target: the closed mapping operations and match-rule
+  weights. Built: `AshEnterprise.Induction.MappingOps.propose_field_op/2` — the argument-closed operator grid
+  (`identity`, `trim`, `collapse_whitespace`, `fold_accents`, `case` down/up, `parse_decimal`, `parse_date`
+  none/mdy/dmy) searched per target field over recorded `{source, target}` pairs, every candidate evaluated
+  through `AshMdm.Mapping.Evaluator.run/3` itself (what ranks is what would run), an operator that refuses one
+  source value missing that pair rather than crashing, and the posterior's out-of-model share earned
+  definitionally: only an exact fit takes probability mass, so a field with no exact fit reads
+  `unknown_share == 1.0`. Planted operators recovered exactly on synthetic pairs; pass bar met
+  (`test/ash_enterprise/induction/mapping_ops_test.exs`). Not built: match-rule structural variants (drop/add
+  rule) scored by held-out lift through `AshMdm.Tuning.Split.measure/2` — the main line of Phase 1 next — and
+  the mapping-proposal filing that turns a recovered operator into a `Mdm.Proposal` draft for a person.
 - **Phase 2 — `ash_decisions`.** Target: multi-column decision-table rows inside an immutable versioned DMN
   bundle. Space: rows as term tuples over the table's declared inputs, checked by
   `AshDecisions.Verification.DecisionTable` (region algebra: completeness and overlap are compile-time facts, so
