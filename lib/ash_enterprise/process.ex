@@ -18,8 +18,8 @@ defmodule AshEnterprise.Process do
   loader seam at start time. This application's baselines live in the platform
   organization, so a tenant that runs only baselines has nothing for a subscription to
   resolve: the dispatch records `:failed` with reason `:no_definition`. The cross-tenant
-  half of the story is served — by `Resolver` for explicit `start_instance` calls, and by
-  `DefinitionLoader` for pinned definitions at execution time — but **subscription starts
+  half of the story is served — by `DefinitionLoader.resolve/3` (over `Resolver`) for a start by key, and by
+  `DefinitionLoader.load/4` for pinned definitions at execution time — but **subscription starts
   resolve in-tenant only, and cross-tenant baseline divergence there is a documented gap
   pending a loader seam in the engine**. A tenant that wants an event-triggered process
   today publishes its own copy (fork the baseline, publish the draft); no speculative

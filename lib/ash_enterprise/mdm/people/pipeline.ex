@@ -593,22 +593,25 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
   # --- process side ------------------------------------------------------------
 
   # The same stewardship process an import's review candidate starts
-  # (`AshEnterprise.Mdm.BatchWorker`): resolved through the host resolver,
-  # absent when the tenant runs no steward-review baseline.
+  # (`AshEnterprise.Mdm.BatchWorker`): resolved through the host's definition
+  # loader, absent when the tenant runs no steward-review baseline.
   defp start_steward_review!(batch, candidate, tenant) do
-    case AshEnterprise.Process.Resolver.resolve(:process, "mdm.steward_review", tenant) do
-      {:ok, definition} ->
-        AshBpmn.start_instance!(AshEnterprise.Bpmn,
-          definition: definition,
-          subject: candidate,
-          actor: SystemActor.system(),
-          execution_context: :live,
-          tenant: tenant,
-          correlation_id: batch.correlation_id
-        )
-
-      {:error, _reason} ->
+    case AshBpmn.start_instance(AshEnterprise.Bpmn,
+           process: "mdm.steward_review",
+           subject: candidate,
+           actor: SystemActor.system(),
+           execution_context: :live,
+           tenant: tenant,
+           correlation_id: batch.correlation_id
+         ) do
+      {:ok, _instance} ->
         :ok
+
+      {:error, "no published definition found for process" <> _} ->
+        :ok
+
+      {:error, reason} ->
+        raise "cannot start mdm.steward_review: #{inspect(reason)}"
     end
   end
 

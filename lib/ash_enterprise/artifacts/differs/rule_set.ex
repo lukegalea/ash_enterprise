@@ -12,25 +12,13 @@ defmodule AshEnterprise.Artifacts.Differs.RuleSet do
   package's plain change maps into `AshVersions.Change`s.
   """
 
-  @behaviour AshVersions.Differ
-
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
-  alias AshVersions.Change
-
-  @impl true
-  def aspects do
-    [
+  use AshVersions.Differ.Wrapper,
+    diff: AshCompliance.RuleSet.Diff,
+    aspects: [
       layer: dgettext_noop("artifacts", "Layer"),
       rules: dgettext_noop("artifacts", "Rules"),
       facts: dgettext_noop("artifacts", "Facts")
     ]
-  end
-
-  @impl true
-  def diff(old, new, _opts) do
-    with {:ok, changes} <- AshCompliance.RuleSet.Diff.diff(old, new) do
-      {:ok, Enum.map(changes, &struct!(Change, &1))}
-    end
-  end
 end

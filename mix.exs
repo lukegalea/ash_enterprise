@@ -397,7 +397,10 @@ defmodule AshEnterprise.MixProject do
       {:ash_operations, github: "lukegalea/ash_operations"},
       # The version pages' framework (`AshEnterprise.Artifacts` is the host's registry over
       # `AshVersions.Registry`) and temporal history through as-of reads. mix.lock pins the SHA.
-      {:ash_versions, github: "lukegalea/ash_versions"},
+      {:ash_versions,
+       github: "lukegalea/ash_versions",
+       ref: "1534277676619c684de31675c28afbf4e7d5fa6f",
+       override: true},
       # ADR 0032: the greenmask config is generated from the `greenmask` blocks
       # the platform base enables on every resource. Metadata only, no runtime;
       # `mix ash_greenmask.gen.config --check` gates drift.
