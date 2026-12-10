@@ -2880,6 +2880,12 @@ _Acceptance criteria for Ash applications, declared in the vocabulary their jour
 
 [ash_acceptance usage rules](deps/ash_acceptance/usage-rules.md)
 <!-- ash_acceptance-end -->
+<!-- ash_ontology-start -->
+## ash_ontology usage
+_The ontology overlay: a generated, byte-stable description of one build's Ash resources — their backing, relations, actions and edges — plus the model map that reads it as rows._
+
+[ash_ontology usage rules](deps/ash_ontology/usage-rules.md)
+<!-- ash_ontology-end -->
 <!-- ash_versions-start -->
 ## ash_versions usage
 _Versions of Ash records: a registry of versioned artifacts with semantic diffs, and every version of a temporal record through as-of reads._

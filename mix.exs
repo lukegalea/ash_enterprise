@@ -102,7 +102,7 @@ defmodule AshEnterprise.MixProject do
   end
 
   # The ontology overlay is generated from the semantic manifest by
-  # `mix ash_enterprise.ontology.overlay` (a dev/test dependency, so the file is
+  # `mix ash_ontology.overlay` (a dev/test dependency, so the file is
   # the carrier). A release has no docs directory, so it travels the same way
   # the control file does: into the release's priv.
   @doc false
@@ -206,6 +206,7 @@ defmodule AshEnterprise.MixProject do
         {:ash_rules, link: :markdown},
         {:ash_journeys, link: :markdown},
         {:ash_acceptance, link: :markdown},
+        {:ash_ontology, link: :markdown},
         {:ash_versions, link: :markdown},
         # The DSL framework under ash, pinned to the fork carrying the
         # compile-time race fix (BLEEDING-EDGE section 1). Linked: its rules
@@ -311,6 +312,15 @@ defmodule AshEnterprise.MixProject do
       # {:salad_ui, "~> 1.0"},
 
       {:ash_credo, "~> 0.17", only: [:dev, :test], runtime: false},
+
+      # The ontology overlay and the model map (ADR 0081): the generator and the
+      # runtime reader are package code; this application declares the source.
+      # First-party, public on GitHub, not yet on Hex; pinned by ref until a
+      # release exists (BLEEDING-EDGE section 2).
+      {:ash_ontology,
+       github: "lukegalea/ash_ontology",
+       ref: "4691ce2b3d833bfa6486501a6a229d3402d77ce5",
+       override: true},
       {:ash_cloak, "~> 0.3"},
 
       # Read-only Ash introspection for coding agents, and the code subjects

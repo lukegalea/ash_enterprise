@@ -1,12 +1,12 @@
 {
-  "format": "ash_enterprise.ontology/1",
-  "note": "Generated from the compiled declarations by `mix ash_enterprise.ontology.overlay`; do not edit. It describes the code, names no deployment and attests nothing about a running system.",
+  "format": "ash_ontology/1",
+  "note": "Generated from the compiled declarations by `mix ash_ontology.overlay`; do not edit. It describes the code, names no deployment and attests nothing about a running system.",
   "generator": {
-    "name": "ash_enterprise",
+    "name": "ash_ontology",
     "version": "0.1.0"
   },
   "manifest_digest": "sha256:64277adfffd2d1cd61a76095ef33ad06f612cea5283dd5f3de678945c698fce0",
-  "digest": "sha256:5b3ece7f11a4ac1e32464478534e8b68990b98489237cfda7a41311faa335222",
+  "digest": "sha256:2e72f22793c860613bb604154ad0bb26fe64da57a6a5381b4726aded092ff165",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",

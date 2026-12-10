@@ -158,6 +158,10 @@ metadata:
 - [triggering_jobs_programmatically](references/ash_oban/triggering_jobs_programmatically.md)
 - [working_with_actors](references/ash_oban/working_with_actors.md)
 
+### ash_ontology
+
+- [ash_ontology](references/ash_ontology/ash_ontology.md)
+
 ### ash_open_lineage
 
 - [ash_open_lineage](references/ash_open_lineage/ash_open_lineage.md)
@@ -220,7 +224,7 @@ metadata:
 ## Searching Documentation
 
 ```sh
-mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acceptance -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_induction -p ash_journeys -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_open_lineage -p ash_operations -p ash_paper -p ash_phoenix -p ash_planning -p ash_platform -p ash_postgres -p ash_provenance -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler -p ash_versions
+mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acceptance -p ash_acp -p ash_admin -p ash_agent -p ash_agent_tools -p ash_ai -p ash_archival -p ash_authentication -p ash_authentication_phoenix -p ash_bpmn -p ash_cloak -p ash_compliance -p ash_credo -p ash_decisions -p ash_diagram -p ash_discrete_business_events -p ash_enterprise_telemetry -p ash_events -p ash_events_chain -p ash_evidence -p ash_graphql -p ash_greenmask -p ash_induction -p ash_journeys -p ash_json_api -p ash_judgments -p ash_mdm -p ash_money -p ash_oban -p ash_ontology -p ash_open_lineage -p ash_operations -p ash_paper -p ash_phoenix -p ash_planning -p ash_platform -p ash_postgres -p ash_provenance -p ash_rules -p ash_signatures -p ash_state_machine -p ash_strangler -p ash_versions
 ```
 
 ## Available Mix Tasks
@@ -342,6 +346,7 @@ mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acc
 - `mix ash_oban.set_default_module_names` - Set module names to their default values for triggers and scheduled actions
 - `mix ash_oban.set_default_module_names.docs`
 - `mix ash_oban.upgrade`
+- `mix ash_ontology.overlay` - Generate docs/ontology.json from the source's declarations and semantic manifest
 - `mix ash_operations.install` - Installs AshOperations: formatter entry and a commented provider example
 - `mix paper.impact` - Prints what a layout would change in the configured sample documents
 - `mix paper.lock` - Writes or checks the lock of schemas and layouts
