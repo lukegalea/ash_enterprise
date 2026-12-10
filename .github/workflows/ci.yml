@@ -288,7 +288,7 @@ jobs:
       # added or changed without regenerating it fails here, and an overlay
       # that drifted is a model map that disagrees with the code.
       - name: Check the ontology overlay is generated
-        run: mix ash_enterprise.ontology.overlay --check
+        run: mix ash_ontology.overlay --check
 
       # docs/adr/README.md indexes every ADR and each ADR carries its own
       # status. Same reasoning as the gates above: an index that can disagree
