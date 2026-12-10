@@ -244,7 +244,7 @@
       "adr": "0035",
       "declared": "direct",
       "only": null,
-      "ref": "97af71da645d946f78e383e214c8efed34709dc7",
+      "ref": "932c69e753c8310447594675ac27ac6dffe692dd",
       "version": "0.1.0",
       "stated_status": null,
       "maturity": "used-and-tested-here",
@@ -503,7 +503,7 @@
       "adr": "0063",
       "declared": "direct",
       "only": null,
-      "ref": "c9bc0820cfe473600d7b1c28e2c5f792c547c238",
+      "ref": "db6a3e598735fe753fca19410eb0c777aff3e061",
       "version": "0.1.0",
       "stated_status": null,
       "maturity": "used-and-tested-here",
@@ -517,6 +517,31 @@
       "hex_name": "free",
       "hex_path": "No git dependencies of its own.",
       "carry": "Its ADR is still proposed; the credential registry is the one built reference."
+    },
+    {
+      "name": "ash_operations_github",
+      "module": "AshOperationsGithub",
+      "repo": "https://github.com/lukegalea/ash_operations_github",
+      "purpose": "GitHub's declared operations for AshOperations: the REST API's OpenAPI document vendored and pinned by sha-256, one HTTP transport and a resource macro that injects the declarations.",
+      "used_for": "The forge branch-protection evidence producer's reads (AshEnterprise.Compliance.GithubApi).",
+      "adr": null,
+      "declared": "direct",
+      "only": null,
+      "ref": "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+      "version": "0.1.0",
+      "stated_status": null,
+      "maturity": "used-and-tested-here",
+      "battery": false,
+      "distribution": "git only",
+      "builds_on": [
+        "ash",
+        "ash_operations",
+        "spark",
+        "jason"
+      ],
+      "hex_name": "free",
+      "hex_path": "ash_operations, pinned by ref (the tuple spec this pack relies on).",
+      "carry": "Tracks the vendored spec's re-pin and the five read declarations, so a GitHub API change is one package update. The token stays the host's runtime secret."
     },
     {
       "name": "ash_paper",
@@ -716,7 +741,7 @@
       "module": "AshInduction",
       "repo": "https://github.com/lukegalea/ash_enterprise/tree/main/ash_induction",
       "purpose": "Deterministic symbolic induction for Ash applications: bounded search over a closed target IR that proposes candidate declarations from recorded evidence, ranked with an explicit out-of-model share.",
-      "used_for": "The Phase 0 separator search (ADR 0096): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides — persisted proposals stay in the host's ADR 0079 machinery.",
+      "used_for": "The Phase 0 separator search (ADR 0096): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides \u2014 persisted proposals stay in the host's ADR 0079 machinery.",
       "adr": "0096",
       "declared": "path",
       "only": null,
@@ -766,7 +791,7 @@
       "ref": "763d042fcde7c9789b0b910e4741cab9667ed21b",
       "declared": "direct",
       "override": true,
-      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus the no_rollback fix (a data layer's no_rollback error reaches the caller instead of crashing the action wrapper) and the seeder section — a bulk-upsert seed path whose generated action is ignored by the event log.",
+      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus the no_rollback fix (a data layer's no_rollback error reaches the caller instead of crashing the action wrapper) and the seeder section \u2014 a bulk-upsert seed path whose generated action is ignored by the event log.",
       "path_back": "Propose the no_rollback fix upstream; when a release carries both, point every declaring package at Hex and drop the override."
     },
     {

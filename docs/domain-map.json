@@ -1582,7 +1582,7 @@
       "context": [
         "integration"
       ],
-      "role": "GitHub's declared operations pack: vendored spec, transport, resource macro."
+      "role": "The forge's declared operations pack: vendored spec, transport, resource macro."
     },
     {
       "package": "ash_discrete_business_events",
