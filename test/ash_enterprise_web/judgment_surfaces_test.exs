@@ -26,6 +26,7 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
   alias AshEnterprise.Platform.AutomationPrincipal
   alias AshEnterprise.Platform.Correlation
   alias AshEnterprise.Platform.Seeder
+  alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
@@ -1049,7 +1050,7 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
 
     # Administrator does not imply the Judgment certifier role: the tenant's
     # administrator is given it, as a person would be.
-    assign_role!(organization.id, admin, Seeder.judgment_certifier_role())
+    assign_role!(organization.id, admin, StarterRoles.fetch!(:judgment_certifier).name)
 
     %{
       org: organization.id,
@@ -1097,7 +1098,7 @@ defmodule AshEnterpriseWeb.JudgmentSurfacesTest do
   # A person who holds the Judgment certifier role and nothing else.
   defp certifier!(ctx) do
     member = reader!(ctx)
-    assign_role!(ctx.org, member.user, Seeder.judgment_certifier_role())
+    assign_role!(ctx.org, member.user, StarterRoles.fetch!(:judgment_certifier).name)
 
     %{
       member

@@ -36,11 +36,11 @@ defmodule AshEnterpriseWeb.E2E.MdmStewardWorkSurfaceTest do
     admin = DailyFixtures.tenant!()
     org = admin.tenant
 
-    AshEnterprise.Platform.Seeder.ensure_data_steward_role(org, dry_run?: false)
+    AshEnterprise.Platform.Seeder.ensure_role(org, :data_steward, dry_run?: false)
 
     role =
       AshEnterprise.Security.Role
-      |> Ash.Query.filter(name == ^AshEnterprise.Platform.Seeder.data_steward_role())
+      |> Ash.Query.filter(name == ^AshEnterprise.Platform.StarterRoles.fetch!(:data_steward).name)
       |> Ash.read_one!(tenant: org, authorize?: false)
 
     AshEnterprise.Security.UserRole

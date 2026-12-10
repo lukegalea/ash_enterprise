@@ -31,7 +31,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Bpmn.{Definition, HumanTask, Instance}
   alias AshEnterprise.Mdm.{ImportBatch, MatchCandidate}
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
   alias AshEnterpriseWeb.A2ui.{ApprovalsUI, MdmStewardUI, TaskBoardUI}
@@ -102,7 +102,7 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
 
     role =
       Security.Role
-      |> Ash.Query.filter(name == ^Seeder.data_steward_role())
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:data_steward).name)
       |> Ash.read_one!(actor: SystemActor.seed(), tenant: org)
 
     Security.UserRole

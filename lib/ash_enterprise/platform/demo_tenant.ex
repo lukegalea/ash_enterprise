@@ -37,7 +37,7 @@ defmodule AshEnterprise.Platform.DemoTenant do
   alias AshEnterprise.Mdm.DemoData, as: MdmData
   alias AshEnterprise.Mdm.WhyDemoData, as: MdmWhyData
   alias AshEnterprise.Planning.DemoData, as: PlanningData
-  alias AshEnterprise.Platform.{DemoData, Seeder, SystemActor}
+  alias AshEnterprise.Platform.{DemoData, Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Provenance.DemoData, as: ProvenanceData
   alias AshEnterprise.Security
   alias AshEnterprise.Showcase.Search
@@ -215,7 +215,7 @@ defmodule AshEnterprise.Platform.DemoTenant do
 
     role =
       Security.Role
-      |> Ash.Query.filter(name == ^Seeder.builder_role())
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:builder).name)
       |> Ash.read_one!(actor: actor, tenant: tenant)
 
     user =
