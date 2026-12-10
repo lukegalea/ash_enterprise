@@ -352,9 +352,9 @@ config :ash_enterprise, AshEnterprise.Compliance.FreshnessSweepWorker,
 
 # CC8.1's repository-settings sweep (`AshEnterprise.Compliance.RepositorySettingsWorker`),
 # daily: a no-op until a deployment enables it and names its repositories. Evidence is
-# recorded for every organization (the freshness sweep's enumeration);
-# `min_approvals`/`compensating_control` are the producer's
-# (`AshEnterprise.Compliance.RepositorySettings`). The forge's token is
+# recorded through `AshCompliance.Evidence.Runner` over the package producer
+# (`AshCompliance.Evidence.Producers.GithubBranchProtection`);
+# `min_approvals`/`compensating_control` are the producer's config. The forge's token is
 # `EVIDENCE_GITHUB_TOKEN` (`config/runtime.exs`), never compiled in.
 config :ash_enterprise, AshEnterprise.Compliance.RepositorySettingsWorker,
   enabled: false,
