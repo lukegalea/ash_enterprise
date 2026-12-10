@@ -9,8 +9,8 @@ defmodule AshEnterpriseWeb.SurfaceDoorTest do
   use AshEnterprise.DataCase, async: false
 
   alias AshEnterprise.Flags
-  alias AshEnterprise.Surfaces.Surface
   alias AshEnterprise.Surfaces.Doors
+  alias AshEnterprise.Surfaces.Surface
   alias AshEnterprise.Test.DailyFixtures
 
   # The model map surface the registry does not declare yet: its door, its
@@ -67,8 +67,8 @@ defmodule AshEnterpriseWeb.SurfaceDoorTest do
       assert Doors.closed(:model_map, @model_map) == :no_route
 
       assert %{plug_status: 404} =
-               assert_raise(AshEnterpriseWeb.SurfaceDoor.NoRoute, fn ->
-                 raise AshEnterpriseWeb.SurfaceDoor.NoRoute
+               assert_raise(AshEnterpriseWeb.SurfaceDoor.Unrouted, fn ->
+                 raise AshEnterpriseWeb.SurfaceDoor.Unrouted
                end)
     end
   end

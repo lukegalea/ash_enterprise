@@ -482,7 +482,7 @@ defmodule AshEnterprise.Platform.Seeder do
 
   @doc """
   Makes sure `tenant` has the starter role `recipe_or_key` — a
-  `AshEnterprise.Platform.StarterRoles.recipe/0` or a key like `:data_steward`
+  `t:AshEnterprise.Platform.StarterRoles.recipe/0` or a key like `:data_steward`
   (`AshEnterprise.Platform.StarterRoles.fetch!/1`) — holding the recipe's
   grants, each at the widest depth its privilege allows (`:basic` on Person,
   which is owner-only).
@@ -580,7 +580,7 @@ defmodule AshEnterprise.Platform.Seeder do
   `scoping_business_unit_id` (default the role's `owning_business_unit_id`).
 
   `role_or_recipe` is a starter role's key (`:data_steward`), a
-  `AshEnterprise.Platform.StarterRoles.recipe/0`, a role's name in the tenant,
+  `t:AshEnterprise.Platform.StarterRoles.recipe/0`, a role's name in the tenant,
   or a `Security.Role` read earlier, used as is. Options: `:tenant`
   (required), `:actor` (default `SystemActor.seed/0`),
   `:scoping_business_unit_id`.

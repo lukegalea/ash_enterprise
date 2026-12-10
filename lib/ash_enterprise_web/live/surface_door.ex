@@ -20,7 +20,7 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
   A closed door halts the mount and sends the person to the launcher with a
   flash naming who the surface is for. A closed door that has no route for
   whoever knocked (`AshEnterprise.Surfaces.Doors.closed/2` answers
-  `:no_route`) raises `NoRoute`: the page answers 404, as if it were not
+  `:no_route`) raises `Unrouted`: the page answers 404, as if it were not
   there. Behind an open door the surface still
   reads as the actor; the door decides nothing the policies do not, it only
   explains an empty page before it happens. ACP checks the same predicate
@@ -36,7 +36,7 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
   alias AshEnterprise.Surfaces.Doors
   alias AshEnterpriseWeb.SessionContext
 
-  defmodule NoRoute do
+  defmodule Unrouted do
     @moduledoc """
     A surface whose door is closed to the person asking and that has no route
     for them: the page answers as if it were not there.
@@ -71,7 +71,7 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
   defp closed(socket, surface) do
     case Doors.closed(surface.door, surface) do
       :no_route ->
-        raise NoRoute
+        raise Unrouted
 
       {:redirect, path, message} ->
         {:halt,
