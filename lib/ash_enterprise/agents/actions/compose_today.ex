@@ -20,10 +20,10 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
   `AshEnterprise.Process.Resolver.resolve/3` — the host's answer to "which
   `morning.brief` does this tenant run": its own bound copy if it has
   diverged, otherwise the platform baseline (`mix ash_enterprise.bpmn.publish`).
-  The resolved definition is handed to `AshBpmn.start_instance/2` directly,
-  and `AshEnterprise.Process.DefinitionLoader` finds it in the platform
-  organization while the instance runs. A tenant therefore needs nothing
-  provisioned to run the baseline. (The event-triggered lane cannot do this
+  `AshBpmn.start_instance/2` starts it by key, and
+  `AshEnterprise.Process.DefinitionLoader` resolves the key and finds the
+  definition in the platform organization while the instance runs. A tenant
+  therefore needs nothing provisioned to run the baseline. (The event-triggered lane cannot do this
   yet — see `AshEnterprise.Process` — which is why this is an explicit start
   and not a subscription.)
 
@@ -51,7 +51,6 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
 
   alias AshEnterprise.Agents.{MorningBrief, Today}
   alias AshEnterprise.Platform.LocalTime
-  alias AshEnterprise.Process.Resolver
 
   @process "morning.brief"
 
@@ -79,11 +78,11 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
   def existing(_date, _no_actor, _opts), do: {:ok, nil}
 
   defp compose(date, context, opts) do
-    with {:ok, definition} <- definition(context.tenant),
+    with :ok <- tenant(context.tenant),
          {:ok, brief} <- MorningBrief.start_for_date(date, opts),
          {:ok, _instance} <-
            AshBpmn.start_instance(AshEnterprise.Bpmn,
-             definition: definition,
+             process: @process,
              subject: brief,
              actor: context.actor,
              execution_context: :live,
@@ -95,19 +94,8 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
     end
   end
 
-  defp definition(nil), do: {:error, "a morning brief needs a tenant"}
-
-  defp definition(tenant) do
-    case Resolver.resolve(:process, @process, tenant) do
-      {:ok, definition} ->
-        {:ok, definition}
-
-      {:error, reason} ->
-        {:error,
-         "no published #{@process} process for this tenant (#{inspect(reason)}) — " <>
-           "run `mix ash_enterprise.bpmn.publish`"}
-    end
-  end
+  defp tenant(nil), do: {:error, "a morning brief needs a tenant"}
+  defp tenant(_tenant), do: :ok
 
   defp already(brief) do
     "You already have a morning brief for #{LocalTime.day(brief.brief_date)} " <>

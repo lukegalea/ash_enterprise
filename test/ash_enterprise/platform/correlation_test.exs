@@ -135,6 +135,26 @@ defmodule AshEnterprise.Platform.CorrelationTest do
       end
     end
 
+    test "an explicit scenario context wins over a live step and over the live default", ctx do
+      stepped =
+        create_bu_in("Scenario step", ctx.org, %{
+          execution_context: :scenario,
+          ash_bpmn: %{execution_context: :live}
+        })
+
+      assert hd(events_for(stepped)).metadata["execution_context"] == "scenario"
+
+      # A nil value is not a stamp: the write reads as the step's, or live when it is no step's.
+      for {name, context, expected} <- [
+            {"nil live", %{execution_context: nil}, "live"},
+            {"nil step", %{execution_context: nil, ash_bpmn: %{execution_context: :eval}}, "eval"}
+          ] do
+        bu = create_bu_in("Explicit #{name}", ctx.org, context)
+
+        assert hd(events_for(bu)).metadata["execution_context"] == expected
+      end
+    end
+
     test "an explicit context that is not one of the four stamps nothing, never live", ctx do
       bu = create_bu_in("Explicit bad", ctx.org, %{execution_context: :sandbox})
       [event] = events_for(bu)

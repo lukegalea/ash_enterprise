@@ -60,7 +60,7 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
       |> put_tenant(changeset.tenant)
       |> put_invocation(changeset.context)
       |> put_trigger_depth(changeset.context, changeset.tenant)
-      |> put_execution_context(changeset.context)
+      |> stamp_execution_context(changeset.context)
       |> Map.merge(existing)
 
     changeset
@@ -121,30 +121,30 @@ defmodule AshEnterprise.Platform.Changes.StampCorrelation do
 
   defp put_trigger_depth(metadata, _context, _tenant), do: metadata
 
-  # An explicit context a bookkeeping write supplies from its row's own mode (an agent run, an
-  # invocation, a suite run) is read before the process-step and live readings. A value that
-  # is not one of the four stamps nothing: a known non-live is never raised to live.
-  defp put_execution_context(metadata, %{execution_context: value}) when not is_nil(value) do
-    case AshBpmn.ExecutionContext.cast(value) do
-      {:ok, context} -> Map.put(metadata, "execution_context", Atom.to_string(context))
-      {:error, _problem} -> metadata
+  # The context a write runs in, read through `AshBpmn.ExecutionContext.from_context/1`: an
+  # explicit one a bookkeeping write supplies from its row's own mode (an agent run, an
+  # invocation, a suite run) first, then the one a process step's instance runs in, and live for
+  # anything else, which is this application's own action. A value that is not one of the four
+  # stamps nothing, and so does a process step whose context is missing: a known non-live is
+  # never raised to live by being unreadable, and the audit explainer reads a missing stamp as
+  # "not recorded" (ADR 0080).
+  defp stamp_execution_context(metadata, context) do
+    case execution_context(context) do
+      {:ok, execution_context} ->
+        Map.put(metadata, "execution_context", Atom.to_string(execution_context))
+
+      {:error, _problem} ->
+        metadata
     end
   end
 
-  # A write a process step makes carries the context its instance runs in, so a subscription
-  # never starts a live process from a scenario's write. A step whose context is missing or not
-  # one of the four is stamped with nothing, which reads as "not recorded": it is never made
-  # live by being unreadable. Anything that is not a process step is this application's own
-  # action, which is live work.
-  defp put_execution_context(metadata, %{ash_bpmn: %{} = bpmn}) do
-    case AshBpmn.ExecutionContext.cast(Map.get(bpmn, :execution_context)) do
-      {:ok, context} -> Map.put(metadata, "execution_context", Atom.to_string(context))
-      {:error, _problem} -> metadata
+  defp execution_context(context) do
+    case {AshBpmn.ExecutionContext.from_context(context), context} do
+      {{:error, :missing}, %{ash_bpmn: %{} = step}} -> AshBpmn.ExecutionContext.from_context(step)
+      {{:error, :missing}, _context} -> {:ok, :live}
+      {result, _context} -> result
     end
   end
-
-  defp put_execution_context(metadata, _context),
-    do: Map.put(metadata, "execution_context", "live")
 
   # Temporal safety (AST-149, the earlier audit's judgment carried to the
   # SystemOne facts host): pure changeset-context plumbing — the
