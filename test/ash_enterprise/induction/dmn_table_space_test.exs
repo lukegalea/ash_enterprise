@@ -119,6 +119,11 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
       context: context,
       max_generations: opts[:generations] || 60,
       max_evaluations: opts[:evaluations] || 16_000,
+      # The chained fix needs several non-improving generations to assemble;
+      # two plateau rounds would starve most seed trajectories (and the
+      # trajectory itself is seed-derivation-sensitive across OTP builds,
+      # since proposer seeds hash through phash2). The budget is data.
+      early_stop_rounds: 25,
       seed: opts[:seed] || 7
     )
   end
