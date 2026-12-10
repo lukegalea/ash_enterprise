@@ -1809,6 +1809,13 @@
         "quality"
       ],
       "role": "Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change)."
+    },
+    {
+      "package": "ash_ontology",
+      "repo": "lukegalea/ash_ontology",
+      "kind": "package",
+      "context": [],
+      "role": "The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081)."
     }
   ],
   "adopted": [
