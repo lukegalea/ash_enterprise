@@ -308,9 +308,9 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
       baseline_rule_count: DmnTableSpace.rule_count(broken, @decision)
     }
 
+    # early_stop_rounds widened: the chained fix needs several
+    # non-improving generations to assemble (see dmn_table_space_test).
     {:ok, result} =
-      # early_stop_rounds widened: the chained fix needs several
-      # non-improving generations to assemble (see dmn_table_space_test).
       Search.run(DmnTableSpace, [Proposers], Scorer, cases,
         context: context,
         max_generations: 60,
