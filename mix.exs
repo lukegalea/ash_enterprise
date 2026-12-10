@@ -454,12 +454,15 @@ defmodule AshEnterprise.MixProject do
       # --- The evidence pipeline substrate (System One adjudication) -----------
       # Document versions, addressed atoms, candidate sets, packets and the
       # assertion fragment the adjudication orchestrator composes (AST-51a;
-      # pinned to main at fe056c7). Same 0.x first-party declaration as
-      # ash_judgments: package-owned records, host-owned orchestration — the
-      # orchestrator (AST-152) is this application's code, the records are
-      # the package's. The package never calls an instrument; this host
-      # supplies the judge actions and the embeddings.
-      {:ash_evidence, github: "lukegalea/ash_evidence", branch: "main"},
+      # pinned by ref, docs/BLEEDING-EDGE.md section 2). Same 0.x first-party
+      # declaration as ash_judgments: package-owned records, host-owned
+      # orchestration — the orchestrator (AST-152) is this application's code,
+      # the records are the package's. The package never calls an instrument;
+      # this host supplies the judge actions and the embeddings.
+      {:ash_evidence,
+       github: "lukegalea/ash_evidence",
+       ref: "db993068bd107384373d98542598d9aff4056683",
+       override: true},
       # The value-explanation contract (ADR 0078): addresses, PROV-DM steps, typed gaps.
       # ash_judgments and ash_evidence depend on it; declared here so the host pins one source.
       {:ash_provenance, github: "lukegalea/ash_provenance"},
