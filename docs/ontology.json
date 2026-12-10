@@ -5,8 +5,8 @@
     "name": "ash_enterprise",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:f709a7a0a9afbd9111483049d3151402f6e2a662b20373dc50d3df8c36005c55",
-  "digest": "sha256:8d6103fdaaf9a9b6baab80b09a3c1bd6e4be676b3bac96d097f4472ba8f60db8",
+  "manifest_digest": "sha256:64277adfffd2d1cd61a76095ef33ad06f612cea5283dd5f3de678945c698fce0",
+  "digest": "sha256:5b3ece7f11a4ac1e32464478534e8b68990b98489237cfda7a41311faa335222",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -10993,6 +10993,45 @@
         {
           "name": "record",
           "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.DmnTableProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_dmn_table_proposals"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "activate",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "propose",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "reject",
+          "action_type": "update",
           "primary": false,
           "consequence": "mutation"
         }

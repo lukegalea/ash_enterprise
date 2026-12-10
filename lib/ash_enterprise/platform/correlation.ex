@@ -132,13 +132,6 @@ defmodule AshEnterprise.Platform.Correlation do
     id
   end
 
-  @doc false
-  def increment_depth do
-    current = Process.get(@key) || %{id: Ash.UUID.generate(), depth: 0}
-    Process.put(@key, %{current | depth: current.depth + 1})
-    current.depth + 1
-  end
-
   @doc """
   The metadata stamped onto every audit event.
 

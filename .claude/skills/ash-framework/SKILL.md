@@ -155,6 +155,7 @@ metadata:
 - [multi_tenancy_support](references/ash_oban/multi_tenancy_support.md)
 - [scheduled_actions](references/ash_oban/scheduled_actions.md)
 - [setting_up_ash_oban](references/ash_oban/setting_up_ash_oban.md)
+- [signals](references/ash_oban/signals.md)
 - [triggering_jobs_programmatically](references/ash_oban/triggering_jobs_programmatically.md)
 - [working_with_actors](references/ash_oban/working_with_actors.md)
 
