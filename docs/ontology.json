@@ -5,8 +5,8 @@
     "name": "ash_enterprise",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:3d99a2da0ab68126540a89b07927782e9b8319ec66be343d02815335552a896b",
-  "digest": "sha256:247074c7372580dfd5b59b3b39b45ac3f9940be8e4eaf724984c5e920177b798",
+  "manifest_digest": "sha256:cde12f0c22cdbecaf66ac8348410d0d6d10fae6ca095d1c47c75906a4a6fe66b",
+  "digest": "sha256:deff297b373cb99f52e52a4689cccd4bfcad27c929f38455fbf3c9061062dbee",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -4724,42 +4724,6 @@
         },
         {
           "name": "replay",
-          "action_type": "action",
-          "primary": false
-        }
-      ],
-      "relationships": []
-    },
-    {
-      "module": "AshEnterprise.Compliance.GithubApi",
-      "domain": "AshEnterprise.Compliance",
-      "kind": "owned",
-      "phase": null,
-      "relation": null,
-      "hops": [],
-      "actions": [
-        {
-          "name": "get_branch_protection",
-          "action_type": "action",
-          "primary": false
-        },
-        {
-          "name": "get_organization_ruleset",
-          "action_type": "action",
-          "primary": false
-        },
-        {
-          "name": "get_repository",
-          "action_type": "action",
-          "primary": false
-        },
-        {
-          "name": "get_repository_ruleset",
-          "action_type": "action",
-          "primary": false
-        },
-        {
-          "name": "list_branch_rules",
           "action_type": "action",
           "primary": false
         }

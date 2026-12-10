@@ -329,6 +329,17 @@ config :ash_enterprise, AshEnterprise.Lineage.Store,
 
 config :ash_enterprise, AshEnterprise.Lineage.Retention, days: 14
 
+# The agent runs' OpenLineage events (`AshAgent.OpenLineage`, off by default there
+# too): on, every agent run — delegated child runs included — reaches the lineage
+# store, the Mermaid view and the Cytoscape DAG through
+# `AshEnterprise.Lineage.AgentEmitter`.
+agent_open_lineage = Application.get_env(:ash_enterprise, :agent_open_lineage, false)
+config :ash_enterprise, :agent_open_lineage, agent_open_lineage
+
+if agent_open_lineage do
+  config :ash_agent, :open_lineage, AshEnterprise.Lineage.AgentEmitter
+end
+
 # Evidence retention (ADR 0024, `AshEnterprise.Audit.Retention`): audit events and evidence
 # artifacts stay hot for 90 days, then move to the archive tables after the copy verifies.
 # `purge_after_days: nil` keeps the archive for ever; a deployment that purges sets a number,
