@@ -1813,7 +1813,7 @@
     {
       "package": "ash_ontology",
       "repo": "lukegalea/ash_ontology",
-      "kind": "package",
+      "kind": "first-party",
       "context": [],
       "role": "The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081)."
     }
