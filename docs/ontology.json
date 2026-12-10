@@ -5,8 +5,8 @@
     "name": "ash_enterprise",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:64277adfffd2d1cd61a76095ef33ad06f612cea5283dd5f3de678945c698fce0",
-  "digest": "sha256:5b3ece7f11a4ac1e32464478534e8b68990b98489237cfda7a41311faa335222",
+  "manifest_digest": "sha256:9a2c342f15eeded38e2e40927f945c3cd45f91d3287e5ee9bf37ff4fc5d2be80",
+  "digest": "sha256:c31270fa09b5dc59744dce134d5bb0b1600df1969c5f06381ad75ab879910122",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -8506,6 +8506,12 @@
         },
         {
           "name": "by_identity",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "history",
           "action_type": "read",
           "primary": false,
           "consequence": "read"
