@@ -495,6 +495,33 @@
       "carry": "Pinned with `ref:` and `override: true`, because ash_discrete_business_events declares it too; the host's pin wins tree-wide."
     },
     {
+      "name": "ash_ontology",
+      "module": "AshOntology",
+      "repo": "https://github.com/lukegalea/ash_ontology",
+      "purpose": "The ontology overlay: a generated, byte-stable description of one build's Ash resources \u2014 their backing, relations, actions and edges \u2014 plus the model map that reads it as rows.",
+      "used_for": "The generated overlay docs/ontology.json and the model map that reads it (ADR 0081).",
+      "adr": "0081",
+      "declared": "direct",
+      "only": null,
+      "ref": "4691ce2b3d833bfa6486501a6a229d3402d77ce5",
+      "version": "0.1.0",
+      "stated_status": "Under active development; the first release waits for the API to settle, per the pin in BLEEDING-EDGE section 2.",
+      "maturity": "used-and-tested-here",
+      "battery": false,
+      "distribution": "git only",
+      "builds_on": [
+        "ash",
+        "ash_postgres",
+        "ash_strangler",
+        "ash_agent",
+        "ash_a2ui",
+        "ash_oban"
+      ],
+      "hex_name": "free",
+      "hex_path": "No git dependencies of its own.",
+      "carry": "The generator and the runtime reader are package code; this application declares the source (Governance.OntologySource) and carries the committed file, so removing the package deletes the overlay and its CI check with it."
+    },
+    {
       "name": "ash_operations",
       "module": "AshOperations",
       "repo": "https://github.com/lukegalea/ash_operations",
