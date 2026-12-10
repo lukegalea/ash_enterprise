@@ -74,6 +74,11 @@ defmodule AshEnterprise.SystemOne do
     resource AshEnterprise.SystemOne.FilterExecution
     resource AshEnterprise.SystemOne.StandingHead
     resource AshEnterprise.SystemOne.ShowcaseSubject
+
+    resource AshEnterprise.SystemOne.InductionRefutation do
+      define :record_induction_refutation, action: :record
+      define :induction_refutations_for_space, action: :for_space, args: [:space]
+    end
   end
 
   @doc """
