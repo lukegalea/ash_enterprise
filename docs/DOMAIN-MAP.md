@@ -67,7 +67,7 @@ flowchart LR
   end
   subgraph knowledge["Evidence & judgment"]
     ctx_provenance["Provenance<br/>1 resources"]
-    ctx_system-one["System One<br/>15 resources"]
+    ctx_system-one["System One<br/>16 resources"]
     ctx_credentialing["Credentialing<br/>7 resources"]
     ctx_licences["Licences<br/>1 resources"]
     ctx_signatures["Signatures<br/>5 resources"]
@@ -781,7 +781,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | **fact** | The materialised-facts table: what the set evaluator, the filters and the standing queries read. |
 | **evidence assertion** | The aggregate evidence verdict one packet's adjudication produced — the admission's provenance. |
 
-**Resources** — 15 introspected
+**Resources** — 16 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -789,6 +789,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | `AshEnterprise.SystemOne.Banding` | — | 0 | 8 |
 | `AshEnterprise.SystemOne.CalibrationRun` | — | 0 | 3 |
 | `AshEnterprise.SystemOne.CalibrationSample` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.DmnTableProposal` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.EvidenceAssertion` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.Fact` | — | 0 | 3 |
 | `AshEnterprise.SystemOne.FactLineage` | — | 0 | 0 |

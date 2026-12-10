@@ -370,7 +370,10 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
 3. **The checkpoint row + research-job harness** — S4's Oban job, checkpoint shape, derived-seed resume, the
    two durable signals.
 4. **The decision-table Space** — S2's `Space`/proposers/`Scorer` over declared DMN inputs, behind the
-   verification refusal, with the planted-table fixture.
+   verification refusal, with the planted-table fixture. *Built (2026-12-10, #336); the artifact gate
+   completed it (2026-12-10): `AshEnterprise.Induction.Artifact.propose_from_search/2` files a winner's
+   encoded XML and lineage as `AshEnterprise.SystemOne.DmnTableProposal` (ADR 0079 lifecycle, person-gated
+   activation into a draft `Definition`, from where the existing certification/publication gates take over).*
 5. **The law-detector Space** — S3's pattern space over recorded hit/miss histories with the held-out
    precision bar.
 6. **The rejection-memory mining proposer** — Mechanism 1's first instance, over the mapping-operator corpora
