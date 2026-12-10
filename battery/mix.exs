@@ -66,6 +66,13 @@ defmodule AshEnterpriseBattery.MixProject do
        github: "lukegalea/ash_open_lineage",
        ref: "911f09517e0ebcad3c70c177fadcceb034e18a82",
        override: true},
+      # The platform pins the fork with `override: true` (docs/BLEEDING-EDGE.md):
+      # ash_agent declares ash_oban from Hex, so the battery does the same to
+      # resolve the commit the platform runs.
+      {:ash_oban,
+       github: "lukegalea/ash_oban",
+       ref: "1cadb5f17d5e0ba0c0389355737f474783eb6803",
+       override: true},
       # --- Master data management (builds on the BIZEV raw layer) -------------
       {:ash_mdm, github: "lukegalea/ash_mdm"},
       # The platform base (ADR 0087).
