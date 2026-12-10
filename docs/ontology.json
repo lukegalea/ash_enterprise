@@ -5,8 +5,8 @@
     "name": "ash_enterprise",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:64277adfffd2d1cd61a76095ef33ad06f612cea5283dd5f3de678945c698fce0",
-  "digest": "sha256:5b3ece7f11a4ac1e32464478534e8b68990b98489237cfda7a41311faa335222",
+  "manifest_digest": "sha256:e226ea430f90dc95648fe5a10790e1776853cfeea43bb141a817aa9ac282a390",
+  "digest": "sha256:0bd403a426e4838f6e34216b3258bd7c73ec5027e408b7f8819ff1558239daab",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
