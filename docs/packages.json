@@ -495,6 +495,33 @@
       "carry": "Pinned with `ref:` and `override: true`, because ash_discrete_business_events declares it too; the host's pin wins tree-wide."
     },
     {
+      "name": "ash_ontology",
+      "module": "AshOntology",
+      "repo": "https://github.com/lukegalea/ash_ontology",
+      "purpose": "The ontology overlay: a generated, byte-stable description of one build's Ash resources \u2014 their backing, relations, actions and edges \u2014 plus the model map that reads it as rows.",
+      "used_for": "The generated overlay docs/ontology.json and the model map that reads it (ADR 0081).",
+      "adr": "0081",
+      "declared": "direct",
+      "only": null,
+      "ref": "4691ce2b3d833bfa6486501a6a229d3402d77ce5",
+      "version": "0.1.0",
+      "stated_status": "Under active development; the first release waits for the API to settle, per the pin in BLEEDING-EDGE section 2.",
+      "maturity": "used-and-tested-here",
+      "battery": false,
+      "distribution": "git only",
+      "builds_on": [
+        "ash",
+        "ash_postgres",
+        "ash_strangler",
+        "ash_agent",
+        "ash_a2ui",
+        "ash_oban"
+      ],
+      "hex_name": "free",
+      "hex_path": "No git dependencies of its own.",
+      "carry": "The generator and the runtime reader are package code; this application declares the source (Governance.OntologySource) and carries the committed file, so removing the package deletes the overlay and its CI check with it."
+    },
+    {
       "name": "ash_operations",
       "module": "AshOperations",
       "repo": "https://github.com/lukegalea/ash_operations",
@@ -716,7 +743,7 @@
       "module": "AshInduction",
       "repo": "https://github.com/lukegalea/ash_enterprise/tree/main/ash_induction",
       "purpose": "Deterministic symbolic induction for Ash applications: bounded search over a closed target IR that proposes candidate declarations from recorded evidence, ranked with an explicit out-of-model share.",
-      "used_for": "The Phase 0 separator search (ADR 0096): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides — persisted proposals stay in the host's ADR 0079 machinery.",
+      "used_for": "The Phase 0 separator search (ADR 0096): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides \u2014 persisted proposals stay in the host's ADR 0079 machinery.",
       "adr": "0096",
       "declared": "path",
       "only": null,
@@ -766,7 +793,7 @@
       "ref": "763d042fcde7c9789b0b910e4741cab9667ed21b",
       "declared": "direct",
       "override": true,
-      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus the no_rollback fix (a data layer's no_rollback error reaches the caller instead of crashing the action wrapper) and the seeder section — a bulk-upsert seed path whose generated action is ignored by the event log.",
+      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus the no_rollback fix (a data layer's no_rollback error reaches the caller instead of crashing the action wrapper) and the seeder section \u2014 a bulk-upsert seed path whose generated action is ignored by the event log.",
       "path_back": "Propose the no_rollback fix upstream; when a release carries both, point every declaring package at Hex and drop the override."
     },
     {
