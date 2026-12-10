@@ -5,8 +5,8 @@
     "name": "ash_enterprise",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:9baa6842870614fb655752afb9e43a2fdeb3ef4f267f5a252fa1c92d0240ee57",
-  "digest": "sha256:3ae1d26a4ec5c40c02a42285a52d5b0c674c7af25a078d5ed4968b432f3ed5ba",
+  "manifest_digest": "sha256:cde12f0c22cdbecaf66ac8348410d0d6d10fae6ca095d1c47c75906a4a6fe66b",
+  "digest": "sha256:deff297b373cb99f52e52a4689cccd4bfcad27c929f38455fbf3c9061062dbee",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -11148,6 +11148,45 @@
       },
       "hops": [],
       "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.InductionRefutation",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_induction_refutations"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "destroy",
+          "action_type": "destroy",
+          "primary": false,
+          "consequence": "destructive"
+        },
+        {
+          "name": "for_space",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
         {
           "name": "read",
           "action_type": "read",

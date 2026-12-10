@@ -23,6 +23,7 @@ defmodule AshEnterprise.Induction.RulesSeparator do
   through the ordinary ADR 0079 machinery; nothing here adopts anything.
   """
 
+  alias AshEnterprise.Induction.Refutations
   alias AshInduction.Bongard
   alias AshInduction.Bongard.Separator
   alias AshRules.Evaluator.Set
@@ -54,6 +55,12 @@ defmodule AshEnterprise.Induction.RulesSeparator do
   (validated against the fact schema first, like every evaluator). Cohorts
   are collections of subject terms, disjoint, both non-empty.
 
+  `except_keys:` takes refuted canonical keys (`AshEnterprise.Induction.
+  Refutations.key_for/1`); separators with those keys are dropped from the
+  result and counted in `stats[:excepted]`. Advisory suppression only: the
+  search itself still saw them, and the posterior is computed over the
+  unfiltered ranking.
+
   Returns `{:ok, %{separators: separators, posterior: posterior, stats:
   stats, advisory?: true}}` where each separator carries the IR predicates,
   the compiled `AshRules.Evaluator.Set` plan, and the kernel's own counts; or
@@ -83,26 +90,52 @@ defmodule AshEnterprise.Induction.RulesSeparator do
       ) do
     with {:ok, schema} <- fact_schema(schema_or_bundle),
          {:ok, triples} <- prepared_triples(schema_or_bundle, facts_or_triples) do
-      bongard_opts = Keyword.take(opts, @bongard_opts)
+      run_separator_search(
+        schema_or_bundle,
+        schema,
+        triples,
+        ingroup_subjects,
+        outgroup_subjects,
+        opts
+      )
+    end
+  end
 
-      with {:ok, %{separators: separators, posterior: posterior, stats: stats}} <-
-             Bongard.separate(
-               ingroup_subjects,
-               outgroup_subjects,
-               triples,
-               plain_schema(schema),
-               bongard_opts
-             ) do
-        {compiled, dropped} = compile_separators(schema_or_bundle, separators)
+  defp run_separator_search(
+         schema_or_bundle,
+         schema,
+         triples,
+         ingroup_subjects,
+         outgroup_subjects,
+         opts
+       ) do
+    bongard_opts = Keyword.take(opts, @bongard_opts)
 
-        {:ok,
-         %{
-           separators: compiled,
-           posterior: posterior,
-           stats: Map.put(stats, :uncompilable, dropped),
-           advisory?: true
-         }}
-      end
+    except_keys =
+      opts |> Keyword.get(:except_keys, []) |> Enum.to_list() |> MapSet.new()
+
+    with {:ok, %{separators: separators, posterior: posterior, stats: stats}} <-
+           Bongard.separate(
+             ingroup_subjects,
+             outgroup_subjects,
+             triples,
+             plain_schema(schema),
+             bongard_opts
+           ) do
+      {compiled, dropped} = compile_separators(schema_or_bundle, separators)
+
+      {banned, kept} =
+        Enum.split_with(compiled, fn sep ->
+          MapSet.member?(except_keys, Refutations.key_for(sep.separator.predicates))
+        end)
+
+      {:ok,
+       %{
+         separators: kept,
+         posterior: posterior,
+         stats: stats |> Map.put(:uncompilable, dropped) |> Map.put(:excepted, length(banned)),
+         advisory?: true
+       }}
     end
   end
 
