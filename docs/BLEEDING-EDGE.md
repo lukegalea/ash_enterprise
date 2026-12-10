@@ -28,6 +28,7 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
 |---|---|---|---|
 | `ash_events` | [ash-project/ash_events](https://github.com/ash-project/ash_events), Hex 0.8.2 | [lukegalea/ash_events](https://github.com/lukegalea/ash_events), branch `main-no-rollback` (this app, with `override: true`) | Upstream `main`, unreleased, which carries [#113](https://github.com/ash-project/ash_events/pull/113): `record_as_of?` records a temporal write's `as_of` on its event and replay restores it. Needed for audited temporal resources. Plus one commit of ours: a data layer's `{:error, :no_rollback, error}` reaches the caller as an error instead of crashing the action wrapper. |
 | `boxic_dmn` | `boxic_dmn` in [koenusz/boxic](https://github.com/koenusz/boxic), Hex 0.3.0 | [lukegalea/boxic_dmn](https://github.com/lukegalea/boxic_dmn) at `6280f2f` (`ash_decisions`; arrives here transitively) | `Boxic.DMN.evaluate_with_trace/3,4`, which returns the matched rule ids and hit policy with the value. This is the provenance a decision's audit trail is built on. It also relaxes the Elixir requirement to `~> 1.18`. Versioned `0.4.0`. |
+| `ash_oban` | [ash-project/ash_oban](https://github.com/ash-project/ash_oban), Hex 0.10.3 | [lukegalea/ash_oban](https://github.com/lukegalea/ash_oban) at `1cadb5f` (this app, with `override: true`) | Upstream `main`, unreleased since 0.10.3 (a tenant fix for the actor persister, and thin generated trigger and scheduler workers), plus `default_actor:` on `AshOban.Signals` delivery, so a queued signal listener runs as a declared system actor, and `usage-rules/signals.md`. No lib code here uses `default_actor` yet: this app declares no queued listener. |
 
 ### `ash_events`: path back
 
@@ -72,6 +73,20 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
   `fix/sensitive-changed-attributes` (`806954e`, on top of the pinned 0.7 branch, not merged) applies the `data` rule
   to `changed_attributes`, with a `store_sensitive_attributes` opt-in for attributes that replay needs. Treat it as a
   fork-only patch, not a path back. The durable options are in section 3.
+
+### `ash_oban`: path back
+
+- **Upstream status:** [PR #232](https://github.com/ash-project/ash_oban/pull/232) (draft, opened 2026-12-10) adds
+  `default_actor:` to `AshOban.Signals` delivery. The latest Hex release is 0.10.3, which does not carry it. The pinned
+  commit also carries the four upstream `main` commits after 0.10.3, so the pin moves back to Hex with the next release.
+- **Why `override: true`:** `ash_agent` declares `ash_oban` from Hex (`~> 0.9`), and one package cannot resolve from
+  both Hex and git.
+- **Steps back to Hex:**
+  1. When #232 is released, change the declaration to `{:ash_oban, "~> <release>"}` and drop `override: true`.
+  2. Run `mix deps.update ash_oban`, then `mix usage_rules.sync --yes` and regenerate the domain map.
+  3. Delete the row above.
+- **Watch for:** if the PR is not accepted in this form, compare the released option against the fork's before
+  switching.
 
 ### `boxic_dmn`: path back
 
@@ -124,7 +139,7 @@ confined so that removing one is a deletion, not a refactor.
 | `ash_evidence` | evidence pipeline records (System One); declared `branch: "main"` | none | yes |
 | `ash_paper` | deterministic PDF documents (the paper kernel): schemas, layouts, themes, the run fragment and `mix paper.lock`; pinned by ref `aceece6` (upstream [lukegalea/ash_paper](https://github.com/lukegalea/ash_paper)) while the API settles | `ash_typst` 0.6.1 from Hex (its two-week age rule waived by Luke on 2026-11-11), `ash_open_lineage` (the pin above) | yes, once the API settles: a Hex release, then `{:ash_paper, "~> <release>"}` |
 | `ash_provenance` | the value-explanation contract: addresses, PROV-DM steps, typed gaps and the PROV-O JSON-LD export (ADR 0078); upstream [lukegalea/ash_provenance](https://github.com/lukegalea/ash_provenance) | none | yes |
-| `ash_bpmn` | BPMN process engine (ADR 0009), its timer ledger (`AshEnterprise.Bpmn.TimerJob`) and data-driven due dates | none | yes |
+| `ash_bpmn` | BPMN process engine (ADR 0009), its timer ledger (`AshEnterprise.Bpmn.TimerJob`) and data-driven due dates; pinned in `mix.lock` at `3b0f372` (upstream [lukegalea/ash_bpmn](https://github.com/lukegalea/ash_bpmn) `main`), which adds `AshBpmn.ExecutionContext.from_context/1` and `AshBpmn.Changes.StartProcess`; `AshEnterprise.Process.DefinitionLoader` implements the optional `resolve/3`, and `AshEnterprise.Platform.Changes.StampCorrelation` reads the context through `from_context/1`. This app declares no `StartProcess` | none | yes |
 | `ash_versions` | the version registry the artifact pages read through (`AshEnterprise.Artifacts` implements `AshVersions.Registry`; its entries stay here) and temporal history through as-of reads (`AshVersions.TemporalHistory`); the differs are one `use AshVersions.Differ.Wrapper` line each over the package modules; pinned by ref `1534277` (upstream [lukegalea/ash_versions](https://github.com/lukegalea/ash_versions)) | none | yes, once published to Hex: a Hex release, then `{:ash_versions, "~> <release>"}` |
 | `ash_planning` | planning kernel: fragments, backend behaviour, IR and validators (ADR 0062) | `ash_open_lineage` | after `ash_open_lineage` |
 | `ash_agent` | agent runtime fragments, extension and host behaviours (ADR 0056); upstream [lukegalea/ash_agent](https://github.com/lukegalea/ash_agent); `Execution.Invocation` instantiates the invocation fragment, and `Execution.Mission` the mission fragment with its done-condition (ADR 0089), whose judged stage returns `AshAcceptance.AgentRun.Judged`'s `{:ok, entry}` as is; `AshEnterprise.Lineage.AgentEmitter` is the `open_lineage` emitter its run fragment accepts, behind `config :ash_enterprise, :agent_open_lineage` (off by default) | none | none planned: the Hex name `ash_agent` belongs to an unrelated project (ADR 0056) |

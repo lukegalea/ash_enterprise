@@ -1506,6 +1506,7 @@ The documents surface: issuing real documents from the host's own data through t
 | Package | Kind | Locked as | Context | Role |
 |---|---|---|---|
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
+| `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
 | `ash_events_projections` | transitive | git @ 931d9fd0 | [Compliance](#compliance) | The projector engine behind compliance findings. |
 | `ash_strangler` | first-party | git @ d8da22db | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ c9bc0820 | [Integration](#integration) | Declared provider operations + webhook ingress. |
@@ -1521,7 +1522,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_decisions` | first-party | git @ 1a01808e | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ 1f72b876 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_bpmn` | first-party | git @ 3b0f372a | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ 853425cd | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
@@ -1611,7 +1612,6 @@ table the day one does.
 | `ash_authentication` | Sign-in, tokens, confirmation and password reset. |
 | `ash_authentication_phoenix` | The sign-in routes and plugs for the authentication package. |
 | `ash_admin` | The operator-facing admin surface over the resources. |
-| `ash_oban` | Triggers and scheduled actions on the resources. |
 | `ash_state_machine` | Lifecycle state machines on resources that have one. |
 | `ash_archival` | Soft archival where deletion must not mean loss. |
 | `ash_cloak` | Encrypted attributes (the erasure scopes' payloads). |

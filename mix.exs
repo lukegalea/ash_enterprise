@@ -587,7 +587,13 @@ defmodule AshEnterprise.MixProject do
       # the archive (`AshEnterprise.Audit.EventLog`, `ArchivedEvent`, `ArchiveRun`).
       {:ash_events_chain, github: "lukegalea/ash_events_chain"},
       {:ash_archival, "~> 2.0"},
-      {:ash_oban, "~> 0.10"},
+      # FORK -- see docs/BLEEDING-EDGE.md for its path back to Hex.
+      # AshOban.Signals delivery gains `default_actor:` (ash-project/ash_oban#232).
+      # `override: true` because ash_agent declares it from Hex too.
+      {:ash_oban,
+       github: "lukegalea/ash_oban",
+       ref: "1cadb5f17d5e0ba0c0389355737f474783eb6803",
+       override: true},
       {:ash_graphql, "~> 1.0"},
       {:ash_json_api, "~> 1.0"},
       {:bcrypt_elixir, "~> 3.0"},
