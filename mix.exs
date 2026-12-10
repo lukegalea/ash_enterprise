@@ -393,8 +393,20 @@ defmodule AshEnterprise.MixProject do
       # visible to LiveView. See docs/plans/ash-strangler-in-reference-app.md.
       {:ash_strangler, github: "lukegalea/ash_strangler"},
       # Declared provider operations over Req (ADR 0063): the credential registry's
-      # connector and the provider webhook ingress. mix.lock pins the SHA.
-      {:ash_operations, github: "lukegalea/ash_operations"},
+      # connector and the provider webhook ingress. Pinned by ref — publish to Hex, then
+      # bump.
+      {:ash_operations,
+       github: "lukegalea/ash_operations",
+       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       override: true},
+      # GitHub's declared operations pack: the REST API's OpenAPI document vendored and
+      # pinned by sha-256, the provider's transport and the `AshOperationsGithub.Api`
+      # macro (`AshEnterprise.Compliance.GithubApi` uses it). Pinned by ref — publish to
+      # Hex, then bump.
+      {:ash_operations_github,
+       github: "lukegalea/ash_operations_github",
+       ref: "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+       override: true},
       # The version pages' framework (`AshEnterprise.Artifacts` is the host's registry over
       # `AshVersions.Registry`) and temporal history through as-of reads. mix.lock pins the SHA.
       {:ash_versions,
@@ -443,7 +455,11 @@ defmodule AshEnterprise.MixProject do
       # projector engine) arrives transitively through `ash_compliance` and is
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
-      {:ash_compliance, github: "lukegalea/ash_compliance"},
+      # Pinned by ref — publish to Hex, then bump.
+      {:ash_compliance,
+       github: "lukegalea/ash_compliance",
+       ref: "932c69e753c8310447594675ac27ac6dffe692dd",
+       override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
       # Questions declared and answered by in-zone instruments: the registry,
@@ -464,12 +480,15 @@ defmodule AshEnterprise.MixProject do
       # --- The evidence pipeline substrate (System One adjudication) -----------
       # Document versions, addressed atoms, candidate sets, packets and the
       # assertion fragment the adjudication orchestrator composes (AST-51a;
-      # pinned to main at fe056c7). Same 0.x first-party declaration as
-      # ash_judgments: package-owned records, host-owned orchestration — the
-      # orchestrator (AST-152) is this application's code, the records are
-      # the package's. The package never calls an instrument; this host
-      # supplies the judge actions and the embeddings.
-      {:ash_evidence, github: "lukegalea/ash_evidence", branch: "main"},
+      # pinned by ref, docs/BLEEDING-EDGE.md section 2). Same 0.x first-party
+      # declaration as ash_judgments: package-owned records, host-owned
+      # orchestration — the orchestrator (AST-152) is this application's code,
+      # the records are the package's. The package never calls an instrument;
+      # this host supplies the judge actions and the embeddings.
+      {:ash_evidence,
+       github: "lukegalea/ash_evidence",
+       ref: "db993068bd107384373d98542598d9aff4056683",
+       override: true},
       # The value-explanation contract (ADR 0078): addresses, PROV-DM steps, typed gaps.
       # ash_judgments and ash_evidence depend on it; declared here so the host pins one source.
       {:ash_provenance, github: "lukegalea/ash_provenance"},

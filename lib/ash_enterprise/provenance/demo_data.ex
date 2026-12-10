@@ -344,25 +344,24 @@ defmodule AshEnterprise.Provenance.DemoData do
 
   defp question, do: Info.question(ShowcaseSubject, :licence_scan_legible)
 
-  # One synthetic document version with two addressed atoms, through the evidence domain's
-  # code interfaces; its bytes carry the subject so each fact cites a document of its own.
+  # One synthetic document version with two addressed atoms, through the store loop
+  # (keep_atoms/6 owns the run lifecycle and the cut); its bytes carry the subject so
+  # each fact cites a document of its own.
   defp document!(subject_id) do
     texts = ["Licence scan #{subject_id}, line 1", "Licence scan #{subject_id}, line 2"]
     bytes = "synthetic bytes: " <> inspect(texts)
     sha256 = "sha256:" <> Base.encode16(:crypto.hash(:sha256, bytes), case: :lower)
 
-    {:ok, version} = AshEvidence.Domain.ingest_document("markdown", bytes, sha256)
-    parse_run = AshEvidence.Domain.start_parse_run!(version.id, "demo-ingester")
+    {:ok, result} =
+      AshEvidence.Domain.keep_atoms(
+        "markdown",
+        bytes,
+        sha256,
+        "demo-ingester",
+        AshEvidence.Atomize.lines(Enum.join(texts, "\n"))
+      )
 
-    atom_ids =
-      texts
-      |> Enum.with_index(1)
-      |> Enum.map(fn {text, seq} ->
-        AshEvidence.Domain.ingest_atom!(version.id, parse_run.id, seq, text, :line).id
-      end)
-
-    AshEvidence.Domain.mark_parse_run_ok!(parse_run)
-    %{version_id: version.id, atom_ids: atom_ids}
+    %{version_id: result.version.id, atom_ids: Enum.map(result.atoms, & &1.id)}
   end
 
   # The family's band table, as the platform baseline the banding resolver finds.

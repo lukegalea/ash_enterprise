@@ -475,7 +475,7 @@ External corpora land as Ash resources, not staging schemas.
 
 <!-- domain-map:context:integration:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md), [ADR 63](adr/0063-declared-operations-are-a-package.md)
+Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations`, `ash_operations_github` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md), [ADR 63](adr/0063-declared-operations-are-a-package.md)
 
 The provider edge: declared operations, webhook ingress, scoped landing under erasure scopes.
 
@@ -1509,16 +1509,17 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
 | `ash_events_projections` | transitive | git @ 931d9fd0 | [Compliance](#compliance) | The projector engine behind compliance findings. |
 | `ash_strangler` | first-party | git @ d8da22db | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
-| `ash_operations` | first-party | git @ c9bc0820 | [Integration](#integration) | Declared provider operations + webhook ingress. |
+| `ash_operations` | first-party | git @ db6a3e59 | [Integration](#integration) | Declared provider operations + webhook ingress. |
+| `ash_operations_github` | first-party | git @ 8f9430ac | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ ed10420f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_platform` | first-party | git @ 915e8854 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ 72df5420 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 911f0951 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 5931482f | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
-| `ash_evidence` | first-party | git @ 6c668a0b | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
+| `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 7aa1f34d | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
-| `ash_compliance` | first-party | git @ 97af71da | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
+| `ash_compliance` | first-party | git @ 932c69e7 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 1a01808e | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |

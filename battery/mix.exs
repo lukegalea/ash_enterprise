@@ -45,13 +45,21 @@ defmodule AshEnterpriseBattery.MixProject do
       # --- The judgment substrate (System One) --------------------------------
       {:ash_judgments, github: "lukegalea/ash_judgments"},
       # --- The evidence pipeline substrate (System One adjudication) ----------
-      {:ash_evidence, github: "lukegalea/ash_evidence", branch: "main"},
+      {:ash_evidence,
+       github: "lukegalea/ash_evidence",
+       ref: "db993068bd107384373d98542598d9aff4056683",
+       override: true},
       # --- Rules engine and the compliance plane it powers --------------------
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Declared as the platform root declares it (no ref): the battery's own
       # mix.lock pins the commit. A `ref:` here would diverge from every
       # derived app's declaration and force it to override. See README "Pins".
-      {:ash_compliance, github: "lukegalea/ash_compliance"},
+      # Declared as the host declares it (ref + override): the pinned producer
+      # lives at a ref, and the pins-match check compares the options too.
+      {:ash_compliance,
+       github: "lukegalea/ash_compliance",
+       ref: "932c69e753c8310447594675ac27ac6dffe692dd",
+       override: true},
       # --- Business processes and the decisions they route on -----------------
       # NOTE: ash_decisions brings boxic_dmn, which shells out to `xmllint`:
       # libxml2 must be on PATH (the devenv provides it).
@@ -82,7 +90,14 @@ defmodule AshEnterpriseBattery.MixProject do
       # --- Governed invocations (the agent runtime's fragments) ---------------
       {:ash_agent, github: "lukegalea/ash_agent"},
       # --- Declared provider operations (HTTP transport, signed webhook ingress) -
-      {:ash_operations, github: "lukegalea/ash_operations"},
+      {:ash_operations,
+       github: "lukegalea/ash_operations",
+       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       override: true},
+      {:ash_operations_github,
+       github: "lukegalea/ash_operations_github",
+       ref: "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+       override: true},
       # --- Facades over canonical resources (a resource over resources) -------
       {:ash_strangler, github: "lukegalea/ash_strangler"},
       # --- AshEvents (the audit log extension) ---------------------------------

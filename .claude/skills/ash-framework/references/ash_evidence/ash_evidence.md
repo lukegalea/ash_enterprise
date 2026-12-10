@@ -146,3 +146,16 @@ layer (`AshEvidence.EvalSet`, `AshEvidence.EvalItem`,
   address (`type: "parse_run"`). A version's runs and atoms cascade with it, so `:erased` here means removed between
   the walk's reads.
 - Show the walk's steps rather than copying a document hash or parser version into another step's summary.
+
+## Storing atoms from text
+
+- **The store loop is `AshEvidence.Domain.keep_atoms/6`, never hand-rolled.** Give it the kind,
+  bytes, the sha256 the host computed (passed in, never computed here — an intake that stores a
+  prefixed digest keeps that identity), the instrument string and the atom inputs; it looks the
+  version up by digest in the tenant, ingests the version when absent, starts the run, records the
+  atoms, closes the run — and on a failure destroys the run's atoms and marks it `:failed`.
+- **Inputs come from `AshEvidence.Atomize`** (`lines/2` for text, `cells/3` for workbook sheets,
+  `sha256/1` for the digest). They are pure functions over already-decoded content; no instrument
+  call, and no new dependency. A host with a different decoder builds the same input maps itself.
+- A re-parse of a version that already has atoms is a cut: `keep_atoms/6` returns the existing
+  atoms with `run: nil, cut?: true`. Never ingest a second run for the same version content.
