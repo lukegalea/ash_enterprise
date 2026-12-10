@@ -10,7 +10,7 @@
   "ash_events": {:git, "https://github.com/lukegalea/ash_events.git", "763d042fcde7c9789b0b910e4741cab9667ed21b", [branch: "main-no-rollback"]},
   "ash_events_chain": {:git, "https://github.com/lukegalea/ash_events_chain.git", "cd12299100f5efc9bbb142ad3a37602d181f0279", []},
   "ash_events_projections": {:git, "https://github.com/lukegalea/ash_events_projections.git", "931d9fd0f802d8a77938a659ce2759b33c375bb5", []},
-  "ash_evidence": {:git, "https://github.com/lukegalea/ash_evidence.git", "6c668a0b4373d74455e82a3be3a522444de15ec2", [branch: "main"]},
+  "ash_evidence": {:git, "https://github.com/lukegalea/ash_evidence.git", "db993068bd107384373d98542598d9aff4056683", [ref: "db993068bd107384373d98542598d9aff4056683"]},
   "ash_json_api": {:hex, :ash_json_api, "1.8.0", "3c1c62d2288319b95e0dba64048061af4827b60d8bf02796978b93b84fe90c35", [:mix], [{:ash, ">= 3.37.1 and < 4.0.0-0", [hex: :ash, repo: "hexpm", optional: false]}, {:igniter, ">= 0.3.58 and < 1.0.0-0", [hex: :igniter, repo: "hexpm", optional: true]}, {:jason, "~> 1.1", [hex: :jason, repo: "hexpm", optional: false]}, {:json_xema, "~> 0.4", [hex: :json_xema, repo: "hexpm", optional: false]}, {:open_api_spex, "~> 3.16", [hex: :open_api_spex, repo: "hexpm", optional: true]}, {:phoenix, "~> 1.6", [hex: :phoenix, repo: "hexpm", optional: false]}, {:plug, "~> 1.11", [hex: :plug, repo: "hexpm", optional: false]}, {:spark, ">= 2.2.10", [hex: :spark, repo: "hexpm", optional: false]}], "hexpm", "d6e6ba8a1ec7212745fff0732abc6044579a95dac84bfa37ea4f935f8db0c400"},
   "ash_judgments": {:git, "https://github.com/lukegalea/ash_judgments.git", "5931482f89556d8b0915be0bea285c162edffe4f", []},
   "ash_mdm": {:git, "https://github.com/lukegalea/ash_mdm.git", "72df5420b0cdc4138bdff0ffd083f7fd76656179", []},
