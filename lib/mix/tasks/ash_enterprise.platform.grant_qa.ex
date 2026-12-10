@@ -6,7 +6,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantQa do
   certification's review items, waive an insufficient criterion and sign it (JRN-91),
   holding read on the certification's rows, write on its review items and create on its
   waivers and signatures. Administrators do not hold it implicitly. See
-  `AshEnterprise.Platform.Seeder.ensure_qa_role/2`.
+  `AshEnterprise.Platform.Seeder.ensure_role/3` (`AshEnterprise.Platform.StarterRoles`).
 
       mix ash_enterprise.platform.grant_qa                  # every tenant, dry run
       mix ash_enterprise.platform.grant_qa --tenant acme    # one tenant (unique_name or id)
@@ -38,7 +38,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantQa do
 
     dry_run? = not Keyword.get(opts, :apply, false)
 
-    reports = Seeder.regrant_qa(tenant: opts[:tenant], dry_run?: dry_run?)
+    reports = Seeder.regrant(:qa, tenant: opts[:tenant], dry_run?: dry_run?)
 
     Enum.each(reports, &Mix.shell().info(describe(&1)))
 

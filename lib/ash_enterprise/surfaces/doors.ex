@@ -27,6 +27,10 @@ defmodule AshEnterprise.Surfaces.Doors do
       (`AshEnterprise.Security.Privilege.builder_capability/0`) reaches in the
       actor's precomputed context (`ActorContext.builder?/1`). It is a grant, not a
       role name: a role called "Builder" that holds none does not open it.
+    * `:model_map` — the builder capability *and* the `ont_model_map` flag: both
+      must hold. A closed door here has no route to send anyone to
+      (`closed/2` answers `:no_route`, and the transport answers 404): the page
+      does not advertise itself to someone it is not for.
     * `:why` — the `ont_why` flag is on for the actor (ADR 0072). A flag offers a
       page and never authorizes it: the page reads as the actor, through the
       policies of every record it asks about.
@@ -61,6 +65,12 @@ defmodule AshEnterprise.Surfaces.Doors do
   # bypasses grants but is not a person who builds: it opens no builder page.
   def open?(:builder, actor), do: ActorContext.builder?(actor)
 
+  # The model map needs both: the builder capability and the `ont_model_map`
+  # flag. A flag offers a page and never authorizes it, so the capability must
+  # hold beside it.
+  def open?(:model_map, actor),
+    do: open?(:builder, actor) and Flags.enabled?(ActorContext.for_actor(actor), "ont_model_map")
+
   def open?(door, actor) when is_map_key(@gates, door) do
     context = ActorContext.for_actor(actor)
     grant = ActorContext.grant(context, Map.fetch!(@gates, door), :read)
@@ -69,6 +79,24 @@ defmodule AshEnterprise.Surfaces.Doors do
   end
 
   def open?(_unknown, _actor), do: false
+
+  @typedoc "What a closed door does: a redirect to the launcher with a message, or no route at all."
+  @type closed ::
+          {:redirect, String.t(), (AshEnterprise.Surfaces.Surface.t() -> String.t())} | :no_route
+
+  @doc """
+  What happens when `door` is closed: most doors redirect to the launcher with
+  a flash naming who the surface is for. `:model_map` has no route for someone
+  it is not for — it answers `:no_route`, and the transport answers 404 rather
+  than offering a page that is not theirs.
+  """
+  @spec closed(AshEnterprise.Surfaces.Surface.door(), AshEnterprise.Surfaces.Surface.t()) ::
+          closed()
+  def closed(:model_map, _surface), do: :no_route
+
+  def closed(_door, _surface),
+    do:
+      {:redirect, "/app", fn surface -> "#{surface.label} is for #{audience(surface.door)}." end}
 
   @doc "Who a door admits, as the end of a sentence (`\"… is for <audience>.\"`)."
   @spec audience(AshEnterprise.Surfaces.Surface.door()) :: String.t()
@@ -79,5 +107,6 @@ defmodule AshEnterprise.Surfaces.Doors do
   def audience(:builder), do: "people with the builder capability"
   def audience(:why), do: "people who have it turned on"
   def audience(:guide), do: "people who can open the surfaces it acts on"
+  def audience(:model_map), do: "people with the builder capability and the flag on"
   def audience(_door), do: "signed-in people"
 end
