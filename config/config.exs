@@ -670,6 +670,8 @@ config :ash_enterprise,
 # is off everywhere. `FLAGS_OFF` (config/runtime.exs) kills declared keys.
 config :ash_enterprise, AshEnterprise.Flags.Catalogue,
   flags: %{
+    "ont_model_map" =>
+      "The model map at /app/ontology: the generated overlay of the model — every type, its actions and where its rows come from (ADR 0081). Offered to the Builder recipe's holders only.",
     "ont_why" =>
       "Where a value came from: the Why page and the assistant's explain tool for a value's address (ADR 0078).",
     "ont_steward_why" =>
