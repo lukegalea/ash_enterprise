@@ -4877,7 +4877,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4900,7 +4900,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4923,7 +4923,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4946,7 +4946,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4969,7 +4969,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
