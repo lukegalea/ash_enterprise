@@ -2,9 +2,9 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 211,
+    "resources": 212,
     "global_tables": 46,
-    "egress_paths": 19,
+    "egress_paths": 24,
     "tenant_scoped": 124,
     "unclassified_personal_attributes": 0,
     "with_sealed_attributes": 19,
@@ -1802,6 +1802,25 @@
         "data",
         "metadata"
       ],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.Compliance.GithubApi",
+      "domain": "AshEnterprise.Compliance",
+      "data_layer": "Ash.DataLayer.Simple",
+      "table": null,
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "global",
+      "tenant_option": false,
+      "audit": false,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
       "secured_attributes": []
@@ -4826,6 +4845,121 @@
         "path": "/v1/activations",
         "provider": "credential_registry",
         "resource": "AshEnterprise.Credentialing.RegistryApi"
+      }
+    },
+    {
+      "id": "operation_github_get_branch_protection",
+      "name": "github: GET /repos/{owner}/{repo}/branches/{branch}/protection (get_branch_protection)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshEnterprise.Compliance.GithubApi.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_branch_protection",
+        "path": "/repos/{owner}/{repo}/branches/{branch}/protection",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_get_organization_ruleset",
+      "name": "github: GET /orgs/{org}/rulesets/{ruleset_id} (get_organization_ruleset)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshEnterprise.Compliance.GithubApi.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_organization_ruleset",
+        "path": "/orgs/{org}/rulesets/{ruleset_id}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_get_repository",
+      "name": "github: GET /repos/{owner}/{repo} (get_repository)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshEnterprise.Compliance.GithubApi.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_repository",
+        "path": "/repos/{owner}/{repo}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_get_repository_ruleset",
+      "name": "github: GET /repos/{owner}/{repo}/rulesets/{ruleset_id} (get_repository_ruleset)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshEnterprise.Compliance.GithubApi.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "get_repository_ruleset",
+        "path": "/repos/{owner}/{repo}/rulesets/{ruleset_id}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
+      }
+    },
+    {
+      "id": "operation_github_list_branch_rules",
+      "name": "github: GET /repos/{owner}/{repo}/rules/branches/{branch} (list_branch_rules)",
+      "recipient_class": "third_party_api",
+      "data_classes": [
+        "credentials_reference"
+      ],
+      "gate": "none",
+      "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
+      "modules": [
+        "AshEnterprise.Compliance.GithubApi",
+        "AshEnterprise.Compliance.GithubApi.Transport"
+      ],
+      "notes": null,
+      "operation": {
+        "discloses": false,
+        "method": "get",
+        "name": "list_branch_rules",
+        "path": "/repos/{owner}/{repo}/rules/branches/{branch}",
+        "provider": "github",
+        "resource": "AshEnterprise.Compliance.GithubApi"
       }
     },
     {

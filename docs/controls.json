@@ -455,8 +455,8 @@
       "applicability": "applicable",
       "frequency": "continuous",
       "owner_role": "Engineering Lead",
-      "evidence_producer": "file:.github/workflows/ci.yml",
-      "rationale": "CI gates every change: format, compile with warnings as errors, credo, schema drift, tests. Whether review and approval are required before merge is a repository setting, not code here."
+      "evidence_producer": "module:AshEnterprise.Compliance.RepositorySettings",
+      "rationale": "CI gates every change: format, compile with warnings as errors, credo, schema drift, tests. Whether review and approval are required before merge is a repository setting, not code here, so the forge's own default-branch settings are read through the declared forge operations and recorded as evidence: a reviewed pull request, required checks, and refused force pushes and deletion. A protection that does not require review is a finding naming the producer, never evidence."
     },
     {
       "id": "CC9.1",

@@ -73,7 +73,7 @@ flowchart LR
     ctx_signatures["Signatures<br/>5 resources"]
   end
   subgraph decision["Deterministic authority"]
-    ctx_compliance["Compliance<br/>20 resources"]
+    ctx_compliance["Compliance<br/>21 resources"]
     ctx_decisions["Decisions<br/>2 resources"]
     ctx_planning["Planning<br/>5 resources"]
   end
@@ -909,7 +909,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | **policy override** | An approval-bearing exception: a replacement of a rule, or a waiver of one, with the accountability the framework requires. |
 | **evaluation** | The append-only record of one evaluation: what the engine decided and why. |
 
-**Resources** — 20 introspected
+**Resources** — 21 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -928,6 +928,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 | `AshCompliance.Resources.RuleSetRevision` | — | 0 | 0 |
 | `AshCompliance.Resources.TenantPolicySet` | — | 0 | 0 |
 | `AshEnterprise.Compliance.EventLog` | — | 0 | 0 |
+| `AshEnterprise.Compliance.GithubApi` | — | 0 | 0 |
 | `AshEnterprise.Compliance.Policy` | — | 0 | 0 |
 | `AshEnterprise.Journeys.OperatedRun` | — | 0 | 0 |
 | `AshEvents.Projections.Checkpoint` | — | 0 | 0 |
