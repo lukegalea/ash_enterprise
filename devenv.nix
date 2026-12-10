@@ -406,5 +406,16 @@ in
     entry = "scripts/mix-format-hook.sh";
   };
 
+  # The pre-push gate: hex.audit, the battery pins and the usage-rules check,
+  # before the push. Each cost a CI round trip after the push this week
+  # (see scripts/pre-push-gate.sh for the dated notes). Skippable with
+  # `git push --no-verify`.
+  git-hooks.hooks.pre-push-gate = {
+    enable = true;
+    stage = "pre-push";
+    pass_filenames = false;
+    entry = "scripts/pre-push-gate.sh";
+  };
+
   dotenv.enable = true; # .env carries OPENAI_API_KEY / ANTHROPIC_API_KEY etc.
 }
