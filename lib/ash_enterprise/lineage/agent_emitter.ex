@@ -17,9 +17,9 @@ defmodule AshEnterprise.Lineage.AgentEmitter do
   host metadata, so the store places it under the platform organization, as the
   recorder places any correlation that never sees a tenant.
 
-  Never raises: a lineage failure must not take a run's write down with it
-  (`AshAgent.OpenLineage.Change` contains the emitter besides, and the transport
-  contains the store).
+  Never raises: a lineage failure must not take a run's write down with it — the
+  package contains the emitter after the run's write commits, and the transport
+  contains the store.
   """
 
   import Ecto.Query, only: [from: 2]
