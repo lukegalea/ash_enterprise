@@ -111,6 +111,11 @@ MFA. The hash on a finding must be traceable to an active `PolicyBundle` row
    `Processes.Approval`/`Processes.Gate`, or from your own authorized action
    with `authorize?: false`. An attempt's `outcome` is never an input: the
    row asks the separation-of-duties decision itself.
+9. **Never emit from a projection op.** Projectors replay events on rebuild
+   and reset, so an emit would fire again for every replayed event. A
+   projector writes its own projection rows and nothing else. To react to a
+   finding, read it from the projection or listen on the action that produced
+   the event.
 
 ## Host wiring checklist
 
@@ -363,6 +368,12 @@ record a producer's results yourself.
 - **Return only verdicts you observed.** A check with a status other than
   `:pass` or `:fail` is dropped, and a criterion outside `evidence_controls/0`
   is never recorded. Never map "skipped" or "not applicable" to `:pass`.
+- **Declare a compensation, do not assert one.** A failed check may carry
+  `compensation: %{checks: [ids], review_by: ~D[...], reason: "..."}`. The
+  runner evaluates it: the check is recorded `:compensated` only while every
+  named check is a `:pass` in the same result and the date has not passed.
+  Never return `:compensated` yourself; it is derived. A compensated criterion
+  reads `:compensated`, never `:evidenced`, and a lapse is a failure again.
 - **Errors are errors.** Return `{:error, reason}` when the source cannot be
   read. The runner records nothing for an error, a raise, a throw, an exit, an
   unexpected return or a malformed result (a scope returned twice included),

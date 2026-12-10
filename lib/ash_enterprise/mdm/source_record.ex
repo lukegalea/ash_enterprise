@@ -36,7 +36,7 @@ defmodule AshEnterprise.Mdm.SourceRecord do
     audit?: false,
     policies?: false
 
-  use AshDiscreteBusinessEvents.Resources, :source_record
+  use AshDiscreteBusinessEvents.Resources, {:source_record, table: "mdm_source_records"}
 
   postgres do
     table "mdm_source_records"
