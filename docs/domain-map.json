@@ -344,7 +344,8 @@
       "plane": "canonical",
       "mission": "The provider edge: declared operations, webhook ingress, scoped landing under erasure scopes.",
       "packages": [
-        "ash_operations"
+        "ash_operations",
+        "ash_operations_github"
       ],
       "adrs": [
         11,
@@ -1573,6 +1574,15 @@
         "integration"
       ],
       "role": "Declared provider operations + webhook ingress."
+    },
+    {
+      "package": "ash_operations_github",
+      "repo": "lukegalea/ash_operations_github",
+      "kind": "first-party",
+      "context": [
+        "integration"
+      ],
+      "role": "The forge's declared operations pack: vendored spec, transport, resource macro."
     },
     {
       "package": "ash_discrete_business_events",
