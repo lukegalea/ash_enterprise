@@ -28,6 +28,7 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
 |---|---|---|---|
 | `ash_events` | [ash-project/ash_events](https://github.com/ash-project/ash_events), Hex 0.8.2 | [lukegalea/ash_events](https://github.com/lukegalea/ash_events), branch `main-no-rollback` (this app, with `override: true`) | Upstream `main`, unreleased, which carries [#113](https://github.com/ash-project/ash_events/pull/113): `record_as_of?` records a temporal write's `as_of` on its event and replay restores it. Needed for audited temporal resources. Plus one commit of ours: a data layer's `{:error, :no_rollback, error}` reaches the caller as an error instead of crashing the action wrapper. |
 | `boxic_dmn` | `boxic_dmn` in [koenusz/boxic](https://github.com/koenusz/boxic), Hex 0.3.0 | [lukegalea/boxic_dmn](https://github.com/lukegalea/boxic_dmn) at `6280f2f` (`ash_decisions`; arrives here transitively) | `Boxic.DMN.evaluate_with_trace/3,4`, which returns the matched rule ids and hit policy with the value. This is the provenance a decision's audit trail is built on. It also relaxes the Elixir requirement to `~> 1.18`. Versioned `0.4.0`. |
+| `ash_oban` | [ash-project/ash_oban](https://github.com/ash-project/ash_oban), Hex 0.10.3 | [lukegalea/ash_oban](https://github.com/lukegalea/ash_oban) at `1cadb5f` (this app, with `override: true`) | Upstream `main`, unreleased since 0.10.3 (a tenant fix for the actor persister, and thin generated trigger and scheduler workers), plus `default_actor:` on `AshOban.Signals` delivery, so a queued signal listener runs as a declared system actor, and `usage-rules/signals.md`. No lib code here uses `default_actor` yet: this app declares no queued listener. |
 
 ### `ash_events`: path back
 
@@ -72,6 +73,20 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
   `fix/sensitive-changed-attributes` (`806954e`, on top of the pinned 0.7 branch, not merged) applies the `data` rule
   to `changed_attributes`, with a `store_sensitive_attributes` opt-in for attributes that replay needs. Treat it as a
   fork-only patch, not a path back. The durable options are in section 3.
+
+### `ash_oban`: path back
+
+- **Upstream status:** [PR #232](https://github.com/ash-project/ash_oban/pull/232) (draft, opened 2026-12-10) adds
+  `default_actor:` to `AshOban.Signals` delivery. The latest Hex release is 0.10.3, which does not carry it. The pinned
+  commit also carries the four upstream `main` commits after 0.10.3, so the pin moves back to Hex with the next release.
+- **Why `override: true`:** `ash_agent` declares `ash_oban` from Hex (`~> 0.9`), and one package cannot resolve from
+  both Hex and git.
+- **Steps back to Hex:**
+  1. When #232 is released, change the declaration to `{:ash_oban, "~> <release>"}` and drop `override: true`.
+  2. Run `mix deps.update ash_oban`, then `mix usage_rules.sync --yes` and regenerate the domain map.
+  3. Delete the row above.
+- **Watch for:** if the PR is not accepted in this form, compare the released option against the fork's before
+  switching.
 
 ### `boxic_dmn`: path back
 

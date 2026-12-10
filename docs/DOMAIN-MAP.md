@@ -1505,6 +1505,7 @@ The documents surface: issuing real documents from the host's own data through t
 | Package | Kind | Locked as | Context | Role |
 |---|---|---|---|
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
+| `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
 | `ash_events_projections` | transitive | git @ 931d9fd0 | [Compliance](#compliance) | The projector engine behind compliance findings. |
 | `ash_strangler` | first-party | git @ d8da22db | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ c9bc0820 | [Integration](#integration) | Declared provider operations + webhook ingress. |
@@ -1610,7 +1611,6 @@ table the day one does.
 | `ash_authentication` | Sign-in, tokens, confirmation and password reset. |
 | `ash_authentication_phoenix` | The sign-in routes and plugs for the authentication package. |
 | `ash_admin` | The operator-facing admin surface over the resources. |
-| `ash_oban` | Triggers and scheduled actions on the resources. |
 | `ash_state_machine` | Lifecycle state machines on resources that have one. |
 | `ash_archival` | Soft archival where deletion must not mean loss. |
 | `ash_cloak` | Encrypted attributes (the erasure scopes' payloads). |
