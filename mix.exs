@@ -512,8 +512,10 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # mix.lock pins the SHA.
-      {:ash_agent, github: "lukegalea/ash_agent"},
+      # `ref:` pins the commit that added the host run facets
+      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
+      {:ash_agent,
+       github: "lukegalea/ash_agent", ref: "eea63d786e79db4ff43169587dfa6030ea3b6753"},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
       # Fragments for a signing request over hashed document versions, its

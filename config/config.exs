@@ -338,6 +338,9 @@ config :ash_enterprise, :agent_open_lineage, agent_open_lineage
 
 if agent_open_lineage do
   config :ash_agent, :open_lineage, AshEnterprise.Lineage.AgentEmitter
+  # The mission run facet: the emitter answers the criteria lock a run under a
+  # mission bound (the package merges it under `run.facets`).
+  config :ash_agent, :open_lineage_run_facets, AshEnterprise.Lineage.AgentEmitter
 end
 
 # Evidence retention (ADR 0024, `AshEnterprise.Audit.Retention`): audit events and evidence
