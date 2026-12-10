@@ -780,6 +780,18 @@
       "override": false,
       "adds": "evaluate_with_trace, which returns the matched rule ids and hit policy with the value: the provenance a decision's audit trail is built on.",
       "path_back": "Propose evaluate_with_trace upstream; when a Hex release carries it, ash_decisions moves to Hex and this application only runs mix deps.update."
+    },
+    {
+      "name": "ash_oban",
+      "upstream": "https://github.com/ash-project/ash_oban",
+      "upstream_hex": "0.10.3",
+      "fork": "https://github.com/lukegalea/ash_oban",
+      "branch": null,
+      "ref": "1cadb5f17d5e0ba0c0389355737f474783eb6803",
+      "declared": "direct",
+      "override": true,
+      "adds": "Upstream main, unreleased since 0.10.3 (a tenant fix for the actor persister, and thin generated trigger and scheduler workers), plus default_actor on AshOban.Signals delivery, so a queued signal listener runs as a declared system actor.",
+      "path_back": "Upstream pull request ash-project/ash_oban#232 adds default_actor; when a release carries it, move to a Hex requirement, drop the override and run mix deps.update ash_oban."
     }
   ],
   "overrides": [
