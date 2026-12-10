@@ -32,6 +32,7 @@ defmodule AshEnterprise.Platform.Seeder do
   require Ash.Query
 
   alias AshEnterprise.Accounts
+  alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
   alias AshPlatform.Security.PrivilegeCatalogue
@@ -170,12 +171,9 @@ defmodule AshEnterprise.Platform.Seeder do
   @doc """
   Provisions a tenant: organization, root business unit, default team, an
   administrator role granting everything at `:global` (bar the operator-only
-  privileges, the builder capability, and `:basic` on the owner-only ones), the starter Data Steward
-  role (`ensure_data_steward_role/2`), the starter Judgment certifier role
-  (`ensure_judgment_certifier_role/2`, assigned to nobody), the starter QA role
-  (`ensure_qa_role/2`, assigned to nobody), the starter On-call
-  role (`ensure_on_call_role/2`, assigned to nobody), the starter Builder role
-  (`ensure_builder_role/2`, assigned to nobody), and an admin user.
+  privileges, the builder capability, and `:basic` on the owner-only ones),
+  every starter role (`AshEnterprise.Platform.StarterRoles.all/0`, ensured by
+  `ensure_role/3`, assigned to nobody), and an admin user.
 
   The admin signs in with `password:`; without one, with `default_password!/0`, which
   raises before anything is written where the fixed password is not allowed.
@@ -231,21 +229,11 @@ defmodule AshEnterprise.Platform.Seeder do
       |> Ash.create!()
 
     role = seed_admin_role(root, tenant, actor)
-    _steward = ensure_data_steward_role(tenant, dry_run?: false)
-    _certifier = ensure_judgment_certifier_role(tenant, dry_run?: false)
-    _qa = ensure_qa_role(tenant, dry_run?: false)
-    _on_call = ensure_on_call_role(tenant, dry_run?: false)
-    _builder = ensure_builder_role(tenant, dry_run?: false)
-    user = seed_admin_user(email, password, root, organization)
 
-    Security.UserRole
-    |> Ash.Changeset.for_create(
-      :assign,
-      %{user_id: user.id, role_id: role.id, scoping_business_unit_id: root.id},
-      actor: actor,
-      tenant: tenant
-    )
-    |> Ash.create!()
+    Enum.each(StarterRoles.all(), &ensure_role(tenant, &1, dry_run?: false))
+
+    user = seed_admin_user(email, password, root, organization)
+    assign_role(user, role, tenant: tenant, actor: actor)
 
     %{organization: organization, business_unit: root, role: role, user: user}
   end
@@ -492,281 +480,36 @@ defmodule AshEnterprise.Platform.Seeder do
     end
   end
 
-  @data_steward "Data Steward"
-
-  # What a steward needs and nothing more: the queue and its verdicts
-  # (read and write on match candidates — `:confirm`, `:reject` and
-  # `:escalate` are updates), the rows the steward surfaces show beside them
-  # (staged rows, import batches and the rows an import refused, the mappings a batch pinned, the source
-  # identities a golden's lineage lists), the goldens they own (Person is
-  # owner-only, so `:basic`), the human verdict each decision records as the
-  # steward, and the MDM egress departure (ADR 0054). Every verdict needs
-  # read on the candidate's golden (`GoldenReadable`), and `:basic` reaches
-  # only the steward's own: an import's goldens belong to whoever ran it, so
-  # a steward decides those once they are shared with them (ADR 0054,
-  # addendum "every verdict needs the golden"). No grant on tasks: a
-  # steward reads and acts on steward-decision tasks through candidacy
-  # (`AshEnterprise.Security.Checks.TaskCandidacy`), as a role candidate.
-  @data_steward_grants [
-    {AshEnterprise.Mdm.MatchCandidate, :read},
-    {AshEnterprise.Mdm.MatchCandidate, :write},
-    {AshEnterprise.Mdm.StagedRecord, :read},
-    {AshEnterprise.Mdm.ImportBatch, :read},
-    {AshEnterprise.Mdm.ImportRowRefusal, :read},
-    {AshEnterprise.Mdm.Mapping, :read},
-    {AshEnterprise.Mdm.SourceIdentity, :read},
-    {AshEnterprise.Canonical.Person, :read},
-    {AshEnterprise.SystemOne.HumanVerdict, :create},
-    {AshEnterprise.Mdm.Egress, :read}
-  ]
-
-  @data_steward_description "Decides MDM match candidates (confirm, reject, unsure) and runs the MDM egress. " <>
-                              "Seeded by the platform."
-
-  @doc "The starter steward role's name."
-  @spec data_steward_role() :: String.t()
-  def data_steward_role, do: @data_steward
-
-  @doc "The `{resource, verb}` grants the Data Steward role carries, each at its widest depth."
-  @spec data_steward_grants() :: [{module(), atom()}]
-  def data_steward_grants, do: @data_steward_grants
-
   @doc """
-  Makes sure `tenant` has the starter **Data Steward** role, holding the
-  steward-queue grants and the MDM egress grant (`data_steward_grants/0`),
-  each at the widest depth its privilege allows (`:basic` on Person, which is
-  owner-only).
+  Makes sure `tenant` has the starter role `recipe_or_key` — a
+  `t:AshEnterprise.Platform.StarterRoles.recipe/0` or a key like `:data_steward`
+  (`AshEnterprise.Platform.StarterRoles.fetch!/1`) — holding the recipe's
+  grants, each at the widest depth its privilege allows (`:basic` on Person,
+  which is owner-only).
 
   Idempotent and additive: creates the role in the tenant's root business
   unit if it is missing and adds the grants it lacks; it never removes a grant
   or touches another role, and assigns the role to nobody. A tenant that
   narrowed the role on purpose gets the missing grants back, so this is a
-  deliberate act — `seed_tenant/1` runs it for a new tenant, and existing
-  tenants receive it through `regrant_data_steward/1`
-  (`mix ash_enterprise.platform.grant_data_steward`), not at boot.
+  deliberate act — `seed_tenant/1` runs every starter role for a new tenant,
+  and existing tenants receive one through `regrant/2` and the
+  `mix ash_enterprise.platform.grant_<role>` tasks, not at boot.
 
   **Dry run by default** (`dry_run?: true`): reports what it would do and
   writes nothing. Pass `dry_run?: false` to apply.
 
-  Returns `%{tenant: id, role: :created | :exists | :would_create, added: [{resource, verb, depth}], dry_run?: boolean}`.
+  Returns `%{key: recipe.key, tenant: id, role: :created | :exists | :would_create, added: [{resource, verb, depth}], dry_run?: boolean}`.
   """
-  @spec ensure_data_steward_role(Ash.UUID.t(), keyword()) :: map()
-  def ensure_data_steward_role(tenant, opts \\ []) do
-    ensure_role(tenant, @data_steward, @data_steward_description, @data_steward_grants, opts)
-  end
-
-  @judgment_certifier "Judgment certifier"
-
-  @judgment_certifier_description "Approves and revokes band-table certification: the person whose " <>
-                                    "confirmation lets a calibrated band table go live. Held by a " <>
-                                    "named person, never implied by Administrator. Seeded by the platform."
-
-  # What a certifier reads to decide: the runs awaiting certification and the
-  # certifications in force. Approving is candidacy for the approval task (the
-  # role's name, `AshEnterprise.Execution.Approval.role_name/1`), not a grant.
-  @judgment_certifier_grants [
-    {AshEnterprise.SystemOne.CalibrationRun, :read},
-    {AshEnterprise.SystemOne.BandTableCertification, :read}
-  ]
-
-  @doc "The role that approves band-table certification and revocation."
-  @spec judgment_certifier_role() :: String.t()
-  def judgment_certifier_role, do: @judgment_certifier
-
-  @doc "The `{resource, verb}` grants the Judgment certifier role carries, each at its widest depth."
-  @spec judgment_certifier_grants() :: [{module(), atom()}]
-  def judgment_certifier_grants, do: @judgment_certifier_grants
-
-  @doc """
-  Makes sure `tenant` has the **Judgment certifier** role, the approver of
-  `CalibrationRun.certify_and_publish` and `BandTableCertification.revoke`
-  (`approver_role: :judgment_certifier`, ADR 0061).
-
-  Same contract as `ensure_data_steward_role/2`: idempotent, additive, dry run
-  by default, assigns the role to nobody. Administrators do not hold it
-  implicitly; a person is given it in the role admin.
-  """
-  @spec ensure_judgment_certifier_role(Ash.UUID.t(), keyword()) :: map()
-  def ensure_judgment_certifier_role(tenant, opts \\ []) do
-    ensure_role(
-      tenant,
-      @judgment_certifier,
-      @judgment_certifier_description,
-      @judgment_certifier_grants,
-      opts
-    )
-  end
-
-  @doc """
-  `ensure_judgment_certifier_role/2` across tenants, as `regrant_data_steward/1`.
-  """
-  @spec regrant_judgment_certifier(keyword()) :: [map()]
-  def regrant_judgment_certifier(opts \\ []) do
-    opts
-    |> Keyword.get(:tenant)
-    |> steward_tenants()
-    |> Enum.map(
-      &ensure_judgment_certifier_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true))
-    )
-  end
-
-  @qa AshEnterprise.Quality.Certification.qa_role()
-
-  @qa_description "Certifies releases: decides the review items of a certification candidate, " <>
-                    "waives an insufficient criterion with a written reason, and signs, two " <>
-                    "people to a release. Held by named people, never implied by Administrator. " <>
-                    "Seeded by the platform."
-
-  # What QA reads to decide and sign, and the rows its acts write. The grants are not the
-  # act: deciding, waiving and signing also ask that the person hold this role
-  # (`AshEnterprise.Quality.Certification.qa?/2`), so an Administrator's grants are not enough.
-  @qa_grants [
-    {AshEnterprise.Quality.CertificationCandidate, :read},
-    {AshEnterprise.Quality.CertificationReviewItem, :read},
-    {AshEnterprise.Quality.CertificationReviewItem, :write},
-    {AshEnterprise.Quality.CertificationWaiver, :read},
-    {AshEnterprise.Quality.CertificationWaiver, :create},
-    {AshEnterprise.Quality.CertificationSignature, :read},
-    {AshEnterprise.Quality.CertificationSignature, :create}
-  ]
-
-  @doc "The `{resource, verb}` grants the QA role carries, each at its widest depth."
-  @spec qa_grants() :: [{module(), atom()}]
-  def qa_grants, do: @qa_grants
-
-  @doc """
-  Makes sure `tenant` has the starter **QA** role, the people who decide, waive and sign a
-  release certification (`AshEnterprise.Quality.Certification`).
-
-  Same contract as `ensure_data_steward_role/2`: idempotent, additive, dry run by default,
-  assigns the role to nobody. Administrators do not hold it implicitly; a person is given
-  it in the role admin.
-  """
-  @spec ensure_qa_role(Ash.UUID.t(), keyword()) :: map()
-  def ensure_qa_role(tenant, opts \\ []) do
-    ensure_role(tenant, @qa, @qa_description, @qa_grants, opts)
-  end
-
-  @doc """
-  `ensure_qa_role/2` across tenants, as `regrant_data_steward/1`.
-  """
-  @spec regrant_qa(keyword()) :: [map()]
-  def regrant_qa(opts \\ []) do
-    opts
-    |> Keyword.get(:tenant)
-    |> steward_tenants()
-    |> Enum.map(&ensure_qa_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true)))
-  end
-
-  @on_call "On-call"
-
-  @on_call_description "Triages incidents: an alert that opens an incident gives this role the " <>
-                         "triage task (the incident_triage pack). Held by the people on the rota, " <>
-                         "never implied by Administrator. Seeded by the platform."
-
-  # What the person on call reads to triage: the incident the task is about. Deciding the
-  # task is candidacy (the role's name in the pack's process), not a grant.
-  @on_call_grants [{AshEnterprise.Automation.Incident, :read}]
-
-  @doc "The role the incident triage task goes to."
-  @spec on_call_role() :: String.t()
-  def on_call_role, do: @on_call
-
-  @doc "The `{resource, verb}` grants the On-call role carries, each at its widest depth."
-  @spec on_call_grants() :: [{module(), atom()}]
-  def on_call_grants, do: @on_call_grants
-
-  @doc """
-  Makes sure `tenant` has the starter **On-call** role, the candidates of the
-  `incident_triage` pack's triage task, holding read on incidents.
-
-  Same contract as `ensure_data_steward_role/2`: idempotent, additive, dry run
-  by default, assigns the role to nobody. Who is on call is the tenant's rota:
-  an administrator gives the role to the people on it in the role admin.
-  """
-  @spec ensure_on_call_role(Ash.UUID.t(), keyword()) :: map()
-  def ensure_on_call_role(tenant, opts \\ []) do
-    ensure_role(tenant, @on_call, @on_call_description, @on_call_grants, opts)
-  end
-
-  @doc """
-  `ensure_on_call_role/2` across tenants, as `regrant_data_steward/1`.
-  """
-  @spec regrant_on_call(keyword()) :: [map()]
-  def regrant_on_call(opts \\ []) do
-    opts
-    |> Keyword.get(:tenant)
-    |> steward_tenants()
-    |> Enum.map(&ensure_on_call_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true)))
-  end
-
-  @builder "Builder"
-
-  @builder_description "Builds processes, decisions and recipes, and follows their runs in the " <>
-                         "execution explorer. The builder capability is a grant, not a role name: " <>
-                         "a role called Builder that holds none builds nothing. Seeded by the " <>
-                         "platform."
-
-  # The recipe: read on the three authoring catalogues, the explorer's trace, and
-  # the builder capability itself. The capability is a privilege name, not a
-  # resource (`Privilege.builder_capability/0`); the rest are ordinary row grants,
-  # so a Builder sees the definitions and subscriptions they build on. The
-  # Administrator auto-grant skips the capability (`Privilege.builder_only?/1`),
-  # so holding every other grant does not make a person a builder.
-  @builder_grants [
-    {AshEnterprise.Bpmn.Definition, :read},
-    {AshEnterprise.Decisions.Definition, :read},
-    {AshEnterprise.Bpmn.Subscription, :read},
-    {AshEnterprise.Execution.Entry, :read},
-    {Security.Privilege.builder_capability(), :read}
-  ]
-
-  @doc "The starter builder role's name."
-  @spec builder_role() :: String.t()
-  def builder_role, do: @builder
-
-  @doc """
-  The recipe the Builder role carries: `{resource_or_privilege_name, verb}` pairs,
-  each granted at its widest depth. The last is the builder capability
-  (`AshEnterprise.Security.Privilege.builder_capability/0`).
-  """
-  @spec builder_grants() :: [{module() | String.t(), atom()}]
-  def builder_grants, do: @builder_grants
-
-  @doc """
-  Makes sure `tenant` has the starter **Builder** role, holding the builder
-  recipe (`builder_grants/0`).
-
-  Same contract as `ensure_data_steward_role/2`: idempotent, additive, dry run
-  by default, assigns the role to nobody. Who builds is the tenant's choice: an
-  administrator gives the role to a person in the role admin. A role named
-  "Builder" without the capability grant reaches no builder page, because the
-  pages check the grant rather than the name.
-  """
-  @spec ensure_builder_role(Ash.UUID.t(), keyword()) :: map()
-  def ensure_builder_role(tenant, opts \\ []) do
-    ensure_role(tenant, @builder, @builder_description, @builder_grants, opts)
-  end
-
-  @doc """
-  `ensure_builder_role/2` across tenants, as `regrant_data_steward/1`.
-  """
-  @spec regrant_builder(keyword()) :: [map()]
-  def regrant_builder(opts \\ []) do
-    opts
-    |> Keyword.get(:tenant)
-    |> steward_tenants()
-    |> Enum.map(&ensure_builder_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true)))
-  end
-
-  defp ensure_role(tenant, name, description, grants, opts) do
+  @spec ensure_role(Ash.UUID.t(), StarterRoles.recipe() | atom(), keyword()) :: map()
+  def ensure_role(tenant, recipe_or_key, opts \\ []) do
+    recipe = recipe(recipe_or_key)
     dry_run? = Keyword.get(opts, :dry_run?, true)
     actor = SystemActor.seed()
     ash = [actor: actor, tenant: tenant]
 
     role =
       Security.Role
-      |> Ash.Query.filter(name == ^name)
+      |> Ash.Query.filter(name == ^recipe.name)
       |> Ash.read_one!(ash)
 
     held =
@@ -780,7 +523,7 @@ defmodule AshEnterprise.Platform.Seeder do
       end
 
     missing =
-      for {resource, verb} <- grants,
+      for {resource, verb} <- recipe.grants,
           privilege = privilege!(resource, verb, actor),
           not MapSet.member?(held, privilege.id),
           do: {privilege, PrivilegeCatalogue.widest_depth(privilege)}
@@ -789,6 +532,7 @@ defmodule AshEnterprise.Platform.Seeder do
 
     if dry_run? do
       %{
+        key: recipe.key,
         tenant: tenant,
         role: if(role, do: :exists, else: :would_create),
         added: added,
@@ -798,7 +542,7 @@ defmodule AshEnterprise.Platform.Seeder do
       {status, role} =
         if role,
           do: {:exists, role},
-          else: {:created, create_role!(tenant, name, description, actor)}
+          else: {:created, create_role!(tenant, recipe.name, recipe.description, actor)}
 
       rows =
         for {privilege, depth} <- missing,
@@ -812,22 +556,92 @@ defmodule AshEnterprise.Platform.Seeder do
         )
       end
 
-      %{tenant: tenant, role: status, added: added, dry_run?: false}
+      %{key: recipe.key, tenant: tenant, role: status, added: added, dry_run?: false}
     end
   end
 
   @doc """
-  `ensure_data_steward_role/2` across tenants: every real tenant (not the
-  platform organization) by default, or the one named by `tenant:` (its id or
+  `ensure_role/3` across tenants: every real tenant (not the platform
+  organization) by default, or the one named by `tenant:` (its id or
   `unique_name`). Dry run unless `dry_run?: false`. Returns one report per
-  tenant, in the shape `ensure_data_steward_role/2` documents.
+  tenant, in the shape `ensure_role/3` documents.
   """
-  @spec regrant_data_steward(keyword()) :: [map()]
-  def regrant_data_steward(opts \\ []) do
+  @spec regrant(StarterRoles.recipe() | atom(), keyword()) :: [map()]
+  def regrant(recipe_or_key, opts \\ []) do
     opts
     |> Keyword.get(:tenant)
     |> steward_tenants()
-    |> Enum.map(&ensure_data_steward_role(&1.id, dry_run?: Keyword.get(opts, :dry_run?, true)))
+    |> Enum.map(&ensure_role(&1.id, recipe_or_key, dry_run?: Keyword.get(opts, :dry_run?, true)))
+  end
+
+  @doc """
+  Assigns `user` a starter role, once: the existing `Security.UserRole` row
+  when they already hold it, else a new one scoped to
+  `scoping_business_unit_id` (default the role's `owning_business_unit_id`).
+
+  `role_or_recipe` is a starter role's key (`:data_steward`), a
+  `t:AshEnterprise.Platform.StarterRoles.recipe/0`, a role's name in the tenant,
+  or a `Security.Role` read earlier, used as is. Options: `:tenant`
+  (required), `:actor` (default `SystemActor.seed/0`),
+  `:scoping_business_unit_id`.
+  """
+  @spec assign_role(
+          struct(),
+          StarterRoles.recipe() | atom() | String.t() | Security.Role.t(),
+          keyword()
+        ) :: struct()
+  def assign_role(user, role_or_recipe, opts) do
+    tenant = Keyword.fetch!(opts, :tenant)
+    actor = Keyword.get(opts, :actor, SystemActor.seed())
+
+    role =
+      case role_or_recipe do
+        %Security.Role{} = role ->
+          role
+
+        %{} = recipe ->
+          role_by_name!(recipe.name, tenant, actor)
+
+        key when is_atom(key) ->
+          role_by_name!(StarterRoles.fetch!(key).name, tenant, actor)
+
+        name when is_binary(name) ->
+          role_by_name!(name, tenant, actor)
+      end
+
+    unit_id = Keyword.get(opts, :scoping_business_unit_id, role.owning_business_unit_id)
+
+    existing =
+      Security.UserRole
+      |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
+      |> Ash.read_one!(actor: actor, tenant: tenant)
+
+    existing ||
+      Security.UserRole
+      |> Ash.Changeset.for_create(
+        :assign,
+        %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit_id},
+        actor: actor,
+        tenant: tenant
+      )
+      |> Ash.create!()
+  end
+
+  # A recipe is used as given; a key is looked up in `StarterRoles`.
+  defp recipe(recipe) when is_map(recipe), do: recipe
+  defp recipe(key) when is_atom(key), do: StarterRoles.fetch!(key)
+
+  defp role_by_name!(name, tenant, actor) do
+    Security.Role
+    |> Ash.Query.filter(name == ^name)
+    |> Ash.read_one!(actor: actor, tenant: tenant)
+    |> case do
+      nil ->
+        raise ArgumentError, "no role named #{name} in the tenant; run ensure_role/2 first"
+
+      role ->
+        role
+    end
   end
 
   defp steward_tenants(nil) do

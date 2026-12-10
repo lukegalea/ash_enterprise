@@ -567,30 +567,29 @@ defmodule AshEnterprise.Mdm.BatchWorker do
     # The process instance is the work item's ledger side — the queue reads
     # the candidate, TaskList reads the task, and the steward's decision
     # (wherever made) completes the task. The definition resolves through
-    # the host Resolver (binding → platform baseline), not the engine's
-    # in-tenant fallback, because baselines live in the platform
+    # the host's definition loader (binding → platform baseline), not the
+    # engine's in-tenant fallback, because baselines live in the platform
     # organization.
-    case AshEnterprise.Process.Resolver.resolve(:process, "mdm.steward_review", tenant) do
-      {:ok, definition} ->
-        # The struct, not the id: the engine's own lookup reads the
-        # definition in the instance's tenant, and the baseline lives in the
-        # platform organization. Passing the pinned definition is the
-        # package's documented answer.
-        # The correlation id joins the stewardship task to the import that
-        # caused it — the lineage thread end to end.
-        AshBpmn.start_instance!(AshEnterprise.Bpmn,
-          definition: definition,
-          subject: candidate,
-          actor: AshEnterprise.Platform.SystemActor.system(),
-          execution_context: :live,
-          tenant: tenant,
-          correlation_id: batch.correlation_id
-        )
+    # The correlation id joins the stewardship task to the import that
+    # caused it — the lineage thread end to end.
+    case AshBpmn.start_instance(AshEnterprise.Bpmn,
+           process: "mdm.steward_review",
+           subject: candidate,
+           actor: AshEnterprise.Platform.SystemActor.system(),
+           execution_context: :live,
+           tenant: tenant,
+           correlation_id: batch.correlation_id
+         ) do
+      {:ok, _instance} ->
+        :ok
 
       # No steward-review baseline: the queue still works, there is just no
       # process instance. Publishing is the operator's act.
-      {:error, _reason} ->
+      {:error, "no published definition found for process" <> _} ->
         :ok
+
+      {:error, reason} ->
+        raise "cannot start mdm.steward_review: #{inspect(reason)}"
     end
   end
 
