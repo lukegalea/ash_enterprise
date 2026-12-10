@@ -353,7 +353,7 @@
       "ref": "61dc02c1c9615ca528e18d2a18c03027e639fec1",
       "version": "0.1.0",
       "stated_status": "Pre-1.0; the DSL may change between minor versions.",
-      "maturity": "wired-not-tested-here",
+      "maturity": "used-and-tested-here",
       "battery": false,
       "distribution": "git only",
       "builds_on": [
