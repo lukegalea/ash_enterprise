@@ -531,7 +531,7 @@
       "version": "0.1.0",
       "stated_status": null,
       "maturity": "used-and-tested-here",
-      "battery": false,
+      "battery": true,
       "distribution": "git only",
       "builds_on": [
         "ash",
