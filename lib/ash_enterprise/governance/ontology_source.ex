@@ -40,8 +40,7 @@ defmodule AshEnterprise.Governance.OntologySource do
            %{
              kind: "projected",
              resource: inspect(AshEnterprise.Ingestion.SourceObject),
-             relation:
-               AshOntology.Generator.relation_parts(AshEnterprise.Ingestion.SourceObject)
+             relation: AshOntology.Generator.relation_parts(AshEnterprise.Ingestion.SourceObject)
            }
          ]}
 
