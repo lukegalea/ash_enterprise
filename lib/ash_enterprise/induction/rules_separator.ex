@@ -90,34 +90,52 @@ defmodule AshEnterprise.Induction.RulesSeparator do
       ) do
     with {:ok, schema} <- fact_schema(schema_or_bundle),
          {:ok, triples} <- prepared_triples(schema_or_bundle, facts_or_triples) do
-      bongard_opts = Keyword.take(opts, @bongard_opts)
+      run_separator_search(
+        schema_or_bundle,
+        schema,
+        triples,
+        ingroup_subjects,
+        outgroup_subjects,
+        opts
+      )
+    end
+  end
 
-      except_keys =
-        opts |> Keyword.get(:except_keys, []) |> Enum.to_list() |> MapSet.new()
+  defp run_separator_search(
+         schema_or_bundle,
+         schema,
+         triples,
+         ingroup_subjects,
+         outgroup_subjects,
+         opts
+       ) do
+    bongard_opts = Keyword.take(opts, @bongard_opts)
 
-      with {:ok, %{separators: separators, posterior: posterior, stats: stats}} <-
-             Bongard.separate(
-               ingroup_subjects,
-               outgroup_subjects,
-               triples,
-               plain_schema(schema),
-               bongard_opts
-             ) do
-        {compiled, dropped} = compile_separators(schema_or_bundle, separators)
+    except_keys =
+      opts |> Keyword.get(:except_keys, []) |> Enum.to_list() |> MapSet.new()
 
-        {banned, kept} =
-          Enum.split_with(compiled, fn sep ->
-            MapSet.member?(except_keys, Refutations.key_for(sep.separator.predicates))
-          end)
+    with {:ok, %{separators: separators, posterior: posterior, stats: stats}} <-
+           Bongard.separate(
+             ingroup_subjects,
+             outgroup_subjects,
+             triples,
+             plain_schema(schema),
+             bongard_opts
+           ) do
+      {compiled, dropped} = compile_separators(schema_or_bundle, separators)
 
-        {:ok,
-         %{
-           separators: kept,
-           posterior: posterior,
-           stats: Map.put(stats, :uncompilable, dropped) |> Map.put(:excepted, length(banned)),
-           advisory?: true
-         }}
-      end
+      {banned, kept} =
+        Enum.split_with(compiled, fn sep ->
+          MapSet.member?(except_keys, Refutations.key_for(sep.separator.predicates))
+        end)
+
+      {:ok,
+       %{
+         separators: kept,
+         posterior: posterior,
+         stats: stats |> Map.put(:uncompilable, dropped) |> Map.put(:excepted, length(banned)),
+         advisory?: true
+       }}
     end
   end
 

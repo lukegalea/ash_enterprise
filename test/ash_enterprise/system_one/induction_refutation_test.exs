@@ -8,9 +8,9 @@ defmodule AshEnterprise.SystemOne.InductionRefutationTest do
 
   use AshEnterprise.DataCase, async: false
 
+  alias AshEnterprise.Compliance.KycRules
   alias AshEnterprise.Induction.Refutations
   alias AshEnterprise.Induction.RulesSeparator
-  alias AshEnterprise.Compliance.KycRules
 
   @bundle KycRules.__bundle__()
   @space "rules_separator"
