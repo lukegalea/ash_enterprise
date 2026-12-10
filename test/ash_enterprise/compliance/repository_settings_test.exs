@@ -13,9 +13,9 @@ defmodule AshEnterprise.Compliance.RepositorySettingsTest do
 
   use ExUnit.Case, async: false
 
-  alias AshEnterprise.Compliance.RepositorySettings
   alias AshEnterprise.Compliance.GithubApi
   alias AshEnterprise.Compliance.GithubApi.Transport
+  alias AshEnterprise.Compliance.RepositorySettings
 
   @fixtures "test/fixtures/ash_enterprise/compliance"
 

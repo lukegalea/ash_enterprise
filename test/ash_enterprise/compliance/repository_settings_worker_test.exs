@@ -16,8 +16,8 @@ defmodule AshEnterprise.Compliance.RepositorySettingsWorkerTest do
   require Ash.Query
 
   alias AshCompliance.Ownership.Evidence
-  alias AshEnterprise.Compliance.RepositorySettingsWorker
   alias AshEnterprise.Compliance.GithubApi.Transport
+  alias AshEnterprise.Compliance.RepositorySettingsWorker
 
   @fixtures "test/fixtures/ash_enterprise/compliance/github"
   @now ~U[2026-12-03 06:00:00Z]
