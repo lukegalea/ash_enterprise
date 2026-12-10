@@ -40,17 +40,15 @@ defmodule AshEnterprise.Credentialing.Actions.OpenCase do
 
     case CaseProcess.running(credential.id, tenant) do
       nil ->
-        with {:ok, definition} <- CaseProcess.definition(tenant) do
-          AshBpmn.start_instance(AshEnterprise.Bpmn,
-            definition: definition,
-            subject: credential,
-            actor: SystemActor.process(),
-            execution_context: :live,
-            started_by_id: actor.id,
-            correlation_id: Correlation.id(),
-            tenant: tenant
-          )
-        end
+        AshBpmn.start_instance(AshEnterprise.Bpmn,
+          process: CaseProcess.key(),
+          subject: credential,
+          actor: SystemActor.process(),
+          execution_context: :live,
+          started_by_id: actor.id,
+          correlation_id: Correlation.id(),
+          tenant: tenant
+        )
 
       instance ->
         {:ok, instance}

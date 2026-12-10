@@ -121,39 +121,36 @@ defmodule AshEnterprise.Mdm.QualityReview do
 
   @doc """
   Starts a `mdm.quality_review` instance for one noncompliant finding —
-  the explicit-start path (Resolver + pinned definition struct), which
-  avoids the three subscription blockers: no audit-event matching, a
-  finding-shaped subject, and cross-tenant baseline resolution through the
-  host Resolver. Idempotent per (finding, golden): an instance already
-  running for the subject wins.
+  the explicit-start path (a start by key), which avoids the three
+  subscription blockers: no audit-event matching, a finding-shaped subject,
+  and cross-tenant baseline resolution, which the host's definition loader
+  answers. Idempotent per (finding, golden): an instance already running for
+  the subject wins.
   """
   def start_stewardship!(tenant, control_id, subject_id, subject \\ nil) do
-    case AshEnterprise.Process.Resolver.resolve(:process, "mdm.quality_review", tenant) do
-      {:ok, definition} ->
-        if quality_instance_running?(tenant, subject_id) do
-          :ok
-        else
-          subject =
-            subject ||
-              %{
-                id: subject_id,
-                __struct__: AshEnterprise.Canonical.Person
-              }
+    if quality_instance_running?(tenant, subject_id) do
+      :ok
+    else
+      subject =
+        subject ||
+          %{
+            id: subject_id,
+            __struct__: AshEnterprise.Canonical.Person
+          }
 
-          AshBpmn.start_instance!(AshEnterprise.Bpmn,
-            definition: definition,
-            subject: subject,
-            actor: AshEnterprise.Platform.SystemActor.system(),
-            execution_context: :live,
-            tenant: tenant,
-            correlation_id: control_id
-          )
-
-          :ok
-        end
-
-      {:error, reason} ->
-        {:error, reason}
+      case AshBpmn.start_instance(AshEnterprise.Bpmn,
+             process: "mdm.quality_review",
+             subject: subject,
+             actor: AshEnterprise.Platform.SystemActor.system(),
+             execution_context: :live,
+             tenant: tenant,
+             correlation_id: control_id
+           ) do
+        {:ok, _instance} -> :ok
+        # Nothing is published for the key, for this tenant or as a baseline.
+        {:error, "no published definition found for process" <> _ = reason} -> {:error, reason}
+        {:error, reason} -> raise "cannot start mdm.quality_review: #{inspect(reason)}"
+      end
     end
   end
 
