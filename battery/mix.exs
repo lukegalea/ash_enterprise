@@ -45,8 +45,10 @@ defmodule AshEnterpriseBattery.MixProject do
       # --- The judgment substrate (System One) --------------------------------
       {:ash_judgments, github: "lukegalea/ash_judgments"},
       # --- The evidence pipeline substrate (System One adjudication) ----------
-      {:ash_evidence, github: "lukegalea/ash_evidence",
-       ref: "db993068bd107384373d98542598d9aff4056683", override: true},
+      {:ash_evidence,
+       github: "lukegalea/ash_evidence",
+       ref: "db993068bd107384373d98542598d9aff4056683",
+       override: true},
       # --- Rules engine and the compliance plane it powers --------------------
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Declared as the platform root declares it (no ref): the battery's own
