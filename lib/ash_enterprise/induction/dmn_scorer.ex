@@ -20,7 +20,7 @@ defmodule AshEnterprise.Induction.Dmn.Scorer do
   end
 
   @impl true
-  def structural_distance(candidate, predictions, _cases, context) do
+  def structural_distance(candidate, _predictions, _cases, context) do
     baseline = Map.get(context, :baseline_rule_count) || rule_count(candidate, context)
     abs(rule_count(candidate, context) - baseline) * 0.05
   end

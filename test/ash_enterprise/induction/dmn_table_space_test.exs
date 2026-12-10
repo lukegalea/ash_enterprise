@@ -127,10 +127,14 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
     planted = planted_model()
 
     assert {:ok, "admit"} =
-             DmnTableSpace.evaluate(planted, %{inputs: dec_inputs("150000", "high")}, %{decision: @decision})
+             DmnTableSpace.evaluate(planted, %{inputs: dec_inputs("150000", "high")}, %{
+               decision: @decision
+             })
 
     assert {:ok, "omit"} =
-             DmnTableSpace.evaluate(planted, %{inputs: dec_inputs("10000", "high")}, %{decision: @decision})
+             DmnTableSpace.evaluate(planted, %{inputs: dec_inputs("10000", "high")}, %{
+               decision: @decision
+             })
   end
 
   test "the search recovers the planted answers from the broken table" do
@@ -167,7 +171,9 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
     {:ok, first} = search(broken, cases(), seed: 11)
     {:ok, second} = search(broken, cases(), seed: 11)
 
-    keys = fn result -> Enum.map(result.candidates, &DmnTableSpace.canonical_key(&1.candidate)) end
+    keys = fn result ->
+      Enum.map(result.candidates, &DmnTableSpace.canonical_key(&1.candidate))
+    end
 
     assert keys.(first) == keys.(second)
     assert first.evaluations == second.evaluations
