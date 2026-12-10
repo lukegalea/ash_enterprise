@@ -55,6 +55,10 @@ defmodule AshEnterprise.Compliance do
 
     resource AshEnterprise.Compliance.EventLog
 
+    # The forge's declared operations (CC8.1's repository-settings sweep reads through
+    # them). A gateway: no rows, no policies of its own.
+    resource AshEnterprise.Compliance.GithubApi
+
     resource AshEnterprise.Compliance.Policy do
       define :publish_policy, action: :publish, args: [:policy_key, :title, :content]
       define :current_policies, action: :current

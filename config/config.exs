@@ -152,6 +152,10 @@ config :ash_enterprise, Oban,
          # then events and evidence past the ninety-day hot window move to the archive
          # store, verified before any hot row is deleted (AshEnterprise.Audit.Retention).
          {"5 3 * * *", AshEnterprise.Audit.ChainVerifyWorker},
+         # CC8.1's other half: the forge's own review-before-merge settings read daily and
+         # recorded as evidence (AshEnterprise.Compliance.RepositorySettingsWorker); a
+         # no-op until a deployment enables it and names its repositories.
+         {"35 3 * * *", AshEnterprise.Compliance.RepositorySettingsWorker},
          {"40 3 * * *", AshEnterprise.Audit.RetentionWorker},
          # Committed audit events to the deployment's OTLP log endpoint, each chain from its
          # own cursor (AshEnterprise.Audit.ExportWorker). Without an endpoint (config/runtime.exs)
@@ -342,6 +346,17 @@ config :ash_enterprise, AshEnterprise.Audit.Retention,
 config :ash_enterprise, AshEnterprise.Compliance.FreshnessSweepWorker,
   controls_file: "docs/controls.json",
   categories: [:security, :availability]
+
+# CC8.1's repository-settings sweep (`AshEnterprise.Compliance.RepositorySettingsWorker`),
+# daily: a no-op until a deployment enables it and names its repositories. Evidence is
+# recorded for every organization (the freshness sweep's enumeration);
+# `min_approvals`/`compensating_control` are the producer's
+# (`AshEnterprise.Compliance.RepositorySettings`). The forge's token is
+# `EVIDENCE_GITHUB_TOKEN` (`config/runtime.exs`), never compiled in.
+config :ash_enterprise, AshEnterprise.Compliance.RepositorySettingsWorker,
+  enabled: false,
+  repositories: [],
+  min_approvals: 1
 
 # Event replay clears only the resources named here, and only where `allow?` is true
 # (`AshEnterprise.Audit.ClearRecordsForReplay`). Off here, so production refuses; dev and
