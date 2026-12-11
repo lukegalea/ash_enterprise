@@ -278,6 +278,7 @@ mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acc
 - `mix ash_acp.stdio` - Runs the ash_acp ACP server on stdio
 - `mix ash_admin.install` - Installs AshAdmin
 - `mix ash_admin.install.docs`
+- `mix ash_agent.adr` - Lists the ADR register as JSON, or checks it agrees with itself
 - `mix ash_agent.can` - Answers can <actor> perform <action>? as JSON, without executing
 - `mix ash_agent.context` - Describes the Ash context at a file position as JSON
 - `mix ash_agent.decisions` - Lists DMN decision definitions per key as JSON
