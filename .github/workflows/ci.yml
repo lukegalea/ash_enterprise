@@ -295,9 +295,20 @@ jobs:
       # with the record it points at will, and an ADR that says `proposed`
       # while its siblings cite it as decided is how a reader acts on a
       # reversed decision. Also checks that every ADR link and `ADR NNNN`
-      # mention resolves, and that the numbers have no gaps.
+      # mention resolves, that a superseded record names its successor and
+      # Supersedes/Amends targets exist, and that the numbers have no gaps.
+      # The domain map derives each ADR link's status from these records.
       - name: Check the ADR set agrees with itself
-        run: mix ash_enterprise.adr.check
+        run: mix ash_agent.adr --check --contiguous
+      # Informational: the contexts an ADR change in this PR touches, so the
+      # author and reviewer can check their missions and citations moved too.
+      - name: List the contexts the changed ADRs touch
+        if: github.event_name == 'pull_request'
+        run: |
+          out=$(mix ash_agent.domain_map --affected "origin/${{ github.base_ref }}...HEAD")
+          if [ "$out" != "[]" ]; then
+            { echo "### Contexts the changed ADRs touch"; echo; echo '```json'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # docs/controls.json names an owner, an evidence producer, an operating
       # process and a test for each of the 61 SOC 2 criteria. Many are not
@@ -395,7 +406,7 @@ jobs:
       # and the upload would cost the runner host's uplink.
       - name: Save dependency and build cache
         if: runner.environment != 'self-hosted' && steps.build.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             deps
@@ -1161,7 +1172,7 @@ jobs:
 
       - name: "Telemetry: restore dependency and build cache"
         if: ${{ !cancelled() }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             telemetry/deps
@@ -1210,7 +1221,7 @@ jobs:
 
       - name: "Browser tests: restore dependency and build cache"
         if: ${{ !cancelled() }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ash_browser_tests/deps
@@ -1300,7 +1311,7 @@ jobs:
       # rides the key for the reason given on the main job's cache.
       - name: "Battery: restore dependency and build cache"
         if: ${{ !cancelled() && steps.battery-pins.outcome == 'success' }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             battery/deps
@@ -1494,7 +1505,7 @@ jobs:
       - id: beam
         uses: ./.github/actions/setup-beam
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             deps

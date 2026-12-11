@@ -757,7 +757,7 @@
         {
           "to": "compliance",
           "pattern": "partnership",
-          "note": "Judgments as predicates over sets (ADR 0048, proposed)."
+          "note": "Judgments as predicates over sets (ADR 0048)."
         }
       ]
     },
@@ -768,7 +768,7 @@
       "plane": "knowledge",
       "mission": "The credentialing vertical slice composing evidence, judgment and process end to end.",
       "packages": [],
-      "adrs": [],
+      "adrs": [55, 63, 73],
       "terms": [
         {
           "term": "clinic",
@@ -792,7 +792,7 @@
       "plane": "knowledge",
       "mission": "Dependency licence adjudication; judgments declared on dependency resources.",
       "packages": [],
-      "adrs": [],
+      "adrs": [39],
       "terms": [
         {
           "term": "dependency",
@@ -1222,7 +1222,7 @@
       "plane": "agency",
       "mission": "The host assistant and its evaluation harness.",
       "packages": [],
-      "adrs": [],
+      "adrs": [42, 56, 58],
       "terms": [
         {
           "term": "thread",
@@ -1306,7 +1306,7 @@
       "packages": [
         "ash_acp"
       ],
-      "adrs": [],
+      "adrs": [57],
       "terms": [
         {
           "term": "session",
@@ -1442,9 +1442,7 @@
       "plane": "experience",
       "mission": "Tracer → OpenTelemetry → OTLP wiring.",
       "packages": [],
-      "adrs": [
-        18
-      ],
+      "adrs": [65],
       "terms": [
         {
           "term": "tracer",
@@ -1498,7 +1496,7 @@
       "plane": "experience",
       "mission": "The documents surface: issuing real documents from the host's own data through the paper kernel (`github.com/lukegalea/ash_paper`).",
       "packages": [],
-      "adrs": [],
+      "adrs": [67, 68],
       "terms": [
         {
           "term": "Paper binding",
