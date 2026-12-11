@@ -17,7 +17,17 @@ defmodule AshEnterprise.Induction.ResearchWorker do
   machinery by the caller that reads the result, never by this job.
   """
 
-  use Oban.Worker, queue: :induction, max_attempts: 3
+  # `unique` on the walk's identity: the same run_ref must not race itself.
+  # Retries are replay-safe by construction — a retry finds the checkpoint
+  # and resumes it bit-for-bit, costing at most the generation mid-flight.
+  use Oban.Worker,
+    queue: :induction,
+    max_attempts: 3,
+    unique: [
+      period: 3_600,
+      states: [:available, :scheduled, :executing, :retryable],
+      keys: [:space, :run_ref]
+    ]
 
   require Logger
 
