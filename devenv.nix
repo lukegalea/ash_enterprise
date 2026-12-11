@@ -406,5 +406,12 @@ in
     entry = "scripts/mix-format-hook.sh";
   };
 
+  # devenv also ships a `devenv:git-hooks:run` task (`prek run -a`: every hook over every file),
+  # ordered before `devenv:enterTest`, and devenv 2.4 runs that on every `devenv shell` too. Here
+  # it formatted the whole tree on each shell entry (~27s), so every agent tool started through the
+  # environment (Expert, serena) paid it, and serena missed the 30s MCP start timeout. Detach it
+  # from the startup graph; it still runs on demand with `devenv tasks run devenv:git-hooks:run`.
+  tasks."devenv:git-hooks:run".before = lib.mkForce [ ];
+
   dotenv.enable = true; # .env carries OPENAI_API_KEY / ANTHROPIC_API_KEY etc.
 }
