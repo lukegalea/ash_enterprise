@@ -15,6 +15,8 @@
 #   - AshEnterprise.SystemOne.DmnTableProposal: :search_stats — search counts and stop reason; no record values
 #   - AshEnterprise.SystemOne.DmnTableProposal: :split_manifest — split hashes and counts; no record values
 #   - AshEnterprise.SystemOne.DmnTableProposal: :xml — the proposed DMN declaration itself; no record values
+#   - AshEnterprise.SystemOne.CalibrationRun: :split_manifest — split hashes and counts over verdict ids; no record values
+#   - AshEnterprise.SystemOne.CalibrationSample: :split_manifest — split hashes and counts over verdict ids; no record values
 #   - AshEnterprise.SystemOne.InductionRefutation: :lineage — search seed, generation and candidate key digests; no record values
 #   - AshEnterprise.Ingestion.SourceObject: :encrypted_raw_payload — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Canonical.Person: :encrypted_email — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
@@ -163,6 +165,12 @@ dump:
       schema: "public"
       transformers: []
     - name: "system_one_dmn_table_proposals"
+      schema: "public"
+      transformers: []
+    - name: "system_one_calibration_runs"
+      schema: "public"
+      transformers: []
+    - name: "system_one_calibration_samples"
       schema: "public"
       transformers: []
     - name: "system_one_induction_refutations"

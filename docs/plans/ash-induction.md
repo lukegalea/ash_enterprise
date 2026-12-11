@@ -63,8 +63,10 @@ Built in the host, zero migrations:
 - The eval-set JSON schema gains optional `"split"` per pair, optional document-level `"optimise_ids"`, and the
   same refusals (`mixed_split_annotations`, `invalid_split`, `split_overlap`,
   `optimise_calibration_hash_collision`, `empty_calibration_split`).
-- Host exit: `ash_judgments` ships it, this repo bumps the pin, deletes `Splits`'s seam wiring and removes the
-  `docs/UPSTREAM-EXCEPTIONS.md` row (remove by 2027-03-31).
+- Host exit (done 2026-12-10): upstream landed as lukegalea/ash_judgments#65 (`Calibration.Splits`, the
+  fragment columns, the `verify/3` findings; #66 cleared the audit that had gone red on their main), this
+  repo bumped the pin, `CalibrationInput` and `BandTablePublication` now call the package, the host
+  `Splits` module and its test are deleted, and the `docs/UPSTREAM-EXCEPTIONS.md` row is removed.
 
 ## §3 The kernel (built)
 
