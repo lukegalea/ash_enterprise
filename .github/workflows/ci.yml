@@ -295,9 +295,20 @@ jobs:
       # with the record it points at will, and an ADR that says `proposed`
       # while its siblings cite it as decided is how a reader acts on a
       # reversed decision. Also checks that every ADR link and `ADR NNNN`
-      # mention resolves, and that the numbers have no gaps.
+      # mention resolves, that a superseded record names its successor and
+      # Supersedes/Amends targets exist, and that the numbers have no gaps.
+      # The domain map derives each ADR link's status from these records.
       - name: Check the ADR set agrees with itself
-        run: mix ash_enterprise.adr.check
+        run: mix ash_agent.adr --check --contiguous
+      # Informational: the contexts an ADR change in this PR touches, so the
+      # author and reviewer can check their missions and citations moved too.
+      - name: List the contexts the changed ADRs touch
+        if: github.event_name == 'pull_request'
+        run: |
+          out=$(mix ash_agent.domain_map --affected "origin/${{ github.base_ref }}...HEAD")
+          if [ "$out" != "[]" ]; then
+            { echo "### Contexts the changed ADRs touch"; echo; echo '```json'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # docs/controls.json names an owner, an evidence producer, an operating
       # process and a test for each of the 61 SOC 2 criteria. Many are not

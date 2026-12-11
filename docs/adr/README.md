@@ -29,8 +29,8 @@ The concrete exit: which files change, and how much work it is.
 ```
 
 The status starts with one of `proposed`, `accepted`, `rejected` or `superseded by ADR-NNNN`; the index row must start with the
-same word. `mix ash_enterprise.adr.check` (run in CI) fails when an index row, a status, a link or an `ADR NNNN` mention
-disagrees with the records. A reversal inside a record's body is not machine-checkable: when a record's decision changes,
+same word. `mix ash_agent.adr --check --contiguous` (run in CI) fails when an index row, a status, a link, an `ADR NNNN`
+mention or a `Supersedes`/`Amends` line disagrees with the records. The domain map shows each ADR's status from its record. A reversal inside a record's body is not machine-checkable: when a record's decision changes,
 change its status in the same commit.
 
 ## Index
