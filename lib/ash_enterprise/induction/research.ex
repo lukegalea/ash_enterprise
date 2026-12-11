@@ -52,7 +52,14 @@ defmodule AshEnterprise.Induction.Research do
 
     search_opts =
       opts
-      |> Keyword.drop([:space, :run_ref, :cases_digest, :tenant, :snapshot_encode, :snapshot_decode])
+      |> Keyword.drop([
+        :space,
+        :run_ref,
+        :cases_digest,
+        :tenant,
+        :snapshot_encode,
+        :snapshot_decode
+      ])
       |> Keyword.merge(
         seed: seed,
         max_generations: max_generations,
@@ -72,7 +79,8 @@ defmodule AshEnterprise.Induction.Research do
         # keys), so existing-atom restoration is safe; unknown strings stay
         # strings. The space's decode runs first: markers become terms.
         state ->
-          {Keyword.put(search_opts, :resume_state, state |> decode.() |> restore_snapshot()), true}
+          {Keyword.put(search_opts, :resume_state, state |> decode.() |> restore_snapshot()),
+           true}
       end
 
     if resumed and checkpoint.generation >= max_generations do

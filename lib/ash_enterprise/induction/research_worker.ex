@@ -37,15 +37,16 @@ defmodule AshEnterprise.Induction.ResearchWorker do
   @impl true
   def perform(%Oban.Job{args: args}) do
     with {:ok, plan} <- plan(args["space"], args),
-         opts = [
-           space: args["space"],
-           run_ref: args["run_ref"],
-           seed: args["seed"],
-           max_generations: args["max_generations"],
-           cases_digest: plan.digest,
-           tenant: args["tenant"],
-           context: plan.context
-         ] ++ snapshot_opts(args["space"]),
+         opts =
+           [
+             space: args["space"],
+             run_ref: args["run_ref"],
+             seed: args["seed"],
+             max_generations: args["max_generations"],
+             cases_digest: plan.digest,
+             tenant: args["tenant"],
+             context: plan.context
+           ] ++ snapshot_opts(args["space"]),
          {:ok, result} <-
            Research.run!(plan.space, plan.proposers, plan.scorer, plan.cases, opts) do
       Logger.info("research walk #{args["run_ref"]} finished: #{result.stop_reason}")

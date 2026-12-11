@@ -115,7 +115,11 @@ defmodule AshDecisions.Induction.SpaceTest do
         opts[:extra_context] || %{}
       )
 
-    Search.run(AshDecisions.Induction.Space, [AshDecisions.Induction.Proposers], AshDecisions.Induction.Scorer, cases,
+    Search.run(
+      AshDecisions.Induction.Space,
+      [AshDecisions.Induction.Proposers],
+      AshDecisions.Induction.Scorer,
+      cases,
       context: context,
       max_generations: opts[:generations] || 60,
       max_evaluations: opts[:evaluations] || 16_000,
@@ -132,14 +136,22 @@ defmodule AshDecisions.Induction.SpaceTest do
     planted = planted_model()
 
     assert {:ok, "admit"} =
-             AshDecisions.Induction.Space.evaluate(planted, %{inputs: dec_inputs("150000", "high")}, %{
-               decision: @decision
-             })
+             AshDecisions.Induction.Space.evaluate(
+               planted,
+               %{inputs: dec_inputs("150000", "high")},
+               %{
+                 decision: @decision
+               }
+             )
 
     assert {:ok, "omit"} =
-             AshDecisions.Induction.Space.evaluate(planted, %{inputs: dec_inputs("10000", "high")}, %{
-               decision: @decision
-             })
+             AshDecisions.Induction.Space.evaluate(
+               planted,
+               %{inputs: dec_inputs("10000", "high")},
+               %{
+                 decision: @decision
+               }
+             )
   end
 
   test "the search recovers the planted answers from the broken table" do
@@ -190,7 +202,11 @@ defmodule AshDecisions.Induction.SpaceTest do
     # A context naming a decision that does not exist makes every candidate
     # invalid; the search must refuse them all and spend no evaluations.
     {:ok, result} =
-      Search.run(AshDecisions.Induction.Space, [AshDecisions.Induction.Proposers], AshDecisions.Induction.Scorer, cases(),
+      Search.run(
+        AshDecisions.Induction.Space,
+        [AshDecisions.Induction.Proposers],
+        AshDecisions.Induction.Scorer,
+        cases(),
         context: %{model: planted, decision: "no_such_decision"},
         max_generations: 2,
         seed: 3

@@ -35,14 +35,26 @@ defmodule AshEnterprise.Induction.SleepWorker do
   use Oban.Worker,
     queue: :induction,
     max_attempts: 1,
-    unique: [period: 3_600, states: [:available, :scheduled, :executing, :retryable], keys: [:date, :tenant]]
+    unique: [
+      period: 3_600,
+      states: [:available, :scheduled, :executing, :retryable],
+      keys: [:date, :tenant]
+    ]
 
   require Logger
 
   require Ash.Query
 
   alias AshAgentTools.Laws.Induction
-  alias AshEnterprise.Induction.{GateOutcomes, GateSnapshot, GateSpace, LawOutcomes, Refutations, Research}
+
+  alias AshEnterprise.Induction.{
+    GateOutcomes,
+    GateSnapshot,
+    GateSpace,
+    LawOutcomes,
+    Refutations,
+    Research
+  }
 
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.SystemOne
@@ -76,15 +88,16 @@ defmodule AshEnterprise.Induction.SleepWorker do
     date = args["date"] || Date.to_iso8601(Date.utc_today())
     max_generations = args["max_generations"] || 4
 
-    laws = Enum.reduce(law_ids(tenant), %{filed: 0, suppressed: 0, under_bar: 0}, fn law_id, acc ->
-      step = mine_law(law_id, date, max_generations, tenant)
+    laws =
+      Enum.reduce(law_ids(tenant), %{filed: 0, suppressed: 0, under_bar: 0}, fn law_id, acc ->
+        step = mine_law(law_id, date, max_generations, tenant)
 
-      %{
-        filed: acc.filed + step.filed,
-        suppressed: acc.suppressed + step.suppressed,
-        under_bar: acc.under_bar + step.under_bar
-      }
-    end)
+        %{
+          filed: acc.filed + step.filed,
+          suppressed: acc.suppressed + step.suppressed,
+          under_bar: acc.under_bar + step.under_bar
+        }
+      end)
 
     gate = mine_gate(date, max_generations, tenant)
 
@@ -204,12 +217,23 @@ defmodule AshEnterprise.Induction.SleepWorker do
       held_out: atomless(held_out),
       proposer: "AshInduction.Search #{Application.spec(:ash_induction, :vsn)} (sleep #{date})",
       search_seed: result[:seed] || 0,
-      search_stats: atomless(Map.take(result, [:evaluations, :pruned, :invalid, :crashed, :generations_run, :stop_reason])),
-      scores: atomless(%{
-        error: winner_of(result).error_score,
-        complexity: winner_of(result).complexity_score,
-        total: winner_of(result).total_score
-      })
+      search_stats:
+        atomless(
+          Map.take(result, [
+            :evaluations,
+            :pruned,
+            :invalid,
+            :crashed,
+            :generations_run,
+            :stop_reason
+          ])
+        ),
+      scores:
+        atomless(%{
+          error: winner_of(result).error_score,
+          complexity: winner_of(result).complexity_score,
+          total: winner_of(result).total_score
+        })
     })
     |> Ash.create!(actor: SystemActor.process(), tenant: tenant)
 
@@ -240,7 +264,11 @@ defmodule AshEnterprise.Induction.SleepWorker do
          false <- rows == [],
          cases <- GateOutcomes.cases(rows, root),
          {:ok, result} <-
-           Research.run!(GateSpace, [AshDecisions.Induction.Proposers], AshDecisions.Induction.Scorer, cases,
+           Research.run!(
+             GateSpace,
+             [AshDecisions.Induction.Proposers],
+             AshDecisions.Induction.Scorer,
+             cases,
              Keyword.merge(
                [
                  space: "gate",
@@ -278,7 +306,15 @@ defmodule AshEnterprise.Induction.SleepWorker do
           %{filed: 0, suppressed: 0, under_bar: 1}
 
         true ->
-          file_gate(winner.candidate, held_out, result, GateOutcomes.corpus_digest(cases), root, date, tenant)
+          file_gate(
+            winner.candidate,
+            held_out,
+            result,
+            GateOutcomes.corpus_digest(cases),
+            root,
+            date,
+            tenant
+          )
       end
     else
       _ -> %{filed: 0, suppressed: 0, under_bar: 0}
@@ -296,12 +332,23 @@ defmodule AshEnterprise.Induction.SleepWorker do
       held_out: atomless(held_out),
       proposer: "AshInduction.Search #{Application.spec(:ash_induction, :vsn)} (sleep #{date})",
       search_seed: result[:seed] || 0,
-      search_stats: atomless(Map.take(result, [:evaluations, :pruned, :invalid, :crashed, :generations_run, :stop_reason])),
-      scores: atomless(%{
-        error: winner_of(result).error_score,
-        complexity: winner_of(result).complexity_score,
-        total: winner_of(result).total_score
-      })
+      search_stats:
+        atomless(
+          Map.take(result, [
+            :evaluations,
+            :pruned,
+            :invalid,
+            :crashed,
+            :generations_run,
+            :stop_reason
+          ])
+        ),
+      scores:
+        atomless(%{
+          error: winner_of(result).error_score,
+          complexity: winner_of(result).complexity_score,
+          total: winner_of(result).total_score
+        })
     })
     |> Ash.create!(actor: SystemActor.process(), tenant: tenant)
 
