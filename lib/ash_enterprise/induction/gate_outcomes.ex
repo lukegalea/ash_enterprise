@@ -29,7 +29,6 @@ defmodule AshEnterprise.Induction.GateOutcomes do
   # priv/decisions table, else the dependency's priv file) — never caller
   # input.
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
-  @sobelow_skip ["Traversal.FileModule"]
 
   @salt "gate_outcomes"
   @decision "Gate"
@@ -270,6 +269,11 @@ defmodule AshEnterprise.Induction.GateOutcomes do
   renders without them (see `GateProposal`).
   """
   @spec root_model(keyword()) :: {:ok, Model.t()} | {:error, :no_root}
+
+  # Skipped by name, on this function, the audit/export way: the path is
+  # File.cwd! plus fixed constants — the host's own priv/decisions table
+  # or the dependency's priv file — never caller input.
+  @sobelow_skip ["Traversal.FileModule"]
   def root_model(_opts \\ []) do
     host = Path.join(File.cwd!(), "priv/decisions/agent_gate_rules.dmn")
 

@@ -25,6 +25,13 @@ defmodule AshEnterprise.Induction.GateSnapshot do
 
   alias Boxic.DMN
 
+  # Sobelow reads `@sobelow_skip` out of the source AST, so nothing in the
+  # compiled module ever consults it and Elixir reports it as "set but never
+  # used" — which `--warnings-as-errors` turns into a failed build.
+  # Persisting it writes the value into the beam's attribute chunk, which
+  # counts as a use (the audit/export pattern).
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   # Sobelow reads the skip from the source AST; persisting it keeps the
   # compiler honest (the audit/export pattern). The decoder's input is
   # machinery-written — the checkpoint's own :state, the only writer being
