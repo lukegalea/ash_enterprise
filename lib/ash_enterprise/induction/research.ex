@@ -44,14 +44,20 @@ defmodule AshEnterprise.Induction.Research do
     tenant = Keyword.get(opts, :tenant)
     checkpoint = checkpoint_for(space_name, run_ref, seed, tenant)
 
+    # The snapshot is plain data, but a space's candidates may be structs
+    # the JSON round trip cannot carry (a DMN model, say). A walk that
+    # needs it passes its codec; every other space travels as it is.
+    encode = Keyword.get(opts, :snapshot_encode, &identity/1)
+    decode = Keyword.get(opts, :snapshot_decode, &identity/1)
+
     search_opts =
       opts
-      |> Keyword.drop([:space, :run_ref, :cases_digest, :tenant])
+      |> Keyword.drop([:space, :run_ref, :cases_digest, :tenant, :snapshot_encode, :snapshot_decode])
       |> Keyword.merge(
         seed: seed,
         max_generations: max_generations,
         on_generation: fn snapshot ->
-          save!(checkpoint, snapshot, :running, nil, nil, tenant)
+          save!(checkpoint, encode.(snapshot), :running, nil, nil, tenant)
         end
       )
 
@@ -64,9 +70,9 @@ defmodule AshEnterprise.Induction.Research do
         # atom keys come back as strings. The kernel's snapshot vocabulary
         # is fixed (its own keys, the result fields, the space's candidate
         # keys), so existing-atom restoration is safe; unknown strings stay
-        # strings.
+        # strings. The space's decode runs first: markers become terms.
         state ->
-          {Keyword.put(search_opts, :resume_state, restore_snapshot(state)), true}
+          {Keyword.put(search_opts, :resume_state, state |> decode.() |> restore_snapshot()), true}
       end
 
     if resumed and checkpoint.generation >= max_generations do
@@ -76,7 +82,7 @@ defmodule AshEnterprise.Induction.Research do
     else
       case AshInduction.Search.run(space, proposers, scorer, cases, search_opts) do
         {:ok, result} ->
-          complete!(checkpoint, result, tenant)
+          complete!(checkpoint, encode.(result.state), result, tenant)
           {:ok, result}
 
         {:error, {:invalid_resume_state, _}} ->
@@ -190,10 +196,10 @@ defmodule AshEnterprise.Induction.Research do
     |> Ash.update!(actor: SystemActor.process(), tenant: tenant)
   end
 
-  defp complete!(checkpoint, result, tenant) do
+  defp complete!(checkpoint, snapshot, result, tenant) do
     save!(
       checkpoint,
-      result.state,
+      snapshot,
       :completed,
       to_string(result.stop_reason),
       result_digest(result),
@@ -213,6 +219,8 @@ defmodule AshEnterprise.Induction.Research do
     })
     |> Ash.update!(actor: SystemActor.process(), tenant: tenant)
   end
+
+  defp identity(x), do: x
 
   defp recorded_by, do: "AshInduction.Search #{Application.spec(:ash_induction, :vsn)}"
 end

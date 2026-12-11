@@ -359,7 +359,29 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   (`AshEnterprise.SystemOne.LawProposal`, rendering the exact `extra_laws` landing snippets). Pass bar
   met on the synthetic fixture: planted family recovered at held-out precision 1.0 with zero false
   misses; a merge collapses canonical keys without held-out regression. The Gate-question and wake/sleep
-  halves remain planned.*
+  halves: *Built 2026-12-11. The gate-question Space mines the settled
+  tool-call corpus (`AshEnterprise.SystemOne.GateCallOutcome`, split by
+  session) over the pre-flight gate's own DMN table — the host's
+  `priv/decisions/agent_gate_rules.dmn`, else the package seed — with
+  `Dmn.Proposers` writing rules on exactly the recorded feature values the
+  FEEL engine computed, `Dmn.Scorer` scoring a multi-output table on its
+  `decision`, and a person-gated `GateProposal` rendering the mined table
+  for the landing PR (which runs `AshAgentTools.Gate.verify/1`). The
+  loader's fidelity losses on the seed's provenance descriptions are
+  worked around by `GateOutcomes.mining_xml/1` (BLEEDING-EDGE §3) and the
+  mining models round-trip cleanly, so the full byte-fidelity fence
+  applies. Pass bar met on the synthetic fixture: the planted approval
+  behavior recovered as a top-of-table rule, held-out precision 1.0, the
+  table's own refuses untouched. The wake/sleep half is
+  `AshEnterprise.Induction.SleepWorker` (cron `37 3 * * *`, queue
+  `:induction`): per law and for the gate corpus one checkpointed walk
+  seeded from the pass date; a winner better than the walk's root clears
+  the held-out precision bar (0.9) before a proposal is filed; rejection
+  memory (`Refutations` keys plus rejected proposal digests) and
+  open-proposal dedupe keep the pass idempotent for a date, and a
+  checkpoint that already completed skips the walk entirely. Pass bar met:
+  a planted detector filed with its held-out measure, the same date
+  re-running clean, and a rejected detector never re-filed.*
 - **S4 — durable checkpointed research runs (the §5 harness).** Oban research job, checkpoint rows,
   derived-seed resume, durable signal delivery. *Pass bar (L0):* a killed job resumes and reproduces the
   checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Built 2026-12-11: the kernel gained

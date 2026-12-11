@@ -129,6 +129,11 @@ config :ash_enterprise, Oban,
          # what disagrees and reporting counts and key ranges (see the worker's moduledoc).
          {"23 3 * * *", AshEnterprise.Legacy.ReconcileWorker,
           queue: :ash_strangler_ledger, max_attempts: 1},
+         # The induction sleep pass, nightly: one bounded consolidation over
+         # the recorded corpora (the hit ledger and the settled gate calls),
+         # seeded from the date, filing ADR 0079 proposals and nothing more.
+         # A tenant-less tick fans out to `:induction_sleep_tenants`.
+         {"37 3 * * *", AshEnterprise.Induction.SleepWorker, queue: :induction, max_attempts: 1},
          # One sync step per active linked account per vertical. The
          # scheduler only enqueues; each vertical's worker is unique per linked
          # account, so a tick that lands while a step is still queued, running

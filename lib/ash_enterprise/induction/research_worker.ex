@@ -31,45 +31,98 @@ defmodule AshEnterprise.Induction.ResearchWorker do
 
   require Logger
 
-  alias AshEnterprise.Induction.{LawOutcomes, LawProposers, LawScorer, LawSpace, Research}
+  alias AshEnterprise.Induction.{
+    Dmn.Proposers,
+    Dmn.Scorer,
+    DmnTableSpace,
+    GateOutcomes,
+    GateSnapshot,
+    GateSpace,
+    LawOutcomes,
+    LawProposers,
+    LawScorer,
+    LawSpace,
+    Research
+  }
 
   @impl true
   def perform(%Oban.Job{args: args}) do
-    with {:ok, {space_mod, proposers, scorer, cases}} <- space(args["space"], args),
+    with {:ok, plan} <- plan(args["space"], args),
+         opts = [
+           space: args["space"],
+           run_ref: args["run_ref"],
+           seed: args["seed"],
+           max_generations: args["max_generations"],
+           cases_digest: plan.digest,
+           tenant: args["tenant"],
+           context: plan.context
+         ] ++ snapshot_opts(args["space"]),
          {:ok, result} <-
-           Research.run!(space_mod, proposers, scorer, cases,
-             space: args["space"],
-             run_ref: args["run_ref"],
-             seed: args["seed"],
-             max_generations: args["max_generations"],
-             cases_digest: LawOutcomes.corpus_digest(cases),
-             tenant: args["tenant"],
-             context: %{
-               law_id: args["law_id"],
-               tier: :likely,
-               paths: [],
-               proposals_per_generation: args["proposals_per_generation"] || 16
-             }
-           ) do
+           Research.run!(plan.space, plan.proposers, plan.scorer, plan.cases, opts) do
       Logger.info("research walk #{args["run_ref"]} finished: #{result.stop_reason}")
       :ok
     end
   end
 
+  # Only the gate walk needs a snapshot codec; the laws candidates are
+  # plain maps and travel as they are.
+  defp snapshot_opts("gate"), do: GateSnapshot.opts()
+  defp snapshot_opts(_other), do: []
+
   # The registry of spaces a job may name. A new space is one entry here:
-  # its module trio and its cases builder over recorded corpora.
-  defp space("laws", args) do
+  # its module trio and its cases builder over recorded corpora. Both
+  # corpora are Gate 0-split before the walk sees them: the search mines
+  # the optimise side only — what a claim is earned on stays out of it.
+  defp plan("laws", args) do
     law_id = args["law_id"]
 
+    rows = LawOutcomes.corpus(law_id, tenant: args["tenant"])
+    splits = LawOutcomes.split_files(Enum.map(rows, & &1.file))
+
     cases =
-      law_id
-      |> LawOutcomes.corpus()
+      rows
+      |> Enum.filter(&(Map.fetch!(splits, &1.file) == :optimise))
       |> Enum.map(fn row ->
         %{line_text: row.line_text, outcome: row.outcome, file: row.file, law_id: row.law_id}
       end)
 
-    {:ok, {LawSpace, [LawProposers], LawScorer, cases}}
+    {:ok,
+     %{
+       space: LawSpace,
+       proposers: [LawProposers],
+       scorer: LawScorer,
+       cases: cases,
+       digest: LawOutcomes.corpus_digest(cases),
+       context: %{
+         law_id: law_id,
+         tier: :likely,
+         paths: [],
+         proposals_per_generation: args["proposals_per_generation"] || 16
+       }
+     }}
   end
 
-  defp space(_other, _args), do: {:error, :unknown_space}
+  defp plan("gate", args) do
+    with {:ok, root} <- GateOutcomes.root_model() do
+      cases = GateOutcomes.cases(GateOutcomes.corpus(tenant: args["tenant"]), root)
+
+      {:ok,
+       %{
+         space: GateSpace,
+         proposers: [Proposers],
+         scorer: Scorer,
+         cases: cases,
+         digest: GateOutcomes.corpus_digest(cases),
+         context: %{
+           decision: "Gate",
+           model: root,
+           baseline_rule_count: DmnTableSpace.rule_count(root, "Gate"),
+           allowed_values: GateOutcomes.allowed_values(),
+           proposals_per_generation: args["proposals_per_generation"] || 8
+         }
+       }}
+    end
+  end
+
+  defp plan(_other, _args), do: {:error, :unknown_space}
 end

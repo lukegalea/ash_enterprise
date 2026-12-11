@@ -16,7 +16,7 @@ defmodule AshEnterprise.Induction.Dmn.Scorer do
   def score_case(prediction, case_item, _context) do
     expected = Map.get(case_item, :expected)
 
-    if normalise(prediction) == expected, do: 0.0, else: 1.0
+    if answer(prediction) == answer(expected), do: 0.0, else: 1.0
   end
 
   @impl true
@@ -25,11 +25,14 @@ defmodule AshEnterprise.Induction.Dmn.Scorer do
     abs(rule_count(candidate, context) - baseline) * 0.05
   end
 
-  # A single-output FIRST/UNIQUE table evaluates to the output value; a
-  # multi-output table evaluates to a map keyed by output name. Both answer
-  # "the band", so a one-key map collapses to its value.
-  defp normalise(%{} = map) when map_size(map) == 1, do: map |> Map.values() |> hd()
-  defp normalise(value), do: value
+  # The answer a table gives: a single-output FIRST/UNIQUE table evaluates
+  # to the output value; a multi-output table (the gate's decision, rule
+  # and reason) evaluates to a map keyed by output name, and the scored
+  # answer is its `decision` key. A one-key map collapses to its value.
+  defp answer(%{"decision" => decision}), do: decision
+
+  defp answer(%{} = map) when map_size(map) == 1, do: map |> Map.values() |> hd()
+  defp answer(value), do: value
 
   defp rule_count(candidate, %{decision: name}),
     do: AshEnterprise.Induction.DmnTableSpace.rule_count(candidate, name)
