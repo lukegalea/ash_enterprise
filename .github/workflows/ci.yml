@@ -1203,23 +1203,8 @@ jobs:
         run: node --test test/js/*.mjs
 
       # ---- Induction package -------------------------------------------------
-      # ash_induction/ is a zero-dependency pure package of its own (ADR 0096):
-      # no platform, no database, no deps to fetch, so no cache step either.
-
-      - name: "Induction: check formatting"
-        if: ${{ !cancelled() }}
-        working-directory: ash_induction
-        run: mix format --check-formatted
-
-      - name: "Induction: compile with warnings as errors"
-        if: ${{ !cancelled() }}
-        working-directory: ash_induction
-        run: mix compile --warnings-as-errors
-
-      - name: "Induction: test"
-        if: ${{ !cancelled() }}
-        working-directory: ash_induction
-        run: mix test
+      # ash_induction is its own repository now (lukegalea/ash_induction);
+      # its CI covers format/compile/test there.
 
       # ---- Browser tests package ---------------------------------------------
 

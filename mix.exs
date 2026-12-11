@@ -546,8 +546,9 @@ defmodule AshEnterprise.MixProject do
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
       # `ref:` pins the commit that added the host run facets
       # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
-      # `override: true` because ash_ontology declares ash_agent without a ref:
-      # this lock's pin wins tree-wide, the way ash_journeys' pin does.
+      # `override: true` because `ash_ontology` also requires `ash_agent`
+      # unpinned, and a full re-resolve (a new dependency, say) refuses the
+      # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
        ref: "eea63d786e79db4ff43169587dfa6030ea3b6753",
@@ -571,11 +572,11 @@ defmodule AshEnterprise.MixProject do
       {:opentelemetry_ecto, "~> 1.2"},
       # The runtime observability package this repository publishes (telemetry/).
       {:ash_enterprise_telemetry, path: "telemetry"},
-      # The symbolic-induction kernel this repository publishes (ash_induction/):
+      # The symbolic-induction kernel, its own repository now (lukegalea/ash_induction):
       # zero-dependency, pure search over closed IRs. Path, like the telemetry
       # package, because this repository is its home and Phase 0 (ADR 0096)
       # consumes it from the host.
-      {:ash_induction, path: "ash_induction"},
+      {:ash_induction, github: "lukegalea/ash_induction"},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is

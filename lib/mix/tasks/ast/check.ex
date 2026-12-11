@@ -234,8 +234,8 @@ defmodule Mix.Tasks.Ast.Check do
   # A `deps/<app>/...` link also resolves when `<app>` is a path dependency:
   # usage_rules.sync hardcodes the deps/ prefix in the links it writes, but a
   # path dependency's tree lives at its own path (`{:app, path: "..."}` in
-  # mix.exs), so `deps/ash_induction/usage-rules.md` is really
-  # `ash_induction/usage-rules.md`. Docs/BLEEDING-EDGE.md §3 records the
+  # mix.exs), so `deps/ash_enterprise_telemetry/usage-rules.md` is really
+  # `telemetry/usage-rules.md`. Docs/BLEEDING-EDGE.md §3 records the
   # dependency bug; this allowance goes when the sync links the real path.
   defp path_dep_link?(link) do
     case Regex.run(~r{^deps/([^/]+)/(.+)$}, link) do
