@@ -352,7 +352,14 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   law proposals enter the ADR 0058 gated-release flow. *Pass bar (L1):* a planted law recovered with
   precision ≥ 0.9 on held-out files; a compression proposal reduces the canonical-key count without score
   regression on the held-out split. *Kill:* any pattern mined from the live tree; any compression proposal
-  that raises held-out error.
+  that raises held-out error. *Built 2026-12-11 (first half): the corpus
+  (`AshEnterprise.SystemOne.LawDetectorOutcome`, seeded from `scripts/iron-laws.baseline.json`), the
+  Space/proposer/scorer family (`AshEnterprise.Induction.LawSpace` / `LawProposers` / `LawScorer`), the
+  Gate 0 file split and the held-out measure (`LawOutcomes`), and the person-gated proposal
+  (`AshEnterprise.SystemOne.LawProposal`, rendering the exact `extra_laws` landing snippets). Pass bar
+  met on the synthetic fixture: planted family recovered at held-out precision 1.0 with zero false
+  misses; a merge collapses canonical keys without held-out regression. The Gate-question and wake/sleep
+  halves remain planned.*
 - **S4 — durable checkpointed research runs (the §5 harness).** Oban research job, checkpoint rows,
   derived-seed resume, durable signal delivery. *Pass bar (L0):* a killed job resumes and reproduces the
   checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Kill:* any
