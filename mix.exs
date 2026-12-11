@@ -641,7 +641,7 @@ defmodule AshEnterprise.MixProject do
       # OVERRIDE -- see docs/BLEEDING-EDGE.md. ash_authentication 4.x caps
       # assent below 0.3, and EEF-CVE-2026-117656 is fixed only in 0.3.2;
       # drop when an ash_authentication release accepts it.
-      {:assent, "~> 0.3.2", override: true},
+      {:assent, "~> 0.4.0", override: true},
       {:ash_postgres, "~> 2.0"},
       {:ash_phoenix, "~> 2.0"},
       # Declared directly for the usage-rules link (mix.exs's usage_rules/0
@@ -658,7 +658,7 @@ defmodule AshEnterprise.MixProject do
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.2.0"},
       {:lazy_html, ">= 0.1.0", only: :test},
-      {:phoenix_live_dashboard, "~> 0.8.3"},
+      {:phoenix_live_dashboard, "~> 0.9.1"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons,
@@ -676,7 +676,7 @@ defmodule AshEnterprise.MixProject do
       {:jason, "~> 1.2"},
       {:jsv, "~> 0.26"},
       {:yaml_elixir, "~> 2.11"},
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3.1"},
       {:bandit, "~> 1.5"}
     ]
   end
