@@ -25,6 +25,15 @@ defmodule AshEnterprise.Induction.GateSnapshot do
 
   alias Boxic.DMN
 
+  # Sobelow reads the skip from the source AST; persisting it keeps the
+  # compiler honest (the audit/export pattern). The decoder's input is
+  # machinery-written — the checkpoint's own :state, the only writer being
+  # `encode/1` in this module — and the iron-law #10 rationale holds: the
+  # keys are the kernel's fixed vocabulary, restored through
+  # `String.to_existing_atom/1` upstream in the facade.
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+  @sobelow_skip ["Misc.BinToTerm"]
+
   @marker "__dmn_model__"
 
   @doc "The facade opts a gate walk passes: `snapshot_encode` and `snapshot_decode`."

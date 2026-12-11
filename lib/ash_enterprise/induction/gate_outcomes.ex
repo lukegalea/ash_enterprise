@@ -24,6 +24,13 @@ defmodule AshEnterprise.Induction.GateOutcomes do
   alias Boxic.DMN.Model
   alias Boxic.FEEL
 
+  # Sobelow reads the skip from the source AST; persisting keeps the
+  # compiler honest. `root_model/1` reads a fixed path (the host's own
+  # priv/decisions table, else the dependency's priv file) — never caller
+  # input.
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+  @sobelow_skip ["Traversal.FileModule"]
+
   @salt "gate_outcomes"
   @decision "Gate"
   @precision_bar 0.9
