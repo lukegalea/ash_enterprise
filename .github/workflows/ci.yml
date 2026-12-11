@@ -395,7 +395,7 @@ jobs:
       # and the upload would cost the runner host's uplink.
       - name: Save dependency and build cache
         if: runner.environment != 'self-hosted' && steps.build.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             deps
@@ -1161,7 +1161,7 @@ jobs:
 
       - name: "Telemetry: restore dependency and build cache"
         if: ${{ !cancelled() }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             telemetry/deps
@@ -1210,7 +1210,7 @@ jobs:
 
       - name: "Browser tests: restore dependency and build cache"
         if: ${{ !cancelled() }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ash_browser_tests/deps
@@ -1300,7 +1300,7 @@ jobs:
       # rides the key for the reason given on the main job's cache.
       - name: "Battery: restore dependency and build cache"
         if: ${{ !cancelled() && steps.battery-pins.outcome == 'success' }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             battery/deps
@@ -1494,7 +1494,7 @@ jobs:
       - id: beam
         uses: ./.github/actions/setup-beam
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             deps
