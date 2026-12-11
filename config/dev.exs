@@ -34,7 +34,7 @@ config :ash_enterprise, AshEnterprise.Repo,
   password: System.get_env("DB_PASSWORD", "postgres"),
   hostname: System.get_env("PGHOST_REMOTE", System.get_env("PGHOST", "localhost")),
   port: String.to_integer(System.get_env("PGPORT_REMOTE", System.get_env("PGPORT", "5432"))),
-  database: System.get_env("DB_NAME", "ash_enterprise_dev"),
+  database: System.get_env("DB_NAME", System.get_env("PGDATABASE", "ash_enterprise_dev")),
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
@@ -47,7 +47,7 @@ config :ash_evidence, AshEvidence.Repo,
   password: System.get_env("DB_PASSWORD", "postgres"),
   hostname: System.get_env("PGHOST_REMOTE", System.get_env("PGHOST", "localhost")),
   port: String.to_integer(System.get_env("PGPORT_REMOTE", System.get_env("PGPORT", "5432"))),
-  database: System.get_env("DB_NAME", "ash_enterprise_dev"),
+  database: System.get_env("DB_NAME", System.get_env("PGDATABASE", "ash_enterprise_dev")),
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10
@@ -66,7 +66,8 @@ config :ash_evidence, AshEvidence.Repo,
 # own and stays inside it. Three knobs, each defaulting to the upstream
 # behaviour, so `mix setup` outside the private workspace is unchanged:
 #
-#   DB_NAME              which database to connect to.
+#   DB_NAME              which database to connect to. Unset, devenv's PGDATABASE,
+#                        which carries the per-worktree suffix (devenv.nix).
 #   ASH_SCHEMA           the schema this application OWNS. Every Ash migration
 #                        runs in it and `schema_migrations` lives in it, so Ash's
 #                        migration history and knex's `legacy.knex_migrations`

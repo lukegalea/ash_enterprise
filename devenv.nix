@@ -199,7 +199,7 @@ in
     # overriding those here would lose). No PGHOST_REMOTE -> plain local cluster.
     case "$(basename "$PWD")" in
       ash_enterprise) : ;;
-      *) export PGDATABASE="''${PGDATABASE}__$(basename "$PWD" | tr -c 'A-Za-z0-9' '_')" ;;
+      *) export PGDATABASE="''${PGDATABASE}__$(printf %s "$(basename "$PWD")" | tr -c 'A-Za-z0-9' '_')" ;;
     esac
 
     export DATABASE_URL="ecto://$DB_USER:$DB_PASSWORD@''${PGHOST_REMOTE:-$PGHOST}:''${PGPORT_REMOTE:-$PGPORT}/$PGDATABASE"
