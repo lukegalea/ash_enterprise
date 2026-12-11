@@ -546,8 +546,12 @@ defmodule AshEnterprise.MixProject do
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
       # `ref:` pins the commit that added the host run facets
       # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
+      # `override: true` because ash_ontology declares ash_agent without a ref:
+      # this lock's pin wins tree-wide, the way ash_journeys' pin does.
       {:ash_agent,
-       github: "lukegalea/ash_agent", ref: "eea63d786e79db4ff43169587dfa6030ea3b6753"},
+       github: "lukegalea/ash_agent",
+       ref: "eea63d786e79db4ff43169587dfa6030ea3b6753",
+       override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
       # Fragments for a signing request over hashed document versions, its
