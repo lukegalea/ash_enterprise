@@ -54,6 +54,8 @@ defmodule AshEnterprise.SystemOne do
     resource AshEnterprise.SystemOne.HumanVerdict
     resource AshEnterprise.SystemOne.QuestionProposal
     resource AshEnterprise.SystemOne.DmnTableProposal
+    resource AshEnterprise.SystemOne.LawDetectorOutcome
+    resource AshEnterprise.SystemOne.LawProposal
 
     resource AshEnterprise.SystemOne.Banding do
       define :get_banding, action: :read, get_by: [:id], not_found_error?: false
