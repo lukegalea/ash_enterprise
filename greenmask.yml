@@ -20,6 +20,7 @@
 #   - AshEnterprise.SystemOne.LawProposal: :held_out — held-out precision and counts; no record values
 #   - AshEnterprise.SystemOne.LawProposal: :scores — error and per-line scores; no record values
 #   - AshEnterprise.SystemOne.LawProposal: :search_stats — search counts and stop reason; no record values
+#   - AshEnterprise.SystemOne.InductionCheckpoint: :state — the kernel's resumable snapshot; detector specs and scores; no record values
 #   - AshEnterprise.SystemOne.CalibrationRun: :split_manifest — split hashes and counts over verdict ids; no record values
 #   - AshEnterprise.SystemOne.CalibrationSample: :split_manifest — split hashes and counts over verdict ids; no record values
 #   - AshEnterprise.SystemOne.InductionRefutation: :lineage — search seed, generation and candidate key digests; no record values
@@ -176,6 +177,9 @@ dump:
       schema: "public"
       transformers: []
     - name: "system_one_law_proposals"
+      schema: "public"
+      transformers: []
+    - name: "system_one_induction_checkpoints"
       schema: "public"
       transformers: []
     - name: "system_one_calibration_runs"

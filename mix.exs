@@ -10,7 +10,7 @@ defmodule AshEnterprise.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      compilers: [:ash_signals, :phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader, Clarity.CodeReloader],
       consolidate_protocols: Mix.env() != :dev,
       usage_rules: usage_rules(),

@@ -342,7 +342,7 @@ if System.get_env("ASH_ENTERPRISE_DURABILITY") in ["1", "true"] do
     testing: :disabled,
     plugins: [{Oban.Plugins.Cron, crontab: []}],
     peer: {Oban.Peers.Isolated, [leader?: true]},
-    queues: [durability: 5]
+    queues: [durability: 5, induction: 2]
 end
 
 # FEEL expression compile budget: the 250ms default flakes on loaded machines
