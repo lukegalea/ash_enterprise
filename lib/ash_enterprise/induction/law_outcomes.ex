@@ -18,7 +18,6 @@ defmodule AshEnterprise.Induction.LawOutcomes do
   alias AshJudgments.Calibration.Splits
   # Splits is the package's split discipline (Gate 0); the host interim is gone.
 
-  @baseline_path "scripts/iron-laws.baseline.json"
   @salt "law_outcomes"
 
   @doc """
@@ -34,7 +33,10 @@ defmodule AshEnterprise.Induction.LawOutcomes do
     # The path is the module attribute, never a variable: the corpus seed
     # is the repository's reviewed baseline, and a fixed read keeps the
     # scanner quiet about directory traversal.
-    entries = @baseline_path |> File.read!() |> Jason.decode!()
+    entries =
+      "scripts/iron-laws.baseline.json"
+      |> File.read!()
+      |> Jason.decode!()
 
     Enum.reduce(entries, {0, 0}, fn entry, {imported, skipped} ->
       text = entry["text"] |> String.trim()
