@@ -55,7 +55,8 @@ activate, never authorize.
 
 ## Decision
 
-1. **A pure, zero-DB kernel: `ash_induction`.** A sparse package of this repository with no runtime dependencies
+1. **A pure, zero-DB kernel: `ash_induction`.** A package with no runtime dependencies
+   (in-repo sparse at merge; its own repository, lukegalea/ash_induction, since 2026-12-11)
    and no database: `Space` (one per target IR, with its own validity checker), `Proposer` (bounded, pure
    candidate generators), `Scorer` (non-negative costs, zero is exact), `Search` (execution-guided evolutionary
    search bounded by seeded generation counts and evaluation budgets, never wall clocks), `Posterior` (a
@@ -114,7 +115,7 @@ policy check queries, and no proposed rule, band or grant reaches a serving path
 - The four-way split is now enforced in code for the System One calibration path, and the MDM proposal path
   earns its lift on a held-out verdict split carried natively by `ash_mdm`; the `ash_judgments` calibration
   extraction is tracked upstream with an exit condition and a removal date.
-- The kernel is immediately publishable as a sparse dependency (zero deps), and its suite runs cold in CI's
+- The kernel is immediately publishable as a git dependency (zero deps), and its suite runs cold in its own CI and the host's
   `quick` job.
 - Proposal review surfaces gain a split line ("disjoint held-out (N optimise / M held-out)") so a reviewer sees
   what a proposal was earned on, and an in-sample proposal still says so honestly.
