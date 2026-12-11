@@ -721,11 +721,14 @@ defmodule AshEnterprise.Surfaces do
     # rows — every type with its backing facet, hop chain and actions' effects,
     # posture and lineage edges. Behind the `ont_model_map` flag and the builder
     # door, which has no route for anyone it is not for
-    # (`AshEnterprise.Surfaces.Doors`). Reads no row and holds no per-viewer
-    # data, so it carries no `resource` and no `context`.
+    # (`AshEnterprise.Surfaces.Doors`). The rows come from the generated
+    # overlay, not a table, but the UI's resource is the overlay's row shape
+    # (`AshOntology.Type`), and the surface registry's contract is that every
+    # UI resolves over the resource it names.
     %Surface{
       key: :ontology,
       audience: [:builder],
+      resource: AshOntology.Type,
       label: dgettext_noop("default", "Model map"),
       blurb:
         dgettext_noop(
