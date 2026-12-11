@@ -31,8 +31,10 @@ defmodule AshEnterprise.Induction.LawOutcomes do
   """
   @spec import_baseline!(keyword()) :: {non_neg_integer(), non_neg_integer()}
   def import_baseline!(opts \\ []) do
-    path = Keyword.get(opts, :path, @baseline_path)
-    entries = path |> File.read!() |> Jason.decode!()
+    # The path is the module attribute, never a variable: the corpus seed
+    # is the repository's reviewed baseline, and a fixed read keeps the
+    # scanner quiet about directory traversal.
+    entries = @baseline_path |> File.read!() |> Jason.decode!()
 
     Enum.reduce(entries, {0, 0}, fn entry, {imported, skipped} ->
       text = entry["text"] |> String.trim()
