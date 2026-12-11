@@ -498,7 +498,7 @@
       "name": "ash_ontology",
       "module": "AshOntology",
       "repo": "https://github.com/lukegalea/ash_ontology",
-      "purpose": "The ontology overlay: a generated, byte-stable description of one build's Ash resources \u2014 their backing, relations, actions and edges \u2014 plus the model map that reads it as rows.",
+      "purpose": "The ontology overlay: a generated, byte-stable description of one build's Ash resources — their backing, relations, actions and edges — plus the model map that reads it as rows.",
       "used_for": "The generated overlay docs/ontology.json and the model map that reads it (ADR 0081).",
       "adr": "0081",
       "declared": "direct",
@@ -766,22 +766,22 @@
     {
       "name": "ash_induction",
       "module": "AshInduction",
-      "repo": "https://github.com/lukegalea/ash_enterprise/tree/main/ash_induction",
+      "repo": "https://github.com/lukegalea/ash_induction",
       "purpose": "Deterministic symbolic induction for Ash applications: bounded search over a closed target IR that proposes candidate declarations from recorded evidence, ranked with an explicit out-of-model share.",
-      "used_for": "The Phase 0 separator search (ADR 0096): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides \u2014 persisted proposals stay in the host's ADR 0079 machinery.",
+      "used_for": "The Phase 0 separator search (ADR 0096): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides — persisted proposals stay in the host's ADR 0079 machinery.",
       "adr": "0096",
-      "declared": "path",
+      "declared": "direct",
       "only": null,
-      "ref": null,
+      "ref": "d6450209ceca5c16365b80c2a86a49735e91e77e",
       "version": "0.1.0",
       "stated_status": null,
       "maturity": "used-and-tested-here",
       "battery": false,
-      "distribution": "git only: a sparse git dependency on this repository (sparse: \"ash_induction\")",
+      "distribution": "git only: a git dependency of this repository, pinned by mix.lock; its own CI covers format, compile and test (lukegalea/ash_induction)",
       "builds_on": [],
       "hex_name": "free",
       "hex_path": "Not on the BLEEDING-EDGE path: it lives in this repository and has its own mix project and CI job.",
-      "carry": "A pure search kernel with no extension, no migrations and no database: the host declares one Space per target IR and keeps every proposal, approval and activation. Its own suite runs in this repository's CI (the induction job); it depends on nothing in the application."
+      "carry": "A pure search kernel with no extension, no migrations and no database: the host declares one Space per target IR and keeps every proposal, approval and activation. Its own suite runs in its own repository CI; it depends on nothing in the application."
     },
     {
       "name": "ash_browser_tests",
@@ -818,7 +818,7 @@
       "ref": "763d042fcde7c9789b0b910e4741cab9667ed21b",
       "declared": "direct",
       "override": true,
-      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus the no_rollback fix (a data layer's no_rollback error reaches the caller instead of crashing the action wrapper) and the seeder section \u2014 a bulk-upsert seed path whose generated action is ignored by the event log.",
+      "adds": "Upstream main, which records a temporal write's as_of on its event and is unreleased, plus the no_rollback fix (a data layer's no_rollback error reaches the caller instead of crashing the action wrapper) and the seeder section — a bulk-upsert seed path whose generated action is ignored by the event log.",
       "path_back": "Propose the no_rollback fix upstream; when a release carries both, point every declaring package at Hex and drop the override."
     },
     {

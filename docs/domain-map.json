@@ -1826,6 +1826,15 @@
       "kind": "first-party",
       "context": [],
       "role": "The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081)."
+    },
+    {
+      "package": "ash_induction",
+      "repo": "lukegalea/ash_induction",
+      "kind": "first-party",
+      "context": [
+        "system-one"
+      ],
+      "role": "The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard (ADR 0096)."
     }
   ],
   "adopted": [
