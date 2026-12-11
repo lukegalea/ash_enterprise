@@ -41,6 +41,23 @@ defmodule AshEnterprise.Compliance.PolicyAcknowledgementTest do
     }
   end
 
+  describe "recording a person into scope" do
+    test "wakes the projectors once the events are committed, called on its own", ctx do
+      publish!(ctx.admin, "acceptable-use", "SYNTHETIC acceptable use v1")
+
+      Phoenix.PubSub.subscribe(AshEnterprise.PubSub, AshEvents.Projections.Config.pubsub_topic())
+
+      assert :ok =
+               PolicyAcknowledgement.record_entered(
+                 ctx.admin.tenant,
+                 ctx.person.user.id,
+                 "joined"
+               )
+
+      assert_receive {:event_committed, EventLog}, 2_000
+    end
+  end
+
   describe "what does not put a person in" do
     test "a person who never acknowledged is unknown on every criterion, never compliant",
          ctx do

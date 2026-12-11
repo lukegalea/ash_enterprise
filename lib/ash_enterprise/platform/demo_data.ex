@@ -34,6 +34,7 @@ defmodule AshEnterprise.Platform.DemoData do
 
   alias AshEnterprise.Accounts
   alias AshEnterprise.Platform.Seeder
+  alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
 
@@ -282,9 +283,9 @@ defmodule AshEnterprise.Platform.DemoData do
       # (`AshEnterprise.Security.Privilege.builder_capability/0`). A person holds
       # it through this role; no page checks the role's name.
       ensure_role!(
-        Seeder.builder_role(),
+        StarterRoles.fetch!(:builder).name,
         "Builds processes, decisions and recipes, and follows their runs in the execution explorer.",
-        privileges_for(Seeder.builder_grants()),
+        privileges_for(StarterRoles.fetch!(:builder).grants),
         :global,
         root,
         tenant,
@@ -401,20 +402,11 @@ defmodule AshEnterprise.Platform.DemoData do
           term()
         ) :: Security.UserRole.t()
   def ensure_user_role!(user, role, unit, tenant, actor) do
-    existing =
-      Security.UserRole
-      |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
-      |> Ash.read_one!(actor: actor, tenant: tenant)
-
-    existing ||
-      Security.UserRole
-      |> Ash.Changeset.for_create(
-        :assign,
-        %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit.id},
-        actor: actor,
-        tenant: tenant
-      )
-      |> Ash.create!()
+    Seeder.assign_role(user, role,
+      tenant: tenant,
+      actor: actor,
+      scoping_business_unit_id: unit.id
+    )
   end
 
   @doc """

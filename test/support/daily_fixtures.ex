@@ -22,7 +22,7 @@ defmodule AshEnterprise.Test.DailyFixtures do
     Person
   }
 
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
 
@@ -185,7 +185,7 @@ defmodule AshEnterprise.Test.DailyFixtures do
 
     role =
       Security.Role
-      |> Ash.Query.filter(name == ^Seeder.builder_role())
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:builder).name)
       |> Ash.read_one!(actor: actor, tenant: tenant)
 
     unit =

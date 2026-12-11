@@ -27,7 +27,7 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
 
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Bpmn.{Definition, Instance, Token}
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Process.{FlightDiagram, Resolver}
   alias AshEnterprise.Security
 
@@ -194,7 +194,7 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
 
     role =
       Security.Role
-      |> Ash.Query.filter(name == ^Seeder.data_steward_role())
+      |> Ash.Query.filter(name == ^StarterRoles.fetch!(:data_steward).name)
       |> Ash.read_one!(actor: SystemActor.seed(), tenant: org)
 
     Security.UserRole

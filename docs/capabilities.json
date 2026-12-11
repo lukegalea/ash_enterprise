@@ -31,11 +31,11 @@
   "pins": [
     {
       "dep": "ash_bpmn",
-      "lock": "1f72b8768161cf2a5cbfbbc5bd7fed1c875af248"
+      "lock": "3b0f372a75dcc972902ce9d304250f5d0e1d30c4"
     },
     {
       "dep": "ash_oban",
-      "lock": "0.10.3"
+      "lock": "1cadb5f17d5e0ba0c0389355737f474783eb6803"
     },
     {
       "dep": "ash_ai",

@@ -1,12 +1,12 @@
 {
-  "format": "ash_enterprise.ontology/1",
-  "note": "Generated from the compiled declarations by `mix ash_enterprise.ontology.overlay`; do not edit. It describes the code, names no deployment and attests nothing about a running system.",
+  "format": "ash_ontology/1",
+  "note": "Generated from the compiled declarations by `mix ash_ontology.overlay`; do not edit. It describes the code, names no deployment and attests nothing about a running system.",
   "generator": {
-    "name": "ash_enterprise",
+    "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:e226ea430f90dc95648fe5a10790e1776853cfeea43bb141a817aa9ac282a390",
-  "digest": "sha256:0bd403a426e4838f6e34216b3258bd7c73ec5027e408b7f8819ff1558239daab",
+  "manifest_digest": "sha256:9a2c342f15eeded38e2e40927f945c3cd45f91d3287e5ee9bf37ff4fc5d2be80",
+  "digest": "sha256:d849c0ad40360b10d3b7de796c83f3a72ed2177a7493d6e200c4af96df18232c",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -8506,6 +8506,12 @@
         },
         {
           "name": "by_identity",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "history",
           "action_type": "read",
           "primary": false,
           "consequence": "read"
