@@ -31,9 +31,6 @@ defmodule AshEnterprise.Induction.GateSnapshot do
   # `encode/1` in this module — and the iron-law #10 rationale holds: the
   # keys are the kernel's fixed vocabulary, restored through
   # `String.to_existing_atom/1` upstream in the facade.
-  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
-  @sobelow_skip ["Misc.BinToTerm"]
-
   @marker "__dmn_model__"
 
   @doc "The facade opts a gate walk passes: `snapshot_encode` and `snapshot_decode`."
@@ -64,8 +61,17 @@ defmodule AshEnterprise.Induction.GateSnapshot do
 
   defp walk(other), do: other
 
+  # Skipped by name, on this function, the audit/export way: the decoder's
+  # input is machinery-written (the checkpoint's own :state; encode/1 in
+  # this module is the only writer) and the atoms all pre-exist once Boxic
+  # is loaded — the :safe flag enforces it.
+  @sobelow_skip ["Misc.BinToTerm"]
   defp unwrap(%{@marker => encoded}) when is_binary(encoded) do
-    :erlang.binary_to_term(Base.decode64!(encoded))
+    # `:safe` never creates atoms; every atom in the model pre-exists once
+    # Boxic is loaded (the field names, hit policies, profile names are its
+    # own), which is also what keeps the decoder inside the dependency's
+    # vocabulary — the iron-law #10 rationale, enforced by the flag.
+    :erlang.binary_to_term(Base.decode64!(encoded), [:safe])
   end
 
   defp unwrap(%{} = map), do: Map.new(map, fn {k, v} -> {k, unwrap(v)} end)
