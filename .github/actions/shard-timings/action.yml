@@ -1,7 +1,7 @@
 name: Newest shard timings
 description: >
   Replaces test/support/ci_timings.json in the workspace with the newest ci-timings
-  artifact of a green main run, so scripts/ci-shard.exs plans from the latest measurements
+  artifact of a green main run, so scripts/test_shard.exs plans from the latest measurements
   rather than the committed file. Any failure leaves the committed file in place.
 runs:
   using: composite
