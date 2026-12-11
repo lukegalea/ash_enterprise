@@ -289,6 +289,7 @@ config :ash_enterprise, privilege_sync?: false
 # SYNTHETIC feature flags for the flag tests (ADR 0072); no code path checks them.
 config :ash_enterprise, AshEnterprise.Flags.Catalogue,
   flags: %{
+    "ont_model_map" => "The model map at /app/ontology, which tests turn on (ADR 0081).",
     "ont_why" => "The Why page and explain's value form, which tests turn on (ADR 0078).",
     "ont_steward_why" => "The steward's Why links, which tests turn on (ADR 0078).",
     "test.alpha" => "A synthetic flag the flag tests turn on and off.",
