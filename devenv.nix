@@ -191,7 +191,18 @@ in
       unset _pgport
     fi
 
-    export DATABASE_URL="ecto://$DB_USER:$DB_PASSWORD@$PGHOST:$PGPORT/$PGDATABASE"
+    # DB-per-worktree: checkouts that are not the canonical clone get a suffixed
+    # database, so parallel agent lanes never share a migrator. Pointing the app
+    # at the shared pg18 dev server is host-level: docke2's ~/.bashrc exports
+    # PGHOST_REMOTE/PGPORT_REMOTE and config/dev.exs reads them directly (the
+    # devenv postgres module re-exports PGHOST/PGPORT after enterShell, so
+    # overriding those here would lose). No PGHOST_REMOTE -> plain local cluster.
+    case "$(basename "$PWD")" in
+      ash_enterprise) : ;;
+      *) export PGDATABASE="''${PGDATABASE}__$(printf %s "$(basename "$PWD")" | tr -c 'A-Za-z0-9' '_')" ;;
+    esac
+
+    export DATABASE_URL="ecto://$DB_USER:$DB_PASSWORD@''${PGHOST_REMOTE:-$PGHOST}:''${PGPORT_REMOTE:-$PGPORT}/$PGDATABASE"
 
     # An EMPTY provider key is worse than an absent one, so drop them.
     #
@@ -405,6 +416,13 @@ in
     pass_filenames = true;
     entry = "scripts/mix-format-hook.sh";
   };
+
+  # devenv also ships a `devenv:git-hooks:run` task (`prek run -a`: every hook over every file),
+  # ordered before `devenv:enterTest`, and devenv 2.4 runs that on every `devenv shell` too. Here
+  # it formatted the whole tree on each shell entry (~27s), so every agent tool started through the
+  # environment (Expert, serena) paid it, and serena missed the 30s MCP start timeout. Detach it
+  # from the startup graph; it still runs on demand with `devenv tasks run devenv:git-hooks:run`.
+  tasks."devenv:git-hooks:run".before = lib.mkForce [ ];
 
   dotenv.enable = true; # .env carries OPENAI_API_KEY / ANTHROPIC_API_KEY etc.
 }
