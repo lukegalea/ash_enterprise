@@ -462,6 +462,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Ontology",
+      "path": "/app/ontology",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.DailyLive.People",
       "path": "/app/people",
       "verb": "GET"
