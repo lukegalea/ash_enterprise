@@ -362,7 +362,15 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   halves remain planned.*
 - **S4 — durable checkpointed research runs (the §5 harness).** Oban research job, checkpoint rows,
   derived-seed resume, durable signal delivery. *Pass bar (L0):* a killed job resumes and reproduces the
-  checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Kill:* any
+  checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Built 2026-12-11: the kernel gained
+  checkpoint/resume (ash_induction#1: `:on_generation` snapshots, `:resume_state`, `:state` in results,
+  bit-for-bit deterministic — proven on two seeds with a JSON-shaped round trip); the host harness is
+  `AshEnterprise.SystemOne.InductionCheckpoint` (one row per space + run ref, machinery-updated) +
+  `AshEnterprise.Induction.Research` (open/save/resume/complete + the Gate 0 cases digest in the run
+  ref) + `AshEnterprise.Induction.ResearchWorker` (Oban, queue `:induction`) + the two durable signals
+  (`run_checkpointed`, `run_completed`) emitted by the checkpoint's `:save`. Pass bar met: a killed
+  walk resumes through its checkpoint and reproduces the uninterrupted frontier exactly, on two seeds,
+  through the checkpoint resource, the facade and the Oban queue.* *Kill:* any
   nondeterminism across resume or concurrency; any run started from a serving path.
 - **S5 — resolution spaces (Application C).** Only on a named caller. *Pass bar:* set when the caller names
   itself. *Kill/brake:* ADR 0070.

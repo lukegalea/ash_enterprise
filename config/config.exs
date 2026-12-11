@@ -72,7 +72,8 @@ config :ash_enterprise, Oban,
     agent_runs: 5,
     quality: 2,
     planning: 3,
-    webhooks: 5
+    webhooks: 5,
+    induction: 2
   ],
   repo: AshEnterprise.Repo,
   plugins: [

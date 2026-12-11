@@ -57,6 +57,10 @@ defmodule AshEnterprise.SystemOne do
     resource AshEnterprise.SystemOne.LawDetectorOutcome
     resource AshEnterprise.SystemOne.LawProposal
 
+    resource AshEnterprise.SystemOne.InductionCheckpoint do
+      define :induction_checkpoint_for_ref, action: :for_ref, args: [:space, :run_ref]
+    end
+
     resource AshEnterprise.SystemOne.Banding do
       define :get_banding, action: :read, get_by: [:id], not_found_error?: false
     end

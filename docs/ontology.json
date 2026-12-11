@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:30d5ed310c5eaa0fc4acf50fed355c5def2677e4e5dbdbd350ee26007339f689",
-  "digest": "sha256:efa0f4617ba7a61bd7854648e7da96bf43b62c1f1196a32bd8a10c8f06f3372b",
+  "manifest_digest": "sha256:2ec8da2c1e2cb3d0bda5611de3e86db0a9009614806a909ae05968b37776306a",
+  "digest": "sha256:34ddec6c413b1b191a1d6dc6b1ebcad9a84e4e956ac37cdb3b5693e0976cb7f5",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -11240,6 +11240,49 @@
           "action_type": "create",
           "primary": false,
           "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.InductionCheckpoint",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_induction_checkpoints"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_ref",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "open",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "save",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "emits": [
+            "AshEnterprise.Induction.Signals.run_checkpointed",
+            "AshEnterprise.Induction.Signals.run_completed"
+          ]
         }
       ],
       "relationships": []
