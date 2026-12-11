@@ -48,6 +48,7 @@ defmodule AshEnterprise.Induction.GateSnapshot do
   # it knows on the way back.
   defp walk(%{} = map), do: Map.new(map, fn {k, v} -> {k, walk(v)} end)
   defp walk(list) when is_list(list), do: Enum.map(list, &walk/1)
+
   defp walk(tuple) when is_tuple(tuple) do
     tuple |> Tuple.to_list() |> Enum.map(&walk/1) |> List.to_tuple()
   end
