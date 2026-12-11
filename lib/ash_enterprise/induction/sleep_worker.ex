@@ -41,20 +41,8 @@ defmodule AshEnterprise.Induction.SleepWorker do
 
   require Ash.Query
 
-  alias AshEnterprise.Induction.{
-    Dmn.Proposers,
-    Dmn.Scorer,
-    DmnTableSpace,
-    GateOutcomes,
-    GateSnapshot,
-    GateSpace,
-    LawOutcomes,
-    LawProposers,
-    LawScorer,
-    LawSpace,
-    Refutations,
-    Research
-  }
+  alias AshAgentTools.Laws.Induction
+  alias AshEnterprise.Induction.{GateOutcomes, GateSnapshot, GateSpace, LawOutcomes, Refutations, Research}
 
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.SystemOne
@@ -142,7 +130,7 @@ defmodule AshEnterprise.Induction.SleepWorker do
 
   defp do_mine_law(law_id, date, max_generations, tenant, cases) do
     with {:ok, result} <-
-           Research.run!(LawSpace, [LawProposers], LawScorer, cases,
+           Research.run!(Induction.Space, [Induction.Proposers], Induction.Scorer, cases,
              space: "laws",
              run_ref: "sleep-#{date}-laws-#{law_id}",
              seed: seed(date, "laws", law_id),
@@ -161,7 +149,7 @@ defmodule AshEnterprise.Induction.SleepWorker do
       digest =
         detector
         |> atomize_spec()
-        |> LawSpace.canonical_key()
+        |> AshAgentTools.Laws.Induction.Space.canonical_key()
 
       memory = proposal_memory("laws", tenant)
       open = open_law_digests(law_id, tenant)
@@ -252,7 +240,7 @@ defmodule AshEnterprise.Induction.SleepWorker do
          false <- rows == [],
          cases <- GateOutcomes.cases(rows, root),
          {:ok, result} <-
-           Research.run!(GateSpace, [Proposers], Scorer, cases,
+           Research.run!(GateSpace, [AshDecisions.Induction.Proposers], AshDecisions.Induction.Scorer, cases,
              Keyword.merge(
                [
                  space: "gate",
@@ -264,7 +252,7 @@ defmodule AshEnterprise.Induction.SleepWorker do
                  context: %{
                    decision: "Gate",
                    model: root,
-                   baseline_rule_count: DmnTableSpace.rule_count(root, "Gate"),
+                   baseline_rule_count: AshDecisions.Induction.Space.rule_count(root, "Gate"),
                    allowed_values: GateOutcomes.allowed_values(),
                    proposals_per_generation: 8
                  }
@@ -274,7 +262,7 @@ defmodule AshEnterprise.Induction.SleepWorker do
            ),
          winner when winner != nil <- better_than_root(result) do
       held_out = GateOutcomes.held_out_measure(winner.candidate, rows)
-      digest = DmnTableSpace.canonical_key(winner.candidate)
+      digest = AshDecisions.Induction.Space.canonical_key(winner.candidate)
 
       memory = proposal_memory("gate", tenant)
       open = open_gate_digests(tenant)
@@ -302,7 +290,7 @@ defmodule AshEnterprise.Induction.SleepWorker do
 
     GateProposal
     |> Ash.Changeset.for_create(:propose, %{
-      base_digest: DmnTableSpace.canonical_key(root),
+      base_digest: AshDecisions.Induction.Space.canonical_key(root),
       xml: xml,
       corpus_digest: corpus_digest,
       held_out: atomless(held_out),

@@ -17,7 +17,6 @@ defmodule AshEnterprise.Induction.GateOutcomes do
   never a re-implementation of it.
   """
 
-  alias AshEnterprise.Induction.DmnTableSpace
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.SystemOne.GateCallOutcome
   alias AshJudgments.Calibration.Splits
@@ -95,12 +94,12 @@ defmodule AshEnterprise.Induction.GateOutcomes do
   (Gate 0 — the search never sees what a claim is earned on), each with
   the table's feature values computed by the FEEL engine and the expected
   answer as the full multi-output record (`decision` from `settled`, the
-  rule and reason naming the corpus) so `Dmn.Proposers` can write
+  rule and reason naming the corpus) so `AshDecisions.Induction.Proposers` can write
   structurally complete rules.
   """
   @spec cases([term()], Model.t()) :: [map()]
   def cases(rows, root_model) do
-    table = DmnTableSpace.table(root_model, @decision)
+    table = AshDecisions.Induction.Space.table(root_model, @decision)
     splits = split_sessions(rows)
 
     rows

@@ -326,6 +326,36 @@ is what a claim is earned on; **test** stays held back; **audit** is drawn only 
 (`assign_split/2` never draws it). The abstraction-mining corpus is not a fifth split — it is a named subset
 of optimise-side recorded results, with its digest recorded on anything it trained.
 
+
+## §10 The placement ledger (2026-12-11)
+
+The placement programme replaced the "wait for a second caller" posture
+with the fact on the ground: three hosts already share the surface —
+`ash_enterprise`, `VendorPM/vendorpm-keystone`, and `VendorPM/vendorpm-bos`
+(with `VendorPM/vendorpm-platform` carved as the private platform base) —
+and duplicates were drifting (keystone's forked `iron-laws.sh` and its own
+baseline; bos without the machinery at all). What is general moved to the
+package that owns the IR; what is bound to a host's platform base or
+corpus stayed host-side.
+
+| Piece | Now lives in | Extraction | Remaining exits |
+|---|---|---|---|
+| `Search`, `Posterior`, `Bongard`, the `Space`/`Proposer`/`Scorer` behaviours | `ash_induction` (own repo) | extracted 2026-12-11 | — |
+| Split discipline | `ash_judgments` (`Calibration.Splits`) | extracted (host interim deleted) | — |
+| `DmnTableSpace`, `Dmn.Proposers`, `Dmn.Scorer` | `ash_decisions` (`AshDecisions.Induction.Space`/`Proposers`/`Scorer`, #33) | extracted | — |
+| `LawSpace`, `LawProposers`, `LawScorer` | `ash_agent_tools` (`Laws.Induction.Space`/`Proposers`/`Scorer`, #61) | extracted | — |
+| `GateSpace` | `ash_enterprise/induction/gate_space.ex` | thin: the decision name, the projection | moves to `ash_agent_tools` when a second host runs the gate daemon with its own table |
+| `GateOutcomes` (recorder, FEEL case builder, held-out measure) | `ash_enterprise` | corpus bound to the host's platform base | the cases-builder contract moves with the gate space above |
+| `LawOutcomes` (recorder, split, held-out measure) | `ash_enterprise` | corpus bound | the split/measure pattern is the fragment candidate when a second host records its own outcomes |
+| `GateCallOutcome`, `LawDetectorOutcome`, `InductionCheckpoint`, `LawProposal`, `GateProposal` | `ash_enterprise` (platform-base resources) | not extractable: rows live where the audit chain lives | every host writes its own; the shapes converge by convention |
+| `Research` facade + `ResearchWorker` + `SleepWorker` + cron | `ash_enterprise` | Oban orchestration; the kernel is deliberately Oban-free | an optional Oban extension if two hosts want the scheduled pass |
+| `iron-laws.sh` | per host (keystone forks it for Atlas) | host glue: paths, baselines, project laws | canonical template shipped from `ash_agent_tools` when the forks converge on one |
+
+Adoption shape for any host (keystone, bos): depend on `ash_induction` +
+`ash_decisions` + `ash_agent_tools`, write its own outcome rows on its own
+platform base, copy the ~100-line worker. The coding-harness handoff
+(§6 B) is the same shape.
+
 ## §8 Phases and gates
 
 The brief's Phase 0 ("build a synthesis kernel against a toy DSL") and most of its Phase 1 ("wire it to one

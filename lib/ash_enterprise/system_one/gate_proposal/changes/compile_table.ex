@@ -11,7 +11,7 @@ defmodule AshEnterprise.SystemOne.GateProposal.Changes.CompileTable do
 
   use Ash.Resource.Change
 
-  alias AshEnterprise.Induction.DmnTableSpace
+  alias AshDecisions.Induction
 
   @impl true
   def change(changeset, _opts, _context) do
@@ -25,7 +25,7 @@ defmodule AshEnterprise.SystemOne.GateProposal.Changes.CompileTable do
       {:ok, model} ->
         changeset
         |> Ash.Changeset.force_change_attribute(:content_hash, hash(xml))
-        |> Ash.Changeset.force_change_attribute(:model_digest, DmnTableSpace.canonical_key(model))
+        |> Ash.Changeset.force_change_attribute(:model_digest, Induction.Space.canonical_key(model))
 
       {:error, error} ->
         Ash.Changeset.add_error(changeset,

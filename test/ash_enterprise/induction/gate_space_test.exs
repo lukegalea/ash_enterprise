@@ -10,15 +10,9 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
   use AshEnterprise.DataCase, async: false
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 
-  alias AshEnterprise.Induction.{
-    Dmn.Proposers,
-    Dmn.Scorer,
-    DmnTableSpace,
-    GateOutcomes,
-    GateSnapshot,
-    GateSpace,
-    Research
-  }
+  alias AshAgentTools.Laws.Induction
+  alias AshDecisions.Induction
+  alias AshEnterprise.Induction.{GateOutcomes, GateSnapshot, GateSpace, Research}
 
   alias AshEnterprise.SystemOne.GateProposal
   alias AshJudgments.Calibration.Splits
@@ -58,7 +52,7 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
 
     # Every case carries the table's own feature values, computed by the
     # FEEL engine — the boolean `matches/2` columns included.
-    table = DmnTableSpace.table(root, @decision)
+    table = AshDecisions.Induction.Space.table(root, @decision)
 
     assert Enum.all?(cases, fn case ->
              Enum.all?(table.inputs, fn clause ->
@@ -83,8 +77,8 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
     {:ok, result} =
       Research.run!(
         GateSpace,
-        [Proposers],
-        Scorer,
+        [Induction.Proposers],
+        Induction.Scorer,
         cases,
         Keyword.merge(
           [
@@ -97,7 +91,7 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
             context: %{
               decision: @decision,
               model: root,
-              baseline_rule_count: DmnTableSpace.rule_count(root, @decision),
+              baseline_rule_count: AshDecisions.Induction.Space.rule_count(root, @decision),
               allowed_values: GateOutcomes.allowed_values(),
               proposals_per_generation: 8
             }
@@ -142,8 +136,8 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
     {:ok, result} =
       Research.run!(
         GateSpace,
-        [Proposers],
-        Scorer,
+        [Induction.Proposers],
+        Induction.Scorer,
         cases,
         Keyword.merge(
           [
@@ -156,7 +150,7 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
             context: %{
               decision: @decision,
               model: root,
-              baseline_rule_count: DmnTableSpace.rule_count(root, @decision),
+              baseline_rule_count: AshDecisions.Induction.Space.rule_count(root, @decision),
               allowed_values: GateOutcomes.allowed_values(),
               proposals_per_generation: 8
             }
@@ -171,7 +165,7 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
     file_propose = fn xml ->
       Ash.create(
         Ash.Changeset.for_create(GateProposal, :propose, %{
-          base_digest: DmnTableSpace.canonical_key(root),
+          base_digest: AshDecisions.Induction.Space.canonical_key(root),
           xml: xml,
           corpus_digest: GateOutcomes.corpus_digest(rows),
           held_out: %{"precision" => 1.0, "false_allows" => 0, "false_denies" => 0, "n" => 4},

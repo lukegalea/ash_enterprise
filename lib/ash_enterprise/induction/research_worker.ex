@@ -31,19 +31,8 @@ defmodule AshEnterprise.Induction.ResearchWorker do
 
   require Logger
 
-  alias AshEnterprise.Induction.{
-    Dmn.Proposers,
-    Dmn.Scorer,
-    DmnTableSpace,
-    GateOutcomes,
-    GateSnapshot,
-    GateSpace,
-    LawOutcomes,
-    LawProposers,
-    LawScorer,
-    LawSpace,
-    Research
-  }
+  alias AshAgentTools.Laws.Induction
+  alias AshEnterprise.Induction.{GateOutcomes, GateSnapshot, GateSpace, LawOutcomes, Research}
 
   @impl true
   def perform(%Oban.Job{args: args}) do
@@ -88,9 +77,9 @@ defmodule AshEnterprise.Induction.ResearchWorker do
 
     {:ok,
      %{
-       space: LawSpace,
-       proposers: [LawProposers],
-       scorer: LawScorer,
+       space: Induction.Space,
+       proposers: [Induction.Proposers],
+       scorer: Induction.Scorer,
        cases: cases,
        digest: LawOutcomes.corpus_digest(cases),
        context: %{
@@ -109,14 +98,14 @@ defmodule AshEnterprise.Induction.ResearchWorker do
       {:ok,
        %{
          space: GateSpace,
-         proposers: [Proposers],
-         scorer: Scorer,
+         proposers: [AshDecisions.Induction.Proposers],
+         scorer: AshDecisions.Induction.Scorer,
          cases: cases,
          digest: GateOutcomes.corpus_digest(cases),
          context: %{
            decision: "Gate",
            model: root,
-           baseline_rule_count: DmnTableSpace.rule_count(root, "Gate"),
+           baseline_rule_count: AshDecisions.Induction.Space.rule_count(root, "Gate"),
            allowed_values: GateOutcomes.allowed_values(),
            proposals_per_generation: args["proposals_per_generation"] || 8
          }

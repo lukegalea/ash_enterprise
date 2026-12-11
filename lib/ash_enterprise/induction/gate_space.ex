@@ -2,13 +2,13 @@ defmodule AshEnterprise.Induction.GateSpace do
   @moduledoc """
   The gate-question Space (the synthesis plan's S3, second half): search
   over the pre-flight gate's decision table, with the gate's own checker
-  as the fence — not `DmnTableSpace`'s byte-fidelity round trip.
+  as the fence — not `AshDecisions.Induction.Space`'s byte-fidelity round trip.
 
   It differs from the decision-table Space only in its evaluation: a
   multi-output table (decision, rule, reason) is scored on its `decision`
-  by `Dmn.Scorer`, so `evaluate/3` projects that key. Everything else —
+  by `AshDecisions.Induction.Scorer`, so `evaluate/3` projects that key. Everything else —
   the byte-fidelity `valid?/2` fence, the canonical key, the complexity —
-  is `DmnTableSpace`'s, because the mining models are description-stripped
+  is `AshDecisions.Induction.Space`'s, because the mining models are description-stripped
   (`GateOutcomes.mining_xml/1`) and round-trip cleanly. The loader's
   fidelity gap and its host interim are recorded in `docs/BLEEDING-EDGE.md`
   §3; the checker that governs the landed file is still the gate's own
@@ -17,12 +17,12 @@ defmodule AshEnterprise.Induction.GateSpace do
 
   Evaluation is the same engine the production gate runs (`Boxic.DMN.
   evaluate/3`), the candidate is data, and a multi-output table (decision,
-  rule, reason) is scored on its `decision` by `Dmn.Scorer`.
+  rule, reason) is scored on its `decision` by `AshDecisions.Induction.Scorer`.
   """
 
   @behaviour AshInduction.Space
 
-  alias AshEnterprise.Induction.DmnTableSpace
+  alias AshDecisions.Induction.Space
   alias Boxic.DMN
 
   @decision "Gate"
@@ -31,7 +31,7 @@ defmodule AshEnterprise.Induction.GateSpace do
   def root(%{model: model}), do: model
 
   @impl true
-  def canonical_key(model), do: DmnTableSpace.canonical_key(model)
+  def canonical_key(model), do: Space.canonical_key(model)
 
   # The mining models are description-stripped (`GateOutcomes.mining_xml/1`),
   # so the loader's fidelity losses are gone and the full byte-fidelity
@@ -41,7 +41,7 @@ defmodule AshEnterprise.Induction.GateSpace do
   # and publish-time verifier), which the person's landing PR runs.
   @impl true
   def valid?(model, _context) when is_map(model) do
-    DmnTableSpace.valid?(model, %{decision: @decision})
+    Space.valid?(model, %{decision: @decision})
   end
 
   def valid?(_model, _context), do: false
@@ -59,5 +59,5 @@ defmodule AshEnterprise.Induction.GateSpace do
   def evaluate(_model, _case, _context), do: {:error, :no_inputs}
 
   @impl true
-  def complexity(model, _context), do: DmnTableSpace.complexity(model, %{decision: @decision})
+  def complexity(model, _context), do: Space.complexity(model, %{decision: @decision})
 end

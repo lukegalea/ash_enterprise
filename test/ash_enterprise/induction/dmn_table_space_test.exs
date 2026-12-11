@@ -1,4 +1,4 @@
-defmodule AshEnterprise.Induction.DmnTableSpaceTest do
+defmodule AshDecisions.Induction.SpaceTest do
   @moduledoc """
   S2 (the synthesis plan): the decision-table Space searches the closed DMN
   IR itself. The fixture plants a FIRST-hit band table, breaks two of its
@@ -10,9 +10,9 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
 
   use ExUnit.Case, async: true
 
-  alias AshEnterprise.Induction.Dmn.Proposers
-  alias AshEnterprise.Induction.Dmn.Scorer
-  alias AshEnterprise.Induction.DmnTableSpace
+  alias AshDecisions.Induction.Proposers
+  alias AshDecisions.Induction.Scorer
+  alias AshDecisions.Induction.Space
   alias AshInduction.{Posterior, Search}
 
   @decision "band"
@@ -94,7 +94,7 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
 
   defp total_error(model, cases) do
     Enum.map(cases, fn c ->
-      case DmnTableSpace.evaluate(model, c, %{decision: @decision}) do
+      case AshDecisions.Induction.Space.evaluate(model, c, %{decision: @decision}) do
         {:ok, prediction} -> Scorer.score_case(prediction, c, %{decision: @decision})
         {:error, _} -> 1.0
       end
@@ -110,12 +110,12 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
           decision: @decision,
           allowed_values: %{output: ["admit", "review", "omit"]},
           proposals_per_generation: 16,
-          baseline_rule_count: DmnTableSpace.rule_count(broken, @decision)
+          baseline_rule_count: AshDecisions.Induction.Space.rule_count(broken, @decision)
         },
         opts[:extra_context] || %{}
       )
 
-    Search.run(DmnTableSpace, [Proposers], Scorer, cases,
+    Search.run(AshDecisions.Induction.Space, [AshDecisions.Induction.Proposers], AshDecisions.Induction.Scorer, cases,
       context: context,
       max_generations: opts[:generations] || 60,
       max_evaluations: opts[:evaluations] || 16_000,
@@ -132,12 +132,12 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
     planted = planted_model()
 
     assert {:ok, "admit"} =
-             DmnTableSpace.evaluate(planted, %{inputs: dec_inputs("150000", "high")}, %{
+             AshDecisions.Induction.Space.evaluate(planted, %{inputs: dec_inputs("150000", "high")}, %{
                decision: @decision
              })
 
     assert {:ok, "omit"} =
-             DmnTableSpace.evaluate(planted, %{inputs: dec_inputs("10000", "high")}, %{
+             AshDecisions.Induction.Space.evaluate(planted, %{inputs: dec_inputs("10000", "high")}, %{
                decision: @decision
              })
   end
@@ -156,7 +156,7 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
     # the added rules (the objective's compression term), so it never is 0.
     assert best.error_score == 0.0
     assert best.total_score > 0.0
-    assert DmnTableSpace.valid?(best.candidate, %{decision: @decision})
+    assert AshDecisions.Induction.Space.valid?(best.candidate, %{decision: @decision})
     assert total_error(best.candidate, cases) == 0.0
   end
 
@@ -177,7 +177,7 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
     {:ok, second} = search(broken, cases(), seed: 11)
 
     keys = fn result ->
-      Enum.map(result.candidates, &DmnTableSpace.canonical_key(&1.candidate))
+      Enum.map(result.candidates, &AshDecisions.Induction.Space.canonical_key(&1.candidate))
     end
 
     assert keys.(first) == keys.(second)
@@ -190,7 +190,7 @@ defmodule AshEnterprise.Induction.DmnTableSpaceTest do
     # A context naming a decision that does not exist makes every candidate
     # invalid; the search must refuse them all and spend no evaluations.
     {:ok, result} =
-      Search.run(DmnTableSpace, [Proposers], Scorer, cases(),
+      Search.run(AshDecisions.Induction.Space, [AshDecisions.Induction.Proposers], AshDecisions.Induction.Scorer, cases(),
         context: %{model: planted, decision: "no_such_decision"},
         max_generations: 2,
         seed: 3

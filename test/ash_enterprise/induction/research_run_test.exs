@@ -84,9 +84,9 @@ defmodule AshEnterprise.Induction.ResearchRunTest do
     context = %{law_id: @law, tier: :likely, paths: [], proposals_per_generation: 12}
 
     Research.run!(
-      AshEnterprise.Induction.LawSpace,
-      [AshEnterprise.Induction.LawProposers],
-      AshEnterprise.Induction.LawScorer,
+      AshAgentTools.Laws.Induction.Space,
+      [AshAgentTools.Laws.Induction.Proposers],
+      AshAgentTools.Laws.Induction.Scorer,
       cases,
       opts(seed, max_generations, run_ref, tenant) ++ [context: context, early_stop_rounds: 25]
     )
