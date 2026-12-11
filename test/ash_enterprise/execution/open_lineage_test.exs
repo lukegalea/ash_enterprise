@@ -32,8 +32,13 @@ defmodule AshEnterprise.Execution.OpenLineageTest do
     clinic = clinic!()
     version = published!(clinic)
 
-    on_exit(fn -> Application.delete_env(:ash_agent, :open_lineage) end)
+    on_exit(fn ->
+      Application.delete_env(:ash_agent, :open_lineage)
+      Application.delete_env(:ash_agent, :open_lineage_run_facets)
+    end)
+
     Application.delete_env(:ash_agent, :open_lineage)
+    Application.delete_env(:ash_agent, :open_lineage_run_facets)
 
     %{clinic: clinic, version: version}
   end
@@ -43,14 +48,15 @@ defmodule AshEnterprise.Execution.OpenLineageTest do
   defp capture_emitter!,
     do: Application.put_env(:ash_agent, :open_lineage, {__MODULE__, :capture, [self()]})
 
-  # The host emitter's own facet injection, behind a capturing sink.
+  # The host's facet provider beside a capturing sink: the package asks the
+  # provider for each event's run facets and merges them itself.
   defp capture_with_facets! do
-    pid = self()
+    capture_emitter!()
 
     Application.put_env(
       :ash_agent,
-      :open_lineage,
-      fn event -> capture(pid, AshEnterprise.Lineage.AgentEmitter.prepare(event)) end
+      :open_lineage_run_facets,
+      AshEnterprise.Lineage.AgentEmitter
     )
   end
 
@@ -208,19 +214,6 @@ defmodule AshEnterprise.Execution.OpenLineageTest do
 
       assert job.last_state == :running
     end
-
-    test "a run under no mission carries no mission facet",
-         %{clinic: %{nurse: nurse}} do
-      script!([{:text, ~s({"recorded": 0})}])
-      {:ok, run} = start(nurse)
-
-      event = OpenLineage.start(run)
-
-      refute Map.has_key?(
-               AshEnterprise.Lineage.AgentEmitter.prepare(event)["run"]["facets"],
-               "mission"
-             )
-    end
   end
 
   describe "the mission facet on a run under a mission" do
@@ -267,6 +260,16 @@ defmodule AshEnterprise.Execution.OpenLineageTest do
       assert %{"eventType" => "START"} = event = one_event()
       assert event["run"]["runId"] == run.id
       assert event["run"]["facets"]["mission"]["criteriaLock"] == mission.criteria_lock
+    end
+
+    test "a run under no mission carries no mission facet, with the provider wired",
+         %{clinic: %{nurse: nurse}} do
+      script!([{:text, ~s({"recorded": 0})}])
+      {:ok, run} = start(nurse)
+
+      assert %{"eventType" => "START"} = event = one_event()
+      assert event["run"]["facets"] == %{}
+      assert OpenLineage.run_facets(run) == %{}
     end
   end
 end

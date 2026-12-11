@@ -8,7 +8,6 @@ One row per item. A workaround for a dependency bug does not go here: it goes in
 
 | Path | Step skipped | Reason | Upstream issue or PR | Owner | Exit condition | Remove by | Added |
 |---|---|---|---|---|---|---|---|
-| `lib/ash_enterprise/system_one/splits.ex` | Step 2 (`ash_judgments`) | Enforces the ADR 0041/0047 four-way split disjointness in the host before multi-candidate induction runs, while `ash_judgments` lacks split columns and split checks in `Calibration.verify/3`. | Planned upstream PR on lukegalea/ash_judgments (spec in [plans/ash-induction.md](plans/ash-induction.md) §Gate 0) | lukegalea | `ash_judgments` ships `split_manifest` / `optimise_split_hash` on `Calibration.Fragment` and a disjointness check in `Calibration.verify/3`, and this repo bumps the pin | 2027-03-31 | 2026-12-08 |
 
 Columns:
 
