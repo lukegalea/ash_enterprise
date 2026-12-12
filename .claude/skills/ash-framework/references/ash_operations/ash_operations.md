@@ -27,7 +27,9 @@ declaring anything.
 
 ## Spec pinning
 
-- Vendor the provider's OpenAPI 3.x JSON, set `spec` and `spec_sha256`. After a provider change,
+- Vendor the provider's OpenAPI 3.x JSON, set `spec` and `spec_sha256`. `spec` is a path, or a
+  `{:priv, :otp_app, "path"}` tuple when the spec is vendored inside a package (resolved against
+  that application's `priv` directory). After a provider change,
   review the diff, re-check the declarations, then update the pin. Never update the pin alone.
 - With a `spec`, a list query param the spec lists as an array must match it: the spec's `style`
   must be `form`, and `explode` must be what the spec says (`true` unless it states `false`).

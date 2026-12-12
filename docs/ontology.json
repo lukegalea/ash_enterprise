@@ -1,12 +1,12 @@
 {
-  "format": "ash_enterprise.ontology/1",
-  "note": "Generated from the compiled declarations by `mix ash_enterprise.ontology.overlay`; do not edit. It describes the code, names no deployment and attests nothing about a running system.",
+  "format": "ash_ontology/1",
+  "note": "Generated from the compiled declarations by `mix ash_ontology.overlay`; do not edit. It describes the code, names no deployment and attests nothing about a running system.",
   "generator": {
-    "name": "ash_enterprise",
+    "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:f709a7a0a9afbd9111483049d3151402f6e2a662b20373dc50d3df8c36005c55",
-  "digest": "sha256:8d6103fdaaf9a9b6baab80b09a3c1bd6e4be676b3bac96d097f4472ba8f60db8",
+  "manifest_digest": "sha256:2ec8da2c1e2cb3d0bda5611de3e86db0a9009614806a909ae05968b37776306a",
+  "digest": "sha256:34ddec6c413b1b191a1d6dc6b1ebcad9a84e4e956ac37cdb3b5693e0976cb7f5",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -8511,6 +8511,12 @@
           "consequence": "read"
         },
         {
+          "name": "history",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
           "name": "land",
           "action_type": "action",
           "primary": false
@@ -11000,6 +11006,45 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.SystemOne.DmnTableProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_dmn_table_proposals"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "activate",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "propose",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "reject",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.SystemOne.EvidenceAssertion",
       "domain": "AshEnterprise.SystemOne",
       "kind": "owned",
@@ -11200,6 +11245,49 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.SystemOne.InductionCheckpoint",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_induction_checkpoints"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_ref",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "open",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "save",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "emits": [
+            "AshEnterprise.Induction.Signals.run_checkpointed",
+            "AshEnterprise.Induction.Signals.run_completed"
+          ]
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.SystemOne.InductionRefutation",
       "domain": "AshEnterprise.SystemOne",
       "kind": "owned",
@@ -11294,6 +11382,84 @@
         },
         {
           "name": "tombstone_state",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.LawDetectorOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_law_detector_outcomes"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "destroy",
+          "action_type": "destroy",
+          "primary": false,
+          "consequence": "destructive"
+        },
+        {
+          "name": "for_law",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.LawProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_law_proposals"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "confirm",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "propose",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "reject",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"

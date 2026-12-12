@@ -716,6 +716,36 @@ defmodule AshEnterprise.Surfaces do
       ui: A2ui.WhyUI,
       door: :why
     },
+
+    # The model map (ADR 0081): the generated overlay of the model, read as
+    # rows — every type with its backing facet, hop chain and actions' effects,
+    # posture and lineage edges. Behind the `ont_model_map` flag and the builder
+    # door, which has no route for anyone it is not for
+    # (`AshEnterprise.Surfaces.Doors`). The rows come from the generated
+    # overlay, not a table, but the UI's resource is the overlay's row shape
+    # (`AshOntology.Type`), and the surface registry's contract is that every
+    # UI resolves over the resource it names.
+    %Surface{
+      key: :ontology,
+      audience: [:builder],
+      resource: AshOntology.Type,
+      label: dgettext_noop("default", "Model map"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Every type in this build, its actions and where its rows come from."
+        ),
+      description:
+        "The generated ontology overlay (ADR 0081): each type's backing facet and hop " <>
+          "chain (façades walked down to their sources), each action's effects, posture " <>
+          "and lineage edges, and the estate a strangled mapping covers.",
+      group: :processes,
+      order: 40,
+      icon: "hero-circle-stack",
+      path: "/app/ontology",
+      ui: AshOntology.UI,
+      door: :model_map
+    },
     # The flight views (PROD-10): a process drawn with a marker on every step a
     # run is standing on. `:flight` is the first surface over Instance with a
     # detail, so every link to a run (`link :instance`, `link :process_run`)

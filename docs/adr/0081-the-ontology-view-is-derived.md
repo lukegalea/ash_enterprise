@@ -244,3 +244,7 @@ columns and keep working from `Ash.Resource.Info`. The dataset naming rule is re
 identity change in recorded lineage, so a reversal should come with a `SymlinksDatasetFacet` from the new name to the
 old for consumers that stored it. Adding a DSL later would need this record superseded and the §2 item 4 argument
 answered.
+
+## Placement
+
+The generator and the model map are the [`ash_ontology`](https://github.com/lukegalea/ash_ontology) package: the overlay format and its writer, the generator and its fixed backing-kind precedence, the runtime reader and the A2UI surface are package code, and this application declares its source (`AshEnterprise.Governance.OntologySource`) and regenerates the file with `mix ash_ontology.overlay`. The file, not the generator, is what a release carries, and `--check` in CI still gates drift.

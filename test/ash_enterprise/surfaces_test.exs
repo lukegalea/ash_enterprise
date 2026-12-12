@@ -35,7 +35,8 @@ defmodule AshEnterprise.SurfacesTest do
                    :audit,
                    :builder,
                    :why,
-                   :guide
+                   :guide,
+                   :model_map
                  ])
              )
     end

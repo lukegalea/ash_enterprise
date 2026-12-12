@@ -31,13 +31,14 @@ defmodule AshEnterpriseWeb.BuilderRecipeLiveTest do
   end
 
   # A person holding the recipe: every `{resource, verb}` in
-  # `Seeder.builder_grants/0`, each at `:global`, on a role of their own.
+  # `AshEnterprise.Platform.StarterRoles.fetch!(:builder).grants`, each at `:global`,
+  # on a role of their own.
   defp builder!(admin) do
     name = "Builder #{System.unique_integer([:positive])}"
 
     grants =
       Enum.map(
-        AshEnterprise.Platform.Seeder.builder_grants(),
+        AshEnterprise.Platform.StarterRoles.fetch!(:builder).grants,
         &Tuple.insert_at(&1, tuple_size(&1), :global)
       )
 

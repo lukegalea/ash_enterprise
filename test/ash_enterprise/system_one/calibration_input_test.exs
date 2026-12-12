@@ -209,7 +209,7 @@ defmodule AshEnterprise.SystemOne.CalibrationInputTest do
 
     doc =
       doc(pairs)
-      |> Map.put("optimise_split_hash", AshEnterprise.SystemOne.Splits.split_digest(["cal-1"]))
+      |> Map.put("optimise_split_hash", AshJudgments.Calibration.Splits.split_digest(["cal-1"]))
 
     write(dir, doc)
 

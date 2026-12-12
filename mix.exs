@@ -10,7 +10,7 @@ defmodule AshEnterprise.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      compilers: [:ash_signals, :phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader, Clarity.CodeReloader],
       consolidate_protocols: Mix.env() != :dev,
       usage_rules: usage_rules(),
@@ -102,7 +102,7 @@ defmodule AshEnterprise.MixProject do
   end
 
   # The ontology overlay is generated from the semantic manifest by
-  # `mix ash_enterprise.ontology.overlay` (a dev/test dependency, so the file is
+  # `mix ash_ontology.overlay` (a dev/test dependency, so the file is
   # the carrier). A release has no docs directory, so it travels the same way
   # the control file does: into the release's priv.
   @doc false
@@ -206,6 +206,7 @@ defmodule AshEnterprise.MixProject do
         {:ash_rules, link: :markdown},
         {:ash_journeys, link: :markdown},
         {:ash_acceptance, link: :markdown},
+        {:ash_ontology, link: :markdown},
         {:ash_versions, link: :markdown},
         # The DSL framework under ash, pinned to the fork carrying the
         # compile-time race fix (BLEEDING-EDGE section 1). Linked: its rules
@@ -311,6 +312,15 @@ defmodule AshEnterprise.MixProject do
       # {:salad_ui, "~> 1.0"},
 
       {:ash_credo, "~> 0.17", only: [:dev, :test], runtime: false},
+
+      # The ontology overlay and the model map (ADR 0081): the generator and the
+      # runtime reader are package code; this application declares the source.
+      # First-party, public on GitHub, not yet on Hex; pinned by ref until a
+      # release exists (BLEEDING-EDGE section 2).
+      {:ash_ontology,
+       github: "lukegalea/ash_ontology",
+       ref: "4691ce2b3d833bfa6486501a6a229d3402d77ce5",
+       override: true},
       {:ash_cloak, "~> 0.3"},
 
       # Read-only Ash introspection for coding agents, and the code subjects
@@ -383,11 +393,26 @@ defmodule AshEnterprise.MixProject do
       # visible to LiveView. See docs/plans/ash-strangler-in-reference-app.md.
       {:ash_strangler, github: "lukegalea/ash_strangler"},
       # Declared provider operations over Req (ADR 0063): the credential registry's
-      # connector and the provider webhook ingress. mix.lock pins the SHA.
-      {:ash_operations, github: "lukegalea/ash_operations"},
+      # connector and the provider webhook ingress. Pinned by ref — publish to Hex, then
+      # bump.
+      {:ash_operations,
+       github: "lukegalea/ash_operations",
+       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       override: true},
+      # GitHub's declared operations pack: the REST API's OpenAPI document vendored and
+      # pinned by sha-256, the provider's transport and the `AshOperationsGithub.Api`
+      # macro (`AshEnterprise.Compliance.GithubApi` uses it). Pinned by ref — publish to
+      # Hex, then bump.
+      {:ash_operations_github,
+       github: "lukegalea/ash_operations_github",
+       ref: "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+       override: true},
       # The version pages' framework (`AshEnterprise.Artifacts` is the host's registry over
       # `AshVersions.Registry`) and temporal history through as-of reads. mix.lock pins the SHA.
-      {:ash_versions, github: "lukegalea/ash_versions"},
+      {:ash_versions,
+       github: "lukegalea/ash_versions",
+       ref: "1534277676619c684de31675c28afbf4e7d5fa6f",
+       override: true},
       # ADR 0032: the greenmask config is generated from the `greenmask` blocks
       # the platform base enables on every resource. Metadata only, no runtime;
       # `mix ash_greenmask.gen.config --check` gates drift.
@@ -430,7 +455,11 @@ defmodule AshEnterprise.MixProject do
       # projector engine) arrives transitively through `ash_compliance` and is
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
-      {:ash_compliance, github: "lukegalea/ash_compliance"},
+      # Pinned by ref — publish to Hex, then bump.
+      {:ash_compliance,
+       github: "lukegalea/ash_compliance",
+       ref: "932c69e753c8310447594675ac27ac6dffe692dd",
+       override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
       # Questions declared and answered by in-zone instruments: the registry,
@@ -451,12 +480,15 @@ defmodule AshEnterprise.MixProject do
       # --- The evidence pipeline substrate (System One adjudication) -----------
       # Document versions, addressed atoms, candidate sets, packets and the
       # assertion fragment the adjudication orchestrator composes (AST-51a;
-      # pinned to main at fe056c7). Same 0.x first-party declaration as
-      # ash_judgments: package-owned records, host-owned orchestration — the
-      # orchestrator (AST-152) is this application's code, the records are
-      # the package's. The package never calls an instrument; this host
-      # supplies the judge actions and the embeddings.
-      {:ash_evidence, github: "lukegalea/ash_evidence", branch: "main"},
+      # pinned by ref, docs/BLEEDING-EDGE.md section 2). Same 0.x first-party
+      # declaration as ash_judgments: package-owned records, host-owned
+      # orchestration — the orchestrator (AST-152) is this application's code,
+      # the records are the package's. The package never calls an instrument;
+      # this host supplies the judge actions and the embeddings.
+      {:ash_evidence,
+       github: "lukegalea/ash_evidence",
+       ref: "db993068bd107384373d98542598d9aff4056683",
+       override: true},
       # The value-explanation contract (ADR 0078): addresses, PROV-DM steps, typed gaps.
       # ash_judgments and ash_evidence depend on it; declared here so the host pins one source.
       {:ash_provenance, github: "lukegalea/ash_provenance"},
@@ -512,8 +544,15 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # mix.lock pins the SHA.
-      {:ash_agent, github: "lukegalea/ash_agent"},
+      # `ref:` pins the commit that added the host run facets
+      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
+      # `override: true` because `ash_ontology` also requires `ash_agent`
+      # unpinned, and a full re-resolve (a new dependency, say) refuses the
+      # ref/no-ref disagreement; the pin itself is deliberate (#349).
+      {:ash_agent,
+       github: "lukegalea/ash_agent",
+       ref: "eea63d786e79db4ff43169587dfa6030ea3b6753",
+       override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
       # Fragments for a signing request over hashed document versions, its
@@ -533,11 +572,11 @@ defmodule AshEnterprise.MixProject do
       {:opentelemetry_ecto, "~> 1.2"},
       # The runtime observability package this repository publishes (telemetry/).
       {:ash_enterprise_telemetry, path: "telemetry"},
-      # The symbolic-induction kernel this repository publishes (ash_induction/):
+      # The symbolic-induction kernel, its own repository now (lukegalea/ash_induction):
       # zero-dependency, pure search over closed IRs. Path, like the telemetry
       # package, because this repository is its home and Phase 0 (ADR 0096)
       # consumes it from the host.
-      {:ash_induction, path: "ash_induction"},
+      {:ash_induction, github: "lukegalea/ash_induction"},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is
@@ -584,7 +623,13 @@ defmodule AshEnterprise.MixProject do
       # the archive (`AshEnterprise.Audit.EventLog`, `ArchivedEvent`, `ArchiveRun`).
       {:ash_events_chain, github: "lukegalea/ash_events_chain"},
       {:ash_archival, "~> 2.0"},
-      {:ash_oban, "~> 0.10"},
+      # FORK -- see docs/BLEEDING-EDGE.md for its path back to Hex.
+      # AshOban.Signals delivery gains `default_actor:` (ash-project/ash_oban#232).
+      # `override: true` because ash_agent declares it from Hex too.
+      {:ash_oban,
+       github: "lukegalea/ash_oban",
+       ref: "1cadb5f17d5e0ba0c0389355737f474783eb6803",
+       override: true},
       {:ash_graphql, "~> 1.0"},
       {:ash_json_api, "~> 1.0"},
       {:bcrypt_elixir, "~> 3.0"},

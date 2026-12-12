@@ -76,7 +76,7 @@ defmodule AshEnterprise.SystemOne.CalibrationInput do
     end
 
     split_pairs =
-      case AshEnterprise.SystemOne.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
+      case AshJudgments.Calibration.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
         {:ok, %{pairs: split_pairs}} -> split_pairs
         {:error, reason} -> raise ArgumentError, inspect(reason)
       end
@@ -103,14 +103,14 @@ defmodule AshEnterprise.SystemOne.CalibrationInput do
   end
 
   defp split_manifest(doc) do
-    case AshEnterprise.SystemOne.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
+    case AshJudgments.Calibration.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
       {:ok, %{manifest: manifest}} -> manifest
       {:error, reason} -> raise ArgumentError, inspect(reason)
     end
   end
 
   defp check_splits(doc) do
-    case AshEnterprise.SystemOne.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
+    case AshJudgments.Calibration.Splits.partition_eval_pairs(doc["pairs"] || [], doc) do
       {:ok, _partitioned} -> :ok
       {:error, reason} -> {:error, reason}
     end

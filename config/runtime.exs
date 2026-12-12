@@ -850,10 +850,10 @@ if otlp_endpoint = System.get_env("OTEL_EXPORTER_OTLP_ENDPOINT") do
     service_name: System.get_env("OTEL_SERVICE_NAME", "ash_enterprise")
 end
 
-# The forge's connector, for CC8.1's repository-settings sweep: the one HTTP client for
-# GitHub (`AshEnterprise.Compliance.GithubApi.Transport`) reads this at call time. With
-# no token, calls fail with `not_configured` before anything is sent, and the sweep
-# records the criterion as unknown.
+# GitHub's transport, for CC8.1's repository-settings sweep: the one HTTP client for
+# GitHub (`AshOperationsGithub.Transport`, from the `ash_operations_github` pack) reads
+# this at call time. With no token, calls fail with `not_configured` before anything is
+# sent, and the sweep records the criterion as unknown.
 #
 #   * EVIDENCE_GITHUB_TOKEN   a fine-grained token with read-only *Administration* and
 #                             *Metadata* on the declared repositories (classic branch
@@ -861,7 +861,7 @@ end
 #                             of the same class as the database password.
 #   * EVIDENCE_GITHUB_API     the API base URL. Unset: https://api.github.com.
 if config_env() != :test do
-  config :ash_enterprise, AshEnterprise.Compliance.GithubApi.Transport,
+  config :ash_operations_github, AshOperationsGithub.Transport,
     api: System.get_env("EVIDENCE_GITHUB_API") || "https://api.github.com",
     token: System.get_env("EVIDENCE_GITHUB_TOKEN")
 end

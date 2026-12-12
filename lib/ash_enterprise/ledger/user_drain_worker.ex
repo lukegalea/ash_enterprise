@@ -39,6 +39,7 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   # Same pattern, and same reason, as AshEnterprise.Audit.Export.
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
 
+  alias AshEnterprise.Compliance.EventLog
   alias AshEnterprise.Repo
 
   @batch_size 200
@@ -79,7 +80,7 @@ defmodule AshEnterprise.Ledger.UserDrainWorker do
   # fail or retry a batch that is already durable.
   defp drain_batch do
     result =
-      AshEnterprise.Repo.transaction(fn ->
+      Ash.transact(EventLog, fn ->
         events = claim()
 
         Enum.each(events, &ingest_or_rollback/1)

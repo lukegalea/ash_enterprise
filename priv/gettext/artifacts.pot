@@ -120,7 +120,7 @@ msgstr ""
 msgid "Decision definition"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/decision.ex:22
+#: lib/ash_enterprise/artifacts/differs/decision.ex:18
 #, elixir-autogen, elixir-format
 msgid "Decisions"
 msgstr ""
@@ -145,12 +145,12 @@ msgstr ""
 msgid "Every artifact"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/rule_set.ex:26
+#: lib/ash_enterprise/artifacts/differs/rule_set.ex:22
 #, elixir-autogen, elixir-format
 msgid "Facts"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/mapping.ex:25
+#: lib/ash_enterprise/artifacts/differs/mapping.ex:21
 #: lib/ash_enterprise/artifacts/differs/surface_spec.ex:25
 #, elixir-autogen, elixir-format
 msgid "Fields"
@@ -166,12 +166,12 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/decision.ex:26
+#: lib/ash_enterprise/artifacts/differs/decision.ex:22
 #, elixir-autogen, elixir-format
 msgid "Input data"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/decision.ex:23
+#: lib/ash_enterprise/artifacts/differs/decision.ex:19
 #, elixir-autogen, elixir-format
 msgid "Inputs"
 msgstr ""
@@ -186,7 +186,7 @@ msgstr ""
 msgid "Judgments"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/rule_set.ex:24
+#: lib/ash_enterprise/artifacts/differs/rule_set.ex:20
 #, elixir-autogen, elixir-format
 msgid "Layer"
 msgstr ""
@@ -306,7 +306,7 @@ msgstr ""
 msgid "Output"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/decision.ex:24
+#: lib/ash_enterprise/artifacts/differs/decision.ex:20
 #, elixir-autogen, elixir-format
 msgid "Outputs"
 msgstr ""
@@ -351,7 +351,7 @@ msgstr ""
 msgid "Removed"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/process.ex:26
+#: lib/ash_enterprise/artifacts/differs/process.ex:22
 #: lib/ash_enterprise/artifacts/differs/release_manifest.ex:41
 #, elixir-autogen, elixir-format
 msgid "Routing"
@@ -362,9 +362,9 @@ msgstr ""
 msgid "Rule set"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/decision.ex:25
+#: lib/ash_enterprise/artifacts/differs/decision.ex:21
 #: lib/ash_enterprise/artifacts/differs/release_manifest.ex:46
-#: lib/ash_enterprise/artifacts/differs/rule_set.ex:25
+#: lib/ash_enterprise/artifacts/differs/rule_set.ex:21
 #, elixir-autogen, elixir-format
 msgid "Rules"
 msgstr ""
@@ -384,12 +384,12 @@ msgstr ""
 msgid "Scorers"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/process.ex:27
+#: lib/ash_enterprise/artifacts/differs/process.ex:23
 #, elixir-autogen, elixir-format
 msgid "Start"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/process.ex:25
+#: lib/ash_enterprise/artifacts/differs/process.ex:21
 #, elixir-autogen, elixir-format
 msgid "Steps"
 msgstr ""
@@ -399,7 +399,7 @@ msgstr ""
 msgid "Surface"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts/differs/mapping.ex:24
+#: lib/ash_enterprise/artifacts/differs/mapping.ex:20
 #, elixir-autogen, elixir-format
 msgid "Target"
 msgstr ""

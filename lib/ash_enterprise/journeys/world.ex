@@ -51,6 +51,7 @@ defmodule AshEnterprise.Journeys.World do
   alias AshEnterprise.Bpmn.{Definition, Packs, Subscription}
   alias AshEnterprise.Platform.DemoData
   alias AshEnterprise.Platform.Seeder
+  alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
@@ -130,11 +131,11 @@ defmodule AshEnterprise.Journeys.World do
       # A steward persona holds the Data Steward role: the verdict actions are
       # person-gated, and the journey's steps run them as the steward.
       if Enum.any?(bind, &match?({_, {:match_candidate, _}}, &1)) do
-        Seeder.ensure_data_steward_role(tenant, dry_run?: false)
+        Seeder.ensure_role(tenant, :data_steward, dry_run?: false)
 
         role =
           AshEnterprise.Security.Role
-          |> Ash.Query.filter(name == ^Seeder.data_steward_role())
+          |> Ash.Query.filter(name == ^StarterRoles.fetch!(:data_steward).name)
           |> Ash.read_one!(tenant: tenant, authorize?: false)
 
         AshEnterprise.Security.UserRole

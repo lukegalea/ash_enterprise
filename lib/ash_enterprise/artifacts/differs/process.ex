@@ -13,22 +13,13 @@ defmodule AshEnterprise.Artifacts.Differs.Process do
   package's plain change maps into `AshVersions.Change`s.
   """
 
-  @behaviour AshVersions.Differ
-
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
-  alias AshVersions.Change
-
-  @impl true
-  def aspects do
-    [
+  use AshVersions.Differ.Wrapper,
+    diff: AshBpmn.Diff,
+    aspects: [
       steps: dgettext_noop("artifacts", "Steps"),
       routing: dgettext_noop("artifacts", "Routing"),
       start: dgettext_noop("artifacts", "Start")
     ]
-  end
-
-  @impl true
-  def diff(old, new, _opts),
-    do: {:ok, Enum.map(AshBpmn.Diff.diff(old, new), &struct!(Change, &1))}
 end

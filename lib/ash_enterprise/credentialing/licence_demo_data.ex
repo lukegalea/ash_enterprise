@@ -211,36 +211,23 @@ defmodule AshEnterprise.Credentialing.LicenceDemoData do
   defp title(:certificate), do: "certificate"
   defp title(:register_extract), do: "register extract"
 
-  # The evidence store keys a document by its content's hash across every tenant, so the
-  # tenant is part of the content.
+  # The evidence store keys a document by its content's hash; keep_atoms/6 owns the
+  # version lookup, the run lifecycle and the cut of an already-stored version.
   defp evidence!(lines, tenant) do
     bytes = Enum.join(["SYNTHETIC clinic #{tenant}" | lines], "\n")
     sha256 = "sha256:" <> Base.encode16(:crypto.hash(:sha256, bytes), case: :lower)
 
-    case existing_version(sha256) do
-      %{id: id} ->
-        id
+    {:ok, result} =
+      AshEvidence.Domain.keep_atoms(
+        "text",
+        bytes,
+        sha256,
+        "clinic-demo",
+        AshEvidence.Atomize.lines(Enum.join(lines, "\n")),
+        tenant: tenant
+      )
 
-      nil ->
-        version = AshEvidence.Domain.ingest_document!("text", bytes, sha256)
-        run = AshEvidence.Domain.start_parse_run!(version.id, "clinic-demo")
-
-        lines
-        |> Enum.with_index(1)
-        |> Enum.each(fn {text, seq} ->
-          AshEvidence.Domain.ingest_atom!(version.id, run.id, seq, text, :line)
-        end)
-
-        AshEvidence.Domain.mark_parse_run_ok!(run)
-        version.id
-    end
-  end
-
-  # The evidence store has no tenancy and no policies.
-  defp existing_version(sha256) do
-    AshEvidence.DocumentVersion
-    |> Ash.Query.filter(sha256 == ^sha256)
-    |> Ash.read_one!()
+    result.version.id
   end
 
   # --- directors, publishing, the start grant -------------------------------------

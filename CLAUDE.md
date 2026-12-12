@@ -10,8 +10,10 @@ changes** — several things here look unusual on purpose, and the reasoning is 
 
 ## Environment
 
-Everything runs inside `devenv`. Do not invoke `mix` directly — it will not find the right Elixir, and it will write to
-`~/.mix` instead of the project-local `MIX_HOME`.
+Everything runs inside `devenv`. Do not invoke `mix` outside it: it will not find the right Elixir, and it will write to
+`~/.mix` instead of the project-local `MIX_HOME`. `.envrc` loads devenv for direnv (`direnv allow` once), and the
+elixir-workbench plugin's SessionStart hook applies it to Claude Code's Bash calls; when its `ex-doctor` line says
+`OK env`, bare `mix` is devenv's. Otherwise prefix commands with `devenv shell --`.
 
 ```bash
 devenv up -d                       # start Postgres (infrastructure only)
@@ -81,7 +83,12 @@ Prefer adopting from the CDM corpus over inventing entities — see `docs/manife
 `.mcp.json` wires **Tidewave** (`project_eval`, `execute_sql_query`, version-pinned `get_docs`). Tidewave 0.9 removed the
 `get_ash_resources` tool; use `project_eval` or `mix ash_agent.describe` for resource questions.
 It talks to the running dev server, so start `iex-server` first or it shows disconnected. `project_eval` is usually a
-faster way to answer a question about this app than reading files.
+faster way to answer a question about this app than reading files. The ash_agent_tools daemon (`ash-agent`, :4197)
+runs in its own terminal: `devenv shell -- mix ash_agent.serve --port 4197`.
+
+The **elixir-workbench** plugin (enabled in `.claude/settings.json`) brings the Expert language server and serena, both
+started inside devenv, and a SessionStart hook that applies devenv's environment to every Bash call and prints which agent
+tools are up (`ex-doctor`). omp loads the same workbench through `.omp/`. Details: `scripts/mcp-sync.md`.
 
 ## AGENTS.md
 

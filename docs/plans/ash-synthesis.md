@@ -33,8 +33,9 @@ factual premises about our state is wrong, and §1.7 records it.
 
 ### §1.1 The kernel
 
-`ash_induction/` — a sparse package, zero runtime dependencies, zero database
-(`ash_induction/lib/ash_induction/{space,proposer,scorer,search,posterior,bongard,candidate_result}.ex`):
+`ash_induction` — its own repository now (lukegalea/ash_induction, extracted 2026-12-11 from the in-repo
+package in its own repository; zero runtime dependencies, zero database
+`lib/ash_induction/{space,proposer,scorer,search,posterior,bongard,candidate_result}.ex`):
 
 - `AshInduction.Space` — one per target IR: `root/1`, `canonical_key/1`, `valid?/2`, `evaluate/3`,
   `complexity/2` (a non-negative lower bound that makes pruning sound).
@@ -47,7 +48,7 @@ factual premises about our state is wrong, and §1.7 records it.
   complexity branch-and-bound across three islands; proposer crash isolation.
 - `AshInduction.Posterior` — log-sum-exp Boltzmann over the ranked top-k plus a synthetic out-of-model entry;
   `predict_distribution/3` routes broken candidates to out-of-model; `disagreement_entropy/1` orders a review
-  queue. `calibrated?` is always `false` (`ash_induction/usage-rules.md`).
+  queue. `calibrated?` is always `false` (`ash_induction`'s usage-rules.md).
 - `AshInduction.Bongard` — three-valued separator search mirroring `AshRules.Evaluator.Set` exactly: strict
   `===`, absence by the schema's `missing`, clause-order short-circuiting, a chance-level dummy so
   unseparable cohorts hand their mass to out-of-model.
@@ -117,7 +118,7 @@ two-predicate and unknown-absence cohorts recovered with exact partition parity.
 
 ### §1.6 The handoff the brief's second application needs
 
-`docs/plans/ash-induction.md` §7 already specifies the external-consumer contract: the kernel as a sparse git
+`docs/plans/ash-induction.md` §7 already specifies the external-consumer contract: the kernel as a git
 dependency, one `Space` per consumer IR (law detectors, judge prompt variants, CI-failure clusters), proposers
 mining recorded outcomes, Gate 0 before tuning anything, the posterior advisory, deterministic lineage. The
 brief's coding harness is that consumer, not a new programme.
@@ -198,7 +199,7 @@ The brief specifies five behaviours — Language, Proposer, Verifier, Abstractor
 
 Rejected from the behaviour set: any sixth behaviour that "executes" candidates. The IR's evaluator is the
 executor; a second runtime would be a second thing that runs rules, which is how the three-valued semantics
-drift (`ash_induction/usage-rules.md` requires Bongard to mirror the evaluator exactly — that discipline
+drift (`ash_induction`'s usage-rules.md requires Bongard to mirror the evaluator exactly — that discipline
 generalizes: there is one evaluator per IR, and the search borrows it).
 
 ## §4 Assurance levels and the objective
@@ -240,7 +241,7 @@ before the phase runs (ADR 0047 point 7).
 ## §5 OTP durable search
 
 The brief wants long-running searches that survive restarts, with checkpoint records and a signal vocabulary.
-The kernel stays process-free (`ash_induction/usage-rules.md`: no long-lived processes, no wall clocks); the
+The kernel stays process-free (`ash_induction`'s usage-rules.md: no long-lived processes, no wall clocks); the
 durability lives in the host, as a research job.
 
 **Adopt now:**
@@ -288,7 +289,7 @@ proposal filing).**
   candidate's `source_key` suppresses its re-proposal. Built only when a phase needs it (ticket 2); no new
   resource family — it rides the judgment ledger and the proposal axes.
 
-**Application B — the coding harness.** Inherits, does not get built here: the kernel as a sparse dependency,
+**Application B — the coding harness.** Inherits, does not get built here: the kernel as a git dependency,
 Gate 0, the assurance ladder, and the §7 handoff in `docs/plans/ash-induction.md`. The harness owns its own
 IRs (law detectors, judge prompt variants, CI-failure clusters), its own corpora and its own Gate 0 splits;
 its proposals enter the ADR 0058 gated-release flow, not this host's compliance lifecycle. This repository's
@@ -351,10 +352,25 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   law proposals enter the ADR 0058 gated-release flow. *Pass bar (L1):* a planted law recovered with
   precision ≥ 0.9 on held-out files; a compression proposal reduces the canonical-key count without score
   regression on the held-out split. *Kill:* any pattern mined from the live tree; any compression proposal
-  that raises held-out error.
+  that raises held-out error. *Built 2026-12-11 (first half): the corpus
+  (`AshEnterprise.SystemOne.LawDetectorOutcome`, seeded from `scripts/iron-laws.baseline.json`), the
+  Space/proposer/scorer family (`AshEnterprise.Induction.LawSpace` / `LawProposers` / `LawScorer`), the
+  Gate 0 file split and the held-out measure (`LawOutcomes`), and the person-gated proposal
+  (`AshEnterprise.SystemOne.LawProposal`, rendering the exact `extra_laws` landing snippets). Pass bar
+  met on the synthetic fixture: planted family recovered at held-out precision 1.0 with zero false
+  misses; a merge collapses canonical keys without held-out regression. The Gate-question and wake/sleep
+  halves remain planned.*
 - **S4 — durable checkpointed research runs (the §5 harness).** Oban research job, checkpoint rows,
   derived-seed resume, durable signal delivery. *Pass bar (L0):* a killed job resumes and reproduces the
-  checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Kill:* any
+  checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Built 2026-12-11: the kernel gained
+  checkpoint/resume (ash_induction#1: `:on_generation` snapshots, `:resume_state`, `:state` in results,
+  bit-for-bit deterministic — proven on two seeds with a JSON-shaped round trip); the host harness is
+  `AshEnterprise.SystemOne.InductionCheckpoint` (one row per space + run ref, machinery-updated) +
+  `AshEnterprise.Induction.Research` (open/save/resume/complete + the Gate 0 cases digest in the run
+  ref) + `AshEnterprise.Induction.ResearchWorker` (Oban, queue `:induction`) + the two durable signals
+  (`run_checkpointed`, `run_completed`) emitted by the checkpoint's `:save`. Pass bar met: a killed
+  walk resumes through its checkpoint and reproduces the uninterrupted frontier exactly, on two seeds,
+  through the checkpoint resource, the facade and the Oban queue.* *Kill:* any
   nondeterminism across resume or concurrency; any run started from a serving path.
 - **S5 — resolution spaces (Application C).** Only on a named caller. *Pass bar:* set when the caller names
   itself. *Kill/brake:* ADR 0070.
@@ -370,7 +386,10 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
 3. **The checkpoint row + research-job harness** — S4's Oban job, checkpoint shape, derived-seed resume, the
    two durable signals.
 4. **The decision-table Space** — S2's `Space`/proposers/`Scorer` over declared DMN inputs, behind the
-   verification refusal, with the planted-table fixture.
+   verification refusal, with the planted-table fixture. *Built (2026-12-10, #336); the artifact gate
+   completed it (2026-12-10): `AshEnterprise.Induction.Artifact.propose_from_search/2` files a winner's
+   encoded XML and lineage as `AshEnterprise.SystemOne.DmnTableProposal` (ADR 0079 lifecycle, person-gated
+   activation into a draft `Definition`, from where the existing certification/publication gates take over).*
 5. **The law-detector Space** — S3's pattern space over recorded hit/miss histories with the held-out
    precision bar.
 6. **The rejection-memory mining proposer** — Mechanism 1's first instance, over the mapping-operator corpora
@@ -382,7 +401,7 @@ Every material proposal in the brief:
 
 | # | Brief proposal | Decision | Grounding |
 |---|---|---|---|
-| 1 | A pure symbolic synthesis engine, zero deps, deterministic, budgeted | **ALREADY BUILT** | `ash_induction/` (§1.1); ADR 0096 Decision 1 |
+| 1 | A pure symbolic synthesis engine, zero deps, deterministic, budgeted | **ALREADY BUILT** | `ash_induction` (lukegalea/ash_induction; §3); ADR 0096 Decision 1 |
 | 2 | Closed IRs only; the IR's checker is the sandbox; candidates are data | **ALREADY BUILT** | ADR 0096 Decision 2; `MappingOps` evaluates via `AshMdm.Mapping.Evaluator.run/3`; `RulesSeparator` compiles via `AshRules.Evaluator.Set.compile/2` |
 | 3 | Execution-guided evolutionary search with budgets and crash isolation | **ALREADY BUILT** | `AshInduction.Search` (§1.1) |
 | 4 | Boltzmann ranking with an explicit none-of-the-above share | **ALREADY BUILT** | `AshInduction.Posterior`; `Bongard`'s chance-level dummy |
@@ -395,13 +414,13 @@ Every material proposal in the brief:
 | 11 | Durable OTP search with checkpoints and budget bounds | **ADAPT** | host Oban research job + checkpoint row + derived-seed resume; kernel stays process-free; no GenServer-owned frontier (§5) |
 | 12 | A signal vocabulary for search events | **ADAPT** | `Ash.Signals` with durable job delivery (`governance/ontology.ex` already uses signals); nothing slow or inferential inline (§5) |
 | 13 | Application A: ambiguity, counterexamples, protected held-out, filing | **ALREADY BUILT** in three of four parts; **ADAPT** for counterexamples + ADR 0076 routing | §6 A: `Tuning.Split`, `Splits`, `file_proposal/3` exist; counterexamples are ticket 2 |
-| 14 | Application B: the coding harness | **ADOPT** (as a consumer, not a programme) | the handoff exists — `docs/plans/ash-induction.md` §7, sparse dep, harness owns its IRs, ADR 0058 releases (§6 B) |
+| 14 | Application B: the coding harness | **ADOPT** (as a consumer, not a programme) | the handoff exists — `docs/plans/ash-induction.md` §7, git dep, harness owns its IRs, ADR 0058 releases (§6 B) |
 | 15 | Application C: resolution | **ADAPT** (defer) | `ash_mdm` resolution/survivorship exist; a Space only on a named caller, sequenced after S2 (§6 C) |
 | 16 | Corpora separation between training and evaluation | **ALREADY BUILT** as doctrine | Gate 0's four disjoint splits with traveling manifests (§1.2); the mining corpus is a named optimise-side subset (§7) |
 | 17 | Recognition policy / neural amortization ("Lane 3") | **REJECT** now | ADR 0096 Alternatives refuse Nx/Bumblebee in the kernel; possible later as a `Proposer` outside the kernel, behind a nonexistent corpus (§7) |
 | 18 | New packages (`ash_synthesis` and kin) | **REJECT** | ADR 0070: modules first where the IR lives; extraction only after two different applications share the abstraction — the brief agrees, hold it to it (§1.8, §8) |
 | 19 | A durable self-improvement loop; anything auto-adopting a synthesized artifact | **REJECT** | ADR 0047: nothing learned is applied in serving; activation is `human_only`; the activating person is the author of record (§10) |
-| 20 | Wall-clock or cost budgets on runs | **REJECT** | the kernel forbids wall clocks (`ash_induction/usage-rules.md`); budgets are counts (§2, §5) |
+| 20 | Wall-clock or cost budgets on runs | **REJECT** | the kernel forbids wall clocks (`ash_induction`'s usage-rules.md); budgets are counts (§2, §5) |
 | 21 | Premise: "System One is accepted, not built" | **REJECT** as stale | `docs/adr/README.md` corrections of 2026-10-23 and 2026-12-08; the observe → band → admit path and the statistical learner are built (§1.7) |
 
 ## §10 Red lines and stopping rules
@@ -426,7 +445,7 @@ listener or an emitting transaction (§5); and a person's `approve`/`apply` on a
 | Trigger | Action |
 |---|---|
 | A planted target unrecovered on its phase's synthetic fixture | the phase stops; the kernel or the adapter is wrong — same bar that gated Phase 0 |
-| Any parity drift between kernel counts and the IR evaluator's own partition | stop; the mirroring contract (`ash_induction/usage-rules.md`) is broken |
+| Any parity drift between kernel counts and the IR evaluator's own partition | stop; the mirroring contract (`ash_induction`'s usage-rules.md) is broken |
 | Any synthesized artifact applied or activated without a person's recorded act | immediate programme stop; reversal per ADR 0047; the artifact retires to `rejected` |
 | A posterior probability gates, filters or authorizes an outcome while `calibrated?` is `false` | stop the consumer, not the kernel; the use is a violation, not a tuning bug |
 | A split overlap or hash collision discovered after a run | the run's lift claims are void; the proposal is suppressed; the work re-runs on disjoint splits |

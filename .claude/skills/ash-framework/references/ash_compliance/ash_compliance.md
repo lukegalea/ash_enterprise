@@ -111,6 +111,11 @@ MFA. The hash on a finding must be traceable to an active `PolicyBundle` row
    `Processes.Approval`/`Processes.Gate`, or from your own authorized action
    with `authorize?: false`. An attempt's `outcome` is never an input: the
    row asks the separation-of-duties decision itself.
+9. **Never emit from a projection op.** Projectors replay events on rebuild
+   and reset, so an emit would fire again for every replayed event. A
+   projector writes its own projection rows and nothing else. To react to a
+   finding, read it from the projection or listen on the action that produced
+   the event.
 
 ## Host wiring checklist
 
@@ -363,6 +368,12 @@ record a producer's results yourself.
 - **Return only verdicts you observed.** A check with a status other than
   `:pass` or `:fail` is dropped, and a criterion outside `evidence_controls/0`
   is never recorded. Never map "skipped" or "not applicable" to `:pass`.
+- **Declare a compensation, do not assert one.** A failed check may carry
+  `compensation: %{checks: [ids], review_by: ~D[...], reason: "..."}`. The
+  runner evaluates it: the check is recorded `:compensated` only while every
+  named check is a `:pass` in the same result and the date has not passed.
+  Never return `:compensated` yourself; it is derived. A compensated criterion
+  reads `:compensated`, never `:evidenced`, and a lapse is a failure again.
 - **Errors are errors.** Return `{:error, reason}` when the source cannot be
   read. The runner records nothing for an error, a raise, a throw, an exit, an
   unexpected return or a malformed result (a scope returned twice included),
@@ -373,6 +384,33 @@ record a producer's results yourself.
 - **Do not parse the gaps' prose.** Match findings on
   `Runner.subject_type/0`, `Runner.check_failed_gap/0` and
   `Runner.scope_missing_gap/0`.
+
+The GitHub branch-protection producer
+(`AshCompliance.Evidence.Producers.GithubBranchProtection`) is the forge-side
+instance of this contract. Its config keys:
+
+- `:operations` (required): the host module declaring the GitHub reads (an
+  `AshOperations` resource using `AshOperationsGithub.Api`). A collection
+  without it is refused `{:error, {:invalid_config, _}}` before anything is
+  read.
+- `:repositories` (required): `["owner/name", ...]`; each is the scope
+  `"github:owner/name"`, so `scope?/2` needs no declaration in the host.
+- `:min_approvals` (default 1) and `:compensating_control`: `min_approvals: 0`
+  is for a deployment whose forge cannot require an approving review (one
+  maintainer) and needs the written compensation — a `reason`, the
+  `controls` of this producer it rests on (each must be enforced on the same
+  branch), and a `review_by` date. The compensation is a declaration, not a
+  verdict: `review_required` still fails, and its detail says whether the
+  compensation holds.
+
+A scope the forge will not answer about (no access, not found, rate limited, a
+network error) is a provider error, never a failure of the sweep: that scope
+records one `:unknown` check the runner drops, so the criterion reads unknown
+and the usual finding opens, and every other repository still records. Anything
+the producer cannot *parse* (a bypass list that is missing or unshaped, a rule
+that names no ruleset) fails the whole collection: bypass unknown is never read
+as bypass absent. It needs a token that can read the repository's
+administration settings.
 
 A producer that does not fit the runner (a test run reported once, an
 integrity job) uses `AshCompliance.Evidence.Failure.open/2` when its check

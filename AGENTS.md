@@ -5,6 +5,12 @@ This is a web application written using the Phoenix web framework.
 This repo ships read-only Ash introspection tooling (`ash_agent_tools`, dev-only dep).
 **Every agent session — you, reading this — must consult it BEFORE grepping source.**
 
+- Before a change whose governing decision you don't know: find its context in
+  `docs/DOMAIN-MAP.md` and follow the context's ADR links. Each link shows the record's
+  current status, so a proposed or "accepted, not built" ADR is intent, not evidence of
+  code. Then verify the live contract with `describe`/`validate`. When you edit an ADR, run
+  `mix ash_agent.domain_map --affected origin/main` and update the contexts it lists in the
+  same change. `mix ash_agent.adr` prints the register, with supersedes/amends chains.
 - Before calling any Ash action or writing a changeset/query call: run
   `mix ash_agent.validate <Resource> <action> '<json-params>'` — it casts against the
   real contract and reports required/optional/unknown inputs with per-path errors.
@@ -2055,6 +2061,35 @@ use Ash.Resource,
   extensions: [AshOban]
 ```
 <!-- ash_oban:setting_up_ash_oban-end -->
+<!-- ash_oban:signals-start -->
+## ash_oban:signals usage
+# Queued signal listeners
+
+`AshOban.Signals` runs a signal listener in an Oban job. Rules for using it:
+
+- **Inline is the default.** Work that must succeed or fail together with the emitting action stays
+  an inline listener. Queue only slow, external or retryable work.
+- **Queue only from the Oban repo.** The emitter must use the same repo as the Oban instance, and emit
+  `:after_action`. Otherwise the job is not part of the action's transaction, so it survives a
+  rollback and can run before the changes are committed.
+- **Declare the actor.** A queued listener has no actor unless the actor persister stored one. For a
+  system identity, use `default_actor`, with `actor_persister: :none` when the initiator should
+  not be stored in the job:
+
+  ```elixir
+  on :order_placed, :send_receipt,
+    delivery: {AshOban.Signals, queue: :mailers, actor_persister: :none, default_actor: %MyApp.SystemActor{id: "oban"}}
+  ```
+
+- **A discarded job is not re-driven.** Work that must eventually run, such as state that has to
+  converge, keeps an AshOban trigger. The signal only makes it prompt.
+- **Deduplicate per change.** Jobs are unique by `signal_id`, which only stops the same signal being
+  emitted twice. To keep one job per change, use `unique: [keys: [:some_signal_field]]`.
+- **Never run a listener across tenants.** For a multitenant resource with `global? true`, a job
+  with no tenant would read every tenant. Cancel it in the listener, for example with
+  `AshOban.Errors.CancelJob`, instead of running it.
+
+<!-- ash_oban:signals-end -->
 <!-- ash_oban:triggering_jobs_programmatically-start -->
 ## ash_oban:triggering_jobs_programmatically usage
 # Triggering Jobs Programmatically
@@ -2880,6 +2915,12 @@ _Acceptance criteria for Ash applications, declared in the vocabulary their jour
 
 [ash_acceptance usage rules](deps/ash_acceptance/usage-rules.md)
 <!-- ash_acceptance-end -->
+<!-- ash_ontology-start -->
+## ash_ontology usage
+_The ontology overlay: a generated, byte-stable description of one build's Ash resources — their backing, relations, actions and edges — plus the model map that reads it as rows._
+
+[ash_ontology usage rules](deps/ash_ontology/usage-rules.md)
+<!-- ash_ontology-end -->
 <!-- ash_versions-start -->
 ## ash_versions usage
 _Versions of Ash records: a registry of versioned artifacts with semantic diffs, and every version of a temporal record through as-of reads._

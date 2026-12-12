@@ -34,6 +34,14 @@ defmodule AshEnterprise.SystemOne.CalibrationRun do
     repo AshEnterprise.Repo
   end
 
+  # ADR 0032: how these columns may leave production in a copy. The split
+  # manifest (Calibration.Fragment, upstreamed lukegalea/ash_judgments#65)
+  # is split hashes and counts over verdict ids: no record values, and the
+  # disjointness evidence travels with the copy.
+  greenmask do
+    keep(:split_manifest, because: "split hashes and counts over verdict ids; no record values")
+  end
+
   events do
     create_timestamp :started_at
   end

@@ -2,10 +2,10 @@
   "format": "ash_enterprise.data_inventory/1",
   "note": "Generated from the resource declarations by `mix ash_enterprise.data_inventory`; do not edit. It describes the code, names no data steward, and attests nothing about a running deployment.",
   "summary": {
-    "resources": 212,
+    "resources": 216,
     "global_tables": 46,
     "egress_paths": 24,
-    "tenant_scoped": 124,
+    "tenant_scoped": 128,
     "unclassified_personal_attributes": 0,
     "with_sealed_attributes": 19,
     "with_secured_attributes": 1,
@@ -4174,6 +4174,25 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.SystemOne.DmnTableProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_dmn_table_proposals",
+      "platform_resource": true,
+      "ownership": "organization_owned",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.SystemOne.EvidenceAssertion",
       "domain": "AshEnterprise.SystemOne",
       "data_layer": "AshPostgres.DataLayer",
@@ -4288,6 +4307,25 @@
       "secured_attributes": []
     },
     {
+      "resource": "AshEnterprise.SystemOne.InductionCheckpoint",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_induction_checkpoints",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
       "resource": "AshEnterprise.SystemOne.InductionRefutation",
       "domain": "AshEnterprise.SystemOne",
       "data_layer": "AshPostgres.DataLayer",
@@ -4311,6 +4349,44 @@
       "domain": "AshEnterprise.SystemOne",
       "data_layer": "AshPostgres.DataLayer",
       "table": "system_one_judgments",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.LawDetectorOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_law_detector_outcomes",
+      "platform_resource": true,
+      "ownership": "none",
+      "tenancy": "attribute",
+      "tenant_option": true,
+      "audit": true,
+      "archival": false,
+      "lifecycle": false,
+      "cdm_entity": null,
+      "api_type": null,
+      "sensitive_attributes": [],
+      "sealed_attributes": [],
+      "personal_looking_attributes": [],
+      "secured_attributes": []
+    },
+    {
+      "resource": "AshEnterprise.SystemOne.LawProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "data_layer": "AshPostgres.DataLayer",
+      "table": "system_one_law_proposals",
       "platform_resource": true,
       "ownership": "none",
       "tenancy": "attribute",
@@ -4858,7 +4934,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4881,7 +4957,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4904,7 +4980,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4927,7 +5003,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {
@@ -4950,7 +5026,7 @@
       "known_gap": "Declared non-disclosing: it sends provider-side identifiers and paging parameters only, so no disclosure gate runs.",
       "modules": [
         "AshEnterprise.Compliance.GithubApi",
-        "AshEnterprise.Compliance.GithubApi.Transport"
+        "AshOperationsGithub.Transport"
       ],
       "notes": null,
       "operation": {

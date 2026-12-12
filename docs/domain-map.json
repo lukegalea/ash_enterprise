@@ -344,7 +344,8 @@
       "plane": "canonical",
       "mission": "The provider edge: declared operations, webhook ingress, scoped landing under erasure scopes.",
       "packages": [
-        "ash_operations"
+        "ash_operations",
+        "ash_operations_github"
       ],
       "adrs": [
         11,
@@ -756,7 +757,7 @@
         {
           "to": "compliance",
           "pattern": "partnership",
-          "note": "Judgments as predicates over sets (ADR 0048, proposed)."
+          "note": "Judgments as predicates over sets (ADR 0048)."
         }
       ]
     },
@@ -767,7 +768,7 @@
       "plane": "knowledge",
       "mission": "The credentialing vertical slice composing evidence, judgment and process end to end.",
       "packages": [],
-      "adrs": [],
+      "adrs": [55, 63, 73],
       "terms": [
         {
           "term": "clinic",
@@ -791,7 +792,7 @@
       "plane": "knowledge",
       "mission": "Dependency licence adjudication; judgments declared on dependency resources.",
       "packages": [],
-      "adrs": [],
+      "adrs": [39],
       "terms": [
         {
           "term": "dependency",
@@ -1221,7 +1222,7 @@
       "plane": "agency",
       "mission": "The host assistant and its evaluation harness.",
       "packages": [],
-      "adrs": [],
+      "adrs": [42, 56, 58],
       "terms": [
         {
           "term": "thread",
@@ -1305,7 +1306,7 @@
       "packages": [
         "ash_acp"
       ],
-      "adrs": [],
+      "adrs": [57],
       "terms": [
         {
           "term": "session",
@@ -1441,9 +1442,7 @@
       "plane": "experience",
       "mission": "Tracer → OpenTelemetry → OTLP wiring.",
       "packages": [],
-      "adrs": [
-        18
-      ],
+      "adrs": [65],
       "terms": [
         {
           "term": "tracer",
@@ -1497,7 +1496,7 @@
       "plane": "experience",
       "mission": "The documents surface: issuing real documents from the host's own data through the paper kernel (`github.com/lukegalea/ash_paper`).",
       "packages": [],
-      "adrs": [],
+      "adrs": [67, 68],
       "terms": [
         {
           "term": "Paper binding",
@@ -1538,6 +1537,15 @@
       "role": "Audit/event ledger with as-of capture/replay (ADR 0002)."
     },
     {
+      "package": "ash_oban",
+      "repo": "lukegalea/ash_oban",
+      "kind": "fork",
+      "context": [
+        "execution"
+      ],
+      "role": "Triggers and scheduled actions on the resources."
+    },
+    {
       "package": "ash_events_projections",
       "repo": "lukegalea/ash_events_projections",
       "kind": "transitive",
@@ -1564,6 +1572,15 @@
         "integration"
       ],
       "role": "Declared provider operations + webhook ingress."
+    },
+    {
+      "package": "ash_operations_github",
+      "repo": "lukegalea/ash_operations_github",
+      "kind": "first-party",
+      "context": [
+        "integration"
+      ],
+      "role": "The forge's declared operations pack: vendored spec, transport, resource macro."
     },
     {
       "package": "ash_discrete_business_events",
@@ -1800,6 +1817,22 @@
         "quality"
       ],
       "role": "Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change)."
+    },
+    {
+      "package": "ash_ontology",
+      "repo": "lukegalea/ash_ontology",
+      "kind": "first-party",
+      "context": [],
+      "role": "The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081)."
+    },
+    {
+      "package": "ash_induction",
+      "repo": "lukegalea/ash_induction",
+      "kind": "first-party",
+      "context": [
+        "system-one"
+      ],
+      "role": "The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard (ADR 0096)."
     }
   ],
   "adopted": [
@@ -1826,10 +1859,6 @@
     {
       "package": "ash_admin",
       "role": "The operator-facing admin surface over the resources."
-    },
-    {
-      "package": "ash_oban",
-      "role": "Triggers and scheduled actions on the resources."
     },
     {
       "package": "ash_state_machine",
