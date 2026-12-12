@@ -1,6 +1,7 @@
 # The forecasting programme
 
-- **Status:** partly built (2026-12-12): F1–F3 landed; F4 gated. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
+- **Status:** partly built (2026-12-12): F1–F3 landed, each met on fixtures; F1's bar on recorded history has
+  not been run; F4 gated. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
   Sibling: [the Ash Synthesis programme](ash-synthesis.md) whose kernel and split discipline this programme
   uses.
 - **Scope:** the *engine* side — records, runner, backtesting and the induction seam. A forecast lens in the
@@ -48,11 +49,19 @@ ForecastRun    spec_ref, as_known_at (cutoff), subject_scope (digest),
 ForecastReview run_ref, observed_at, outcome per subject, source_ref
 ```
 
-- `result` per subject: probability by the horizon, plus the aggregate; intervals only where a calibration
-  run earned their coverage. `abstention`: reason (`:insufficient_history`, `:feature_unavailable`,
-  `:judgment_missing`, `:out_of_model`), and the fallback actually used.
+- `result` per subject: probability by the horizon, plus the aggregate and the number of cases it rests on.
+  An interval only where a calibration run earned its coverage: until then an issued run carries none, and the
+  backtest computes the candidate interval from the run's counts to measure it. `abstention`: reason
+  (`:insufficient_history`, `:feature_unavailable`, `:judgment_missing`, `:out_of_model`), and the fallback
+  actually used.
 - Every `ForecastRun` stores the **rule program** it ran (the guards and the estimator they select), so the
   receipt can say which rule fired, on what evidence, under which assumptions.
+- The subject is a **case**, not an instance. Only `execution_context: :live` instances count (none recorded is
+  not live), and a superseded instance is one case with the instance that replaced it, from the first start.
+- A case stands as `completed`, `errored` (the process answered "no" by design), `failed` (the engine gave up),
+  `cancelled` or `still_open`. `completed` is the only success; the others are never merged into one count.
+  `failed` can be retried, so it settles a case only when its window closes. A case whose replacement cannot be
+  read is unknown: `not_observed` in a review, and counted apart from the history behind a rate.
 - A run pins its subject scope as a digest over the as-known-at snapshot, so two runs over different corpora
   never compare as if they were the same question.
 
@@ -95,19 +104,29 @@ fallback     := recent-history baseline
 
 **F1 — the baseline forecast, recorded.** `ForecastSpec`/`ForecastRun`/`ForecastReview` on the platform base;
 a baseline-only runner over `ash_bpmn` instance history for one defined question: *will this credentialing
-case reach a terminal success within 7 days?* with partitions `completed` / `terminated` / `still open at day
-7`, and `stopped being observed` = abstention, not negative. Rolling-origin harness over frozen cutoffs.
-*Pass bar (L0):* a replay over N frozen cutoffs produces one pinned run per cutoff, reviews attach the
-observed outcomes, every run reports the baseline with its interval (or an abstention with its reason), and
-re-running the same cutoff reproduces the same run digests.
+case reach a terminal success within 7 days?* with partitions `completed` / `errored` / `failed` / `cancelled` /
+`still open at day 7` (§2), and `stopped being observed` = abstention, not negative. Rolling-origin harness over
+frozen cutoffs.
+*Pass bar on fixtures (L0, the mechanism):* a replay over N frozen cutoffs produces one pinned run per cutoff,
+reviews attach the observed outcomes, every run reports the baseline's point estimate and its sample size (or an
+abstention with its reason), and re-running the same cutoff reproduces the same run digests.
+*Pass bar on recorded history (the evidence):* the same replay over one named corpus of recorded live cases
+scores at least **4 cutoffs**, each resting on at least **20 settled cases** and each at least one horizon after
+the one before. `Backtest` reports this as `summary.evidence`; a replay in which every run abstains is correct
+and does not meet it. Meeting it says F1 has something to measure, not that the baseline is any good. No F1–F3
+number is a claim about recorded work until it is met.
 *Built 2026-12-12:* `AshEnterprise.Forecast.{ForecastSpec, ForecastRun, ForecastReview}` on the platform base
 (runs and reviews have no update or destroy action), `Runner` (as-known-at snapshot from `ash_bpmn` events, the
-recent-history baseline with a Wilson interval, typed abstentions, run and review digests) and `Backtest`
+recent-history baseline with its sample size, typed abstentions, run and review digests) and `Backtest`
 (rolling-origin replay with Brier, interval coverage and abstention rate). Pass bar met on fixtures: open
 subjects and knowable history are separated by the cutoff; an empty or thin history abstains instead of
 answering; the same cutoff over the same data reproduces the digest while a later cutoff does not; a review is
-refused before the window closes and partitions completed/terminated/still_open; the replay's summary carries
-the baseline's Brier and coverage fraction.
+refused before the window closes; the replay's summary carries the baseline's Brier and the candidate interval's
+coverage fraction. **The recorded-history bar has not been run.**
+*Amended 2026-12-12 (runner version 2):* what counts as a case, and how it ended, is `Cases`, read by the runner,
+the review and F2's corpus alike. Version 1 counted instances of every execution context, counted a superseded
+instance as a failure and its replacement as a second case, merged four endings into `terminated`, and put an
+unearned 95% interval on the run.
 *Kill:* any forecast read by a serving path or a policy check; any unknown coded as zero; any review that
 rewrites a run.
 
