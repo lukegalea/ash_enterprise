@@ -1078,7 +1078,7 @@ Host process instances and the dispatched-cursor event triggers.
 
 <!-- domain-map:context:forecast:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Forecast` · ADRs: [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted), [ADR 98](adr/0098-a-forecast-is-an-issued-projection.md) (proposed)
+Plane: **Orchestration** · Domain: `AshEnterprise.Forecast` · ADRs: [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted), [ADR 98](adr/0098-a-forecast-is-an-issued-projection.md) (accepted)
 
 Issued projections over recorded workflow history: a question declared once, a run that pins its as-known-at cutoff and stores a result or a typed abstention, and a review that attaches what was later observed — never a fact, never a scenario, never an action.
 
