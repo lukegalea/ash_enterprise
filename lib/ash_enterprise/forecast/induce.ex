@@ -177,17 +177,17 @@ defmodule AshEnterprise.Forecast.Induce do
 
   defp cases(tenant, subject_type, cutoff, horizon_days) do
     known = Cases.known_at(subject_type, tenant, cutoff)
-    definitions = definitions(tenant, Enum.map(known, & &1.first))
+    definitions = definition_keys(tenant, Enum.map(known, & &1.first))
 
     for case_item <- known,
         outcome = Cases.outcome(case_item, horizon_days, cutoff),
         outcome not in [:pending, :unknown],
-        do: build_case(case_item, outcome, definitions)
+        do: describe(case_item, outcome, definitions)
   end
 
-  defp definitions(_tenant, []), do: %{}
-
-  defp definitions(tenant, instances) do
+  @doc "The process key of each definition these instances run, by definition id."
+  @spec definition_keys(term(), [map()]) :: %{Ecto.UUID.t() => String.t()}
+  def definition_keys(tenant, instances) do
     ids = instances |> Enum.map(& &1.definition_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
     if ids == [] do
@@ -201,7 +201,13 @@ defmodule AshEnterprise.Forecast.Induce do
     end
   end
 
-  defp build_case(%{id: id, first: first, started_at: started_at}, outcome, definitions) do
+  @doc """
+  A case as the guards read it: its outcome, and the features knowable at its own
+  start. The history backtest describes an open subject with this too, so it and
+  a settled case share one vocabulary.
+  """
+  @spec describe(Cases.t(), Cases.standing(), %{Ecto.UUID.t() => String.t()}) :: map()
+  def describe(%{id: id, first: first, started_at: started_at}, outcome, definitions) do
     key = Map.get(definitions, first.definition_id)
 
     triples =

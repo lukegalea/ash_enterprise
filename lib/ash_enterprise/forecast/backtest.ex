@@ -52,7 +52,14 @@ defmodule AshEnterprise.Forecast.Backtest do
         %{cutoff: cutoff, run: run, review: review, metrics: metrics(run, review)}
       end)
 
-    {:ok, %{spec: spec, cutoffs: length(cutoffs), rows: rows, summary: summary(rows)}}
+    scored =
+      for row <- rows,
+          is_number(row.metrics.brier),
+          do: %{cutoff: row.cutoff, cases: row.run.population["cases"]}
+
+    summary = rows |> summary() |> Map.put(:evidence, evidence(scored, spec.horizon_days))
+
+    {:ok, %{spec: spec, cutoffs: length(cutoffs), rows: rows, summary: summary}}
   end
 
   @doc """
@@ -151,18 +158,25 @@ defmodule AshEnterprise.Forecast.Backtest do
         if(covered == [],
           do: nil,
           else: Enum.count(covered, & &1.metrics.covered?) / length(covered)
-        ),
-      evidence: evidence(scored)
+        )
     }
   end
 
-  defp evidence(scored) do
+  @doc """
+  Whether scored cutoffs meet the plan's bar for recorded history (§5 F1), from
+  each one's cutoff and the number of settled cases behind its rate.
+  """
+  @spec evidence([%{cutoff: DateTime.t(), cases: non_neg_integer()}], pos_integer()) :: map()
+  def evidence(scored, horizon_days) do
     counted =
       scored
-      |> Enum.filter(&(&1.run.population["cases"] >= @required_cases))
-      |> Enum.sort_by(& &1.cutoff, DateTime)
-      |> Enum.reduce([], fn row, kept ->
-        if kept == [] or not overlap?(hd(kept), row), do: [row | kept], else: kept
+      |> Enum.filter(&(&1.cases >= @required_cases))
+      |> Enum.map(& &1.cutoff)
+      |> Enum.sort(DateTime)
+      |> Enum.reduce([], fn cutoff, kept ->
+        if kept == [] or not overlap?(hd(kept), cutoff, horizon_days),
+          do: [cutoff | kept],
+          else: kept
       end)
       |> length()
 
@@ -174,8 +188,8 @@ defmodule AshEnterprise.Forecast.Backtest do
     }
   end
 
-  defp overlap?(earlier, later),
-    do: DateTime.compare(later.cutoff, Runner.window_end(earlier.run)) == :lt
+  defp overlap?(earlier, later, horizon_days),
+    do: DateTime.compare(later, DateTime.add(earlier, horizon_days, :day)) == :lt
 
   defp mean([]), do: nil
 

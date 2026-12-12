@@ -2,8 +2,8 @@ defmodule AshEnterprise.Forecast.Cases do
   @moduledoc """
   What a forecast counts: cases, not instances (ADR 0098; plan §5 F1).
 
-  The issued run, its review and the induction corpus all read this module, so
-  they cannot disagree about which work counts or how it ended.
+  The issued run, its review, the induction corpus and the history backtest all
+  read this module, so they cannot disagree about which work counts or how it ended.
 
   ## Which instances
 
@@ -51,6 +51,9 @@ defmodule AshEnterprise.Forecast.Cases do
 
   @seconds_per_day 86_400
 
+  @typedoc "What was recorded about one subject type: its live instances and their events."
+  @type log :: %{instances: [Instance.t()], events: [ProcessEvent.t()]}
+
   @type standing :: :completed | :errored | :failed | :cancelled | :still_open | :unknown
 
   @typedoc """
@@ -69,11 +72,34 @@ defmodule AshEnterprise.Forecast.Cases do
   @doc "The live cases of a subject type, from events recorded at or before `until`."
   @spec known_at(String.t(), term(), DateTime.t()) :: [t()]
   def known_at(subject_type, tenant, %DateTime{} = until) do
-    Instance
-    |> Ash.Query.filter(subject_type == ^subject_type and execution_context == :live)
-    |> read_instances(tenant)
-    |> build(tenant, until)
+    subject_type |> load(tenant, until) |> at(until)
   end
+
+  @doc """
+  Reads a subject type's log once, for a caller that asks about many instants.
+  With `until`, later events are not read at all.
+  """
+  @spec load(String.t(), term(), DateTime.t() | nil) :: log()
+  def load(subject_type, tenant, until \\ nil) do
+    Instance
+    |> Ash.Query.filter(
+      subject_type in ^subject_types(subject_type) and execution_context == :live
+    )
+    |> read_instances(tenant)
+    |> with_events(tenant, until)
+  end
+
+  @doc """
+  The stored forms of a subject type name.
+
+  `ash_bpmn` writes the subject's module through `to_string/1`, so a real
+  instance carries `"Elixir.MyApp.Thing"` while a spec usually names
+  `"MyApp.Thing"`. Both name the same subject, so the log is read by both: the
+  alternative is a forecast that silently sees nothing.
+  """
+  @spec subject_types(String.t()) :: [String.t()]
+  def subject_types("Elixir." <> bare = subject_type), do: [subject_type, bare]
+  def subject_types(subject_type), do: [subject_type, "Elixir." <> subject_type]
 
   @doc """
   The cases these instances belong to, followed forward through whatever
@@ -81,7 +107,7 @@ defmodule AshEnterprise.Forecast.Cases do
   """
   @spec following([Ecto.UUID.t()], term(), DateTime.t()) :: [t()]
   def following(ids, tenant, %DateTime{} = until) do
-    ids |> follow(tenant, %{}) |> Map.values() |> build(tenant, until)
+    ids |> follow(tenant, %{}) |> Map.values() |> with_events(tenant, until) |> at(until)
   end
 
   @doc "How a case stood at `instant`."
@@ -113,8 +139,13 @@ defmodule AshEnterprise.Forecast.Cases do
 
   # --- building cases -------------------------------------------------------
 
-  defp build(instances, tenant, until) do
-    events = events(Enum.map(instances, & &1.id), tenant, until)
+  @doc "The cases in a loaded log, from events recorded at or before `until`."
+  @spec at(log(), DateTime.t()) :: [t()]
+  def at(%{instances: instances, events: events}, %DateTime{} = until) do
+    events =
+      events
+      |> Enum.filter(&(&1.kind in @kinds and not after?(&1.recorded_at, until)))
+      |> Enum.group_by(& &1.instance_id)
 
     # An instance whose start was not recorded by then was not known then.
     started =
@@ -196,16 +227,24 @@ defmodule AshEnterprise.Forecast.Cases do
     |> Ash.read!(tenant: tenant, authorize?: false)
   end
 
-  defp events([], _tenant, _until), do: %{}
+  defp with_events([], _tenant, _until), do: %{instances: [], events: []}
 
-  defp events(ids, tenant, until) do
-    ProcessEvent
-    |> Ash.Query.filter(instance_id in ^ids and kind in ^@kinds and recorded_at <= ^until)
-    |> Ash.Query.select([:instance_id, :kind, :recorded_at])
-    |> Ash.Query.sort(recorded_at: :asc, id: :asc)
-    |> Ash.read!(tenant: tenant, authorize?: false)
-    |> Enum.group_by(& &1.instance_id)
+  defp with_events(instances, tenant, until) do
+    ids = Enum.map(instances, & &1.id)
+
+    events =
+      ProcessEvent
+      |> Ash.Query.filter(instance_id in ^ids)
+      |> recorded_by(until)
+      |> Ash.Query.select([:instance_id, :kind, :recorded_at])
+      |> Ash.Query.sort(recorded_at: :asc, id: :asc)
+      |> Ash.read!(tenant: tenant, authorize?: false)
+
+    %{instances: instances, events: events}
   end
+
+  defp recorded_by(query, nil), do: query
+  defp recorded_by(query, until), do: Ash.Query.filter(query, recorded_at <= ^until)
 
   defp after?(left, right), do: DateTime.compare(left, right) == :gt
 end
