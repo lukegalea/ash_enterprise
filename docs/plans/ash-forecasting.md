@@ -1,6 +1,6 @@
 # The forecasting programme
 
-- **Status:** proposed (2026-12-12). Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
+- **Status:** partly built (2026-12-12): F1 landed. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
   Sibling: [the Ash Synthesis programme](ash-synthesis.md) whose kernel and split discipline this programme
   uses.
 - **Scope:** the *engine* side — records, runner, backtesting and the induction seam. A forecast lens in the
@@ -100,6 +100,14 @@ case reach a terminal success within 7 days?* with partitions `completed` / `ter
 *Pass bar (L0):* a replay over N frozen cutoffs produces one pinned run per cutoff, reviews attach the
 observed outcomes, every run reports the baseline with its interval (or an abstention with its reason), and
 re-running the same cutoff reproduces the same run digests.
+*Built 2026-12-12:* `AshEnterprise.Forecast.{ForecastSpec, ForecastRun, ForecastReview}` on the platform base
+(runs and reviews have no update or destroy action), `Runner` (as-known-at snapshot from `ash_bpmn` events, the
+recent-history baseline with a Wilson interval, typed abstentions, run and review digests) and `Backtest`
+(rolling-origin replay with Brier, interval coverage and abstention rate). Pass bar met on fixtures: open
+subjects and knowable history are separated by the cutoff; an empty or thin history abstains instead of
+answering; the same cutoff over the same data reproduces the digest while a later cutoff does not; a review is
+refused before the window closes and partitions completed/terminated/still_open; the replay's summary carries
+the baseline's Brier and coverage fraction.
 *Kill:* any forecast read by a serving path or a policy check; any unknown coded as zero; any review that
 rewrites a run.
 
