@@ -198,20 +198,32 @@ defmodule AshEnterprise.Forecast.Runner do
   end
 
   defp maybe_history(acc, start, terminal, completed, horizon, cutoff) do
+    case outcome(start, terminal, completed, div(horizon, @seconds_per_day), cutoff) do
+      :pending -> acc
+      :success -> %{acc | cases: acc.cases + 1, successes: acc.successes + 1}
+      :failure -> %{acc | cases: acc.cases + 1}
+    end
+  end
+
+  @doc """
+  One instance's as-known-at outcome at `cutoff`: `:success` when it
+  completed inside its own window (start + horizon), `:failure` when it did
+  not, `:pending` when the cutoff is too early to know. The induction
+  seam's corpus and the issued run's history must agree on this, so it
+  lives in one place.
+  """
+  @spec outcome(DateTime.t(), DateTime.t() | nil, DateTime.t() | nil, pos_integer(), DateTime.t()) ::
+          :success | :failure | :pending
+  def outcome(start, terminal, completed, horizon_days, cutoff) do
+    horizon = horizon_days * @seconds_per_day
     window_end = min_datetime(DateTime.add(start, horizon, :second), cutoff)
     window_closed? = not after?(DateTime.add(start, horizon, :second), cutoff)
     knowable? = window_closed? or (terminal != nil and not after?(terminal, cutoff))
 
-    if knowable? do
-      success? = completed != nil and not after?(completed, window_end)
-
-      %{
-        acc
-        | cases: acc.cases + 1,
-          successes: acc.successes + if(success?, do: 1, else: 0)
-      }
-    else
-      acc
+    cond do
+      not knowable? -> :pending
+      completed != nil and not after?(completed, window_end) -> :success
+      true -> :failure
     end
   end
 

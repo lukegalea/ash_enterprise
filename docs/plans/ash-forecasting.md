@@ -1,6 +1,6 @@
 # The forecasting programme
 
-- **Status:** partly built (2026-12-12): F1 landed. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
+- **Status:** partly built (2026-12-12): F1 and F2 landed. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
   Sibling: [the Ash Synthesis programme](ash-synthesis.md) whose kernel and split discipline this programme
   uses.
 - **Scope:** the *engine* side — records, runner, backtesting and the induction seam. A forecast lens in the
@@ -117,6 +117,16 @@ rule programs; the winner is filed as a proposal (`:induction_proposal` queue ki
 the search recovers the guard and its estimator on held-out synthetic cutoffs, beating the baseline on Brier;
 the baseline remains in the report.
 *Kill:* an induced guard reading `unknown` as true; a claim made on the discovery split.
+*Built 2026-12-12:* `RuleSpace` (guards as three-valued `ash_rules` `:has` predicates over start-time features —
+`trigger_depth`, `has_parent`, `definition_key` — evaluated by `AshRules.Evaluator.Set` against a schema that
+declares every feature `missing: :unknown`; the estimator is the Laplace-smoothed stratum rate with the overall
+rate as fallback, leave-one-out on the discovery split), `RuleScorer` (Brier), `RuleProposer` (the closed
+vocabulary: observed values only, singles then unordered pairs over different features) and `Induce` (corpus at
+a cutoff, discovery/held-out split by start time). Pass bar met on a synthetic log: the planted guard is
+recovered as a `:has` predicate on `trigger_depth`, the held-out Brier beats the baseline's (0.1625 against
+0.25), the baseline is reported beside it, the same seed reproduces the same guard and numbers, a corpus too
+thin to split is refused, and the vocabulary cannot name a value nobody recorded. No writes: the report is a
+ranking.
 
 **F3 — the statistical challenger and metric discipline.** The pure-Elixir challenger + the full metric table;
 the interval claim path through calibration.
