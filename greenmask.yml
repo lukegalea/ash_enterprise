@@ -13,6 +13,7 @@
 #   - AshEnterprise.Forecast.ForecastRun: :judgments — question hashes and model digests; no record values
 #   - AshEnterprise.Forecast.ForecastRun: :population — case counts; no record values
 #   - AshEnterprise.Forecast.ForecastRun: :result — probabilities, intervals and instance references; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :split_manifest — the Gate 0 manifest: split names and digests; no record values
 #   - AshEnterprise.Forecast.ForecastReview: :counts — outcome counts; no record values
 #   - AshEnterprise.Forecast.ForecastReview: :outcomes — instance references by subject; no record values
 #   - AshEnterprise.Decisions.Definition: :xml — a tenant's decision tables, not personal data; sensitive? keeps them out of log lines, and the stored bytes are what content_hash names

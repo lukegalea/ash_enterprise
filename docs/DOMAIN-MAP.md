@@ -83,6 +83,7 @@ flowchart LR
     ctx_automation["Automation<br/>2 resources"]
     ctx_execution["Execution<br/>11 resources"]
     ctx_execution-sources["Execution sources"]
+    ctx_forecast["Forecast<br/>3 resources"]
   end
   subgraph agency["Agents & models"]
     ctx_agents["Agents<br/>6 resources"]
@@ -201,6 +202,7 @@ flowchart LR
 | [Telemetry](#telemetry) | Surfaces | — | Tracer → OpenTelemetry → OTLP wiring. |
 | [Artifacts](#artifacts) | Surfaces | — | The artifact registry: every versioned thing a person authors, reviews or releases, declared once. |
 | [Documents](#documents) | Surfaces | `AshEnterprise.Documents` | The documents surface: issuing real documents from the host's own data through the paper kernel (`github.com/lukegalea/ash_paper`). |
+| [Forecast](#forecast) | Orchestration | `AshEnterprise.Forecast` | Issued projections over recorded workflow history: a question declared once, a run that pins its as-known-at cutoff and stores a result or a typed abstention, and a review that attaches what was later observed — never a fact, never a scenario, never an action. |
 
 <!-- domain-map:contexts:end -->
 
@@ -1068,6 +1070,36 @@ Host process instances and the dispatched-cursor event triggers.
 
 
 <!-- domain-map:context:process:end -->
+
+<a name="forecast"></a>
+
+### Forecast
+
+<!-- domain-map:context:forecast:start -->
+
+Plane: **Orchestration** · Domain: `AshEnterprise.Forecast` · ADRs: [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted), [ADR 98](adr/0098-a-forecast-is-an-issued-projection.md) (proposed)
+
+Issued projections over recorded workflow history: a question declared once, a run that pins its as-known-at cutoff and stores a result or a typed abstention, and a review that attaches what was later observed — never a fact, never a scenario, never an action.
+
+**Ubiquitous language**
+
+| Term | Meaning |
+|---|---|
+| **spec** | The declared question: subject type, horizon and the minimum evidence below which the runner abstains. |
+| **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. |
+| **abstention** | A typed reason a run has no result — never zero, never a missing row. |
+| **review** | What was later observed, attached to a run once its window closed; it never rewrites the run. |
+
+**Resources** — 3 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Forecast.ForecastReview` | — | 0 | 0 |
+| `AshEnterprise.Forecast.ForecastRun` | — | 0 | 0 |
+| `AshEnterprise.Forecast.ForecastSpec` | — | 0 | 0 |
+
+
+<!-- domain-map:context:forecast:end -->
 
 ### Automation
 

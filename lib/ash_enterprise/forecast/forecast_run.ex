@@ -33,6 +33,10 @@ defmodule AshEnterprise.Forecast.ForecastRun do
 
   # ADR 0032: probabilities, counts and digests; no record values.
   greenmask do
+    keep(:split_manifest,
+      because: "the Gate 0 manifest: split names and digests; no record values"
+    )
+
     keep(:result, because: "probabilities, intervals and instance references; no record values")
     keep(:population, because: "case counts; no record values")
     keep(:judgments, because: "question hashes and model digests; no record values")

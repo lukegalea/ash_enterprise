@@ -3,7 +3,7 @@
     {
       "id": "platform",
       "name": "Platform",
-      "purpose": "The inherited base: one base resource, identity, grants, audit, erasure, tenancy — everything arrives by inheritance, nothing by discipline."
+      "purpose": "The inherited base: one base resource, identity, grants, audit, erasure, tenancy \u2014 everything arrives by inheritance, nothing by discipline."
     },
     {
       "id": "canonical",
@@ -18,7 +18,7 @@
     {
       "id": "decision",
       "name": "Deterministic authority",
-      "purpose": "Rules, DMN decision tables, compliance projection, constraint planning — declarations that decide, with audit trails."
+      "purpose": "Rules, DMN decision tables, compliance projection, constraint planning \u2014 declarations that decide, with audit trails."
     },
     {
       "id": "process",
@@ -28,7 +28,7 @@
     {
       "id": "agency",
       "name": "Agents & models",
-      "purpose": "The agent runtime, model residency zones, assistant surfaces, quality gating and releases — agents as users, never a parallel path."
+      "purpose": "The agent runtime, model residency zones, assistant surfaces, quality gating and releases \u2014 agents as users, never a parallel path."
     },
     {
       "id": "experience",
@@ -242,7 +242,7 @@
       "terms": [
         {
           "term": "standards review",
-          "definition": "The cheapest place to use a fast typed judgment is not the product; it is the tooling around it — the review judges this repository's own code."
+          "definition": "The cheapest place to use a fast typed judgment is not the product; it is the tooling around it \u2014 the review judges this repository's own code."
         },
         {
           "term": "advisory",
@@ -274,7 +274,7 @@
         },
         {
           "term": "kill",
-          "definition": "The fault that kills the calling process outright, uncatchable — the nearest thing to the node dying that a test can do without stopping the node."
+          "definition": "The fault that kills the calling process outright, uncatchable \u2014 the nearest thing to the node dying that a test can do without stopping the node."
         }
       ],
       "edges": []
@@ -332,7 +332,7 @@
       "edges": [
         {
           "to": "canonical",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Lands as resources shaped by the schema commons."
         }
       ]
@@ -461,7 +461,7 @@
         },
         {
           "term": "legacy write",
-          "definition": "A write in the old schema; the chain legacy write → ledger row → drain → canonical action is the strangler demo in one line."
+          "definition": "A write in the old schema; the chain legacy write \u2192 ledger row \u2192 drain \u2192 canonical action is the strangler demo in one line."
         }
       ],
       "edges": []
@@ -543,7 +543,7 @@
       "edges": [
         {
           "to": "mdm",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Temporal SourceRecord landing feeds resolution."
         }
       ]
@@ -576,7 +576,7 @@
         },
         {
           "term": "source identity",
-          "definition": "The cross-reference registry: which external source identity points at which golden record, right now — temporal, one open period per identity."
+          "definition": "The cross-reference registry: which external source identity points at which golden record, right now \u2014 temporal, one open period per identity."
         },
         {
           "term": "golden record",
@@ -651,7 +651,7 @@
         },
         {
           "term": "gap",
-          "definition": "Where an answer stops, and why: unreadable, failed, erased, not recorded, or archived — never read as empty or as a clean answer."
+          "definition": "Where an answer stops, and why: unreadable, failed, erased, not recorded, or archived \u2014 never read as empty or as a clean answer."
         },
         {
           "term": "masked",
@@ -661,7 +661,7 @@
       "edges": [
         {
           "to": "audit",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Reads the newest event that changed the attribute, as the reader, hot log then archive."
         },
         {
@@ -745,7 +745,7 @@
         },
         {
           "term": "evidence assertion",
-          "definition": "The aggregate evidence verdict one packet's adjudication produced — the admission's provenance."
+          "definition": "The aggregate evidence verdict one packet's adjudication produced \u2014 the admission's provenance."
         }
       ],
       "edges": [
@@ -768,7 +768,11 @@
       "plane": "knowledge",
       "mission": "The credentialing vertical slice composing evidence, judgment and process end to end.",
       "packages": [],
-      "adrs": [55, 63, 73],
+      "adrs": [
+        55,
+        63,
+        73
+      ],
       "terms": [
         {
           "term": "clinic",
@@ -792,7 +796,9 @@
       "plane": "knowledge",
       "mission": "Dependency licence adjudication; judgments declared on dependency resources.",
       "packages": [],
-      "adrs": [39],
+      "adrs": [
+        39
+      ],
       "terms": [
         {
           "term": "dependency",
@@ -954,7 +960,7 @@
       "edges": [
         {
           "to": "canonical",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Planning proposes; people commit (ADR 0062)."
         }
       ]
@@ -1002,7 +1008,7 @@
       "edges": [
         {
           "to": "decisions",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Via the configured DecisionResolver; no package dependency."
         },
         {
@@ -1151,7 +1157,7 @@
         },
         {
           "term": "console",
-          "definition": "The terminal's prompts, each answering from ordinary reads as the calling actor — the same read actions, under the same policies, the matching web surface uses."
+          "definition": "The terminal's prompts, each answering from ordinary reads as the calling actor \u2014 the same read actions, under the same policies, the matching web surface uses."
         }
       ],
       "edges": [
@@ -1222,7 +1228,11 @@
       "plane": "agency",
       "mission": "The host assistant and its evaluation harness.",
       "packages": [],
-      "adrs": [42, 56, 58],
+      "adrs": [
+        42,
+        56,
+        58
+      ],
       "terms": [
         {
           "term": "thread",
@@ -1292,7 +1302,7 @@
       "edges": [
         {
           "to": "agents",
-          "pattern": "customer–supplier",
+          "pattern": "customer\u2013supplier",
           "note": "Suites gate attested releases (ADR 0058)."
         }
       ]
@@ -1306,7 +1316,9 @@
       "packages": [
         "ash_acp"
       ],
-      "adrs": [57],
+      "adrs": [
+        57
+      ],
       "terms": [
         {
           "term": "session",
@@ -1440,9 +1452,11 @@
       "name": "Telemetry",
       "domain": null,
       "plane": "experience",
-      "mission": "Tracer → OpenTelemetry → OTLP wiring.",
+      "mission": "Tracer \u2192 OpenTelemetry \u2192 OTLP wiring.",
       "packages": [],
-      "adrs": [65],
+      "adrs": [
+        65
+      ],
       "terms": [
         {
           "term": "tracer",
@@ -1476,7 +1490,7 @@
         },
         {
           "term": "differ",
-          "definition": "A module that compares two versions by meaning — graph nodes, cases, tools — never by text."
+          "definition": "A module that compares two versions by meaning \u2014 graph nodes, cases, tools \u2014 never by text."
         },
         {
           "term": "semantic diff",
@@ -1496,7 +1510,10 @@
       "plane": "experience",
       "mission": "The documents surface: issuing real documents from the host's own data through the paper kernel (`github.com/lukegalea/ash_paper`).",
       "packages": [],
-      "adrs": [67, 68],
+      "adrs": [
+        67,
+        68
+      ],
       "terms": [
         {
           "term": "Paper binding",
@@ -1521,6 +1538,37 @@
         {
           "term": "Paper answer",
           "definition": "A person's answer to a question a requirement asked (R1, R8): the record of who answered what, on which blocked run, and the fact it admitted."
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "forecast",
+      "name": "Forecast",
+      "domain": "AshEnterprise.Forecast",
+      "plane": "process",
+      "mission": "Issued projections over recorded workflow history: a question declared once, a run that pins its as-known-at cutoff and stores a result or a typed abstention, and a review that attaches what was later observed \u2014 never a fact, never a scenario, never an action.",
+      "packages": [],
+      "adrs": [
+        80,
+        98
+      ],
+      "terms": [
+        {
+          "term": "spec",
+          "definition": "The declared question: subject type, horizon and the minimum evidence below which the runner abstains."
+        },
+        {
+          "term": "issued forecast",
+          "definition": "A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased."
+        },
+        {
+          "term": "abstention",
+          "definition": "A typed reason a run has no result \u2014 never zero, never a missing row."
+        },
+        {
+          "term": "review",
+          "definition": "What was later observed, attached to a run once its window closed; it never rewrites the run."
         }
       ],
       "edges": []
@@ -1662,7 +1710,7 @@
       "context": [
         "compliance"
       ],
-      "role": "Catalogs/profiles/waivers → immutable bundles; findings projection."
+      "role": "Catalogs/profiles/waivers \u2192 immutable bundles; findings projection."
     },
     {
       "package": "ash_decisions",
@@ -1698,7 +1746,7 @@
       "context": [
         "bpmn"
       ],
-      "role": "Process documents → graph snapshot → token interpreter."
+      "role": "Process documents \u2192 graph snapshot \u2192 token interpreter."
     },
     {
       "package": "ash_planning",
