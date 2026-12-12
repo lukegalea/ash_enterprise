@@ -1,6 +1,6 @@
 # ADR 0096 — Symbolic induction produces proposals
 
-- **Status:** proposed (2026-12-08)
+- **Status:** accepted (2026-12-12)
 - **Date:** 2026-12-08
 - **Related:** [ADR 0035](0035-compliance-is-projected-from-events.md) (`unknown` is never compliant),
   [ADR 0038](0038-models-observe-declarations-decide.md) (models observe; declarations decide; amended with this
