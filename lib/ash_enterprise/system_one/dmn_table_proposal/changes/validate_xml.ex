@@ -23,13 +23,10 @@ defmodule AshEnterprise.SystemOne.DmnTableProposal.Changes.ValidateXml do
       {:error, error} ->
         Ash.Changeset.add_error(changeset,
           field: :xml,
-          message: "the DMN XML does not render: #{render(error)}"
+          message: "the DMN XML does not render: #{inspect(error, limit: 30)}"
         )
     end
   end
 
   defp hash(xml), do: Base.encode16(:crypto.hash(:sha256, xml), case: :lower)
-
-  defp render(error) when is_binary(error), do: error
-  defp render(error), do: inspect(error, limit: 30)
 end
