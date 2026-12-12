@@ -22,6 +22,7 @@ defmodule AshEnterprise.Induction.MappingOps do
   """
 
   alias AshEnterprise.Induction.MappingOps.EnumerateOps
+  alias AshEnterprise.Induction.MappingOps.MiningOps
   alias AshEnterprise.Induction.MappingOps.Scorer
   alias AshEnterprise.Induction.MappingOps.Space
 
@@ -58,6 +59,12 @@ defmodule AshEnterprise.Induction.MappingOps do
   Options forward to `AshInduction.search/5` (`:seed`, `:max_evaluations`,
   `:top_k`); the search itself is one generation of exhaustive enumeration
   over the argument-closed grid, so `top_k` ranking is exact for this space.
+
+  `:mining` (a corpus from `AshEnterprise.Induction.Mining.load/2`) runs the
+  mined operators first: an exact fit ends the search, a miss falls back to
+  the exhaustive grid and the answer is the one the grid would give. The
+  result carries `:mining` (`%{"hit" => boolean, "corpus_digest" => …}`)
+  whenever a corpus was used, so the lineage says what trained the prior.
   """
   @spec propose_field_op([{term(), term()}], keyword()) ::
           {:ok,
@@ -74,14 +81,9 @@ defmodule AshEnterprise.Induction.MappingOps do
 
   def propose_field_op(pairs, opts) when is_list(pairs) do
     if Enum.all?(pairs, &match?({_, _}, &1)) do
-      search_opts =
-        @search_defaults
-        |> Keyword.merge(Keyword.take(opts, [:seed, :max_evaluations]))
-        |> Keyword.put(:context, %{op_grid: @op_grid})
-
-      with {:ok, result} <-
-             AshInduction.search(Space, [EnumerateOps], Scorer, pairs, search_opts) do
-        {:ok, build_result(result, pairs, opts)}
+      case Keyword.get(opts, :mining) do
+        %{prior: prior} = corpus when is_list(prior) -> amortized(pairs, corpus, opts)
+        _other -> exhaustive(pairs, opts)
       end
     else
       {:error, :malformed_pairs}
@@ -89,6 +91,54 @@ defmodule AshEnterprise.Induction.MappingOps do
   end
 
   def propose_field_op(other, _opts), do: {:error, {:not_a_list, other}}
+
+  defp exhaustive(pairs, opts) do
+    search_opts =
+      @search_defaults
+      |> Keyword.merge(Keyword.take(opts, [:seed, :max_evaluations]))
+      |> Keyword.put(:context, %{op_grid: @op_grid})
+
+    with {:ok, result} <-
+           AshInduction.search(Space, [EnumerateOps], Scorer, pairs, search_opts) do
+      {:ok, build_result(result, pairs, opts)}
+    end
+  end
+
+  # The mined prior first: one generation over the corpus's operators only.
+  # An exact fit ends the search; anything less falls back to the exhaustive
+  # grid, so a prior can cost at most its own size in evaluations and never
+  # changes the answer the grid would give.
+  defp amortized(pairs, corpus, opts) do
+    search_opts =
+      @search_defaults
+      |> Keyword.merge(Keyword.take(opts, [:seed, :max_evaluations]))
+      |> Keyword.put(:context, %{op_grid: @op_grid, mining_prior: corpus.prior})
+
+    with {:ok, result} <- AshInduction.search(Space, [MiningOps], Scorer, pairs, search_opts) do
+      case mined_hit(result) do
+        true ->
+          {:ok,
+           result
+           |> build_result(pairs, opts)
+           |> Map.put(:mining, %{"hit" => true, "corpus_digest" => corpus.digest})}
+
+        false ->
+          grid_fallback(pairs, opts, corpus)
+      end
+    end
+  end
+
+  # Only a MINED candidate that fits counts as a hit: the root (identity)
+  # is always evaluated and may fit, and that is the grid's answer, not the
+  # corpus's. Candidates carry the proposer module; the root is `:root`.
+  defp mined_hit(result),
+    do: Enum.any?(result.candidates, &(&1.proposer != :root and &1.error_score == 0))
+
+  defp grid_fallback(pairs, opts, corpus) do
+    with {:ok, result} <- exhaustive(pairs, opts) do
+      {:ok, Map.put(result, :mining, %{"hit" => false, "corpus_digest" => corpus.digest})}
+    end
+  end
 
   defp build_result(result, pairs, opts) do
     top_k = Keyword.get(opts, :top_k, 20)
@@ -158,21 +208,33 @@ defmodule AshEnterprise.Induction.MappingOps do
     with {:ok, result} <- propose_field_op(pairs, opts) do
       posterior = result.posterior
 
+      raw = %{
+        "candidates" =>
+          Enum.map(result.candidates, fn c ->
+            %{"rule" => c.rule, "total_score" => c.total_score, "exact" => c.exact?}
+          end),
+        "pairs" => result.stats.pairs,
+        "posterior" => %{
+          "unknown_share" => posterior.unknown_share,
+          "calibrated" => false
+        }
+      }
+
+      # The corpus digest rides onto anything it trained (the synthesis
+      # plan §7's corpora separation): a person reviewing the proposal can
+      # tell a mined-first search from an exhaustive one and which corpus
+      # it drew on.
+      raw =
+        case Map.get(result, :mining) do
+          nil -> raw
+          mining -> Map.put(raw, "mining", mining)
+        end
+
       AshEnterprise.Mdm.MappingProposal
       |> Ash.Changeset.for_create(:record, %{
         mapping_id: mapping_id,
         stage: :deterministic_only,
-        raw: %{
-          "candidates" =>
-            Enum.map(result.candidates, fn c ->
-              %{"rule" => c.rule, "total_score" => c.total_score, "exact" => c.exact?}
-            end),
-          "pairs" => result.stats.pairs,
-          "posterior" => %{
-            "unknown_share" => posterior.unknown_share,
-            "calibrated" => false
-          }
-        }
+        raw: raw
       })
       |> Ash.create(tenant: tenant, actor: actor)
     end

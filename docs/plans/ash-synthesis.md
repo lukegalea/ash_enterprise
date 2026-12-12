@@ -369,7 +369,16 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   counterexample records the refutation, surfaces it to the reviewer, and suppresses re-proposal of the same
   `source_key`; entropy ordering puts the genuinely-ambiguous subject first without touching the random audit
   sample. *Kill:* any counterexample or queue membership reaching a serving path, or any unasked predicate
-  entering an interview — the phase stops, not the kernel.
+  entering an interview — the phase stops, not the kernel. *Built 2026-12-12: `InductionRefutation` (machine
+  records, digests and case references only) and `Refutations` (key derivation, suppression reads) landed with
+  the sleep pass; `Induction.Review` groups them per canonical key and `ReviewQueue`'s `:induction_proposal`
+  kind surfaces a proposed detector or table with the refutations the recorded examples already defeated on
+  its space; `Review.route_questions/2` intersects a disputed predicate with the questions the interviewed
+  person's own blocked runs are already asking (ADR 0076) and reports the rest as `:unasked` — an undeclared
+  predicate cannot reach an interview. `Disagreement.rank/4` orders by `disagreement_entropy/1` and is a pure
+  read over a posterior; nothing it produces is stored, so the random audit sample is untouched by
+  construction. Pass bar met on fixtures: refutation recorded and surfaced, the same key suppressed in a
+  later search, entropy ordering puts the disputed case first.*
 - **S2 — decision tables (`ash_decisions`).** Was induction Phase 2; subsumed unchanged. Rows as term tuples
   over the table's declared inputs, checked by `AshDecisions.Verification.DecisionTable` — an overlapping
   proposal is refused, not ranked (feasibility gate). *Pass bar (L1→L2):* a planted multi-column table
@@ -445,7 +454,13 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
 5. **The law-detector Space** — S3's pattern space over recorded hit/miss histories with the held-out
    precision bar.
 6. **The rejection-memory mining proposer** — Mechanism 1's first instance, over the mapping-operator corpora
-   only, gated by the corpora check.
+   only, gated by the corpora check. *Built 2026-12-12: `Induction.Mining.load/2` builds the corpus from the
+   tenant's validated or active mappings (drafts and retired versions are never mined) and refuses
+   `:corpus_empty`; `MappingOps.MiningOps` proposes the mined operators and `MappingOps.propose_field_op/2`
+   with `mining:` evaluates them first, stopping on an exact fit and falling back to the exhaustive grid on a
+   miss, so a prior costs at most its own size; the corpus digest rides onto the filed proposal's
+   `raw["mining"]`. Pass bar met on fixtures: empty corpus refused, mined fit answered in one evaluation, miss
+   still answered by the grid with `hit: false` recorded.*
 
 ## §9 Decision table
 
