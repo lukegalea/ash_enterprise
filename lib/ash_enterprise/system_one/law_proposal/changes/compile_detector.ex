@@ -31,7 +31,7 @@ defmodule AshEnterprise.SystemOne.LawProposal.Changes.CompileDetector do
       {:error, reason} ->
         Ash.Changeset.add_error(changeset,
           field: :detector,
-          message: "the detector pattern does not compile: #{render(reason)}"
+          message: "the detector pattern does not compile: #{inspect(reason, limit: 30)}"
         )
     end
   end
@@ -53,7 +53,4 @@ defmodule AshEnterprise.SystemOne.LawProposal.Changes.CompileDetector do
 
   defp to_atom(v) when is_atom(v), do: v
   defp to_atom(v), do: String.to_existing_atom(v)
-
-  defp render(error) when is_binary(error), do: error
-  defp render(error), do: inspect(error, limit: 30)
 end
