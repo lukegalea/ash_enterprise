@@ -30,6 +30,7 @@ defmodule AshEnterprise.SystemOne.ReviewQueue do
   alias AshEnterprise.SystemOne.CalibrationRun
   alias AshEnterprise.SystemOne.DmnTableProposal
   alias AshEnterprise.SystemOne.GateProposal
+  alias AshEnterprise.SystemOne.HumanVerdict
   alias AshEnterprise.SystemOne.LawProposal
   alias AshEnterprise.SystemOne.QuestionProposal
   alias AshJudgments.Calibration.FamilyConfig
