@@ -132,8 +132,9 @@ change its status in the same commit.
 | [0093](0093-charts-and-graphs-are-catalog-components.md) | Charts and graphs are catalog components: `:chart` (Observable Plot) now; the `graph` increment and process overlays later | accepted (2026-12-06), built in part: the chart component |
 | [0094](0094-generative-ui-stays-catalog-bound.md) | Generative UI stays catalog-bound: `AshA2ui.Dynamic` is the single path, the renderer owns adaptation | accepted, not built (2026-12-06) |
 | [0095](0095-every-table-shares-one-interaction-contract.md) | Every table shares one interaction contract in the admin catalog's `dataGrid`; hosts write none of it | accepted (2026-12-06), built in part: row 10's sort half next minor |
-| [0096](0096-symbolic-induction-produces-proposals.md) | Symbolic induction produces proposals: a pure search kernel over closed IRs, ranked with an out-of-model share, behind Gate 0 split discipline | proposed (2026-12-08), built in part |
+| [0096](0096-symbolic-induction-produces-proposals.md) | Symbolic induction produces proposals: a pure search kernel over closed IRs, ranked with an out-of-model share, behind Gate 0 split discipline | accepted (2026-12-12) |
 | [0097](0097-reactions-are-declared.md) | Reactions are declared: another domain reacts through an Ash signal, and the ADR indexes where each package states its rule | accepted (2026-12-10) |
+| [0098](0098-a-forecast-is-an-issued-projection.md) | A forecast is an issued projection, never a fact and never an action: pinned as-known-at cutoff, immutable and reopenable, typed abstention, induction discovers and the runner executes | proposed (2026-12-12) |
 
 Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress (amended 2026-12-03: machine translation ships provisionally and is reviewed through one queue): its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
@@ -176,12 +177,20 @@ judging and the proof steps are not built.
 0090–0094 are the generated-surface set of 2026-12-06: a permissive Lit foundation, the column work surface,
 attention as state, catalog charts, and generative UI that stays catalog-bound; 0091 and the chart half of 0093 are
 built.
-0096 is `proposed (2026-12-08), built in part`. Symbolic induction produces proposals: the pure `ash_induction`
-kernel (search, posterior with an out-of-model share, three-valued Bongard separator) and the host's Phase 0
-adapter (`AshEnterprise.Induction.RulesSeparator`) exist, with Gate 0 — the four-way split discipline
-(`AshEnterprise.SystemOne.Splits`) enforced on the calibration path, and the MDM proposal path's held-out split
-carried natively by `ash_mdm` since S1-114. Phases 1–4 of the vertical sequencing are not built. It amends thesis 8
-(0038): models observe; induction proposes; declarations decide.
+0096 is `accepted (2026-12-12)`. Symbolic induction produces proposals: the pure `ash_induction` kernel (search,
+posterior with an out-of-model share, three-valued Bongard separator, checkpoint/resume) and the host's adapters —
+Phase 0's `AshEnterprise.Induction.RulesSeparator` and Phase 1's `MappingOps` — with Gate 0, the four-way split
+discipline promoted upstream to `AshJudgments.Calibration.Splits` and enforced on the calibration path and the MDM
+replay, and the synthesis plan's S1 (refutations recorded, surfaced through the review queue's `:induction_proposal`
+kind and the ADR 0076 question route), S2 (decision tables filed as `DmnTableProposal` with the artifact gate), S3
+(laws, gate questions and the wake/sleep pass) and S4 (checkpointed research runs) built. Library learning's first
+instance mines the tenant's own solution corpus (`Induction.Mining`); resolution spaces (S5) stay deferred behind a
+named caller. It amends thesis 8 (0038): models observe; induction proposes; declarations decide.
+0098 is `proposed (2026-12-12)`: a forecast is an issued projection — a `ForecastSpec`/`ForecastRun`/
+`ForecastReview` triple whose run pins the as-known-at cutoff, model, runner and judgments and stores a result
+or a typed abstention; a working scenario (0080's R1 twin) rebases and is not a forecast; predictive is not
+causal and a model's fit is not an authority; the three scores stay separate; v1 does not advance a clock; and
+external engines are offline challengers. The programme plan is [`docs/plans/ash-forecasting.md`](../plans/ash-forecasting.md).
 **0038–0047 are `accepted, not built (2026-09-28)`:** the decision is taken and none of it is built. A record with that
 status flips to plain `accepted` when its code lands, so `accepted` on its own keeps meaning code that exists.
 **0012–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to

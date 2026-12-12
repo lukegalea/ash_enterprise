@@ -1,0 +1,142 @@
+# The forecasting programme
+
+- **Status:** proposed (2026-12-12). Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
+  Sibling: [the Ash Synthesis programme](ash-synthesis.md) whose kernel and split discipline this programme
+  uses.
+- **Scope:** the *engine* side — records, runner, backtesting and the induction seam. A forecast lens in the
+  workbench UI consumes these records and is a separate programme.
+
+## §0 What already exists (verified 2026-12-12)
+
+| Capability | Where | Role here |
+|---|---|---|
+| Recorded workflow history | `ash_bpmn`: instances (`status`, `outcome`, timestamps) + a `process_event` per transition with `recorded_at` | the only honest corpus for a first forecast |
+| Three-valued guards over facts | `ash_rules` IR + `Evaluator.Set` (`in`/`out`/`unknown`) | the predicates a forecast rule selects on |
+| Bounded symbolic search | `ash_induction` kernel (`Search`, `Posterior`, checkpoint/resume) | discovers candidate forecast models |
+| Four-way split discipline | `AshJudgments.Calibration.Splits`, enforced at calibration and MDM replay | the evaluation corpora |
+| Proposal lifecycle | ADR 0079 resources + the review queue's `:induction_proposal` kind | how a learned model is filed and read |
+| Worlds and rungs | ADR 0080 (R0 as-of reads, R1 simulation twin, …) | where a scenario differs from an issued forecast |
+| Snapshots | ADR 0067 (`AshOpenLineage.Snapshot` digests) | what pins a run's inputs |
+
+**Not present:** any forecast record, any runner, any rolling-origin harness, any calibration of an interval.
+
+## §1 Doctrine (non-negotiable)
+
+1. Predictive ≠ causal ≠ authoritative. A model that predicted later weeks is not evidence that changing an
+   input improves an outcome; that claim needs its own design and is out of scope.
+2. Induction discovers; a separate runner executes and evaluates; `ash_planning` is consulted only when there
+   is a real constrained choice. An induction rank or posterior weight is *not* the probability of an outcome.
+3. Three scores stay separate: judgment confidence, induced-rule rank, outcome uncertainty. No surface
+   collapses them into one badge.
+4. Allowed / likely / already-scheduled stay distinct. A rule permitting escalation is not a prediction; a
+   calendar appointment is not a predicted completion.
+5. A working scenario rebases and names when its inputs changed (ADR 0080). An **issued forecast** is
+   immutable and reopenable: pinned cutoff, model version, runner version, judgments consumed. Later outcomes
+   attach; nothing rebases or silently reruns.
+6. `unknown` is a typed abstention with a reason — never zero, never a missing row.
+7. The baseline is always reported beside the model, on the same issue dates, win or lose.
+
+## §2 Records
+
+```
+ForecastSpec   target, horizon, outcome partition, allowed features,
+               minimum data (cases, observed horizon), objective
+ForecastRun    spec_ref, as_known_at (cutoff), subject_scope (digest),
+               candidate_ref + model_version, runner_version,
+               judgments (digest + question version each), split_manifest,
+               result | abstention   (typed; never both, never neither)
+ForecastReview run_ref, observed_at, outcome per subject, source_ref
+```
+
+- `result` per subject: probability by the horizon, plus the aggregate; intervals only where a calibration
+  run earned their coverage. `abstention`: reason (`:insufficient_history`, `:feature_unavailable`,
+  `:judgment_missing`, `:out_of_model`), and the fallback actually used.
+- Every `ForecastRun` stores the **rule program** it ran (the guards and the estimator they select), so the
+  receipt can say which rule fired, on what evidence, under which assumptions.
+- A run pins its subject scope as a digest over the as-known-at snapshot, so two runs over different corpora
+  never compare as if they were the same question.
+
+## §3 The induction seam
+
+A forecast model is a `Space` in the existing kernel:
+
+```
+candidate := rule_program
+rule_program := [{guard: [Predicate], then: estimator, else: fallback}]
+estimator    := closed grid: {recent_rate(window), stratified_rate(dimension, smoothing),
+                              survivor(horizon, log-rank-free step estimate)}
+fallback     := recent-history baseline
+```
+
+- Guards are `ash_rules` IR predicates — exactly the three-valued semantics the rest of the platform uses;
+  `unknown` is a first-class outcome of the guard and selects `else`, never "true".
+- The estimator grid is argument-closed (window lengths, dimensions, smoothing constants), so the space stays
+  bounded and the search stays exhaustive at small sizes — the Phase 1 property.
+- `Scorer`: Brier score on the discovery split, with abstention cost counted as a distinct term (an abstention
+  is not an error but is not free).
+- Complexity: program length × estimator width, as in the kernel.
+- The posterior ranks candidates for a person; it never multiplies the outcome probability.
+
+## §4 Evaluation
+
+- **Rolling origin.** For a set of issue dates, build the as-known-at snapshot, run every candidate, then
+  attach what happened. Fit and selection use earlier information only.
+- **Three contenders per date:** (1) recent-history baseline — always shown; (2) the induced rule model;
+  (3) the small statistical challenger (smoothed stratified rate / step-wise survival), whose job is to test
+  whether symbolic complexity buys anything.
+- **Metrics:** Brier, log loss, calibration slope/intercept on the calibration split, interval coverage and
+  width, abstention rate. A range without an earned coverage claim carries no percentage label.
+- **Corpora:** discovery (optimise) → calibration → test → audit, via `Splits`; one case's snapshots never
+  cross the boundary; the audit sample stays random and untouched by any queue ordering.
+- **Power:** a small test split cannot certify a small error rate; any statement about rare harm names its
+  sample size.
+
+## §5 Slices
+
+**F1 — the baseline forecast, recorded.** `ForecastSpec`/`ForecastRun`/`ForecastReview` on the platform base;
+a baseline-only runner over `ash_bpmn` instance history for one defined question: *will this credentialing
+case reach a terminal success within 7 days?* with partitions `completed` / `terminated` / `still open at day
+7`, and `stopped being observed` = abstention, not negative. Rolling-origin harness over frozen cutoffs.
+*Pass bar (L0):* a replay over N frozen cutoffs produces one pinned run per cutoff, reviews attach the
+observed outcomes, every run reports the baseline with its interval (or an abstention with its reason), and
+re-running the same cutoff reproduces the same run digests.
+*Kill:* any forecast read by a serving path or a policy check; any unknown coded as zero; any review that
+rewrites a run.
+
+**F2 — the induction seam.** `ForecastRuleSpace` + scorer over the discovery split; the kernel searches
+rule programs; the winner is filed as a proposal (`:induction_proposal` queue kind) for a person.
+*Pass bar (L1):* on synthetic logs with a planted guard (e.g. cases with a missing document resolve slower),
+the search recovers the guard and its estimator on held-out synthetic cutoffs, beating the baseline on Brier;
+the baseline remains in the report.
+*Kill:* an induced guard reading `unknown` as true; a claim made on the discovery split.
+
+**F3 — the statistical challenger and metric discipline.** The pure-Elixir challenger + the full metric table;
+the interval claim path through calibration.
+*Pass bar (L1→L2):* on the frozen test split the report states, per contender, Brier, coverage, width and
+abstention; a coverage claim is refused until the calibration run earns it (the existing verifier refuses).
+*Kill:* a percentage label on an unearned range; a metric definition changed mid-comparison.
+
+**F4 — roll-forward (later, gated).** A closed temporal rule language (`if` three-valued guard, `then` typed
+effect + time offset + unknown policy), a runner advancing a virtual clock over the R1 twin only, per-event
+receipts, and the divergence test: two programs that fit the past but diverge by Thursday remain visible as
+disagreement branches, never averaged.
+*Gate:* F2 and F3 green, and a named caller whose question genuinely needs a path (shared queues/calendars),
+not a single-case success probability.
+
+## §6 Placement
+
+All three records, the runner and the harness start in the host (`AshEnterprise.Forecast`), because the
+corpus is the host's history and no second host needs the abstract concern yet (ADR 0070). The parts that are
+general — a forecast-rule vocabulary and a rolling-origin harness — are extracted only when a second host or
+package needs them, with the same evidence bar as `ash_induction`'s extraction. External engines are offline
+challengers, never dependencies; if one is adopted for a benchmark it gets a `docs/BLEEDING-EDGE.md` row like
+any other pin.
+
+## §7 What this programme does not do
+
+- It does not claim causality, and it does not simulate interventions.
+- It does not advance a clock in v1.
+- It does not replace the random audit sample or reorder an interview (ADR 0076).
+- It does not fold `unknown` into a probability or a pass.
+- It does not let a model choose its own evaluator, corpus or permission envelope.
+- It does not build a UI; the forecast lens consumes these records.
