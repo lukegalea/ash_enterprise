@@ -134,7 +134,7 @@ change its status in the same commit.
 | [0095](0095-every-table-shares-one-interaction-contract.md) | Every table shares one interaction contract in the admin catalog's `dataGrid`; hosts write none of it | accepted (2026-12-06), built in part: row 10's sort half next minor |
 | [0096](0096-symbolic-induction-produces-proposals.md) | Symbolic induction produces proposals: a pure search kernel over closed IRs, ranked with an out-of-model share, behind Gate 0 split discipline | accepted (2026-12-12) |
 | [0097](0097-reactions-are-declared.md) | Reactions are declared: another domain reacts through an Ash signal, and the ADR indexes where each package states its rule | accepted (2026-12-10) |
-| [0098](0098-a-forecast-is-an-issued-projection.md) | A forecast is an issued projection, never a fact and never an action: pinned as-known-at cutoff, immutable and reopenable, typed abstention, induction discovers and the runner executes | proposed (2026-12-12) |
+| [0098](0098-a-forecast-is-an-issued-projection.md) | A forecast is an issued projection, never a fact and never an action: pinned as-known-at cutoff, immutable and reopenable, typed abstention, induction discovers and the runner executes | accepted (2026-12-12) |
 
 Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress (amended 2026-12-03: machine translation ships provisionally and is reviewed through one queue): its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
@@ -186,7 +186,7 @@ kind and the ADR 0076 question route), S2 (decision tables filed as `DmnTablePro
 (laws, gate questions and the wake/sleep pass) and S4 (checkpointed research runs) built. Library learning's first
 instance mines the tenant's own solution corpus (`Induction.Mining`); resolution spaces (S5) stay deferred behind a
 named caller. It amends thesis 8 (0038): models observe; induction proposes; declarations decide.
-0098 is `proposed (2026-12-12)`: a forecast is an issued projection — a `ForecastSpec`/`ForecastRun`/
+0098 is `accepted (2026-12-12)`: its records (`ForecastSpec`/`ForecastRun`/`ForecastReview`), the baseline runner, the three-contender comparison and the earned-coverage claim discipline are built (F1–F3 of the plan; F4, roll-forward, stays gated). A forecast is an issued projection — a `ForecastSpec`/`ForecastRun`/
 `ForecastReview` triple whose run pins the as-known-at cutoff, model, runner and judgments and stores a result
 or a typed abstention; a working scenario (0080's R1 twin) rebases and is not a forecast; predictive is not
 causal and a model's fit is not an authority; the three scores stay separate; v1 does not advance a clock; and

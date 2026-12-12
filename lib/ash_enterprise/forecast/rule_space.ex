@@ -118,6 +118,37 @@ defmodule AshEnterprise.Forecast.RuleSpace do
   defp holds_under?(_guard, case_item, _context, %{holds: holds}),
     do: MapSet.member?(holds, case_item.subject_id)
 
+  @doc """
+  The stratum a case falls in under a guard: `:holds` or `:other`. A case
+  outside the discovery set is evaluated on its own facts.
+  """
+  @spec stratum([tuple()], map(), map()) :: :holds | :other
+  def stratum([], _case_item, _context), do: :other
+
+  def stratum(guard, case_item, context) do
+    if holds_case?(guard, case_item, context.schema), do: :holds, else: :other
+  end
+
+  @doc """
+  The Wilson interval for the stratum a case falls in, or `nil` when that
+  stratum has no discovery cases to speak from.
+  """
+  @spec stratum_interval([tuple()], map(), map()) :: {float(), float()} | nil
+  def stratum_interval(guard, case_item, context) do
+    counts = counts(guard, context)
+
+    {successes, cases} =
+      if holds_case?(guard, case_item, context.schema) do
+        {counts.holds_s, counts.holds_n}
+      else
+        {counts.total_s - counts.holds_s, counts.total_n - counts.holds_n}
+      end
+
+    if cases > 0,
+      do: AshEnterprise.Forecast.Runner.wilson_interval(trunc(successes), cases),
+      else: nil
+  end
+
   # --- counts, memoised per candidate --------------------------------------
 
   defp counts([], %{cases: cases}) do

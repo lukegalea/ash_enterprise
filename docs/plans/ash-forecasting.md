@@ -1,6 +1,6 @@
 # The forecasting programme
 
-- **Status:** partly built (2026-12-12): F1 and F2 landed. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
+- **Status:** partly built (2026-12-12): F1–F3 landed; F4 gated. Decisions: [ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md).
   Sibling: [the Ash Synthesis programme](ash-synthesis.md) whose kernel and split discipline this programme
   uses.
 - **Scope:** the *engine* side — records, runner, backtesting and the induction seam. A forecast lens in the
@@ -133,6 +133,15 @@ the interval claim path through calibration.
 *Pass bar (L1→L2):* on the frozen test split the report states, per contender, Brier, coverage, width and
 abstention; a coverage claim is refused until the calibration run earns it (the existing verifier refuses).
 *Kill:* a percentage label on an unearned range; a metric definition changed mid-comparison.
+*Built 2026-12-12:* `Challenger` (a Laplace-smoothed rate per definition, no guard and no search — its only job
+is "does symbolic complexity buy anything?"), `Compare` (the three-contender table on one split: Brier, log
+loss, per-stratum interval width and coverage, abstentions; the baseline always present) and `Claim` (a
+percentage exists only when an empirical coverage check over at least twenty reviewed runs supports the nominal
+level, with a named refusal otherwise). Pass bar met on a synthetic split: all three contenders reported with
+their metrics, the planted guard's induced Brier beats the baseline's, the challenger with one definition in the
+corpus is exactly the baseline (no hidden dimension), and `Claim.label/1` returns `nil` below the minimum
+sample or on coverage materially below nominal, `"95%"` only when earned. ADR 0098 flips to accepted with
+this slice: the records, the runner, the comparison and the claim discipline it decided now all exist.
 
 **F4 — roll-forward (later, gated).** A closed temporal rule language (`if` three-valued guard, `then` typed
 effect + time offset + unknown policy), a runner advancing a virtual clock over the R1 twin only, per-event

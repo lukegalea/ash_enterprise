@@ -1,6 +1,6 @@
 # ADR 0098 — A forecast is an issued projection, never a fact and never an action
 
-- **Status:** proposed (2026-12-12)
+- **Status:** accepted (2026-12-12)
 - **Date:** 2026-12-12
 - **Related:** [ADR 0038](0038-models-observe-declarations-decide.md) (models observe; induction proposes;
   declarations decide), [ADR 0041](0041-thresholds-are-dmn-earned-by-calibration.md) (a claim is earned on a

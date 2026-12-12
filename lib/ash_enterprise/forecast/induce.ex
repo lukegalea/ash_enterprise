@@ -31,6 +31,19 @@ defmodule AshEnterprise.Forecast.Induce do
   @spec features() :: %{atom() => atom()}
   def features, do: @features
 
+  @doc "The fact schema the guards are evaluated against."
+  @spec schema() :: AshRules.Ir.FactSchema.t()
+  def schema, do: @schema
+
+  @doc """
+  The corpus at a cutoff: one case per instance whose outcome was knowable
+  then, with its start-time feature triples. The issued runner's history and
+  this corpus share one outcome rule (`Runner.outcome/5`).
+  """
+  @spec corpus(term(), String.t(), DateTime.t(), pos_integer()) :: [map()]
+  def corpus(tenant, subject_type, cutoff, horizon_days \\ 7),
+    do: cases(tenant, subject_type, cutoff, horizon_days)
+
   @doc """
   Searches the guard vocabulary over the discovery split and measures the
   winner against the baseline on the held-out split.
