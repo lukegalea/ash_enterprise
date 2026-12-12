@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:2ec8da2c1e2cb3d0bda5611de3e86db0a9009614806a909ae05968b37776306a",
-  "digest": "sha256:34ddec6c413b1b191a1d6dc6b1ebcad9a84e4e956ac37cdb3b5693e0976cb7f5",
+  "manifest_digest": "sha256:789f318184a5ff97645f9a1121c2f323e4511d42ba0039a694c0b3f0161bfec7",
+  "digest": "sha256:1556b38999de83be5fc30c53337bcfa06ae86a6c65264da64766fcdde65ed344",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -11210,6 +11210,78 @@
         },
         {
           "name": "supersede",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.GateCallOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_gate_call_outcomes"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "destroy",
+          "action_type": "destroy",
+          "primary": false,
+          "consequence": "destructive"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.GateProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_gate_proposals"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "confirm",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "propose",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "reject",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"

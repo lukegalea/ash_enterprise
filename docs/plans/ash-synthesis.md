@@ -326,6 +326,36 @@ is what a claim is earned on; **test** stays held back; **audit** is drawn only 
 (`assign_split/2` never draws it). The abstraction-mining corpus is not a fifth split — it is a named subset
 of optimise-side recorded results, with its digest recorded on anything it trained.
 
+
+## §10 The placement ledger (2026-12-11)
+
+The placement programme replaced the "wait for a second caller" posture
+with the fact on the ground: three hosts already share the surface —
+`ash_enterprise`, `VendorPM/vendorpm-keystone`, and `VendorPM/vendorpm-bos`
+(with `VendorPM/vendorpm-platform` carved as the private platform base) —
+and duplicates were drifting (keystone's forked `iron-laws.sh` and its own
+baseline; bos without the machinery at all). What is general moved to the
+package that owns the IR; what is bound to a host's platform base or
+corpus stayed host-side.
+
+| Piece | Now lives in | Extraction | Remaining exits |
+|---|---|---|---|
+| `Search`, `Posterior`, `Bongard`, the `Space`/`Proposer`/`Scorer` behaviours | `ash_induction` (own repo) | extracted 2026-12-11 | — |
+| Split discipline | `ash_judgments` (`Calibration.Splits`) | extracted (host interim deleted) | — |
+| `DmnTableSpace`, `Dmn.Proposers`, `Dmn.Scorer` | `ash_decisions` (`AshDecisions.Induction.Space`/`Proposers`/`Scorer`, #33) | extracted | — |
+| `LawSpace`, `LawProposers`, `LawScorer` | `ash_agent_tools` (`Laws.Induction.Space`/`Proposers`/`Scorer`, #61) | extracted | — |
+| `GateSpace` | `ash_enterprise/induction/gate_space.ex` | thin: the decision name, the projection | moves to `ash_agent_tools` when a second host runs the gate daemon with its own table |
+| `GateOutcomes` (recorder, FEEL case builder, held-out measure) | `ash_enterprise` | corpus bound to the host's platform base | the cases-builder contract moves with the gate space above |
+| `LawOutcomes` (recorder, split, held-out measure) | `ash_enterprise` | corpus bound | the split/measure pattern is the fragment candidate when a second host records its own outcomes |
+| `GateCallOutcome`, `LawDetectorOutcome`, `InductionCheckpoint`, `LawProposal`, `GateProposal` | `ash_enterprise` (platform-base resources) | not extractable: rows live where the audit chain lives | every host writes its own; the shapes converge by convention |
+| `Research` facade + `ResearchWorker` + `SleepWorker` + cron | `ash_enterprise` | Oban orchestration; the kernel is deliberately Oban-free | an optional Oban extension if two hosts want the scheduled pass |
+| `iron-laws.sh` | per host (keystone forks it for Atlas) | host glue: paths, baselines, project laws | canonical template shipped from `ash_agent_tools` when the forks converge on one |
+
+Adoption shape for any host (keystone, bos): depend on `ash_induction` +
+`ash_decisions` + `ash_agent_tools`, write its own outcome rows on its own
+platform base, copy the ~100-line worker. The coding-harness handoff
+(§6 B) is the same shape.
+
 ## §8 Phases and gates
 
 The brief's Phase 0 ("build a synthesis kernel against a toy DSL") and most of its Phase 1 ("wire it to one
@@ -359,7 +389,29 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   (`AshEnterprise.SystemOne.LawProposal`, rendering the exact `extra_laws` landing snippets). Pass bar
   met on the synthetic fixture: planted family recovered at held-out precision 1.0 with zero false
   misses; a merge collapses canonical keys without held-out regression. The Gate-question and wake/sleep
-  halves remain planned.*
+  halves: *Built 2026-12-11. The gate-question Space mines the settled
+  tool-call corpus (`AshEnterprise.SystemOne.GateCallOutcome`, split by
+  session) over the pre-flight gate's own DMN table — the host's
+  `priv/decisions/agent_gate_rules.dmn`, else the package seed — with
+  `Dmn.Proposers` writing rules on exactly the recorded feature values the
+  FEEL engine computed, `Dmn.Scorer` scoring a multi-output table on its
+  `decision`, and a person-gated `GateProposal` rendering the mined table
+  for the landing PR (which runs `AshAgentTools.Gate.verify/1`). The
+  loader's fidelity losses on the seed's provenance descriptions are
+  worked around by `GateOutcomes.mining_xml/1` (BLEEDING-EDGE §3) and the
+  mining models round-trip cleanly, so the full byte-fidelity fence
+  applies. Pass bar met on the synthetic fixture: the planted approval
+  behavior recovered as a top-of-table rule, held-out precision 1.0, the
+  table's own refuses untouched. The wake/sleep half is
+  `AshEnterprise.Induction.SleepWorker` (cron `37 3 * * *`, queue
+  `:induction`): per law and for the gate corpus one checkpointed walk
+  seeded from the pass date; a winner better than the walk's root clears
+  the held-out precision bar (0.9) before a proposal is filed; rejection
+  memory (`Refutations` keys plus rejected proposal digests) and
+  open-proposal dedupe keep the pass idempotent for a date, and a
+  checkpoint that already completed skips the walk entirely. Pass bar met:
+  a planted detector filed with its held-out measure, the same date
+  re-running clean, and a rejected detector never re-filed.*
 - **S4 — durable checkpointed research runs (the §5 harness).** Oban research job, checkpoint rows,
   derived-seed resume, durable signal delivery. *Pass bar (L0):* a killed job resumes and reproduces the
   checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Built 2026-12-11: the kernel gained

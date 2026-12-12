@@ -65,6 +65,9 @@ defmodule AshEnterpriseBattery.MixProject do
       # libxml2 must be on PATH (the devenv provides it).
       {:ash_bpmn, github: "lukegalea/ash_bpmn"},
       {:ash_decisions, github: "lukegalea/ash_decisions"},
+      # ash_decisions' Induction modules search through the kernel; the
+      # host declares it with override (ash_agent_tools scopes it dev/test).
+      {:ash_induction, github: "lukegalea/ash_induction", override: true},
       # --- The business-event ledger (BIZEV) -----------------------------------
       {:ash_discrete_business_events, github: "lukegalea/ash_discrete_business_events"},
       # BIZEV declares ash_open_lineage unpinned; the platform pins it (mix.exs,

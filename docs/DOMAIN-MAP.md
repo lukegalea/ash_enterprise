@@ -67,7 +67,7 @@ flowchart LR
   end
   subgraph knowledge["Evidence & judgment"]
     ctx_provenance["Provenance<br/>1 resources"]
-    ctx_system-one["System One<br/>19 resources"]
+    ctx_system-one["System One<br/>21 resources"]
     ctx_credentialing["Credentialing<br/>7 resources"]
     ctx_licences["Licences<br/>1 resources"]
     ctx_signatures["Signatures<br/>5 resources"]
@@ -781,7 +781,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | **fact** | The materialised-facts table: what the set evaluator, the filters and the standing queries read. |
 | **evidence assertion** | The aggregate evidence verdict one packet's adjudication produced — the admission's provenance. |
 
-**Resources** — 19 introspected
+**Resources** — 21 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -795,6 +795,8 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 | `AshEnterprise.SystemOne.FactLineage` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterExecution` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.FilterProposal` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.GateCallOutcome` | — | 0 | 0 |
+| `AshEnterprise.SystemOne.GateProposal` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.HumanVerdict` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.InductionCheckpoint` | — | 0 | 0 |
 | `AshEnterprise.SystemOne.InductionRefutation` | — | 0 | 0 |
@@ -1523,7 +1525,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 35b06359 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
 | `ash_compliance` | first-party | git @ 932c69e7 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
-| `ash_decisions` | first-party | git @ 1a01808e | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
+| `ash_decisions` | first-party | git @ 5e79eabe | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 3b0f372a | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
@@ -1531,7 +1533,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_agent` | first-party | git @ eea63d78 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ adb5340a | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
-| `ash_agent_tools` | first-party dev | git @ c4bcf6b2 | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
+| `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ cd122991 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ 24b0c882 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |

@@ -9,7 +9,7 @@ defmodule AshEnterprise.SystemOne.LawProposal.Changes.CompileDetector do
 
   use Ash.Resource.Change
 
-  alias AshEnterprise.Induction.LawSpace
+  alias AshAgentTools.Laws.Induction
 
   @impl true
   def change(changeset, _opts, _context) do
@@ -20,12 +20,12 @@ defmodule AshEnterprise.SystemOne.LawProposal.Changes.CompileDetector do
     detector = Ash.Changeset.get_attribute(changeset, :detector)
     pattern = detector["pattern"] || detector[:pattern]
 
-    case LawSpace.compile(pattern) do
+    case Induction.Space.compile(pattern) do
       {:ok, _regex} ->
         Ash.Changeset.force_change_attribute(
           changeset,
           :detector_digest,
-          LawSpace.canonical_key(stringify(detector))
+          Induction.Space.canonical_key(stringify(detector))
         )
 
       {:error, reason} ->

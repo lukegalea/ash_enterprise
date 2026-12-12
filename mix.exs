@@ -252,10 +252,9 @@ defmodule AshEnterprise.MixProject do
   # for running Dialyzer against it, so the ignore file is seeded empirically.
   defp dialyzer do
     [
-      # `ash_agent_tools` is `only: [:dev, :test], runtime: false`, so it never appears in
-      # the application tree dialyxir's default `:app_tree` mode walks: runtime
-      # deps only make it into ash_enterprise.app's :applications. Without it in
-      # the PLT, every call into the dep reports unknown_function. Listing it
+      # `ash_agent_tools` is now a runtime dependency, but its modules still
+      # reach the PLT only by listing it: without it, every call into the dep
+      # reports unknown_function. Listing it
       # here both adds it to the PLT and changes the PLT hash (which covers
       # mix.lock plus this app list -- never dep beam contents, so dep-side code
       # changes still need `mix dialyzer.clean` to be picked up).
@@ -328,8 +327,9 @@ defmodule AshEnterprise.MixProject do
       # compiled only when this dependency is loaded, so in dev and test).
       # First-party, public on GitHub and not yet on hex; mix.lock pins the SHA.
       # Tracks master since PR #34 (the domain map generator) merged.
-      {:ash_agent_tools,
-       github: "lukegalea/ash_agent_tools", only: [:dev, :test], runtime: false},
+      # Runtime, not dev/test: the sleep pass mines the laws corpus through
+      # AshAgentTools.Laws.Induction inside the Oban cron.
+      {:ash_agent_tools, github: "lukegalea/ash_agent_tools"},
 
       # Docs as a validator, not a publication: see the EXTRA_DOCS note above
       # `docs/0`.
@@ -573,10 +573,10 @@ defmodule AshEnterprise.MixProject do
       # The runtime observability package this repository publishes (telemetry/).
       {:ash_enterprise_telemetry, path: "telemetry"},
       # The symbolic-induction kernel, its own repository now (lukegalea/ash_induction):
-      # zero-dependency, pure search over closed IRs. Path, like the telemetry
-      # package, because this repository is its home and Phase 0 (ADR 0096)
-      # consumes it from the host.
-      {:ash_induction, github: "lukegalea/ash_induction"},
+      # zero-dependency, pure search over closed IRs. Override: ash_agent_tools
+      # scopes the same kernel dev/test; the host runs the sleep pass in prod,
+      # so this declaration wins.
+      {:ash_induction, github: "lukegalea/ash_induction", override: true},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is
@@ -634,7 +634,9 @@ defmodule AshEnterprise.MixProject do
       {:ash_json_api, "~> 1.0"},
       {:bcrypt_elixir, "~> 3.0"},
       {:picosat_elixir, "~> 0.2"},
-      {:sourceror, "~> 1.8", only: [:dev, :test]},
+      # Runtime: ash_agent_tools (a runtime dep since the sleep pass) uses it in
+      # prod for the semantic-edit splices.
+      {:sourceror, "~> 1.8"},
       {:ash_admin, "~> 1.0"},
       {:ash_authentication_phoenix, "~> 2.0"},
       {:ash_authentication, "~> 4.0"},
