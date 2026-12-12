@@ -39,8 +39,8 @@ msgstr ""
 msgid "All apps (ctrl+k)"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:384
-#: lib/ash_enterprise_web/components/layouts.ex:399
+#: lib/ash_enterprise_web/components/layouts.ex:389
+#: lib/ash_enterprise_web/components/layouts.ex:404
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
@@ -157,7 +157,7 @@ msgstr ""
 msgid "Reading your day…"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:391
+#: lib/ash_enterprise_web/components/layouts.ex:396
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
@@ -168,17 +168,17 @@ msgstr ""
 msgid "Today"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:442
+#: lib/ash_enterprise_web/components/layouts.ex:447
 #, elixir-autogen, elixir-format
 msgid "Use dark theme"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:433
+#: lib/ash_enterprise_web/components/layouts.ex:438
 #, elixir-autogen, elixir-format
 msgid "Use light theme"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:424
+#: lib/ash_enterprise_web/components/layouts.ex:429
 #, elixir-autogen, elixir-format
 msgid "Use system theme"
 msgstr ""
@@ -188,7 +188,7 @@ msgstr ""
 msgid "Views you composed in the agent chat and pinned. Only you see them."
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:376
+#: lib/ash_enterprise_web/components/layouts.ex:381
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
@@ -797,17 +797,17 @@ msgstr ""
 msgid "matched on %{field}"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:264
+#: lib/ash_enterprise_web/components/layouts.ex:269
 #, elixir-autogen, elixir-format
 msgid "Acting as"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:279
+#: lib/ash_enterprise_web/components/layouts.ex:284
 #, elixir-autogen, elixir-format
 msgid "Both are recorded on everything done here."
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:276
+#: lib/ash_enterprise_web/components/layouts.ex:281
 #, elixir-autogen, elixir-format
 msgid "Impersonated by"
 msgstr ""
@@ -822,12 +822,12 @@ msgstr ""
 msgid "Run mode unknown"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:264
+#: lib/ash_enterprise_web/components/layouts.ex:269
 #, elixir-autogen, elixir-format
 msgid "Signed in as"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:259
+#: lib/ash_enterprise_web/components/layouts.ex:264
 #, elixir-autogen, elixir-format
 msgid "Tenant"
 msgstr ""
@@ -837,12 +837,12 @@ msgstr ""
 msgid "Test run: %{kind}"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:266
+#: lib/ash_enterprise_web/components/layouts.ex:271
 #, elixir-autogen, elixir-format
 msgid "an actor with no email"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:304
+#: lib/ash_enterprise_web/components/layouts.ex:309
 #, elixir-autogen, elixir-format
 msgid "an operator who could not be named"
 msgstr ""
@@ -857,7 +857,7 @@ msgstr ""
 msgid "experiment"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:297
+#: lib/ash_enterprise_web/components/layouts.ex:302
 #, elixir-autogen, elixir-format
 msgid "none"
 msgstr ""
@@ -867,7 +867,7 @@ msgstr ""
 msgid "shadow, beside live work"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:298
+#: lib/ash_enterprise_web/components/layouts.ex:303
 #, elixir-autogen, elixir-format
 msgid "unknown"
 msgstr ""
@@ -1920,12 +1920,12 @@ msgstr ""
 msgid "Model map"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:282
+#: lib/ash_enterprise_web/components/layouts.ex:287
 #, elixir-autogen, elixir-format
 msgid "As of"
 msgstr ""
 
-#: lib/ash_enterprise_web/components/layouts.ex:211
+#: lib/ash_enterprise_web/components/layouts.ex:216
 #, elixir-autogen, elixir-format
 msgid "Related pages"
 msgstr ""
