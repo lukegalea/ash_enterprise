@@ -35,6 +35,8 @@ defmodule AshEnterprise.Audit.KnownAt do
     * `:before_history` - the log holds nothing from that far back. Not the same as "there
       were no records".
     * `:not_audited` - the resource writes no events here.
+    * `:partly_audited` - one of the resource's own writes skips the log (`ignore_actions`, or a
+      bulk seed), so what the log last says may have been overwritten.
     * `:temporal` - a temporal resource has a second time axis this fold does not model.
 
   ## What an event cannot prove
@@ -57,7 +59,13 @@ defmodule AshEnterprise.Audit.KnownAt do
   @position [:id, :sequence, :previous_hash]
   @recorded [:sequence, :hash, :record_id, :action, :action_type, :data, :changed_attributes]
 
-  @type refusal :: :no_commit_order | :future | :before_history | :not_audited | :temporal
+  @type refusal ::
+          :no_commit_order
+          | :future
+          | :before_history
+          | :not_audited
+          | :partly_audited
+          | :temporal
 
   @doc "The last event recorded by `instant` in the `:tenant`'s chain, read as `:actor`."
   @spec cutoff(DateTime.t(), keyword()) :: {:ok, Cutoff.t()} | {:error, refusal() | term()}
@@ -153,8 +161,23 @@ defmodule AshEnterprise.Audit.KnownAt do
     cond do
       Ash.Resource.Info.temporal?(resource) -> {:error, :temporal}
       not EventSource.audited?(resource) -> {:error, :not_audited}
+      writes_outside_log?(resource) -> {:error, :partly_audited}
       true -> :ok
     end
+  end
+
+  defp writes_outside_log?(resource) do
+    ignored = AshEvents.Events.Info.events_ignore_actions!(resource)
+
+    logged? =
+      case AshEvents.Events.Info.events_only_actions(resource) do
+        {:ok, only} -> &(&1 in only and &1 not in ignored)
+        :error -> &(&1 not in ignored)
+      end
+
+    resource
+    |> Ash.Resource.Info.actions()
+    |> Enum.any?(&(&1.type in [:create, :update, :destroy] and not logged?.(&1.name)))
   end
 
   defp events(resource, cutoff, opts, narrow) do

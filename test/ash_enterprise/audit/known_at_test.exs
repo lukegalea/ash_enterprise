@@ -232,11 +232,15 @@ defmodule AshEnterprise.Audit.KnownAtTest do
                KnownAt.cutoff(DateTime.utc_now(), reader(Ash.UUID.generate()))
     end
 
-    test "a resource that writes no events, or has a second time axis", ctx do
+    test "a resource whose writes are not all in the log, or that has a second time axis", ctx do
       cutoff = cutoff!(ctx.org)
 
       assert {:error, :not_audited} =
                KnownAt.snapshots(AshEnterprise.Bpmn.ProcessEvent, cutoff, reader(ctx.org))
+
+      # Its catalogue is seeded by an action that writes no events.
+      assert {:error, :partly_audited} =
+               KnownAt.snapshots(AshEnterprise.Security.RolePrivilege, cutoff, reader(ctx.org))
 
       assert {:error, :temporal} =
                KnownAt.snapshots(AshEnterprise.Mdm.SourceIdentity, cutoff, reader(ctx.org))
