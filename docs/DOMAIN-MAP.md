@@ -338,6 +338,7 @@ The tamper-evident, tenant-scoped event ledger every projection reads from.
 |---|---|
 | **event log** | The central audit trail. |
 | **hash chain** | Each chain's rows link by hash; the verifier walks every chain and reports where, if anywhere, it stops adding up. |
+| **known-at cutoff** | The last event of a tenant's chain recorded by a given moment; a record read at it shows what had been recorded by then, and nothing dated earlier but recorded later. |
 | **projection** | A read model built from the event log; how far each projector has processed is its checkpoint. |
 
 **Resources** — 6 introspected
