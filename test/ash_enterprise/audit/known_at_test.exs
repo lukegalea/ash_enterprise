@@ -141,7 +141,7 @@ defmodule AshEnterprise.Audit.KnownAtTest do
 
       # People are written outside any tenant, where nothing can be dated, so the event is
       # planted in this tenant's chain.
-      plant!(ctx.org, User, member.user.id, %{"email" => nil})
+      plant!(ctx.org, User, member.user.id, %{"email" => nil}, type: "update")
 
       assert snapshot!(User, member.user.id, cutoff!(ctx.org)).fields.email ==
                {:unknown, :redacted}
@@ -154,6 +154,28 @@ defmodule AshEnterprise.Audit.KnownAtTest do
       fields = snapshot!(Team, id, cutoff!(ctx.org)).fields
       assert fields.name == {:submitted, "Renamed"}
       assert fields.description == {:unknown, :history_incomplete}
+    end
+
+    test "what a write with no tenant left, until the tenant's chain writes it again", ctx do
+      team = team!(ctx)
+      before = cutoff!(ctx.org)
+
+      Team
+      |> Ash.get!(team.id, authorize?: false)
+      |> Ash.Changeset.for_update(:update, %{name: "Renamed elsewhere"}, authorize?: false)
+      |> Ash.update!()
+
+      outside = cutoff!(ctx.org)
+      assert outside.sequence == before.sequence
+      assert snapshot!(Team, team.id, before).fields.name == {:submitted, "Desk"}
+      assert snapshot!(Team, team.id, outside).fields.name == {:unknown, :outside_tenant}
+      refute snapshot!(Team, team.id, outside).digest == snapshot!(Team, team.id, before).digest
+
+      Team
+      |> Ash.get!(team.id, authorize?: false, tenant: ctx.org)
+      |> update!(:update, %{name: "Front desk"}, ctx.org)
+
+      assert snapshot!(Team, team.id, cutoff!(ctx.org)).fields.name == {:submitted, "Front desk"}
     end
 
     test "what went with a chain's purged events", ctx do

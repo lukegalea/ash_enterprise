@@ -12,7 +12,7 @@ defmodule AshEnterprise.Audit.KnownAt do
       {:ok, snapshots} = KnownAt.snapshots(Bpmn.Instance, cutoff, actor: auditor)
 
   A cutoff is a sequence, so the same cutoff gives the same snapshots and digests however
-  many events land later. Both reads run as the `:actor` given, over the hot log and the
+  many events land later. Only a purge of what it read changes them, and the digest shows it. Both reads run as the `:actor` given, over the hot log and the
   archive together, and refuse an actor who may not read every event they touch.
 
   ## From an instant to a sequence
@@ -44,20 +44,28 @@ defmodule AshEnterprise.Audit.KnownAt do
   See `t:AshEnterprise.Audit.KnownAt.Snapshot.field/0`. A sensitive value is logged as
   `nil`, so it reads as `:redacted`. A create on a record that already exists is an upsert
   that matched: the log holds what it would have inserted, not which of those it wrote, so
-  those attributes read as `:upsert` until something writes them again. A value written
-  around Ash (a migration's backfill, raw SQL) is in no event and cannot be noticed.
+  those attributes read as `:upsert` until something writes them again.
+
+  A write made with no tenant is in the untenanted chain, even when the record is a tenant's.
+  Such events are looked for, and what they wrote reads as `:outside_tenant` until the tenant's
+  own chain writes it again. A record no tenant event names is not returned at all: people and
+  organizations, for example, are written outside any tenant.
+
+  A value written around Ash (a migration's backfill, raw SQL) is in no event and cannot be
+  noticed.
   """
 
   # GAP: a chained log's records as recorded by a past moment (lukegalea/ash_events_chain#7)
 
   alias AshEnterprise.Audit.{ArchivedEvent, EventLog, EventSource}
   alias AshEnterprise.Audit.KnownAt.{Cutoff, Snapshot}
+  alias AshEnterprise.Platform.SystemActor
 
   require Ash.Query
 
   @digest_version "audit.known_at.v1"
   @position [:id, :sequence, :previous_hash]
-  @recorded [:sequence, :hash, :record_id, :action, :action_type, :data, :changed_attributes]
+  @recorded [:id, :sequence, :hash, :record_id, :action, :action_type, :data, :changed_attributes]
 
   @type refusal ::
           :no_commit_order
@@ -92,7 +100,7 @@ defmodule AshEnterprise.Audit.KnownAt do
          {:ok, events} <- events(resource, cutoff, opts, & &1) do
       {:ok,
        events
-       |> Enum.group_by(& &1.record_id)
+       |> Enum.group_by(fn {_chain, event} -> event.record_id end)
        |> Enum.sort()
        |> Enum.map(fn {_id, events} -> fold(resource, events, cutoff) end)}
     end
@@ -183,20 +191,56 @@ defmodule AshEnterprise.Audit.KnownAt do
   defp events(resource, cutoff, opts, narrow) do
     name = to_string(resource)
 
-    with {:ok, events} <-
-           read_both(cutoff.tenant, opts, fn query ->
-             query
-             |> Ash.Query.select(@recorded)
-             |> Ash.Query.filter(resource == ^name and sequence <= ^cutoff.sequence)
-             |> narrow.()
-           end) do
-      {:ok,
-       events
-       |> Enum.uniq_by(& &1.sequence)
-       |> Enum.sort_by(& &1.sequence)
-       # The hot log loads this as an atom and the archive as a string.
-       |> Enum.map(&%{&1 | action_type: to_string(&1.action_type)})}
+    recorded = fn query ->
+      query |> Ash.Query.select(@recorded) |> Ash.Query.filter(resource == ^name)
     end
+
+    with {:ok, chain} <-
+           read_both(
+             cutoff.tenant,
+             opts,
+             &(&1 |> recorded.() |> Ash.Query.filter(sequence <= ^cutoff.sequence) |> narrow.())
+           ),
+         {:ok, outside} <- outside_tenant(chain, cutoff, recorded) do
+      {:ok, interleave(ordered(chain), ordered(outside))}
+    end
+  end
+
+  # The same records' events in the untenanted chain. Read as the system: a tenant's auditor may
+  # not read that chain, and all they learn from it is that their own record was written there.
+  defp outside_tenant([], _cutoff, _recorded), do: {:ok, []}
+
+  defp outside_tenant(chain, cutoff, recorded) do
+    ids = chain |> Enum.map(& &1.record_id) |> Enum.uniq()
+    boundary = first_id_after(cutoff.instant)
+
+    read_both(nil, [actor: SystemActor.process()], fn query ->
+      query
+      |> recorded.()
+      |> Ash.Query.filter(is_nil(organization_id) and record_id in ^ids and id < ^boundary)
+    end)
+  end
+
+  defp ordered(events) do
+    events
+    |> Enum.uniq_by(& &1.sequence)
+    |> Enum.sort_by(& &1.sequence)
+    # The hot log loads this as an atom and the archive as a string.
+    |> Enum.map(&%{&1 | action_type: to_string(&1.action_type)})
+  end
+
+  # `{:tenant | :outside, event}` in the order recorded. The chains share no order but the clock
+  # in the ids; within the tenant's chain the sequence stays the authority.
+  defp interleave(chain, outside) do
+    {chain, _latest} =
+      Enum.map_reduce(chain, "", fn event, latest ->
+        latest = max(latest, event.id)
+        {{latest, {:tenant, event}}, latest}
+      end)
+
+    (chain ++ Enum.map(outside, &{&1.id, {:outside, &1}}))
+    |> Enum.sort_by(&elem(&1, 0))
+    |> Enum.map(&elem(&1, 1))
   end
 
   # The hot log first: an event archived between the two reads is then seen twice, never
@@ -222,7 +266,7 @@ defmodule AshEnterprise.Audit.KnownAt do
   defp fold(resource, events, cutoff) do
     attributes = Ash.Resource.Info.attributes(resource)
     state = Enum.reduce(events, nil, &apply_event(&1, &2, resource, cutoff))
-    last = List.last(events)
+    last = for({:tenant, event} <- events, do: event) |> List.last()
 
     %Snapshot{
       resource: resource,
@@ -235,17 +279,23 @@ defmodule AshEnterprise.Audit.KnownAt do
     }
   end
 
-  defp apply_event(%{action_type: "create"} = event, state, resource, cutoff) do
+  defp apply_event({:outside, event}, state, resource, _cutoff) do
+    (state || incomplete())
+    |> overlay(unproven(event, resource, :outside_tenant))
+    |> destroy(event, action(event, resource))
+  end
+
+  defp apply_event({:tenant, %{action_type: "create"} = event}, state, resource, cutoff) do
     action = action(event, resource)
 
     cond do
       # Whatever the action declares: a caller can ask for an upsert as an option.
       match?(%{destroyed?: false}, state) ->
-        overlay(state, matched_upsert(event, resource))
+        overlay(state, unproven(event, resource, :upsert))
 
       # The create this one may have matched could be among the purged events.
       is_nil(state) and cutoff.history == :purged and upsert?(action) ->
-        overlay(incomplete(), matched_upsert(event, resource))
+        overlay(incomplete(), unproven(event, resource, :upsert))
 
       true ->
         overlay(
@@ -255,15 +305,15 @@ defmodule AshEnterprise.Audit.KnownAt do
     end
   end
 
-  defp apply_event(event, state, resource, _cutoff) do
+  defp apply_event({:tenant, event}, state, resource, _cutoff) do
     action = action(event, resource)
-    state = overlay(state || incomplete(), writes(event, action, resource))
-
-    # A soft destroy leaves the row, marked by the attribute it wrote.
-    if event.action_type == "destroy" and not match?(%{soft?: true}, action),
-      do: %{state | destroyed?: true},
-      else: state
+    (state || incomplete()) |> overlay(writes(event, action, resource)) |> destroy(event, action)
   end
+
+  # A soft destroy leaves the row, marked by the attribute it wrote.
+  defp destroy(state, _event, %{soft?: true}), do: state
+  defp destroy(state, %{action_type: "destroy"}, _action), do: %{state | destroyed?: true}
+  defp destroy(state, _event, _action), do: state
 
   defp action(event, resource) do
     name = to_string(event.action)
@@ -283,14 +333,15 @@ defmodule AshEnterprise.Audit.KnownAt do
   # An action that no longer exists may have been one.
   defp upsert?(_action), do: true
 
-  defp matched_upsert(event, resource) do
+  # Every attribute the event names, as unknown for `reason`.
+  defp unproven(event, resource, reason) do
     for attribute <- Ash.Resource.Info.attributes(resource),
         name = to_string(attribute.name),
         is_map_key(event.data || %{}, name) or is_map_key(event.changed_attributes || %{}, name),
         into: %{} do
       if attribute.primary_key?,
         do: {attribute.name, {:known, event.record_id}},
-        else: {attribute.name, {:unknown, :upsert}}
+        else: {attribute.name, {:unknown, reason}}
     end
   end
 
@@ -333,7 +384,11 @@ defmodule AshEnterprise.Audit.KnownAt do
   end
 
   defp digest(resource, record_id, events) do
-    [@digest_version, inspect(resource), record_id | Enum.map(events, & &1.hash)]
+    [
+      @digest_version,
+      inspect(resource),
+      record_id | Enum.map(events, fn {_chain, event} -> event.hash end)
+    ]
     |> Enum.join("|")
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)

@@ -24,7 +24,13 @@ defmodule AshEnterprise.Audit.KnownAt.Snapshot do
           | {:submitted, term()}
           | :never_written
           | {:unknown,
-             :redacted | :history_incomplete | :upsert | :argument | :generated | :uncastable}
+             :redacted
+             | :history_incomplete
+             | :outside_tenant
+             | :upsert
+             | :argument
+             | :generated
+             | :uncastable}
 
   @type t :: %__MODULE__{
           resource: module(),
