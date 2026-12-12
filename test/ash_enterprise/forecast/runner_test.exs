@@ -1,0 +1,274 @@
+defmodule AshEnterprise.Forecast.RunnerTest do
+  @moduledoc """
+  F1's pass bar (ADR 0098): a replay over frozen cutoffs produces one pinned
+  run per cutoff with a typed answer (a result or an abstention with its
+  reason), reviews attach only after the window closes and never rewrite a
+  run, the same cutoff over the same data reproduces the same digest, and
+  nothing here decides anything.
+  """
+
+  use AshEnterprise.DataCase, async: false
+
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+
+  alias AshEnterprise.Bpmn.{Instance, ProcessEvent}
+  alias AshEnterprise.Forecast.{Backtest, ForecastReview, ForecastRun, ForecastSpec, Runner}
+
+  @subject_type "AshEnterprise.Credentialing.Credential"
+  @cutoff ~U[2026-01-10 00:00:00.000000Z]
+
+  setup do
+    AshEnterprise.Process.Resolver.forget_platform_tenant()
+    on_exit(&AshEnterprise.Process.Resolver.forget_platform_tenant/0)
+
+    admin = tenant!()
+    %{admin: admin, tenant: admin.tenant}
+  end
+
+  test "the snapshot is as-known-at: open subjects, and only knowable history", %{
+    tenant: tenant
+  } do
+    # Closed-window successes and failures before the cutoff.
+    success = instance!(tenant)
+    event!(tenant, success, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+    event!(tenant, success, :instance_completed, ~U[2025-12-03 00:00:00.000000Z])
+
+    failure = instance!(tenant)
+    event!(tenant, failure, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+    event!(tenant, failure, :instance_failed, ~U[2025-12-04 00:00:00.000000Z])
+
+    # Started and completed before the cutoff, but its window is still open:
+    # the outcome is already knowable, so it counts.
+    early = instance!(tenant)
+    event!(tenant, early, :instance_started, ~U[2026-01-09 00:00:00.000000Z])
+    event!(tenant, early, :instance_completed, ~U[2026-01-09 12:00:00.000000Z])
+
+    # Open at the cutoff.
+    open = instance!(tenant)
+    event!(tenant, open, :instance_started, ~U[2026-01-04 00:00:00.000000Z])
+
+    # Started after the cutoff: not part of the question at all.
+    later = instance!(tenant)
+    event!(tenant, later, :instance_started, ~U[2026-01-11 00:00:00.000000Z])
+
+    spec = spec!(tenant, %{minimum_cases: 2})
+    run = Runner.issue(spec, @cutoff, tenant: tenant)
+
+    assert run.population["open"] == 1
+    assert run.population["cases"] == 3
+    assert run.population["successes"] == 2
+    assert_in_delta run.result["probability"], 2 / 3, 1.0e-9
+    assert [%{"instance_id" => subject}] = run.result["per_subject"]
+    assert subject == open.id
+    assert run.abstention == nil
+    assert run.model == "recent_history_baseline"
+    assert run.as_known_at == @cutoff
+  end
+
+  test "an empty or thin history is a typed abstention, never a zero", %{tenant: tenant} do
+    spec = spec!(tenant, %{minimum_cases: 5})
+    run = Runner.issue(spec, @cutoff, tenant: tenant)
+
+    assert run.abstention == :feature_unavailable
+    assert run.result == nil
+    assert run.abstention_reason =~ "no open subjects"
+
+    open = instance!(tenant)
+    event!(tenant, open, :instance_started, ~U[2026-01-04 00:00:00.000000Z])
+
+    thin = Runner.issue(spec, @cutoff, tenant: tenant)
+    assert thin.abstention == :insufficient_history
+    assert thin.abstention_reason =~ "requires 5"
+    assert thin.result == nil
+  end
+
+  test "the same cutoff over the same data reproduces the same digest", %{tenant: tenant} do
+    open = instance!(tenant)
+    event!(tenant, open, :instance_started, ~U[2026-01-04 00:00:00.000000Z])
+
+    history = instance!(tenant)
+    event!(tenant, history, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+    event!(tenant, history, :instance_completed, ~U[2025-12-02 00:00:00.000000Z])
+
+    spec = spec!(tenant, %{minimum_cases: 1})
+
+    first = Runner.issue(spec, @cutoff, tenant: tenant)
+    second = Runner.issue(spec, @cutoff, tenant: tenant)
+
+    assert first.run_digest == second.run_digest
+    assert first.subject_scope_digest == second.subject_scope_digest
+    refute first.id == second.id
+
+    later = Runner.issue(spec, DateTime.add(@cutoff, 1, :second), tenant: tenant)
+    refute later.run_digest == first.run_digest
+  end
+
+  test "a review attaches only after the window closes, and partitions outcomes", %{
+    tenant: tenant
+  } do
+    completed = instance!(tenant)
+    terminated = instance!(tenant)
+    still_open = instance!(tenant)
+
+    for {instance, at} <- [
+          {completed, ~U[2026-01-04 00:00:00.000000Z]},
+          {terminated, ~U[2026-01-04 00:00:00.000000Z]},
+          {still_open, ~U[2026-01-04 00:00:00.000000Z]}
+        ] do
+      event!(tenant, instance, :instance_started, at)
+    end
+
+    history = instance!(tenant)
+    event!(tenant, history, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+    event!(tenant, history, :instance_completed, ~U[2025-12-02 00:00:00.000000Z])
+
+    spec = spec!(tenant, %{minimum_cases: 1})
+    run = Runner.issue(spec, @cutoff, tenant: tenant)
+
+    assert {:error, :window_not_closed} =
+             Runner.review(run, tenant: tenant, observed_at: ~U[2026-01-14 00:00:00.000000Z])
+
+    event!(tenant, completed, :instance_completed, ~U[2026-01-12 00:00:00.000000Z])
+    event!(tenant, terminated, :instance_cancelled, ~U[2026-01-11 00:00:00.000000Z])
+
+    {:ok, review} =
+      Runner.review(run, tenant: tenant, observed_at: ~U[2026-01-18 00:00:00.000000Z])
+
+    assert review.run_id == run.id
+    assert review.window_end == ~U[2026-01-17 00:00:00.000000Z]
+    assert review.outcomes["completed"] == [completed.id]
+    assert review.outcomes["terminated"] == [terminated.id]
+    assert review.outcomes["still_open"] == [still_open.id]
+    assert review.counts["completed"] == 1
+  end
+
+  test "the roll-forward replay reports the baseline and keeps abstentions visible", %{
+    tenant: tenant
+  } do
+    # Two closed-window history cases: one success, one failure.
+    s = instance!(tenant)
+    event!(tenant, s, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+    event!(tenant, s, :instance_completed, ~U[2025-12-02 00:00:00.000000Z])
+
+    f = instance!(tenant)
+    event!(tenant, f, :instance_started, ~U[2025-12-01 00:00:00.000000Z])
+    event!(tenant, f, :instance_failed, ~U[2025-12-03 00:00:00.000000Z])
+
+    # Two open cases at the first cutoff: one resolves, one does not.
+    # Open at the first cutoff, and resolves inside the seven-day window.
+    a = instance!(tenant)
+    event!(tenant, a, :instance_started, ~U[2026-01-04 00:00:00.000000Z])
+    event!(tenant, a, :instance_completed, ~U[2026-01-10 12:00:00.000000Z])
+
+    b = instance!(tenant)
+    event!(tenant, b, :instance_started, ~U[2026-01-04 00:00:00.000000Z])
+
+    spec = spec!(tenant, %{minimum_cases: 2})
+
+    assert {:ok, report} =
+             Backtest.replay(spec, [@cutoff, ~U[2026-01-20 00:00:00.000000Z]], tenant: tenant)
+
+    assert report.cutoffs == 2
+    assert length(report.rows) == 2
+    assert Enum.all?(report.rows, &match?(%ForecastRun{}, &1.run))
+    assert Enum.all?(report.rows, &match?(%ForecastReview{}, &1.review))
+
+    first = hd(report.rows)
+    assert first.metrics.abstained? == false
+    assert is_number(first.metrics.brier)
+    assert is_boolean(first.metrics.covered?)
+    assert first.metrics.observed_rate == 0.5
+
+    # At the second cutoff both cases are still open (b never resolved, a is
+    # gone from the open set), so the run answers from history again.
+    second = Enum.at(report.rows, 1)
+    assert second.metrics.abstained? == false
+
+    assert is_number(report.summary.mean_brier)
+    assert report.summary.abstention_rate == 0.0
+    # Row one's observed rate sits inside the stated interval; row two's
+    # does not. Coverage is the fraction that does, never a badge.
+    assert report.summary.coverage == 0.5
+    assert report.summary.answered == 2
+  end
+
+  test "a run stores a result or a typed abstention, exactly one" do
+    base = %{
+      spec_id: Ash.UUID.generate(),
+      spec_key: "k",
+      as_known_at: @cutoff,
+      horizon_days: 7,
+      runner_version: "test",
+      subject_scope_digest: "sha256:x",
+      run_digest: "sha256:y"
+    }
+
+    assert {:error, %Ash.Error.Invalid{}} =
+             ForecastRun
+             |> Ash.Changeset.for_create(:issue, base)
+             |> Ash.create(tenant: Ash.UUID.generate(), authorize?: false)
+  end
+
+  test "runs and reviews have no way to rewrite themselves" do
+    for resource <- [ForecastRun, ForecastReview] do
+      types = resource |> Ash.Resource.Info.actions() |> Enum.map(& &1.type) |> Enum.uniq()
+      refute :update in types
+      refute :destroy in types
+      assert :create in types
+      assert :read in types
+    end
+  end
+
+  # --- fixtures -------------------------------------------------------------
+
+  defp spec!(tenant, attrs) do
+    ForecastSpec
+    |> Ash.Changeset.for_create(
+      :declare,
+      Map.merge(
+        %{
+          key: "credentialing.open_case.success_7d",
+          question: "Will an open case reach terminal success within 7 days?",
+          subject_type: @subject_type,
+          horizon_days: 7,
+          minimum_cases: 2
+        },
+        attrs
+      )
+    )
+    |> Ash.create!(tenant: tenant, authorize?: false)
+  end
+
+  defp instance!(tenant) do
+    Instance
+    |> Ash.Changeset.for_create(:create, %{
+      subject_type: @subject_type,
+      subject_id: Ash.UUID.generate(),
+      definition_id: definition!(tenant).id
+    })
+    |> Ash.create!(tenant: tenant, authorize?: false)
+  end
+
+  defp definition!(tenant) do
+    AshEnterprise.Bpmn.Definition
+    |> Ash.Changeset.for_create(:create, %{
+      key: "forecast_test_#{System.unique_integer([:positive])}",
+      name: "Forecast test process",
+      xml:
+        ~S(<?xml version="1.0" encoding="UTF-8"?>) <>
+          ~S(<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="urn:forecast-test">) <>
+          ~S(<process id="forecast_test" isExecutable="true">) <>
+          ~S(<startEvent id="start"/><endEvent id="end"/>) <>
+          ~S(<sequenceFlow id="flow" sourceRef="start" targetRef="end"/>) <>
+          ~S(</process></definitions>)
+    })
+    |> Ash.create!(tenant: tenant, authorize?: false)
+  end
+
+  defp event!(tenant, instance, kind, at) do
+    ProcessEvent
+    |> Ash.Changeset.for_create(:create, %{instance_id: instance.id, kind: kind})
+    |> Ash.Changeset.force_change_attribute(:recorded_at, at)
+    |> Ash.create!(tenant: tenant, authorize?: false)
+  end
+end
