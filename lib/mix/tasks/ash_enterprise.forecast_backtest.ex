@@ -132,8 +132,8 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   defp format_evidence(evidence) do
     verdict = if evidence.met?, do: "enough", else: "not enough"
 
-    "#{verdict} · #{evidence.cutoffs} of #{evidence.required_cutoffs} separate cutoffs " <>
-      "over at least #{evidence.required_cases} settled cases"
+    "#{verdict} · #{evidence.cutoffs} separate cutoff(s) over at least " <>
+      "#{evidence.required_cases} settled cases, #{evidence.required_cutoffs} needed"
   end
 
   defp describe(%{guard: nil, refused: reason}), do: "(refused: #{inspect(reason)})"

@@ -93,6 +93,18 @@ defmodule AshEnterprise.Forecast.HistoryBacktestTest do
            ]
   end
 
+  test "a subject that had not started by the observation instant is pending", %{tenant: tenant} do
+    seed!(tenant, definition!(tenant), "2025-12-10", nil, nil)
+
+    {:ok, %{rows: [row]}} =
+      HistoryBacktest.rolling(tenant, @subject_type,
+        cutoffs: [~U[2025-12-12 00:00:00.000000Z]],
+        observed_at: ~U[2025-12-09 00:00:00.000000Z]
+      )
+
+    assert %{open: 0, excluded_pending: 1} = row
+  end
+
   test "thin history abstains rather than guessing", %{tenant: tenant} do
     definition = definition!(tenant)
     seed!(tenant, definition, "2025-12-01", :instance_completed, "2025-12-02")

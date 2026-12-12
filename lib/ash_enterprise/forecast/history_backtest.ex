@@ -137,7 +137,7 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
     observed =
       for case_item <- cases,
           case_item.id in snapshot.open,
-          do: {case_item, Cases.outcome(later[case_item.id], horizon, observed_at)}
+          do: {case_item, observed_outcome(later[case_item.id], horizon, observed_at)}
 
     labelled = Enum.reject(observed, fn {_, outcome} -> outcome in [:pending, :unknown] end)
 
@@ -153,6 +153,12 @@ defmodule AshEnterprise.Forecast.HistoryBacktest do
       induced: induced(tenant, subject_type, cutoff, labelled, horizon, minimum, opts)
     }
   end
+
+  # Not started by the observation instant, so nothing about it is settled.
+  defp observed_outcome(nil, _horizon, _observed_at), do: :pending
+
+  defp observed_outcome(later, horizon, observed_at),
+    do: Cases.outcome(later, horizon, observed_at)
 
   defp baseline_metrics(%{abstention: _}, _snapshot, _labelled), do: empty_metrics()
 
