@@ -439,6 +439,13 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   chain synthesizer (Phase 1's closure stands — composition beyond one operator is an `ash_mdm` package
   change).
 
+**The next sibling programme.** The engine side of the next question — what does the record say is *likely to
+happen*, as opposed to what explains what happened — is the [forecasting programme](ash-forecasting.md)
+([ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md)): an issued projection as a pinned record, a
+baseline-first runner over recorded workflow history, and the induction seam (`ForecastRuleSpace` over
+three-valued guards). It consumes this plan's kernel, split discipline and refutation loop; it adds no new
+search machinery and no serving path.
+
 **First six tickets, re-cut to our starting line:**
 
 1. **The contract struct** — the §2 fields as a plain validated struct + builder in the host (no DB): refuses
