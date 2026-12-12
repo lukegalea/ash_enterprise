@@ -9,6 +9,13 @@
 #   - AshEnterprise.Audit.EventLog: rows not copied (exclude_data) — the hash-chained audit log: a transformed row breaks the chain, and its data and metadata carry the audited records' values inside JSON no column transform reaches
 #   - AshEnterprise.Audit.ArchivedEvent: rows not copied (exclude_data) — the hash-chained audit archive: a transformed row breaks the chain, and its data and metadata carry the audited records' values inside JSON no column transform reaches
 #   - AshEnterprise.Bpmn.Definition: :xml — a tenant's process design, not personal data; sensitive? keeps it out of log lines, and a copy without it runs no process
+#   - AshEnterprise.Forecast.ForecastSpec: :question — the declared question; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :judgments — question hashes and model digests; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :population — case counts; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :result — probabilities, intervals and instance references; no record values
+#   - AshEnterprise.Forecast.ForecastRun: :split_manifest — the Gate 0 manifest: split names and digests; no record values
+#   - AshEnterprise.Forecast.ForecastReview: :counts — outcome counts; no record values
+#   - AshEnterprise.Forecast.ForecastReview: :outcomes — instance references by subject; no record values
 #   - AshEnterprise.Decisions.Definition: :xml — a tenant's decision tables, not personal data; sensitive? keeps them out of log lines, and the stored bytes are what content_hash names
 #   - AshEnterprise.Compliance.EventLog: rows not copied (exclude_data) — the compliance event log: its data and metadata carry the reviewed records' values inside JSON no column transform reaches, and findings are projected from it
 #   - AshEnterprise.SystemOne.DmnTableProposal: :scores — error, complexity and per-case scores; no record values
@@ -171,6 +178,15 @@ dump:
           params:
             column: "full_name"
     - name: "bpmn_definitions"
+      schema: "public"
+      transformers: []
+    - name: "forecast_specs"
+      schema: "public"
+      transformers: []
+    - name: "forecast_runs"
+      schema: "public"
+      transformers: []
+    - name: "forecast_reviews"
       schema: "public"
       transformers: []
     - name: "dmn_definitions"
