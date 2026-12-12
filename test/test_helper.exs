@@ -1,15 +1,20 @@
 e2e? = System.get_env("E2E") == "1"
 
-# `AshBrowserTests.Reporter` records each test's outcome so
-# `mix ash_browser_tests.report` can join it to the screenshot and trace that
-# test left behind — those filenames carry no outcome of their own. Only for the
-# browser tier: a plain `mix test` has no media for it to describe, and would
-# leave a stale results file for the report task to believe.
-if e2e? do
-  ExUnit.start(formatters: [ExUnit.CLIFormatter, AshBrowserTests.Reporter])
-else
-  ExUnit.start()
-end
+# CI's legs record per-file timings for the next run's balanced shards
+# (scripts/test_shard.exs, the copy-per-host formatter in test-timings/).
+# Off unless TEST_TIMINGS_OUT names a file: a plain `mix test` writes
+# nothing. See test-timings/README.md.
+formatters = [ExUnit.CLIFormatter] ++ if e2e?, do: [AshBrowserTests.Reporter], else: []
+
+formatters =
+  if System.get_env("TEST_TIMINGS_OUT") do
+    Code.compile_file("test-timings/test_timings.ex")
+    formatters ++ [TestTimings]
+  else
+    formatters
+  end
+
+ExUnit.start(formatters: formatters)
 
 if AshEnterprise.Durability.enabled?() do
   # The durability tier: no sandbox, a dedicated database, a real Oban. It runs only the

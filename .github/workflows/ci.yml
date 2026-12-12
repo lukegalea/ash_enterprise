@@ -428,7 +428,7 @@ jobs:
     # synchronous (2026-10-30: 1,427 tests, 6,108s of 6,152s sync), so one
     # runner took over 100 minutes. `mix test --partitions` splits by file
     # hash, which left the slowest shard at 25 minutes and the fastest at 13,
-    # so scripts/ci-shard.exs packs files longest-first by the seconds
+    # so scripts/test_shard.exs packs files longest-first by the seconds
     # recorded in test/support/ci_timings.json instead (setup and compile add
     # roughly three minutes to every shard).
     # 26 because the hosted plan runs 40 jobs at once and a run starts 13
@@ -438,11 +438,12 @@ jobs:
     # The count lives in the matrix only: every step below reads
     # `strategy.job-total`, and the `tests` job consumes it as an output.
     # MIX_TEST_PARTITION still gives each shard a database of its own.
-    # `--slowest-modules` implies `--trace`, whose per-module headers are what
-    # the timings are rebuilt from: see the header of scripts/ci-shard.exs. A
-    # file with no recorded timing weighs the median, so timings that fall
-    # behind the suite unbalance the shards; the `tests` job below rebuilds
-    # them on every green run and is the one result to require.
+    # Each leg records its own timings (the copy-per-host formatter wired in
+    # test/test_helper.exs, on when TEST_TIMINGS_OUT is set) and uploads them
+    # with its plan; the `tests` job below averages the legs into the next
+    # run's timings. A file with no recorded timing weighs the median, so
+    # timings that fall behind the suite unbalance the shards; that job is
+    # the one result to require.
 
     strategy:
       fail-fast: false
@@ -518,15 +519,33 @@ jobs:
       - name: Plan from the newest shard timings
         uses: ./.github/actions/shard-timings
 
-      # Every test file must be in exactly one shard; this fails otherwise.
-      - name: Check shard assignment
-        run: elixir scripts/ci-shard.exs check ${{ strategy.job-total }}
+      # The leg's file list plus the whole plan's digest (scripts/test_shard.exs
+      # writes both); the tests job checks the legs together covered every file
+      # and blends their timings.
+      - name: Plan the shard's files
+        run: |
+          elixir scripts/test_shard.exs ${{ matrix.partition }} ${{ strategy.job-total }} \
+            test/support/ci_timings.json "$RUNNER_TEMP/shard-${{ matrix.partition }}.txt"
+
+      - name: Upload the plan and this leg's timings
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.partition }}
+          path: |
+            ${{ runner.temp }}/shard-${{ matrix.partition }}.txt
+            ${{ runner.temp }}/shard-${{ matrix.partition }}.txt.digest
+            ${{ runner.temp }}/shard-timings.json
+          if-no-files-found: error
 
       - name: Test
+        env:
+          # The timings formatter in test-timings/test_timings.ex (wired in
+          # test/test_helper.exs) writes this leg's per-file seconds here.
+          TEST_TIMINGS_OUT: ${{ runner.temp }}/shard-timings.json
         run: |
-          mapfile -t files < <(elixir scripts/ci-shard.exs files ${{ matrix.partition }} ${{ strategy.job-total }})
+          mapfile -t files < "$RUNNER_TEMP/shard-${{ matrix.partition }}.txt"
           echo "shard ${{ matrix.partition }}: ${#files[@]} files"
-          mix test --slowest-modules 10 "${files[@]}"
+          mix test "${files[@]}"
 
   tests:
     name: Test suite (all shards)
@@ -568,37 +587,60 @@ jobs:
         continue-on-error: true
         uses: ./.github/actions/shard-timings
 
+      - name: Download the shards' plans and timings
+        if: contains(fromJSON('["success","failure"]'), needs.test-shards.result) && steps.beam.outcome == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: ${{ runner.temp }}/shards
+          merge-multiple: true
+
+      # The legs together ran every test file exactly once, all from one plan.
+      - name: Check shard coverage
+        if: contains(fromJSON('["success","failure"]'), needs.test-shards.result) && steps.beam.outcome == 'success'
+        run: scripts/check-shard-coverage.sh "$RUNNER_TEMP/shards" test
+
+      # Average the legs' timings per file, blend halfway with the previous
+      # run's (the shard-timings action put that in test/support/ci_timings.json
+      # before the legs planned), keep only files still in the tree, and upload
+      # the result as the next run's ci-timings.
       - name: Blend this run into the shard timings
         if: contains(fromJSON('["success","failure"]'), needs.test-shards.result) && steps.beam.outcome == 'success'
         continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          logs="$RUNNER_TEMP/shard-logs"
-          mkdir -p "$logs"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[] | select(.name | startswith("Test shard ")) | .id' |
-            while read -r id; do
-              # curl, not `gh api`: newer gh refuses a body with terminal escapes.
-              curl -sSfL -H "Authorization: Bearer $GH_TOKEN" \
-                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" -o "$logs/$id.log"
-            done
           {
             echo "### Shard timings"
             echo
-            echo "Planned with:"
-            echo
-            echo '```'
-            elixir scripts/ci-shard.exs check ${{ needs.test-shards.outputs.shards }}
-            elixir scripts/ci-shard.exs plan ${{ needs.test-shards.outputs.shards }}
-            echo '```'
-            elixir scripts/ci-shard.exs timings --blend "$logs"/*.log
+            for d in "$RUNNER_TEMP"/shards/shard-*.txt.digest; do cat "$d"; done
             echo
             echo "Blended with this run (the \`ci-timings\` artifact):"
-            echo
             echo '```'
-            elixir scripts/ci-shard.exs check ${{ needs.test-shards.outputs.shards }}
-            elixir scripts/ci-shard.exs plan ${{ needs.test-shards.outputs.shards }}
+            elixir -e '
+              [out | legs] = Enum.reverse(System.argv())
+              mean =
+                legs
+                |> Enum.map(fn leg -> leg |> File.read!() |> JSON.decode!() end)
+                |> Enum.reduce(%{}, fn m, acc -> Map.merge(acc, m, fn _k, a, b -> a + b end) end)
+                |> Map.new(fn {f, s} -> {f, s / length(legs)} end)
+              committed =
+                with {:ok, body} <- File.read(out), {:ok, %{} = m} <- JSON.decode(body), do: m, else: (_ -> %{})
+              blended =
+                MapSet.new(Map.keys(mean) ++ Map.keys(committed))
+                |> Enum.map(fn f ->
+                  m = Map.get(mean, f)
+                  c = Map.get(committed, f)
+                  cond do
+                    is_number(m) and is_number(c) -> {f, (m + c) / 2}
+                    is_number(m) -> {f, m}
+                    true -> {f, c}
+                  end
+                end)
+                |> Enum.filter(fn {f, _} -> File.exists?(f) end)
+                |> Map.new()
+              File.write!(out, JSON.encode!(blended))
+              IO.puts("#{map_size(blended)} files from #{length(legs)} legs")
+            ' "$RUNNER_TEMP"/shards/shard-timings*.json test/support/ci_timings.json
             echo '```'
             echo
             echo "To commit it: \`gh run download $GITHUB_RUN_ID -n ci-timings -D test/support\`"
