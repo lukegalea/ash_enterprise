@@ -38,7 +38,7 @@ defmodule AshEnterprise.Test.FieldExtension do
         group: :field,
         order: 20,
         path: "/field/teams",
-        ui: AshEnterpriseWeb.Test.FieldTeamUI,
+        ui: AshEnterpriseWeb.A2ui.TeamUI,
         resource: AshEnterprise.Accounts.Team,
         context: :team,
         record_match: [is_default: true],

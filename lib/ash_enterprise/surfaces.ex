@@ -58,9 +58,9 @@ defmodule AshEnterprise.Surfaces do
 
   alias AshEnterprise.Agents.{Console, MorningBrief}
   alias AshEnterprise.Bpmn.HumanTask
+  alias AshEnterprise.Flags
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterprise.Flags
   alias AshEnterprise.Surfaces.{Doors, Extensions, Surface}
   alias AshEnterpriseWeb.A2ui
   alias AshEnterpriseWeb.A2uiLive

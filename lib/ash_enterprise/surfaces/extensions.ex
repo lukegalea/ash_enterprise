@@ -76,9 +76,9 @@ defmodule AshEnterprise.Surfaces.Extensions do
     }
   end
 
-  defp optional(module, callback, default),
-    do:
-      if(function_exported?(module, callback, 0), do: apply(module, callback, []), else: default)
+  defp optional(module, callback, default) do
+    if function_exported?(module, callback, 0), do: apply(module, callback, []), else: default
+  end
 
   defp skin!(_module, nil), do: nil
 
@@ -132,9 +132,9 @@ defmodule AshEnterprise.Surfaces.Extensions do
   """
   @spec validate!([t()], map()) :: :ok
   def validate!(extensions, built_in) do
-    Enum.reduce(extensions, built_in, fn extension, taken ->
-      add!(extension, taken, built_in.flags)
-    end)
+    for extension <- extensions, reduce: built_in do
+      taken -> add!(extension, taken, built_in.flags)
+    end
 
     :ok
   end
@@ -143,21 +143,7 @@ defmodule AshEnterprise.Surfaces.Extensions do
     menus = taken.menus ++ extension.menus
     refuse_repeats!(module, "menu", Keyword.keys(taken.menus), Keyword.keys(extension.menus))
 
-    for group <- extension.groups do
-      unless match?(%{key: _, label: _, menu: _, blurb: _}, group),
-        do:
-          refuse!(
-            module,
-            "declares the group #{inspect(group)}, which lacks a key, label, menu or blurb"
-          )
-
-      unless Keyword.has_key?(menus, group.menu),
-        do:
-          refuse!(
-            module,
-            "puts the group #{inspect(group.key)} in #{inspect(group.menu)}, which is no menu"
-          )
-    end
+    for group <- extension.groups, do: refuse_group!(module, group, menus)
 
     own_groups = Enum.map(extension.groups, & &1.key)
     refuse_repeats!(module, "group", Enum.map(taken.groups, & &1.key), own_groups)
@@ -185,33 +171,43 @@ defmodule AshEnterprise.Surfaces.Extensions do
     }
   end
 
-  defp refuse_surface!(module, %Surface{key: key} = surface, own_groups, flags) do
-    problem =
-      cond do
-        surface.group not in own_groups ->
-          "is in the group #{inspect(surface.group)}; an extension's surfaces sit in its own groups"
-
-        not (is_binary(surface.path) and surface.path =~ ~r"\A(/[a-z0-9][a-z0-9_-]*)+\z") ->
-          "has the path #{inspect(surface.path)}; use a literal path such as /field/visits"
-
-        surface.flag && surface.flag not in flags ->
-          "is behind the flag #{inspect(surface.flag)}, which AshEnterprise.Flags.Catalogue does not declare"
-
-        surface.journey ->
-          "names a journey; a guide is derived from an approved journey, never declared"
-
-        surface.ui && is_nil(surface.resource) ->
-          "has a UI and no resource; name the resource the UI is over"
-
-        surface.acp[:verbs] ->
-          "declares ACP verbs; an extension's surface opens by its command and acts on its page"
-
-        true ->
-          nil
-      end
-
-    if problem, do: refuse!(module, "the surface #{inspect(key)} #{problem}")
+  defp refuse_group!(module, %{key: key, label: _, menu: menu, blurb: _}, menus) do
+    refuse_if(
+      not Keyword.has_key?(menus, menu),
+      module,
+      "puts the group #{inspect(key)} in #{inspect(menu)}, which is no menu"
+    )
   end
+
+  defp refuse_group!(module, group, _menus) do
+    refuse!(
+      module,
+      "declares the group #{inspect(group)}, which lacks a key, label, menu or blurb"
+    )
+  end
+
+  defp refuse_surface!(module, %Surface{} = surface, own_groups, flags) do
+    %Surface{group: group, path: path, flag: flag} = surface
+
+    for {refused?, problem} <- [
+          {group not in own_groups,
+           "is in the group #{inspect(group)}; an extension's surfaces sit in its own groups"},
+          {not literal?(path),
+           "has the path #{inspect(path)}; use a literal path such as /field/visits"},
+          {flag != nil and flag not in flags,
+           "is behind the flag #{inspect(flag)}, which AshEnterprise.Flags.Catalogue does not declare"},
+          {surface.journey != nil,
+           "names a journey; a guide is derived from an approved journey, never declared"},
+          {surface.ui != nil and surface.resource == nil,
+           "has a UI and no resource; name the resource the UI is over"},
+          {surface.acp[:verbs] != nil,
+           "declares ACP verbs; an extension's surface opens by its command and acts on its page"}
+        ] do
+      refuse_if(refused?, module, "the surface #{inspect(surface.key)} #{problem}")
+    end
+  end
+
+  defp literal?(path), do: is_binary(path) and path =~ ~r"\A(/[a-z0-9][a-z0-9_-]*)+\z"
 
   # Surfaces are also found by a name somebody typed, in which case and separators do not count.
   defp names(surfaces),
@@ -248,16 +244,19 @@ defmodule AshEnterprise.Surfaces.Extensions do
     refuse_repeats!(module, "command", taken, words)
 
     for word <- words do
-      if hd(String.split(word, " ")) in @verbs,
-        do:
-          refuse!(module, "declares the command #{inspect(word)}, which starts with an ACP verb")
+      refuse_if(
+        hd(String.split(word, " ")) in @verbs,
+        module,
+        "declares the command #{inspect(word)}, which starts with an ACP verb"
+      )
 
-      if prefix = Enum.find(taken, &String.starts_with?(word, &1 <> " ")),
-        do:
-          refuse!(
-            module,
-            "declares the command #{inspect(word)}, which the command #{inspect(prefix)} already answers"
-          )
+      continued = Enum.find(taken, &String.starts_with?(word, &1 <> " "))
+
+      refuse_if(
+        continued != nil,
+        module,
+        "declares the command #{inspect(word)}, which the command #{inspect(continued)} already answers"
+      )
     end
   end
 
@@ -287,19 +286,17 @@ defmodule AshEnterprise.Surfaces.Extensions do
           do: {route, live}
 
     for {module, surfaces} <- extensions, surface <- surfaces, {route, live} <- built_in do
-      if serves?(route, surface.path),
-        do:
-          refuse!(
-            module,
-            "the surface #{inspect(surface.key)} is at #{surface.path}, which the route #{route.path} serves"
-          )
+      refuse_if(
+        serves?(route, surface.path),
+        module,
+        "the surface #{inspect(surface.key)} is at #{surface.path}, which the route #{route.path} serves"
+      )
 
-      if live == surface.live,
-        do:
-          refuse!(
-            module,
-            "the surface #{inspect(surface.key)} is #{inspect(live)}, which the route #{route.path} serves"
-          )
+      refuse_if(
+        live == surface.live,
+        module,
+        "the surface #{inspect(surface.key)} is #{inspect(live)}, which the route #{route.path} serves"
+      )
     end
 
     :ok
@@ -327,6 +324,9 @@ defmodule AshEnterprise.Surfaces.Extensions do
 
   defp format({callback, arity}), do: "#{callback}/#{arity}"
   defp or_list(words), do: Enum.map_join(words, " or ", &inspect/1)
+
+  defp refuse_if(true, module, problem), do: refuse!(module, problem)
+  defp refuse_if(false, _module, _problem), do: :ok
 
   @spec refuse!(module(), String.t()) :: no_return()
   defp refuse!(module, problem),

@@ -100,6 +100,31 @@ defmodule AshEnterpriseWeb.E2E.SurfaceExtensionSkinTest do
     assert %{"skin" => "field", "theme" => "light", "stored" => nil} = page(conn)
   end
 
+  test "the skin's default theme is there before the page has a body, and nothing else was", %{
+    conn: conn
+  } do
+    # Every theme <html> is given, with whether the page had a body or had painted by then.
+    {:ok, _} =
+      PlaywrightEx.BrowserContext.add_init_script(conn.context_id,
+        source: """
+        window.__themes = []
+        new MutationObserver(() => window.__themes.push({
+          theme: document.documentElement.getAttribute("data-theme"),
+          body: document.body !== null,
+          painted: performance.getEntriesByType("paint").length > 0
+        })).observe(document, {subtree: true, attributes: true, attributeFilter: ["data-theme"]})
+        """,
+        timeout: 5_000
+      )
+
+    for {path, theme} <- [{"/field/board", "light"}, {"/app", "dark"}] do
+      conn = conn |> visit(path) |> assert_connected()
+
+      assert eval_js(conn, "window.__themes") ==
+               [%{"theme" => theme, "body" => false, "painted" => false}]
+    end
+  end
+
   test "a person's own choice wins over the skin's default, and clearing it restores it",
        %{conn: conn} do
     conn = conn |> visit("/app") |> assert_connected()

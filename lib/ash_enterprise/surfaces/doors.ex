@@ -125,9 +125,9 @@ defmodule AshEnterprise.Surfaces.Doors do
     false
   end
 
-  # Built at runtime from the attribute, so that a build with no extension is not told
-  # its empty map has no doors.
-  defp owner(door), do: Map.get(owners(), door)
+  # `[]` rather than `Map.get/2`, which warns in a build with no extension that an empty
+  # map has no doors.
+  defp owner(door), do: owners()[door]
   defp owners, do: @owners
 
   @typedoc "What a closed door does: a redirect to the launcher with a message, or no route at all."

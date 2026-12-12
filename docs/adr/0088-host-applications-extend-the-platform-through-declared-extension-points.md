@@ -1,7 +1,9 @@
 # ADR 0088 — Host applications extend the platform through declared extension points
 
-- **Status:** accepted (2026-12-04); built in part (2026-12-12): surfaces, groups, menus and doors, with a skin, see
-  [the amendment](#amendment-2026-12-12-surfaces-groups-menus-doors-and-a-skin). No other registry is converted
+- **Status:** accepted (2026-12-04); built in part (2026-12-12): surfaces and doors
+- **Amendment 2026-12-12:** the surface registry is converted, its groups, menus and doors with it, and an extension
+  may name a skin. See [the amendment](#amendment-2026-12-12-surfaces-groups-menus-doors-and-a-skin). No other
+  registry is converted.
 - **Date:** 2026-12-04
 - **Related:** [ADR 0070](0070-upstream-first-placement.md) (upstream-first placement),
   [ADR 0085](0085-the-domain-map-is-generated.md) (the domain map is generated),

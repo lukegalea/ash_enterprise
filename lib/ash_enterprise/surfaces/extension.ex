@@ -120,7 +120,7 @@ defmodule AshEnterprise.Surfaces.Extension do
   root layout then sets `data-skin` on `<html>`, on this extension's pages only, so the
   application's stylesheet can re-declare the tokens of `assets/css/neobrutalism.css`:
 
-      [data-skin="field"][data-theme="light"] { --background: ...; }
+      :root[data-skin="field"][data-theme="light"] { --background: ...; }
 
   Entering or leaving the extension's pages is a full page load, because they are a
   live session of their own, so the attribute is never left behind. A person's own
