@@ -89,7 +89,7 @@ step acceptance-sdlc mix ash_acceptance.export --sdlc --check
 step roadmap mix ash_enterprise.roadmap --check
 step api-contract mix ash_enterprise.api.contract --check --base origin/main
 step data-inventory mix ash_enterprise.data_inventory --check
-step ontology mix ash_enterprise.ontology.overlay --check
+step ontology mix ash_ontology.overlay --check
 step domain-map mix ash_agent.domain_map --check
 step sobelow mix sobelow --config --skip --exit
 step hex.audit mix hex.audit
