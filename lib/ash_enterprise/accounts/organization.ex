@@ -175,6 +175,13 @@ defmodule AshEnterprise.Accounts.Organization do
       authorize_if AshEnterprise.Security.Checks.OwnOrganization
       authorize_if AshEnterprise.Security.Checks.PostureOperator
     end
+
+    # And every way to an existing row reaches one's own organization, for the same
+    # reason. The operator's check answers for the posture action alone.
+    policy action_type([:read, :update, :destroy]) do
+      authorize_if AshEnterprise.Security.Checks.OwnTenantRow
+      authorize_if AshEnterprise.Security.Checks.PostureOperator
+    end
   end
 
   code_interface do
