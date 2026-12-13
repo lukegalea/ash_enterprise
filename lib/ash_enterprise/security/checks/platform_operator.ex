@@ -1,13 +1,12 @@
 defmodule AshEnterprise.Security.Checks.PlatformOperator do
   @moduledoc """
-  True when the actor is the platform operator, as `AshEnterprise.Execution.Authority`
-  names one: an active person holding `write` at `:global` on one of the operator-only
-  resources, the grant `mix ash_enterprise.platform.grant_operator` makes.
+  The actor is the platform operator: who `AshEnterprise.Execution.Authority` names as one
+  (`c:AshAgent.Approval.Authority.operator?/1`), and nobody else. A system actor and an
+  automation principal are not.
 
-  For rows that belong to the platform rather than to any tenant, such as the sign-in
-  record (`AshEnterprise.Security.AuthenticationEvent`). A simple check: the answer does
-  not depend on the record, and it never queries, because the operator's grants are
-  already on the actor's precomputed `AshEnterprise.Security.ActorContext`.
+  For a resource whose rows are nobody else's to read and which no grant opens
+  (`AshEnterprise.Accounts.PlacementUnit`). Never queries: the operator's grants are on the
+  actor's precomputed context.
   """
 
   use Ash.Policy.SimpleCheck
@@ -15,7 +14,7 @@ defmodule AshEnterprise.Security.Checks.PlatformOperator do
   alias AshEnterprise.Execution.Authority
 
   @impl true
-  def describe(_opts), do: "actor is the platform operator"
+  def describe(_opts), do: "the actor is the platform operator"
 
   @impl true
   def match?(actor, _context, _opts), do: Authority.operator?(actor)
