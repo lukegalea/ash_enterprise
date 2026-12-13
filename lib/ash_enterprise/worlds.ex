@@ -26,7 +26,7 @@ defmodule AshEnterprise.Worlds do
         {AshEnterprise.Planning.Candidate, [:run]}
       ]
 
-  A read of any other resource in a world raises `NotInWorld`, which the page shows as a
+  A read of any other resource in a world raises `WorldMismatch`, which the page shows as a
   world that could not be read, with no records. That covers what is reached through a
   relationship, a count or a filter too. An empty table is not the answer, because it
   reads as "this plan has none".
@@ -61,7 +61,7 @@ defmodule AshEnterprise.Worlds do
 
   alias AshEnterprise.Planning.{Candidate, Run}
 
-  defmodule NotInWorld do
+  defmodule WorldMismatch do
     @moduledoc "A read or an action that is not of the world it was asked for in."
     defexception [:message]
   end
@@ -145,7 +145,7 @@ defmodule AshEnterprise.Worlds do
         )
 
       nil ->
-        raise NotInWorld, "#{inspect(resource)} has no rows of a world (:world_resources)"
+        raise WorldMismatch, "#{inspect(resource)} has no rows of a world (:world_resources)"
     end
   end
 
@@ -163,7 +163,7 @@ defmodule AshEnterprise.Worlds do
     action = Keyword.fetch!(opts, :action)
 
     if action not in Map.get(@actions, resource, []) do
-      raise NotInWorld, "#{inspect(resource)}.#{action} is not made for a world"
+      raise WorldMismatch, "#{inspect(resource)}.#{action} is not made for a world"
     end
 
     readable!(world, opts)
@@ -172,7 +172,7 @@ defmodule AshEnterprise.Worlds do
 
   defp readable!(world, opts) do
     if Keyword.get(opts, :actor) == nil or not Ash.exists?(runs(world, opts)) do
-      raise NotInWorld, "no run of it that the person can read"
+      raise WorldMismatch, "no run of it that the person can read"
     end
   end
 end

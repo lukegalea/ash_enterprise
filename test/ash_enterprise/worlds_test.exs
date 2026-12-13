@@ -200,7 +200,7 @@ defmodule AshEnterprise.WorldsTest do
       assert length(others) > 100
 
       for resource <- others do
-        assert_raise Worlds.NotInWorld, fn ->
+        assert_raise Worlds.WorldMismatch, fn ->
           Worlds.prepare_query(Ash.Query.new(resource), world.value)
         end
       end
@@ -355,7 +355,7 @@ defmodule AshEnterprise.WorldsTest do
     end
 
     test "nobody signed in reads nothing", ctx do
-      assert_raise Worlds.NotInWorld, fn ->
+      assert_raise Worlds.WorldMismatch, fn ->
         Worlds.read_options({:plan, "winter"}, tenant: ctx.w.admin.tenant)
       end
     end
@@ -414,7 +414,7 @@ defmodule AshEnterprise.WorldsTest do
       for resource <- [Run, Candidate, CheckResult, Task],
           %{name: action} <- Ash.Resource.Info.actions(resource),
           action not in Map.get(Worlds.actions(), resource, []) do
-        assert_raise Worlds.NotInWorld, fn ->
+        assert_raise Worlds.WorldMismatch, fn ->
           Worlds.action_context(
             {:plan, "winter"},
             [resource: resource, action: action] ++ opts
@@ -434,7 +434,7 @@ defmodule AshEnterprise.WorldsTest do
             {{:plan, "never-was"}, opts},
             {{:plan, "winter"}, Keyword.delete(opts, :actor)}
           ] do
-        assert_raise Worlds.NotInWorld, fn -> Worlds.action_context(world, made ++ opts) end
+        assert_raise Worlds.WorldMismatch, fn -> Worlds.action_context(world, made ++ opts) end
       end
     end
 
