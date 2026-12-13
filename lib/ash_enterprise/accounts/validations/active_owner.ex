@@ -3,13 +3,13 @@ defmodule AshEnterprise.Accounts.Validations.ActiveOwner do
   The user a record is being issued to must exist and be `:active`.
 
   One who is not in the actor's organization is not looked at: the base refuses them as it
-  refuses nobody's id (`AshEnterprise.Platform.Changes.OwnTenantReferences`), and whether
+  refuses nobody's id (`AshPlatform.Changes.OwnTenantReferences`), and whether
   they are active is not the actor's to learn.
   """
   use Ash.Resource.Validation
 
   alias AshEnterprise.Accounts.User
-  alias AshEnterprise.Platform.Changes.OwnTenantReferences
+  alias AshPlatform.Changes.OwnTenantReferences
 
   @impl true
   def validate(changeset, _opts, context) do
