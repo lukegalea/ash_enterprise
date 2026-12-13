@@ -180,6 +180,17 @@ defmodule AshEnterprise.Execution.DelegationTest do
           as(nurse)
         )
 
+      # The file was put under another scope since: its parent's is still the child's.
+      other =
+        Erasure.ensure_scope!(
+          :data_subject,
+          "clinician:#{Ash.UUID.generate()}",
+          %{label: "Clinician"},
+          actor: SystemActor.system()
+        )
+
+      Ash.Seed.update!(file, %{erasure_scope_id: other.id}, tenant: nurse.tenant)
+
       {_call, child} = delegated!(run)
       assert child.erasure_scope_id == scope.id
       assert {child.subject_type, child.subject_id} == {run.subject_type, run.subject_id}
@@ -537,6 +548,10 @@ defmodule AshEnterprise.Execution.DelegationTest do
       refute asks.(agent, :delegate, nil)
       refute asks.(clinic.nurse.actor, :delegate, clinic.tenant)
       refute asks.(SystemActor.oban(), :delegate, clinic.tenant)
+
+      context = Security.ActorContext.for_actor(agent)
+      system = Security.ActorContext.attach(agent, %{context | system?: true})
+      refute asks.(system, :delegate, clinic.tenant)
 
       for action <- [:start, :read, :request_cancel, :extend, :hold_grant, :settle_grant],
           do: refute(asks.(agent, action, clinic.tenant))
