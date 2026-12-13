@@ -25,8 +25,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
   candidates, and Apply is not offered, since a scenario is never applied (ADR 0080). "Plan a
   scenario from here" asks for a plan under a new one, which the solver then works on. The
   run says which run and scenario it is a copy of, and how far it has got: `standing` in a
-  word in the table and in a sentence in its detail, beside the reason when it was not solved.
-  The page does not follow a solve, so it says to reload. On the live page both kinds are
+  word, beside why its solve ended. The page does not follow a solve, so it says to reload. On the live page both kinds are
   listed, told apart by the World column.
 
   Known Atlas gap: the per-CheckResult breakdown (checker verdict vs
@@ -65,7 +64,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
       empty_state title: "No candidate plans",
                   message:
-                    "A plan appears here once its run is solved and checked. The runs below say how far each has got."
+                    "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
     end
 
     query :runs do
@@ -240,12 +239,12 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
     field :standing do
       label "Standing"
 
-      badge_text waiting: "Waiting for the solver. Reload the page to see how far it has got.",
-                 needs_input:
-                   "Not solved: an input is missing. The unresolved inputs below say which.",
-                 solving: "The solver is working on it. Reload the page to see how it ended.",
+      # A badge does not wrap, and a phone has room for about 28 characters.
+      badge_text waiting: "Waiting for the solver",
+                 needs_input: "An input is missing",
+                 solving: "Being solved",
                  solved: "Solved",
-                 no_plan: "Solved: no plan fits these inputs.",
+                 no_plan: "No plan fits",
                  not_solved: "Not solved",
                  cancelled: "Cancelled"
 
@@ -259,29 +258,25 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     field :forked_from_run_id do
       label "Copy of run"
-      empty_text "Not a copy"
     end
 
     field :forked_from_scenario_ref do
       label "Copied from scenario"
-      empty_text "None: not a copy, or a copy of a live run"
     end
 
     field :outcome_reason do
-      label "Why not solved"
-      empty_text "No reason recorded"
+      label "Why it ended"
 
-      badge_text model_missing: "This server has no file for the model it needs.",
-                 resource_governor_unavailable:
-                   "This server has no prlimit, and nothing is solved without its limits.",
-                 memory_limit: "It needed more memory than it may use.",
-                 backend_error: "The solver stopped with an error, or this server has none.",
-                 time_limit: "It ran out of time.",
-                 solution_timeout: "It ran out of time.",
-                 fzn_timeout: "It ran out of time.",
-                 lease_lost: "The server stopped while it was being solved.",
-                 orphan_swept: "The server stopped while it was being solved.",
-                 heavy_solve_busy: "The solver was busy."
+      badge_text model_missing: "No model file on this server",
+                 resource_governor_unavailable: "No prlimit on this server",
+                 memory_limit: "Out of memory",
+                 backend_error: "Solver failed or is missing",
+                 time_limit: "Out of time",
+                 solution_timeout: "Out of time",
+                 fzn_timeout: "Out of time",
+                 lease_lost: "The server stopped",
+                 orphan_swept: "The server stopped",
+                 heavy_solve_busy: "The solver was busy"
     end
 
     field :snapshot_digest do

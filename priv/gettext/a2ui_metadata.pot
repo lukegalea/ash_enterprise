@@ -16,7 +16,7 @@ msgid "A paused agent run would be listed here."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got."
+msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
@@ -216,6 +216,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "All"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "An input is missing"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
@@ -501,6 +505,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgid "Before"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Being solved"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -1912,14 +1920,6 @@ msgstr ""
 msgid "Issued by"
 msgstr ""
 
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "It needed more memory than it may use."
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "It ran out of time."
-msgstr ""
-
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Item"
 msgstr ""
@@ -2355,16 +2355,24 @@ msgid "No deliveries"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No model file on this server"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:standing"
 msgid "No plan"
 msgstr ""
 
-#: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
-msgid "No questions await confirmation"
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No plan fits"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "No reason recorded"
+msgid "No prlimit on this server"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
+msgid "No questions await confirmation"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -2385,14 +2393,6 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:optimality"
 msgid "None"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "None: not a copy, or a copy of a live run"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "Not a copy"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
@@ -2416,10 +2416,6 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:standing"
 msgid "Not solved"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "Not solved: an input is missing. The unresolved inputs below say which."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
@@ -2601,6 +2597,14 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 msgid "Oscal uuid"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Out of memory"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Out of time"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
@@ -3719,7 +3723,7 @@ msgid "Solved"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "Solved: no plan fits these inputs."
+msgid "Solver failed or is missing"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -4041,27 +4045,11 @@ msgid "The run's process, with a marker on each step it is on now."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "The server stopped while it was being solved."
+msgid "The server stopped"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "The solver is working on it. Reload the page to see how it ended."
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "The solver stopped with an error, or this server has none."
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "The solver was busy."
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "This server has no file for the model it needs."
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "This server has no prlimit, and nothing is solved without its limits."
+msgid "The solver was busy"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -4282,7 +4270,7 @@ msgid "Waiting"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "Waiting for the solver. Reload the page to see how far it has got."
+msgid "Waiting for the solver"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
@@ -4412,6 +4400,10 @@ msgstr ""
 msgid "Why it did not land"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Why it ended"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgid "Why it failed"
 msgstr ""
@@ -4426,10 +4418,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 msgid "Why it was asked"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-msgid "Why not solved"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
