@@ -1636,6 +1636,10 @@
           "definition": "A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased."
         },
         {
+          "term": "scheduled run",
+          "definition": "A run the weekly schedule made, at Monday's cutoff: at most one per organization, question and week, and no week is made up once it has passed."
+        },
+        {
           "term": "abstention",
           "definition": "A typed reason a run has no result \u2014 never zero, never a missing row."
         },
