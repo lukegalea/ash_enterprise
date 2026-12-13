@@ -353,7 +353,12 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
 
         [baseline, ours, theirs] =
           for tenant <- [ctx.platform, ctx.ours.tenant, ctx.theirs.tenant] do
-            create!(definition, :create, %{key: key, name: key}, system(tenant)).id
+            create!(
+              definition,
+              :create,
+              %{key: key, name: key, xml: "<definitions/>"},
+              system(tenant)
+            ).id
           end
 
         for {resource, column} <- referring do
