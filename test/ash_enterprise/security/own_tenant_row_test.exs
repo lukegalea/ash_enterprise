@@ -12,6 +12,7 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
   alias AshEnterprise.Accounts.{Organization, User}
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security.ActorContext
+  alias AshEnterprise.Security.Checks.OwnTenantRow
   alias AshEnterprise.Surfaces.Records
   alias AshEnterprise.SystemOne.Fact
   alias AshEnterprise.Test.JudgedFacts
@@ -61,6 +62,25 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
       authorize?: false
     )
     |> Ash.create!()
+  end
+
+  # Ash authorizes a call when every policy that applies does, so a policy that applies
+  # where the inherited union does not would authorize on its own.
+  test "the check stands beside the grant union and never in its place" do
+    alias AshPlatform.Security.Checks.GrantReach
+
+    beside =
+      for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
+          resource <- Ash.Domain.Info.resources(domain),
+          policies = Ash.Policy.Info.policies(resource),
+          Enum.any?(policies, &names?(&1.condition, GrantReach)),
+          policy <- policies,
+          names?(policy.policies, OwnTenantRow),
+          do: {resource, names?(policy.condition, GrantReach)}
+
+    assert {User, true} in beside
+    assert {Organization, true} in beside
+    assert Enum.reject(beside, &elem(&1, 1)) == []
   end
 
   describe "people" do
@@ -174,6 +194,17 @@ defmodule AshEnterprise.Security.OwnTenantRowTest do
       assert ours.id in ids
       refute theirs.id in ids
     end
+  end
+
+  # Whether a policy's conditions, or its checks, include `check`.
+  defp names?(checks, check) do
+    checks
+    |> List.wrap()
+    |> Enum.any?(fn
+      {module, _opts} -> module == check
+      %{check_module: module} -> module == check
+      _other -> false
+    end)
   end
 
   # A fact under `scope`, whose admission nobody recorded.

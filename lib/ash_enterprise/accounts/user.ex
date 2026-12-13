@@ -514,8 +514,13 @@ defmodule AshEnterprise.Accounts.User do
   policies do
     # A user carries no `organization_id`, so a `:global` grant on users alone would reach
     # every tenant's people. Beside the grant union: the person is in the actor's tenant.
-    # Sign-in and system actors never reach it; their bypasses are declared first.
-    policy action_type([:read, :update, :destroy]) do
+    # Sign-in and system actors never reach it; their bypasses are declared first. Where
+    # the union does not apply (`GrantReach`: an automation principal moving a person)
+    # neither does this, or it would be the only policy left and would authorize it.
+    policy [
+      AshPlatform.Security.Checks.GrantReach,
+      action_type([:read, :update, :destroy])
+    ] do
       authorize_if AshEnterprise.Security.Checks.OwnTenantRow
     end
   end

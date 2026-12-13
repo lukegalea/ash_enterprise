@@ -30,6 +30,10 @@ defmodule AshEnterprise.Security.Checks.OwnTenantRow do
   layer's tenancy and takes nothing from any grant within the tenant. System actors never
   reach it, because their bypass comes first. An actor with no tenant reaches no row.
 
+  It never grants. A policy that applies alone authorizes by itself, so this one applies
+  only where a policy that asks for a grant, or for a person, does: on a resource with the
+  inherited union, its condition includes `AshPlatform.Security.Checks.GrantReach`.
+
   ## Never queries
 
   The tenant is on the actor's precomputed context. What ties a row to it is part of the
