@@ -4,9 +4,10 @@ defmodule AshEnterprise.Platform.DemoTenant do
 
   The demo fills a tenant with a business-unit tree, people, a synthetic clinic, the licence
   reader's versions compared on the same cases (`AshEnterprise.Credentialing.ComparisonDemoData`),
-  a forecast question with its weekly runs and an MDM walk-through. Run against a database that already holds real tenants, that must change
-  nothing of theirs. So the demo never picks a tenant: it owns a dedicated one, named by
-  a fixed slug (`slug/0`, the organization's `unique_name`).
+  a forecast question with its weekly runs and an MDM walk-through. Run against a database
+  that already holds real tenants, that must change nothing of theirs. So the demo never picks
+  a tenant: it owns a dedicated one, named by a fixed slug (`slug/0`, the organization's
+  `unique_name`).
 
     * `provision!/0` finds that organization or creates it (with an administrator,
       `admin_email/0`), and returns it. It never looks at another organization.
