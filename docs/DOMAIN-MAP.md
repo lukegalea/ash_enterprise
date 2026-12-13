@@ -44,7 +44,7 @@ flowchart LR
 
   subgraph platform["Platform"]
     ctx_platform["Platform"]
-    ctx_accounts["Accounts<br/>12 resources"]
+    ctx_accounts["Accounts<br/>13 resources"]
     ctx_security["Security<br/>11 resources"]
     ctx_flags["Flags<br/>1 resources"]
     ctx_audit["Audit<br/>6 resources"]
@@ -247,7 +247,7 @@ Identity: users, teams, from the published schema commons.
 | **business unit** | A node in the organizational hierarchy, and the unit of the Local and Deep access levels. |
 | **team** | A group of users; by type either a principal that can own records and hold roles, or a lightweight bucket for sharing. |
 
-**Resources** — 12 introspected
+**Resources** — 13 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -255,13 +255,14 @@ Identity: users, teams, from the published schema commons.
 | `AshEnterprise.Accounts.BusinessUnit` | — | 1 | 5 |
 | `AshEnterprise.Accounts.Offboarding` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Organization` | — | 0 | 2 |
+| `AshEnterprise.Accounts.PlacementUnit` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Position` | — | 0 | 2 |
 | `AshEnterprise.Accounts.ProjectedUser` | — | 0 | 5 |
 | `AshEnterprise.Accounts.SignInLockout` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Team` | — | 0 | 4 |
 | `AshEnterprise.Accounts.TeamMembership` | — | 0 | 0 |
 | `AshEnterprise.Accounts.Token` | — | 0 | 0 |
-| `AshEnterprise.Accounts.User` | — | 0 | 2 |
+| `AshEnterprise.Accounts.User` | — | 0 | 3 |
 | `AshEnterprise.Accounts.UserIdentity` | — | 0 | 0 |
 
 
@@ -1100,7 +1101,7 @@ Issued projections over recorded workflow history: a question declared once, a r
 | **spec** | The declared question: subject type, horizon and the minimum evidence below which the runner abstains. |
 | **case** | What a forecast counts: one piece of live work, followed through every instance that superseded another, from the first start. |
 | **comparable case** | A past case that was still open at the age an open case has now, and whose following horizon has closed: the only history that speaks to that case's odds. |
-| **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. |
+| **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. The weekly schedule issues one per organization, question and Monday. |
 | **abstention** | A typed reason a run has no result — never zero, never a missing row. |
 | **review** | What was later observed, attached to a run once its window closed; it never rewrites the run. |
 | **case forecast** | What a run says about one open case, for a reader who may read that case; a run with others says only that there are some. |

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:d20efaaad88e79cc614b64d8559ea798d37b4ae6a006093bf06bfed2acdb6802",
-  "digest": "sha256:ee612e92e637679cc0332f32b8c0c67dd944e3c89c06284a84de81839081d06f",
+  "manifest_digest": "sha256:9c848784bd7007650aac6d6cc428943ca4b3be9d9139d6e1e41e74d56e5d66ae",
+  "digest": "sha256:5c30548d91ab46caa3918a6fbf32e83367684fa3f67ff8b59be73b0cfa14dae3",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -1058,6 +1058,23 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Accounts.PlacementUnit",
+      "domain": "AshEnterprise.Accounts",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.Accounts.Position",
       "domain": "AshEnterprise.Accounts",
       "kind": "owned",
@@ -1623,6 +1640,12 @@
           "action_type": "read",
           "primary": false,
           "consequence": "read"
+        },
+        {
+          "name": "unplaced",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
         }
       ],
       "relationships": [
@@ -1645,6 +1668,11 @@
           "name": "manager",
           "type": "belongs_to",
           "destination": "AshEnterprise.Accounts.User"
+        },
+        {
+          "name": "placement_units",
+          "type": "has_many",
+          "destination": "AshEnterprise.Accounts.PlacementUnit"
         },
         {
           "name": "position",
