@@ -57,6 +57,14 @@ defmodule AshEnterprise.Execution.DelegationTest do
 
   @delegate "AshEnterprise.Execution.Run.delegate"
 
+  # Why a refused call was refused, in words: content, sealed with the call's arguments.
+  defp why(call) do
+    %{rejection_details: %{"errors" => errors}} =
+      Ash.load!(call(call), [:rejection_details], oban(call.organization_id))
+
+    Enum.map_join(errors, "; ", & &1["message"])
+  end
+
   # A clinic whose two agents run as the automation principal `name`.
   defp automated_clinic!(name) do
     clinic = clinic!()
@@ -223,8 +231,8 @@ defmodule AshEnterprise.Execution.DelegationTest do
       assert child == nil
       assert children(run) == []
       assert call.status == :failed
-      assert call.error_code =~ "no variables"
-      refute call.error_code =~ "Dana"
+      assert why(call) =~ "no variables"
+      refute why(call) =~ "Dana"
 
       # A person who starts the same agent gives them as before.
       assert {:ok, %{variables: %{"who" => "SYNTHETIC"}}} =
@@ -568,8 +576,37 @@ defmodule AshEnterprise.Execution.DelegationTest do
          %{nurse: nurse} do
       run = lead!(nurse)
       {call, nil} = delegated!(run, %{"tools" => ["clinic_note_record_screened"]})
-      assert call.error_code =~ "is not one of your tools"
+      assert why(call) =~ "is not one of your tools"
       assert children(run) == []
+    end
+
+    test "why it was refused is sealed with the call, and its code says only that it was",
+         %{nurse: nurse} do
+      run = lead!(nurse)
+      # A model can write anything where a tool's name goes.
+      name = "synthetic_dana_reyes_#{System.unique_integer([:positive])}"
+      {call, nil} = delegated!(run, %{"tools" => [name]})
+
+      assert {call.status, call.error_code} == {:failed, "delegation_refused"}
+
+      # Its requester and its model read it; the row and its audit events do not show it.
+      assert why(call) =~ name
+      script!([{:text, "SYNTHETIC: done"}])
+      flush_requests()
+      :completed = step!(run)
+      assert_received {:model_request, messages, _tools, _opts}
+      assert inspect(messages, limit: :infinity, printable_limit: :infinity) =~ name
+
+      for {table, key} <- [{"exec_invocations", "id"}, {"audit_events", "record_id"}] do
+        %{rows: rows} =
+          AshEnterprise.Repo.query!(
+            "SELECT to_jsonb(t)::text FROM #{table} t WHERE t.#{key}::text = $1",
+            [call.id]
+          )
+
+        assert rows != []
+        for [row] <- rows, do: refute(row =~ name)
+      end
     end
 
     test "a child cannot delegate further unless its agent only coordinates", %{nurse: nurse} do
