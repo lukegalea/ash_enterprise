@@ -461,7 +461,7 @@ defmodule AshEnterprise.MixProject do
       # whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "dbf57b078ac587fcda612a1a943690a775b46d43",
+       ref: "6e20cb9537f0f673b7b024e3f2724867a2006476",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------

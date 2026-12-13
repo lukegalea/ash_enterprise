@@ -15,8 +15,8 @@ defmodule AshEnterprise.Security.Validations.BreakGlassTerms do
   use Ash.Resource.Validation
 
   alias AshEnterprise.Accounts.User
-  alias AshPlatform.Changes.OwnTenantReferences
   alias AshEnterprise.Security.BreakGlassSession
+  alias AshPlatform.Changes.OwnTenantReferences
 
   @impl true
   def validate(changeset, _opts, context) do
