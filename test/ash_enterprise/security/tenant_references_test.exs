@@ -1,7 +1,7 @@
 defmodule AshEnterprise.Security.TenantReferencesTest do
   @moduledoc """
   A person refers only to rows of their own organization
-  (`AshEnterprise.Platform.Changes.OwnTenantReferences`): an administrator, whose grants are
+  (`AshPlatform.Changes.OwnTenantReferences`): an administrator, whose grants are
   `:global`, writes through the ordinary authorized action and names a row of another
   organization, which is refused in the words an id that is nobody's gets.
 
@@ -16,7 +16,6 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
   alias Ash.Resource.Info
 
   alias AshEnterprise.Accounts.{
-    ApiKey,
     BusinessUnit,
     Position,
     Team,
@@ -39,6 +38,8 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     UserRole
   }
 
+  alias AshEnterprise.Process.Resolver
+  alias AshPlatform.Changes.OwnTenantReferences
   alias AshPlatform.Security.ActionReach
 
   setup do
@@ -172,12 +173,10 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     scope = %{scoping_business_unit_id: ours.unit.id}
     role = Map.merge(scope, %{user_id: ours.colleague.id, role_id: ours.role.id})
     share = %{principal_type: :user, resource_name: inspect(Team), rights_mask: 1}
-    key = %{name: "key", expires_at: DateTime.add(DateTime.utc_now(), 5, :day)}
     glass = %{reason: "Looking into a report", duration_minutes: 30}
     identity = %{strategy: "oidc", oauth_tokens: %{}}
 
     [
-      {:user_id, ApiKey, :issue, key, & &1.colleague.id},
       {:user_id, UserIdentity, :upsert,
        Map.put(identity, :user_info, %{"sub" => Ash.UUID.generate()}), & &1.colleague.id},
       {:subject_id, BreakGlassSession, :open, Map.put(glass, :approver_id, person(ours.unit).id),
@@ -252,23 +251,29 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
 
     test "to a person whose own state an action looks at says nothing of it", ctx do
       inactive = ctx.theirs.unit |> person() |> deactivate!()
+      approver = person(ctx.ours.unit)
 
-      issue = fn id ->
-        ApiKey
+      open = fn id ->
+        BreakGlassSession
         |> Ash.Changeset.for_create(
-          :issue,
-          %{user_id: id, name: "key", expires_at: DateTime.add(DateTime.utc_now(), 5, :day)},
+          :open,
+          %{
+            subject_id: id,
+            approver_id: approver.id,
+            reason: "Looking into a report",
+            duration_minutes: 30
+          },
           as(ctx.ours)
         )
         |> Ash.create()
         |> refusal()
       end
 
-      assert [{_, :user_id, "does not exist"}] = refused = issue.(inactive.id)
-      assert refused == issue.(ctx.theirs.user.id)
+      assert [{_, :subject_id, "does not exist"}] = refused = open.(inactive.id)
+      assert refused == open.(ctx.theirs.user.id)
 
-      assert [{_, :user_id, "must be an active user"}] =
-               issue.(deactivate!(ctx.ours.colleague).id)
+      assert [{_, :subject_id, "must be an active user"}] =
+               open.(deactivate!(ctx.ours.colleague).id)
     end
 
     test "that leaves a scope out borrows none from the other organization", ctx do
@@ -327,6 +332,55 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
                  return_errors?: true
                )
     end
+  end
+
+  # Every tenant runs the platform organization's process and decision definitions.
+  describe "a definition" do
+    setup do
+      platform = Seeder.seed_platform_organization()
+      Resolver.forget_platform_tenant()
+      on_exit(&Resolver.forget_platform_tenant/0)
+      %{platform: platform.id}
+    end
+
+    test "of the platform organization is everybody's, another organization's is not", ctx do
+      for definition <- [AshEnterprise.Bpmn.Definition, AshEnterprise.Decisions.Definition] do
+        referring =
+          for resource <- platform_resources(),
+              {column, ^definition} <- TenantReferences.references(resource),
+              do: {resource, column}
+
+        assert referring != []
+
+        key = "shared-#{System.unique_integer([:positive])}"
+
+        [baseline, ours, theirs] =
+          for tenant <- [ctx.platform, ctx.ours.tenant, ctx.theirs.tenant] do
+            create!(
+              definition,
+              :create,
+              %{key: key, name: key, xml: "<definitions/>"},
+              system(tenant)
+            ).id
+          end
+
+        for {resource, column} <- referring do
+          refers? = fn id ->
+            resource
+            |> Ash.Changeset.new()
+            |> Ash.Changeset.set_tenant(ctx.ours.tenant)
+            |> Ash.Changeset.force_change_attribute(column, id)
+            |> OwnTenantReferences.refers_within_tenant?(column, ctx.ours.admin)
+          end
+
+          assert Enum.map([baseline, ours, theirs, Ash.UUID.generate()], refers?) ==
+                   [true, true, false, false],
+                 "#{inspect(resource)}.#{column}"
+        end
+      end
+    end
+
+    defp system(tenant), do: [actor: SystemActor.process(), tenant: tenant]
   end
 
   describe "a document in the evidence store" do
@@ -506,7 +560,7 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
     carrying = fn resource ->
       Enum.any?(
         Info.changes(resource),
-        &match?(%{change: {AshEnterprise.Platform.Changes.OwnTenantReferences, _}}, &1)
+        &match?(%{change: {OwnTenantReferences, _}}, &1)
       )
     end
 
@@ -526,7 +580,9 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
   defp platform_resources do
     for domain <- Application.fetch_env!(:ash_enterprise, :ash_domains),
         resource <- Ash.Domain.Info.resources(domain),
-        TenantReferences in Spark.extensions(resource),
+        AshPlatform.SystemAttributes in Spark.extensions(resource),
+        # It writes no row: each write is an action of its source, which carries the check.
+        AshStrangler.Facade not in Spark.extensions(resource),
         uniq: true,
         do: resource
   end

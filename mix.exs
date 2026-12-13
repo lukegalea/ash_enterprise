@@ -456,11 +456,12 @@ defmodule AshEnterprise.MixProject do
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Pinned by ref — publish to Hex, then bump. The ref is the merge of
-      # lukegalea/ash_compliance#63, which adds `AshCompliance.ReadScope`, the question
-      # `AshEnterprise.Compliance.ReadScope` answers.
+      # lukegalea/ash_compliance#65: the ruleset editor takes its organization from the
+      # host, and `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
+      # whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "28a44176f7230ef8b87e88351df9a20fec0e8fe3",
+       ref: "6e20cb9537f0f673b7b024e3f2724867a2006476",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
@@ -546,8 +547,8 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#69: bounded delegation
-      # (`AshAgent.Delegation`), after #67's `pause` and `resume`. It also has the
+      # `ref:` pins the merge of lukegalea/ash_agent#70, after #69's bounded delegation
+      # (`AshAgent.Delegation`) and #67's `pause` and `resume`. It also has the
       # host run facets (`config :ash_agent, :open_lineage_run_facets`);
       # `mix.lock` records it.
       # `override: true` because `ash_ontology` also requires `ash_agent`
@@ -555,7 +556,7 @@ defmodule AshEnterprise.MixProject do
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "0d71a81b6990eb71bb27a7fd09755e0178d54ace",
+       ref: "69a5791fcc186713a2cd7321bf1c2b80d86b1e07",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------

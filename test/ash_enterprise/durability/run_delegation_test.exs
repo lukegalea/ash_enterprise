@@ -5,8 +5,9 @@ defmodule AshEnterprise.Durability.RunDelegationTest do
   tenant's audit chain, so one waits for the other and both finish: the child ends once,
   nothing of the budget stays held, and what it used is counted once.
 
-  The child's model call is open when the two meet, and which of them gets the audit lock
-  first is forced (`AshEnterprise.Durability.in_turn/3`).
+  A child that reports writes more than once: its answer, then how it ended. The cancellation
+  is put before the first, between the two and after the last
+  (`AshEnterprise.Durability.in_turn/3` and `before_commit/2`).
   """
 
   use AshEnterprise.DurabilityCase, async: false
@@ -26,7 +27,7 @@ defmodule AshEnterprise.Durability.RunDelegationTest do
     agents!(clinic)
     run = lead!(clinic.nurse)
     {call, child} = delegated!(run)
-    %{clinic: clinic, run: run, call: call, child: child, step: reporting!(child)}
+    %{clinic: clinic, run: run, call: call, child: child}
   end
 
   # The child's last step, with its model call open: it ends when told to.
@@ -68,12 +69,31 @@ defmodule AshEnterprise.Durability.RunDelegationTest do
   end
 
   test "the cancellation first: the child is cancelled, and its report reaches nobody", ctx do
-    finish = fn -> send(ctx.step.pid, :scripted_continue) end
+    step = reporting!(ctx.child)
+    finish = fn -> send(step.pid, :scripted_continue) end
 
     {cancelled, _sent} =
       in_turn(ctx.clinic.tenant, fn -> cancel!(ctx.run, ctx.clinic) end, finish)
 
-    Task.await(ctx.step, 20_000)
+    assert Task.await(step, 20_000) == :superseded
+
+    assert cancelled.status == :cancelled
+    assert run(ctx.child).status == :cancelled
+    refute call(ctx.call).status == :succeeded
+    assert run(ctx.run).delegated["held"] == %{}
+    assert run(ctx.run).budget_holds == %{}
+    assert {announced(ctx.run), announced(ctx.child)} == {["cancelled"], ["cancelled"]}
+  end
+
+  test "its answer recorded and nothing more: the child is cancelled, and charged once", ctx do
+    step = reporting!(ctx.child)
+    finish = fn -> send(step.pid, :scripted_continue) end
+
+    {_sent, cancelled} =
+      in_turn(ctx.clinic.tenant, finish, fn -> cancel!(ctx.run, ctx.clinic) end)
+
+    # The cancellation comes between the child's answer and its outcome.
+    assert Task.await(step, 20_000) == :superseded
 
     assert cancelled.status == :cancelled
     assert run(ctx.child).status == :cancelled
@@ -85,12 +105,15 @@ defmodule AshEnterprise.Durability.RunDelegationTest do
 
   test "the report first: the child is done and counted once, and the run is cancelled", ctx do
     before = run(ctx.run)
-    finish = fn -> send(ctx.step.pid, :scripted_continue) end
+    script!([{:text, "SYNTHETIC: noted"}, {:text, ~s({"summary": "SYNTHETIC: noted"})}])
+    :queued = step!(ctx.child)
 
-    {_sent, cancelled} =
-      in_turn(ctx.clinic.tenant, finish, fn -> cancel!(ctx.run, ctx.clinic) end)
-
-    assert Task.await(ctx.step, 20_000) == :completed
+    # All of it is written, and not committed, when the cancellation comes.
+    cancelled =
+      before_commit(
+        fn -> {:ok, :completed = step!(ctx.child)} end,
+        fn -> cancel!(ctx.run, ctx.clinic) end
+      )
 
     assert cancelled.status == :cancelled
     child = run(ctx.child)
