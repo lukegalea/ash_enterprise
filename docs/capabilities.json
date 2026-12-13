@@ -289,6 +289,19 @@
       ]
     },
     {
+      "id": "bounded-delegation",
+      "area": "agents",
+      "capability": "Delegation between agents",
+      "status": "existing",
+      "summary": "An agent whose published tools include delegate may give part of its task to another agent, which runs as the same person with no tool its parent lacks and a share of its budget. Each of its calls is governed and approved on its own, and one that ran out or gave no readable report is never read as a success.",
+      "deps": [],
+      "tests": [
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "a child does its part under its parent, and the parent reads its report"},
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "that used up its budget ends as exhausted, cannot be extended, and its parent may start another"},
+        {"file": "test/ash_enterprise/execution/delegation_test.exs", "test": "its calls ask for their own approval, which starting it did not give"}
+      ]
+    },
+    {
       "id": "tool-approvals",
       "area": "agents",
       "capability": "Tool approvals",

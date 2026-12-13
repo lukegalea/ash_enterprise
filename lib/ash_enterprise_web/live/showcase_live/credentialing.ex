@@ -168,6 +168,25 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
     end
   end
 
+  def handle_event("review", %{"id" => id}, socket) do
+    case Tour.start_review(id, socket.assigns.current_user) do
+      {:ok, _run} ->
+        {:noreply,
+         socket
+         |> put_flash(
+           :info,
+           dgettext(
+             "showcase",
+             "Started. The file reviewer gives the reading to a licence reader of its own."
+           )
+         )
+         |> load()}
+
+      {:error, error} ->
+        {:noreply, put_flash(socket, :error, refused(error))}
+    end
+  end
+
   def handle_event("extend", %{"id" => id}, socket) do
     case Tour.extend_budget(id, @extension, socket.assigns.current_user) do
       {:ok, _run} ->
@@ -809,6 +828,15 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
                     size="sm"
                   >
                     {dgettext("showcase", "Read its documents")}
+                  </.button>
+                  <.button
+                    id={"review-#{credential.id}"}
+                    phx-click="review"
+                    phx-value-id={credential.id}
+                    size="sm"
+                    variant="neutral"
+                  >
+                    {dgettext("showcase", "Have another agent get it read")}
                   </.button>
                 </li>
               </ul>

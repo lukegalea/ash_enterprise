@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:d5d17e81db337106ba6c930f2e04e4ff8e99d1c88b6c5178def87468edb1025d",
-  "digest": "sha256:5b41e0cf87ca2f83b390186a7b4fd99275e9ed0e1cd8d902b3acfa515e0cfb49",
+  "manifest_digest": "sha256:9f18d9103bbf18ea1fda8cc3cf5c2333e9f81c6a0b58c15c55d9205456d2b354",
+  "digest": "sha256:7e8cf4fc1b54482560414d44341ac212707dc1dff50c8e36262cfc5216fa792c",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6452,6 +6452,15 @@
           "consequence": "mutation"
         },
         {
+          "name": "delegate",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
           "name": "extend",
           "action_type": "update",
           "primary": false,
@@ -6459,6 +6468,12 @@
         },
         {
           "name": "extend_envelope",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "hold_grant",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"
@@ -6526,6 +6541,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "settle_grant",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "start",
           "action_type": "create",
           "primary": false,
@@ -6551,6 +6572,11 @@
           "destination": "AshEnterprise.Execution.AgentVersion"
         },
         {
+          "name": "child_runs",
+          "type": "has_many",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
           "name": "erasure_scope",
           "type": "belongs_to",
           "destination": "AshEnterprise.Erasure.Scope"
@@ -6559,6 +6585,11 @@
           "name": "invocations",
           "type": "has_many",
           "destination": "AshEnterprise.Execution.Invocation"
+        },
+        {
+          "name": "parent_run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
         },
         {
           "name": "process_instance",

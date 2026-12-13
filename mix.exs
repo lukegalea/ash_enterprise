@@ -546,15 +546,16 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#67, which adds `pause` and
-      # `resume` to the run fragment. It also has the host run facets
-      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
+      # `ref:` pins the merge of lukegalea/ash_agent#69: bounded delegation
+      # (`AshAgent.Delegation`), after #67's `pause` and `resume`. It also has the
+      # host run facets (`config :ash_agent, :open_lineage_run_facets`);
+      # `mix.lock` records it.
       # `override: true` because `ash_ontology` also requires `ash_agent`
       # unpinned, and a full re-resolve (a new dependency, say) refuses the
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "a0da10543a74313894724e00770faa5f12eba561",
+       ref: "0d71a81b6990eb71bb27a7fd09755e0178d54ace",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
