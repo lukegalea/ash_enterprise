@@ -26,8 +26,8 @@ defmodule AshEnterprise.Planning.Actions.ForkScenario do
 
   require Ash.Query
 
-  alias AshEnterprise.Worlds
   alias AshEnterprise.Planning.{Run, RunWorker}
+  alias AshEnterprise.Worlds
 
   @impl true
   def run(input, _opts, context) do
