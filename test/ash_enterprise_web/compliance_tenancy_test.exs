@@ -1,7 +1,8 @@
 defmodule AshEnterpriseWeb.ComplianceTenancyTest do
   @moduledoc """
   A tenant's administrator reads that tenant's compliance rows and the shared ones, and no
-  other tenant's, on every compliance surface and by id.
+  other tenant's, on every compliance surface and by id. A direct call writes that tenant's
+  rows only: not another tenant's, and not a shared one.
 
   The compliance resources carry an `organization_id` but no multitenancy, and their modules
   are `ash_compliance`'s. The scope is the package's one read policy, answered by
@@ -40,6 +41,10 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
 
   test "the package asks this application whose rows an actor reads" do
     assert AshCompliance.ReadScope.configured() == AshEnterprise.Compliance.ReadScope
+  end
+
+  test "and asks it whose rows an actor writes" do
+    assert AshCompliance.WriteScope.configured() == AshEnterprise.Compliance.ReadScope
   end
 
   defp tenant do
@@ -169,6 +174,118 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
       assert get(row, authorize?: false)
     end
   end
+
+  describe "a direct call" do
+    test "creates a row of the caller's organization, and no other", ctx do
+      opts = [actor: ctx.ours.admin, tenant: ctx.ours.tenant]
+
+      for {resource, action, input} <- creates() do
+        before = count(resource)
+
+        # Another organization's, a shared one, and the caller's own.
+        for organization <- [ctx.theirs.tenant, nil] do
+          assert {:error, %Ash.Error.Forbidden{}} =
+                   create(resource, action, Map.put(input, :organization_id, organization), opts)
+        end
+
+        # Naming the other organization as the call's tenant changes nothing.
+        assert {:error, %Ash.Error.Forbidden{}} =
+                 create(
+                   resource,
+                   action,
+                   Map.put(input, :organization_id, ctx.theirs.tenant),
+                   Keyword.put(opts, :tenant, ctx.theirs.tenant)
+                 )
+
+        assert count(resource) == before
+
+        assert {:ok, %{organization_id: organization}} = create(resource, action, input, opts)
+        assert organization == ctx.ours.tenant
+      end
+    end
+
+    test "changes the caller's own row, and not another organization's or a shared one", ctx do
+      admin = ctx.ours.admin
+
+      for {ui, action} <- [{PolicyBundleUI, :retire}, {RuleSetRevisionUI, :validate}] do
+        assert {:error, refused} = change(ctx.their_rows[ui], action, actor: admin)
+        assert [%Ash.Error.Query.NotFound{}] = refused.errors
+        assert unchanged?(ctx.their_rows[ui])
+      end
+
+      shared = ctx.shared[RuleSetRevisionUI]
+      assert {:error, _refused} = change(shared, :validate, actor: admin)
+      assert unchanged?(shared)
+
+      assert {:ok, %{status: :retired}} =
+               change(ctx.our_rows[PolicyBundleUI], :retire, actor: admin)
+    end
+
+    test "adds nothing to another organization's catalog, or to a shared one", ctx do
+      for %{id: id} <- [ctx.their_rows[CatalogUI], ctx.shared[CatalogUI]] do
+        assert {:error, _refused} =
+                 create(
+                   Resources.CatalogVersion,
+                   :create,
+                   %{catalog_id: id, version: "9", content_hash: "h9"},
+                   actor: ctx.ours.admin
+                 )
+      end
+
+      assert count(Resources.CatalogVersion) == 0
+    end
+
+    test "by nobody, or by a person of no organization, writes nothing", ctx do
+      for actor <- [nil, stranger()], {resource, action, input} <- creates() do
+        for organization <- [ctx.ours.tenant, nil] do
+          assert {:error, %Ash.Error.Forbidden{}} =
+                   create(resource, action, Map.put(input, :organization_id, organization),
+                     actor: actor
+                   )
+        end
+      end
+    end
+
+    test "no person writes a waiver or an approval's record, even for their own organization",
+         ctx do
+      opts = [actor: ctx.ours.admin, tenant: ctx.ours.tenant]
+
+      assert {:error, %Ash.Error.Forbidden{}} =
+               create(Resources.PolicyOverride, :create, %{}, opts)
+
+      assert {:error, %Ash.Error.Forbidden{}} =
+               create(Resources.ApprovalAttempt, :record, %{}, opts)
+    end
+  end
+
+  defp creates do
+    n = System.unique_integer([:positive])
+
+    [
+      {Resources.Catalog, :create, %{name: "catalog #{n}"}},
+      {Resources.Profile, :create, %{name: "profile #{n}"}},
+      {Resources.RuleSetRevision, :draft, rule_set(n)},
+      {Resources.ComplianceEvaluation, :record,
+       %{
+         bundle_hash: "h#{n}",
+         evaluator: "test",
+         outcome: :compliant,
+         fact_snapshot_hash: "f#{n}",
+         evaluated_at: DateTime.utc_now()
+       }}
+    ]
+  end
+
+  defp create(resource, action, input, opts) do
+    Ash.create(resource, input, Keyword.put(opts, :action, action))
+  end
+
+  defp change(row, action, opts) do
+    Ash.update(row, %{}, Keyword.put(opts, :action, action))
+  end
+
+  defp unchanged?(row), do: get(row, authorize?: false).status == row.status
+  defp count(resource), do: Ash.count!(resource, authorize?: false)
 
   defp get(row, opts) do
     Ash.get!(row.__struct__, row.id, opts ++ [not_found_error?: false])
