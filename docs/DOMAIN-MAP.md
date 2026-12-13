@@ -1100,7 +1100,7 @@ Issued projections over recorded workflow history: a question declared once, a r
 | **spec** | The declared question: subject type, horizon and the minimum evidence below which the runner abstains. |
 | **case** | What a forecast counts: one piece of live work, followed through every instance that superseded another, from the first start. |
 | **comparable case** | A past case that was still open at the age an open case has now, and whose following horizon has closed: the only history that speaks to that case's odds. |
-| **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. |
+| **issued forecast** | A run pinned to an as-known-at cutoff, model, runner and judgments; immutable and reopenable, never rebased. The weekly schedule issues one per organization, question and Monday. |
 | **abstention** | A typed reason a run has no result — never zero, never a missing row. |
 | **review** | What was later observed, attached to a run once its window closed; it never rewrites the run. |
 | **case forecast** | What a run says about one open case, for a reader who may read that case; a run with others says only that there are some. |
@@ -1623,7 +1623,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_journeys` | first-party | git @ 7b28519d | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
 | `ash_acceptance` | first-party | git @ 64c719c6 | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
-| `ash_induction` | first-party | git @ 0d3cda8e | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard (ADR 0096). |
+| `ash_induction` | first-party | git @ bb811bd9 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
 
 <!-- domain-map:substrates:end -->
 
