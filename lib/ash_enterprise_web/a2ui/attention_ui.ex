@@ -52,7 +52,7 @@ defmodule AshEnterpriseWeb.A2ui.AttentionUI do
         read_action :shelved
 
         empty_state title: "Nothing is set aside",
-                    message: "Nothing can be set aside yet."
+                    message: "A paused agent run would be listed here."
       end
     end
 
