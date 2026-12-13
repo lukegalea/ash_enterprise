@@ -174,6 +174,10 @@ config :ash_enterprise, Oban,
          # occurrence per organization with a published recipe, template and period, and the
          # soc2 pack's recipes open the review (AshEnterprise.Compliance.ScheduledReviewWorker).
          {"25 5 * * *", AshEnterprise.Compliance.ScheduledReviewWorker},
+         # ADR 0098: each organization's active forecast specs get one run a week, at Monday's
+         # cutoff, and each run its review when its window has closed. Daily, so a missed day
+         # is made up with the same cutoff (AshEnterprise.Forecast.Schedule).
+         {"50 4 * * *", AshEnterprise.Forecast.ScheduleWorker},
          # Signers a request is waiting on hear again once the host's interval passes with no
          # word (AshEnterprise.Signatures.ReminderWorker: seven days unless `interval_days` is set).
          {"45 5 * * *", AshEnterprise.Signatures.ReminderWorker},
@@ -277,7 +281,10 @@ config :ash_compliance,
   # Whose rows an actor reads. The resources carry an `organization_id` and no
   # multitenancy (a catalog or rule set may be every organization's), so without this a
   # plain read returns every organization's rows.
-  read_scope: AshEnterprise.Compliance.ReadScope
+  read_scope: AshEnterprise.Compliance.ReadScope,
+  # And whose rows an actor writes: their own organization's, never another's or a shared one.
+  # Seeds, projectors and workers write with `authorize?: false`.
+  write_scope: AshEnterprise.Compliance.ReadScope
 
 # The projector engine: one config for the repo it drains against, the PubSub
 # server wake-ups broadcast on, the event log it scans, and the projectors it
