@@ -101,7 +101,8 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
           rules_json: "{}",
           content_hash: "h#{n}",
           manifest_revision: "1",
-          compiler_version: "1"
+          compiler_version: "1",
+          status: :active
         }),
       RuleSetRevisionUI => seed.(Resources.RuleSetRevision, rule_set(n)),
       CatalogUI => seed.(Resources.Catalog, %{name: "catalog #{n}"}),
@@ -120,7 +121,7 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
   end
 
   defp rule_set(n) do
-    %{name: "rules #{n}", layer: :tenant_addition, rules_json: "{}", content_hash: "h#{n}"}
+    %{name: "rules #{n}", layer: :tenant_supplement, rules_json: "{}", content_hash: "h#{n}"}
   end
 
   for ui <- [
@@ -183,7 +184,7 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
         before = count(resource)
 
         # Another organization's, a shared one, and the caller's own.
-        for organization <- [ctx.theirs.tenant, nil] do
+        for organization <- [ctx.theirs.tenant | shareable(resource)] do
           assert {:error, %Ash.Error.Forbidden{}} =
                    create(resource, action, Map.put(input, :organization_id, organization), opts)
         end
@@ -237,7 +238,7 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
 
     test "by nobody, or by a person of no organization, writes nothing", ctx do
       for actor <- [nil, stranger()], {resource, action, input} <- creates() do
-        for organization <- [ctx.ours.tenant, nil] do
+        for organization <- [ctx.ours.tenant | shareable(resource)] do
           assert {:error, %Ash.Error.Forbidden{}} =
                    create(resource, action, Map.put(input, :organization_id, organization),
                      actor: actor
@@ -250,11 +251,36 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
          ctx do
       opts = [actor: ctx.ours.admin, tenant: ctx.ours.tenant]
 
-      assert {:error, %Ash.Error.Forbidden{}} =
-               create(Resources.PolicyOverride, :create, %{}, opts)
+      waiver = %{
+        organization_id: ctx.ours.tenant,
+        kind: :waive,
+        rule_id: "rule",
+        reason: "a test",
+        requested_by: "one person",
+        approver: "another person",
+        compensating_controls: ["a second look"],
+        approved_at: DateTime.utc_now(),
+        starts_at: DateTime.utc_now(),
+        expires_at: DateTime.add(DateTime.utc_now(), 1, :day)
+      }
 
-      assert {:error, %Ash.Error.Forbidden{}} =
-               create(Resources.ApprovalAttempt, :record, %{}, opts)
+      approval = %{
+        organization_id: ctx.ours.tenant,
+        process_key: "process",
+        subject_id: "subject",
+        requester_id: "one person",
+        approver_id: "another person"
+      }
+
+      for {resource, action, input} <- [
+            {Resources.PolicyOverride, :create, waiver},
+            {Resources.ApprovalAttempt, :record, approval}
+          ] do
+        assert {:error, %Ash.Error.Forbidden{}} = create(resource, action, input, opts)
+      end
+
+      # The same waiver from the machinery is accepted: the refusal is about who asked.
+      assert {:ok, _row} = create(Resources.PolicyOverride, :create, waiver, authorize?: false)
     end
   end
 
@@ -274,6 +300,11 @@ defmodule AshEnterpriseWeb.ComplianceTenancyTest do
          evaluated_at: DateTime.utc_now()
        }}
     ]
+  end
+
+  # `[nil]` for a resource whose rows may belong to no organization.
+  defp shareable(resource) do
+    if Ash.Resource.Info.attribute(resource, :organization_id).allow_nil?, do: [nil], else: []
   end
 
   defp create(resource, action, input, opts) do

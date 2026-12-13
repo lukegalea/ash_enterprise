@@ -41,6 +41,7 @@ defmodule AshEnterprise.Compliance.Seeds do
     Control,
     ControlMapping,
     ControlRevision,
+    PolicyBundle,
     PolicyOverride,
     Profile,
     ProfileRevision,
@@ -61,16 +62,29 @@ defmodule AshEnterprise.Compliance.Seeds do
     seed_waiver(organization_id)
     seed_v2_rule_set(organization_id)
 
-    bundle =
-      AshCompliance.Domain.compile_policy_bundle!(%{organization_id: organization_id},
-        authorize?: false
-      )
-
-    bundle = AshCompliance.Domain.activate_policy_bundle!(bundle, authorize?: false)
+    bundle = active_bundle(organization_id) || seed_bundle(organization_id)
 
     Logger.info("Compliance program seeded; bundle #{bundle.content_hash} is active.")
 
     {:ok, bundle}
+  end
+
+  # The active bundle, if it is what the layers compile to now: one bundle per content.
+  defp active_bundle(organization_id) do
+    {:ok, %{content_hash: hash}, _lineage} =
+      AshCompliance.Compiler.compile(organization_id: organization_id)
+
+    PolicyBundle
+    |> Ash.Query.filter(
+      organization_id == ^organization_id and content_hash == ^hash and status == :active
+    )
+    |> Ash.read_one!(authorize?: false)
+  end
+
+  defp seed_bundle(organization_id) do
+    %{organization_id: organization_id}
+    |> AshCompliance.Domain.compile_policy_bundle!(authorize?: false)
+    |> AshCompliance.Domain.activate_policy_bundle!(authorize?: false)
   end
 
   # --- the pieces ---------------------------------------------------------------
@@ -244,7 +258,9 @@ defmodule AshEnterprise.Compliance.Seeds do
               source_module: inspect(module),
               rules_json: AshRules.Ir.encode!(bundle),
               content_hash: bundle.content_hash
-            }, authorize?: false)
+            },
+            authorize?: false
+          )
 
         revision ->
           revision
@@ -307,7 +323,9 @@ defmodule AshEnterprise.Compliance.Seeds do
             source: "seeded tailoring",
             operations: operations,
             content_hash: content_hash("profile-v1")
-          }, authorize?: false)
+          },
+          authorize?: false
+        )
 
       revision ->
         reconcile_revision(revision, operations)

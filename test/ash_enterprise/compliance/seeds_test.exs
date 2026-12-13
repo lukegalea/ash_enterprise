@@ -12,6 +12,8 @@ defmodule AshEnterprise.Compliance.SeedsTest do
     Control,
     ControlMapping,
     ControlRevision,
+    PolicyBundle,
+    PolicyOverride,
     Profile,
     ProfileRevision,
     RuleSetRevision,
@@ -32,6 +34,8 @@ defmodule AshEnterprise.Compliance.SeedsTest do
     Control,
     ControlMapping,
     ControlRevision,
+    PolicyBundle,
+    PolicyOverride,
     Profile,
     ProfileRevision,
     RuleSetRevision,
@@ -45,15 +49,16 @@ defmodule AshEnterprise.Compliance.SeedsTest do
   end
 
   test "a second seed writes no second row", %{org: org} do
-    for _ <- 1..2, do: {:ok, _bundle} = Seeds.seed(org)
+    {:ok, bundle} = Seeds.seed(org)
     :ok = QualityReview.seed_quality_catalog(org)
 
     first = ids()
     for {resource, rows} <- first, do: assert(rows != [], "#{inspect(resource)} has no row")
 
-    {:ok, _bundle} = Seeds.seed(org)
+    assert {:ok, %{id: again}} = Seeds.seed(org)
     :ok = QualityReview.seed_quality_catalog(org)
 
+    assert again == bundle.id
     assert ids() == first
   end
 
