@@ -7,6 +7,8 @@ defmodule AshEnterprise.Repo.Migrations.RuleTrials do
 
   use Ecto.Migration
 
+  # `prefix: prefix()` rather than the generated `prefix: "public"`, so the foreign keys
+  # stay in the schema the tables are in (scripts/schema-portable-migrations.sh).
   def up do
     create table(:compliance_rule_trials, primary_key: false) do
       add :organization_id, :uuid, null: false
@@ -45,7 +47,7 @@ defmodule AshEnterprise.Repo.Migrations.RuleTrials do
             column: :id,
             name: "compliance_rule_trials_measured_by_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :nilify_all
           )
 
@@ -54,7 +56,7 @@ defmodule AshEnterprise.Repo.Migrations.RuleTrials do
             column: :id,
             name: "compliance_rule_trials_put_into_force_by_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :nilify_all
           )
     end
@@ -100,7 +102,7 @@ defmodule AshEnterprise.Repo.Migrations.RuleTrials do
             column: :id,
             name: "compliance_rule_trial_flips_rule_trial_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :delete_all
           ),
           null: false
@@ -141,7 +143,7 @@ defmodule AshEnterprise.Repo.Migrations.RuleTrials do
             column: :id,
             name: "compliance_rule_trial_acknowledgements_rule_trial_flip_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :delete_all
           ),
           null: false
@@ -159,7 +161,7 @@ defmodule AshEnterprise.Repo.Migrations.RuleTrials do
             column: :id,
             name: "compliance_rule_trial_acknowledgements_acknowledged_by_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           ),
           null: false
