@@ -25,7 +25,8 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   because too few past cases reached their age, and the coverage fraction, and `evidence` says whether the history is enough to
   report a number from at all (plan §5 F1).
 
-  `--json` prints the same report. A guard is a list of
+  `--json` prints the same report, and nothing below a warning is logged, so the
+  output can be piped. A guard is a list of
   `{"feature": ..., "value": ...}`, all of which must hold: `[]` is the baseline
   itself, and `null` a refusal, with `refused` giving its `reason` and, when the
   history was too thin, the number of `cases` there were. `summary.guards` lists
@@ -48,6 +49,8 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   def run(argv) do
     opts = parse!(argv)
     Helpers.boot_repo()
+    # The log shares stdout with the JSON, and dev logs every query.
+    if opts[:json], do: Logger.configure(level: :warning)
     tenant = tenant!(opts[:tenant] || "clinic-demo")
     report = report!(tenant, opts[:subject_type] || @subject_type, report_opts(opts))
 
