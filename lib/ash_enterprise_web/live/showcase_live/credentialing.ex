@@ -95,6 +95,7 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
        activations: [],
        acp_requests: [],
        readings: [],
+       reviews: [],
        cases: [],
        release: ReleaseTour.empty(),
        recorded: MapSet.new(),
@@ -431,6 +432,7 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
       activations: Tour.activations(actor),
       acp_requests: Tour.acp_requests(actor),
       readings: Tour.readings(actor),
+      reviews: Tour.reviews(actor),
       cases: cases,
       release: ReleaseTour.read(actor, cases),
       recorded: MapSet.new(Showcase.RecordedModel.cases(Tour.reader()))
@@ -1014,6 +1016,13 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
           <h2 class="font-heading text-lg">{dgettext("showcase", "Every reading")}</h2>
           <.reading_rows id="all-readings" rows={@readings} />
         </section>
+
+        <section :if={@reviews != []} id="reviews" class="space-y-3">
+          <h2 class="font-heading text-lg">
+            {dgettext("showcase", "Every reading given to another agent")}
+          </h2>
+          <.reading_rows id="all-reviews" rows={@reviews} />
+        </section>
       </div>
     </Layouts.app>
     """
@@ -1176,11 +1185,11 @@ defmodule AshEnterpriseWeb.ShowcaseLive.Credentialing do
               {dgettext("showcase", "Open in explorer")}
             </.link>
             <div
-              :if={row.run.blocked_on}
+              :if={row.run.blocked_on || row.run.failure_class}
               class="font-mono text-xs"
               data-blocked-on={row.run.blocked_on}
             >
-              {row.run.blocked_on} · {row.run.error_code}
+              {row.run.blocked_on || row.run.failure_class} · {row.run.error_code}
             </div>
             <div class="text-xs" data-budget={"#{row.run.budget_spent}/#{row.run.budget_limit}"}>
               {dgettext("showcase", "%{spent} of %{limit} tokens",

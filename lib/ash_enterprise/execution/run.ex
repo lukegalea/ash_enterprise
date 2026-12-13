@@ -83,7 +83,8 @@ defmodule AshEnterprise.Execution.Run do
       (`AshEnterprise.Execution.Changes.SealingScope`) and names the process instance its
       parent does. It is a run like any other: every sweep, pause, cancellation and
       announcement here applies to it.
-    * **A run's `budget_spent` includes its children's.** Never add it up over a tree. The
+    * **A run's `budget_spent` includes its children's**, each from when it ended (until then
+      its grant is held). Never add it up over a tree. The
       model calls (`AshEnterprise.AI.ModelCall`) are each run's own, and are what a total is
       taken from.
     * **The `:recover` trigger.** A running run whose lease expired (its worker died, or
@@ -130,6 +131,8 @@ defmodule AshEnterprise.Execution.Run do
       index [:status, :lease_expires_at], all_tenants?: true
       # A run's children: read when it ends, and by everyone who looks at it.
       index [:parent_run_id]
+      # A tree, read from any run of it (`AshEnterprise.ExecutionSources.Run`).
+      index [:root_run_id]
     end
   end
 

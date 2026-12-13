@@ -703,7 +703,7 @@ defmodule AshEnterpriseWeb.ExplorerLive do
   end
 
   defp outcome_label(:exhausted), do: gettext("Ran out of budget or time")
-  defp outcome_label(:unreadable), do: gettext("Its answer could not be read")
+  defp outcome_label(:unreadable), do: gettext("Its report was not read")
   defp outcome_label(outcome), do: status_label(outcome)
 
   defp outcome_tone(outcome) when outcome in [:exhausted, :unreadable], do: "red"
@@ -890,9 +890,10 @@ defmodule AshEnterpriseWeb.ExplorerLive do
   defp not_recorded_label(%{source: :model_call}), do: gettext("not recorded")
   defp not_recorded_label(_entry), do: gettext("erased")
 
-  # A run's tokens include its child runs', which are listed with their own.
+  # A run's tokens include its child runs', each from when it ended; they are listed with
+  # their own.
   defp tokens_label(%{children: true, tokens: n}),
-    do: gettext("%{n} tokens, with the runs it started", n: n)
+    do: gettext("%{n} tokens, with the ended runs it started", n: n)
 
   defp tokens_label(%{tokens: n}), do: gettext("%{n} tokens", n: n)
 

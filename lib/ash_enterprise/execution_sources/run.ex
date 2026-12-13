@@ -3,30 +3,54 @@ defmodule AshEnterprise.ExecutionSources.Run do
   Agent runs (`AshEnterprise.Execution.Run`) as execution entries: one logical operation
   per run, under the run or the process instance that started it, if one did. Reads the
   runs recorded under the trace's correlation id, named by it, or started by one of its
-  runs or process instances.
+  runs or process instances, and the run that started one it names.
 
-  A run's tokens include what its child runs used (`AshAgent.Delegation`), and its cost
-  says so (`children: true`), because a reader sees the children's own beside it.
+  A run's tokens include what its child runs used (`AshAgent.Delegation`), each from when it
+  ended, and its cost says so (`children: true`), because a reader sees the children's own
+  beside it.
   """
 
   @behaviour AshAgent.Execution.Source
 
+  require Ash.Query
+
   alias AshAgent.Execution.{Source, Status}
+  alias AshEnterprise.Execution.Run
   alias AshEnterprise.ExecutionSources
 
   @impl true
   def read(scope, opts) do
-    ExecutionSources.read(
-      AshEnterprise.Execution.Run,
-      [
-        correlation_id: ExecutionSources.correlation(scope),
-        id: ExecutionSources.uuids(scope, :run),
-        root_run_id: ExecutionSources.uuids(scope, :run),
-        parent_run_id: ExecutionSources.uuids(scope, :run),
-        process_instance_id: ExecutionSources.uuids(scope, :process_instance)
-      ],
-      opts
-    )
+    runs = ExecutionSources.uuids(scope, :run)
+
+    with {:ok, parents} <- parents(runs, opts) do
+      ExecutionSources.read(
+        Run,
+        [
+          correlation_id: ExecutionSources.correlation(scope),
+          id: runs ++ parents,
+          root_run_id: runs,
+          parent_run_id: runs,
+          process_instance_id: ExecutionSources.uuids(scope, :process_instance)
+        ],
+        opts
+      )
+    end
+  end
+
+  # An entry names the run above it, and the trace then reads that run's steps and calls: the
+  # run itself is read with them.
+  defp parents([], _opts), do: {:ok, []}
+
+  defp parents(ids, opts) do
+    Run
+    |> Ash.Query.for_read(:read, %{}, actor: opts[:actor], tenant: opts[:tenant])
+    |> Ash.Query.filter(id in ^ids and not is_nil(parent_run_id))
+    |> Ash.Query.select([:parent_run_id])
+    |> Ash.read()
+    |> case do
+      {:ok, children} -> {:ok, Enum.map(children, & &1.parent_run_id)}
+      {:error, error} -> {:error, error}
+    end
   end
 
   @impl true

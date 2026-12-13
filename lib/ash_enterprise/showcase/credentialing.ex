@@ -299,13 +299,22 @@ defmodule AshEnterprise.Showcase.Credentialing do
     * `calls`, every tool call, with its arguments as read now (erased once shredded).
   """
   @spec readings(term()) :: [map()]
-  def readings(actor) do
+  def readings(actor), do: runs_of(@reader, actor)
+
+  @doc """
+  The file reviewer's runs (`AshEnterprise.Credentialing.FileReviewer`) that `actor` may
+  read, newest first, as `readings/1` gives the licence reader's.
+  """
+  @spec reviews(term()) :: [map()]
+  def reviews(actor), do: runs_of(FileReviewer.key(), actor)
+
+  defp runs_of(agent, actor) do
     tenant = ActorContext.tenant(actor)
     opts = [actor: actor, tenant: tenant]
 
     runs =
       Execution.list_agent_runs!(
-        Keyword.put(opts, :query, filter: [agent_key: @reader], sort: [created_on: :desc])
+        Keyword.put(opts, :query, filter: [agent_key: agent], sort: [created_on: :desc])
       )
 
     readings(runs, actor, opts)

@@ -375,10 +375,10 @@
     {
       "id": "multi-agent-delegation",
       "area": "agents",
-      "capability": "Multi-agent delegation",
+      "capability": "Delegation from an outside coding session",
       "status": "refused",
-      "summary": "An agent cannot start another agent: no run-starting action is exposed as a tool.",
-      "gap": "Refused until bounded child runs (a subset of tools and a carved-out budget) are designed.",
+      "summary": "A coding agent that reads this application from outside (an omp session) cannot start a run: no run-starting action is exposed to it as a tool.",
+      "gap": "An agent that runs here gives work to another through a governed call, with its own tools and budget cut down (bounded-delegation). An outside session has neither a run to count against nor a budget to share.",
       "deps": [],
       "tests": [
         {"file": "test/ash_enterprise/agents_test.exs", "test": "only the read actions are typed tools — never run-start (no nesting)"}

@@ -336,7 +336,8 @@ so one shred reaches them all ([ADR 0024](0024-audit-retention-and-erasure.md)).
   outlived its lease settles after the next lease took the remainder: both are recorded as spent, and the run waits on
   its budget at its next claim. The limit bounds what a run starts, and the record shows any overrun.
 - **Root runs.** Holds are keyed by the run and lease that took them, so a child run (Phase 6, decision D6) can hold
-  on its root's row. No run has a parent yet: every run is its own root.
+  on its root's row. No run has a parent yet: every run is its own root. (Since 2026-12-13 a run may have one, and
+  its grant is held on its parent's row: see the amendment of that date.)
 - **Tests.** Package: `test/ash_agent/run_test.exs` ("the token budget"). Here, in the durability tier,
   `test/ash_enterprise/execution/budget_test.exs` (invariant 8).
 
@@ -382,7 +383,7 @@ so one shred reaches them all ([ADR 0024](0024-audit-retention-and-erasure.md)).
   so the trigger needed no change.
 - **Not built.** The definition's automation principal (the run starts as the starter only). The run's output is not
   available to the process (a process that needs the answer reads the run, as the starter, in a service task of its
-  own). Run cancellation does not cascade to children (decision D6, Phase 6).
+  own). Run cancellation does not cascade to children (decision D6, Phase 6; it does since 2026-12-13).
 - **Fault points.** `:process_agent_run_started` (the run exists, the token has not moved), `:agent_run_finished_announced`
   (the run is final and announced, neither committed) and `:process_agent_run_outcome_read`.
 - **Tests.** Durability tier: `test/ash_enterprise/bridge/workflow_waits_for_agent_waiting_for_human_test.exs` (a kill at
@@ -477,8 +478,9 @@ No page offers the three acts yet. They are called through `AshEnterprise.Execut
 ## Amendment, 2026-12-13 — bounded delegation is built, and a child that runs out ends
 
 The delegation of the 2026-12-03 amendment is built: `AshAgent.Delegation` in the package
-([ash_agent #68](https://github.com/lukegalea/ash_agent/pull/68) and
-[#69](https://github.com/lukegalea/ash_agent/pull/69), whose own
+([ash_agent #68](https://github.com/lukegalea/ash_agent/pull/68),
+[#69](https://github.com/lukegalea/ash_agent/pull/69) and
+[#70](https://github.com/lukegalea/ash_agent/pull/70), whose own
 [ADR 0001](https://github.com/lukegalea/ash_agent/blob/main/documentation/adr/0001-bounded-delegation.md) has the
 mechanism), adopted here on `AshEnterprise.Execution.Run`.
 
@@ -497,21 +499,23 @@ What this repository adds to the package:
   `settle_grant` are machinery-only.
 - **Whose it is.** A child belongs to the same organization and person as its parent, keeps its correlation id and
   trace, names the process instance its parent names, and is sealed under its parent's erasure scope, so erasing a
-  subject erases the whole tree.
+  subject erases what every run of the tree was given and said. A run's instruction variables are not sealed, so a child
+  is given none, and an agent whose instructions need one cannot be delegated to.
 - **Its calls.** Each is a governed invocation that asks for its own approval, reads the person's grants as they are
   then, and is recorded like any run's. The `delegate` call is bound to one version of the other agent, and the review
   packet names it.
 - **What does not cross.** A run that is not live (`:eval`, `:shadow`) has its `delegate` call answered from its
   fixtures and starts nothing. An agent run is not part of a scenario ([ADR 0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md)), so none is
   started in one.
-- **The budget.** A run's `budget_spent` includes its children's, and nothing here adds it up over runs. The trace says
-  so where it shows a run's tokens.
+- **The budget.** A run's `budget_spent` includes its children's, each from when it ended, and nothing here adds it up
+  over runs. The trace says so where it shows a run's tokens.
 - **Where it is seen.** The execution explorer names a child's parent and lists the runs a run started, each with how it
-  stands. Only a child whose report was read is a success; one that ran out, did not answer readably, failed or was
-  cancelled is named as that.
+  stands. Only a child whose report reached its parent is a success; one that ran out, did not answer readably or in
+  time, failed or was cancelled is named as that.
 - **An agent that does it.** The demo data publishes `credentialing.file_reviewer`, which has the licence reader read a
   credential's documents. Nothing else registers it.
 
 Two details differ from the amendment of 2026-12-03. A child's budget is held on its parent's row, not its root's. And a
 child under a mission carries no criteria of its own: the mission's done-condition judges its parent, with the child's
-report as one of its tool results.
+report as one of its tool results and the child's calls, writes and model calls counted with the parent's, so what a
+criterion forbids or limits holds for the whole tree.

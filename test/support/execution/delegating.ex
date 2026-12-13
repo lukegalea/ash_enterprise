@@ -59,6 +59,23 @@ defmodule AshEnterprise.Test.Execution.Delegating do
       output_type: :string
   end
 
+  defmodule Addressee do
+    @moduledoc "Records notes for whoever its instructions name, a variable a start gives."
+    use AshAgent.Agent,
+      key: "clinic.referral_addressee",
+      instructions: "Do the one task you are given, for {{who}}.",
+      model_profile: "in_zone_generative",
+      tools: [{ClinicNote, :record}],
+      limits: [
+        max_steps: 6,
+        max_tool_calls: 6,
+        deadline: [minutes: 20],
+        token_budget: 5_000,
+        max_repairs: 0
+      ],
+      output_type: :string
+  end
+
   def lead, do: "clinic.referral_lead"
   def helper, do: "clinic.referral_helper"
 

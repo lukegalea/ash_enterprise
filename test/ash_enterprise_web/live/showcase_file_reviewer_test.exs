@@ -20,7 +20,7 @@ defmodule AshEnterpriseWeb.ShowcaseFileReviewerTest do
   alias AshEnterprise.Credentialing.{DemoData, FileReviewer, LicenceReader}
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.{Explorer, Run}
-  alias AshEnterprise.Security.ActorContext
+  alias AshEnterprise.Security.{ActorContext, AgentStartGrant}
   alias AshEnterprise.Showcase.Credentialing, as: Tour
 
   setup do
@@ -105,6 +105,11 @@ defmodule AshEnterpriseWeb.ShowcaseFileReviewerTest do
     assert %{"value" => answer} = reviewer.output
     assert answer =~ "was not read to the end"
 
+    # The tour says why too.
+    {:ok, tour, _html} = live(ctx.conn, ~p"/app/showcase/credentialing")
+    assert has_element?(tour, "#all-readings-#{reader.id}", "budget · #{reader.error_code}")
+    refute has_element?(tour, "#budget-#{reader.id}")
+
     view = explorer!(sign_in(ctx.admin.user), reviewer)
     related = "#detail-child-runs #related-run-#{reader.id}"
     assert has_element?(view, related <> "[data-outcome=exhausted]", "Ran out of budget or time")
@@ -119,6 +124,27 @@ defmodule AshEnterpriseWeb.ShowcaseFileReviewerTest do
 
     assert call.status == :failed
     assert has_element?(view, "#timeline [data-ref='invocation:#{call.id}']")
+  end
+
+  test "a reviewer whose reader never started says so, whatever the file would have said", ctx do
+    key = LicenceReader.key()
+
+    id = ctx.clinic.coordinator.id
+
+    AgentStartGrant
+    |> Ash.Query.filter(agent_key == ^key and principal_id == ^id)
+    |> Ash.read!(authorize?: false, tenant: ctx.tenant)
+    |> Enum.each(&Ash.destroy!(&1, authorize?: false, tenant: ctx.tenant))
+
+    {reviewer, reader} = reviewed!(ctx, "DEMO-PT-0001")
+    assert reader == nil
+    assert %{status: :completed, output: %{"value" => answer}} = reviewer
+    assert answer =~ "was not read"
+    refute answer =~ "valid until"
+
+    # The tour lists the review itself, so one that started no reader is seen too.
+    {:ok, view, _html} = live(ctx.conn, ~p"/app/showcase/credentialing")
+    assert has_element?(view, "#all-reviews-#{reviewer.id}")
   end
 
   test "a person who may not read the other run is told that, and not whose it is", ctx do

@@ -295,7 +295,7 @@ defmodule AshEnterprise.Execution.Explorer do
 
   defp parent_run(%{parent_run_id: id}, opts) do
     case get(Run, id, opts) do
-      {:ok, parent} -> related(parent)
+      {:ok, parent} -> related(parent, outcome(parent))
       unread -> unread
     end
   end
@@ -307,18 +307,43 @@ defmodule AshEnterprise.Execution.Explorer do
     |> Ash.Query.sort(created_on: :asc, id: :asc)
     |> Ash.read()
     |> case do
-      {:ok, children} -> Enum.map(children, &related/1)
+      {:ok, children} -> reported(children)
       {:error, _error} -> :failed
     end
   end
 
-  defp related(run), do: %{id: run.id, agent_key: run.agent_key, outcome: outcome(run)}
+  # A child that finished reported only if the call that started it succeeded: one whose call
+  # had ended by then (its deadline passed) told its parent nothing. Whether it did is read
+  # without authorization: the child was read as the viewer, and nothing else of the call
+  # leaves here.
+  defp reported(children) do
+    calls = for %{status: :completed, delegated_by_id: id} <- children, do: id
+
+    answered =
+      Invocation
+      |> Ash.Query.filter(id in ^calls and status == :succeeded)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(tenant: tenant(children), authorize?: false)
+      |> MapSet.new(& &1.id)
+
+    for child <- children do
+      outcome = outcome(child)
+      unread? = outcome == :succeeded and child.delegated_by_id not in answered
+      related(child, if(unread?, do: :unreadable, else: outcome))
+    end
+  end
+
+  defp tenant([]), do: nil
+  defp tenant([run | _]), do: run.organization_id
+
+  defp related(run, outcome), do: %{id: run.id, agent_key: run.agent_key, outcome: outcome}
 
   @final [:completed, :failed, :cancelled]
 
   @doc """
-  How `run` stands, for a reader of the runs around it: `:waiting` or `:running`, and once
-  it ended what its parent was told (`AshAgent.Delegation.Report.status/1`): `:succeeded`,
+  How `run` stands, by its own row, for a reader of the runs around it: `:waiting` or
+  `:running`, and once it ended what it reports (`AshAgent.Delegation.Report.status/1`):
+  `:succeeded`,
   `:exhausted` (its budget or its time ran out), `:unreadable` (it answered, and the answer
   did not read as a report), `:cancelled` or `:failed`. Only `:succeeded` is a success, and a
   status nobody knows is `:uncertain`.

@@ -32,9 +32,13 @@ defmodule AshEnterprise.Repo.Migrations.AddRunDelegation do
     end
 
     create index(:exec_agent_runs, [:organization_id, :parent_run_id])
+
+    create index(:exec_agent_runs, [:organization_id, :root_run_id])
   end
 
   def down do
+    drop_if_exists index(:exec_agent_runs, [:organization_id, :root_run_id])
+
     drop_if_exists index(:exec_agent_runs, [:organization_id, :parent_run_id])
 
     drop constraint(:exec_agent_runs, "exec_agent_runs_parent_run_id_fkey")

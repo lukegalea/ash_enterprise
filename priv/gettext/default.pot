@@ -882,12 +882,12 @@ msgstr ""
 msgid "Settle an uncertain outcome, simulate or rerun a request, or cancel one, saying why."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:902
+#: lib/ash_enterprise_web/live/explorer_live.ex:903
 #, elixir-autogen, elixir-format
 msgid "%{n} ms"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:897
+#: lib/ash_enterprise_web/live/explorer_live.ex:898
 #, elixir-autogen, elixir-format
 msgid "%{n} tokens"
 msgstr ""
@@ -2118,19 +2118,9 @@ msgstr ""
 msgid "the scenario %{name}"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:895
-#, elixir-autogen, elixir-format
-msgid "%{n} tokens, with the runs it started"
-msgstr ""
-
 #: lib/ash_enterprise_web/live/explorer_live.ex:664
 #, elixir-autogen, elixir-format
 msgid "It could not be read."
-msgstr ""
-
-#: lib/ash_enterprise_web/live/explorer_live.ex:706
-#, elixir-autogen, elixir-format
-msgid "Its answer could not be read"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/explorer_live.ex:705
@@ -2156,4 +2146,14 @@ msgstr ""
 #: lib/ash_enterprise_web/live/explorer_live.ex:663
 #, elixir-autogen, elixir-format
 msgid "You may not read it."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explorer_live.ex:896
+#, elixir-autogen, elixir-format
+msgid "%{n} tokens, with the ended runs it started"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/explorer_live.ex:706
+#, elixir-autogen, elixir-format
+msgid "Its report was not read"
 msgstr ""

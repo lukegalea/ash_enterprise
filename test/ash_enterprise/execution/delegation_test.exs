@@ -16,16 +16,20 @@ defmodule AshEnterprise.Execution.DelegationTest do
 
   require Ash.Query
 
+  alias AshAcceptance.AgentRun.Criterion
+  alias AshAgent.Invocation.Executor
   alias AshEnterprise.Bpmn.{Definition, Instance}
   alias AshEnterprise.Erasure
   alias AshEnterprise.Erasure.Shredded
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{Explorer, ReviewPacket, Run}
+  alias AshEnterprise.Execution.{Explorer, Invocation, ReviewPacket, Run}
+  alias AshEnterprise.Execution.Missions.AgentRuns
   alias AshEnterprise.ExecutionSources
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
   alias AshEnterprise.Test.Execution, as: Clinic
   alias AshEnterprise.Test.Execution.{Authority, ClinicianFile, ClinicNote}
+  alias AshEnterprise.Test.Execution.Delegating.Addressee
 
   setup do
     in_zone!()
@@ -35,6 +39,8 @@ defmodule AshEnterprise.Execution.DelegationTest do
   end
 
   defp as(member), do: [actor: member.actor, tenant: member.tenant]
+
+  defp of(%{id: id}), do: [query: [filter: [run_id: id]]]
 
   defp notes(tenant, title),
     do: Clinic.list_notes!(query: [filter: [title: title]], tenant: tenant, authorize?: false)
@@ -48,6 +54,8 @@ defmodule AshEnterprise.Execution.DelegationTest do
       tenant: run.organization_id
     )
   end
+
+  @delegate "AshEnterprise.Execution.Run.delegate"
 
   # A clinic whose two agents run as the automation principal `name`.
   defp automated_clinic!(name) do
@@ -140,6 +148,17 @@ defmodule AshEnterprise.Execution.DelegationTest do
       entry = Enum.find(entries, &(&1.source_ref == "run:#{child.id}"))
       assert entry.parent_ref == "run:#{run.id}"
       assert entry.cost == %{tokens: child.budget_spent}
+
+      # A trace that starts at the child holds its parent too, whose steps it reads.
+      {entries, _reports} =
+        ExecutionSources.collect(
+          [{:run, ExecutionSources.Run, limit: 20}],
+          %{correlation_id: nil, refs: MapSet.new(["run:#{child.id}"])},
+          as(nurse)
+        )
+
+      assert Enum.sort(Enum.map(entries, & &1.source_ref)) ==
+               Enum.sort(["run:#{run.id}", "run:#{child.id}"])
     end
 
     test "a child is sealed with its parent's subject, and erased with it", %{nurse: nurse} do
@@ -165,12 +184,77 @@ defmodule AshEnterprise.Execution.DelegationTest do
       assert child.erasure_scope_id == scope.id
       assert {child.subject_type, child.subject_id} == {run.subject_type, run.subject_id}
 
+      script!([{:tools, [record_call("n1", "SYNTHETIC: Dana Reyes")]}])
+      :waiting = step!(child)
+      [note] = invocations(child)
+      {:ok, :succeeded} = execute(note)
       assert :completed = reported!(child)
 
       Erasure.shred_scope!(scope, scope.ref, "the clinician asked", authorize?: false)
       read = Execution.get_agent_run!(child.id, [load: [:input, :output]] ++ as(nurse))
       assert %Shredded{} = read.input
       assert %Shredded{} = read.output
+
+      steps = Execution.list_agent_steps!([load: [:parts]] ++ of(child) ++ as(nurse))
+      assert steps != []
+      assert Enum.all?(steps, &match?(%Shredded{}, &1.parts))
+      assert %{args: %Shredded{}} = Ash.load!(call(note), [:args], oban(nurse.tenant))
+    end
+
+    test "a child is given no variables, which are stored outside its seal",
+         %{nurse: nurse, clinic: clinic} do
+      %{key: addressee} = published!(clinic, %{}, Addressee)
+      run = lead!(nurse)
+      about = %{"agent" => addressee, "variables" => %{"who" => "SYNTHETIC: Dana Reyes"}}
+
+      {call, child} = delegated!(run, about)
+
+      assert child == nil
+      assert children(run) == []
+      assert call.status == :failed
+      assert call.error_code =~ "no variables"
+      refute call.error_code =~ "Dana"
+
+      # A person who starts the same agent gives them as before.
+      assert {:ok, %{variables: %{"who" => "SYNTHETIC"}}} =
+               Execution.start_agent_run(
+                 addressee,
+                 "SYNTHETIC: a note",
+                 %{variables: %{"who" => "SYNTHETIC"}},
+                 as(nurse)
+               )
+    end
+
+    test "what a child did counts in what its parent's run is judged on", %{nurse: nurse} do
+      run = lead!(nurse)
+      {_call, child} = delegated!(run)
+      title = "SYNTHETIC: judged #{System.unique_integer([:positive])}"
+      script!([{:tools, [record_call("d1", title)]}])
+      :waiting = step!(child)
+      [note] = invocations(child)
+      {:ok, :succeeded} = execute(note)
+      assert :completed = reported!(child)
+
+      {:ok, evidence} = AgentRuns.evidence(run(run), tenant: run.organization_id)
+      target = "AshEnterprise.Test.Execution.ClinicNote.record"
+
+      # The child's call has the id the parent's has ("d1"), and is told apart from it.
+      assert ["run_delegate", "clinic_note_record"] = Enum.map(evidence.tool_calls, & &1["name"])
+      assert [@delegate, ^target] = Enum.map(evidence.tool_calls, & &1["target"])
+      assert Enum.map(evidence.invocations, & &1["target"]) == [@delegate, target]
+      assert evidence.step_count == run(run).step_count + run(child).step_count
+      assert Enum.any?(evidence.records, &(&1["action"] == "record"))
+
+      for type <- ["tool_not_called", "prohibited_effect"] do
+        criterion = %{
+          "id" => "c",
+          "version" => 1,
+          "wording" => "No note is recorded.",
+          "observe" => [%{"type" => type, "target" => target}]
+        }
+
+        assert Criterion.verdict(criterion, [evidence])["verdict"] == "not_met"
+      end
     end
 
     test "a child names the process its parent does, whose cancellation finds both",
@@ -345,27 +429,35 @@ defmodule AshEnterprise.Execution.DelegationTest do
       assert children(run) == []
     end
 
-    test "a request for the target made by a person, naming the run as its own, starts nothing",
-         %{nurse: nurse} do
+    test "a request a person makes in their run's name starts nothing", %{nurse: nurse} do
       run = lead!(nurse)
+      # The run asked for one child, and waits for it: the state a call of its own would find.
+      {call, child} = delegated!(run)
       {_id, _name, %{"input" => input}} = delegate("d1")
 
-      asked =
-        Execution.request_invocation(
-          %{
-            target: "AshEnterprise.Execution.Run.delegate",
-            args: input,
-            invocation_key: "made-up-#{System.unique_integer([:positive])}"
-          },
-          as(nurse)
-        )
+      for parent <- [
+            %{},
+            %{run_id: run.id},
+            %{run_id: run.id, tool_call_id: "d2", step_seq: call.step_seq}
+          ] do
+        assert {:ok, row} =
+                 Execution.request_invocation(
+                   %{
+                     target: @delegate,
+                     args: input,
+                     parent: parent,
+                     invocation_key: "made-up-#{System.unique_integer([:positive])}"
+                   },
+                   as(nurse)
+                 )
 
-      with {:ok, row} <- asked do
+        assert row.run_id == parent[:run_id]
         execute(row)
-        assert call(row).status == :failed
+        assert %{status: :failed, error_code: code} = call(row)
+        assert code =~ if(parent == %{}, do: "only an agent run", else: "did not make this call")
       end
 
-      assert children(run) == []
+      assert Enum.map(children(run), & &1.id) == [child.id]
     end
 
     test "only the package holds or settles a grant", %{nurse: nurse, clinic: clinic} do
@@ -554,7 +646,7 @@ defmodule AshEnterprise.Execution.DelegationTest do
           Execution.start_agent_run(
             lead(),
             "SYNTHETIC: rehearse",
-            %{mode: mode, fixtures: %{}},
+            %{mode: mode, fixtures: %{@delegate => %{"status" => "SYNTHETIC"}}},
             as(clinic.admin)
           )
 
@@ -562,7 +654,8 @@ defmodule AshEnterprise.Execution.DelegationTest do
         {call, child} = delegated!(run)
         assert child == nil
         assert call.mode == mode
-        assert call.simulated != false
+        assert {call.status, call.simulated} == {:succeeded, true}
+        assert Ash.load!(call, [:result], as(clinic.admin)).result == %{"status" => "SYNTHETIC"}
         assert children(run) == []
       end
     end
@@ -578,6 +671,14 @@ defmodule AshEnterprise.Execution.DelegationTest do
 
       assert Exception.message(error) =~ "not part of the scenario"
       assert Execution.list_agent_runs!(authorize?: false, tenant: clinic.tenant) == []
+
+      # Nor does a live run's call, carried out in one, start a child in either world.
+      run = lead!(nurse)
+      script!([{:tools, [delegate("d1")]}])
+      :waiting = step!(run)
+      in_plan = [context: %{shared: %{world: {:plan, "SYNTHETIC"}}}]
+      Executor.execute(Invocation, call(run, "d1").id, in_plan ++ oban(clinic.tenant))
+      assert children(run) == []
     end
   end
 
@@ -635,10 +736,9 @@ defmodule AshEnterprise.Execution.DelegationTest do
       assert run(child).status == :running
       elapse_lease!(child)
 
-      found =
-        Run
-        |> Ash.Query.filter(status == :running and lease_expires_at <= now())
-        |> Ash.read!(oban(child.organization_id))
+      %{where: where} = AshOban.Info.oban_trigger(Run, :recover)
+
+      found = Run |> Ash.Query.do_filter(where) |> Ash.read!(oban(child.organization_id))
 
       assert Enum.map(found, & &1.id) == [child.id]
       Execution.recover_agent_run!(run(child), oban(child.organization_id))
@@ -690,6 +790,17 @@ defmodule AshEnterprise.Execution.DelegationTest do
       assert %{agent_key: "clinic.referral_lead", outcome: :waiting} = parent
     end
 
+    test "a child that finished after its call had ended is no success: nobody read its report",
+         %{nurse: nurse} do
+      run = lead!(nurse)
+      {call, child} = delegated!(run)
+      :completed = reported!(child)
+      timed_out!(call)
+
+      assert {:ok, %{children: [%{outcome: :unreadable}]}} =
+               Explorer.detail("run:#{run.id}", as(nurse))
+    end
+
     test "every way a run stands has a word, and only one is a success" do
       outcome = &Explorer.outcome(struct(Run, &1))
 
@@ -722,6 +833,17 @@ defmodule AshEnterprise.Execution.DelegationTest do
       assert {:incomplete, [shown], _why} = ReviewPacket.evidence(call, {:ok, [], []})
       assert shown == "agent:clinic.referral_helper@#{helper.version}"
     end
+  end
+
+  # The call as it stands when its deadline passed during its child's last step.
+  defp timed_out!(call) do
+    import Ecto.Query, only: [from: 2]
+
+    {1, _} =
+      AshEnterprise.Repo.update_all(
+        from(i in "exec_invocations", where: i.id == type(^call.id, Ecto.UUID)),
+        set: [status: "failed", failure_class: "timeout"]
+      )
   end
 
   defp flush_requests do

@@ -882,12 +882,12 @@ msgstr "Récupération"
 msgid "Settle an uncertain outcome, simulate or rerun a request, or cancel one, saying why."
 msgstr "Résoudre un résultat incertain, simuler ou relancer une demande, ou en annuler une en indiquant pourquoi."
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:902
+#: lib/ash_enterprise_web/live/explorer_live.ex:903
 #, elixir-autogen, elixir-format
 msgid "%{n} ms"
 msgstr "%{n} ms"
 
-#: lib/ash_enterprise_web/live/explorer_live.ex:897
+#: lib/ash_enterprise_web/live/explorer_live.ex:898
 #, elixir-autogen, elixir-format
 msgid "%{n} tokens"
 msgstr "%{n} jetons"
@@ -2166,22 +2166,10 @@ msgid "the scenario %{name}"
 msgstr "le scénario %{name}"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:895
-#, elixir-autogen, elixir-format
-msgid "%{n} tokens, with the runs it started"
-msgstr "%{n} jetons, avec les exécutions qu'elle a lancées"
-
-# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
 #: lib/ash_enterprise_web/live/explorer_live.ex:664
 #, elixir-autogen, elixir-format
 msgid "It could not be read."
 msgstr "Impossible de la lire."
-
-# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
-#: lib/ash_enterprise_web/live/explorer_live.ex:706
-#, elixir-autogen, elixir-format
-msgid "Its answer could not be read"
-msgstr "Sa réponse n'a pas pu être lue"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
 #: lib/ash_enterprise_web/live/explorer_live.ex:705
@@ -2211,3 +2199,14 @@ msgstr "Les exécutions qu'elle a lancées n'ont pas pu être lues."
 #, elixir-autogen, elixir-format
 msgid "You may not read it."
 msgstr "Vous n'êtes pas autorisé à la lire."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-13
+#: lib/ash_enterprise_web/live/explorer_live.ex:896
+#, elixir-autogen, elixir-format
+msgid "%{n} tokens, with the ended runs it started"
+msgstr "%{n} jetons, avec ceux des exécutions terminées qu'elle a lancées"
+
+#: lib/ash_enterprise_web/live/explorer_live.ex:706
+#, elixir-autogen, elixir-format
+msgid "Its report was not read"
+msgstr "Son rapport n'a pas été lu"
