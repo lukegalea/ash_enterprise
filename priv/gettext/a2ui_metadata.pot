@@ -15,6 +15,10 @@ msgstr ""
 msgid "A paused agent run would be listed here."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -617,11 +621,17 @@ msgid "Cancel — say why, for the record"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:152
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Cancelled"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:solve_status"
+msgid "Cancelled"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
 msgid "Cancelled"
 msgstr ""
 
@@ -924,6 +934,14 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:152
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:284
 msgid "Conversations sealed"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Copied from scenario"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Copy of run"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -1894,6 +1912,14 @@ msgstr ""
 msgid "Issued by"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "It needed more memory than it may use."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "It ran out of time."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Item"
 msgstr ""
@@ -2298,6 +2324,11 @@ msgctxt "one_of:preparation_status"
 msgid "Needs input"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Needs input"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/webhook_deliveries_ui.ex:1
 msgid "Next attempt"
 msgstr ""
@@ -2315,12 +2346,25 @@ msgctxt "one_of:answer"
 msgid "No"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No candidate plans"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "No deliveries"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "No plan"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "No questions await confirmation"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "No reason recorded"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -2343,6 +2387,14 @@ msgctxt "one_of:optimality"
 msgid "None"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "None: not a copy, or a copy of a live run"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Not a copy"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Not applicable"
@@ -2355,6 +2407,19 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Not completed"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Not solved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Not solved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Not solved: an input is missing. The unresolved inputs below say which."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
@@ -2546,7 +2611,6 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Outcome"
 msgstr ""
@@ -3645,6 +3709,24 @@ msgstr ""
 msgid "Solve"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Solved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Solved"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Solved: no plan fits these inputs."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Solving"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgid "Source"
@@ -3697,6 +3779,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 msgid "Stalled reviews"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Standing"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
@@ -3954,6 +4040,30 @@ msgstr ""
 msgid "The run's process, with a marker on each step it is on now."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "The server stopped while it was being solved."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "The solver is working on it. Reload the page to see how it ended."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "The solver stopped with an error, or this server has none."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "The solver was busy."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "This server has no file for the model it needs."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "This server has no prlimit, and nothing is solved without its limits."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "This step's outcomes"
 msgstr ""
@@ -4166,6 +4276,15 @@ msgstr ""
 msgid "Waiting"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgctxt "one_of:standing"
+msgid "Waiting"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Waiting for the solver. Reload the page to see how far it has got."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 msgid "Waiting for your approval"
 msgstr ""
@@ -4307,6 +4426,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 msgid "Why it was asked"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
+msgid "Why not solved"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
