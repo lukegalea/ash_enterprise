@@ -2144,7 +2144,7 @@ msgid "The runs it started could not be read."
 msgstr ""
 
 #: lib/ash_enterprise_web/live/explorer_live.ex:663
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "You may not read it."
 msgstr ""
 

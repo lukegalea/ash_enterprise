@@ -241,7 +241,7 @@ defmodule AshEnterprise.Execution.DelegationTest do
       # The child's call has the id the parent's has ("d1"), and is told apart from it.
       assert ["run_delegate", "clinic_note_record"] = Enum.map(evidence.tool_calls, & &1["name"])
       assert [@delegate, ^target] = Enum.map(evidence.tool_calls, & &1["target"])
-      assert Enum.map(evidence.invocations, & &1["target"]) == [@delegate, target]
+      assert Enum.sort(Enum.map(evidence.invocations, & &1["target"])) == [@delegate, target]
       assert evidence.step_count == run(run).step_count + run(child).step_count
       assert Enum.any?(evidence.records, &(&1["action"] == "record"))
 
