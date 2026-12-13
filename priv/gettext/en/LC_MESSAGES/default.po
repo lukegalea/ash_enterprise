@@ -1474,7 +1474,7 @@ msgid "Data read at %{time}, over %{minutes} minutes ago"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/pinned_app_live.ex:271
-#, elixir-autogen, elixir-format
+#, elixir-autogen, elixir-format, fuzzy
 msgid "Definition invalid"
 msgstr ""
 
@@ -1484,7 +1484,7 @@ msgid "Definition not checked yet"
 msgstr ""
 
 #: lib/ash_enterprise_web/live/pinned_app_live.ex:270
-#, elixir-autogen, elixir-format
+#, elixir-autogen, elixir-format, fuzzy
 msgid "Definition valid"
 msgstr ""
 
@@ -1674,7 +1674,7 @@ msgid "By choosing \"I agree\" you agree to acknowledge these documents electron
 msgstr ""
 
 #: lib/ash_enterprise/signatures/calculations/policy_documents.ex:58
-#, elixir-autogen, elixir-format
+#, elixir-autogen, elixir-format, fuzzy
 msgid "Document %{sha}"
 msgstr ""
 
@@ -1764,7 +1764,7 @@ msgid "Who set a value, when, and where the record of it stops, for an address y
 msgstr ""
 
 #: lib/ash_enterprise/surfaces.ex:144
-#, elixir-autogen, elixir-format
+#, elixir-autogen, elixir-format, fuzzy
 msgid "Guides"
 msgstr ""
 
@@ -1916,7 +1916,7 @@ msgid "Every type in this build, its actions and where its rows come from."
 msgstr ""
 
 #: lib/ash_enterprise/surfaces.ex:813
-#, elixir-autogen, elixir-format
+#, elixir-autogen, elixir-format, fuzzy
 msgid "Model map"
 msgstr ""
 

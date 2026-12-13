@@ -7,6 +7,8 @@ defmodule AshEnterprise.Repo.Migrations.AddRunDelegation do
 
   use Ecto.Migration
 
+  # `prefix: prefix()` rather than the generated `prefix: "public"`, so the foreign key
+  # stays in the schema the tables are in (scripts/schema-portable-migrations.sh).
   def up do
     alter table(:exec_agent_runs) do
       add :parent_run_id,
@@ -14,7 +16,7 @@ defmodule AshEnterprise.Repo.Migrations.AddRunDelegation do
             column: :id,
             name: "exec_agent_runs_parent_run_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 

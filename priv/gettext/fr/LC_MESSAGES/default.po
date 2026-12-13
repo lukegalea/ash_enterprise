@@ -1933,7 +1933,7 @@ msgid "Every type in this build, its actions and where its rows come from."
 msgstr "Chaque type de ce build, ses actions et d’où viennent ses lignes."
 
 #: lib/ash_enterprise/surfaces.ex:813
-#, elixir-autogen, elixir-format
+#, elixir-autogen, elixir-format, fuzzy
 msgid "Model map"
 msgstr "Modèle"
 
