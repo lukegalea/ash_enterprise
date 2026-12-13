@@ -297,9 +297,19 @@ there. So:
    null is recorded. **No claim is possible at Stage 1**, however good the numbers; a pass means only that
    the experiment is worth finishing.
 2. **Stage 2, at 300 prospective windows (about five months).** The confirmatory test, and the only place a
-   claim can be made: `Contest.verdict/3` with both comparators, `min_relative: 0.05`, `min_cases: 300`.
-   Short of it, no claim, and no relaxing the bar afterwards. A report carries its stage and its window
-   count.
+   claim can be made. Two conditions, both required: `Contest.verdict/3` with both comparators,
+   `min_relative: 0.05`, `min_cases: 300`; **and** the per-window Brier difference against the *better*
+   comparator has a 95% paired-bootstrap interval (10,000 resamples, fixed seed) that lies wholly on the
+   induced model's side of zero. `Contest.verdict/3` compares point estimates, so on its own a five percent
+   observed gain at 300 windows is well inside noise; the interval is what makes the claim a claim. The
+   interval is built into `AshInduction.Contest` before Stage 2 is read, and not before Stage 1 (which makes
+   no claim). Short of either condition, no claim, and no relaxing the bar afterwards. A report carries its
+   stage and its window count.
+
+   This is deliberately conservative: by the estimate above, 300 windows has roughly even odds of
+   detecting a *true* five percent effect, so a real but small effect can end here as "no claim". That is
+   accepted - a registered false negative is cheaper than a claimed false positive on a person's glucose
+   - and the way to resolve it is a *later* registration with more windows, not a lower bar.
 
 *Kill conditions.* The registration stops, and records why, if: the fitted model is refitted or its guard
 changes; a feature is added; a window is scored before its close; or the source is replaced by another
