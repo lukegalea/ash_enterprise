@@ -11,7 +11,7 @@
 msgid ""
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:174
+#: lib/ash_enterprise_web/live/launcher_live.ex:175
 #, elixir-autogen, elixir-format
 msgid "%{count} linked"
 msgid_plural "%{count} linked"
@@ -24,7 +24,7 @@ msgid "Actions"
 msgstr ""
 
 #: lib/ash_enterprise_web/components/layouts.ex:155
-#: lib/ash_enterprise_web/live/launcher_live.ex:541
+#: lib/ash_enterprise_web/live/launcher_live.ex:542
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
@@ -45,12 +45,12 @@ msgstr ""
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:317
+#: lib/ash_enterprise_web/live/launcher_live.ex:318
 #, elixir-autogen, elixir-format
 msgid "Calendar, lineage, time travel…"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:549
+#: lib/ash_enterprise_web/live/launcher_live.ex:550
 #, elixir-autogen, elixir-format
 msgid "Canvas"
 msgstr ""
@@ -65,59 +65,59 @@ msgstr ""
 msgid "Commands (ctrl+p)"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:539
+#: lib/ash_enterprise_web/live/launcher_live.ex:540
 #, elixir-autogen, elixir-format
 msgid "Console"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:547
+#: lib/ash_enterprise_web/live/launcher_live.ex:548
 #, elixir-autogen, elixir-format
 msgid "Domain diagram"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:300
+#: lib/ash_enterprise_web/live/launcher_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "Everything you run in %{product}, one link away — signed in as %{email}."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:297
+#: lib/ash_enterprise_web/live/launcher_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "Everything you run in %{product}, one link away."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:316
+#: lib/ash_enterprise_web/live/launcher_live.ex:317
 #, elixir-autogen, elixir-format
 msgid "Filter your apps"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:323
+#: lib/ash_enterprise_web/live/launcher_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "From any page, ctrl k opens this list and ctrl p runs a command or asks the agent."
 msgstr ""
 
 #: lib/ash_enterprise_web/components/layouts.ex:152
-#: lib/ash_enterprise_web/live/launcher_live.ex:535
+#: lib/ash_enterprise_web/live/launcher_live.ex:536
 #, elixir-autogen, elixir-format
 msgid "Helper"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:533
+#: lib/ash_enterprise_web/live/launcher_live.ex:534
 #, elixir-autogen, elixir-format
 msgid "Helpers"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:92
-#: lib/ash_enterprise_web/live/launcher_live.ex:294
+#: lib/ash_enterprise_web/live/launcher_live.ex:93
+#: lib/ash_enterprise_web/live/launcher_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Key interfaces"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:536
+#: lib/ash_enterprise_web/live/launcher_live.ex:537
 #, elixir-autogen, elixir-format
 msgid "Legacy helper"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:550
+#: lib/ash_enterprise_web/live/launcher_live.ex:551
 #, elixir-autogen, elixir-format
 msgid "Live dashboard"
 msgstr ""
@@ -127,32 +127,32 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:418
+#: lib/ash_enterprise_web/live/launcher_live.ex:419
 #, elixir-autogen, elixir-format
 msgid "Morning brief"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:499
+#: lib/ash_enterprise_web/live/launcher_live.ex:500
 #, elixir-autogen, elixir-format
 msgid "My apps"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:421
+#: lib/ash_enterprise_web/live/launcher_live.ex:422
 #, elixir-autogen, elixir-format
 msgid "No morning brief yet"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:526
+#: lib/ash_enterprise_web/live/launcher_live.ex:527
 #, elixir-autogen, elixir-format
 msgid "Nothing is open to you yet. An administrator grants access by role."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:518
+#: lib/ash_enterprise_web/live/launcher_live.ex:519
 #, elixir-autogen, elixir-format
 msgid "Pinned from the agent chat."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:435
+#: lib/ash_enterprise_web/live/launcher_live.ex:436
 #, elixir-autogen, elixir-format
 msgid "Reading your day…"
 msgstr ""
@@ -183,7 +183,7 @@ msgstr ""
 msgid "Use system theme"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:501
+#: lib/ash_enterprise_web/live/launcher_live.ex:502
 #, elixir-autogen, elixir-format
 msgid "Views you composed in the agent chat and pinned. Only you see them."
 msgstr ""
@@ -748,13 +748,13 @@ msgstr ""
 msgid "Builders"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:396
+#: lib/ash_enterprise_web/live/launcher_live.ex:397
 #: lib/ash_enterprise_web/shell_component.ex:144
 #, elixir-autogen, elixir-format
 msgid "Could not search %{surfaces}. Try again, or open it and search there."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:339
+#: lib/ash_enterprise_web/live/launcher_live.ex:340
 #, elixir-autogen, elixir-format
 msgid "Everyone"
 msgstr ""
@@ -764,7 +764,7 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:385
+#: lib/ash_enterprise_web/live/launcher_live.ex:386
 #, elixir-autogen, elixir-format
 msgid "No app or record matches “%{query}”."
 msgstr ""
@@ -774,7 +774,7 @@ msgstr ""
 msgid "Operators"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:363
+#: lib/ash_enterprise_web/live/launcher_live.ex:364
 #: lib/ash_enterprise_web/shell_component.ex:154
 #, elixir-autogen, elixir-format
 msgid "Records"
@@ -785,12 +785,12 @@ msgstr ""
 msgid "Reviewers"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:330
+#: lib/ash_enterprise_web/live/launcher_live.ex:331
 #, elixir-autogen, elixir-format
 msgid "Show the apps for"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:374
+#: lib/ash_enterprise_web/live/launcher_live.ex:375
 #: lib/ash_enterprise_web/shell_component.ex:131
 #, elixir-autogen, elixir-format
 msgid "matched on %{field}"
@@ -1783,7 +1783,7 @@ msgctxt "sign-in divider between the password form and other ways in"
 msgid "or"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:483
+#: lib/ash_enterprise_web/live/launcher_live.ex:484
 #: lib/ash_enterprise_web/shell.ex:131
 #, elixir-autogen, elixir-format
 msgid "How do I…"
@@ -2483,7 +2483,7 @@ msgctxt "weekday"
 msgid "Wed"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/launcher_live.ex:326
+#: lib/ash_enterprise_web/live/launcher_live.ex:327
 #, elixir-autogen, elixir-format
 msgid "Enter on a licence number, a person's email or a run id opens that record, here and in ctrl k."
 msgstr ""
