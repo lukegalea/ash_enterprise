@@ -56,6 +56,7 @@ defmodule AshEnterpriseWeb.ExploreLive do
   alias AshEnterprise.Platform.LocalTime
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.{Surfaces, Worlds}
+  alias AshEnterpriseWeb.A2ui.SaveSetUI
   alias AshEnterpriseWeb.A2uiLive.Chrome
   alias AshEnterpriseWeb.{Layouts, LiveUserAuth, Locale}
 
@@ -195,13 +196,19 @@ defmodule AshEnterpriseWeb.ExploreLive do
 
   defp config(%{surface: surface, resource: resource} = explored) do
     config = %{__ash_a2ui_config__() | ui: surface}
-    config = if explored.set, do: %{config | surfaces: []}, else: config
+    config = %{config | surfaces: saved_sets(config.surfaces, explored)}
 
     case Surfaces.topics(resource) do
       [] -> config
       topics -> %{config | pubsub: pubsub(topics)}
     end
   end
+
+  # Under a type's own page, its saved sets; a page opened from one has none.
+  defp saved_sets(surfaces, %{set: nil, at: %{"type" => key}}),
+    do: Enum.map(surfaces, &%{&1 | ui: SaveSetUI.of(key)})
+
+  defp saved_sets(_surfaces, _opened_from_a_set), do: []
 
   defp pubsub(topics),
     do:

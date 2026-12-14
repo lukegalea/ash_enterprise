@@ -95,6 +95,15 @@ defmodule AshEnterpriseWeb.Explore.SavedSetLiveTest do
 
   defp records(_other), do: nil
 
+  defp save_surface(view) do
+    assert_push_event(view, "a2ui:messages", %{messages: messages}, 5_000)
+
+    Enum.find_value(messages, fn
+      %{"createSurface" => %{"surfaceId" => "explore_save"} = surface} -> surface
+      _other -> nil
+    end) || save_surface(view)
+  end
+
   defp save(view, values) do
     message = A2uiMessage.ash_action("explore_save", "submit_form", %{"values" => values})
     render_hook(view, "a2ui:message", message)
@@ -145,6 +154,23 @@ defmodule AshEnterpriseWeb.Explore.SavedSetLiveTest do
     {view, ["Board of South"]} = opened(ctx.reader, "/app/explore?set=#{set.id}")
     assert has_element?(view, "#explore-set", "Expiring later")
     refute has_element?(view, "#explore-save")
+  end
+
+  test "a type's page lists its saved sets and no other type's, and offers to save one", ctx do
+    set!(ctx.admin, %{title: "Licences kept"})
+    set!(ctx.admin, %{title: "Clinics kept", type: inspect(AshEnterprise.Credentialing.Clinic)})
+
+    {:ok, view, _html} = live(sign_in(ctx.admin), @credentials)
+    surface = save_surface(view)
+    assert ["Licences kept"] = Enum.map(surface["dataModel"]["records"], & &1["title"])
+    # The form opens from a button: one that is not drawn leaves nothing to save with.
+    assert inspect(surface["components"], limit: :infinity) =~ "start_create"
+
+    # The list is the page's, whatever a message asks of it.
+    context = %{"component" => "table", "query" => %{"preset" => "", "search" => "Clinics"}}
+    render_hook(view, "a2ui:message", A2uiMessage.ash_action("explore_save", "query", context))
+    assert_push_event(view, "a2ui:messages", %{messages: messages}, 5_000)
+    refute inspect(messages, limit: :infinity) =~ "Clinics kept"
   end
 
   test "a name is asked for, and nothing is kept without one", ctx do

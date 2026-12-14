@@ -2419,6 +2419,10 @@ msgstr ""
 msgid "No saved sets"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "No saved sets of this type"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgctxt "one_of:result"
 msgid "No table"
@@ -2557,6 +2561,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
 msgstr ""
@@ -3498,7 +3503,7 @@ msgid "Runtime"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
-msgid "Save this exploration"
+msgid "Save what you asked above to open it again later."
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -3506,6 +3511,7 @@ msgid "Save xml"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 msgid "Saved on"
 msgstr ""
 
@@ -3514,6 +3520,7 @@ msgid "Saved set"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 msgid "Saved sets"
 msgstr ""
 
@@ -4744,6 +4751,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 msgid "role"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "saved set"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121

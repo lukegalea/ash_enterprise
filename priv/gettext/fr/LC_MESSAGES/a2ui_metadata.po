@@ -2445,6 +2445,11 @@ msgstr "Aucune question n’attend de confirmation"
 msgid "No saved sets"
 msgstr "Aucun ensemble enregistré"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "No saved sets of this type"
+msgstr "Aucun ensemble enregistré de ce type"
+
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgctxt "one_of:result"
 msgid "No table"
@@ -2586,6 +2591,7 @@ msgstr "Une seule applicable"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:686
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Open"
 msgstr "Ouvrir"
@@ -3534,8 +3540,8 @@ msgstr "Durée d’exécution"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
-msgid "Save this exploration"
-msgstr "Enregistrer cette exploration"
+msgid "Save what you asked above to open it again later."
+msgstr "Enregistrez ce que vous avez demandé ci-dessus pour le rouvrir plus tard."
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Save xml"
@@ -3543,6 +3549,7 @@ msgstr "Enregistrer le XML"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 msgid "Saved on"
 msgstr "Enregistré le"
 
@@ -3553,6 +3560,7 @@ msgstr "Ensemble enregistré"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 msgid "Saved sets"
 msgstr "Ensembles enregistrés"
 
@@ -4804,6 +4812,11 @@ msgstr "élément à vérifier"
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 msgid "role"
 msgstr "rôle"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "saved set"
+msgstr "ensemble enregistré"
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 msgid "steward review"
