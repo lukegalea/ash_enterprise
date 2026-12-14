@@ -45,6 +45,7 @@ defmodule AshEnterpriseWeb.A2ui.LineageUI do
 
     context :run do
       resource AshEnterprise.Lineage.Run
+      record_name :label
       picker false
     end
 

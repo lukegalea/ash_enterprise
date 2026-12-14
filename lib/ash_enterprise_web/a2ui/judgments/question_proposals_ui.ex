@@ -34,6 +34,7 @@ defmodule AshEnterpriseWeb.A2ui.Judgments.QuestionProposalsUI do
 
     context :proposal do
       resource AshEnterprise.SystemOne.QuestionProposal
+      record_name :source
       picker false
     end
 

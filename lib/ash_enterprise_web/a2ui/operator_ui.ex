@@ -27,6 +27,7 @@ defmodule AshEnterpriseWeb.A2ui.AccountsUI do
 
     context :account do
       resource AshEnterprise.Integration.LinkedAccount
+      record_name :provider
       picker false
     end
 

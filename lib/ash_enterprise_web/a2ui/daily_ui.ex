@@ -28,6 +28,7 @@ defmodule AshEnterpriseWeb.A2ui.TodayUI do
     # The brief opens in detail: its events and its approval, as links.
     context :brief do
       resource AshEnterprise.Agents.MorningBrief
+      record_name :headline
       picker false
     end
 
@@ -181,6 +182,7 @@ defmodule AshEnterpriseWeb.A2ui.CalendarUI do
 
     context :event do
       resource AshEnterprise.Canonical.CalendarEvent
+      record_name :title
       picker false
     end
 
@@ -302,6 +304,7 @@ defmodule AshEnterpriseWeb.A2ui.PeopleUI do
     # View button. Either fills the detail beside the directory.
     context :person do
       resource AshEnterprise.Canonical.Person
+      record_name :label
       label "Open a person"
       option_label :name
       # Addresses are sealed (Person, "Erasure"): the database searches and
@@ -495,6 +498,7 @@ defmodule AshEnterpriseWeb.A2ui.InboxUI do
 
     context :thread do
       resource AshEnterprise.Canonical.Conversation
+      record_name :subject
       picker false
     end
 
@@ -600,6 +604,7 @@ defmodule AshEnterpriseWeb.A2ui.SlackUI do
 
     context :conversation do
       resource AshEnterprise.Canonical.Conversation
+      record_name :subject
       picker false
     end
 
@@ -725,6 +730,7 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
 
     context :task do
       resource AshEnterprise.Bpmn.HumanTask
+      record_name :subject_label
       picker false
     end
 

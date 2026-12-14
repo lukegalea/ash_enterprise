@@ -23,6 +23,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmMappingUI do
 
     context :mapping do
       resource(AshEnterprise.Mdm.Mapping)
+      record_name(:stream)
       picker(false)
     end
 

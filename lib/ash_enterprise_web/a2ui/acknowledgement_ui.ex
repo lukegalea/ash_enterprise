@@ -35,6 +35,7 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     context :request do
       resource AshEnterprise.Signatures.Signer
+      record_name :policies_label
       picker false
     end
 

@@ -24,6 +24,7 @@ defmodule AshEnterpriseWeb.A2ui.WebhookEndpointsUI do
 
     context :endpoint do
       resource AshEnterprise.Integration.Outbound.Endpoint
+      record_name :url
       picker false
     end
 

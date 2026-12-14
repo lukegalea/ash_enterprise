@@ -34,6 +34,7 @@ defmodule AshEnterpriseWeb.A2ui.CredentialUI do
 
     context :credential do
       resource AshEnterprise.Credentialing.Credential
+      record_name :number
       picker false
     end
 

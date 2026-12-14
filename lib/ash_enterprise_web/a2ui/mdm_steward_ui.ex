@@ -53,6 +53,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     context :candidate do
       resource AshEnterprise.Mdm.MatchCandidate
+      record_name :staged_label
       picker false
     end
 
