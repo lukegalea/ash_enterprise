@@ -77,6 +77,16 @@ defmodule AshEnterpriseWeb.ProposalsLiveTest do
     assert has_element?(view, "#daily-extra")
   end
 
+  test "its sentences are in the language of the page", ctx do
+    flag!(ctx.admin, :on)
+    conn = ctx.admin |> sign_in() |> Plug.Conn.put_req_header("accept-language", "fr")
+    {:ok, view, _html} = live(conn, @path)
+    surface = surface(view, "proposals")
+
+    assert [%{"title" => "Un détecteur pour la règle synthetic-7"}] =
+             surface["dataModel"]["records"]
+  end
+
   test "without it, the page is the one it was and answers nothing about them", ctx do
     {:ok, view, _html} = live(sign_in(ctx.admin), @path)
     assert surface(view, "approvals")

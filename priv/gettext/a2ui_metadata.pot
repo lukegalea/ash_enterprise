@@ -3989,7 +3989,6 @@ msgid "Standard"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Standing"
 msgstr ""
 
@@ -4063,6 +4062,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 msgid "Stewardship in flight"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+msgid "Still current"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2

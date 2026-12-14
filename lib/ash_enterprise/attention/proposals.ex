@@ -24,6 +24,7 @@ defmodule AshEnterprise.Attention.Proposals do
 
   alias AshEnterprise.Attention.Proposal
   alias AshEnterprise.Attention.Proposals.Places
+  alias AshEnterprise.Explore.Labels
 
   @bound 100
 
@@ -35,7 +36,14 @@ defmodule AshEnterprise.Attention.Proposals do
   def prepare(query, _opts, _context) do
     Ash.Query.before_action(query, fn query ->
       context = query.context[:private] || %{}
-      Ash.DataLayer.Simple.set_data(query, waiting(context[:actor], query.tenant))
+      actor = context[:actor]
+
+      rows =
+        Gettext.with_locale(AshEnterpriseWeb.Gettext, Labels.locale(actor), fn ->
+          waiting(actor, query.tenant)
+        end)
+
+      Ash.DataLayer.Simple.set_data(query, rows)
     end)
   end
 

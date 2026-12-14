@@ -67,7 +67,7 @@ defmodule AshEnterpriseWeb.DailyLive do
         @daily_compose_brief unquote(compose_brief?)
         @daily_extra unquote(extra_flag)
 
-        def actor(socket), do: socket.assigns[:current_user]
+        def actor(socket), do: DailyLive.actor(socket)
         def tenant(socket), do: ActorContext.tenant(socket.assigns[:current_user])
 
         @impl true
@@ -169,11 +169,12 @@ defmodule AshEnterpriseWeb.DailyLive do
   alias AshEnterprise.Agents.Actions.ComposeToday
   alias AshEnterprise.Agents.MorningBrief
   alias AshEnterprise.Canonical.{Admission, Conversation}
+  alias AshEnterprise.Explore.Labels
   alias AshEnterprise.Flags
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Platform.LocalTime
   alias AshEnterprise.Security.ActorContext
-  alias AshEnterpriseWeb.Layouts
+  alias AshEnterpriseWeb.{Layouts, Locale}
 
   @doc false
   def page(assigns) do
@@ -203,6 +204,14 @@ defmodule AshEnterpriseWeb.DailyLive do
     </Layouts.app>
     """
   end
+
+  @doc false
+  # The signed-in person. With a second surface also the language they read in: its rows are
+  # sentences, made in a task that has no locale of its own.
+  def actor(%{assigns: %{daily_extra: id}} = socket) when is_binary(id),
+    do: Labels.put_locale(socket.assigns[:current_user], Locale.live_locale(socket))
+
+  def actor(socket), do: socket.assigns[:current_user]
 
   @doc false
   # The id of the page's second surface when its flag is on for the person, else nil. Asked

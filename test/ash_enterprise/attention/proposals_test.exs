@@ -198,7 +198,7 @@ defmodule AshEnterprise.Attention.ProposalsTest do
       refute inspect(waiting(ctx.admin), limit: :infinity) =~ "SYNTHETIC"
     end
 
-    test "a page only to a reader who may open it", ctx do
+    test "the page that decides it, and none where there is none", ctx do
       question!(ctx.admin)
       law!(ctx.admin)
       assert [%{href: href}] = only(ctx.admin, :question)

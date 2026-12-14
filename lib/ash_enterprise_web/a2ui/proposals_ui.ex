@@ -63,7 +63,7 @@ defmodule AshEnterpriseWeb.A2ui.ProposalsUI do
     end
 
     field :standing do
-      label "Standing"
+      label "Still current"
     end
 
     field :kind do
