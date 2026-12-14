@@ -1974,6 +1974,14 @@ msgstr ""
 msgid "KYC status"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "Keep"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Keeps"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Kill"
 msgstr ""
@@ -2317,6 +2325,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "Name"
 msgstr ""
@@ -2387,6 +2396,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "No questions await confirmation"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "No saved sets"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -2546,6 +2559,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:279
 msgid "Open a person"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Open a type, ask for what you need, and save it there."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
@@ -3446,8 +3463,24 @@ msgstr ""
 msgid "Runtime"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgid "Save this exploration"
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Save xml"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Saved on"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Saved set"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+msgid "Saved sets"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -3991,6 +4024,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:279
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:470
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:573
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Table"
@@ -4079,8 +4113,20 @@ msgstr ""
 msgid "The pair"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgctxt "enum:Elixir.AshEnterprise.Explore.SetKind"
+msgid "The question, asked again each time"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "The questions in full"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
+msgctxt "enum:Elixir.AshEnterprise.Explore.SetKind"
+msgid "The records found now"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
@@ -4660,10 +4706,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "team"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
-msgid "type"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1

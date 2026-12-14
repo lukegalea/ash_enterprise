@@ -312,6 +312,8 @@ defmodule AshEnterpriseWeb.ExploreLive do
     """
   end
 
+  # GAP: a table of another resource than its surface's has no row actions, so a set is
+  # forgotten from the page it opens and not from the list (lukegalea/ash_a2ui#176).
   defp mine?(set, %{id: id}), do: set.owner_type == :user and set.owner_id == id
 
   defp query(uri) when is_binary(uri),

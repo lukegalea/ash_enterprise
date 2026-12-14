@@ -150,4 +150,12 @@ defmodule AshEnterprise.Explore.SavedSet do
       description "What the reader calls its type; empty when they may not explore it."
     end
   end
+
+  # ADR 0032: how this table may leave production in a copy (greenmask.yml).
+  greenmask do
+    exclude_data(
+      because:
+        "a name and a search somebody typed, and the ids of records they were looking at: a copy needs none of it"
+    )
+  end
 end
