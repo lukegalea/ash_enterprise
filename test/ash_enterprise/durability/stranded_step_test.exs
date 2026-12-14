@@ -91,9 +91,11 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
 
   # The engine's jobs are real ones, on its own queue, which is paused until a test runs it.
   # The sweep reads every running instance there is, so those an earlier test left are ended.
+  # `:execution` stays paused: its worker can claim a check's invocation before the step does,
+  # and the step then fails and waits for a retry.
   setup do
     Application.put_env(:ash_bpmn, :oban_testing, nil)
-    Oban.pause_queue(queue: :bpmn)
+    for queue <- [:bpmn, :execution], do: Oban.pause_queue(queue: queue)
     Oban.cancel_all_jobs(from(j in Oban.Job, where: j.queue == "bpmn"))
 
     Repo.update_all(from(i in "bpmn_instances", where: i.status == "running"),
@@ -102,7 +104,7 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
 
     on_exit(fn ->
       Application.put_env(:ash_bpmn, :oban_testing, :inline)
-      Oban.resume_queue(queue: :bpmn)
+      for queue <- [:bpmn, :execution], do: Oban.resume_queue(queue: queue)
     end)
 
     subscribe_jobs()
