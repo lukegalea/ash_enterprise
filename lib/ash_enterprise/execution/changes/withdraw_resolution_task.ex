@@ -25,22 +25,26 @@ defmodule AshEnterprise.Execution.Changes.WithdrawResolutionTask do
   @impl true
   def change(%{data: %{status: :outcome_unknown}} = changeset, _opts, context) do
     Ash.Changeset.after_action(changeset, fn changeset, row ->
+      opts = [
+        reason: "the outside system reported the outcome",
+        actor: context.actor,
+        tenant: changeset.tenant
+      ]
+
       changeset
       |> open_tasks(row)
-      |> Enum.reduce_while({:ok, row}, fn task, ok ->
-        case AshBpmn.withdraw_task(task,
-               reason: "the outside system reported the outcome",
-               actor: context.actor,
-               tenant: changeset.tenant
-             ) do
-          {:ok, _withdrawn} -> {:cont, ok}
-          {:error, error} -> {:halt, {:error, error}}
-        end
-      end)
+      |> Enum.reduce_while({:ok, row}, &withdraw(&1, &2, opts))
     end)
   end
 
   def change(changeset, _opts, _context), do: changeset
+
+  defp withdraw(task, ok, opts) do
+    case AshBpmn.withdraw_task(task, opts) do
+      {:ok, _withdrawn} -> {:cont, ok}
+      {:error, error} -> {:halt, {:error, error}}
+    end
+  end
 
   defp open_tasks(changeset, row) do
     subject_type = to_string(row.__struct__)
