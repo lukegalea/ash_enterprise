@@ -2,7 +2,8 @@ defmodule AshEnterprise.Compliance.RuleTrial.AcknowledgeBatch do
   @moduledoc """
   Several acknowledgements at once, all or none. Each one is
   `RuleTrialAcknowledgement.acknowledge` as the person asking, so each is checked as it would
-  be alone, and a flip of high severity refuses the batch.
+  be alone, and a flip of high severity refuses the batch. A call from inside an agent's work
+  says so in its context, which is handed on, or the batch would pass for the person's own.
   """
 
   use Ash.Resource.Actions.Implementation
@@ -22,7 +23,11 @@ defmodule AshEnterprise.Compliance.RuleTrial.AcknowledgeBatch do
       |> Ash.bulk_create(
         RuleTrialAcknowledgement,
         :acknowledge,
-        opts ++ [stop_on_error?: true, return_errors?: true, transaction: :all]
+        Keyword.merge(opts,
+          context: Map.merge(opts[:context] || %{}, Map.take(input.context, [:ash_agent])),
+          stop_on_error?: true,
+          return_errors?: true
+        )
       )
       |> case do
         %{status: :success} -> {:ok, length(ids)}

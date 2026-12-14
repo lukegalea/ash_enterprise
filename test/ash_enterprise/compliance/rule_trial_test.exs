@@ -322,6 +322,27 @@ defmodule AshEnterprise.Compliance.RuleTrialTest do
       end
     end
 
+    test "a person's authority inside an agent's work is not the person", ctx do
+      {_draft, trial} = measured!(ctx, :contact)
+      [flip | _] = flips(trial, ctx)
+      opts = ctx.opts ++ [context: %{ash_agent: %{run_id: Ash.UUID.generate()}}]
+
+      for result <- [
+            Compliance.acknowledge_flip(flip.id, %{}, opts),
+            Compliance.acknowledge_flips([flip.id], opts),
+            Compliance.measure_rule_set(trial.rule_set_revision_id, %{}, opts)
+          ],
+          do: assert(error(result) =~ "only a person acting as themselves")
+
+      acknowledge_all!(trial, ctx)
+
+      assert error(Compliance.put_rule_set_into_force(trial, opts)) =~
+               "only a person acting as themselves"
+
+      assert length(Compliance.rule_trials_for_revision!(trial.rule_set_revision_id, ctx.opts)) ==
+               1
+    end
+
     test "someone who may only read cannot acknowledge, one by one or in a batch", ctx do
       {_draft, trial} = measured!(ctx, :contact)
       [flip | _] = flips(trial, ctx)
@@ -337,6 +358,17 @@ defmodule AshEnterprise.Compliance.RuleTrialTest do
       assert {:error, %Ash.Error.Forbidden{}} = Compliance.acknowledge_flip(flip.id, %{}, opts)
       assert {:error, _} = Compliance.acknowledge_flips([flip.id], opts)
       assert {:error, %Ash.Error.Forbidden{}} = put(trial, %{opts: opts})
+      refute hd(flips(trial, ctx)).acknowledged
+    end
+
+    test "nobody acknowledges a flip they may not read", ctx do
+      {_draft, trial} = measured!(ctx, :contact)
+      [flip | _] = flips(trial, ctx)
+      grants = for right <- [:read, :create], do: {RuleTrialAcknowledgement, right, :global}
+      blind = DailyFixtures.member!(ctx, "Blind", grants)
+      opts = [actor: blind.actor, tenant: ctx.org]
+
+      assert error(Compliance.acknowledge_flip(flip.id, %{}, opts)) =~ "does not exist"
       refute hd(flips(trial, ctx)).acknowledged
     end
 
@@ -567,6 +599,13 @@ defmodule AshEnterprise.Compliance.RuleTrialTest do
       Ash.Seed.update!(flip, %{severity: :high})
       AshEnterprise.Repo.delete!(other)
       refused_everywhere(trial, ctx, "the rule trial is incomplete")
+    end
+
+    test "the report is the one on record, not the one the caller holds", ctx do
+      draft = draft!("2", ctx.org, rules(:same))
+      Ash.Seed.update!(draft, %{rules_json: "{}"})
+      errored = Compliance.measure_rule_set!(draft.id, %{}, ctx.opts)
+      assert error(put(%{errored | error: nil}, ctx)) =~ "the rule trial errored"
     end
 
     test "a missing report is refused" do
