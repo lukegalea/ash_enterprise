@@ -133,6 +133,34 @@ defmodule AshEnterpriseWeb.ShellLiveTest do
     assert Enum.any?(listed, &(&1 =~ "flight" or &1 =~ "Flight"))
   end
 
+  test "in French the launcher's groups and surfaces are French, and French finds them",
+       %{conn: conn, ctx: ctx} do
+    layers = ctx.actor |> Surfaces.openable() |> Layers.group()
+
+    french =
+      Gettext.with_locale(AshEnterpriseWeb.Gettext, "fr", fn ->
+        assert Enum.map(Shell.surfaces(ctx.actor), &{&1["group"], &1["title"]}) ==
+                 for(
+                   g <- layers,
+                   s <- g.surfaces,
+                   do: {Surfaces.translate(g.label), Surfaces.translate(s.label)}
+                 )
+
+        Enum.map(layers, &Surfaces.translate(&1.label))
+      end)
+
+    {:ok, view, _html} = conn |> put_req_header("accept-language", "fr") |> live(~p"/app")
+    html = view |> open("launcher") |> element("#a2ui-shell-list") |> render()
+    for group <- french, do: assert(html =~ group)
+    assert "Plateforme" in french
+
+    view |> element("#a2ui-shell-form") |> render_change(%{"query" => "voyage dans"})
+    assert labels(view) == ["Voyage dans le temps"]
+
+    # A name typed after the slash is the surface's id, in every language.
+    assert landed(submit(view, "/open time_travel")) == "/app/time-travel"
+  end
+
   test "/open calendar navigates to the calendar", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/app")
     open(view, "palette")
