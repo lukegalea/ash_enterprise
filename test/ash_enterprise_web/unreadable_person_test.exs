@@ -73,7 +73,7 @@ defmodule AshEnterpriseWeb.UnreadablePersonTest do
         assert page |> LazyHTML.query("#unavailable p") |> LazyHTML.text() =~ "try again"
         assert Enum.count(LazyHTML.query(page, "#unavailable-retry")) == 1
         # Nothing of the application, which would be somebody's with less.
-        assert Enum.count(LazyHTML.query(page, "nav, [data-phx-main]")) == 0
+        assert Enum.empty?(LazyHTML.query(page, "nav, [data-phx-main]"))
         names_nothing_that_failed(body)
 
         # The session cookie is not touched, so the same session opens the page after.
