@@ -41,6 +41,7 @@ defmodule AshEnterpriseWeb.Shell do
   | a command that names a surface (`/calendar`, `/approvals`) | that surface's page |
   | `/help` | the launcher page, which lists everything |
   | any other command, or a command with words after it (`/approve 2`, `/calendar week`) | the agent, as a prompt |
+  | a "Show me" line of the "How do I…" group | its guide's tour of the open surface (`AshEnterpriseWeb.Tour`) |
   | a typed line | the agent at `/app/agent`, as a prompt |
 
   A prompt travels as an `AshEnterpriseWeb.AssistantHandoff` token: the
@@ -50,11 +51,6 @@ defmodule AshEnterpriseWeb.Shell do
   """
 
   @behaviour AshA2ui.Shell.Host
-
-  # The id of a "Show me" line: the guide whose tour of the open surface it plays.
-  # GAP: a shell entry that runs a host action, not a surface (lukegalea/ash_a2ui#166);
-  # until then the action rides in the id and `invoke/3` answers it before the lookup.
-  @tour_prefix "tour:"
 
   use AshEnterpriseWeb, :verified_routes
 
@@ -120,8 +116,11 @@ defmodule AshEnterpriseWeb.Shell do
         shown =
           for %{surface: entry, title: title, goal: goal} <- offers,
               {:ok, _tour} <- [Guides.tour(entry.journey, surface, locale, actor)] do
+            guide = Atom.to_string(elem(entry.journey, 1))
+
             %{
-              "id" => @tour_prefix <> Atom.to_string(elem(entry.journey, 1)),
+              "id" => "show_" <> guide,
+              "action" => %{"name" => "tour", "params" => %{"guide" => guide}},
               "title" => gettext("Show me: %{title}", title: title),
               "description" => goal,
               "group" => Surfaces.translate(groups[entry.group])
@@ -156,11 +155,7 @@ defmodule AshEnterpriseWeb.Shell do
   def searchable(actor), do: Surfaces.Search.entries(actor)
 
   @impl true
-  def invoke(
-        {:open_surface, %{"id" => @tour_prefix <> id}, _target},
-        %{actor: actor, surface: surface},
-        socket
-      )
+  def invoke({:action, "tour", %{"guide" => id}}, %{actor: actor, surface: surface}, socket)
       when surface != nil,
       do: {:ok, Tour.play(socket, id, surface, actor)}
 
