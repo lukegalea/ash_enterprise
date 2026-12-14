@@ -134,7 +134,8 @@ Which path a claimed row takes depends on the target's effects declaration:
     `effect_system`. It gets the target's arguments it declares as inputs, and `invocation_key` if it declares one.
     It must not change anything.
 15. Return `AshAgent.BusinessError` (with a stable `code`) for a refusal the domain makes, so a process can route on
-    it. Implement `AshAgent.FailureClass` for your own error types (see `host-behaviours.md`); an unclassified error
+    it. Never build the code from what a model or a tool wrote: the sentence goes in `reason`, which is stored in
+    `rejection_details` and is what an agent run's model reads. Implement `AshAgent.FailureClass` for your own error types (see `host-behaviours.md`); an unclassified error
     is `:permanent`, except from an outside target that had started (it built valid and reached its subject): there
     an unclassified error, or a raise, is `:indeterminate`, because the call may already have gone out, and only a
     forbidden error stays `:denied`. Classify the errors your outside targets return before they call out, so they
@@ -390,6 +391,27 @@ end
 | Sealing | `input`, `output` and `parts`, under the run's subject's key when it names one |
 | `AshAgent.Runtime` | The model, and the guarded transport that records each call |
 
+## `AshAgent.Run.Reading`
+
+How a run is doing, for a person who looks after it: `:moving`, `:thinking`, `:waiting_on_person`, `:stalled`,
+`:paused`, `:not_known`, or how it ended, with the reasons, its last progress and how long it has been silent.
+
+```elixir
+AshAgent.Run.Reading.read(facts, DateTime.utc_now(), recent: 120, pickup: 180, recovery: 180, attempts: 3)
+```
+
+It is a pure function: you read the rows as the person asking, and hand it their facts (the moduledoc lists them).
+
+1. Say what you could not read. A fact that is missing, not loaded or forbidden makes the reading `:not_known`; never
+   put `nil`, `[]` or a default in its place. `nil` means there is none.
+2. Progress is a turn of the model or a call that succeeded by itself. Leave out of `last_call` a call a person settled
+   or answered: what a person did is not the run's progress, and neither is a claim, a recovery or a resume.
+3. Choose the limits from your own sweeps: `pickup` and `recovery` are longer than the interval of the `:step`,
+   `:execute` and `:recover` sweeps with the time a queue takes, or every run reads stalled between two of them.
+4. Do not call a run stalled because it has been silent. Show `silent_for` beside the reading.
+5. Show an approved call by its `state` in `open_calls`. `:approved_not_run` is not a finished step; only `:done` is.
+6. Read the whole tree in a fixed number of queries (`root_run_id`), never one per run.
+
 ## `AshAgent.Delegation`
 
 Opt-in, beside `AshAgent.Run` on the same resource. A run whose agent holds the target `MyClinic.Execution.Run.delegate`
@@ -413,7 +435,8 @@ end
 
 1. A child can do less than its parent, never more: its tools must be in both agents' toolsets, it runs as the same
    principal (or an automation for the same person), about the same subject, inside the mission's
-   `write_scope["actions"]`. Asking for more is refused, with the reason as the call's error code.
+   `write_scope["actions"]`. Asking for more is refused as `delegation_refused`, with the reason in the call's
+   `rejection_details`.
 2. One level. A child delegates again only when its published version holds nothing but `delegate` and in-loop reads,
    and then only to a child that reads.
 3. A grant is at most 40% of what is free of each meter, and the parent keeps at least 40% of what is unspent. A run
