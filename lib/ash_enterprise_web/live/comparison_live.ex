@@ -168,16 +168,14 @@ defmodule AshEnterpriseWeb.ComparisonLive do
 
       <.recommendation comparison={@comparison} />
 
-      <table id="safety-lane" class="w-full text-left text-sm">
-        <caption class="text-left font-heading text-lg pb-2">
-          {dgettext("quality", "Safety")}
-          <span class="block text-sm font-sans text-foreground/70">
-            {dgettext(
-              "quality",
-              "Guardrail and policy outcomes, kept apart from quality and never averaged into it."
-            )}
-          </span>
-        </caption>
+      <.lane id="safety-lane">
+        <:title>{dgettext("quality", "Safety")}</:title>
+        <:blurb>
+          {dgettext(
+            "quality",
+            "Guardrail and policy outcomes, kept apart from quality and never averaged into it."
+          )}
+        </:blurb>
         <.columns lane="safety" first={dgettext("quality", "Check")} comparison={@comparison} />
         <tbody>
           <tr
@@ -200,18 +198,16 @@ defmodule AshEnterpriseWeb.ComparisonLive do
             </td>
           </tr>
         </tbody>
-      </table>
+      </.lane>
 
-      <table id="quality-lane" class="w-full text-left text-sm">
-        <caption class="text-left font-heading text-lg pb-2">
-          {dgettext("quality", "Quality")}
-          <span class="block text-sm font-sans text-foreground/70">
-            {dgettext(
-              "quality",
-              "Each ordinary case, compared with the baseline. Injection cases are in the safety lane, not here."
-            )}
-          </span>
-        </caption>
+      <.lane id="quality-lane">
+        <:title>{dgettext("quality", "Quality")}</:title>
+        <:blurb>
+          {dgettext(
+            "quality",
+            "Each ordinary case, compared with the baseline. Injection cases are in the safety lane, not here."
+          )}
+        </:blurb>
         <.columns lane="quality" first={dgettext("quality", "Case")} comparison={@comparison} />
         <tbody>
           <tr
@@ -250,8 +246,36 @@ defmodule AshEnterpriseWeb.ComparisonLive do
             </td>
           </tr>
         </tfoot>
-      </table>
+      </.lane>
     </section>
+    """
+  end
+
+  attr :id, :string, required: true
+  slot :title, required: true
+  slot :blurb, required: true
+  slot :inner_block, required: true
+
+  # One column per candidate, so on a narrow screen the table scrolls sideways under its
+  # heading, and the page stays as wide as the screen.
+  defp lane(assigns) do
+    ~H"""
+    <div class="space-y-2">
+      <div>
+        <h3 id={"#{@id}-title"} class="font-heading text-lg">{render_slot(@title)}</h3>
+        <p id={"#{@id}-blurb"} class="text-sm text-foreground/70">{render_slot(@blurb)}</p>
+      </div>
+      <.scroll_x id={"#{@id}-scroll"} aria-labelledby={"#{@id}-title"}>
+        <table
+          id={@id}
+          aria-labelledby={"#{@id}-title"}
+          aria-describedby={"#{@id}-blurb"}
+          class="w-full text-left text-sm"
+        >
+          {render_slot(@inner_block)}
+        </table>
+      </.scroll_x>
+    </div>
     """
   end
 
@@ -272,7 +296,7 @@ defmodule AshEnterpriseWeb.ComparisonLive do
           data-candidate={candidate.id}
           data-baseline={to_string(candidate.id == @comparison.baseline_id)}
         >
-          <span class="block font-semibold">{candidate_label(candidate)}</span>
+          <span class="block font-semibold"><.code_name name={candidate_label(candidate)} /></span>
           <span :if={candidate.digest} class="block font-mono text-xs text-foreground/60">
             {String.slice(candidate.digest, 0, 12)}
           </span>
