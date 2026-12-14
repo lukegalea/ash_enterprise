@@ -66,7 +66,7 @@ defmodule AshEnterpriseWeb.E2E.NoRecordTextTest do
   end
 
   # An administrator who is also the tenant's Judgment certifier, as a person would be.
-  defp certifier!() do
+  defp certifier! do
     AshEnterprise.Process.Resolver.forget_platform_tenant()
     n = System.unique_integer([:positive])
 
