@@ -2632,6 +2632,12 @@ msgid "Platform"
 msgstr "Plateforme"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_enterprise/surfaces/layers.ex:31
+#, elixir-autogen, elixir-format
+msgid "Records and sources"
+msgstr "Enregistrements et sources"
+
+# review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise/surfaces/layers.ex:68
 #, elixir-autogen, elixir-format
 msgid "Rules and decisions"
@@ -2678,9 +2684,3 @@ msgstr "Ce qui a été observé sur un enregistrement, avec quelle certitude, et
 #, elixir-autogen, elixir-format
 msgid "Who may do what, and the record of what was done: people, teams, roles, the audit trail, erasure."
 msgstr "Qui peut faire quoi, et la trace de ce qui a été fait : personnes, équipes, rôles, piste d’audit, effacement."
-
-# review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/surfaces/layers.ex:31
-#, elixir-autogen, elixir-format
-msgid "Records and sources"
-msgstr "Enregistrements et sources"

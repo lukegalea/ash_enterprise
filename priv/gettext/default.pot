@@ -2513,6 +2513,11 @@ msgstr ""
 msgid "Platform"
 msgstr ""
 
+#: lib/ash_enterprise/surfaces/layers.ex:31
+#, elixir-autogen, elixir-format
+msgid "Records and sources"
+msgstr ""
+
 #: lib/ash_enterprise/surfaces/layers.ex:68
 #, elixir-autogen, elixir-format
 msgid "Rules and decisions"
@@ -2551,9 +2556,4 @@ msgstr ""
 #: lib/ash_enterprise/surfaces/layers.ex:122
 #, elixir-autogen, elixir-format
 msgid "Who may do what, and the record of what was done: people, teams, roles, the audit trail, erasure."
-msgstr ""
-
-#: lib/ash_enterprise/surfaces/layers.ex:31
-#, elixir-autogen, elixir-format
-msgid "Records and sources"
 msgstr ""
