@@ -191,6 +191,13 @@ with `?ctx[<context>]=<id>`), its `:detail` cards and its related tables:
   ("Not stated") instead of a blank; a row that only makes sense when set
   ("Cancelled by") is listed in the card's `hide_empty` and left out while
   empty. Both are admin catalog only.
+- A card beside a list has no record until a row is chosen, and then draws
+  every label with a dash. `no_record_text "Choose a visit to see it here."`
+  (or `:default`, "Nothing is chosen.") keeps its heading with that one line
+  in place of the fields (admin catalog 3.85). The card opens when a record is
+  chosen, says its `option_label` to a screen reader and leaves the focus on
+  the button that chose. A record whose fields are empty draws them as ever.
+  Do not hide the card with CSS or a `visible` calculation for this.
 - **Hidden fields.** A field the actor's field policies forbid arrives as
   the masked text ("Hidden", translated) and the record's reason at the
   reserved `_masked/<field>` key (`AshA2ui.Masked`) — never as `null`,

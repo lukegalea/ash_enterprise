@@ -123,6 +123,13 @@ msgid_plural "%{count} of %{total} steps are unknown."
 msgstr[0] "%{count} étape sur %{total} est inconnue."
 msgstr[1] "%{count} étapes sur %{total} sont inconnues."
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:100
+msgid "%{count} record found."
+msgid_plural "%{count} records found."
+msgstr[0] "%{count} enregistrement trouvé."
+msgstr[1] "%{count} enregistrements trouvés."
+
 #: lib/ash_a2ui/bulk.ex:375
 msgid "%{count} refused"
 msgid_plural "%{count} refused"
@@ -135,16 +142,21 @@ msgid_plural "%{count} skipped"
 msgstr[0] "%{count} ignoré"
 msgstr[1] "%{count} ignorés"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:105
+msgid "%{count} surfaces could not be searched."
+msgstr "La recherche a échoué dans %{count} surfaces."
+
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4559
+#: lib/ash_a2ui/encoder.ex:4593
 msgid "%{count} to review"
 msgstr "%{count} à vérifier"
 
-#: lib/ash_a2ui/encoder.ex:5134
+#: lib/ash_a2ui/encoder.ex:5168
 msgid "%{field} from"
 msgstr "%{field} à partir du"
 
-#: lib/ash_a2ui/encoder.ex:5134
+#: lib/ash_a2ui/encoder.ex:5168
 msgid "%{field} to"
 msgstr "%{field} jusqu’au"
 
@@ -162,7 +174,7 @@ msgstr "%{first}, %{rest}"
 msgid "%{first}; %{rest}"
 msgstr "%{first} ; %{rest}"
 
-#: lib/ash_a2ui/experience.ex:664
+#: lib/ash_a2ui/experience.ex:666
 msgid "%{first}–%{last} of %{total}"
 msgstr "%{first}–%{last} sur %{total}"
 
@@ -212,6 +224,11 @@ msgstr "%{page} sur %{count}"
 msgid "%{passed} of %{steps}: %{name}"
 msgstr "%{passed} sur %{steps} : %{name}"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/encoder.ex:3139
+msgid "%{record} is shown."
+msgstr "%{record} est affiché."
+
 #: lib/ash_a2ui/bulk.ex:397
 msgid "%{status}."
 msgstr "%{status}."
@@ -247,7 +264,7 @@ msgstr[0] "+%{count} de plus"
 msgstr[1] "+%{count} de plus"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4562
+#: lib/ash_a2ui/encoder.ex:4596
 msgid "1 to review"
 msgstr "1 à vérifier"
 
@@ -304,8 +321,8 @@ msgstr "Actions sur %{record}"
 msgid "Acts on the chosen record. Its name is not known."
 msgstr "Actions sur l’élément choisi. Son nom est inconnu."
 
-#: lib/ash_a2ui/encoder.ex:8011
-#: lib/ash_a2ui/encoder.ex:8037
+#: lib/ash_a2ui/encoder.ex:8045
+#: lib/ash_a2ui/encoder.ex:8071
 msgid "Add"
 msgstr "Ajouter"
 
@@ -325,12 +342,12 @@ msgstr "Admis"
 msgid "Alert"
 msgstr "Alerte"
 
-#: lib/ash_a2ui/encoder.ex:4953
-#: lib/ash_a2ui/encoder.ex:4985
+#: lib/ash_a2ui/encoder.ex:4987
+#: lib/ash_a2ui/encoder.ex:5019
 msgid "All"
 msgstr "Tout"
 
-#: lib/ash_a2ui/encoder.ex:4334
+#: lib/ash_a2ui/encoder.ex:4368
 msgid "All days"
 msgstr "Tous les jours"
 
@@ -354,12 +371,12 @@ msgstr "Une autre entrée a ici le même identifiant : celle-ci ne peut être ni
 msgid "Another node has the same id, so this one cannot be chosen."
 msgstr "Un autre nœud a le même identifiant : celui-ci ne peut pas être choisi."
 
-#: lib/ash_a2ui/encoder.ex:5147
+#: lib/ash_a2ui/encoder.ex:5181
 msgid "Apply"
 msgstr "Appliquer"
 
 # review: machine claude-opus-5-5 2026-12-13
-#: lib/ash_a2ui/encoder.ex:7222
+#: lib/ash_a2ui/encoder.ex:7256
 msgid "As a list"
 msgstr "Sous forme de liste"
 
@@ -400,7 +417,7 @@ msgid "Back"
 msgstr "Retour"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4632
+#: lib/ash_a2ui/encoder.ex:4666
 msgid "Back to the document"
 msgstr "Retour au document"
 
@@ -412,8 +429,8 @@ msgstr "Par"
 #: lib/ash_a2ui/effects.ex:122
 #: lib/ash_a2ui/encoder.ex:2731
 #: lib/ash_a2ui/encoder.ex:2773
-#: lib/ash_a2ui/encoder.ex:4602
-#: lib/ash_a2ui/encoder.ex:6400
+#: lib/ash_a2ui/encoder.ex:4636
+#: lib/ash_a2ui/encoder.ex:6434
 #: lib/ash_a2ui/resolved_view.ex:2049
 #: lib/ash_a2ui/tape.ex:483
 msgid "Cancel"
@@ -460,13 +477,13 @@ msgid "Claims: not known"
 msgstr "Déclarations : inconnues"
 
 #: lib/ash_a2ui/bulk.ex:476
-#: lib/ash_a2ui/encoder.ex:6607
+#: lib/ash_a2ui/encoder.ex:6641
 msgid "Clear"
 msgstr "Effacer"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:7599
-#: lib/ash_a2ui/encoder.ex:7821
+#: lib/ash_a2ui/encoder.ex:7633
+#: lib/ash_a2ui/encoder.ex:7855
 #: lib/ash_a2ui/keys.ex:129
 #: lib/ash_a2ui/tree.ex:374
 #: lib/ash_a2ui/upload.ex:198
@@ -478,8 +495,8 @@ msgid "Complete"
 msgstr "Terminé"
 
 #: lib/ash_a2ui/encoder.ex:2730
-#: lib/ash_a2ui/encoder.ex:3956
-#: lib/ash_a2ui/encoder.ex:5929
+#: lib/ash_a2ui/encoder.ex:3990
+#: lib/ash_a2ui/encoder.ex:5963
 #: lib/ash_a2ui/manifest.ex:1340
 msgid "Confirm"
 msgstr "Confirmer"
@@ -521,7 +538,12 @@ msgstr "Contexte"
 msgid "Correlation"
 msgstr "Corrélation"
 
-#: lib/ash_a2ui/experience.ex:353
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:108
+msgid "Could not search %{surfaces}."
+msgstr "La recherche a échoué dans %{surfaces}."
+
+#: lib/ash_a2ui/experience.ex:355
 msgid "Create %{resource}"
 msgstr "Créer %{resource}"
 
@@ -543,7 +565,7 @@ msgstr "En cours"
 msgid "Current step"
 msgstr "Étape en cours"
 
-#: lib/ash_a2ui/encoder.ex:4372
+#: lib/ash_a2ui/encoder.ex:4406
 msgid "Day"
 msgstr "Jour"
 
@@ -573,7 +595,7 @@ msgid "Disagreement: not known. %{reason}"
 msgstr "Désaccord : inconnu. %{reason}"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4649
+#: lib/ash_a2ui/encoder.ex:4683
 msgid "Discard and leave"
 msgstr "Abandonner et quitter"
 
@@ -592,12 +614,12 @@ msgid "Drawing"
 msgstr "Dessin"
 
 #: lib/ash_a2ui/encoder.ex:2618
-#: lib/ash_a2ui/encoder.ex:5305
+#: lib/ash_a2ui/encoder.ex:5339
 #: lib/ash_a2ui/manifest.ex:851
 msgid "Edit"
 msgstr "Modifier"
 
-#: lib/ash_a2ui/experience.ex:373
+#: lib/ash_a2ui/experience.ex:375
 msgid "Edit %{resource}"
 msgstr "Modifier %{resource}"
 
@@ -639,7 +661,7 @@ msgstr "Événements"
 msgid "Executing"
 msgstr "En cours d’exécution"
 
-#: lib/ash_a2ui/encoder.ex:7881
+#: lib/ash_a2ui/encoder.ex:7915
 msgid "Export CSV"
 msgstr "Exporter en CSV"
 
@@ -653,7 +675,7 @@ msgstr[1] "%{filename} exporté (%{count} lignes)."
 msgid "Failed"
 msgstr "Échec"
 
-#: lib/ash_a2ui/encoder.ex:5052
+#: lib/ash_a2ui/encoder.ex:5086
 msgid "False"
 msgstr "Faux"
 
@@ -713,7 +735,7 @@ msgid "It is not known which records this page shows."
 msgstr "On ne sait pas quels enregistrements cette page affiche."
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4646
+#: lib/ash_a2ui/encoder.ex:4680
 msgid "Keep editing"
 msgstr "Continuer la modification"
 
@@ -753,17 +775,22 @@ msgstr "En direct : les nouvelles lignes apparaissent ici"
 msgid "Live: now"
 msgstr "En direct : maintenant"
 
-#: lib/ash_a2ui/encoder.ex:6966
+#: lib/ash_a2ui/encoder.ex:7000
 msgid "Loading"
 msgstr "Chargement"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:46
+msgid "Looking for records…"
+msgstr "Recherche des enregistrements…"
+
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4563
+#: lib/ash_a2ui/encoder.ex:4597
 msgid "Mark as reviewed"
 msgstr "Marquer comme révisé"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:7141
+#: lib/ash_a2ui/encoder.ex:7175
 msgid "Moment (UTC)"
 msgstr "Moment (UTC)"
 
@@ -772,7 +799,7 @@ msgstr "Moment (UTC)"
 msgid "Moments"
 msgstr "Moments"
 
-#: lib/ash_a2ui/encoder.ex:4370
+#: lib/ash_a2ui/encoder.ex:4404
 msgid "Month"
 msgstr "Mois"
 
@@ -811,8 +838,8 @@ msgstr "Les nouvelles lignes n’ont pas pu être lues. Il peut en manquer ici."
 msgid "New lines: %{count}"
 msgstr "Nouvelles lignes : %{count}"
 
-#: lib/ash_a2ui/encoder.ex:4299
-#: lib/ash_a2ui/encoder.ex:5209
+#: lib/ash_a2ui/encoder.ex:4333
+#: lib/ash_a2ui/encoder.ex:5243
 #: lib/ash_a2ui/wizard.ex:84
 msgid "Next"
 msgstr "Suivant"
@@ -827,7 +854,7 @@ msgstr "Page suivante"
 msgid "No"
 msgstr "Non"
 
-#: lib/ash_a2ui/experience.ex:416
+#: lib/ash_a2ui/experience.ex:418
 msgid "No %{resource} records yet."
 msgstr "Aucun enregistrement %{resource} pour le moment."
 
@@ -861,7 +888,7 @@ msgid "No data for this range."
 msgstr "Aucune donnée pour cette plage."
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4713
+#: lib/ash_a2ui/encoder.ex:4747
 msgid "No matches"
 msgstr "Aucune correspondance"
 
@@ -874,6 +901,11 @@ msgstr "Aucun moment n’est marqué dans cette période."
 #: lib/ash_a2ui/tape.ex:423
 msgid "No moments are marked."
 msgstr "Aucun moment n’est marqué."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:93
+msgid "No record found."
+msgstr "Aucun enregistrement trouvé."
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_a2ui/world/notice.ex:51
@@ -909,7 +941,7 @@ msgstr "Introuvable dans le document"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_a2ui/board.ex:318
-#: lib/ash_a2ui/encoder.ex:3805
+#: lib/ash_a2ui/encoder.ex:3839
 #: lib/ash_a2ui/matrix.ex:510
 #: lib/ash_a2ui/matrix.ex:591
 #: lib/ash_a2ui/sign.ex:60
@@ -973,6 +1005,7 @@ msgid "Nothing besides the act itself."
 msgstr "Rien d’autre que l’action elle-même."
 
 # review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/encoder.ex:3122
 #: lib/ash_a2ui/resolved_view.ex:1961
 msgid "Nothing is chosen."
 msgstr "Rien n’est choisi."
@@ -1114,8 +1147,8 @@ msgstr "Personnes consultant cette vue"
 msgid "Preview"
 msgstr "Aperçu"
 
-#: lib/ash_a2ui/encoder.ex:4294
-#: lib/ash_a2ui/encoder.ex:5193
+#: lib/ash_a2ui/encoder.ex:4328
+#: lib/ash_a2ui/encoder.ex:5227
 msgid "Previous"
 msgstr "Précédent"
 
@@ -1150,22 +1183,32 @@ msgid "Reading what this does…"
 msgstr "Lecture des effets…"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:7620
+#: lib/ash_a2ui/encoder.ex:7654
 msgid "Receipt for %{field}"
 msgstr "Origine de %{field}"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:80
+msgid "Records"
+msgstr "Enregistrements"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:51
+msgid "Records could not be searched."
+msgstr "La recherche d’enregistrements a échoué."
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
 #: lib/ash_a2ui/receipt.ex:476
 msgid "Relation"
 msgstr "Relation"
 
-#: lib/ash_a2ui/encoder.ex:8058
+#: lib/ash_a2ui/encoder.ex:8092
 #: lib/ash_a2ui/upload.ex:197
 msgid "Remove"
 msgstr "Retirer"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4564
+#: lib/ash_a2ui/encoder.ex:4598
 msgid "Remove row"
 msgstr "Retirer la ligne"
 
@@ -1180,7 +1223,7 @@ msgid_plural "Report complete: %{count} rows."
 msgstr[0] "Rapport terminé : %{count} ligne."
 msgstr[1] "Rapport terminé : %{count} lignes."
 
-#: lib/ash_a2ui/encoder.ex:7169
+#: lib/ash_a2ui/encoder.ex:7203
 #: lib/ash_a2ui/tape.ex:477
 #: lib/ash_a2ui/time_scrubber.ex:158
 msgid "Return to now"
@@ -1197,16 +1240,16 @@ msgid "Right side"
 msgstr "Côté droit"
 
 #: lib/ash_a2ui/chart.ex:196
-#: lib/ash_a2ui/encoder.ex:6951
+#: lib/ash_a2ui/encoder.ex:6985
 msgid "Run"
 msgstr "Exécuter"
 
-#: lib/ash_a2ui/encoder.ex:5755
+#: lib/ash_a2ui/encoder.ex:5789
 #: lib/ash_a2ui/resolved_view.ex:2050
 msgid "Save"
 msgstr "Enregistrer"
 
-#: lib/ash_a2ui/experience.ex:360
+#: lib/ash_a2ui/experience.ex:362
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
@@ -1215,18 +1258,18 @@ msgstr "Enregistrer les modifications"
 msgid "Saved."
 msgstr "Enregistré."
 
-#: lib/ash_a2ui/encoder.ex:4923
-#: lib/ash_a2ui/encoder.ex:6490
-#: lib/ash_a2ui/encoder.ex:6507
-#: lib/ash_a2ui/encoder.ex:6621
-#: lib/ash_a2ui/encoder.ex:6642
+#: lib/ash_a2ui/encoder.ex:4957
+#: lib/ash_a2ui/encoder.ex:6524
+#: lib/ash_a2ui/encoder.ex:6541
+#: lib/ash_a2ui/encoder.ex:6655
+#: lib/ash_a2ui/encoder.ex:6676
 #: lib/ash_a2ui/manifest.ex:785
 msgid "Search"
 msgstr "Rechercher"
 
 #: lib/ash_a2ui/bulk.ex:82
 #: lib/ash_a2ui/bulk.ex:529
-#: lib/ash_a2ui/encoder.ex:3375
+#: lib/ash_a2ui/encoder.ex:3409
 msgid "Select"
 msgstr "Sélectionner"
 
@@ -1243,7 +1286,7 @@ msgid "Select page"
 msgstr "Sélectionner la page"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:3376
+#: lib/ash_a2ui/encoder.ex:3410
 msgid "Selected"
 msgstr "Sélectionné"
 
@@ -1288,12 +1331,12 @@ msgid "Show the newest line"
 msgstr "Afficher la ligne la plus récente"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:7166
+#: lib/ash_a2ui/encoder.ex:7200
 #: lib/ash_a2ui/tape.ex:482
 msgid "Show this moment"
 msgstr "Afficher ce moment"
 
-#: lib/ash_a2ui/experience.ex:667
+#: lib/ash_a2ui/experience.ex:669
 msgid "Showing %{first}–%{last}"
 msgstr "Affichage de %{first} à %{last}"
 
@@ -1349,7 +1392,7 @@ msgid "Steps: %{count} of at most %{limit}."
 msgstr "Étapes : %{count} sur %{limit} au maximum."
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4545
+#: lib/ash_a2ui/encoder.ex:4579
 msgid "Submit"
 msgstr "Soumettre"
 
@@ -1442,6 +1485,11 @@ msgstr "La période couverte n’a pas pu être lue."
 #: lib/ash_a2ui/graph.ex:281
 msgid "The table has the first %{count} rows and columns. The outline has everything."
 msgstr "Le tableau contient les %{count} premières lignes et colonnes. Le plan contient tout."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:97
+msgid "There are more records. The first %{count} are listed."
+msgstr "Il y a d’autres enregistrements. Les %{count} premiers sont affichés."
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_a2ui/diff.ex:226
@@ -1549,7 +1597,7 @@ msgstr "Ce type de fichier n'est pas accepté."
 msgid "This graph could not be read."
 msgstr "Ce graphe n’a pas pu être lu."
 
-#: lib/ash_a2ui/experience.ex:327
+#: lib/ash_a2ui/experience.ex:329
 msgid "This is taking longer than usual. Still working…"
 msgstr "Cela prend plus de temps que d’habitude. Traitement en cours…"
 
@@ -1664,7 +1712,7 @@ msgstr "À"
 msgid "To note"
 msgstr "À noter"
 
-#: lib/ash_a2ui/encoder.ex:4302
+#: lib/ash_a2ui/encoder.ex:4336
 msgid "Today"
 msgstr "Aujourd’hui"
 
@@ -1679,15 +1727,20 @@ msgid_plural "Too many records selected (%{count}): a bulk action runs on at mos
 msgstr[0] "Trop d’enregistrements sélectionnés (%{count}) : une action en lot s’applique à %{cap} enregistrements au plus, soit une page."
 msgstr[1] "Trop d’enregistrements sélectionnés (%{count}) : une action en lot s’applique à %{cap} enregistrements au plus, soit une page."
 
-#: lib/ash_a2ui/encoder.ex:5051
+#: lib/ash_a2ui/encoder.ex:5085
 msgid "True"
 msgstr "Vrai"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
-#: lib/ash_a2ui/encoder.ex:4629
+#: lib/ash_a2ui/encoder.ex:4663
 #: lib/ash_a2ui/tree.ex:390
 msgid "Try again"
 msgstr "Réessayer"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:572
+msgid "Type to filter your surfaces, or the reference of a record"
+msgstr "Filtrez vos surfaces, ou saisissez la référence d’un enregistrement"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
 #: lib/ash_a2ui/mark.ex:193
@@ -1728,13 +1781,13 @@ msgstr "Valeur"
 
 #: lib/ash_a2ui/encoder.ex:2065
 #: lib/ash_a2ui/encoder.ex:2614
-#: lib/ash_a2ui/encoder.ex:4959
-#: lib/ash_a2ui/encoder.ex:5300
+#: lib/ash_a2ui/encoder.ex:4993
+#: lib/ash_a2ui/encoder.ex:5334
 #: lib/ash_a2ui/manifest.ex:1281
 msgid "View"
 msgstr "Afficher"
 
-#: lib/ash_a2ui/experience.ex:370
+#: lib/ash_a2ui/experience.ex:372
 msgid "View %{resource}"
 msgstr "Afficher %{resource}"
 
@@ -1747,7 +1800,7 @@ msgstr "En attente"
 msgid "Warning"
 msgstr "Avertissement"
 
-#: lib/ash_a2ui/encoder.ex:4371
+#: lib/ash_a2ui/encoder.ex:4405
 msgid "Week"
 msgstr "Semaine"
 
@@ -1758,8 +1811,14 @@ msgstr "Ce qui se trouve en dessous n’a pas pu être lu."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_a2ui/encoder.ex:1676
+#: lib/ash_a2ui/encoder.ex:3137
 msgid "What is chosen could not be read."
 msgstr "L’élément choisi n’a pas pu être lu."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/encoder.ex:3140
+msgid "What is chosen is shown."
+msgstr "L’élément choisi est affiché."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_a2ui/claims.ex:163
@@ -1792,7 +1851,7 @@ msgid "When"
 msgstr "Quand"
 
 # review: machine claude-opus-5-5 2026-12-13
-#: lib/ash_a2ui/encoder.ex:7291
+#: lib/ash_a2ui/encoder.ex:7325
 msgid "Where this line came from"
 msgstr "Origine de cette ligne"
 
@@ -1806,7 +1865,7 @@ msgstr "On ne sait pas si cela peut être fait maintenant."
 msgid "Why it is unknown"
 msgstr "Pourquoi c’est inconnu"
 
-#: lib/ash_a2ui/experience.ex:325
+#: lib/ash_a2ui/experience.ex:327
 msgid "Working…"
 msgstr "Traitement en cours…"
 
@@ -1894,6 +1953,11 @@ msgstr "n'est pas un montant"
 #: lib/ash_a2ui/editable_document.ex:1152
 msgid "is not one you can choose"
 msgstr "n'en est pas un que vous pouvez choisir"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/records.ex:79
+msgid "matched on %{field}"
+msgstr "correspondance sur %{field}"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
 #: lib/ash_a2ui/editable_document/value.ex:199

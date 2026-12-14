@@ -27,8 +27,9 @@ topics for the full contracts.
   at the position of its first member in the form's field order. Order the
   form's `fields` list (or `field ... order`) accordingly — don't expect
   groups to render in group-declaration order.
-- Don't reach for `columns 3+` casually: the basic catalog cannot wrap, so
-  wide grids stay wide on narrow clients.
+- Don't reach for `columns 3+` casually: a Row of the basic catalog cannot
+  say that it wraps. The catalogs shipped here go on in another line only
+  where a Row does not fit; another renderer may stay wide.
 
 ## Wizard steps
 
@@ -1732,6 +1733,10 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
 
 - ❌ Expecting a real grid/wrap — "columns" is server-side chunking into
   Rows of equal-weight Columns.
+- ❌ Writing CSS that wraps `ash-a2ui-row`, for the buttons of a card that run
+  off a phone. A Row that does not fit on its line goes on in another by
+  itself, and one that fits keeps its line. `flex-wrap: wrap` on every Row
+  also breaks the ones that fit because a text in them takes two lines.
 - ❌ Styling through the DSL — spacing, colors, and card chrome belong to
   the renderer/theme, not the payload.
 - ❌ Duplicating a field across `title`/`badge`/`meta` or across groups.
