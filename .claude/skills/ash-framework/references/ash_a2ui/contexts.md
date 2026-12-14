@@ -195,8 +195,15 @@ with `?ctx[<context>]=<id>`), its `:detail` cards and its related tables:
   every label with a dash. `no_record_text "Choose a visit to see it here."`
   (or `:default`, "Nothing is chosen.") keeps its heading with that one line
   in place of the fields (admin catalog 3.85). The card opens when a record is
-  chosen, says its `option_label` to a screen reader and leaves the focus on
-  the button that chose. A record whose fields are empty draws them as ever.
+  chosen, says its name to a screen reader and leaves the focus on the button
+  that chose. A record whose fields are empty draws them as ever.
+- The name is the context's `record_name`, a public attribute, calculation or
+  aggregate read as the viewer with the chosen record only, else its
+  `option_label`. Give a context without an `option_label` a `record_name`: an
+  id is never said, so without either the card says "What is chosen is shown.".
+  A calculation is hidden by its own field policy, not by those of the fields
+  that it is made of. Give every card of the record its `no_record_text`: the
+  choice is said once, by the first card in view.
   Do not hide the card with CSS or a `visible` calculation for this.
 - **Hidden fields.** A field the actor's field policies forbid arrives as
   the masked text ("Hidden", translated) and the record's reason at the

@@ -188,6 +188,16 @@ msgstr "%{instant}, après cette période"
 msgid "%{instant}, before this window"
 msgstr "%{instant}, avant cette période"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:572
+msgid "%{key} commands"
+msgstr "%{key} commandes"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:571
+msgid "%{key} surfaces"
+msgstr "%{key} surfaces"
+
 # review: machine anthropic:claude-opus-5-5 2026-12-12
 #: lib/ash_a2ui/chart.ex:182
 msgid "%{label} (simulated)"
@@ -237,6 +247,11 @@ msgstr "%{status}."
 msgid "%{status}; %{others}."
 msgstr "%{status} ; %{others}."
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:175
+msgid "%{surface} takes no record or row."
+msgstr "%{surface} n’accepte ni enregistrement ni ligne."
+
 # review: machine anthropic:claude-opus-5-5 2026-12-12
 #: lib/ash_a2ui/chart.ex:188
 msgid "%{title} (synthetic set)"
@@ -267,6 +282,11 @@ msgstr[1] "+%{count} de plus"
 #: lib/ash_a2ui/encoder.ex:4596
 msgid "1 to review"
 msgstr "1 à vérifier"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:433
+msgid "<surface> [id | n]"
+msgstr "<surface> [id | n]"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_a2ui/keys.ex:123
@@ -337,6 +357,11 @@ msgstr "Ajouté"
 msgid "Admitted"
 msgstr "Admis"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:517
+msgid "Agent"
+msgstr "Agent"
+
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_a2ui/log_tail.ex:101
 msgid "Alert"
@@ -385,6 +410,16 @@ msgstr "Sous forme de liste"
 msgid "As of %{instant}"
 msgstr "Au %{instant}"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:515
+msgid "Ask the agent"
+msgstr "Demander à l’agent"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:527
+msgid "Ask the agent: %{text}"
+msgstr "Demander à l’agent : %{text}"
+
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_a2ui/tree.ex:447
 msgid "Assurance: %{level} of 5"
@@ -431,12 +466,12 @@ msgstr "Par"
 #: lib/ash_a2ui/encoder.ex:2773
 #: lib/ash_a2ui/encoder.ex:4636
 #: lib/ash_a2ui/encoder.ex:6434
-#: lib/ash_a2ui/resolved_view.ex:2049
+#: lib/ash_a2ui/resolved_view.ex:2083
 #: lib/ash_a2ui/tape.ex:483
 msgid "Cancel"
 msgstr "Annuler"
 
-#: lib/ash_a2ui/resolved_view.ex:2034
+#: lib/ash_a2ui/resolved_view.ex:2068
 msgid "Changes saved."
 msgstr "Modifications enregistrées."
 
@@ -489,6 +524,12 @@ msgstr "Effacer"
 #: lib/ash_a2ui/upload.ex:198
 msgid "Close"
 msgstr "Fermer"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:481
+#: lib/ash_a2ui/shell/component.ex:575
+msgid "Commands"
+msgstr "Commandes"
 
 #: lib/ash_a2ui/steps.ex:139
 msgid "Complete"
@@ -599,7 +640,7 @@ msgstr "Désaccord : inconnu. %{reason}"
 msgid "Discard and leave"
 msgstr "Abandonner et quitter"
 
-#: lib/ash_a2ui/resolved_view.ex:2032
+#: lib/ash_a2ui/resolved_view.ex:2066
 msgid "Discard changes"
 msgstr "Abandonner les modifications"
 
@@ -656,6 +697,11 @@ msgstr "Fait établi"
 #: lib/ash_a2ui/chart.ex:203
 msgid "Events"
 msgstr "Événements"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:465
+msgid "Every surface you can open"
+msgstr "Toutes les surfaces que vous pouvez ouvrir"
 
 #: lib/ash_a2ui/diagram.ex:311
 msgid "Executing"
@@ -778,6 +824,11 @@ msgstr "En direct : maintenant"
 #: lib/ash_a2ui/encoder.ex:7000
 msgid "Loading"
 msgstr "Chargement"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:569
+msgid "Look again"
+msgstr "Chercher de nouveau"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_a2ui/shell/records.ex:46
@@ -918,6 +969,11 @@ msgid "No steps are recorded."
 msgstr "Aucune étape n’est enregistrée."
 
 # review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:586
+msgid "No surface matches."
+msgstr "Aucune surface ne correspond."
+
+# review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_a2ui/claims.ex:201
 #: lib/ash_a2ui/matrix.ex:508
 #: lib/ash_a2ui/matrix.ex:590
@@ -1006,7 +1062,7 @@ msgstr "Rien d’autre que l’action elle-même."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_a2ui/encoder.ex:3122
-#: lib/ash_a2ui/resolved_view.ex:1961
+#: lib/ash_a2ui/resolved_view.ex:1995
 msgid "Nothing is chosen."
 msgstr "Rien n’est choisi."
 
@@ -1018,6 +1074,11 @@ msgstr "Il ne reste rien dans ce groupe."
 #: lib/ash_a2ui/log_tail.ex:411
 msgid "Nothing is selected to show the log of."
 msgstr "Rien n’est sélectionné pour en afficher le journal."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:587
+msgid "Nothing matches."
+msgstr "Rien ne correspond."
 
 #: lib/ash_a2ui/action_handler.ex:2718
 msgid "Nothing to save."
@@ -1111,6 +1172,37 @@ msgstr[1] "Seules les %{count} lignes les plus récentes sont conservées ici."
 msgid "Open"
 msgstr "Ouvrir"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:536
+msgid "Open %{surface}"
+msgstr "Ouvrir %{surface}"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:542
+msgid "Open %{surface}, record %{record}"
+msgstr "Ouvrir %{surface}, enregistrement %{record}"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:539
+msgid "Open %{surface}, row %{row}"
+msgstr "Ouvrir %{surface}, ligne %{row}"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:574
+msgid "Open a surface"
+msgstr "Ouvrir une surface"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:458
+msgid "Open a surface by name, with a record id or a row number"
+msgstr "Ouvrir une surface par son nom, avec l’identifiant d’un enregistrement ou un numéro de ligne"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:464
+#: lib/ash_a2ui/shell.ex:529
+msgid "Open a surface…"
+msgstr "Ouvrir une surface…"
+
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_a2ui/written.ex:43
 msgid "Open page"
@@ -1120,6 +1212,11 @@ msgstr "Ouvrir la page"
 #: lib/ash_a2ui/log_tail.ex:452
 msgid "Open the page again for newer lines"
 msgstr "Rouvrez la page pour voir les lignes plus récentes"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:460
+msgid "Open the surface launcher"
+msgstr "Ouvrir le lanceur de surfaces"
 
 #: lib/ash_a2ui/document_pane.ex:204
 msgid "Opening the document"
@@ -1241,11 +1338,18 @@ msgstr "Côté droit"
 
 #: lib/ash_a2ui/chart.ex:196
 #: lib/ash_a2ui/encoder.ex:6985
+#: lib/ash_a2ui/shell.ex:405
+#: lib/ash_a2ui/shell.ex:412
 msgid "Run"
 msgstr "Exécuter"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:530
+msgid "Run %{name}"
+msgstr "Exécuter %{name}"
+
 #: lib/ash_a2ui/encoder.ex:5789
-#: lib/ash_a2ui/resolved_view.ex:2050
+#: lib/ash_a2ui/resolved_view.ex:2084
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -1300,6 +1404,12 @@ msgstr[1] "Les %{cap} premiers des %{count} enregistrements sont sélectionnés 
 #: lib/ash_a2ui/meter.ex:162
 msgid "Share of the limit: not known"
 msgstr "Part de la limite : inconnue"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:434
+#: lib/ash_a2ui/shell.ex:467
+msgid "Shell"
+msgstr "Navigation"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
 #: lib/ash_a2ui/tape.ex:484
@@ -1406,6 +1516,13 @@ msgstr "Soumis"
 msgid "Summary"
 msgstr "Résumé"
 
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:375
+#: lib/ash_a2ui/shell.ex:447
+#: lib/ash_a2ui/shell.ex:492
+msgid "Surfaces"
+msgstr "Surfaces"
+
 # review: machine anthropic:claude-opus-5-5 2026-12-12
 #: lib/ash_a2ui/chart.ex:200
 msgid "Synthetic set"
@@ -1500,6 +1617,16 @@ msgstr "Il n’y a aucune différence."
 #: lib/ash_a2ui/refusal.ex:229
 msgid "There is a reason that could not be read."
 msgstr "Un motif n’a pas pu être lu."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:242
+msgid "There is no %{surface} surface. Press ctrl+k to see yours."
+msgstr "La surface %{surface} n’existe pas. Appuyez sur ctrl+k pour voir les vôtres."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:206
+msgid "There is no /%{command} command. Press ctrl+p to see them."
+msgstr "La commande /%{command} n’existe pas. Appuyez sur ctrl+p pour voir les commandes."
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
 #: lib/ash_a2ui/tape.ex:407
@@ -1738,7 +1865,17 @@ msgid "Try again"
 msgstr "Réessayer"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_a2ui/shell/component.ex:572
+#: lib/ash_a2ui/shell/component.ex:584
+msgid "Type a command, /open <surface>, or ask the agent"
+msgstr "Saisissez une commande, /open <surface>, ou posez une question à l’agent"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:581
+msgid "Type to filter your surfaces"
+msgstr "Saisissez du texte pour filtrer vos surfaces"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:578
 msgid "Type to filter your surfaces, or the reference of a record"
 msgstr "Filtrez vos surfaces, ou saisissez la référence d’un enregistrement"
 
@@ -1760,6 +1897,11 @@ msgstr "%{field} mis à jour."
 #: lib/ash_a2ui/action_handler.ex:2290
 msgid "Updated successfully."
 msgstr "Mise à jour réussie."
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell.ex:235
+msgid "Use /open <surface> [id | n]."
+msgstr "Utilisez /open <surface> [id | n]."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_a2ui/keys.ex:127
@@ -1927,6 +2069,11 @@ msgstr "avant cette période"
 #: lib/ash_a2ui/graph.ex:417
 msgid "declared, not observed"
 msgstr "déclaré, non observé"
+
+# review: machine claude-opus-5-5 2026-12-14
+#: lib/ash_a2ui/shell/component.ex:570
+msgid "enter runs · ↑ ↓ move · esc closes"
+msgstr "entrée exécute · ↑ ↓ déplacent · échap ferme"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-12
 #: lib/ash_a2ui/editable_document/value.ex:150

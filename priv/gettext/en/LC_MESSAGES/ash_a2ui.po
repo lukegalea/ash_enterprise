@@ -173,6 +173,14 @@ msgstr ""
 msgid "%{instant}, before this window"
 msgstr ""
 
+#: lib/ash_a2ui/shell/component.ex:572
+msgid "%{key} commands"
+msgstr ""
+
+#: lib/ash_a2ui/shell/component.ex:571
+msgid "%{key} surfaces"
+msgstr ""
+
 #: lib/ash_a2ui/chart.ex:182
 msgid "%{label} (simulated)"
 msgstr ""
@@ -217,6 +225,10 @@ msgstr ""
 msgid "%{status}; %{others}."
 msgstr ""
 
+#: lib/ash_a2ui/shell.ex:175
+msgid "%{surface} takes no record or row."
+msgstr ""
+
 #: lib/ash_a2ui/chart.ex:188
 msgid "%{title} (synthetic set)"
 msgstr ""
@@ -241,6 +253,10 @@ msgstr[1] ""
 
 #: lib/ash_a2ui/encoder.ex:4596
 msgid "1 to review"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:433
+msgid "<surface> [id | n]"
 msgstr ""
 
 #: lib/ash_a2ui/keys.ex:123
@@ -301,6 +317,10 @@ msgstr ""
 msgid "Admitted"
 msgstr ""
 
+#: lib/ash_a2ui/shell.ex:517
+msgid "Agent"
+msgstr ""
+
 #: lib/ash_a2ui/log_tail.ex:101
 msgid "Alert"
 msgstr ""
@@ -343,6 +363,14 @@ msgstr ""
 msgid "As of %{instant}"
 msgstr ""
 
+#: lib/ash_a2ui/shell.ex:515
+msgid "Ask the agent"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:527
+msgid "Ask the agent: %{text}"
+msgstr ""
+
 #: lib/ash_a2ui/tree.ex:447
 msgid "Assurance: %{level} of 5"
 msgstr ""
@@ -382,12 +410,12 @@ msgstr ""
 #: lib/ash_a2ui/encoder.ex:2773
 #: lib/ash_a2ui/encoder.ex:4636
 #: lib/ash_a2ui/encoder.ex:6434
-#: lib/ash_a2ui/resolved_view.ex:2049
+#: lib/ash_a2ui/resolved_view.ex:2083
 #: lib/ash_a2ui/tape.ex:483
 msgid "Cancel"
 msgstr ""
 
-#: lib/ash_a2ui/resolved_view.ex:2034
+#: lib/ash_a2ui/resolved_view.ex:2068
 msgid "Changes saved."
 msgstr ""
 
@@ -432,6 +460,11 @@ msgstr ""
 #: lib/ash_a2ui/tree.ex:374
 #: lib/ash_a2ui/upload.ex:198
 msgid "Close"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:481
+#: lib/ash_a2ui/shell/component.ex:575
+msgid "Commands"
 msgstr ""
 
 #: lib/ash_a2ui/steps.ex:139
@@ -527,7 +560,7 @@ msgstr ""
 msgid "Discard and leave"
 msgstr ""
 
-#: lib/ash_a2ui/resolved_view.ex:2032
+#: lib/ash_a2ui/resolved_view.ex:2066
 msgid "Discard changes"
 msgstr ""
 
@@ -576,6 +609,10 @@ msgstr ""
 
 #: lib/ash_a2ui/chart.ex:203
 msgid "Events"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:465
+msgid "Every surface you can open"
 msgstr ""
 
 #: lib/ash_a2ui/diagram.ex:311
@@ -681,6 +718,10 @@ msgstr ""
 
 #: lib/ash_a2ui/encoder.ex:7000
 msgid "Loading"
+msgstr ""
+
+#: lib/ash_a2ui/shell/component.ex:569
+msgid "Look again"
 msgstr ""
 
 #: lib/ash_a2ui/shell/records.ex:46
@@ -801,6 +842,10 @@ msgstr ""
 msgid "No steps are recorded."
 msgstr ""
 
+#: lib/ash_a2ui/shell/component.ex:586
+msgid "No surface matches."
+msgstr ""
+
 #: lib/ash_a2ui/claims.ex:201
 #: lib/ash_a2ui/matrix.ex:508
 #: lib/ash_a2ui/matrix.ex:590
@@ -876,7 +921,7 @@ msgid "Nothing besides the act itself."
 msgstr ""
 
 #: lib/ash_a2ui/encoder.ex:3122
-#: lib/ash_a2ui/resolved_view.ex:1961
+#: lib/ash_a2ui/resolved_view.ex:1995
 msgid "Nothing is chosen."
 msgstr ""
 
@@ -886,6 +931,10 @@ msgstr ""
 
 #: lib/ash_a2ui/log_tail.ex:411
 msgid "Nothing is selected to show the log of."
+msgstr ""
+
+#: lib/ash_a2ui/shell/component.ex:587
+msgid "Nothing matches."
 msgstr ""
 
 #: lib/ash_a2ui/action_handler.ex:2718
@@ -965,12 +1014,41 @@ msgstr[1] ""
 msgid "Open"
 msgstr ""
 
+#: lib/ash_a2ui/shell.ex:536
+msgid "Open %{surface}"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:542
+msgid "Open %{surface}, record %{record}"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:539
+msgid "Open %{surface}, row %{row}"
+msgstr ""
+
+#: lib/ash_a2ui/shell/component.ex:574
+msgid "Open a surface"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:458
+msgid "Open a surface by name, with a record id or a row number"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:464
+#: lib/ash_a2ui/shell.ex:529
+msgid "Open a surface…"
+msgstr ""
+
 #: lib/ash_a2ui/written.ex:43
 msgid "Open page"
 msgstr ""
 
 #: lib/ash_a2ui/log_tail.ex:452
 msgid "Open the page again for newer lines"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:460
+msgid "Open the surface launcher"
 msgstr ""
 
 #: lib/ash_a2ui/document_pane.ex:204
@@ -1079,11 +1157,17 @@ msgstr ""
 
 #: lib/ash_a2ui/chart.ex:196
 #: lib/ash_a2ui/encoder.ex:6985
+#: lib/ash_a2ui/shell.ex:405
+#: lib/ash_a2ui/shell.ex:412
 msgid "Run"
 msgstr ""
 
+#: lib/ash_a2ui/shell.ex:530
+msgid "Run %{name}"
+msgstr ""
+
 #: lib/ash_a2ui/encoder.ex:5789
-#: lib/ash_a2ui/resolved_view.ex:2050
+#: lib/ash_a2ui/resolved_view.ex:2084
 msgid "Save"
 msgstr ""
 
@@ -1134,6 +1218,11 @@ msgstr[1] ""
 
 #: lib/ash_a2ui/meter.ex:162
 msgid "Share of the limit: not known"
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:434
+#: lib/ash_a2ui/shell.ex:467
+msgid "Shell"
 msgstr ""
 
 #: lib/ash_a2ui/tape.ex:484
@@ -1222,6 +1311,12 @@ msgstr ""
 msgid "Summary"
 msgstr ""
 
+#: lib/ash_a2ui/shell.ex:375
+#: lib/ash_a2ui/shell.ex:447
+#: lib/ash_a2ui/shell.ex:492
+msgid "Surfaces"
+msgstr ""
+
 #: lib/ash_a2ui/chart.ex:200
 msgid "Synthetic set"
 msgstr ""
@@ -1299,6 +1394,14 @@ msgstr ""
 
 #: lib/ash_a2ui/refusal.ex:229
 msgid "There is a reason that could not be read."
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:242
+msgid "There is no %{surface} surface. Press ctrl+k to see yours."
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:206
+msgid "There is no /%{command} command. Press ctrl+p to see them."
 msgstr ""
 
 #: lib/ash_a2ui/tape.ex:407
@@ -1499,7 +1602,15 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: lib/ash_a2ui/shell/component.ex:572
+#: lib/ash_a2ui/shell/component.ex:584
+msgid "Type a command, /open <surface>, or ask the agent"
+msgstr ""
+
+#: lib/ash_a2ui/shell/component.ex:581
+msgid "Type to filter your surfaces"
+msgstr ""
+
+#: lib/ash_a2ui/shell/component.ex:578
 msgid "Type to filter your surfaces, or the reference of a record"
 msgstr ""
 
@@ -1519,6 +1630,10 @@ msgstr ""
 
 #: lib/ash_a2ui/action_handler.ex:2290
 msgid "Updated successfully."
+msgstr ""
+
+#: lib/ash_a2ui/shell.ex:235
+msgid "Use /open <surface> [id | n]."
 msgstr ""
 
 #: lib/ash_a2ui/keys.ex:127
@@ -1663,6 +1778,10 @@ msgstr ""
 
 #: lib/ash_a2ui/graph.ex:417
 msgid "declared, not observed"
+msgstr ""
+
+#: lib/ash_a2ui/shell/component.ex:570
+msgid "enter runs · ↑ ↓ move · esc closes"
 msgstr ""
 
 #: lib/ash_a2ui/editable_document/value.ex:150

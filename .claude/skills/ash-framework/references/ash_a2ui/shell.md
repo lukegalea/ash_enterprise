@@ -22,6 +22,10 @@ let liveSocket = new LiveSocket("/live", Socket, {hooks: {AshA2uiShell, ...}})
 
 - Mount it in the app layout so every page has it. Do not mount a second
   one on a page.
+- Pass it the language of the page as any surface has it, `locale="fr"` and
+  `gettext_backend={{MyAppWeb.Gettext, "ash_a2ui"}}` (or `gettext_fn`).
+  Without them the shell's own words are English on every page. What
+  `entries/1` returns is in the language you return it in.
 - A button opens it without a key:
   `phx-click={AshA2ui.Shell.Component.open("launcher")}`.
 
@@ -115,8 +119,6 @@ def search_opts(user), do: [actor: user, tenant: user.org_id]
   three characters or more. At most 8 records are listed.
 - "No record found." and "Could not search Contracts." are different lines. Do
   not turn the second into the first.
-- Pass `locale`, `gettext_backend` or `gettext_fn` to the component to
-  translate what it says of records. The shell's other words are English.
 
 To draw the records yourself, call `AshA2ui.Shell.Search.find(term, entries,
 read_opts)` with the same entries. It returns `%{hits: [...], failed: [...]}`:
