@@ -472,8 +472,9 @@ defmodule AshEnterprise.Execution.DelegationTest do
 
         assert row.run_id == parent[:run_id]
         execute(row)
-        assert %{status: :failed, error_code: code} = call(row)
-        assert code =~ if(parent == %{}, do: "only an agent run", else: "did not make this call")
+        assert %{status: :failed, error_code: "delegation_refused"} = call(row)
+        said = if(parent == %{}, do: "only an agent run", else: "did not make this call")
+        assert why(row) =~ said
       end
 
       assert Enum.map(children(run), & &1.id) == [child.id]
@@ -595,7 +596,8 @@ defmodule AshEnterprise.Execution.DelegationTest do
       flush_requests()
       :completed = step!(run)
       assert_received {:model_request, messages, _tools, _opts}
-      assert inspect(messages, limit: :infinity, printable_limit: :infinity) =~ name
+      %{content: parts} = Enum.find(messages, &(&1.role == :tool))
+      assert Enum.map_join(parts, & &1.text) =~ name
 
       for {table, key} <- [{"exec_invocations", "id"}, {"audit_events", "record_id"}] do
         %{rows: rows} =

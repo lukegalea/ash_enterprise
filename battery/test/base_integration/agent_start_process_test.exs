@@ -137,8 +137,8 @@ defmodule Battery.Integration.AgentStartProcessTest do
 
     assert {row.status, row.error_code} == {:rejected, "invalid_arguments"}
 
-    assert row.rejection_details["errors"] ==
-             [%{"message" => "process is not a valid Battery.Execution.StartableKey"}]
+    assert [%{"message" => "process is not a valid Battery.Execution.StartableKey"}] =
+             row.rejection_details["errors"]
 
     assert approval_task(row) == nil
     assert instances() == []
