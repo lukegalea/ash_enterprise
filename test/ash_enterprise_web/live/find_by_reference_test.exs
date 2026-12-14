@@ -59,10 +59,12 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     state =
       AshA2ui.Info.context_state_for(CredentialUI, %{"credential" => ctx.credential.id}, opts)
 
-    CredentialUI
-    |> AshA2ui.Info.build_surface(opts ++ [context_state: state])
-    |> AshA2ui.Surface.data_model()
-    |> get_in(["detail", "credential", "_record_name"])
+    messages = AshA2ui.Info.build_surface(CredentialUI, opts ++ [context_state: state])
+
+    Enum.find_value(
+      messages,
+      &get_in(&1, ["createSurface", "dataModel", "detail", "credential", "_record_name"])
+    )
   end
 
   # `count` licences of one number.
