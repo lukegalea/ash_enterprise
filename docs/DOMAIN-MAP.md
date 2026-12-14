@@ -1429,6 +1429,7 @@ Finding records of any type a person may read, asking only about the fields they
 | **open column** | A column the reader may filter, range, sort and search by: not secured, or granted to them on every row, and under no field policy of its own. |
 | **exploration** | A type and what a reader asked of it: the search, the filters, the ranges and the order in an address. It holds no value the page showed. |
 | **saved set** | An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found. |
+| **record page** | One page for one record of any type, composed for its reader (AshEnterprise.RecordPage): its values, the records it belongs to and those that belong to it, and what the reader may do to it. |
 
 **Resources** — 2 introspected
 
@@ -1614,7 +1615,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ 26685bc0 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
-| `ash_compliance` | first-party | git @ 0283a47e | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
+| `ash_compliance` | first-party | git @ 97156847 | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
