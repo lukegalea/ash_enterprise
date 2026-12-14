@@ -10,6 +10,18 @@ defmodule AshEnterprise.Surfaces.LayersTest do
 
   @map "docs/domain-map.json"
 
+  # The surfaces the launcher lists in another layer than the plane the domain map has their
+  # resource's domain in. Each is a decision, so a new one is added here with its reason.
+  @elsewhere %{
+    # The projected directory is a reading of the records, though it is kept beside the users.
+    directory: :canonical,
+    # The wording of a table's clauses is what is reviewed, not the decision it makes.
+    paper_table_review: :experience,
+    # Where events are sent is platform setup; the rest of Integration brings records in.
+    webhook_deliveries: :platform,
+    webhook_endpoints: :platform
+  }
+
   test "a layer holds the domains of one plane of the domain map, all of them" do
     planes =
       @map
@@ -44,6 +56,19 @@ defmodule AshEnterprise.Surfaces.LayersTest do
       assert layer in Enum.map(Layers.all(), & &1.key)
       refute Layers.of(%{surface | layer: nil}) == layer, "#{surface.key} need not name its layer"
     end
+  end
+
+  test "only the surfaces named here leave the plane of their resource's domain" do
+    planes =
+      for %{key: key, domains: domains} <- Layers.all(), d <- domains, into: %{}, do: {d, key}
+
+    elsewhere =
+      for %{layer: layer, resource: resource} = surface when not is_nil(layer) <- Surfaces.all(),
+          resource && planes[Ash.Resource.Info.domain(resource)],
+          into: %{},
+          do: {surface.key, layer}
+
+    assert elsewhere == @elsewhere
   end
 
   test "grouping loses nothing, repeats nothing, and starts with my day" do

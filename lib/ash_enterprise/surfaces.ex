@@ -616,8 +616,11 @@ defmodule AshEnterprise.Surfaces do
       context: :delivery,
       door: :operator
     },
+    # What is sent out, and where to, is set up as the platform is: `layer` says so, for these
+    # two only. What providers send (`:deliveries`, above) stays with the records it brings in.
     %Surface{
       key: :webhook_endpoints,
+      layer: :platform,
       audience: [:operator],
       searchable: [:url],
       label: dgettext_noop("default", "Webhook endpoints"),
@@ -641,6 +644,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :webhook_deliveries,
+      layer: :platform,
       audience: [:operator],
       searchable: [:subject_id],
       label: dgettext_noop("default", "Outbound deliveries"),
