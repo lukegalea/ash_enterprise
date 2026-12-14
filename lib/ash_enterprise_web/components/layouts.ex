@@ -188,15 +188,16 @@ defmodule AshEnterpriseWeb.Layouts do
 
     <%!-- The command palette (ctrl+p) and surface launcher (ctrl+k), on every
           page: AshA2ui.Shell.Component, fed by AshEnterpriseWeb.Shell from the
-          same lists ACP serves, with the records a reference names
-          (AshEnterpriseWeb.ShellComponent). Signed-in pages only; it reads nothing until
-          it opens. --%>
+          same lists ACP serves, with the records a reference names. Signed-in pages only;
+          it reads nothing until it opens. --%>
     <.live_component
       :if={@shell_actor}
-      module={AshEnterpriseWeb.ShellComponent}
+      module={AshA2ui.Shell.Component}
       id="a2ui-shell"
       host={AshEnterpriseWeb.Shell}
       context={AshEnterpriseWeb.Shell.context(@shell_actor, @surface)}
+      locale={Gettext.get_locale(AshEnterpriseWeb.Gettext)}
+      gettext_fn={{AshEnterprise.Explore.Labels, :translate}}
     />
 
     <%!-- Plays a guide's tour on the page ("Show me", AshEnterpriseWeb.Tour): the

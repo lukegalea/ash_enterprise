@@ -23,6 +23,13 @@ defmodule AshEnterpriseWeb.Shell do
 
   The lists are read when the shell first opens on a page, not on mount.
 
+  ## Finding a record
+
+  The launcher also looks the typed text up as a reference (a licence number, a person's
+  email, a run id) in what `searchable/1` lists, reading as `search_opts/1` says: as the
+  person, in their organization. Nothing they may not read is listed or mentioned. Choosing
+  a record opens its deep link, which authorizes it again.
+
   ## How do I…
 
   On a surface, the palette leads with a "How do I…" group: the guides whose
@@ -152,7 +159,19 @@ defmodule AshEnterpriseWeb.Shell do
   def searchable(%{actor: actor} = context) when not is_struct(context),
     do: searchable(actor)
 
-  def searchable(actor), do: Surfaces.Search.entries(actor)
+  def searchable(actor) do
+    for %{surface: surface} = entry <- Surfaces.Search.entries(actor),
+        do: Map.put(entry, :title, Surfaces.translate(surface.label))
+  end
+
+  @doc "As whom the launcher looks records up: the person, in their organization."
+  @impl true
+  def search_opts(nil), do: nil
+
+  def search_opts(%{actor: actor} = context) when not is_struct(context),
+    do: search_opts(actor)
+
+  def search_opts(actor), do: [actor: actor, tenant: ActorContext.tenant(actor)]
 
   @impl true
   def invoke({:action, "tour", %{"guide" => id}}, %{actor: actor, surface: surface}, socket)
