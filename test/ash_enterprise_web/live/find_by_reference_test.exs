@@ -20,6 +20,7 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Security.UserRole
   alias AshEnterprise.Surfaces.Search
+  alias AshEnterpriseWeb.A2ui.CredentialUI
 
   @shell "#a2ui-shell"
   @header "#a2ui-shell-records"
@@ -45,6 +46,23 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     |> Ash.Query.filter(user_id == ^user.id and role.name == "Credential numbers")
     |> Ash.read!(authorize?: false, tenant: tenant)
     |> Enum.each(&Ash.destroy!(&1, authorize?: false, tenant: tenant))
+  end
+
+  # What the card of the chosen licence calls it, to the coordinator.
+  defp said_name(ctx) do
+    opts = [
+      actor: actor(ctx.coordinator, ctx.tenant),
+      tenant: ctx.tenant,
+      catalog: :admin_v1
+    ]
+
+    state =
+      AshA2ui.Info.context_state_for(CredentialUI, %{"credential" => ctx.credential.id}, opts)
+
+    CredentialUI
+    |> AshA2ui.Info.build_surface(opts ++ [context_state: state])
+    |> AshA2ui.Surface.data_model()
+    |> get_in(["detail", "credential", "_record_name"])
   end
 
   # `count` licences of one number.
@@ -182,6 +200,10 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
       view = ctx.coordinator |> open_launcher!(locale: "fr") |> find(ctx.credential.number)
       assert has_element?(view, @header, "Enregistrements")
       assert has_element?(view, "#a2ui-shell-item-0", "correspondance sur Numéro")
+
+      assert has_element?(view, @shell, "Ouvrir une surface")
+      find(view, "NO-SUCH-LICENCE")
+      assert has_element?(view, "#a2ui-shell-empty", "Aucune surface ne correspond.")
     end
   end
 
@@ -218,6 +240,13 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
       view = ctx.coordinator |> open_launcher!() |> find(ctx.credential.number)
       refute has_element?(view, @header)
       assert has_element?(view, "#a2ui-shell-empty")
+    end
+
+    test "a chosen licence is said by its number only to whoever may see it", ctx do
+      assert said_name(ctx) == ctx.credential.number
+
+      hide_numbers!(ctx.coordinator, ctx.tenant)
+      assert said_name(ctx) == ""
     end
 
     test "a person is found by their email by whoever may read them", ctx do

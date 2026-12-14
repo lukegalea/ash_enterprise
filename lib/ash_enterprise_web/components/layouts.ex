@@ -196,8 +196,7 @@ defmodule AshEnterpriseWeb.Layouts do
       id="a2ui-shell"
       host={AshEnterpriseWeb.Shell}
       context={AshEnterpriseWeb.Shell.context(@shell_actor, @surface)}
-      locale={Gettext.get_locale(AshEnterpriseWeb.Gettext)}
-      gettext_fn={{AshEnterprise.Explore.Labels, :translate}}
+      {AshEnterpriseWeb.Locale.a2ui_opts(Gettext.get_locale(AshEnterpriseWeb.Gettext))}
     />
 
     <%!-- Plays a guide's tour on the page ("Show me", AshEnterpriseWeb.Tour): the
