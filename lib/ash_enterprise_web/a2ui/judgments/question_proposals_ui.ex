@@ -67,6 +67,7 @@ defmodule AshEnterpriseWeb.A2ui.Judgments.QuestionProposalsUI do
 
     component :detail, :proposal_detail do
       context :proposal
+      no_record_text "Choose a proposal to see it here."
       fields [:source, :policy_digest, :questions]
     end
 

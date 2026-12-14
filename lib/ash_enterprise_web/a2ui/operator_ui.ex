@@ -62,6 +62,7 @@ defmodule AshEnterpriseWeb.A2ui.AccountsUI do
 
     component :detail, :account_detail do
       context :account
+      no_record_text "Choose an account to see it here."
 
       fields [
         :provider,
@@ -204,6 +205,7 @@ defmodule AshEnterpriseWeb.A2ui.ErasureUI do
 
     component :detail, :scope_detail do
       context :scope
+      no_record_text "Choose an erasure scope to see it here."
 
       fields [
         :label,
@@ -320,6 +322,7 @@ defmodule AshEnterpriseWeb.A2ui.ErasureReadOnlyUI do
 
     component :detail, :scope_detail do
       context :scope
+      no_record_text "Choose an erasure scope to see it here."
 
       fields [
         :label,

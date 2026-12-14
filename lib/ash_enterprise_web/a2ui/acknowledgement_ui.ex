@@ -55,6 +55,7 @@ defmodule AshEnterpriseWeb.A2ui.AcknowledgementUI do
 
     component :detail, :request_detail do
       context :request
+      no_record_text "Choose a request to see it here."
 
       fields [
         :policies_label,

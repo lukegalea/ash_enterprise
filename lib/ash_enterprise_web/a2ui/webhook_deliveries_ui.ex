@@ -64,6 +64,7 @@ defmodule AshEnterpriseWeb.A2ui.WebhookDeliveriesUI do
 
     component :detail, :delivery_detail do
       context :delivery
+      no_record_text "Choose a delivery to see it here."
 
       fields [
         :event_type,
