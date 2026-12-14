@@ -229,9 +229,14 @@ defmodule AshEnterprise.Compliance.RuleSetAuthorsTest do
       end
     end
 
-    test "refuses a call that names nobody", ctx do
-      draft = draft!("2", ctx.org, rules(:both), author: ctx.ann.actor)
-      assert error(activate(draft, nil, authorize?: false)) =~ "only a person"
+    test "refuses a call that names nobody, or only the label for a model's work", ctx do
+      for {actor, n} <- Enum.with_index([nil, SystemActor.ai()]) do
+        draft =
+          draft!("2", ctx.org, rules(:both), name: "nobody-#{n}", author: ctx.ann.actor)
+
+        assert error(activate(draft, actor, authorize?: false)) =~ "only a person"
+        assert revision!(draft.id).status == :approved
+      end
     end
 
     test "takes a colleague and the system, named as such", ctx do
