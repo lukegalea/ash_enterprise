@@ -21,7 +21,7 @@ msgstr "Une exécution d’agent en pause apparaîtrait ici."
 msgid "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
 msgstr "Un plan apparaît ici une fois son exécution résolue et vérifiée. Les exécutions ci-dessous indiquent où chacune en est ; rechargez la page pour en suivre une."
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
@@ -120,7 +120,7 @@ msgstr "Note d’activation"
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
 msgid "Active"
 msgstr "Actif"
@@ -135,8 +135,8 @@ msgstr "Actif"
 
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 #: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/webhook_endpoints_ui.ex:1
@@ -232,12 +232,12 @@ msgid "Ancestry"
 msgstr "Ascendance"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Answer"
 msgstr "Réponse"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Answer the question"
 msgstr "Répondre à la question"
 
@@ -273,16 +273,16 @@ msgid "Approval"
 msgstr "Approbation"
 
 # review: machine claude-sonnet-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Approval binding"
 msgstr "Liaison d’approbation"
 
 # review: machine claude-sonnet-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Approval digest"
 msgstr "Condensé d’approbation"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Approvals"
 msgstr "Approbations"
 
@@ -293,13 +293,13 @@ msgstr "Approbations ici"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Approve"
 msgstr "Approuver"
 
 # review: machine claude-opus-5-5 2026-12-04
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Approve — add a note for the record (optional)"
 msgstr "Approuver : ajoutez une note pour le dossier (facultatif)"
 
@@ -384,11 +384,11 @@ msgstr "Relecture des événements Ash : mise à jour de partage"
 msgid "Ash events replay upsert update"
 msgstr "Relecture des événements Ash : mise à jour par insertion ou mise à jour"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Ask for more information"
 msgstr "Demander plus d’informations"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Ask the requester — they answer before you decide"
 msgstr "Interroger le demandeur — il répond avant votre décision"
 
@@ -441,11 +441,11 @@ msgstr "Joindre des minuteries"
 msgid "Attempts"
 msgstr "Tentatives"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Attendee"
 msgstr "Participant"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Attendees"
 msgstr "Participants"
 
@@ -630,7 +630,7 @@ msgstr "Par"
 msgid "By key"
 msgstr "Par clé"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Calendar"
 msgstr "Calendrier"
 
@@ -652,16 +652,16 @@ msgstr "Annuler"
 
 # review: machine claude-opus-5-5 2026-12-04
 #: lib/ash_enterprise/canvas/registry.ex:2
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Cancel request"
 msgstr "Annuler la demande"
 
 # review: machine claude-opus-5-5 2026-12-04
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Cancel — say why, for the record"
 msgstr "Annuler : indiquez pourquoi, pour le dossier"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Cancelled"
 msgstr "Annulé"
@@ -677,9 +677,9 @@ msgctxt "one_of:standing"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
@@ -827,7 +827,7 @@ msgid "Choose a catalog to see it here."
 msgstr "Choisissez un catalogue pour le voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Choose a conversation to see it here."
 msgstr "Choisissez une conversation pour la voir ici."
 
@@ -847,7 +847,7 @@ msgid "Choose a mapping to see it here."
 msgstr "Choisissez une correspondance pour la voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Choose a person to see them here."
 msgstr "Choisissez une personne pour la voir ici."
@@ -870,7 +870,7 @@ msgid "Choose a run to see it here."
 msgstr "Choisissez une exécution pour la voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Choose a task to see it here."
 msgstr "Choisissez une tâche pour la voir ici."
@@ -881,7 +881,7 @@ msgid "Choose a team to see it here."
 msgstr "Choisissez une équipe pour la voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
 msgid "Choose a thread to see it here."
 msgstr "Choisissez un fil pour le voir ici."
 
@@ -911,13 +911,13 @@ msgid "Choose an entry to see it here."
 msgstr "Choisissez une entrée pour la voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Choose an erasure scope to see it here."
 msgstr "Choisissez une portée d’effacement pour la voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Choose an event to see it here."
 msgstr "Choisissez un événement pour le voir ici."
 
@@ -938,19 +938,19 @@ msgstr "Prendre la tâche en charge"
 msgid "Claim waiting"
 msgstr "Prendre en charge l’élément en attente"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Claimed"
 msgstr "Pris en charge"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
 msgid "Claimed"
 msgstr "Pris en charge"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Claimed by"
@@ -977,7 +977,7 @@ msgstr "Fermé"
 msgid "Combining"
 msgstr "Combinaison"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Comment"
 msgstr "Commentaire"
@@ -1016,7 +1016,7 @@ msgctxt "one_of:outcome"
 msgid "Completed"
 msgstr "Terminé"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
@@ -1046,7 +1046,7 @@ msgid "Confidence"
 msgstr "Confiance"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 msgid "Confirm"
 msgstr "Confirmer"
 
@@ -1063,19 +1063,19 @@ msgstr "Confirmer la correspondance"
 msgid "Confirm questions"
 msgstr "Confirmer les questions"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Confirmed"
 msgstr "Confirmé"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgctxt "one_of:status"
 msgid "Confirmed"
 msgstr "Confirmé"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgctxt "one_of:kind"
 msgid "Connection"
 msgstr "Connexion"
@@ -1103,20 +1103,20 @@ msgstr "Contexte"
 msgid "Control id"
 msgstr "Identifiant du contrôle"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Conversation"
 msgstr "Conversation"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Conversation detail"
 msgstr "Détail de la conversation"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Conversations"
 msgstr "Conversations"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Conversations sealed"
 msgstr "Conversations scellées"
 
@@ -1234,8 +1234,8 @@ msgstr "Confidentiel client"
 msgid "Data class"
 msgstr "Classe de données"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgctxt "one_of:kind"
 msgid "Data subject"
 msgstr "Personne concernée"
@@ -1276,7 +1276,7 @@ msgid "Decision table"
 msgstr "Table de décision"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Decisions"
 msgstr "Décisions"
 
@@ -1381,7 +1381,7 @@ msgctxt "one_of:action_type"
 msgid "Destroy"
 msgstr "Détruire"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Details"
 msgstr "Détails"
@@ -1506,7 +1506,7 @@ msgstr "Abandonné"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 msgid "Due"
 msgstr "Échéance"
@@ -1533,7 +1533,7 @@ msgctxt "one_of:direction"
 msgid "Egress"
 msgstr "Sortie"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/legacy_user_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
@@ -1590,8 +1590,8 @@ msgstr "Détail de l’entrée"
 msgid "Erasure scope"
 msgstr "Portée d’effacement"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Erasure scopes"
 msgstr "Portées d’effacement"
 
@@ -1615,7 +1615,7 @@ msgid "Escalate"
 msgstr "Escalader"
 
 # review: machine claude-sonnet-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Escalation"
 msgstr "Escalade"
 
@@ -1633,11 +1633,11 @@ msgid "Evaluation"
 msgstr "Évaluation"
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Event"
 msgstr "Événement"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Event detail"
 msgstr "Détail de l’événement"
 
@@ -1663,12 +1663,12 @@ msgstr "Types d’événements"
 msgid "Events"
 msgstr "Événements"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Events organized"
 msgstr "Événements organisés"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Events sealed"
 msgstr "Événements scellés"
 
@@ -1690,7 +1690,7 @@ msgstr "Toutes les personnes inscrites sont dans une unité d’affaires."
 msgid "Everything you may read was read."
 msgstr "Tout ce que vous pouvez lire a été lu."
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "Evidence"
 msgstr "Preuve"
@@ -1737,7 +1737,7 @@ msgid "Failed"
 msgstr "Échec"
 
 # review: machine claude-sonnet-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgctxt "one_of:outcome"
 msgid "Failed"
 msgstr "Échec"
@@ -1884,8 +1884,8 @@ msgstr "Fraîcheur"
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "From"
@@ -2028,7 +2028,7 @@ msgstr "Mise en place"
 msgid "Import batches"
 msgstr "Lots d’importation"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "In"
 msgstr "Entrée"
 
@@ -2049,7 +2049,7 @@ msgid "Inactive"
 msgstr "Inactif"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
 msgid "Inbox"
 msgstr "Boîte de réception"
 
@@ -2127,12 +2127,12 @@ msgctxt "one_of:solve_status"
 msgid "Invalid model"
 msgstr "Modèle invalide"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Invited"
 msgstr "Invité"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Invited to"
 msgstr "Invité à"
 
@@ -2218,10 +2218,10 @@ msgstr "Arrêter"
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "Kind"
 msgstr "Type"
@@ -2238,14 +2238,14 @@ msgstr "Langue"
 msgid "Language locale"
 msgstr "Langue et région"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Last activity"
 msgstr "Dernière activité"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Last changed by"
 msgstr "Dernière modification par"
 
@@ -2278,8 +2278,8 @@ msgctxt "one_of:lane"
 msgid "Later"
 msgstr "Plus tard"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Latest"
 msgstr "Plus récent"
 
@@ -2350,8 +2350,8 @@ msgstr "Exécution de traçabilité"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Linked account"
 msgstr "Compte lié"
 
@@ -2496,23 +2496,23 @@ msgstr "Fusionné"
 msgid "Merged into"
 msgstr "Fusionné dans"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Message"
 msgstr "Message"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Messages"
 msgstr "Messages"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Messages sealed"
 msgstr "Messages scellés"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Messages sent"
 msgstr "Messages envoyés"
 
@@ -2561,8 +2561,8 @@ msgstr "Mes tâches"
 
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
@@ -2599,7 +2599,7 @@ msgstr "Donnée manquante"
 msgid "Next attempt"
 msgstr "Prochaine tentative"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Next event"
 msgstr "Prochain événement"
 
@@ -2816,7 +2816,7 @@ msgstr "Une seule applicable"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
@@ -2830,7 +2830,7 @@ msgctxt "one_of:state"
 msgid "Open"
 msgstr "Ouvert"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -2842,7 +2842,7 @@ msgstr "Ouvert"
 msgid "Open a batch"
 msgstr "Ouvrir un lot"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Open a person"
 msgstr "Ouvrir une personne"
 
@@ -2865,13 +2865,13 @@ msgid "Open the documents"
 msgstr "Ouvrir les documents"
 
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Opened"
 msgstr "Ouvert"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Opened by"
 msgstr "Ouvert par"
 
@@ -2908,15 +2908,15 @@ msgstr "Organisation"
 msgid "Organization id"
 msgstr "Identifiant de l’organisation"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Organized"
 msgstr "Organisé"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Organizer"
 msgstr "Organisateur"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Organizes"
 msgstr "Organise"
 
@@ -2956,7 +2956,7 @@ msgid "Outbound webhook deliveries"
 msgstr "Livraisons de webhooks sortants"
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -2965,7 +2965,7 @@ msgstr "Résultat"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Outline"
 msgstr "Aperçu"
 
@@ -3038,9 +3038,9 @@ msgctxt "one_of:status"
 msgid "Pending approval"
 msgstr "En attente d’approbation"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "People"
 msgstr "Personnes"
 
@@ -3067,7 +3067,7 @@ msgctxt "one_of:admission_grade"
 msgid "Person"
 msgstr "Personne"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Person detail"
 msgstr "Détail de la personne"
@@ -3277,7 +3277,7 @@ msgstr "Pouls"
 msgid "Pulse chart"
 msgstr "Graphique d'impulsion"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
 msgid "Question"
@@ -3304,7 +3304,7 @@ msgid "Question proposals"
 msgstr "Propositions de questions"
 
 # review: machine claude-sonnet-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "Questions"
 msgstr "Questions"
@@ -3339,9 +3339,9 @@ msgstr "Lectures"
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Reason"
 msgstr "Motif"
 
@@ -3430,8 +3430,8 @@ msgstr "Relance"
 msgid "Redrive failed"
 msgstr "Relancer les répartitions en échec"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Ref"
 msgstr "Réf."
 
@@ -3472,7 +3472,7 @@ msgstr "Régression"
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Reject"
@@ -3487,7 +3487,7 @@ msgstr "Rejeter"
 msgid "Reject match"
 msgstr "Rejeter la correspondance"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Reject — add a note for the record (optional)"
 msgstr "Rejeter : ajoutez une note pour le dossier (facultatif)"
 
@@ -3538,7 +3538,7 @@ msgid "Replay over past verdicts"
 msgstr "Rejeu sur les verdicts passés"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Reply"
 msgstr "Répondre"
 
@@ -3572,7 +3572,7 @@ msgstr "Demander un jeton de réinitialisation du mot de passe"
 
 # review: machine claude-opus-5-5 2026-12-03
 #: lib/ash_enterprise/canvas/registry.ex:2
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Requested by me"
 msgstr "Mes demandes"
 
@@ -3615,8 +3615,8 @@ msgctxt "one_of:outcome_reason"
 msgid "Resource governor unavailable"
 msgstr "Gouverneur de ressources indisponible"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Response"
 msgstr "Réponse"
 
@@ -3651,7 +3651,7 @@ msgid "Retired"
 msgstr "Retiré"
 
 # review: machine claude-sonnet-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgctxt "one_of:outcome"
 msgid "Retry"
 msgstr "Nouvelle tentative"
@@ -3731,7 +3731,7 @@ msgstr "Privilège de rôle"
 msgid "Roles"
 msgstr "Rôles"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Routing"
 msgstr "Acheminement"
 
@@ -3846,13 +3846,13 @@ msgctxt "one_of:world"
 msgid "Scenario"
 msgstr "Scénario"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Scope"
 msgstr "Portée"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Scope detail"
 msgstr "Détail de la portée"
 
@@ -3914,7 +3914,7 @@ msgctxt "select_context"
 msgid "Select catalog"
 msgstr "Sélectionner un catalogue"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgctxt "select_context"
 msgid "Select conversation"
 msgstr "Sélectionner une conversation"
@@ -3940,7 +3940,7 @@ msgctxt "select_context"
 msgid "Select entry"
 msgstr "Sélectionner une entrée"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgctxt "select_context"
 msgid "Select event"
 msgstr "Sélectionner un événement"
@@ -3965,7 +3965,7 @@ msgctxt "select_context"
 msgid "Select mapping"
 msgstr "Sélectionner une correspondance"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgctxt "select_context"
 msgid "Select person"
@@ -3988,13 +3988,13 @@ msgctxt "select_context"
 msgid "Select run"
 msgstr "Sélectionner une exécution"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgctxt "select_context"
 msgid "Select scope"
 msgstr "Sélectionner une portée"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "select_context"
 msgid "Select task"
@@ -4005,7 +4005,7 @@ msgctxt "select_context"
 msgid "Select team"
 msgstr "Sélectionner une équipe"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
 msgctxt "select_context"
 msgid "Select thread"
 msgstr "Sélectionner un fil"
@@ -4015,9 +4015,9 @@ msgctxt "select_context"
 msgid "Select user"
 msgstr "Sélectionner un utilisateur"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Sent"
 msgstr "Envoyé"
 
@@ -4035,7 +4035,7 @@ msgstr "Définir la fin de validité"
 
 # review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise/canvas/registry.ex:2
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Settle"
 msgstr "Régler"
 
@@ -4064,21 +4064,21 @@ msgctxt "one_of:state"
 msgid "Shelved"
 msgstr "Mis de côté"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 msgid "Shred"
 msgstr "Déchiqueter"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 msgid "Shred permanently: type this scope's ref in Confirm, and give a reason (audited). Its key is destroyed; this cannot be undone."
 msgstr "Déchiquetage définitif : saisissez la référence de cette portée dans Confirmer et indiquez un motif (audité). Sa clé est détruite ; cette opération est irréversible."
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Shredded"
 msgstr "Déchiqueté"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgctxt "one_of:status"
 msgid "Shredded"
 msgstr "Détruit"
@@ -4127,7 +4127,7 @@ msgstr "Signé"
 msgid "Since"
 msgstr "Depuis"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 msgid "Slack"
 msgstr "Slack"
 
@@ -4245,7 +4245,7 @@ msgid "Standing"
 msgstr "Avancement"
 
 # review: machine claude-opus-5-5 2026-12-04
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Standing status"
 msgstr "État de la situation"
 
@@ -4269,17 +4269,17 @@ msgstr "État"
 
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/legacy_user_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_questions_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
@@ -4293,7 +4293,7 @@ msgid "Status"
 msgstr "Statut"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Step"
@@ -4335,7 +4335,7 @@ msgstr "Enregistrer le jeton"
 msgid "Stream"
 msgstr "Flux"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -4348,7 +4348,7 @@ msgid "Subject id"
 msgstr "Identifiant du sujet"
 
 # review: machine claude-opus-5-5 2026-12-04
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Subject label"
 msgstr "Libellé du sujet"
 
@@ -4365,7 +4365,7 @@ msgid "Subtree"
 msgstr "Sous-arbre"
 
 # review: machine claude-sonnet-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgctxt "one_of:outcome"
 msgid "Succeeded"
 msgstr "Réussi"
@@ -4408,17 +4408,17 @@ msgctxt "enum:Elixir.AshEnterprise.Zones.Types.DataClass"
 msgid "Synthetic"
 msgstr "Synthétique"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:577
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Table"
 msgstr "Table"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "Takes part in"
 msgstr "Participe à"
 
@@ -4426,7 +4426,7 @@ msgstr "Participe à"
 msgid "Target resource"
 msgstr "Ressource cible"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Task"
 msgstr "Tâche"
@@ -4447,7 +4447,7 @@ msgstr "Tâche"
 msgid "Task candidate"
 msgstr "Candidat à la tâche"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "Task detail"
 msgstr "Détail de la tâche"
@@ -4486,12 +4486,12 @@ msgstr "Type d’équipe"
 msgid "Teams"
 msgstr "Équipes"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Tentative"
 msgstr "Provisoire"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgctxt "one_of:status"
 msgid "Tentative"
 msgstr "Provisoire"
@@ -4544,15 +4544,15 @@ msgstr "Le solveur était occupé"
 msgid "This step's outcomes"
 msgstr "Résultats de cette étape"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "This week"
 msgstr "Cette semaine"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
 msgid "Thread"
 msgstr "Fil"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:473
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
 msgid "Thread detail"
 msgstr "Détail du fil"
 
@@ -4584,7 +4584,7 @@ msgstr "Titre"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Today"
 msgstr "Aujourd’hui"
 
@@ -4601,7 +4601,7 @@ msgstr "Éléments du jour"
 msgid "Token"
 msgstr "Jeton"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Tomorrow"
 msgstr "Demain"
 
@@ -4688,7 +4688,7 @@ msgstr "Entrées non résolues"
 msgid "Up to date"
 msgstr "À jour"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Upcoming"
 msgstr "À venir"
 
@@ -4788,7 +4788,7 @@ msgid "Waiting for your approval"
 msgstr "En attente de votre approbation"
 
 # review: machine claude-opus-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Waiting on"
 msgstr "En attente de"
 
@@ -4797,7 +4797,7 @@ msgid "Waiting on you"
 msgstr "En attente de vous"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
@@ -4841,7 +4841,7 @@ msgstr "Semaine"
 msgid "What"
 msgstr "Quoi"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "What happened, and why you know: succeeded (it happened), failed (it did not), or retry (it did not happen, you checked, and it runs again)"
 msgstr "Ce qui s’est passé et comment vous le savez : réussi (c’est arrivé), échoué (ce n’est pas arrivé), ou réessayer (ce n’est pas arrivé, vous avez vérifié, et cela s’exécute à nouveau)"
 
@@ -4867,13 +4867,13 @@ msgid "What you agree to"
 msgstr "Ce que vous acceptez"
 
 # review: machine claude-opus-5-5 2026-12-03
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "What you asked for that still waits on a decision, and whom it waits on."
 msgstr "Ce que vous avez demandé et qui attend encore une décision, et de qui."
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:281
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
@@ -4881,7 +4881,7 @@ msgid "When"
 msgstr "Quand"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:153
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Where"
 msgstr "Où"
 
@@ -4892,7 +4892,7 @@ msgstr "D’où vient une valeur"
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:72
@@ -4944,7 +4944,7 @@ msgstr "Pourquoi c'est demandé"
 msgid "Why it matched"
 msgstr "Pourquoi cela correspond"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Why it was asked"
 msgstr "Motif de la demande"
 
@@ -4952,7 +4952,7 @@ msgstr "Motif de la demande"
 msgid "Window"
 msgstr "Fenêtre"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "With"
 msgstr "Avec"
 
@@ -4971,7 +4971,7 @@ msgstr "Monde"
 msgid "Would place"
 msgstr "Placerait"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Would run"
 msgstr "S’exécuterait"
 
@@ -5015,7 +5015,7 @@ msgstr "prise d’acte"
 msgid "action item"
 msgstr "élément d’action"
 
-#: lib/ash_enterprise_web/a2ui/daily_ui.ex:691
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "approval"
 msgstr "approbation"
 
@@ -5064,8 +5064,8 @@ msgstr "entrée d’annuaire"
 msgid "endpoint"
 msgstr "point de terminaison"
 
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:153
-#: lib/ash_enterprise_web/a2ui/operator_ui.ex:286
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
+#: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "erasure scope"
 msgstr "portée d’effacement"
 
