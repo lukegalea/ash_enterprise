@@ -71,9 +71,9 @@ defmodule AshEnterprise.Explore.SavedSet do
       description "Whether it keeps the question or the records."
     end
 
+    # Not public: a reader who may not explore it is not told its name (`type_name`).
     attribute :type, :string do
       allow_nil? false
-      public? true
       constraints max_length: 255
       description "The explored type, by the name an address gives it."
     end

@@ -159,6 +159,13 @@ defmodule AshEnterprise.Explore.SavedSetTest do
                Explore.list_sets!(opts(ctx.sees) ++ [load: :type_name])
 
       assert Explore.address(set, stranger.actor) == :error
+
+      # A set is itself a type Explore lists, and its columns are no way around that.
+      {:ok, sets} = Explore.fetch(inspect(SavedSet), stranger.actor)
+      page = Page.build!(sets, stranger.actor, asked: ["type"])
+      drawn = inspect(AshA2ui.Info.build_surface(page.surface, opts(stranger)), limit: :infinity)
+      assert drawn =~ "Kept"
+      refute drawn =~ @credential
     end
 
     test "with its records shows the ones they may read", ctx do
