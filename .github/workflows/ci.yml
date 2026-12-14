@@ -554,11 +554,6 @@ jobs:
           [ -z "$TIMINGS" ] || printf '%s\n' "$TIMINGS" > test/support/ci_timings.json
           sha256sum test/support/ci_timings.json
 
-      - name: PROBE shard 6 plans from other timings, shard 20 fails the first time
-        run: |
-          if [ "${{ matrix.partition }}" = 6 ]; then git checkout test/support/ci_timings.json; sha256sum test/support/ci_timings.json; fi
-          if [ "${{ matrix.partition }}" = 20 ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then echo "probe: fails on attempt 1"; exit 1; fi
-
       # Every test file must be in exactly one shard; this fails otherwise.
       - name: Check shard assignment
         run: elixir scripts/ci-shard.exs check ${{ strategy.job-total }}
