@@ -9,8 +9,8 @@ defmodule AshEnterprise.Explore.Columns do
       yes or no). A map, a list, an id, a fingerprint, a whole document and the columns the
       platform keeps for itself are left out. What names the record comes first, then its
       choices, its dates and the rest: eight at most, the date it was created last. A type
-      none of whose attributes names it is named by its public `title`, `label`, `name` or
-      `subject` calculation, when it has one.
+      none of whose attributes names it is named by its public `title`, `label`, `name`,
+      `subject` or `preview` calculation, when it has one.
     * **Asked of.** A filter needs a closed set of values, a range a date or a number, a
       search text. A sort takes any attribute shown.
 
@@ -33,7 +33,7 @@ defmodule AshEnterprise.Explore.Columns do
   @names ~w(name title label subject display_name full_name first_name last_name email key
             code ref unique_name purpose question package currency_name standard_name
             principal)a
-  @naming_calculations ~w(title label name subject)a
+  @naming_calculations ~w(title label name subject preview)a
 
   @text [Ash.Type.String, Ash.Type.CiString]
   @dates [Ash.Type.Date, Ash.Type.UtcDatetime, Ash.Type.UtcDatetimeUsec]
@@ -49,7 +49,8 @@ defmodule AshEnterprise.Explore.Columns do
   @digests for length <- [40, 64], do: String.duplicate("a0", div(length, 2))
 
   # Columns people know by another word than their name.
-  @labels %{risk_tier: "Risk level"}
+  # One invited to an event may have declined it.
+  @labels %{risk_tier: "Risk level", attended_events: "Events"}
 
   # Text that is a whole document: a page of its own, not a cell.
   @documents ~w(xml spec licence_text instructions prompt command_input)a

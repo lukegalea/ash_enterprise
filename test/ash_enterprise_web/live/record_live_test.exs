@@ -325,6 +325,9 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert [%{"id" => id}] = records(sent["record_attended_events"])
       assert id == ctx.event.id
       assert text(sent["record_attended_events"]) =~ "Quarterly review"
+      # An answer to an invitation says to which.
+      assert text(sent["record_attendances"]) =~ "Quarterly review"
+      assert text(sent["record_sent_messages"]) =~ "Can we move Friday?"
       assert [%{"id" => id}] = records(sent["record_conversations"])
       assert id == ctx.thread.id
       assert text(sent["record_conversations"]) =~ "Rota for May"
@@ -348,6 +351,12 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
       assert text(sent) =~ "Quarterly review"
       refute text(sent) =~ "Whist drive"
+
+      # And an invitation they may read, to an event they may not.
+      secret = DailyFixtures.event!(owner, "Board dinner", 90, 30)
+      DailyFixtures.attendee!(ctx.admin, secret, ctx.ada)
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      refute text(sent) =~ "Board dinner"
 
       # One who reads the person and no conversation sees no list of them, and no heading.
       person =

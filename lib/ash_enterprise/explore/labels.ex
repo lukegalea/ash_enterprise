@@ -159,7 +159,7 @@ defmodule AshEnterprise.Explore.Labels do
 
     [{nil, type_name(resource)}] ++
       for(%{name: name} <- columns, do: {nil, Columns.label(name)}) ++
-      for(%{name: name} <- one ++ many, do: {nil, Label.humanize(name)}) ++
+      for(%{name: name} <- one ++ many, do: {nil, Columns.label(name)}) ++
       for name <- choices,
           {_value, label} <- TypeMapper.choices(resource, name),
           do: {TypeMapper.choice_context(resource, name), label}

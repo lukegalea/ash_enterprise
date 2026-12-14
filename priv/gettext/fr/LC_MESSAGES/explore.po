@@ -292,11 +292,6 @@ msgid "Attendances"
 msgstr "Participations aux événements"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Canonical.Person
-msgid "Attended events"
-msgstr "Événements suivis"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.AttributeAssertion
 msgid "Attribute"
 msgstr "Attribut"

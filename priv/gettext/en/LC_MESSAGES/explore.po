@@ -244,10 +244,6 @@ msgstr ""
 msgid "Attendances"
 msgstr ""
 
-#: AshEnterprise.Canonical.Person
-msgid "Attended events"
-msgstr ""
-
 #: AshEnterprise.Mdm.AttributeAssertion
 msgid "Attribute"
 msgstr ""

@@ -37,7 +37,6 @@ defmodule AshEnterprise.RecordPage.Page do
   require Ash.Query
 
   alias Ash.Resource.Info
-  alias AshA2ui.Label
   alias AshEnterprise.Explore
   alias AshEnterprise.Explore.{Columns, Labels}
   alias AshEnterprise.RecordPage
@@ -129,8 +128,22 @@ defmodule AshEnterprise.RecordPage.Page do
            Explore.Page.related!(relationship.destination, actor,
              name: name,
              label: label,
-             only: held_to
+             only: held_to,
+             links: identifying(relationship.destination, held_to, actor)
            )}
+  end
+
+  # A row with no name of its own, such as an invitation, is told from the next by the records
+  # it belongs to: all but the one this page is about.
+  defp identifying(resource, {column, _value}, actor) do
+    if Columns.naming(resource),
+      do: [],
+      else:
+        for(
+          %{type: :belongs_to, source_attribute: from} = relationship when from != column <-
+            links(resource, actor),
+          do: link(relationship)
+        )
   end
 
   # What a list is called, and the column and value (or values) its rows have.
@@ -141,7 +154,7 @@ defmodule AshEnterprise.RecordPage.Page do
         {label(name, length(ids)), {:id, Enum.take(ids, @most)}}
 
       column ->
-        {Label.humanize(name), {column, record.id}}
+        {Columns.label(name), {column, record.id}}
     end
   end
 
@@ -152,7 +165,7 @@ defmodule AshEnterprise.RecordPage.Page do
         count: @most
       )
 
-  defp label(name, _count), do: Label.humanize(name)
+  defp label(name, _count), do: Columns.label(name)
 
   # The ids a list is held to, newest first: one more than it holds when there are more. The
   # list reads them as the reader, so an id here is not yet a record they may see.

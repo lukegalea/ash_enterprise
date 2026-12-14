@@ -81,18 +81,24 @@ defmodule AshEnterprise.Explore.Page do
   (`AshEnterprise.RecordPage`): the same columns and links, `only:` the rows that have one
   value, or one of some values, in one column (`{column, value}`), newest first, a few at a
   time, with nothing to ask.
-  `name:` tells the lists of one page apart and `label:` heads this one.
+  `name:` tells the lists of one page apart and `label:` heads this one. `links:` are fields,
+  each of which leads to another record, drawn before the columns.
+
+  When a record was last changed is its own page's to say, and so is when it was made, where
+  a row has another date.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
-    columns = Columns.for_reader(resource, actor)
+    columns = resource |> Columns.for_reader(actor) |> brief()
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
+    links = Keyword.get(opts, :links, [])
     {column, value} = Keyword.fetch!(opts, :only)
 
     table =
       resource
       |> table(names)
+      |> Map.update!("fields", &(Enum.map(links, fn link -> link["name"] end) ++ &1))
       |> Map.delete("footer_link")
       |> Map.put("heading", Keyword.fetch!(opts, :label))
 
@@ -112,12 +118,18 @@ defmodule AshEnterprise.Explore.Page do
         "title" => Keyword.fetch!(opts, :label),
         "components" => [table | receipt(receipts)],
         "queries" => [query],
-        "fields" => fields(resource, columns, receipts, actor),
+        "fields" => links ++ fields(resource, columns, receipts, actor),
         "contexts" => if(receipts == [], do: [], else: [receipt_context()])
       },
       resource,
       "record_#{Keyword.fetch!(opts, :name)}"
     )
+  end
+
+  defp brief(columns) do
+    columns = Enum.reject(columns, &(&1.name == :modified_on))
+    dated? = Enum.any?(columns, &(&1.kind == :date and &1.name != :created_on))
+    if dated?, do: Enum.reject(columns, &(&1.name == :created_on)), else: columns
   end
 
   defp newest(nil), do: []
