@@ -27,6 +27,7 @@ defmodule AshEnterpriseWeb.ShellLiveTest do
   alias AshAcp.Server
   alias AshEnterprise.Acp.ExtMethods
   alias AshEnterprise.Surfaces
+  alias AshEnterprise.Surfaces.Layers
   alias AshEnterpriseWeb.{AssistantHandoff, Shell}
 
   defp sign_in(conn, user) do
@@ -47,6 +48,8 @@ defmodule AshEnterpriseWeb.ShellLiveTest do
   end
 
   defp shell(view), do: element(view, "#a2ui-shell")
+
+  defp ungrouped(entries), do: Enum.map(entries, &Map.delete(&1, "group"))
 
   defp open(view, mode) do
     render_hook(shell(view), "shell:open", %{"mode" => mode})
@@ -110,8 +113,13 @@ defmodule AshEnterpriseWeb.ShellLiveTest do
     acp = acp_session(ctx)
     web = ExtMethods.entries(ctx.actor, :web)
 
-    assert acp.surfaces -- web == []
-    assert Enum.map(web, & &1["id"]) == Enum.map(Surfaces.openable(ctx.actor), &to_string(&1.key))
+    # The same entries, in the launcher's groups instead of the registry's.
+    assert ungrouped(acp.surfaces) -- ungrouped(web) == []
+
+    layers = ctx.actor |> Surfaces.openable() |> Layers.group()
+
+    assert Enum.map(web, &{&1["group"], &1["id"]}) ==
+             for(g <- layers, s <- g.surfaces, do: {g.label, to_string(s.key)})
 
     {:ok, view, _html} = live(conn, ~p"/app/today")
     listed = view |> open("launcher") |> labels()
