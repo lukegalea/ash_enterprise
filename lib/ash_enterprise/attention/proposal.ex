@@ -32,8 +32,8 @@ defmodule AshEnterprise.Attention.Proposal do
     :question,
     :band_table,
     :match,
-    :law,
-    :gate,
+    :detector,
+    :gate_change,
     :decision_table,
     :filter,
     :match_rules,
@@ -72,7 +72,7 @@ defmodule AshEnterprise.Attention.Proposal do
 
     attribute :decide, :atom do
       public? true
-      constraints one_of: [:you, :depends, :others]
+      constraints one_of: [:you, :depends_on_record, :others]
 
       description "Whether the reader's own grants let them decide it. The record's own policy has the last word."
     end

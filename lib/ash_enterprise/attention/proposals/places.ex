@@ -9,9 +9,9 @@ defmodule AshEnterprise.Attention.Proposals.Places do
   | `:question` | `SystemOne.QuestionProposal` | it rests on nothing that moves |
   | `:band_table` | a calibration run's proposed table, not certified yet | the same |
   | `:match` | a match under steward review | the verdict checks |
-  | `:law` | `SystemOne.LawProposal` | it rests on nothing that moves |
-  | `:gate` | `SystemOne.GateProposal` | the agent gate's table is another one now |
-  | `:decision_table` | `SystemOne.DmnTableProposal` | the key's newest definition is another one now |
+  | `:detector` | `SystemOne.LawProposal` | it rests on nothing that moves |
+  | `:gate_change` | `SystemOne.GateProposal` | the agent gate's table is another one now |
+  | `:decision_table` | `SystemOne.DmnTableProposal` | the key has a newer published definition |
   | `:filter` | `SystemOne.FilterProposal` | the fields a search may use have changed |
   | `:match_rules` | `Mdm.MatchRuleProposal` | the rules it was replayed against are not the active ones |
   | `:plan` | `Planning.Candidate` | a source the plan read has changed |
@@ -60,8 +60,8 @@ defmodule AshEnterprise.Attention.Proposals.Places do
     question: QuestionProposal,
     band_table: BandTableCertification,
     match: MatchCandidate,
-    law: LawProposal,
-    gate: GateProposal,
+    detector: LawProposal,
+    gate_change: GateProposal,
     decision_table: DmnTableProposal,
     filter: FilterProposal,
     match_rules: MatchRuleProposal,
@@ -235,8 +235,9 @@ defmodule AshEnterprise.Attention.Proposals.Places do
     |> Map.new(pair)
   end
 
-  # The newest definition of each key a proposal amends, as the reader may read it: one they
-  # may not read is not known to them, and neither is whether it moved.
+  # The newest published definition of each key a proposal amends, as the reader may read it:
+  # one they may not read is not known to them, and neither is whether it moved. A draft is
+  # nobody's base, however new.
   defp definitions(records, opts) do
     case for(%DmnTableProposal{decision_key: key} <- records, do: key) do
       [] ->
@@ -244,7 +245,7 @@ defmodule AshEnterprise.Attention.Proposals.Places do
 
       keys ->
         Definition
-        |> Ash.Query.filter(key in ^Enum.uniq(keys))
+        |> Ash.Query.filter(key in ^Enum.uniq(keys) and status == :published)
         |> Ash.Query.sort(version: :asc)
         |> Ash.Query.select([:key, :version, :content_hash])
         |> Ash.read!(opts)
@@ -287,13 +288,15 @@ defmodule AshEnterprise.Attention.Proposals.Places do
   # --- what the search mined --------------------------------------------------------------
 
   defp mined(%LawProposal{law_id: law}, _facts),
-    do: {:law, %{title: gettext("A detector for rule %{rule}", rule: law)}}
+    do: {:detector, %{title: gettext("A detector for rule %{rule}", rule: law)}}
 
   defp mined(%GateProposal{base_digest: base}, %{gate: now}),
-    do: {:gate, %{title: gettext("A change to the agent gate"), standing: same(base, now)}}
+    do: {:gate_change, %{title: gettext("A change to the agent gate"), standing: same(base, now)}}
 
   defp mined(%DmnTableProposal{decision_key: key} = proposal, %{definitions: newest}) do
-    standing = same(proposal.baseline_content_hash, newest[key])
+    # Drafted when the key had no definition, so any there is now is newer.
+    then = proposal.baseline_content_hash || (newest[key] && :none)
+    standing = same(then, newest[key])
 
     {:decision_table,
      %{title: gettext("Decision table %{name}", name: proposal.name), standing: standing}}
@@ -347,7 +350,7 @@ defmodule AshEnterprise.Attention.Proposals.Places do
 
     case PlatformContext.grant(context, resource, verb) do
       %Grant{global?: true} -> :you
-      grant -> if grant == %Grant{} and shared == [], do: :others, else: :depends
+      grant -> if grant == %Grant{} and shared == [], do: :others, else: :depends_on_record
     end
   end
 

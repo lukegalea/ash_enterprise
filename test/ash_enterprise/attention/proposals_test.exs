@@ -53,6 +53,7 @@ defmodule AshEnterprise.Attention.ProposalsTest do
 
   defp n, do: System.unique_integer([:positive])
   defp waiting(who), do: Attention.waiting_proposals!(actor: who.actor, tenant: who.tenant)
+  defp standings(who), do: who |> waiting() |> Enum.map(& &1.standing) |> Enum.sort()
   defp kinds(who), do: who |> waiting() |> Enum.map(& &1.kind) |> Enum.sort()
   defp only(who, kind), do: who |> waiting() |> Enum.filter(&(&1.kind == kind))
 
@@ -116,14 +117,14 @@ defmodule AshEnterprise.Attention.ProposalsTest do
     })
   end
 
-  defp definition!(who, key, version, hash) do
+  defp definition!(who, key, version, hash, status \\ :published) do
     seed!(Definition, who, %{
       key: key,
       name: "Risk",
       version: version,
       xml: "<x/>",
       content_hash: hash,
-      status: :published
+      status: status
     })
   end
 
@@ -180,7 +181,7 @@ defmodule AshEnterprise.Attention.ProposalsTest do
     test "each kind to whoever may read it, and no other", ctx do
       question!(ctx.admin)
       law!(ctx.admin)
-      assert kinds(ctx.admin) == [:law, :question]
+      assert kinds(ctx.admin) == [:detector, :question]
       assert kinds(ctx.reads) == [:question]
     end
 
@@ -202,7 +203,7 @@ defmodule AshEnterprise.Attention.ProposalsTest do
       assert [%{href: href}] = only(ctx.admin, :question)
       assert href == "/app/judgments/question-proposals"
       # No page decides a detector.
-      assert [%{href: nil}] = only(ctx.admin, :law)
+      assert [%{href: nil}] = only(ctx.admin, :detector)
     end
 
     test "a match only to a reader who may read its golden record", ctx do
@@ -284,6 +285,17 @@ defmodule AshEnterprise.Attention.ProposalsTest do
       assert [%{standing: :current}] = waiting(ctx.admin)
       definition!(ctx.admin, "risk", 2, "sha256:two")
       assert [%{standing: :stale}] = waiting(ctx.admin)
+    end
+
+    test "not one whose key has only a newer draft, and one drafted before the first", ctx do
+      definition!(ctx.admin, "risk", 1, "sha256:one")
+      definition!(ctx.admin, "risk", 2, "sha256:draft", :draft)
+      table!(ctx.admin, "risk", "sha256:one")
+      assert [%{standing: :current}] = waiting(ctx.admin)
+      table!(ctx.admin, "new", nil)
+      assert [:current, nil] = standings(ctx.admin)
+      definition!(ctx.admin, "new", 1, "sha256:first")
+      assert [:current, :stale] = standings(ctx.admin)
     end
 
     test "a gate change drafted from another gate", ctx do
