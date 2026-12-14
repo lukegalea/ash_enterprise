@@ -11,9 +11,9 @@ defmodule AshEnterprise.Explore.SavedSetTest do
   alias AshEnterprise.Credentialing.{Clinic, Credential}
   alias AshEnterprise.Explore
   alias AshEnterprise.Explore.{Page, Question, SavedSet}
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security.AccessGrant
   alias AshEnterprise.Test.DailyFixtures
-  alias AshEnterprise.Platform.SystemActor
   alias AshPlatform.Security.AccessRight
 
   @number_key "AshEnterprise.Credentialing.Credential#number"
