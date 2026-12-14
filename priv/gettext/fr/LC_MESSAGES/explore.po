@@ -12,11 +12,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgid "AI"
-msgstr "IA"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Forecast.ForecastRun
 msgid "Abstention"
 msgstr "Abstention"
@@ -31,11 +26,6 @@ msgstr "Motif d’abstention"
 msgctxt "one_of:response_status"
 msgid "Accepted"
 msgstr "Acceptée"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgid "Access right"
-msgstr "Droit d’accès"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Request
@@ -111,11 +101,6 @@ msgstr "Type d’acteur"
 msgctxt "one_of:mode"
 msgid "Adhoc"
 msgstr "Ponctuel"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.SystemOne.Fact
-msgid "Admission grade"
-msgstr "Niveau d’admission"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentMessage
@@ -198,33 +183,9 @@ msgid "Answer kind"
 msgstr "Type de réponse"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Api key"
-msgstr "Clé d'API"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Api key rejected"
-msgstr "Clé d’API refusée"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.Offboarding
 msgid "Api keys revoked"
 msgstr "Clés d’API révoquées"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Append"
-msgstr "Ajouter"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Append to"
-msgstr "Ajouter à"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -242,16 +203,6 @@ msgid "Approval mode"
 msgstr "Mode d’approbation"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.Organization
-msgid "Approval posture"
-msgstr "Régime d’approbation"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.Organization
-msgid "Approval posture ends at"
-msgstr "Fin du régime d’approbation"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgctxt "one_of:settled"
 msgid "Approved"
@@ -259,15 +210,8 @@ msgstr "Approuvé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Mission
-#: AshEnterprise.Security.BreakGlassSession
 msgid "Approved at"
 msgstr "Approuvé le"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ArchiveRun
-msgctxt "one_of:kind"
-msgid "Archive"
-msgstr "Archive"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Forecast.ForecastRun
@@ -279,12 +223,6 @@ msgstr "Tel que connu le"
 msgctxt "one_of:table_decision"
 msgid "Ask"
 msgstr "Demander"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Assign"
-msgstr "Affecter"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.HumanTask
@@ -311,11 +249,6 @@ msgstr "Assistant"
 msgctxt "one_of:role"
 msgid "Assistant"
 msgstr "Assistant"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Quality.JourneyRun
-msgid "Attempt"
-msgstr "Tentative"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -422,11 +355,6 @@ msgid "Behavioural"
 msgstr "Comportemental"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Bias"
-msgstr "Biais"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Run
 msgid "Blocked on"
 msgstr "Bloqué par"
@@ -528,31 +456,6 @@ msgstr "Exécution d’étalonnage"
 #: AshEnterprise.SystemOne.CalibrationSample
 msgid "Calibration sample"
 msgstr "Échantillon d’étalonnage"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgid "Caller"
-msgstr "Appelant"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgid "Can be basic"
-msgstr "Niveau de base possible"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgid "Can be deep"
-msgstr "Niveau étendu possible"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgid "Can be global"
-msgstr "Niveau global possible"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgid "Can be local"
-msgstr "Niveau local possible"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Intervention
@@ -732,21 +635,10 @@ msgid "Closed reason"
 msgstr "Motif de fermeture"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.LanguageLocale
-msgid "Code"
-msgstr "Code"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.AgentVersion
 msgctxt "one_of:source"
 msgid "Code"
 msgstr "Code"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Code rejected"
-msgstr "Code refusé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.MatchRuleSet
@@ -755,7 +647,6 @@ msgstr "Combinaison"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Journeys.OperatedRun
-#: AshEnterprise.Quality.JourneyRun
 msgid "Commit"
 msgstr "Commit"
 
@@ -845,12 +736,6 @@ msgid "Confirm"
 msgstr "Confirmer"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Confirmation"
-msgstr "Confirmation"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.GateProposal
 #: AshEnterprise.SystemOne.LawProposal
 msgid "Confirmed by"
@@ -885,11 +770,6 @@ msgid "Contradicts"
 msgstr "Contredit"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Conversation cursor"
-msgstr "Curseur de conversation"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.ConversationParticipant
 msgid "Conversation participant"
 msgstr "Participant à la conversation"
@@ -912,30 +792,18 @@ msgid "Correlation key"
 msgstr "Clé de corrélation"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Create"
-msgstr "Créer"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Subscription
 msgctxt "one_of:match_action_type"
 msgid "Create"
 msgstr "Créer"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-#: AshEnterprise.Accounts.ApiKey
 #: AshEnterprise.Accounts.BusinessUnit
 #: AshEnterprise.Accounts.Offboarding
-#: AshEnterprise.Accounts.Organization
 #: AshEnterprise.Accounts.Position
 #: AshEnterprise.Accounts.ProjectedUser
-#: AshEnterprise.Accounts.SignInLockout
 #: AshEnterprise.Accounts.Team
 #: AshEnterprise.Accounts.TeamMembership
-#: AshEnterprise.Accounts.User
-#: AshEnterprise.Accounts.UserIdentity
 #: AshEnterprise.Agents.AgentMessage
 #: AshEnterprise.Agents.AgentRun
 #: AshEnterprise.Agents.AgentSession
@@ -944,8 +812,6 @@ msgstr "Créer"
 #: AshEnterprise.Assistant.ReplyDraft
 #: AshEnterprise.Assistant.Thread
 #: AshEnterprise.Assistant.Turn
-#: AshEnterprise.Audit.ArchiveRun
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Automation.Incident
 #: AshEnterprise.Automation.Occurrence
 #: AshEnterprise.Bpmn.Cursor
@@ -988,7 +854,6 @@ msgstr "Créer"
 #: AshEnterprise.Documents.PaperDraft
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Erasure.PersonErasure
-#: AshEnterprise.Erasure.Scope
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.Intervention
@@ -1004,16 +869,11 @@ msgstr "Créer"
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
-#: AshEnterprise.Ingestion.SourceObject
 #: AshEnterprise.Integration.Calendar.SyncCursor
 #: AshEnterprise.Integration.Gmail.SyncState
 #: AshEnterprise.Integration.LinkedAccount
-#: AshEnterprise.Integration.Operations.Delivery
 #: AshEnterprise.Integration.Outbound.Delivery
 #: AshEnterprise.Integration.Outbound.Endpoint
-#: AshEnterprise.Integration.ProjectionCursor
-#: AshEnterprise.Integration.Slack.ConversationCursor
-#: AshEnterprise.Integration.Slack.KnownMember
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
 #: AshEnterprise.Licences.Dependency
@@ -1029,7 +889,6 @@ msgstr "Créer"
 #: AshEnterprise.Mdm.MatchRuleProposal
 #: AshEnterprise.Mdm.MatchRuleSet
 #: AshEnterprise.Mdm.SourceIdentity
-#: AshEnterprise.Mdm.SourceRecord
 #: AshEnterprise.Mdm.StagedRecord
 #: AshEnterprise.Planning.Binding
 #: AshEnterprise.Planning.Candidate
@@ -1043,19 +902,13 @@ msgstr "Créer"
 #: AshEnterprise.Quality.CertificationReviewItem
 #: AshEnterprise.Quality.CertificationSignature
 #: AshEnterprise.Quality.CertificationWaiver
-#: AshEnterprise.Quality.JourneyRun
 #: AshEnterprise.Quality.Suite
 #: AshEnterprise.Quality.SuiteRun
 #: AshEnterprise.Reference.Currency
-#: AshEnterprise.Reference.LanguageLocale
-#: AshEnterprise.Reference.TimeZoneDefinition
 #: AshEnterprise.Security.AccessGrant
 #: AshEnterprise.Security.AccessRequest
 #: AshEnterprise.Security.AgentStartGrant
-#: AshEnterprise.Security.AuthenticationEvent
 #: AshEnterprise.Security.AutomationRole
-#: AshEnterprise.Security.BreakGlassSession
-#: AshEnterprise.Security.Privilege
 #: AshEnterprise.Security.Role
 #: AshEnterprise.Security.RolePrivilege
 #: AshEnterprise.Security.TeamRole
@@ -1071,7 +924,6 @@ msgstr "Créer"
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.DmnTableProposal
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -1083,7 +935,6 @@ msgstr "Créer"
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
 #: AshEnterprise.SystemOne.QuestionProposal
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Created on"
 msgstr "Créé le"
 
@@ -1115,16 +966,6 @@ msgstr "Précision de la devise"
 #: AshEnterprise.Reference.Currency
 msgid "Currency symbol"
 msgstr "Symbole de la devise"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ArchiveRun
-msgid "Cutoff"
-msgstr "Date limite"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Daylight name"
-msgstr "Nom de l’heure d’été"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Token
@@ -1190,11 +1031,6 @@ msgid "Declined"
 msgstr "Refusé"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Operations.Delivery
-msgid "Dedup key"
-msgstr "Clé de déduplication"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Security.RolePrivilege
 msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
 msgid "Deep"
@@ -1217,12 +1053,6 @@ msgstr "Certain"
 #: AshEnterprise.SystemOne.BandTableCertification
 msgid "Definition version"
 msgstr "Version de la définition"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Delete"
-msgstr "Supprimer"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Dispatch
@@ -1356,11 +1186,6 @@ msgid "Done"
 msgstr "Terminé"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgid "Door"
-msgstr "Point d’entrée"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperRun
 msgctxt "one_of:stage"
 msgid "Draft"
@@ -1415,18 +1240,12 @@ msgid "Enrichment"
 msgstr "Enrichissement"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Quality.JourneyRun
-msgid "Environment"
-msgstr "Environnement"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Quality.CaseResult
 msgid "Epoch"
 msgstr "Époque"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Erasure.PersonErasure
-#: AshEnterprise.Erasure.Scope
 msgid "Erasure"
 msgstr "Effacement"
 
@@ -1449,7 +1268,6 @@ msgstr "En erreur"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Instance
 #: AshEnterprise.Quality.CaseResult
-#: AshEnterprise.Quality.JourneyRun
 msgctxt "one_of:status"
 msgid "Errored"
 msgstr "En erreur"
@@ -1610,9 +1428,7 @@ msgid "Expired"
 msgstr "Expiré"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.ApiKey
 #: AshEnterprise.Quality.CertificationCandidate
-#: AshEnterprise.Security.BreakGlassSession
 #: AshEnterprise.Signatures.Request
 msgid "Expires at"
 msgstr "Expire le"
@@ -1623,16 +1439,10 @@ msgid "Expires on"
 msgstr "Expire le"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ExportCursor
-msgid "Exported count"
-msgstr "Nombre exporté"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.CalendarEvent
 #: AshEnterprise.Canonical.Conversation
 #: AshEnterprise.Canonical.Message
 #: AshEnterprise.Canonical.Project
-#: AshEnterprise.Ingestion.SourceObject
 msgid "External system"
 msgstr "Système externe"
 
@@ -1691,16 +1501,6 @@ msgid "Failed"
 msgstr "Échoué"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.SignInLockout
-msgid "Failed count"
-msgstr "Nombre d’échecs"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ExportCursor
-msgid "Failing since"
-msgstr "En échec depuis"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
 msgid "Failure class"
@@ -1722,13 +1522,6 @@ msgstr "Trop de branches"
 msgctxt "one_of:abstention"
 msgid "Feature unavailable"
 msgstr "Fonction non disponible"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Ingestion.SourceObject
-#: AshEnterprise.Integration.Slack.KnownMember
-#: AshEnterprise.Mdm.SourceRecord
-msgid "Fetched at"
-msgstr "Récupéré le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.LawDetectorOutcome
@@ -1812,11 +1605,6 @@ msgid "Follow up at"
 msgstr "À suivre le"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Operations.Delivery
-msgid "Followed up at"
-msgstr "Suivi le"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Forecast.ForecastReview
 #: AshEnterprise.Forecast.ForecastRun
 #: AshEnterprise.Forecast.ForecastSpec
@@ -1861,11 +1649,6 @@ msgid "Four eyes"
 msgstr "Double regard"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ArchiveRun
-msgid "From sequence"
-msgstr "À partir du numéro"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:reason"
 msgid "Funnel error"
@@ -1886,18 +1669,6 @@ msgstr "Proposition de contrôle"
 msgctxt "one_of:kind"
 msgid "Gateway branch taken"
 msgstr "Branche choisie"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:operation"
-msgid "Generate object"
-msgstr "Générer un objet"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:operation"
-msgid "Generate text"
-msgstr "Générer un texte"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.InductionCheckpoint
@@ -1964,11 +1735,6 @@ msgstr "Garde fausse"
 msgctxt "one_of:reason"
 msgid "Guard null"
 msgstr "Garde sans valeur"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.SystemOne.StandingHead
-msgid "Head"
-msgstr "Tête"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -2043,20 +1809,8 @@ msgid "Human verdict"
 msgstr "Verdict humain"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Identity mismatch"
-msgstr "Identité différente"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
 msgctxt "one_of:approval_basis"
-msgid "Implementation"
-msgstr "Implémentation"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.Organization
-msgctxt "one_of:approval_posture"
 msgid "Implementation"
 msgstr "Implémentation"
 
@@ -2105,20 +1859,8 @@ msgid "In review"
 msgstr "En revue"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:residency"
-msgid "In zone"
-msgstr "Dans la zone"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.Offboarding
 msgctxt "one_of:leaver_state"
-msgid "Inactive"
-msgstr "Inactif"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
 msgid "Inactive"
 msgstr "Inactif"
 
@@ -2184,11 +1926,6 @@ msgstr "Réfutation d’induction"
 msgctxt "one_of:origin_kind"
 msgid "Inference"
 msgstr "Inférence"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Ingestion.SourceObject
-msgid "Ingestion"
-msgstr "Ingestion"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Security.AccessGrant
@@ -2277,12 +2014,8 @@ msgstr "Historique insuffisant"
 #: AshEnterprise.Integration.Calendar.SyncCursor
 #: AshEnterprise.Integration.Gmail.SyncState
 #: AshEnterprise.Integration.LinkedAccount
-#: AshEnterprise.Integration.Operations.Delivery
 #: AshEnterprise.Integration.Outbound.Delivery
 #: AshEnterprise.Integration.Outbound.Endpoint
-#: AshEnterprise.Integration.ProjectionCursor
-#: AshEnterprise.Integration.Slack.ConversationCursor
-#: AshEnterprise.Integration.Slack.KnownMember
 msgid "Integration"
 msgstr "Intégrations"
 
@@ -2296,24 +2029,6 @@ msgstr "Intégrations"
 #: AshEnterprise.Execution.Intervention
 msgid "Intervention"
 msgstr "Intervention"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Invalid id token"
-msgstr "Jeton d’identité non valide"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Invalid nonce"
-msgstr "Nonce non valide"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Invalid state"
-msgstr "État non valide"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -2378,14 +2093,8 @@ msgstr "Titre professionnel"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Journeys.OperatedRun
-#: AshEnterprise.Quality.JourneyRun
 msgid "Journey"
 msgstr "Parcours"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Quality.JourneyRun
-msgid "Journey run"
-msgstr "Exécution de parcours"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -2408,7 +2117,6 @@ msgstr "Jugement manquant"
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.DmnTableProposal
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -2420,7 +2128,6 @@ msgstr "Jugement manquant"
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
 #: AshEnterprise.SystemOne.QuestionProposal
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Judgments"
 msgstr "Jugements"
 
@@ -2430,7 +2137,6 @@ msgid "Justification"
 msgstr "Justification"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.SignInLockout
 #: AshEnterprise.Automation.Incident
 #: AshEnterprise.Bpmn.Definition
 #: AshEnterprise.Bpmn.Subscription
@@ -2448,18 +2154,12 @@ msgid "Key"
 msgstr "Clé"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Slack.KnownMember
-msgid "Known member"
-msgstr "Membre connu"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Known to unknown"
 msgstr "De connu à inconnu"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Erasure.Scope
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run
@@ -2484,15 +2184,9 @@ msgid "Last dispatched at"
 msgstr "Dernière transmission le"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Lineage.Job
 msgid "Last error"
 msgstr "Dernière erreur"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ExportCursor
-msgid "Last exported at"
-msgstr "Dernière exportation le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Credentialing.Clinician
@@ -2516,7 +2210,6 @@ msgid "Last run at"
 msgstr "Dernière exécution le"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Bpmn.Cursor
 msgid "Last sequence"
 msgstr "Dernier numéro"
@@ -2547,11 +2240,6 @@ msgstr "En retard"
 msgctxt "one_of:plan"
 msgid "Later"
 msgstr "Plus tard"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Latest ts"
-msgstr "Dernier horodatage"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.LawDetectorOutcome
@@ -2649,17 +2337,6 @@ msgid "Local"
 msgstr "Local"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Locked"
-msgstr "Verrouillé"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.SignInLockout
-msgid "Locked until"
-msgstr "Verrouillé jusqu’au"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Token
 msgid "Lookback until"
 msgstr "Remonte jusqu’au"
@@ -2681,11 +2358,6 @@ msgid "Mapping proposal"
 msgstr "Proposition de correspondance"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.SystemOne.StandingHead
-msgid "Marked at"
-msgstr "Marqué le"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.AttributeAssertion
 #: AshEnterprise.Mdm.ImportBatch
 #: AshEnterprise.Mdm.ImportRowRefusal
@@ -2695,7 +2367,6 @@ msgstr "Marqué le"
 #: AshEnterprise.Mdm.MatchRuleProposal
 #: AshEnterprise.Mdm.MatchRuleSet
 #: AshEnterprise.Mdm.SourceIdentity
-#: AshEnterprise.Mdm.SourceRecord
 #: AshEnterprise.Mdm.StagedRecord
 msgid "Master data"
 msgstr "Données de référence"
@@ -2792,16 +2463,11 @@ msgid "Model version"
 msgstr "Version du modèle"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.ApiKey
 #: AshEnterprise.Accounts.Offboarding
-#: AshEnterprise.Accounts.Organization
 #: AshEnterprise.Accounts.Position
 #: AshEnterprise.Accounts.ProjectedUser
-#: AshEnterprise.Accounts.SignInLockout
 #: AshEnterprise.Accounts.Team
 #: AshEnterprise.Accounts.TeamMembership
-#: AshEnterprise.Accounts.User
-#: AshEnterprise.Accounts.UserIdentity
 #: AshEnterprise.Agents.AgentMessage
 #: AshEnterprise.Agents.AgentRun
 #: AshEnterprise.Agents.AgentSession
@@ -2810,7 +2476,6 @@ msgstr "Version du modèle"
 #: AshEnterprise.Assistant.ReplyDraft
 #: AshEnterprise.Assistant.Thread
 #: AshEnterprise.Assistant.Turn
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Automation.Occurrence
 #: AshEnterprise.Bpmn.Cursor
 #: AshEnterprise.Bpmn.Definition
@@ -2843,7 +2508,6 @@ msgstr "Version du modèle"
 #: AshEnterprise.Documents.PaperDraft
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Erasure.PersonErasure
-#: AshEnterprise.Erasure.Scope
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.ReleaseManifest
@@ -2854,12 +2518,8 @@ msgstr "Version du modèle"
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
-#: AshEnterprise.Ingestion.SourceObject
 #: AshEnterprise.Integration.Calendar.SyncCursor
 #: AshEnterprise.Integration.Outbound.Endpoint
-#: AshEnterprise.Integration.ProjectionCursor
-#: AshEnterprise.Integration.Slack.ConversationCursor
-#: AshEnterprise.Integration.Slack.KnownMember
 #: AshEnterprise.Legacy.User
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Run
@@ -2870,7 +2530,6 @@ msgstr "Version du modèle"
 #: AshEnterprise.Mdm.MatchRuleProposal
 #: AshEnterprise.Mdm.MatchRuleSet
 #: AshEnterprise.Mdm.SourceIdentity
-#: AshEnterprise.Mdm.SourceRecord
 #: AshEnterprise.Mdm.StagedRecord
 #: AshEnterprise.Planning.Binding
 #: AshEnterprise.Planning.Candidate
@@ -2884,13 +2543,10 @@ msgstr "Version du modèle"
 #: AshEnterprise.Quality.Suite
 #: AshEnterprise.Quality.SuiteRun
 #: AshEnterprise.Reference.Currency
-#: AshEnterprise.Reference.LanguageLocale
 #: AshEnterprise.Security.AccessGrant
 #: AshEnterprise.Security.AccessRequest
 #: AshEnterprise.Security.AgentStartGrant
-#: AshEnterprise.Security.AuthenticationEvent
 #: AshEnterprise.Security.AutomationRole
-#: AshEnterprise.Security.BreakGlassSession
 #: AshEnterprise.Security.Role
 #: AshEnterprise.Security.RolePrivilege
 #: AshEnterprise.Security.TeamRole
@@ -2901,7 +2557,6 @@ msgstr "Version du modèle"
 #: AshEnterprise.SystemOne.Banding
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateProposal
@@ -2910,7 +2565,6 @@ msgstr "Version du modèle"
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
 #: AshEnterprise.SystemOne.QuestionProposal
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Modified on"
 msgstr "Modifié le"
 
@@ -2991,12 +2645,6 @@ msgid "Not applicable"
 msgstr "Sans objet"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Not configured"
-msgstr "Non configuré"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperRun
 msgctxt "one_of:read_back_status"
 msgid "Not run"
@@ -3068,38 +2716,15 @@ msgid "Offline"
 msgstr "Hors ligne"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Oidc"
-msgstr "OIDC"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:outcome"
-msgid "Ok"
-msgstr "Correct"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
 msgid "On"
 msgstr "Activé"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Quality.JourneyRun
-msgctxt "one_of:environment"
-msgid "Operated"
-msgstr "Opéré"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Journeys.OperatedRun
 msgid "Operated run"
 msgstr "Exécution opérée"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgid "Operation"
-msgstr "Opération"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
@@ -3157,12 +2782,6 @@ msgid "Output type"
 msgstr "Type de sortie"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:residency"
-msgid "Outside zone"
-msgstr "Hors zone"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
 msgctxt "one_of:basis"
 msgid "Override"
@@ -3205,16 +2824,6 @@ msgid "Partially signed"
 msgstr "Partiellement signé"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Pass latest ts"
-msgstr "Dernier horodatage du passage"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Pass oldest"
-msgstr "Le plus ancien du passage"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Pass to fail"
@@ -3240,22 +2849,9 @@ msgstr "Réussi"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Quality.CaseResult
-#: AshEnterprise.Quality.JourneyRun
 msgctxt "one_of:status"
 msgid "Passed"
 msgstr "Réussi"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Password"
-msgstr "Mot de passe"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Password reset"
-msgstr "Mot de passe réinitialisé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.TimerJob
@@ -3419,19 +3015,8 @@ msgstr "Effet interdit rencontré"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.ProjectedUser
-#: AshEnterprise.Integration.ProjectionCursor
 msgid "Projected at"
 msgstr "Projeté le"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.ProjectionCursor
-msgid "Projected through"
-msgstr "Projeté jusqu’à"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.ProjectionCursor
-msgid "Projection cursor"
-msgstr "Curseur de projection"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.ReleaseManifest
@@ -3454,27 +3039,9 @@ msgid "Proposer"
 msgstr "Auteur de la proposition"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Protocol error"
-msgstr "Erreur de protocole"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Integration.LinkedAccount
 msgid "Provider config key"
 msgstr "Clé de configuration du fournisseur"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Provider error"
-msgstr "Erreur du fournisseur"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Provider unreachable"
-msgstr "Fournisseur injoignable"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.Conversation
@@ -3488,12 +3055,6 @@ msgstr "Canal public"
 #: AshEnterprise.Quality.Suite
 msgid "Published at"
 msgstr "Publié le"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ArchiveRun
-msgctxt "one_of:kind"
-msgid "Purge"
-msgstr "Purge"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Request
@@ -3511,7 +3072,6 @@ msgstr "Mis en vigueur le"
 #: AshEnterprise.Quality.CertificationReviewItem
 #: AshEnterprise.Quality.CertificationSignature
 #: AshEnterprise.Quality.CertificationWaiver
-#: AshEnterprise.Quality.JourneyRun
 #: AshEnterprise.Quality.Suite
 #: AshEnterprise.Quality.SuiteRun
 msgid "Quality"
@@ -3538,12 +3098,6 @@ msgstr "En file d’attente"
 msgctxt "one_of:leaver_state"
 msgid "Reactivated"
 msgstr "Réactivé"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Read"
-msgstr "Lire"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperRun
@@ -3618,9 +3172,7 @@ msgid "Refusal reason"
 msgstr "Motif du refus"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
 #: AshEnterprise.Journeys.OperatedRun
-#: AshEnterprise.Security.AuthenticationEvent
 msgctxt "one_of:outcome"
 msgid "Refused"
 msgstr "Refusée"
@@ -3644,7 +3196,6 @@ msgid "Refuting case ref"
 msgstr "Référence du cas contraire"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.LanguageLocale
 #: AshEnterprise.SystemOne.CalibrationSample
 msgid "Region"
 msgstr "Région"
@@ -3722,7 +3273,6 @@ msgstr "Type de dépôt"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Licences.Dependency
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Repository"
 msgstr "Dépôt"
 
@@ -3775,7 +3325,6 @@ msgstr "Nombre de réinitialisations"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.BusinessEvents.Ledger
 #: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
-#: AshEnterprise.Mdm.SourceRecord
 msgid "Residency tag"
 msgstr "Étiquette de résidence"
 
@@ -3798,7 +3347,6 @@ msgstr "Résolu"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Security.AccessGrant
-#: AshEnterprise.Security.Privilege
 msgid "Resource name"
 msgstr "Nom de la ressource"
 
@@ -3812,11 +3360,6 @@ msgstr "Statut de la réponse"
 #: AshEnterprise.Quality.Suite
 msgid "Retired at"
 msgstr "Retiré le"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Retired order"
-msgstr "Ordre de retrait"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -3905,11 +3448,6 @@ msgstr "Route"
 #: AshEnterprise.Bpmn.Subscription
 msgid "Route kind"
 msgstr "Type de route"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ArchiveRun
-msgid "Row count"
-msgstr "Nombre de lignes"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.ImportRowRefusal
@@ -4034,18 +3572,6 @@ msgid "Sequential"
 msgstr "Séquentiel"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Session"
-msgstr "Session"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Session ended"
-msgstr "Session terminée"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Session ref"
 msgstr "Référence de la session"
@@ -4077,22 +3603,6 @@ msgid "Shadow ledger"
 msgstr "Grand livre fantôme"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Share"
-msgstr "Partager"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Erasure.Scope
-msgid "Shred reason"
-msgstr "Motif de la destruction"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Erasure.Scope
-msgid "Shredded at"
-msgstr "Détruit le"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
 msgctxt "one_of:cancellation_reason"
 msgid "Shutdown"
@@ -4118,11 +3628,6 @@ msgid "Signal received"
 msgstr "Signal reçu"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Operations.Delivery
-msgid "Signature verdict"
-msgstr "Verdict de signature"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Completion
 #: AshEnterprise.Signatures.Request
 #: AshEnterprise.Signatures.RequestDocument
@@ -4142,12 +3647,6 @@ msgstr "Signé"
 #: AshEnterprise.Signatures.Signer
 msgid "Signed at"
 msgstr "Signé le"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:outcome"
-msgid "Signed in"
-msgstr "Connecté"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Signer
@@ -4184,12 +3683,6 @@ msgid "Small team"
 msgstr "Petite équipe"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.Organization
-msgctxt "one_of:approval_posture"
-msgid "Small team"
-msgstr "Petite équipe"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
 msgid "Solve status"
 msgstr "Statut de la résolution"
@@ -4198,16 +3691,6 @@ msgstr "Statut de la résolution"
 #: AshEnterprise.Mdm.SourceIdentity
 msgid "Source identity"
 msgstr "Identité source"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Ingestion.SourceObject
-msgid "Source object"
-msgstr "Objet source"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Mdm.SourceRecord
-msgid "Source record"
-msgstr "Enregistrement source"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Forecast.ForecastReview
@@ -4238,21 +3721,10 @@ msgid "Spec key"
 msgstr "Clé de la spécification"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Quality.JourneyRun
-msgid "Stack"
-msgstr "Pile"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Mdm.MappingProposal
 msgid "Stage"
 msgstr "Phase"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Quality.JourneyRun
-msgctxt "one_of:environment"
-msgid "Staging"
-msgstr "En préparation"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -4267,32 +3739,16 @@ msgid "Standalone"
 msgstr "Autonome"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.Organization
-msgctxt "one_of:approval_posture"
-msgid "Standard"
-msgstr "Standard"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Security.AccessRequest
 msgctxt "one_of:requested_role_tier"
 msgid "Standard"
 msgstr "Standard"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Standard name"
-msgstr "Nom de l’heure normale"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Subscription
 msgctxt "one_of:authority"
 msgid "Standing grant"
 msgstr "Droit permanent"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.SystemOne.StandingHead
-msgid "Standing head"
-msgstr "Dernier état permanent"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Dispatch
@@ -4321,7 +3777,6 @@ msgstr "Démarré"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentRun
 #: AshEnterprise.Lineage.JobRun
-#: AshEnterprise.Security.BreakGlassSession
 msgid "Started at"
 msgstr "Commencé le"
 
@@ -4354,17 +3809,6 @@ msgid "Stopped"
 msgstr "Arrêté"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.UserIdentity
-msgid "Strategy"
-msgstr "Stratégie"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:operation"
-msgid "Stream text"
-msgstr "Texte en continu"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.Judgment
 msgctxt "one_of:residency"
 msgid "Sub processor"
@@ -4378,7 +3822,6 @@ msgstr "Sous-traitant"
 #: AshEnterprise.Execution.Mission
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Signatures.Request
-#: AshEnterprise.SystemOne.Fact
 msgid "Subject type"
 msgstr "Type de sujet"
 
@@ -4463,11 +3906,6 @@ msgstr "Synchronisation demandée le"
 #: AshEnterprise.Integration.Gmail.SyncState
 msgid "Sync state"
 msgstr "État de la synchronisation"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Synced at"
-msgstr "Synchronisé le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.Team
@@ -4598,12 +4036,6 @@ msgid "Tentative"
 msgstr "Provisoire"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Quality.JourneyRun
-msgctxt "one_of:environment"
-msgid "Test"
-msgstr "Test"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentMessage
 msgid "Text"
 msgstr "Texte"
@@ -4612,11 +4044,6 @@ msgstr "Texte"
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgid "Tier"
 msgstr "Niveau"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Time zone code"
-msgstr "Code du fuseau horaire"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -4654,11 +4081,6 @@ msgstr "Minuterie non résolue"
 msgctxt "one_of:kind"
 msgid "Timers rescheduled"
 msgstr "Minuteries reprogrammées"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ArchiveRun
-msgid "To sequence"
-msgstr "Jusqu’au numéro"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.Task
@@ -4720,17 +4142,6 @@ msgid "Turn"
 msgstr "Tour"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Unconfirmed"
-msgstr "Non confirmé"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.Organization
-msgid "Unique name"
-msgstr "Nom unique"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:after"
 msgid "Unknown"
@@ -4746,12 +4157,6 @@ msgstr "Inconnu"
 #: AshEnterprise.SystemOne.FilterExecution
 msgid "Unknown count"
 msgstr "Nombre d’inconnus"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Unknown identity"
-msgstr "Identité inconnue"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.RuleTrialFlip
@@ -4782,12 +4187,6 @@ msgstr "Non reproductible"
 msgctxt "one_of:verdict"
 msgid "Unsure"
 msgstr "Incertain"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Unverified email"
-msgstr "Adresse courriel non vérifiée"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Subscription
@@ -4834,17 +4233,11 @@ msgid "User"
 msgstr "Utilisateur"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "User interface name"
-msgstr "Nom dans l’interface"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperAnswer
 #: AshEnterprise.Mdm.AttributeAssertion
 #: AshEnterprise.Security.AgentStartGrant
 #: AshEnterprise.Security.TeamRole
 #: AshEnterprise.Security.UserRole
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.Judgment
 msgid "Valid until"
 msgstr "Valide jusqu’au"
@@ -4877,12 +4270,6 @@ msgid "Verdict"
 msgstr "Verdict"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Audit.ArchiveRun
-msgctxt "one_of:status"
-msgid "Verified"
-msgstr "Vérifié"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Viewed"
@@ -4906,11 +4293,6 @@ msgid "Window end"
 msgstr "Fin de la fenêtre"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Accounts.SignInLockout
-msgid "Window started at"
-msgstr "Début de la fenêtre"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Withdrawn"
@@ -4922,24 +4304,7 @@ msgid "Workspace path"
 msgstr "Chemin de l’espace de travail"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Write"
-msgstr "Écrire"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Wrong password"
-msgstr "Mot de passe erroné"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.EvidenceAssertion
 msgctxt "one_of:disposition"
 msgid "Wrong scope"
 msgstr "Portée erronée"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.AI.ModelCall
-msgid "Zone"
-msgstr "Zone"

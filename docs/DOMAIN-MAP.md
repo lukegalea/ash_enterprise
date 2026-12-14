@@ -1423,7 +1423,7 @@ Finding records of any type a person may read, asking only about the fields they
 
 | Term | Meaning |
 |---|---|
-| **explorable type** | A platform resource with a table and a primary read that asks its caller for nothing. A person is offered the ones their grants leave them any row of. |
+| **explorable type** | A platform resource with a table and a primary read that Ash keeps to one tenant and that asks its caller for nothing. A person is offered the ones their grants leave them any row of. |
 | **open column** | A column the reader may filter, range, sort and search by: not secured, or granted to them on every row, and under no field policy of its own. |
 | **exploration** | A type and what a reader asked of it: the search, the filters, the ranges and the order in an address. It holds no value the page showed. |
 

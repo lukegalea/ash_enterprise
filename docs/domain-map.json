@@ -1414,7 +1414,7 @@
       "terms": [
         {
           "term": "explorable type",
-          "definition": "A platform resource with a table and a primary read that asks its caller for nothing. A person is offered the ones their grants leave them any row of."
+          "definition": "A platform resource with a table and a primary read that Ash keeps to one tenant and that asks its caller for nothing. A person is offered the ones their grants leave them any row of."
         },
         {
           "term": "open column",

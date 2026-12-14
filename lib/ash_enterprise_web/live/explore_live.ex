@@ -21,7 +21,8 @@ defmodule AshEnterpriseWeb.ExploreLive do
   It holds the type and what the reader chose (`?q[...]`): never a value the page showed
   them. Opening it is asking again as whoever opens it, and what they may not ask is
   dropped. `?as_of=` and `?world=` are read as on any page (`AshA2ui`): most types keep no
-  earlier versions, and the page says so above the rows.
+  earlier versions, and the page says so above the rows, and a type with no rows of a world
+  is not opened in one.
   """
 
   use AshA2ui.LiveRenderer,
@@ -43,7 +44,7 @@ defmodule AshEnterpriseWeb.ExploreLive do
   alias AshEnterprise.Explore
   alias AshEnterprise.Explore.{Labels, Page}
   alias AshEnterprise.Platform.LocalTime
-  alias AshEnterprise.Surfaces
+  alias AshEnterprise.{Surfaces, Worlds}
   alias AshEnterpriseWeb.A2uiLive.Chrome
   alias AshEnterpriseWeb.{Layouts, LiveUserAuth, Locale}
 
@@ -53,13 +54,12 @@ defmodule AshEnterpriseWeb.ExploreLive do
 
   @impl true
   def mount(params, session, socket) do
-    case open(params["type"], actor(socket)) do
-      {:ok, explored} ->
-        socket = assign(socket, explored: explored, page_title: page_title(explored, socket))
-        LiveRenderer.mount(config(explored), params, session, socket)
-
-      :error ->
-        {:ok, turn_back(socket)}
+    with {:ok, explored} <- open(params["type"], actor(socket)),
+         :ok <- of_the_world(explored, params) do
+      socket = assign(socket, explored: explored, page_title: page_title(explored, socket))
+      LiveRenderer.mount(config(explored), params, session, socket)
+    else
+      refused -> {:ok, turn_back(socket, refused)}
     end
   end
 
@@ -109,6 +109,14 @@ defmodule AshEnterpriseWeb.ExploreLive do
          do: {:ok, type |> Page.build!(actor) |> Map.put(:key, key)}
   end
 
+  # A type with no rows of a world is not opened in one, as no other page is
+  # (`AshEnterpriseWeb.WorldAddress`): live rows would read as the scenario's.
+  defp of_the_world(%{resource: resource}, %{"world" => _ref}) when not is_nil(resource) do
+    if List.keymember?(Worlds.resources(), resource, 0), do: :ok, else: :live_only
+  end
+
+  defp of_the_world(_explored, _params), do: :ok
+
   defp config(%{key: nil}), do: __ash_a2ui_config__()
 
   defp config(%{surface: surface, resource: resource}) do
@@ -133,17 +141,23 @@ defmodule AshEnterpriseWeb.ExploreLive do
       {:ok, explored} ->
         fun.(config(explored), assign(socket, explored: explored, ash_a2ui_actor: actor))
 
-      :error ->
-        {:noreply, turn_back(socket)}
+      refused ->
+        {:noreply, turn_back(socket, refused)}
     end
   end
 
   # One answer for a name that is no type and for a type that is not theirs.
-  defp turn_back(socket) do
-    socket
-    |> put_flash(:error, gettext("There is nothing to explore at that address."))
-    |> push_navigate(to: Page.path())
+  defp turn_back(socket, refused) do
+    socket |> put_flash(:error, refusal(refused)) |> push_navigate(to: Page.path())
   end
+
+  defp refusal(:live_only) do
+    gettext(
+      "This page only shows the live records, and its address asks for those of a scenario."
+    )
+  end
+
+  defp refusal(:error), do: gettext("There is nothing to explore at that address.")
 
   defp page_title(%{resource: nil}, _socket), do: gettext("Explore")
 

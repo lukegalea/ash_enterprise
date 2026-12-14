@@ -2155,6 +2155,7 @@ msgstr "L'adresse ne désigne pas de scénario."
 msgid "The plans proposed for your week, what applying one would write, and your what-if scenarios."
 msgstr "Les plans proposés pour votre semaine, ce que l'application de l'un d'eux écrirait, et vos scénarios hypothétiques."
 
+#: lib/ash_enterprise_web/live/explore_live.ex:155
 #: lib/ash_enterprise_web/world_address.ex:22
 #, elixir-autogen, elixir-format
 msgid "This page only shows the live records, and its address asks for those of a scenario."
@@ -2225,7 +2226,7 @@ msgstr "Vous n'êtes pas autorisé à la lire."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise/surfaces.ex:254
-#: lib/ash_enterprise_web/live/explore_live.ex:148
+#: lib/ash_enterprise_web/live/explore_live.ex:162
 #, elixir-autogen, elixir-format
 msgid "Explore"
 msgstr "Explorer"
@@ -2237,25 +2238,25 @@ msgid "Records of any type you may read, found by the fields you may see."
 msgstr "Les enregistrements de tout type que vous pouvez lire, trouvés par les champs que vous pouvez voir."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:176
+#: lib/ash_enterprise_web/live/explore_live.ex:190
 #, elixir-autogen, elixir-format
 msgid "Return to now"
 msgstr "Revenir à maintenant"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:144
+#: lib/ash_enterprise_web/live/explore_live.ex:160
 #, elixir-autogen, elixir-format
 msgid "There is nothing to explore at that address."
 msgstr "Il n’y a rien à explorer à cette adresse."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:165
+#: lib/ash_enterprise_web/live/explore_live.ex:179
 #, elixir-autogen, elixir-format
 msgid "These records as they were at %{time}. Nothing here can be changed."
 msgstr "Ces enregistrements tels qu’ils étaient le %{time}. Rien ici ne peut être modifié."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/explore_live.ex:170
+#: lib/ash_enterprise_web/live/explore_live.ex:184
 #, elixir-autogen, elixir-format
 msgid "These records keep no earlier versions: they are shown as they are today, not as they were at %{time}. Nothing here can be changed."
 msgstr "Ces enregistrements ne gardent pas leurs versions antérieures : ils sont affichés tels qu’ils sont aujourd’hui, et non tels qu’ils étaient le %{time}. Rien ici ne peut être modifié."
