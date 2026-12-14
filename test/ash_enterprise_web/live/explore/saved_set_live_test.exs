@@ -177,6 +177,14 @@ defmodule AshEnterpriseWeb.Explore.SavedSetLiveTest do
     end
   end
 
+  test "a set opens as its own type, and as no other", ctx do
+    set = set!(ctx.admin, %{})
+    {_view, _messages} = opened(ctx.admin, "/app/explore?set=#{set.id}&type=#{@credential}")
+
+    other = "/app/explore?set=#{set.id}&type=#{inspect(AshEnterprise.Credentialing.Clinic)}"
+    assert {:error, {:live_redirect, %{to: "/app/explore"}}} = live(sign_in(ctx.admin), other)
+  end
+
   test "one that asks what they may not ask is not opened, and says so", ctx do
     question = %{"ranges" => %{"expires_on" => %{"from" => "2031-01-01"}}}
     set = set!(ctx.sees, %{question: question})

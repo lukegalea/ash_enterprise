@@ -240,8 +240,10 @@ defmodule AshEnterprise.Explore.SavedSetTest do
         |> Ash.read!(authorize?: false, tenant: ctx.admin.tenant)
         |> Enum.filter(&(&1.resource == SavedSet))
 
-      assert written != []
-      refute inspect(written, limit: :infinity, printable_limit: :infinity) =~ "SYN-A"
+      # Inspecting an event hides its data, so the fields are read.
+      fields = Enum.map(written, &{&1.data, &1.changed_attributes, &1.metadata})
+      assert [{%{"title" => "Kept"}, _changed, _metadata}] = fields
+      refute inspect(fields, limit: :infinity, printable_limit: :infinity) =~ "SYN-A"
     end
   end
 

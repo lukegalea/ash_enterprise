@@ -146,7 +146,10 @@ defmodule AshEnterpriseWeb.ExploreLive do
   # `at` is what the address names: a type, a saved set and what is asked. Neither of the
   # first two is the front.
   defp open(%{"set" => id, "type" => key} = at, actor) do
-    with {:ok, %{type: ^key} = set} <- saved_set(id, actor), do: explore(at, set, actor)
+    case saved_set(id, actor) do
+      {:ok, %{type: ^key} = set} -> explore(at, set, actor)
+      _another_type_or_none -> :error
+    end
   end
 
   defp open(%{"set" => id}, actor) do
