@@ -19,6 +19,12 @@
  },
  {
   "law": "11",
+  "file": "lib/ash_enterprise_web/shell_component.ex",
+  "text": "def handle_event(\"shell:run\", params, socket) do",
+  "reason": "Authorized through policies: every event goes to AshA2ui.Shell.Component, whose invocations AshEnterpriseWeb.Shell.invoke/3 checks against the surface's door and policies as the signed-in user. What this module adds is a read, Surfaces.Search.find/3, which passes that user as actor and tenant to each resource's primary read; opening a record it found goes through the deep link, which authorizes it again. The detector only looks for Ash.can? in the file."
+ },
+ {
+  "law": "11",
   "file": "lib/ash_enterprise_web/live/time_travel_live.ex",
   "text": "def handle_event(\"as_of_scrub\", params, socket) do",
   "reason": "No handler reads or writes: each one only push_patches a URL. Every read runs in handle_params as the signed-in user (actor and tenant from current_user), through Person, SourceIdentity, MatchCandidate, the ledger and Fact under their own policies. The detector only looks for Ash.can? in the file."
@@ -100,6 +106,12 @@
   "file": "test/ash_enterprise/standards/standing_test.exs",
   "text": "def handle_event(\"save\", params, socket), do: {:noreply, assign(socket, :p, params)}",
   "reason": "Synthetic source inside a string: the standards candidate-rung test feeds it to AshAgentTools.CodeSubjects as input data. It is never compiled or run, and it is shaped like a violation on purpose."
+ },
+ {
+  "law": "11",
+  "file": "test/ash_enterprise/telemetry/context_crossing_test.exs",
+  "text": "def handle_event(\"go\", _params, socket) do",
+  "reason": "A LiveView the test defines and mounts with live_isolated/2; no route reaches it. Its only event runs SELECT 1 and SELECT 2 so that their spans can be read back, so there is no record and no actor to authorize."
  },
  {
   "law": "11",
