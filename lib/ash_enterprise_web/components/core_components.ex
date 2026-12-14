@@ -789,7 +789,8 @@ defmodule AshEnterpriseWeb.CoreComponents do
   @doc """
   A frame for a table with more columns than a narrow screen holds: the table scrolls sideways
   in it, and the page stays as wide as the screen. Name it with `aria-label` or
-  `aria-labelledby`: it takes the focus, so that the arrow keys scroll it.
+  `aria-labelledby`: it takes the focus, so that the arrow keys scroll it. Text in a
+  caption that is `sticky left-0` and no wider than the screen stays in view while the rows scroll.
   """
   attr :rest, :global
   slot :inner_block, required: true

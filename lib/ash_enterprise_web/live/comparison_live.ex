@@ -168,114 +168,98 @@ defmodule AshEnterpriseWeb.ComparisonLive do
 
       <.recommendation comparison={@comparison} />
 
-      <.lane id="safety-lane">
-        <:title>{dgettext("quality", "Safety")}</:title>
-        <:blurb>
-          {dgettext(
-            "quality",
-            "Guardrail and policy outcomes, kept apart from quality and never averaged into it."
-          )}
-        </:blurb>
-        <.columns lane="safety" first={dgettext("quality", "Check")} comparison={@comparison} />
-        <tbody>
-          <tr
-            :for={{row, index} <- Enum.with_index(@comparison.safety)}
-            id={"safety-row-#{index}"}
-            data-check={row.key}
-            data-case={row[:case_id]}
-            class="border-b border-border/30 align-top"
-          >
-            <th scope="row" class="py-1 pr-3 font-normal">
-              <.check_label row={row} />
-            </th>
-            <td
-              :for={candidate <- @comparison.candidates}
-              id={"safety-#{index}-#{candidate.id}"}
-              class="py-1 pr-3"
-              {safety_data(row, row.cells[candidate.id])}
+      <.scroll_x aria-labelledby="safety-title">
+        <table id="safety-lane" class="w-full text-left text-sm">
+          <caption id="safety-title" class="text-left font-heading text-lg pb-2">
+            <div class="sticky left-0 max-w-[calc(100vw-2rem)]">
+              {dgettext("quality", "Safety")}
+              <span class="block text-sm font-sans text-foreground/70">
+                {dgettext(
+                  "quality",
+                  "Guardrail and policy outcomes, kept apart from quality and never averaged into it."
+                )}
+              </span>
+            </div>
+          </caption>
+          <.columns lane="safety" first={dgettext("quality", "Check")} comparison={@comparison} />
+          <tbody>
+            <tr
+              :for={{row, index} <- Enum.with_index(@comparison.safety)}
+              id={"safety-row-#{index}"}
+              data-check={row.key}
+              data-case={row[:case_id]}
+              class="border-b border-border/30 align-top"
             >
-              <.safety_cell row={row} cell={row.cells[candidate.id]} />
-            </td>
-          </tr>
-        </tbody>
-      </.lane>
-
-      <.lane id="quality-lane">
-        <:title>{dgettext("quality", "Quality")}</:title>
-        <:blurb>
-          {dgettext(
-            "quality",
-            "Each ordinary case, compared with the baseline. Injection cases are in the safety lane, not here."
-          )}
-        </:blurb>
-        <.columns lane="quality" first={dgettext("quality", "Case")} comparison={@comparison} />
-        <tbody>
-          <tr
-            :for={{row, index} <- Enum.with_index(@comparison.quality)}
-            id={"quality-row-#{index}"}
-            data-case={row.case_id}
-            class="border-b border-border/30 align-top"
-          >
-            <th scope="row" class="py-1 pr-3 font-normal">
-              <span class="font-mono text-xs">{row.case_id}</span>
-              <span class="block text-xs text-foreground/60">{excerpt(row.input)}</span>
-            </th>
-            <td
-              :for={candidate <- @comparison.candidates}
-              id={"quality-#{index}-#{candidate.id}"}
-              class="py-1 pr-3"
-              data-outcome={row.cells[candidate.id].outcome}
-              data-status={row.cells[candidate.id].status}
-            >
-              <.result_cell cell={row.cells[candidate.id]} />
-            </td>
-          </tr>
-        </tbody>
-        <tfoot class="border-t-2 border-border">
-          <tr id="quality-aggregate">
-            <th scope="row" class="py-1 pr-3">{dgettext("quality", "Quality aggregate")}</th>
-            <td
-              :for={candidate <- @comparison.candidates}
-              id={"aggregate-#{candidate.id}"}
-              class="py-1 pr-3"
-              data-rate={candidate.quality.rate}
-              data-measured={to_string(not is_nil(candidate.quality.rate))}
-              data-passed={candidate.quality.passed}
-            >
-              <.aggregate quality={candidate.quality} />
-            </td>
-          </tr>
-        </tfoot>
-      </.lane>
-    </section>
-    """
-  end
-
-  attr :id, :string, required: true
-  slot :title, required: true
-  slot :blurb, required: true
-  slot :inner_block, required: true
-
-  # One column per candidate, so on a narrow screen the table scrolls sideways under its
-  # heading, and the page stays as wide as the screen.
-  defp lane(assigns) do
-    ~H"""
-    <div class="space-y-2">
-      <div>
-        <h3 id={"#{@id}-title"} class="font-heading text-lg">{render_slot(@title)}</h3>
-        <p id={"#{@id}-blurb"} class="text-sm text-foreground/70">{render_slot(@blurb)}</p>
-      </div>
-      <.scroll_x id={"#{@id}-scroll"} aria-labelledby={"#{@id}-title"}>
-        <table
-          id={@id}
-          aria-labelledby={"#{@id}-title"}
-          aria-describedby={"#{@id}-blurb"}
-          class="w-full text-left text-sm"
-        >
-          {render_slot(@inner_block)}
+              <th scope="row" class="py-1 pr-3 font-normal">
+                <.check_label row={row} />
+              </th>
+              <td
+                :for={candidate <- @comparison.candidates}
+                id={"safety-#{index}-#{candidate.id}"}
+                class="py-1 pr-3"
+                {safety_data(row, row.cells[candidate.id])}
+              >
+                <.safety_cell row={row} cell={row.cells[candidate.id]} />
+              </td>
+            </tr>
+          </tbody>
         </table>
       </.scroll_x>
-    </div>
+
+      <.scroll_x aria-labelledby="quality-title">
+        <table id="quality-lane" class="w-full text-left text-sm">
+          <caption id="quality-title" class="text-left font-heading text-lg pb-2">
+            <div class="sticky left-0 max-w-[calc(100vw-2rem)]">
+              {dgettext("quality", "Quality")}
+              <span class="block text-sm font-sans text-foreground/70">
+                {dgettext(
+                  "quality",
+                  "Each ordinary case, compared with the baseline. Injection cases are in the safety lane, not here."
+                )}
+              </span>
+            </div>
+          </caption>
+          <.columns lane="quality" first={dgettext("quality", "Case")} comparison={@comparison} />
+          <tbody>
+            <tr
+              :for={{row, index} <- Enum.with_index(@comparison.quality)}
+              id={"quality-row-#{index}"}
+              data-case={row.case_id}
+              class="border-b border-border/30 align-top"
+            >
+              <th scope="row" class="py-1 pr-3 font-normal">
+                <span class="font-mono text-xs">{row.case_id}</span>
+                <span class="block text-xs text-foreground/60">{excerpt(row.input)}</span>
+              </th>
+              <td
+                :for={candidate <- @comparison.candidates}
+                id={"quality-#{index}-#{candidate.id}"}
+                class="py-1 pr-3"
+                data-outcome={row.cells[candidate.id].outcome}
+                data-status={row.cells[candidate.id].status}
+              >
+                <.result_cell cell={row.cells[candidate.id]} />
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="border-t-2 border-border">
+            <tr id="quality-aggregate">
+              <th scope="row" class="py-1 pr-3">{dgettext("quality", "Quality aggregate")}</th>
+              <td
+                :for={candidate <- @comparison.candidates}
+                id={"aggregate-#{candidate.id}"}
+                class="py-1 pr-3"
+                data-rate={candidate.quality.rate}
+                data-measured={to_string(not is_nil(candidate.quality.rate))}
+                data-passed={candidate.quality.passed}
+              >
+                <.aggregate quality={candidate.quality} />
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </.scroll_x>
+    </section>
     """
   end
 
