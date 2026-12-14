@@ -15,7 +15,8 @@ defmodule AshEnterprise.Attention.ProposalsTest do
 
   alias AshEnterprise.Attention
   alias AshEnterprise.Attention.Proposals
-  alias AshEnterprise.Bpmn.HumanTask
+  alias AshEnterprise.Bpmn.Definition, as: Process
+  alias AshEnterprise.Bpmn.{HumanTask, Instance}
   alias AshEnterprise.Decisions.Definition
   alias AshEnterprise.Execution.Approval
   alias AshEnterprise.Induction.{GateOutcomes, Refutations}
@@ -337,6 +338,32 @@ defmodule AshEnterprise.Attention.ProposalsTest do
       task!(ctx.works, "another_step", about)
       assert kinds(ctx.admin) == [:question]
       # Somebody who may not read the proposal still has the task.
+      assert kinds(ctx.works) == [:task]
+    end
+
+    test "so is one whose process is about it, which only the process says", ctx do
+      question = question!(ctx.admin)
+
+      process =
+        seed!(Process, ctx.admin, %{
+          key: "synthetic",
+          name: "Synthetic",
+          version: 1,
+          status: :published,
+          xml: "<x/>",
+          content_hash: "sha256:x"
+        })
+
+      run =
+        seed!(Instance, ctx.admin, %{
+          definition_id: process.id,
+          subject_type: Atom.to_string(QuestionProposal),
+          subject_id: question.id
+        })
+
+      task!(ctx.admin, "Decide", %{instance_id: run.id})
+      task!(ctx.works, "Decide", %{instance_id: run.id})
+      assert kinds(ctx.admin) == [:question]
       assert kinds(ctx.works) == [:task]
     end
   end

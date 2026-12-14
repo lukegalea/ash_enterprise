@@ -28,9 +28,10 @@ defmodule AshEnterprise.Attention.Proposals.Places do
   require Ash.Query
 
   alias AshAgent.Approval.Posture
+  alias AshBpmn.Scope
   alias AshDecisions.Induction.Space
   alias AshEnterprise.Attention.Proposal
-  alias AshEnterprise.Bpmn.HumanTask
+  alias AshEnterprise.Bpmn.{HumanTask, Instance}
   alias AshEnterprise.Decisions.Definition
   alias AshEnterprise.Execution.{Approval, Authority}
   alias AshEnterprise.Induction.GateOutcomes
@@ -85,6 +86,7 @@ defmodule AshEnterprise.Attention.Proposals.Places do
       |> Ash.read!(opts)
 
     posture = if Enum.any?(tasks, &approval?/1), do: posture(opts[:tenant])
+    processes = processes(tasks)
 
     Enum.map(tasks, fn task ->
       extra = if approval?(task), do: %{standing: :on_decision, posture: posture}, else: %{}
@@ -93,7 +95,7 @@ defmodule AshEnterprise.Attention.Proposals.Places do
       |> row(task, task.inserted_at, opts)
       # The engine's own read answers only to whoever may act.
       |> Map.merge(Map.merge(%{title: title(task), decide: :you}, extra))
-      |> Ash.Resource.put_metadata(:subject, subject(task))
+      |> Ash.Resource.put_metadata(:subject, subject(processes[task.instance_id] || task))
     end)
   end
 
@@ -138,7 +140,7 @@ defmodule AshEnterprise.Attention.Proposals.Places do
               golden: record.golden_label
             ),
           standing: :on_decision,
-          basis: gettext("Score %{score}", score: Decimal.to_string(record.score, :normal))
+          basis: gettext("Score %{score}", score: score(record.score))
       }
     end
   end
@@ -273,6 +275,21 @@ defmodule AshEnterprise.Attention.Proposals.Places do
     |> Enum.join(" · ")
   end
 
+  # The process runs these tasks belong to: a step's subject is its run's. Read with the
+  # engine's authority, as `AshEnterprise.Mdm.StewardTask` does: which run a task belongs to
+  # is a fact about the task, and it only ever joins two rows the reader has already.
+  defp processes(tasks) do
+    case for(%{instance_id: id} = task when id != nil <- tasks, do: task) do
+      [] ->
+        %{}
+
+      [task | _] = steps ->
+        by_id(Instance, Enum.map(steps, & &1.instance_id), engine(task), &{&1.id, &1})
+    end
+  end
+
+  defp engine(task), do: task |> Scope.from_record() |> Scope.engine()
+
   # The id of the row a task's subject has in the list, when it is a proposal itself.
   defp subject(%{subject_type: type, subject_id: id}) do
     Enum.find_value(@records, fn {kind, resource} ->
@@ -323,6 +340,8 @@ defmodule AshEnterprise.Attention.Proposals.Places do
 
   defp left_out(count),
     do: ngettext("One thing could not be placed", "%{count} things could not be placed", count)
+
+  defp score(score), do: score |> Decimal.round(2) |> Decimal.to_string(:normal)
 
   defp short(resource), do: resource |> String.split(".") |> List.last()
 
