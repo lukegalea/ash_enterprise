@@ -30,6 +30,8 @@ defmodule AshEnterprise.Acp.ExtMethods do
   alias AshEnterprise.Surfaces.ClientCatalog
   alias AshEnterprise.Surfaces.Records
 
+  require Logger
+
   @list "_ash/surfaces/list"
   @open "_ash/surface/open"
   @action "_a2ui/action"
@@ -351,8 +353,14 @@ defmodule AshEnterprise.Acp.ExtMethods do
   defp actor(%{actor: actor}), do: with_context(actor)
 
   # `for_actor/1` returns an attached context as-is and builds one otherwise.
-  defp with_context(%{__struct__: _} = user),
-    do: ActorContext.attach(user, ActorContext.for_actor(user))
+  # One that cannot be read ends the call, and the client is not told what failed.
+  defp with_context(%{__struct__: _} = user) do
+    ActorContext.attach(user, ActorContext.for_actor(user))
+  rescue
+    error in AshPlatform.Security.ActorContext.Unavailable ->
+      Logger.error("AshEnterprise.Acp: " <> Exception.message(error))
+      reraise AshEnterprise.Acp.TryAgain, [], __STACKTRACE__
+  end
 
   defp with_context(actor), do: actor
 end
