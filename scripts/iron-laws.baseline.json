@@ -1,176 +1,182 @@
 [
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/agent_live.ex",
-  "text": "def handle_event(\"propose\", %{\"request\" => request}, socket) do",
-  "reason": "Authorized through policies: the handler passes the signed-in user as actor to Ash-backed calls, which is one of the two forms the law accepts. The detector only looks for Ash.can? in the file."
- },
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/recovery_live.ex",
-  "text": "def handle_event(_act, _params, %{assigns: %{invocation: nil}} = socket) do",
-  "reason": "Authorized through policies: every act (simulate, rerun, cancel, settle) calls the Execution code interface (simulate_rerun, rerun_invocation, cancel_invocation, resolve_invocation) as the signed-in user, so each is checked by Intervention's policy and the policy of the action it wraps (Invocation :rerun, :request_cancel, HumanTask :resolve). The flagged clause refuses any act on a page with no readable invocation and writes nothing. The detector only looks for Ash.can? in the file."
- },
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/launcher_live.ex",
-  "text": "def handle_event(\"filter\", %{\"launch\" => %{\"q\" => q}}, socket) do",
-  "reason": "No handler reads or writes: filter narrows a list read at mount (Surfaces.openable/1, the doors and Ash.can? as the signed-in user), and launch only navigates to a surface from that list, whose own mount checks its door again (SurfaceDoor). The detector only looks for Ash.can? in the file."
- },
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/time_travel_live.ex",
-  "text": "def handle_event(\"as_of_scrub\", params, socket) do",
-  "reason": "No handler reads or writes: each one only push_patches a URL. Every read runs in handle_params as the signed-in user (actor and tenant from current_user), through Person, SourceIdentity, MatchCandidate, the ledger and Fact under their own policies. The detector only looks for Ash.can? in the file."
- },
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/bpmn/catalog_live.ex",
-  "text": "def handle_event(\"customize\", %{\"key\" => key}, socket) do",
-  "reason": "Authorized through policies: the handler passes the signed-in user as actor to Ash-backed calls, which is one of the two forms the law accepts. The detector only looks for Ash.can? in the file."
- },
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/canvas_live.ex",
-  "text": "def handle_event(\"canvas:select\", %{\"ref\" => ref}, socket) when is_binary(ref) do",
-  "reason": "Authorized through policies: the handler passes the signed-in user as actor to Ash-backed calls, which is one of the two forms the law accepts. The detector only looks for Ash.can? in the file."
- },
- {
-  "law": "21",
-  "file": "lib/ash_enterprise_web/components/core_components.ex",
-  "text": "assign_new(assigns, :checked, fn ->",
-  "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
- },
- {
-  "law": "21",
-  "file": "lib/ash_enterprise_web/components/core_components.ex",
-  "text": "assigns = assign_new(assigns, :id, fn -> \"flash-#{assigns.kind}\" end)",
-  "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
- },
- {
-  "law": "21",
-  "file": "lib/ash_enterprise_web/components/core_components.ex",
-  "text": "|> assign_new(:name, fn -> if assigns.multiple, do: field.name <> \"[]\", else: field.name end)",
-  "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
- },
- {
-  "law": "21",
-  "file": "lib/ash_enterprise_web/components/core_components.ex",
-  "text": "|> assign_new(:value, fn -> field.value end)",
-  "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
- },
- {
-  "law": "23",
-  "file": "lib/mix/tasks/ash_enterprise.legacy.project.ex",
-  "text": "@requirements [\"app.start\"]",
-  "reason": "Retained after review (S1-44 follow-up): the task was converted to app.config + Repo and reverted. Each projected row is a single-record Ash write, and Ash always dispatches the resulting notification (no per-call opt-out for non-bulk actions). ProjectedUser's pub_sub block broadcasts deliberately through AshEnterpriseWeb.Endpoint, which needs the endpoint process -- and starting an endpoint in a mix task binds port 4000 (runtime.exs server: true), a worse law-23 violation. The full tree is this task's honest requirement; its siblings boot minimally via AshEnterprise.Mix.Helpers.boot_repo/0."
- },
- {
-  "law": "23",
-  "file": "lib/mix/tasks/ash_enterprise.bpmn.setup.ex",
-  "text": "Mix.Task.run(\"app.start\")",
-  "reason": "Retained after review (S1-44 follow-up): the task is genuinely Oban-load-bearing. It submits access requests and then drains the :bpmn and :default queues inline so the seeded processes actually run -- without the running Oban instance the demo exits with every process parked on its start node. The full supervision tree is the point of this task, unlike its siblings, which now boot minimally via AshEnterprise.Mix.Helpers.boot_repo/0 (docs/reviews/iron-law-audit.md, fix item 3; fix item 6)."
- },
- {
-  "law": "07",
-  "file": "lib/ash_enterprise/mdm/quality_stewardship_worker.ex",
-  "text": "use Oban.Worker,",
-  "reason": "The sweep is idempotent by design: start_stewardship_for_findings!/1 skips a golden already running an instance (its own documented contract), so a re-run costs one indexed read per tenant and never duplicates a task. The queue is declared in config; no unique constraint needed."
- },
- {
-  "law": "23",
-  "file": "lib/mix/tasks/ash_enterprise.demo.ex",
-  "text": "Mix.Task.run(\"app.start\")",
-  "reason": "DemoData opens an import batch through Oban (worker + inline drain) and the seed's confirmation path renders URLs from the endpoint; a minimal repo-only boot cannot run the demo and a standalone Repo collides with the app.start that legacy.project pulls in."
- },
- {
-  "law": "07",
-  "file": "test/ash_enterprise/standards/questions_test.exs",
-  "text": "use Oban.Worker",
-  "reason": "Synthetic source inside a string: the standards candidate-rung test feeds it to AshAgentTools.CodeSubjects as input data. It is never compiled or run, and it is shaped like a violation on purpose."
- },
- {
-  "law": "11",
-  "file": "test/ash_enterprise/standards/questions_test.exs",
-  "text": "def handle_event(event, state), do: Map.put(state, event.id, event)",
-  "reason": "Synthetic source inside a string: the Candidates.component/1 test feeds a projector's handle_event/2 to AshAgentTools.CodeSubjects as input data. It is never compiled or run. The judge reports one #11 hit per file, so this entry also covers the LiveView handle_event/3 fixture further down the same file."
- },
- {
-  "law": "11",
-  "file": "test/ash_enterprise/standards/standing_test.exs",
-  "text": "def handle_event(\"save\", params, socket), do: {:noreply, assign(socket, :p, params)}",
-  "reason": "Synthetic source inside a string: the standards candidate-rung test feeds it to AshAgentTools.CodeSubjects as input data. It is never compiled or run, and it is shaped like a violation on purpose."
- },
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/explorer_live.ex",
-  "text": "def handle_event(\"trace\", %{\"trace\" => %{\"q\" => q}}, socket) do",
-  "reason": "Inspect only: no handler writes. trace and select only patch the URL; handle_params then reads the trace (Execution.trace, the Entry trace action, each source read as the signed-in user, so each row is checked by its own resource's policy) and the selected record (Explorer.detail/2, Ash.get as the user). more re-reads the same trace as the user with the next cursors, and import_error only notes that the canvas could not draw. The detector only looks for Ash.can? in the file."
- },
- {
-  "law": "07",
-  "file": "telemetry/test/support/test_worker.ex",
-  "text": "use Oban.Worker, queue: :default",
-  "reason": "A test fixture whose whole job is to fail, raise or succeed on demand. Re-running it is the behaviour under test, so uniqueness would hide the retries the suite asserts on."
- },
- {
-  "law": "11",
-  "file": "telemetry/lib/ash_enterprise/telemetry/background_probe.ex",
-  "text": "def handle_event(",
-  "reason": "A :telemetry handler, not a LiveView event. It receives Oban telemetry inside the BEAM; no client reaches it."
- },
- {
-  "law": "11",
-  "file": "telemetry/lib/ash_enterprise/telemetry/bandit_spans.ex",
-  "text": "def handle_event([:bandit, :request, suffix] = event, measurements, meta, config) do",
-  "reason": "A :telemetry handler, not a LiveView event. It receives Bandit telemetry inside the BEAM; no client reaches it."
- },
- {
-  "law": "11",
-  "file": "telemetry/test/support/test_endpoint.ex",
-  "text": "def handle_event(\"raise\", _params, _socket), do: raise(\"boom in handle_event\")",
-  "reason": "A test fixture LiveView that exists to crash, so the suite can assert the exception path detaches trace context. It is only compiled in the package's test environment."
- },
- {
-  "law": "07",
-  "file": "ash_browser_tests/test/support/fixture/app.ex",
-  "text": "use Oban.Worker, queue: :default",
-  "reason": "A test fixture whose perform/1 is a bare :ok, so a replay has no effect. It exists so the suite can assert the producer and job spans; it is only compiled in the package's test environment."
- },
- {
-  "law": "11",
-  "file": "ash_browser_tests/lib/ash_browser_tests/sandbox_hook.ex",
-  "text": "def handle_event(event, _measurements, metadata, config) do",
-  "reason": "A :telemetry handler, not a LiveView event. It receives LiveView and endpoint telemetry inside the BEAM in a test-only package; no client reaches it."
- },
- {
-  "law": "11",
-  "file": "ash_browser_tests/lib/ash_browser_tests/trace.ex",
-  "text": "def handle_event(filters \\\\ []), do: [name: ~r/handle_event/] ++ filters",
-  "reason": "A span matcher that builds a keyword list for trace assertions. It is not a LiveView callback and takes no client input."
- },
- {
-  "law": "11",
-  "file": "ash_browser_tests/test/support/fixture/app.ex",
-  "text": "def handle_event(\"toggle_actions\", %{\"id\" => id}, socket) do",
-  "reason": "A test fixture LiveView with no actors or policies to authorize against, only compiled in the package's test environment. Its span tree is what the suite asserts on."
- },
- {
-  "law": "11",
-  "file": "telemetry/test/support/crash_fixtures.ex",
-  "text": "def handle_event(\"known\", _params, socket), do: {:noreply, socket}",
-  "reason": "Test-support LiveView fixture used to provoke LiveView crash reports. The handler reads no data, touches no resource and returns the socket unchanged, so there is nothing to authorize; it is compiled only in the telemetry package test environment."
- },
- {
-  "law": "10",
-  "file": "telemetry/lib/ash_enterprise/telemetry/metrics/reporter.ex",
-  "text": "metric.name |> Enum.map_join(\".\", &Atom.to_string/1) |> String.to_atom()",
-  "reason": "Not user input: the names come from the host's own Telemetry.Metrics definitions, a fixed set read once at boot (one atom per metric). OpenTelemetry instrument names must be atoms, so the dotted name has to become one."
- },
- {
-  "law": "11",
-  "file": "lib/ash_enterprise_web/live/import_live.ex",
-  "text": "def handle_event(\"validate\", _params, socket), do: {:noreply, socket}",
-  "reason": "Authorized through policies: every handler that reaches Ash passes the signed-in user as actor (propose, validate-activate, the mapping reads, the tally), and run-batch opens the import batch as that user through BulkImport.start/3, so ImportBatch's policy decides before anything lands. validate, select-mapping, draft-new, slug-change and rule-change only assign, and preview only reads the socket's own upload. The pre-check that held Ash.can? moved into the batch open itself. The detector only looks for Ash.can? in the file."
- }
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/agent_live.ex",
+    "text": "def handle_event(\"propose\", %{\"request\" => request}, socket) do",
+    "reason": "Authorized through policies: the handler passes the signed-in user as actor to Ash-backed calls, which is one of the two forms the law accepts. The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/recovery_live.ex",
+    "text": "def handle_event(_act, _params, %{assigns: %{invocation: nil}} = socket) do",
+    "reason": "Authorized through policies: every act (simulate, rerun, cancel, settle) calls the Execution code interface (simulate_rerun, rerun_invocation, cancel_invocation, resolve_invocation) as the signed-in user, so each is checked by Intervention's policy and the policy of the action it wraps (Invocation :rerun, :request_cancel, HumanTask :resolve). The flagged clause refuses any act on a page with no readable invocation and writes nothing. The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/launcher_live.ex",
+    "text": "def handle_event(\"filter\", %{\"launch\" => %{\"q\" => q}}, socket) do",
+    "reason": "No handler reads or writes: filter narrows a list read at mount (Surfaces.openable/1, the doors and Ash.can? as the signed-in user), and launch only navigates to a surface from that list, whose own mount checks its door again (SurfaceDoor). The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/shell_component.ex",
+    "text": "def handle_event(\"shell:run\", params, socket) do",
+    "reason": "Authorized through policies: every event goes to AshA2ui.Shell.Component, whose invocations AshEnterpriseWeb.Shell.invoke/3 checks against the surface's door and policies as the signed-in user. What this module adds is a read, Surfaces.Search.find/3, which passes that user as actor and tenant to each resource's primary read; opening a record it found goes through the deep link, which authorizes it again. The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/time_travel_live.ex",
+    "text": "def handle_event(\"as_of_scrub\", params, socket) do",
+    "reason": "No handler reads or writes: each one only push_patches a URL. Every read runs in handle_params as the signed-in user (actor and tenant from current_user), through Person, SourceIdentity, MatchCandidate, the ledger and Fact under their own policies. The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/bpmn/catalog_live.ex",
+    "text": "def handle_event(\"customize\", %{\"key\" => key}, socket) do",
+    "reason": "Authorized through policies: the handler passes the signed-in user as actor to Ash-backed calls, which is one of the two forms the law accepts. The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/canvas_live.ex",
+    "text": "def handle_event(\"canvas:select\", %{\"ref\" => ref}, socket) when is_binary(ref) do",
+    "reason": "Authorized through policies: the handler passes the signed-in user as actor to Ash-backed calls, which is one of the two forms the law accepts. The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "21",
+    "file": "lib/ash_enterprise_web/components/core_components.ex",
+    "text": "assign_new(assigns, :checked, fn ->",
+    "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
+  },
+  {
+    "law": "21",
+    "file": "lib/ash_enterprise_web/components/core_components.ex",
+    "text": "assigns = assign_new(assigns, :id, fn -> \"flash-#{assigns.kind}\" end)",
+    "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
+  },
+  {
+    "law": "21",
+    "file": "lib/ash_enterprise_web/components/core_components.ex",
+    "text": "|> assign_new(:name, fn -> if assigns.multiple, do: field.name <> \"[]\", else: field.name end)",
+    "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
+  },
+  {
+    "law": "21",
+    "file": "lib/ash_enterprise_web/components/core_components.ex",
+    "text": "|> assign_new(:value, fn -> field.value end)",
+    "reason": "Phoenix-generated function component: assign_new on a function component's assigns sets a default for an attribute the caller omitted. The law is about LiveView mount, where assign_new hides per-mount state; the detector cannot tell the two apart."
+  },
+  {
+    "law": "23",
+    "file": "lib/mix/tasks/ash_enterprise.legacy.project.ex",
+    "text": "@requirements [\"app.start\"]",
+    "reason": "Retained after review (S1-44 follow-up): the task was converted to app.config + Repo and reverted. Each projected row is a single-record Ash write, and Ash always dispatches the resulting notification (no per-call opt-out for non-bulk actions). ProjectedUser's pub_sub block broadcasts deliberately through AshEnterpriseWeb.Endpoint, which needs the endpoint process -- and starting an endpoint in a mix task binds port 4000 (runtime.exs server: true), a worse law-23 violation. The full tree is this task's honest requirement; its siblings boot minimally via AshEnterprise.Mix.Helpers.boot_repo/0."
+  },
+  {
+    "law": "23",
+    "file": "lib/mix/tasks/ash_enterprise.bpmn.setup.ex",
+    "text": "Mix.Task.run(\"app.start\")",
+    "reason": "Retained after review (S1-44 follow-up): the task is genuinely Oban-load-bearing. It submits access requests and then drains the :bpmn and :default queues inline so the seeded processes actually run -- without the running Oban instance the demo exits with every process parked on its start node. The full supervision tree is the point of this task, unlike its siblings, which now boot minimally via AshEnterprise.Mix.Helpers.boot_repo/0 (docs/reviews/iron-law-audit.md, fix item 3; fix item 6)."
+  },
+  {
+    "law": "07",
+    "file": "lib/ash_enterprise/mdm/quality_stewardship_worker.ex",
+    "text": "use Oban.Worker,",
+    "reason": "The sweep is idempotent by design: start_stewardship_for_findings!/1 skips a golden already running an instance (its own documented contract), so a re-run costs one indexed read per tenant and never duplicates a task. The queue is declared in config; no unique constraint needed."
+  },
+  {
+    "law": "23",
+    "file": "lib/mix/tasks/ash_enterprise.demo.ex",
+    "text": "Mix.Task.run(\"app.start\")",
+    "reason": "DemoData opens an import batch through Oban (worker + inline drain) and the seed's confirmation path renders URLs from the endpoint; a minimal repo-only boot cannot run the demo and a standalone Repo collides with the app.start that legacy.project pulls in."
+  },
+  {
+    "law": "07",
+    "file": "test/ash_enterprise/standards/questions_test.exs",
+    "text": "use Oban.Worker",
+    "reason": "Synthetic source inside a string: the standards candidate-rung test feeds it to AshAgentTools.CodeSubjects as input data. It is never compiled or run, and it is shaped like a violation on purpose."
+  },
+  {
+    "law": "11",
+    "file": "test/ash_enterprise/standards/questions_test.exs",
+    "text": "def handle_event(event, state), do: Map.put(state, event.id, event)",
+    "reason": "Synthetic source inside a string: the Candidates.component/1 test feeds a projector's handle_event/2 to AshAgentTools.CodeSubjects as input data. It is never compiled or run. The judge reports one #11 hit per file, so this entry also covers the LiveView handle_event/3 fixture further down the same file."
+  },
+  {
+    "law": "11",
+    "file": "test/ash_enterprise/standards/standing_test.exs",
+    "text": "def handle_event(\"save\", params, socket), do: {:noreply, assign(socket, :p, params)}",
+    "reason": "Synthetic source inside a string: the standards candidate-rung test feeds it to AshAgentTools.CodeSubjects as input data. It is never compiled or run, and it is shaped like a violation on purpose."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/explorer_live.ex",
+    "text": "def handle_event(\"trace\", %{\"trace\" => %{\"q\" => q}}, socket) do",
+    "reason": "Inspect only: no handler writes. trace and select only patch the URL; handle_params then reads the trace (Execution.trace, the Entry trace action, each source read as the signed-in user, so each row is checked by its own resource's policy) and the selected record (Explorer.detail/2, Ash.get as the user). more re-reads the same trace as the user with the next cursors, and import_error only notes that the canvas could not draw. The detector only looks for Ash.can? in the file."
+  },
+  {
+    "law": "07",
+    "file": "telemetry/test/support/test_worker.ex",
+    "text": "use Oban.Worker, queue: :default",
+    "reason": "A test fixture whose whole job is to fail, raise or succeed on demand. Re-running it is the behaviour under test, so uniqueness would hide the retries the suite asserts on."
+  },
+  {
+    "law": "11",
+    "file": "telemetry/lib/ash_enterprise/telemetry/background_probe.ex",
+    "text": "def handle_event(",
+    "reason": "A :telemetry handler, not a LiveView event. It receives Oban telemetry inside the BEAM; no client reaches it."
+  },
+  {
+    "law": "11",
+    "file": "telemetry/lib/ash_enterprise/telemetry/bandit_spans.ex",
+    "text": "def handle_event([:bandit, :request, suffix] = event, measurements, meta, config) do",
+    "reason": "A :telemetry handler, not a LiveView event. It receives Bandit telemetry inside the BEAM; no client reaches it."
+  },
+  {
+    "law": "11",
+    "file": "telemetry/test/support/test_endpoint.ex",
+    "text": "def handle_event(\"raise\", _params, _socket), do: raise(\"boom in handle_event\")",
+    "reason": "A test fixture LiveView that exists to crash, so the suite can assert the exception path detaches trace context. It is only compiled in the package's test environment."
+  },
+  {
+    "law": "07",
+    "file": "ash_browser_tests/test/support/fixture/app.ex",
+    "text": "use Oban.Worker, queue: :default",
+    "reason": "A test fixture whose perform/1 is a bare :ok, so a replay has no effect. It exists so the suite can assert the producer and job spans; it is only compiled in the package's test environment."
+  },
+  {
+    "law": "11",
+    "file": "ash_browser_tests/lib/ash_browser_tests/sandbox_hook.ex",
+    "text": "def handle_event(event, _measurements, metadata, config) do",
+    "reason": "A :telemetry handler, not a LiveView event. It receives LiveView and endpoint telemetry inside the BEAM in a test-only package; no client reaches it."
+  },
+  {
+    "law": "11",
+    "file": "ash_browser_tests/lib/ash_browser_tests/trace.ex",
+    "text": "def handle_event(filters \\\\ []), do: [name: ~r/handle_event/] ++ filters",
+    "reason": "A span matcher that builds a keyword list for trace assertions. It is not a LiveView callback and takes no client input."
+  },
+  {
+    "law": "11",
+    "file": "ash_browser_tests/test/support/fixture/app.ex",
+    "text": "def handle_event(\"toggle_actions\", %{\"id\" => id}, socket) do",
+    "reason": "A test fixture LiveView with no actors or policies to authorize against, only compiled in the package's test environment. Its span tree is what the suite asserts on."
+  },
+  {
+    "law": "11",
+    "file": "telemetry/test/support/crash_fixtures.ex",
+    "text": "def handle_event(\"known\", _params, socket), do: {:noreply, socket}",
+    "reason": "Test-support LiveView fixture used to provoke LiveView crash reports. The handler reads no data, touches no resource and returns the socket unchanged, so there is nothing to authorize; it is compiled only in the telemetry package test environment."
+  },
+  {
+    "law": "10",
+    "file": "telemetry/lib/ash_enterprise/telemetry/metrics/reporter.ex",
+    "text": "metric.name |> Enum.map_join(\".\", &Atom.to_string/1) |> String.to_atom()",
+    "reason": "Not user input: the names come from the host's own Telemetry.Metrics definitions, a fixed set read once at boot (one atom per metric). OpenTelemetry instrument names must be atoms, so the dotted name has to become one."
+  },
+  {
+    "law": "11",
+    "file": "lib/ash_enterprise_web/live/import_live.ex",
+    "text": "def handle_event(\"validate\", _params, socket), do: {:noreply, socket}",
+    "reason": "Authorized through policies: every handler that reaches Ash passes the signed-in user as actor (propose, validate-activate, the mapping reads, the tally), and run-batch opens the import batch as that user through BulkImport.start/3, so ImportBatch's policy decides before anything lands. validate, select-mapping, draft-new, slug-change and rule-change only assign, and preview only reads the socket's own upload. The pre-check that held Ash.can? moved into the batch open itself. The detector only looks for Ash.can? in the file."
+  }
 ]
