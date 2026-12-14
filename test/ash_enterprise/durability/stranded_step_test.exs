@@ -10,9 +10,9 @@ defmodule AshEnterprise.Durability.StrandedStepTest do
   the instance `:running`, and nothing is left to carry it.
 
   The sweep recovers both, and leaves a slow step and a parked wait alone. It is not on the
-  crontab because it does not ask whether an `:active` token still has its job: the last test
-  shows what that does to a step that is only queued or waiting to retry. When a bump of
-  `ash_bpmn` turns that test red, the sweep can be scheduled.
+  crontab because it does not ask whether an `:active` token still has its job: the last two
+  tests show what that does to a step that is only queued or waiting to retry. When a bump of
+  `ash_bpmn` turns them red, look again at scheduling it, and at what one sweep costs.
   """
 
   use AshEnterprise.DurabilityCase, async: false
