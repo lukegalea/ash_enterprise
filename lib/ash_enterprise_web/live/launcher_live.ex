@@ -4,8 +4,9 @@ defmodule AshEnterpriseWeb.LauncherLive do
 
   A grid of the key interfaces, rendered from the surface registry
   (`AshEnterprise.Surfaces`): my day first, then each layer of the application
-  from the records up (`AshEnterprise.Surfaces.Layers`), and only the surfaces the viewer may open (`Surfaces.openable/1`: an open door, over
-  a resource they may read). Nothing on this page names a surface by hand, so
+  from the records up (`AshEnterprise.Surfaces.Layers`), with only the
+  surfaces the viewer may open (`Surfaces.openable/1`: an open door, over a
+  resource they may read). Nothing on this page names a surface by hand, so
   a surface added to the registry appears here (and in the nav, and over ACP)
   without anybody remembering to link it.
 
