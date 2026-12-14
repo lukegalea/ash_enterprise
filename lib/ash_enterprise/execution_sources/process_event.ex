@@ -52,9 +52,9 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
     :activity_interrupted
   ]
 
-  # The problems the sweep writes for a step it handed on; a step with no job used to have none.
-  # Any other is a step it left for a person, as is one this list does not know yet.
-  @recovered [nil, "lost_job", "stale_claim"]
+  # The problems the sweep writes for a step it handed on; a step with no job used to have none
+  # written. Any other is a step it left for a person, as is one this list does not know yet.
+  @recovered ["lost_job", "stale_claim"]
 
   @impl true
   def read(scope, opts) do
@@ -83,9 +83,9 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
 
   @doc "The event's kind, except for a step the recovery sweep could not recover."
   @spec label(%{kind: atom(), data: map() | nil}) :: atom()
-  def label(%{kind: :sweep_recovered, data: data}) do
-    if (data || %{})["problem"] in @recovered, do: :sweep_recovered, else: :sweep_not_recovered
-  end
+  def label(%{kind: :sweep_recovered, data: %{"problem" => problem}})
+      when problem not in @recovered,
+      do: :sweep_not_recovered
 
   def label(%{kind: kind}), do: kind
 

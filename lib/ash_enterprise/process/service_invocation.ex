@@ -242,16 +242,21 @@ defmodule AshEnterprise.Process.ServiceInvocation do
 
   defp settle_by(row, opts, deadline) do
     with {:ok, _outcome} <- execute(row, opts),
-         {:ok, %{status: :executing} = held} <-
-           Execution.get_invocation(row.id, Keyword.put(opts, :load, [:result])) do
-      if System.monotonic_time(:millisecond) < deadline do
+         {:ok, row} <- Execution.get_invocation(row.id, Keyword.put(opts, :load, [:result])) do
+      if unsettled?(row) and System.monotonic_time(:millisecond) < deadline do
         Process.sleep(@reread_ms)
-        settle_by(held, opts, deadline)
+        settle_by(row, opts, deadline)
       else
-        {:ok, held}
+        {:ok, row}
       end
     end
   end
+
+  # Held by another worker, or made ready again because that worker was gone. A row ready
+  # after a backoff is not claimable until then, and is the engine's to retry.
+  defp unsettled?(%{status: :executing}), do: true
+  defp unsettled?(%{status: :ready} = row), do: Claim.claimable?(row, DateTime.utc_now())
+  defp unsettled?(_row), do: false
 
   defp execute(%{status: :ready, id: id}, opts),
     do: Execution.execute_invocation(%{"id" => id}, opts)

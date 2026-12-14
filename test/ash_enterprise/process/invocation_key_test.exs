@@ -21,8 +21,8 @@ defmodule AshEnterprise.Process.InvocationKeyTest do
 
   import AshEnterprise.Test.Process.EvidenceChecks
 
-  alias AshBpmn.Runtime.AdvanceWorker
   alias AshAgent.Invocation.Executor
+  alias AshBpmn.Runtime.AdvanceWorker
   alias AshEnterprise.Execution
   alias AshEnterprise.Faults
   alias AshEnterprise.Platform.SystemActor
@@ -139,6 +139,21 @@ defmodule AshEnterprise.Process.InvocationKeyTest do
       {:ok, _claimed} = Executor.claim(ctx.row, ctx.opts, lease_for: 300)
 
       assert ctx.step.() == {:ok, :advanced}
+      assert_checked_once(ctx, lease_epoch: 2)
+    end
+
+    test "a row made ready again while the step waits is the step's to run", ctx do
+      {:ok, _claimed} = Executor.claim(ctx.row, ctx.opts)
+      step = Task.async(ctx.step)
+      assert Task.yield(step, 600) == nil
+
+      # What reconciliation leaves of a row whose worker is gone.
+      AshEnterprise.Repo.query!(
+        "UPDATE exec_invocations SET status = 'ready', lease_expires_at = NULL WHERE id = $1",
+        [Ecto.UUID.dump!(ctx.row.id)]
+      )
+
+      assert Task.await(step) == {:ok, :advanced}
       assert_checked_once(ctx, lease_epoch: 2)
     end
 
