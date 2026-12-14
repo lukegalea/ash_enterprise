@@ -12,7 +12,8 @@ defmodule AshEnterprise.ExploreTest do
   use AshEnterprise.DataCase, async: false
 
   alias AshEnterprise.A2uiMessage
-  alias AshEnterprise.Accounts.Team
+  alias AshEnterprise.Accounts.{ApiKey, Position, Team}
+  alias AshEnterprise.AI.ModelCall
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Credentialing
@@ -23,7 +24,7 @@ defmodule AshEnterprise.ExploreTest do
   alias AshEnterprise.Explore.{Columns, Page}
   alias AshEnterprise.Forecast.ForecastRun
   alias AshEnterprise.Integration.LinkedAccount
-  alias AshEnterprise.Integration.Operations.Delivery
+  alias AshEnterprise.Security.BreakGlassSession
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterprise.Test.Execution.Authority
   alias AshEnterpriseWeb.A2ui.Host
@@ -210,13 +211,21 @@ defmodule AshEnterprise.ExploreTest do
       assert Explore.types(actor) == []
     end
 
-    # A grant on every row of it, in a tenant that does not operate the instance.
+    # A grant on every row of it, and its only page behind a door that is open to nobody.
     test "a type whose own page has a closed door is absent, whatever the grant", ctx do
-      granted = DailyFixtures.member!(ctx.admin, "Granted", [{Delivery, :read, :global}])
-      assert Delivery in Enum.map(Explore.all(), & &1.resource)
+      granted = DailyFixtures.member!(ctx.admin, "Granted", [{Position, :read, :global}])
+      assert Position in Enum.map(Explore.all(), & &1.resource)
 
-      assert Ash.can?({Delivery, :read}, granted.actor, tenant: granted.tenant)
-      assert Explore.fetch(inspect(Delivery), granted.actor) == :error
+      assert Ash.can?({Position, :read}, granted.actor, tenant: granted.tenant)
+      assert Explore.fetch(inspect(Position), granted.actor) == :error
+    end
+
+    # Their tables hold every organization's rows, and an administrator holds a grant on them.
+    test "a type whose read is not kept to a tenant is absent, an administrator's too", ctx do
+      for resource <- [ApiKey, BreakGlassSession, ModelCall] do
+        assert Ash.can?({resource, :read}, ctx.admin.actor, tenant: ctx.admin.tenant)
+        assert Explore.fetch(inspect(resource), ctx.admin.actor) == :error
+      end
     end
 
     test "nothing outside the platform base is ever a type" do

@@ -190,8 +190,17 @@ defmodule AshEnterpriseWeb.ExploreLiveTest do
     end
 
     test "of a scenario shows none of the live records of a type that has no rows in one", ctx do
-      {_view, messages} = opened(ctx.admin, @credentials <> "&world=plan:winter")
-      refute JSON.encode!(messages) =~ "Board of"
+      for world <- ["plan:winter", "nonsense", ""] do
+        assert {:error, {:live_redirect, %{to: "/app/explore", flash: %{"error" => said}}}} =
+                 live(sign_in(ctx.admin), @credentials <> "&world=" <> world)
+
+        assert said =~ "only shows the live records"
+      end
+
+      # A planning run is of a scenario: this one names none that is there.
+      address = "/app/explore?type=AshEnterprise.Planning.Run&world=plan:winter"
+      {_view, messages} = opened(ctx.admin, address)
+      assert rows(messages) in [nil, []]
     end
   end
 

@@ -11,10 +11,6 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: AshEnterprise.AI.ModelCall
-msgid "AI"
-msgstr ""
-
 #: AshEnterprise.Forecast.ForecastRun
 msgid "Abstention"
 msgstr ""
@@ -26,10 +22,6 @@ msgstr ""
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
 msgid "Accepted"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgid "Access right"
 msgstr ""
 
 #: AshEnterprise.Signatures.Request
@@ -92,10 +84,6 @@ msgstr ""
 #: AshEnterprise.Quality.SuiteRun
 msgctxt "one_of:mode"
 msgid "Adhoc"
-msgstr ""
-
-#: AshEnterprise.SystemOne.Fact
-msgid "Admission grade"
 msgstr ""
 
 #: AshEnterprise.Agents.AgentMessage
@@ -164,28 +152,8 @@ msgstr ""
 msgid "Answer kind"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Api key"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Api key rejected"
-msgstr ""
-
 #: AshEnterprise.Accounts.Offboarding
 msgid "Api keys revoked"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Append"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Append to"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
@@ -200,27 +168,13 @@ msgstr ""
 msgid "Approval mode"
 msgstr ""
 
-#: AshEnterprise.Accounts.Organization
-msgid "Approval posture"
-msgstr ""
-
-#: AshEnterprise.Accounts.Organization
-msgid "Approval posture ends at"
-msgstr ""
-
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgctxt "one_of:settled"
 msgid "Approved"
 msgstr ""
 
 #: AshEnterprise.Execution.Mission
-#: AshEnterprise.Security.BreakGlassSession
 msgid "Approved at"
-msgstr ""
-
-#: AshEnterprise.Audit.ArchiveRun
-msgctxt "one_of:kind"
-msgid "Archive"
 msgstr ""
 
 #: AshEnterprise.Forecast.ForecastRun
@@ -230,11 +184,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgctxt "one_of:table_decision"
 msgid "Ask"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Assign"
 msgstr ""
 
 #: AshEnterprise.Bpmn.HumanTask
@@ -257,10 +206,6 @@ msgstr ""
 #: AshEnterprise.Execution.Step
 msgctxt "one_of:role"
 msgid "Assistant"
-msgstr ""
-
-#: AshEnterprise.Quality.JourneyRun
-msgid "Attempt"
 msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -348,10 +293,6 @@ msgctxt "one_of:model_digest_kind"
 msgid "Behavioural"
 msgstr ""
 
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Bias"
-msgstr ""
-
 #: AshEnterprise.Execution.Run
 msgid "Blocked on"
 msgstr ""
@@ -435,26 +376,6 @@ msgstr ""
 
 #: AshEnterprise.SystemOne.CalibrationSample
 msgid "Calibration sample"
-msgstr ""
-
-#: AshEnterprise.AI.ModelCall
-msgid "Caller"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgid "Can be basic"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgid "Can be deep"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgid "Can be global"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgid "Can be local"
 msgstr ""
 
 #: AshEnterprise.Execution.Intervention
@@ -603,18 +524,9 @@ msgstr ""
 msgid "Closed reason"
 msgstr ""
 
-#: AshEnterprise.Reference.LanguageLocale
-msgid "Code"
-msgstr ""
-
 #: AshEnterprise.Execution.AgentVersion
 msgctxt "one_of:source"
 msgid "Code"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Code rejected"
 msgstr ""
 
 #: AshEnterprise.Mdm.MatchRuleSet
@@ -622,7 +534,6 @@ msgid "Combine"
 msgstr ""
 
 #: AshEnterprise.Journeys.OperatedRun
-#: AshEnterprise.Quality.JourneyRun
 msgid "Commit"
 msgstr ""
 
@@ -697,11 +608,6 @@ msgctxt "one_of:verdict"
 msgid "Confirm"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Confirmation"
-msgstr ""
-
 #: AshEnterprise.SystemOne.GateProposal
 #: AshEnterprise.SystemOne.LawProposal
 msgid "Confirmed by"
@@ -730,10 +636,6 @@ msgctxt "one_of:disposition"
 msgid "Contradicts"
 msgstr ""
 
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Conversation cursor"
-msgstr ""
-
 #: AshEnterprise.Canonical.ConversationParticipant
 msgid "Conversation participant"
 msgstr ""
@@ -752,28 +654,17 @@ msgstr ""
 msgid "Correlation key"
 msgstr ""
 
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Create"
-msgstr ""
-
 #: AshEnterprise.Bpmn.Subscription
 msgctxt "one_of:match_action_type"
 msgid "Create"
 msgstr ""
 
-#: AshEnterprise.AI.ModelCall
-#: AshEnterprise.Accounts.ApiKey
 #: AshEnterprise.Accounts.BusinessUnit
 #: AshEnterprise.Accounts.Offboarding
-#: AshEnterprise.Accounts.Organization
 #: AshEnterprise.Accounts.Position
 #: AshEnterprise.Accounts.ProjectedUser
-#: AshEnterprise.Accounts.SignInLockout
 #: AshEnterprise.Accounts.Team
 #: AshEnterprise.Accounts.TeamMembership
-#: AshEnterprise.Accounts.User
-#: AshEnterprise.Accounts.UserIdentity
 #: AshEnterprise.Agents.AgentMessage
 #: AshEnterprise.Agents.AgentRun
 #: AshEnterprise.Agents.AgentSession
@@ -782,8 +673,6 @@ msgstr ""
 #: AshEnterprise.Assistant.ReplyDraft
 #: AshEnterprise.Assistant.Thread
 #: AshEnterprise.Assistant.Turn
-#: AshEnterprise.Audit.ArchiveRun
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Automation.Incident
 #: AshEnterprise.Automation.Occurrence
 #: AshEnterprise.Bpmn.Cursor
@@ -826,7 +715,6 @@ msgstr ""
 #: AshEnterprise.Documents.PaperDraft
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Erasure.PersonErasure
-#: AshEnterprise.Erasure.Scope
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.Intervention
@@ -842,16 +730,11 @@ msgstr ""
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
-#: AshEnterprise.Ingestion.SourceObject
 #: AshEnterprise.Integration.Calendar.SyncCursor
 #: AshEnterprise.Integration.Gmail.SyncState
 #: AshEnterprise.Integration.LinkedAccount
-#: AshEnterprise.Integration.Operations.Delivery
 #: AshEnterprise.Integration.Outbound.Delivery
 #: AshEnterprise.Integration.Outbound.Endpoint
-#: AshEnterprise.Integration.ProjectionCursor
-#: AshEnterprise.Integration.Slack.ConversationCursor
-#: AshEnterprise.Integration.Slack.KnownMember
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
 #: AshEnterprise.Licences.Dependency
@@ -867,7 +750,6 @@ msgstr ""
 #: AshEnterprise.Mdm.MatchRuleProposal
 #: AshEnterprise.Mdm.MatchRuleSet
 #: AshEnterprise.Mdm.SourceIdentity
-#: AshEnterprise.Mdm.SourceRecord
 #: AshEnterprise.Mdm.StagedRecord
 #: AshEnterprise.Planning.Binding
 #: AshEnterprise.Planning.Candidate
@@ -881,19 +763,13 @@ msgstr ""
 #: AshEnterprise.Quality.CertificationReviewItem
 #: AshEnterprise.Quality.CertificationSignature
 #: AshEnterprise.Quality.CertificationWaiver
-#: AshEnterprise.Quality.JourneyRun
 #: AshEnterprise.Quality.Suite
 #: AshEnterprise.Quality.SuiteRun
 #: AshEnterprise.Reference.Currency
-#: AshEnterprise.Reference.LanguageLocale
-#: AshEnterprise.Reference.TimeZoneDefinition
 #: AshEnterprise.Security.AccessGrant
 #: AshEnterprise.Security.AccessRequest
 #: AshEnterprise.Security.AgentStartGrant
-#: AshEnterprise.Security.AuthenticationEvent
 #: AshEnterprise.Security.AutomationRole
-#: AshEnterprise.Security.BreakGlassSession
-#: AshEnterprise.Security.Privilege
 #: AshEnterprise.Security.Role
 #: AshEnterprise.Security.RolePrivilege
 #: AshEnterprise.Security.TeamRole
@@ -909,7 +785,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.DmnTableProposal
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -921,7 +796,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
 #: AshEnterprise.SystemOne.QuestionProposal
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Created on"
 msgstr ""
 
@@ -947,14 +821,6 @@ msgstr ""
 
 #: AshEnterprise.Reference.Currency
 msgid "Currency symbol"
-msgstr ""
-
-#: AshEnterprise.Audit.ArchiveRun
-msgid "Cutoff"
-msgstr ""
-
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Daylight name"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Token
@@ -1009,10 +875,6 @@ msgctxt "one_of:type"
 msgid "Declined"
 msgstr ""
 
-#: AshEnterprise.Integration.Operations.Delivery
-msgid "Dedup key"
-msgstr ""
-
 #: AshEnterprise.Security.RolePrivilege
 msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
 msgid "Deep"
@@ -1031,11 +893,6 @@ msgstr ""
 #: AshEnterprise.Decisions.Evaluation
 #: AshEnterprise.SystemOne.BandTableCertification
 msgid "Definition version"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Delete"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
@@ -1147,10 +1004,6 @@ msgctxt "one_of:status"
 msgid "Done"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgid "Door"
-msgstr ""
-
 #: AshEnterprise.Documents.PaperRun
 msgctxt "one_of:stage"
 msgid "Draft"
@@ -1196,16 +1049,11 @@ msgctxt "one_of:origin_kind"
 msgid "Enrichment"
 msgstr ""
 
-#: AshEnterprise.Quality.JourneyRun
-msgid "Environment"
-msgstr ""
-
 #: AshEnterprise.Quality.CaseResult
 msgid "Epoch"
 msgstr ""
 
 #: AshEnterprise.Erasure.PersonErasure
-#: AshEnterprise.Erasure.Scope
 msgid "Erasure"
 msgstr ""
 
@@ -1224,7 +1072,6 @@ msgstr ""
 
 #: AshEnterprise.Bpmn.Instance
 #: AshEnterprise.Quality.CaseResult
-#: AshEnterprise.Quality.JourneyRun
 msgctxt "one_of:status"
 msgid "Errored"
 msgstr ""
@@ -1359,9 +1206,7 @@ msgctxt "one_of:status"
 msgid "Expired"
 msgstr ""
 
-#: AshEnterprise.Accounts.ApiKey
 #: AshEnterprise.Quality.CertificationCandidate
-#: AshEnterprise.Security.BreakGlassSession
 #: AshEnterprise.Signatures.Request
 msgid "Expires at"
 msgstr ""
@@ -1370,15 +1215,10 @@ msgstr ""
 msgid "Expires on"
 msgstr ""
 
-#: AshEnterprise.Audit.ExportCursor
-msgid "Exported count"
-msgstr ""
-
 #: AshEnterprise.Canonical.CalendarEvent
 #: AshEnterprise.Canonical.Conversation
 #: AshEnterprise.Canonical.Message
 #: AshEnterprise.Canonical.Project
-#: AshEnterprise.Ingestion.SourceObject
 msgid "External system"
 msgstr ""
 
@@ -1427,14 +1267,6 @@ msgctxt "one_of:resolution"
 msgid "Failed"
 msgstr ""
 
-#: AshEnterprise.Accounts.SignInLockout
-msgid "Failed count"
-msgstr ""
-
-#: AshEnterprise.Audit.ExportCursor
-msgid "Failing since"
-msgstr ""
-
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
 msgid "Failure class"
@@ -1452,12 +1284,6 @@ msgstr ""
 #: AshEnterprise.Forecast.ForecastRun
 msgctxt "one_of:abstention"
 msgid "Feature unavailable"
-msgstr ""
-
-#: AshEnterprise.Ingestion.SourceObject
-#: AshEnterprise.Integration.Slack.KnownMember
-#: AshEnterprise.Mdm.SourceRecord
-msgid "Fetched at"
 msgstr ""
 
 #: AshEnterprise.SystemOne.LawDetectorOutcome
@@ -1526,10 +1352,6 @@ msgstr ""
 msgid "Follow up at"
 msgstr ""
 
-#: AshEnterprise.Integration.Operations.Delivery
-msgid "Followed up at"
-msgstr ""
-
 #: AshEnterprise.Forecast.ForecastReview
 #: AshEnterprise.Forecast.ForecastRun
 #: AshEnterprise.Forecast.ForecastSpec
@@ -1566,10 +1388,6 @@ msgctxt "one_of:approval_mode"
 msgid "Four eyes"
 msgstr ""
 
-#: AshEnterprise.Audit.ArchiveRun
-msgid "From sequence"
-msgstr ""
-
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:reason"
 msgid "Funnel error"
@@ -1586,16 +1404,6 @@ msgstr ""
 #: AshEnterprise.Bpmn.ProcessEvent
 msgctxt "one_of:kind"
 msgid "Gateway branch taken"
-msgstr ""
-
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:operation"
-msgid "Generate object"
-msgstr ""
-
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:operation"
-msgid "Generate text"
 msgstr ""
 
 #: AshEnterprise.SystemOne.InductionCheckpoint
@@ -1651,10 +1459,6 @@ msgstr ""
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:reason"
 msgid "Guard null"
-msgstr ""
-
-#: AshEnterprise.SystemOne.StandingHead
-msgid "Head"
 msgstr ""
 
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -1716,18 +1520,8 @@ msgstr ""
 msgid "Human verdict"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Identity mismatch"
-msgstr ""
-
 #: AshEnterprise.Execution.Invocation
 msgctxt "one_of:approval_basis"
-msgid "Implementation"
-msgstr ""
-
-#: AshEnterprise.Accounts.Organization
-msgctxt "one_of:approval_posture"
 msgid "Implementation"
 msgstr ""
 
@@ -1767,18 +1561,8 @@ msgctxt "one_of:status"
 msgid "In review"
 msgstr ""
 
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:residency"
-msgid "In zone"
-msgstr ""
-
 #: AshEnterprise.Accounts.Offboarding
 msgctxt "one_of:leaver_state"
-msgid "Inactive"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
 msgid "Inactive"
 msgstr ""
 
@@ -1832,10 +1616,6 @@ msgstr ""
 #: AshEnterprise.Mdm.AttributeAssertion
 msgctxt "one_of:origin_kind"
 msgid "Inference"
-msgstr ""
-
-#: AshEnterprise.Ingestion.SourceObject
-msgid "Ingestion"
 msgstr ""
 
 #: AshEnterprise.Security.AccessGrant
@@ -1910,12 +1690,8 @@ msgstr ""
 #: AshEnterprise.Integration.Calendar.SyncCursor
 #: AshEnterprise.Integration.Gmail.SyncState
 #: AshEnterprise.Integration.LinkedAccount
-#: AshEnterprise.Integration.Operations.Delivery
 #: AshEnterprise.Integration.Outbound.Delivery
 #: AshEnterprise.Integration.Outbound.Endpoint
-#: AshEnterprise.Integration.ProjectionCursor
-#: AshEnterprise.Integration.Slack.ConversationCursor
-#: AshEnterprise.Integration.Slack.KnownMember
 msgid "Integration"
 msgstr ""
 
@@ -1926,21 +1702,6 @@ msgstr ""
 
 #: AshEnterprise.Execution.Intervention
 msgid "Intervention"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Invalid id token"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Invalid nonce"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Invalid state"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
@@ -1993,12 +1754,7 @@ msgid "Job title"
 msgstr ""
 
 #: AshEnterprise.Journeys.OperatedRun
-#: AshEnterprise.Quality.JourneyRun
 msgid "Journey"
-msgstr ""
-
-#: AshEnterprise.Quality.JourneyRun
-msgid "Journey run"
 msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -2019,7 +1775,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.DmnTableProposal
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -2031,7 +1786,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
 #: AshEnterprise.SystemOne.QuestionProposal
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Judgments"
 msgstr ""
 
@@ -2039,7 +1793,6 @@ msgstr ""
 msgid "Justification"
 msgstr ""
 
-#: AshEnterprise.Accounts.SignInLockout
 #: AshEnterprise.Automation.Incident
 #: AshEnterprise.Bpmn.Definition
 #: AshEnterprise.Bpmn.Subscription
@@ -2056,16 +1809,11 @@ msgstr ""
 msgid "Key"
 msgstr ""
 
-#: AshEnterprise.Integration.Slack.KnownMember
-msgid "Known member"
-msgstr ""
-
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Known to unknown"
 msgstr ""
 
-#: AshEnterprise.Erasure.Scope
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run
@@ -2086,13 +1834,8 @@ msgstr ""
 msgid "Last dispatched at"
 msgstr ""
 
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Lineage.Job
 msgid "Last error"
-msgstr ""
-
-#: AshEnterprise.Audit.ExportCursor
-msgid "Last exported at"
 msgstr ""
 
 #: AshEnterprise.Credentialing.Clinician
@@ -2112,7 +1855,6 @@ msgstr ""
 msgid "Last run at"
 msgstr ""
 
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Bpmn.Cursor
 msgid "Last sequence"
 msgstr ""
@@ -2137,10 +1879,6 @@ msgstr ""
 #: AshEnterprise.Canonical.Task
 msgctxt "one_of:plan"
 msgid "Later"
-msgstr ""
-
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Latest ts"
 msgstr ""
 
 #: AshEnterprise.SystemOne.LawDetectorOutcome
@@ -2221,15 +1959,6 @@ msgctxt "enum:Elixir.AshPlatform.Security.Types.PrivilegeDepth"
 msgid "Local"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Locked"
-msgstr ""
-
-#: AshEnterprise.Accounts.SignInLockout
-msgid "Locked until"
-msgstr ""
-
 #: AshEnterprise.Bpmn.Token
 msgid "Lookback until"
 msgstr ""
@@ -2247,10 +1976,6 @@ msgstr ""
 msgid "Mapping proposal"
 msgstr ""
 
-#: AshEnterprise.SystemOne.StandingHead
-msgid "Marked at"
-msgstr ""
-
 #: AshEnterprise.Mdm.AttributeAssertion
 #: AshEnterprise.Mdm.ImportBatch
 #: AshEnterprise.Mdm.ImportRowRefusal
@@ -2260,7 +1985,6 @@ msgstr ""
 #: AshEnterprise.Mdm.MatchRuleProposal
 #: AshEnterprise.Mdm.MatchRuleSet
 #: AshEnterprise.Mdm.SourceIdentity
-#: AshEnterprise.Mdm.SourceRecord
 #: AshEnterprise.Mdm.StagedRecord
 msgid "Master data"
 msgstr ""
@@ -2340,16 +2064,11 @@ msgstr ""
 msgid "Model version"
 msgstr ""
 
-#: AshEnterprise.Accounts.ApiKey
 #: AshEnterprise.Accounts.Offboarding
-#: AshEnterprise.Accounts.Organization
 #: AshEnterprise.Accounts.Position
 #: AshEnterprise.Accounts.ProjectedUser
-#: AshEnterprise.Accounts.SignInLockout
 #: AshEnterprise.Accounts.Team
 #: AshEnterprise.Accounts.TeamMembership
-#: AshEnterprise.Accounts.User
-#: AshEnterprise.Accounts.UserIdentity
 #: AshEnterprise.Agents.AgentMessage
 #: AshEnterprise.Agents.AgentRun
 #: AshEnterprise.Agents.AgentSession
@@ -2358,7 +2077,6 @@ msgstr ""
 #: AshEnterprise.Assistant.ReplyDraft
 #: AshEnterprise.Assistant.Thread
 #: AshEnterprise.Assistant.Turn
-#: AshEnterprise.Audit.ExportCursor
 #: AshEnterprise.Automation.Occurrence
 #: AshEnterprise.Bpmn.Cursor
 #: AshEnterprise.Bpmn.Definition
@@ -2391,7 +2109,6 @@ msgstr ""
 #: AshEnterprise.Documents.PaperDraft
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Erasure.PersonErasure
-#: AshEnterprise.Erasure.Scope
 #: AshEnterprise.Execution.Comment
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.ReleaseManifest
@@ -2402,12 +2119,8 @@ msgstr ""
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
-#: AshEnterprise.Ingestion.SourceObject
 #: AshEnterprise.Integration.Calendar.SyncCursor
 #: AshEnterprise.Integration.Outbound.Endpoint
-#: AshEnterprise.Integration.ProjectionCursor
-#: AshEnterprise.Integration.Slack.ConversationCursor
-#: AshEnterprise.Integration.Slack.KnownMember
 #: AshEnterprise.Legacy.User
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Run
@@ -2418,7 +2131,6 @@ msgstr ""
 #: AshEnterprise.Mdm.MatchRuleProposal
 #: AshEnterprise.Mdm.MatchRuleSet
 #: AshEnterprise.Mdm.SourceIdentity
-#: AshEnterprise.Mdm.SourceRecord
 #: AshEnterprise.Mdm.StagedRecord
 #: AshEnterprise.Planning.Binding
 #: AshEnterprise.Planning.Candidate
@@ -2432,13 +2144,10 @@ msgstr ""
 #: AshEnterprise.Quality.Suite
 #: AshEnterprise.Quality.SuiteRun
 #: AshEnterprise.Reference.Currency
-#: AshEnterprise.Reference.LanguageLocale
 #: AshEnterprise.Security.AccessGrant
 #: AshEnterprise.Security.AccessRequest
 #: AshEnterprise.Security.AgentStartGrant
-#: AshEnterprise.Security.AuthenticationEvent
 #: AshEnterprise.Security.AutomationRole
-#: AshEnterprise.Security.BreakGlassSession
 #: AshEnterprise.Security.Role
 #: AshEnterprise.Security.RolePrivilege
 #: AshEnterprise.Security.TeamRole
@@ -2449,7 +2158,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.Banding
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.FilterExecution
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.GateProposal
@@ -2458,7 +2166,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 #: AshEnterprise.SystemOne.LawProposal
 #: AshEnterprise.SystemOne.QuestionProposal
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Modified on"
 msgstr ""
 
@@ -2525,11 +2232,6 @@ msgctxt "one_of:disposition"
 msgid "Not applicable"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Not configured"
-msgstr ""
-
 #: AshEnterprise.Documents.PaperRun
 msgctxt "one_of:read_back_status"
 msgid "Not run"
@@ -2589,32 +2291,13 @@ msgctxt "one_of:mode"
 msgid "Offline"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Oidc"
-msgstr ""
-
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:outcome"
-msgid "Ok"
-msgstr ""
-
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
 msgid "On"
 msgstr ""
 
-#: AshEnterprise.Quality.JourneyRun
-msgctxt "one_of:environment"
-msgid "Operated"
-msgstr ""
-
 #: AshEnterprise.Journeys.OperatedRun
 msgid "Operated run"
-msgstr ""
-
-#: AshEnterprise.AI.ModelCall
-msgid "Operation"
 msgstr ""
 
 #: AshEnterprise.Planning.Run
@@ -2662,11 +2345,6 @@ msgstr ""
 msgid "Output type"
 msgstr ""
 
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:residency"
-msgid "Outside zone"
-msgstr ""
-
 #: AshEnterprise.SystemOne.HumanVerdict
 msgctxt "one_of:basis"
 msgid "Override"
@@ -2701,14 +2379,6 @@ msgctxt "one_of:status"
 msgid "Partially signed"
 msgstr ""
 
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Pass latest ts"
-msgstr ""
-
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Pass oldest"
-msgstr ""
-
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Pass to fail"
@@ -2730,19 +2400,8 @@ msgid "Passed"
 msgstr ""
 
 #: AshEnterprise.Quality.CaseResult
-#: AshEnterprise.Quality.JourneyRun
 msgctxt "one_of:status"
 msgid "Passed"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Password"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Password reset"
 msgstr ""
 
 #: AshEnterprise.Bpmn.TimerJob
@@ -2880,16 +2539,7 @@ msgid "Prohibited effect hit"
 msgstr ""
 
 #: AshEnterprise.Accounts.ProjectedUser
-#: AshEnterprise.Integration.ProjectionCursor
 msgid "Projected at"
-msgstr ""
-
-#: AshEnterprise.Integration.ProjectionCursor
-msgid "Projected through"
-msgstr ""
-
-#: AshEnterprise.Integration.ProjectionCursor
-msgid "Projection cursor"
 msgstr ""
 
 #: AshEnterprise.Execution.ReleaseManifest
@@ -2909,23 +2559,8 @@ msgstr ""
 msgid "Proposer"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Protocol error"
-msgstr ""
-
 #: AshEnterprise.Integration.LinkedAccount
 msgid "Provider config key"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Provider error"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Provider unreachable"
 msgstr ""
 
 #: AshEnterprise.Canonical.Conversation
@@ -2937,11 +2572,6 @@ msgstr ""
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Quality.Suite
 msgid "Published at"
-msgstr ""
-
-#: AshEnterprise.Audit.ArchiveRun
-msgctxt "one_of:kind"
-msgid "Purge"
 msgstr ""
 
 #: AshEnterprise.Signatures.Request
@@ -2957,7 +2587,6 @@ msgstr ""
 #: AshEnterprise.Quality.CertificationReviewItem
 #: AshEnterprise.Quality.CertificationSignature
 #: AshEnterprise.Quality.CertificationWaiver
-#: AshEnterprise.Quality.JourneyRun
 #: AshEnterprise.Quality.Suite
 #: AshEnterprise.Quality.SuiteRun
 msgid "Quality"
@@ -2979,11 +2608,6 @@ msgstr ""
 #: AshEnterprise.Accounts.Offboarding
 msgctxt "one_of:leaver_state"
 msgid "Reactivated"
-msgstr ""
-
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Read"
 msgstr ""
 
 #: AshEnterprise.Documents.PaperRun
@@ -3046,9 +2670,7 @@ msgstr ""
 msgid "Refusal reason"
 msgstr ""
 
-#: AshEnterprise.AI.ModelCall
 #: AshEnterprise.Journeys.OperatedRun
-#: AshEnterprise.Security.AuthenticationEvent
 msgctxt "one_of:outcome"
 msgid "Refused"
 msgstr ""
@@ -3068,7 +2690,6 @@ msgstr ""
 msgid "Refuting case ref"
 msgstr ""
 
-#: AshEnterprise.Reference.LanguageLocale
 #: AshEnterprise.SystemOne.CalibrationSample
 msgid "Region"
 msgstr ""
@@ -3133,7 +2754,6 @@ msgid "Repo kind"
 msgstr ""
 
 #: AshEnterprise.Licences.Dependency
-#: AshEnterprise.SystemOne.StandingHead
 msgid "Repository"
 msgstr ""
 
@@ -3177,7 +2797,6 @@ msgstr ""
 
 #: AshEnterprise.BusinessEvents.Ledger
 #: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
-#: AshEnterprise.Mdm.SourceRecord
 msgid "Residency tag"
 msgstr ""
 
@@ -3196,7 +2815,6 @@ msgid "Resolved"
 msgstr ""
 
 #: AshEnterprise.Security.AccessGrant
-#: AshEnterprise.Security.Privilege
 msgid "Resource name"
 msgstr ""
 
@@ -3207,10 +2825,6 @@ msgstr ""
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Quality.Suite
 msgid "Retired at"
-msgstr ""
-
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Retired order"
 msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
@@ -3283,10 +2897,6 @@ msgstr ""
 
 #: AshEnterprise.Bpmn.Subscription
 msgid "Route kind"
-msgstr ""
-
-#: AshEnterprise.Audit.ArchiveRun
-msgid "Row count"
 msgstr ""
 
 #: AshEnterprise.Mdm.ImportRowRefusal
@@ -3390,16 +3000,6 @@ msgctxt "one_of:routing"
 msgid "Sequential"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:door"
-msgid "Session"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Session ended"
-msgstr ""
-
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Session ref"
 msgstr ""
@@ -3426,19 +3026,6 @@ msgctxt "one_of:source"
 msgid "Shadow ledger"
 msgstr ""
 
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Share"
-msgstr ""
-
-#: AshEnterprise.Erasure.Scope
-msgid "Shred reason"
-msgstr ""
-
-#: AshEnterprise.Erasure.Scope
-msgid "Shredded at"
-msgstr ""
-
 #: AshEnterprise.Planning.Run
 msgctxt "one_of:cancellation_reason"
 msgid "Shutdown"
@@ -3460,10 +3047,6 @@ msgctxt "one_of:kind"
 msgid "Signal received"
 msgstr ""
 
-#: AshEnterprise.Integration.Operations.Delivery
-msgid "Signature verdict"
-msgstr ""
-
 #: AshEnterprise.Signatures.Completion
 #: AshEnterprise.Signatures.Request
 #: AshEnterprise.Signatures.RequestDocument
@@ -3480,11 +3063,6 @@ msgstr ""
 #: AshEnterprise.Quality.CertificationCandidate
 #: AshEnterprise.Signatures.Signer
 msgid "Signed at"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:outcome"
-msgid "Signed in"
 msgstr ""
 
 #: AshEnterprise.Signatures.Signer
@@ -3515,25 +3093,12 @@ msgctxt "one_of:approval_basis"
 msgid "Small team"
 msgstr ""
 
-#: AshEnterprise.Accounts.Organization
-msgctxt "one_of:approval_posture"
-msgid "Small team"
-msgstr ""
-
 #: AshEnterprise.Planning.Run
 msgid "Solve status"
 msgstr ""
 
 #: AshEnterprise.Mdm.SourceIdentity
 msgid "Source identity"
-msgstr ""
-
-#: AshEnterprise.Ingestion.SourceObject
-msgid "Source object"
-msgstr ""
-
-#: AshEnterprise.Mdm.SourceRecord
-msgid "Source record"
 msgstr ""
 
 #: AshEnterprise.Forecast.ForecastReview
@@ -3559,18 +3124,9 @@ msgstr ""
 msgid "Spec key"
 msgstr ""
 
-#: AshEnterprise.Quality.JourneyRun
-msgid "Stack"
-msgstr ""
-
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Mdm.MappingProposal
 msgid "Stage"
-msgstr ""
-
-#: AshEnterprise.Quality.JourneyRun
-msgctxt "one_of:environment"
-msgid "Staging"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
@@ -3583,27 +3139,14 @@ msgctxt "one_of:source"
 msgid "Standalone"
 msgstr ""
 
-#: AshEnterprise.Accounts.Organization
-msgctxt "one_of:approval_posture"
-msgid "Standard"
-msgstr ""
-
 #: AshEnterprise.Security.AccessRequest
 msgctxt "one_of:requested_role_tier"
 msgid "Standard"
 msgstr ""
 
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Standard name"
-msgstr ""
-
 #: AshEnterprise.Bpmn.Subscription
 msgctxt "one_of:authority"
 msgid "Standing grant"
-msgstr ""
-
-#: AshEnterprise.SystemOne.StandingHead
-msgid "Standing head"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch
@@ -3628,7 +3171,6 @@ msgstr ""
 
 #: AshEnterprise.Agents.AgentRun
 #: AshEnterprise.Lineage.JobRun
-#: AshEnterprise.Security.BreakGlassSession
 msgid "Started at"
 msgstr ""
 
@@ -3655,15 +3197,6 @@ msgctxt "one_of:status"
 msgid "Stopped"
 msgstr ""
 
-#: AshEnterprise.Accounts.UserIdentity
-msgid "Strategy"
-msgstr ""
-
-#: AshEnterprise.AI.ModelCall
-msgctxt "one_of:operation"
-msgid "Stream text"
-msgstr ""
-
 #: AshEnterprise.SystemOne.Judgment
 msgctxt "one_of:residency"
 msgid "Sub processor"
@@ -3676,7 +3209,6 @@ msgstr ""
 #: AshEnterprise.Execution.Mission
 #: AshEnterprise.Forecast.ForecastSpec
 #: AshEnterprise.Signatures.Request
-#: AshEnterprise.SystemOne.Fact
 msgid "Subject type"
 msgstr ""
 
@@ -3745,10 +3277,6 @@ msgstr ""
 
 #: AshEnterprise.Integration.Gmail.SyncState
 msgid "Sync state"
-msgstr ""
-
-#: AshEnterprise.Integration.Slack.ConversationCursor
-msgid "Synced at"
 msgstr ""
 
 #: AshEnterprise.Accounts.Team
@@ -3857,21 +3385,12 @@ msgctxt "one_of:response_status"
 msgid "Tentative"
 msgstr ""
 
-#: AshEnterprise.Quality.JourneyRun
-msgctxt "one_of:environment"
-msgid "Test"
-msgstr ""
-
 #: AshEnterprise.Agents.AgentMessage
 msgid "Text"
 msgstr ""
 
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgid "Tier"
-msgstr ""
-
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "Time zone code"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
@@ -3903,10 +3422,6 @@ msgstr ""
 #: AshEnterprise.Bpmn.ProcessEvent
 msgctxt "one_of:kind"
 msgid "Timers rescheduled"
-msgstr ""
-
-#: AshEnterprise.Audit.ArchiveRun
-msgid "To sequence"
 msgstr ""
 
 #: AshEnterprise.Canonical.Task
@@ -3958,15 +3473,6 @@ msgstr ""
 msgid "Turn"
 msgstr ""
 
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Unconfirmed"
-msgstr ""
-
-#: AshEnterprise.Accounts.Organization
-msgid "Unique name"
-msgstr ""
-
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:after"
 msgid "Unknown"
@@ -3979,11 +3485,6 @@ msgstr ""
 
 #: AshEnterprise.SystemOne.FilterExecution
 msgid "Unknown count"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Unknown identity"
 msgstr ""
 
 #: AshEnterprise.Compliance.RuleTrialFlip
@@ -4009,11 +3510,6 @@ msgstr ""
 #: AshEnterprise.Induction.Verdict
 msgctxt "one_of:verdict"
 msgid "Unsure"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Unverified email"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Subscription
@@ -4053,16 +3549,11 @@ msgctxt "one_of:role"
 msgid "User"
 msgstr ""
 
-#: AshEnterprise.Reference.TimeZoneDefinition
-msgid "User interface name"
-msgstr ""
-
 #: AshEnterprise.Documents.PaperAnswer
 #: AshEnterprise.Mdm.AttributeAssertion
 #: AshEnterprise.Security.AgentStartGrant
 #: AshEnterprise.Security.TeamRole
 #: AshEnterprise.Security.UserRole
-#: AshEnterprise.SystemOne.Fact
 #: AshEnterprise.SystemOne.Judgment
 msgid "Valid until"
 msgstr ""
@@ -4089,11 +3580,6 @@ msgstr ""
 msgid "Verdict"
 msgstr ""
 
-#: AshEnterprise.Audit.ArchiveRun
-msgctxt "one_of:status"
-msgid "Verified"
-msgstr ""
-
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Viewed"
@@ -4113,10 +3599,6 @@ msgstr ""
 msgid "Window end"
 msgstr ""
 
-#: AshEnterprise.Accounts.SignInLockout
-msgid "Window started at"
-msgstr ""
-
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Withdrawn"
@@ -4126,21 +3608,7 @@ msgstr ""
 msgid "Workspace path"
 msgstr ""
 
-#: AshEnterprise.Security.Privilege
-msgctxt "enum:Elixir.AshPlatform.Security.Types.AccessRightType"
-msgid "Write"
-msgstr ""
-
-#: AshEnterprise.Security.AuthenticationEvent
-msgctxt "one_of:reason"
-msgid "Wrong password"
-msgstr ""
-
 #: AshEnterprise.SystemOne.EvidenceAssertion
 msgctxt "one_of:disposition"
 msgid "Wrong scope"
-msgstr ""
-
-#: AshEnterprise.AI.ModelCall
-msgid "Zone"
 msgstr ""

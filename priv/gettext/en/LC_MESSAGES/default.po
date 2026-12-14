@@ -2108,6 +2108,7 @@ msgstr ""
 msgid "The plans proposed for your week, what applying one would write, and your what-if scenarios."
 msgstr ""
 
+#: lib/ash_enterprise_web/live/explore_live.ex:155
 #: lib/ash_enterprise_web/world_address.ex:22
 #, elixir-autogen, elixir-format
 msgid "This page only shows the live records, and its address asks for those of a scenario."
@@ -2169,7 +2170,7 @@ msgid "You may not read it."
 msgstr ""
 
 #: lib/ash_enterprise/surfaces.ex:254
-#: lib/ash_enterprise_web/live/explore_live.ex:148
+#: lib/ash_enterprise_web/live/explore_live.ex:162
 #, elixir-autogen, elixir-format
 msgid "Explore"
 msgstr ""
@@ -2179,22 +2180,22 @@ msgstr ""
 msgid "Records of any type you may read, found by the fields you may see."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:176
+#: lib/ash_enterprise_web/live/explore_live.ex:190
 #, elixir-autogen, elixir-format
 msgid "Return to now"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:144
+#: lib/ash_enterprise_web/live/explore_live.ex:160
 #, elixir-autogen, elixir-format
 msgid "There is nothing to explore at that address."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:165
+#: lib/ash_enterprise_web/live/explore_live.ex:179
 #, elixir-autogen, elixir-format
 msgid "These records as they were at %{time}. Nothing here can be changed."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/explore_live.ex:170
+#: lib/ash_enterprise_web/live/explore_live.ex:184
 #, elixir-autogen, elixir-format
 msgid "These records keep no earlier versions: they are shown as they are today, not as they were at %{time}. Nothing here can be changed."
 msgstr ""

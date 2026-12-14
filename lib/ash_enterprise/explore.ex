@@ -7,11 +7,16 @@ defmodule AshEnterprise.Explore do
 
   The types come from the generated overlay of this build (`AshOntology.Overlay`), never
   from the address. One is explorable when it is a platform resource
-  (`AshEnterprise.Platform.Resource`) with a table and a primary read that needs nothing
-  from its caller. The platform base is what brings the grants, the tenant boundary, the
+  (`AshEnterprise.Platform.Resource`) with a table, a tenant and a primary read that needs
+  nothing from its caller. The platform base is what brings the grants, the tenant boundary, the
   hidden columns and the soft delete, so a resource without it (the compliance package's, a
   token, an event log, a legacy view) is not offered, and neither is one this build does
   not compile.
+
+  The tenant has to be the read's own, kept by Ash and not by a policy
+  (`multitenancy`). Some platform resources hold every organization's rows in one table and
+  are safe because nothing leads to them: an API key, a model call, a break-glass session.
+  An administrator holds a grant on most of them, and this page would be the way in.
 
   Of those, a person is offered the ones they may read and whose own page, when they have
   one, has a door that is open to them (`AshEnterprise.Surfaces.shown_to?/2`): a few
@@ -117,10 +122,17 @@ defmodule AshEnterprise.Explore do
       Ash.Policy.Authorizer in Info.authorizers(resource) and
       Info.data_layer(resource) == AshPostgres.DataLayer and
       Info.primary_key(resource) == [:id] and
+      kept_to_tenant?(resource, Info.primary_action(resource, :read)) and
       asks_nothing?(Info.primary_action(resource, :read))
   end
 
-  defp asks_nothing?(nil), do: false
+  defp kept_to_tenant?(_resource, nil), do: false
+
+  defp kept_to_tenant?(resource, read),
+    do:
+      Info.multitenancy_strategy(resource) == :attribute and
+        Map.get(read, :multitenancy) in [nil, :enforce]
+
   defp asks_nothing?(read), do: Enum.all?(read.arguments, &(&1.allow_nil? or &1.default != nil))
 
   # Anything that goes wrong while asking leaves the type out.

@@ -251,6 +251,9 @@ person may read. The types come from the overlay; what a person may see and ask 
 - **The page is composed again for every message**, from the grants held then, and an address holds only what its
   reader chose. Opening somebody else's address asks again as oneself.
 - **A resource outside the platform base is not offered.** Nothing hides its columns or its deleted rows.
+- **A resource whose read is not kept to one tenant is not offered**, to an administrator either. A few hold every
+  organization's rows and are safe only because nothing leads to them (an API key, a model call). Ash has to keep the read
+  to the tenant itself (`multitenancy`), so a policy that happens to do it does not count, and `Accounts.User` is left out.
 
 ## Reversal
 
