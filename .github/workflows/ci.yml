@@ -1213,7 +1213,8 @@ jobs:
       # the flight view draws, and the clinic-demo tenant, where the receipts
       # beside values are turned on (value_receipts.spec.ts), and the legacy estate,
       # where the record page is (record_page.spec.ts): the other specs follow the links
-      # it replaces. The demo people get
+      # it replaces. The legacy estate also gets the compliance rule sets, whose pages
+      # phone_width.spec.ts measures. The demo people get
       # a random password, written to E2E_DEMO_PASSWORD_FILE for the specs to
       # read (assets/e2e/support/demo.ts) and never printed.
       - name: Create and seed the database
@@ -1232,6 +1233,7 @@ jobs:
           for flag in ont_explore ont_record_page; do
             mix ash_enterprise.flags --org legacy --as admin@legacy.example on "$flag"
           done
+          mix ash_enterprise.compliance.seed
 
       # Measures the strangler mappings against the legacy fixture this job just
       # built (priv/legacy/schema.sql and seed.sql): the twins against the
