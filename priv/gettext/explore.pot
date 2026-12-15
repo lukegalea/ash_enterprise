@@ -1375,6 +1375,10 @@ msgstr ""
 msgid "Expires on"
 msgstr ""
 
+#: AshEnterprise.RecordPage.Page
+msgid "External id"
+msgstr ""
+
 #: AshEnterprise.Canonical.CalendarEvent
 #: AshEnterprise.Canonical.Conversation
 #: AshEnterprise.Canonical.Message
@@ -2281,10 +2285,6 @@ msgstr ""
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgctxt "one_of:outcome"
 msgid "Miss"
-msgstr ""
-
-#: AshEnterprise.Execution.Mission
-msgid "Mission"
 msgstr ""
 
 #: AshEnterprise.Execution.Mission
@@ -3356,15 +3356,6 @@ msgctxt "one_of:last_state"
 msgid "Running"
 msgstr ""
 
-#: AshEnterprise.Agents.AgentRun
-#: AshEnterprise.Bpmn.Instance
-#: AshEnterprise.Execution.Run
-#: AshEnterprise.Quality.SuiteRun
-#: AshEnterprise.SystemOne.InductionCheckpoint
-msgctxt "one_of:status"
-msgid "Running"
-msgstr ""
-
 #: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.Judgment
@@ -3591,6 +3582,10 @@ msgstr ""
 msgid "Source type"
 msgstr ""
 
+#: AshEnterprise.RecordPage.Page
+msgid "Sources"
+msgstr ""
+
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
 #: AshEnterprise.SystemOne.InductionCheckpoint
@@ -3712,11 +3707,6 @@ msgstr ""
 
 #: AshEnterprise.Execution.Intervention
 msgctxt "one_of:resolution"
-msgid "Succeeded"
-msgstr ""
-
-#: AshEnterprise.Execution.Invocation
-msgctxt "one_of:status"
 msgid "Succeeded"
 msgstr ""
 
@@ -4116,12 +4106,6 @@ msgstr ""
 
 #: AshEnterprise.Signatures.Signer
 msgid "Viewed at"
-msgstr ""
-
-#: AshEnterprise.Bpmn.Token
-#: AshEnterprise.Execution.Run
-msgctxt "one_of:status"
-msgid "Waiting"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch

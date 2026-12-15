@@ -28,6 +28,7 @@ const UNLISTED = ["/app", "/app/explorer", "/app/models", "/app/showcase/search"
 const RECORDS: {route: string; each?: string; sameIdAs?: string}[] = [
   {route: "/app/artifacts/:type/:id", each: "type"},
   {route: "/app/instances/:id"},
+  {route: "/app/missions/:id"},
   {route: "/app/processes/:key/designer"},
   {route: "/app/decisions/:key/editor"},
   {route: "/app/decisions/:key/try"},
