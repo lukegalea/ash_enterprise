@@ -3,7 +3,7 @@ defmodule AshEnterprise.RecordPage.History do
   What an audit event says to the person who reads it: what kind of act it was, who did it
   and what it changed, from what to what. Three calculations of
   `AshEnterprise.Audit.EventLog` draw it (`AshEnterprise.RecordPage.Told`), and
-  a record's page lists them, newest first (`AshEnterprise.RecordPage.Page.history!/3`).
+  a record's page lists them, newest first (`AshEnterprise.RecordPage.Page.related!/3`).
 
   ## What it says, and to whom
 
@@ -118,18 +118,23 @@ defmodule AshEnterprise.RecordPage.History do
     columns = if record, do: columns(resource, record, reader[:actor], locale), else: []
     newest = events |> Enum.map(& &1.sequence) |> Enum.max()
     history = earlier(type, id, newest, reader)
-    cut? = length(history) == @earlier or (resource && archived?(resource, id, reader))
+    cut? = cut?(history, resource, id, reader)
 
     for event <- events do
       before = Enum.filter(history, &(&1.sequence < event.sequence))
-
-      case event.action_type do
-        :create -> {event.id, {if(before == [] and not cut?, do: :create, else: :again), ""}}
-        :destroy -> {event.id, {:destroy, ""}}
-        :update -> {event.id, {:update, changes(event, {before, cut?}, columns)}}
-      end
+      {event.id, told(event.action_type, event, {before, cut?}, columns)}
     end
   end
+
+  # Whether an earlier event may be missing: past the 500 read, or in the archive.
+  defp cut?(history, _resource, _id, _reader) when length(history) == @earlier, do: true
+  defp cut?(_history, nil, _id, _reader), do: false
+  defp cut?(_history, resource, id, reader), do: archived?(resource, id, reader)
+
+  defp told(:create, _event, {[], false}, _columns), do: {:create, ""}
+  defp told(:create, _event, _before, _columns), do: {:again, ""}
+  defp told(:destroy, _event, _before, _columns), do: {:destroy, ""}
+  defp told(:update, event, before, columns), do: {:update, changes(event, before, columns)}
 
   defp resource(type) do
     Enum.find_value(Explore.all(), &(to_string(&1.resource) == type && &1.resource))
@@ -253,12 +258,14 @@ defmodule AshEnterprise.RecordPage.History do
       choices = TypeMapper.choices(resource, name)
       context = TypeMapper.choice_context(resource, name)
 
-      fn raw ->
-        case Ash.Type.cast_from_embedded(attribute.type, raw, attribute.constraints) do
-          {:ok, value} -> words(value, choices, context, locale)
-          _unreadable -> :long
-        end
-      end
+      &in_words(attribute, &1, {choices, context, locale})
+    end
+  end
+
+  defp in_words(attribute, raw, {choices, context, locale}) do
+    case Ash.Type.cast_from_embedded(attribute.type, raw, attribute.constraints) do
+      {:ok, value} -> words(value, choices, context, locale)
+      _unreadable -> :long
     end
   end
 
