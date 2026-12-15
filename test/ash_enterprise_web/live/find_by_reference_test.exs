@@ -267,6 +267,25 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     end
   end
 
+  test "a hit's name leaves out what the reader may not read", ctx do
+    blind =
+      AshEnterprise.Test.DailyFixtures.member!(ctx.admin, "Credentials only", [
+        {AshEnterprise.Credentialing.Credential, :read, :global},
+        {AshPlatform.Security.Checks.RoleGrant.field_key(
+           AshEnterprise.Credentialing.Credential,
+           :number
+         ), :read, :global}
+      ])
+
+    clinician =
+      Ash.load!(ctx.credential, :clinician, authorize?: false, tenant: ctx.tenant).clinician
+
+    %{hits: hits} = Search.find(ctx.credential.number, blind.actor)
+    assert [%{label: label}] = Enum.filter(hits, &(&1.id == ctx.credential.id))
+    assert label =~ "Licence"
+    refute label =~ clinician.last_name
+  end
+
   test "a lookup is one read for each surface the text can name a record of, at most", ctx do
     actor = ctx.admin.actor
     entries = Search.entries(actor)
