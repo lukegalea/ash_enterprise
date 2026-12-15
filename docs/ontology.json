@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:9be04777ab63dfaee1123fa89570ff38b400c0db10b483a391370d93d8bfa38a",
-  "digest": "sha256:22771c557e671f6a5c5a6482b408e45e42d431e099f28582652be04decaae81d",
+  "manifest_digest": "sha256:fc5bf12a46e83378a4b5b260562eedcede35731e87deeaca0b8090828ea46828",
+  "digest": "sha256:d6802db4cffe876d3be7f09869ef45e7df875526be5d7cac9cdaf3c147fd3483",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6526,6 +6526,57 @@
           "destination": "AshEnterprise.Execution.AgentVersion"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionCriterion",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionEvent",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionReading",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Execution.ReleaseManifest",
