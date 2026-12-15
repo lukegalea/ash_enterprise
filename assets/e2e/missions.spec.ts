@@ -21,13 +21,19 @@ for (const width of [1440, 390]) {
       await signIn(page, {email: DEMO_ADMIN, password: demoPassword()})
       await page.goto("/app/missions")
 
-      await page.getByText("Record what a licence says").first().click()
+      // A row opens its mission through its own link: a table row on a wide screen, an item
+      // of a list on a phone.
+      await page
+        .locator("tr, li")
+        .filter({visible: true, hasText: "Record what a licence says"})
+        .getByRole("link", {name: "Open"})
+        .click()
       await page.waitForURL(/\/app\/missions\/[0-9a-f-]{36}$/)
 
-      await expect(page.getByText("1 of 3 criteria met, 1 not met, 1 not known").first()).toBeVisible()
-      await expect(page.getByText("The agent reads the documents").first()).toBeVisible()
-      await expect(page.getByText("Not measured: the check stopped").first()).toBeVisible()
-      await expect(page.getByText("Turn of the model").first()).toBeVisible()
+      await expect(page.getByText("1 of 3 criteria met, 1 not met, 1 not known").filter({visible: true}).first()).toBeVisible()
+      await expect(page.getByText("The agent reads the documents").filter({visible: true}).first()).toBeVisible()
+      await expect(page.getByText("Not measured: the check stopped").filter({visible: true}).first()).toBeVisible()
+      await expect(page.getByText("Turn of the model").filter({visible: true}).first()).toBeVisible()
 
       const tooWide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(tooWide).toBeLessThanOrEqual(0)

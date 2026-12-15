@@ -70,6 +70,7 @@ defmodule AshEnterpriseWeb.A2ui.MissionUI do
       context :mission
       fields [:waits_for, :agent, :approved, :limits, :started_at]
       hide_empty [:started_at]
+      no_record_text "Choose a mission from the list to see it here."
     end
 
     component :table, :criteria do

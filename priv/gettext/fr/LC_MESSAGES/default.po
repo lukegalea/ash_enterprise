@@ -3099,5 +3099,4 @@ msgstr "Vous ne pouvez pas voir chaque étape et chaque appel de l’exécution 
 #: lib/ash_enterprise/execution/missions/rows.ex:149
 #, elixir-autogen, elixir-format
 msgid "You may not see the newest run of this mission, so nothing it came to is counted."
-
 msgstr "Vous ne pouvez pas voir la dernière exécution de cette mission : rien de ce qu’elle a établi n’est compté."

@@ -876,6 +876,11 @@ msgstr "Choisissez un jugement pour le voir ici."
 msgid "Choose a mapping to see it here."
 msgstr "Choisissez une correspondance pour la voir ici."
 
+# review: machine claude-opus-5-5 2026-12-15
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Choose a mission from the list to see it here."
+msgstr "Choisissez une mission dans la liste pour la voir ici."
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1

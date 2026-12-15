@@ -103,11 +103,6 @@ defmodule AshEnterpriseWeb.MissionsLiveTest do
       surface = surface(view, "mission")
       data = surface["dataModel"]
 
-      File.write!(
-        "/var/tmp/claude/claude-1000/s/623986550644/scratchpad/host18/mission.json",
-        Jason.encode!(surface, pretty: true)
-      )
-
       assert %{"goal" => "SYNTHETIC: the note is kept"} = data["detail"]["mission"]
 
       assert [

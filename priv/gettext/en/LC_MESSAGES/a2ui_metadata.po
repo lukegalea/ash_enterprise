@@ -845,6 +845,11 @@ msgstr ""
 msgid "Choose a mapping to see it here."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+#, fuzzy
+msgid "Choose a mission from the list to see it here."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Choose a person to see them here."
