@@ -55,7 +55,7 @@ defmodule AshEnterprise.RecordPage.Page do
 
   @doc "The words every record's page shows, for `AshEnterprise.Explore.Labels.messages/0`."
   @spec labels() :: [String.t()]
-  def labels, do: [@details, @all_history, @hot_history, "Act", "Change", "By"]
+  def labels, do: [@details, @all_history, @hot_history, "When", "Act", "Change", "By"]
 
   @doc """
   What a page shows of a record of `resource`, whoever reads it: its attributes with one
@@ -155,7 +155,8 @@ defmodule AshEnterprise.RecordPage.Page do
   end
 
   # What happened to the record, newest first: the audit log's entries, for a reader who holds
-  # the log's own grant, in the words of `AshEnterprise.RecordPage.History`.
+  # the log's own grant, in the words of `AshEnterprise.RecordPage.History`. A table and not a
+  # timeline: a timeline is drawn under a second heading, the log's name.
   defp history(%{resource: resource, id: id}, actor, only) do
     reader = [actor: actor, tenant: ActorContext.tenant(actor)]
     of = %{"resource" => to_string(resource), "record_id" => id}
@@ -180,10 +181,7 @@ defmodule AshEnterprise.RecordPage.Page do
           %{
             "kind" => "table",
             "heading" => if(archived?, do: @hot_history, else: @all_history),
-            "display" => "timeline",
-            "date_field" => "occurred_at",
-            "fields" => ["act", "change", "by"],
-            "row_layout" => %{"title" => "act", "meta" => ["change", "by"]},
+            "fields" => ["occurred_at", "act", "change", "by"],
             "read_action" => "read",
             "query" => "records"
           }
@@ -198,7 +196,7 @@ defmodule AshEnterprise.RecordPage.Page do
             of
           )
         ],
-        "fields" => [entry]
+        "fields" => [%{"name" => "occurred_at", "label" => "When"}, entry]
       },
       EventLog,
       "record_#{@history}"

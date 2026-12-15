@@ -81,8 +81,10 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
   defp at(key, id), do: "/app/r/#{key}/#{id}"
 
   # The page at `path` as `person`, and what each of its surfaces was first sent.
-  defp opened(person, path) do
-    {:ok, view, _html} = live(sign_in(person), path)
+  defp opened(person, path, locale \\ "en") do
+    {:ok, view, _html} =
+      live(sign_in(person) |> Plug.Conn.put_req_header("accept-language", locale), path)
+
     count = view |> render() |> LazyHTML.from_fragment() |> LazyHTML.query("[phx-hook=AshA2ui]")
     {view, Enum.reduce(count, %{}, fn _surface, sent -> Map.merge(sent, created(view)) end)}
   end
@@ -397,8 +399,8 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       }
     end
 
-    defp history(person, address) do
-      {_view, sent} = opened(person, address)
+    defp history(person, address, locale \\ "en") do
+      {_view, sent} = opened(person, address, locale)
       sent["record_history"] && records(sent["record_history"])
     end
 
@@ -410,6 +412,19 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert changed["change"] =~ "Number changed"
       assert created["act"] == "Created"
       assert created["change"] == ""
+    end
+
+    test "a day reads as it does on the page, in the reader's language", ctx do
+      credential =
+        Credentialing.correct_credential!(ctx.credential, %{expires_on: ~D[2031-01-06]}, ctx.as)
+
+      assert [%{"change" => change} | _] = history(ctx.admin, at("credentials", credential.id))
+      assert change == "Expires on: Fri 1 Mar 2030 → Mon 6 Jan 2031"
+
+      assert [%{"change" => change} | _] =
+               history(ctx.admin, at("credentials", credential.id), "fr")
+
+      assert change =~ ~r/ : ven\. 1 mars 2030 → lun\. 6 janv\. 2031$/
     end
 
     test "is there for a reader of the log and for nobody else", ctx do

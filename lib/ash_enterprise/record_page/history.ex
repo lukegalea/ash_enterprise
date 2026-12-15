@@ -212,8 +212,8 @@ defmodule AshEnterprise.RecordPage.History do
       {same, same} -> nil
       {:long, _old} -> gettext("%{field} changed", field: label)
       {_new, :long} -> gettext("%{field} changed", field: label)
-      {new, :unknown} -> "#{label}: #{new}"
-      {new, old} -> "#{label}: #{old} → #{new}"
+      {new, :unknown} -> gettext("%{field}: %{new}", field: label, new: new)
+      {new, old} -> gettext("%{field}: %{old} → %{new}", field: label, old: old, new: new)
     end
   end
 
@@ -273,8 +273,12 @@ defmodule AshEnterprise.RecordPage.History do
     end
   end
 
-  defp words(%DateTime{} = at, _choices, _context, _locale), do: LocalTime.dated(at)
-  defp words(%Date{} = date, _choices, _context, _locale), do: Date.to_iso8601(date)
+  # As a day reads elsewhere on the page, with its year: a value may be years away.
+  defp words(%DateTime{} = at, _choices, _context, locale),
+    do: "#{words(LocalTime.date(at), [], nil, locale)} #{LocalTime.time(at)}"
+
+  defp words(%Date{} = date, _choices, _context, locale),
+    do: "#{LocalTime.day(date, locale)} #{date.year}"
 
   defp words(value, _choices, _context, _locale) do
     text = if String.Chars.impl_for(value), do: to_string(value), else: ""
