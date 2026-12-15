@@ -81,8 +81,10 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
   defp at(key, id), do: "/app/r/#{key}/#{id}"
 
   # The page at `path` as `person`, and what each of its surfaces was first sent.
-  defp opened(person, path) do
-    {:ok, view, _html} = live(sign_in(person), path)
+  defp opened(person, path, locale \\ "en") do
+    {:ok, view, _html} =
+      live(sign_in(person) |> Plug.Conn.put_req_header("accept-language", locale), path)
+
     count = view |> render() |> LazyHTML.from_fragment() |> LazyHTML.query("[phx-hook=AshA2ui]")
     {view, Enum.reduce(count, %{}, fn _surface, sent -> Map.merge(sent, created(view)) end)}
   end
@@ -319,6 +321,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
                "record_attendances",
                "record_attended_events",
                "record_conversations",
+               "record_history",
                "record_sent_messages"
              ]
 
@@ -372,6 +375,229 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     end
   end
 
+  describe "the history" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      log = {AshEnterprise.Audit.EventLog, :read, :global}
+
+      credential =
+        Credentialing.correct_credential!(
+          ctx.credential,
+          %{number: "SYN-SECOND", issuer: "Board of South"},
+          ctx.as
+        )
+
+      %{
+        credential: credential,
+        # Both hold the log's grant; only one may see the number.
+        sees:
+          DailyFixtures.member!(ctx.admin, "Sees and audits", [
+            log,
+            {@number_key, :read, :global} | @reads
+          ]),
+        audits: DailyFixtures.member!(ctx.admin, "Audits", [log | @reads])
+      }
+    end
+
+    defp history(person, address, locale \\ "en") do
+      {_view, sent} = opened(person, address, locale)
+      sent["record_history"] && records(sent["record_history"])
+    end
+
+    test "says what changed, from what to what, newest first", ctx do
+      assert [changed, created] = history(ctx.admin, at("credentials", ctx.credential.id))
+      assert changed["act"] == "Changed"
+      assert changed["change"] =~ "Issuer: Board of North → Board of South"
+      # The log never holds the number, so nothing tells it.
+      assert changed["change"] =~ "Number changed"
+      assert created["act"] == "Created"
+      assert created["change"] == ""
+    end
+
+    test "a day reads as it does on the page, in the reader's language", ctx do
+      credential =
+        Credentialing.correct_credential!(ctx.credential, %{expires_on: ~D[2031-01-06]}, ctx.as)
+
+      assert [%{"change" => change} | _] = history(ctx.admin, at("credentials", credential.id))
+      assert change == "Expires on: Fri 1 Mar 2030 → Mon 6 Jan 2031"
+
+      assert [%{"change" => change} | _] =
+               history(ctx.admin, at("credentials", credential.id), "fr")
+
+      assert change =~ ~r/ : ven\. 1 mars 2030 → lun\. 6 janv\. 2031$/
+    end
+
+    test "is there for a reader of the log and for nobody else", ctx do
+      assert history(ctx.audits, at("credentials", ctx.credential.id))
+      refute history(ctx.reader, at("credentials", ctx.credential.id))
+    end
+
+    test "a column the reader may not see is in neither the old value nor the new one", ctx do
+      assert [%{"change" => change} | _created] =
+               history(ctx.sees, at("credentials", ctx.credential.id))
+
+      assert change =~ "Number changed"
+
+      assert [%{"change" => change} | _created] =
+               history(ctx.audits, at("credentials", ctx.credential.id))
+
+      assert change == "Issuer: Board of North → Board of South"
+    end
+
+    test "names who did it only to one who may read that person", ctx do
+      email = to_string(ctx.admin.user.email)
+      assert [%{"by" => ^email} | _] = history(ctx.admin, at("credentials", ctx.credential.id))
+
+      assert [%{"by" => "a person"} | _] =
+               history(ctx.audits, at("credentials", ctx.credential.id))
+
+      refute text(elem(opened(ctx.audits, at("credentials", ctx.credential.id)), 1)) =~ email
+    end
+
+    test "an entry says nothing of a record its reader may not read", ctx do
+      blind =
+        DailyFixtures.member!(ctx.admin, "Log only", [
+          {AshEnterprise.Audit.EventLog, :read, :global}
+        ])
+
+      told =
+        AshEnterprise.Audit.EventLog
+        |> Ash.Query.filter(record_id == ^ctx.credential.id)
+        |> Ash.Query.load([:act, :by, :change])
+        |> Ash.read!(actor: blind.actor, tenant: blind.tenant)
+
+      assert Enum.map(told, & &1.change) == ["", ""]
+      refute inspect(Enum.map(told, &{&1.act, &1.by})) =~ to_string(ctx.admin.user.email)
+    end
+
+    test "is in pages, and a create that found the record there is not a second beginning",
+         ctx do
+      for n <- 1..12,
+          do:
+            Credentialing.correct_credential!(
+              Ash.reload!(ctx.credential, ctx.as),
+              %{issuer: "Board #{n}"},
+              ctx.as
+            )
+
+      assert [%{"change" => "Issuer: Board 11 → Board 12"} | _] =
+               rows = history(ctx.admin, at("credentials", ctx.credential.id))
+
+      assert length(rows) == 10
+
+      ada = DailyFixtures.person!(ctx.admin, "ada@example.test", "Ada Park")
+      assert %{id: id} = DailyFixtures.person!(ctx.admin, "ada@example.test", "Ada Q. Park")
+      assert id == ada.id
+      rows = history(ctx.admin, at("people", ada.id))
+      assert Enum.map(rows, & &1["act"]) |> Enum.sort() == ["Created", "Recorded again"]
+      assert Enum.all?(rows, &(&1["change"] == ""))
+      refute text(rows) =~ "Park"
+    end
+
+    test "no relationship of a type is called what the history or the sources are" do
+      ours = [:history, :sources]
+
+      for %{resource: resource} <- Explore.all(),
+          %{name: name} <- Page.relationships(resource).many,
+          do: refute(name in ours, inspect(resource))
+    end
+  end
+
+  describe "the sources" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      ada = DailyFixtures.person!(ctx.admin, "ada@example.test", "Ada Park")
+      other = DailyFixtures.person!(ctx.admin, "bo@example.test", "Bo Lind")
+
+      for {golden, external_id} <- [{ada, "U-ada"}, {other, "U-bo"}] do
+        AshEnterprise.Mdm.SourceIdentity
+        |> Ash.Changeset.for_create(
+          :open,
+          %{
+            source: :slack,
+            stream: :users,
+            external_id: external_id,
+            golden_resource: "AshEnterprise.Canonical.Person",
+            golden_id: golden.id,
+            asserted_by: :mapping
+          },
+          tenant: ctx.admin.tenant,
+          authorize?: false
+        )
+        |> Ash.create!()
+      end
+
+      Map.put(ctx, :ada, ada)
+    end
+
+    test "a golden record lists the identity in each source that points at it, and no other",
+         ctx do
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      assert [row] = records(sent["record_sources"])
+      assert row["external_id"] == "U-ada"
+      assert row["source"] == "slack"
+      refute Map.has_key?(row, "golden_id")
+      refute text(sent["record_sources"]) =~ "U-bo"
+    end
+
+    test "a reader who may not read the identities is not told of them", ctx do
+      person_only =
+        DailyFixtures.member!(ctx.admin, "People only", [
+          {"AshEnterprise.Canonical.Person", :read, :basic}
+        ])
+
+      ada = DailyFixtures.person!(person_only, "ada.own@example.test", "Ada Own")
+
+      AshEnterprise.Mdm.SourceIdentity
+      |> Ash.Changeset.for_create(
+        :open,
+        %{
+          source: :slack,
+          stream: :users,
+          external_id: "U-own",
+          golden_resource: "AshEnterprise.Canonical.Person",
+          golden_id: ada.id,
+          asserted_by: :mapping
+        },
+        tenant: ctx.admin.tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+      {_view, sent} = opened(person_only, at("people", ada.id))
+      assert sent["record"]
+      refute sent["record_sources"]
+    end
+
+    test "another organization's identity of the same id is not a source", ctx do
+      stranger = DailyFixtures.tenant!()
+
+      AshEnterprise.Mdm.SourceIdentity
+      |> Ash.Changeset.for_create(
+        :open,
+        %{
+          source: :slack,
+          stream: :users,
+          external_id: "U-stranger",
+          golden_resource: "AshEnterprise.Canonical.Person",
+          golden_id: ctx.ada.id,
+          asserted_by: :mapping
+        },
+        tenant: stranger.tenant,
+        authorize?: false
+      )
+      |> Ash.create!()
+
+      {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
+      refute text(sent["record_sources"]) =~ "U-stranger"
+    end
+
+    test "a record no source points at has no sources", ctx do
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      refute sent["record_sources"]
+    end
+  end
+
   describe "the page" do
     setup ctx, do: turn_on!(ctx.admin)
 
@@ -386,7 +612,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
       {view, sent} = opened(ctx.admin, at(Clinician, ctx.clinician.id))
       assert page_title(view) =~ "Synthia"
-      assert Map.keys(sent) == ["record", "record_credentials"]
+      assert Map.keys(sent) == ["record", "record_credentials", "record_history"]
       assert text(sent["record_credentials"]) =~ at("credentials", ctx.credential.id)
       assert text(sent["record"]) =~ at(Clinic, ctx.clinic.id)
     end
@@ -394,9 +620,9 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     test "a list with nothing in it takes no room", ctx do
       alone = Credentialing.register_clinic!("Empty Clinic", ctx.as)
       {_view, sent} = opened(ctx.admin, at(Clinic, alone.id))
-      assert Map.keys(sent) == ["record"]
+      assert Map.keys(sent) == ["record", "record_history"]
       {_view, sent} = opened(ctx.admin, at(Clinic, ctx.clinic.id))
-      assert Map.keys(sent) == ["record", "record_clinicians"]
+      assert Map.keys(sent) == ["record", "record_clinicians", "record_history"]
     end
 
     test "a façade record is drawn as any other", _ctx do
