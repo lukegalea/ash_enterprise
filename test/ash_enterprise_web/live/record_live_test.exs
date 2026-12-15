@@ -535,6 +535,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       {_view, sent} = opened(ctx.admin, at("people", ctx.ada.id))
       assert [row] = records(sent["record_sources"])
       assert row["external_id"] == "U-ada"
+      assert row["source"] == "slack"
       refute Map.has_key?(row, "golden_id")
       refute text(sent["record_sources"]) =~ "U-bo"
     end

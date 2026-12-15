@@ -83,18 +83,25 @@ defmodule AshEnterprise.Explore.Page do
   some columns (a map), newest first, a few at a time, with nothing to ask. The columns it is
   held to are the same in every row, so they are not drawn.
   `name:` tells the lists of one page apart and `label:` heads this one. `links:` are fields,
-  each of which leads to another record, drawn before the columns. `also:` are text columns
-  the list is about that every other list leaves out as a machine's, drawn after the first.
+  each of which leads to another record, drawn before the columns. `also:` are columns the list
+  is about that a list of the type leaves out, such as a key another system gives a row or a
+  name kept as a word with no list of choices: they come first.
 
   When a record was last changed is its own page's to say, and so is when it was made, where
   a row has another date.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
-    # A key the list is about, which every other list leaves out as a machine's.
+    # What the list is about, which a list of the type would leave out: it comes first.
     also = for name <- Keyword.get(opts, :also, []), do: %{name: name, kind: :text, open?: false}
-    [first | rest] = resource |> Columns.for_reader(actor) |> brief()
-    columns = [first | also] ++ rest
+
+    columns =
+      also ++
+        Enum.reject(
+          brief(Columns.for_reader(resource, actor)),
+          &(&1.name in Keyword.get(opts, :also, []))
+        )
+
     # A column every row holds the same value in says nothing a row's neighbour does not.
     held_names = opts |> Keyword.fetch!(:only) |> held() |> Map.keys()
     columns = Enum.reject(columns, &(Atom.to_string(&1.name) in held_names))

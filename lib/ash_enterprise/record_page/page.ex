@@ -59,7 +59,17 @@ defmodule AshEnterprise.RecordPage.Page do
   @doc "The words every record's page shows, for `AshEnterprise.Explore.Labels.messages/0`."
   @spec labels() :: [String.t()]
   def labels,
-    do: [@details, @all_history, @hot_history, @sources_label, "When", "Act", "Change", "By"]
+    do: [
+      @details,
+      @all_history,
+      @hot_history,
+      @sources_label,
+      "External id",
+      "When",
+      "Act",
+      "Change",
+      "By"
+    ]
 
   @doc """
   What a page shows of a record of `resource`, whoever reads it: its attributes with one
@@ -175,8 +185,8 @@ defmodule AshEnterprise.RecordPage.Page do
             name: @sources,
             label: @sources_label,
             only: held_to,
-            # What the source knows the record by is what the row is.
-            also: [:external_id]
+            # Which source and what it knows the record by are what the row is.
+            also: [:source, :stream, :external_id]
           )}
        ],
        else: []
