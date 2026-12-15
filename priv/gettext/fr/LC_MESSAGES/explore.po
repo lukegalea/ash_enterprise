@@ -4298,6 +4298,11 @@ msgstr "Identifiant de la source"
 msgid "Source type"
 msgstr "Type de source"
 
+# review: machine claude-opus-5-5 2026-12-15
+#: AshEnterprise.RecordPage.Page
+msgid "Sources"
+msgstr "Sources"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict

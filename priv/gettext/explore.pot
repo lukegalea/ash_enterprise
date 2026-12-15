@@ -3591,6 +3591,10 @@ msgstr ""
 msgid "Source type"
 msgstr ""
 
+#: AshEnterprise.RecordPage.Page
+msgid "Sources"
+msgstr ""
+
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
 #: AshEnterprise.SystemOne.InductionCheckpoint
