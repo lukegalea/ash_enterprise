@@ -22,7 +22,7 @@ defmodule AshEnterprise.Provenance.Labels do
 
   @typedoc """
   What a label is read with: the reader, and the people already read. An explainer's
-  context (`AshEnterprise.Provenance.Explainer.ctx/0`) is one; a record's history passes one
+  context (`t:AshEnterprise.Provenance.Explainer.ctx/0`) is one; a record's history passes one
   of its own.
   """
   @type reader :: %{
