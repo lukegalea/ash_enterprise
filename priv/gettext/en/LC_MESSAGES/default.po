@@ -2585,9 +2585,9 @@ msgstr ""
 msgid "%{list}, the newest %{count}"
 msgstr ""
 
-#: lib/ash_enterprise/record_page/history.ex:206
-#: lib/ash_enterprise/record_page/history.ex:213
-#: lib/ash_enterprise/record_page/history.ex:214
+#: lib/ash_enterprise/record_page/history.ex:211
+#: lib/ash_enterprise/record_page/history.ex:218
+#: lib/ash_enterprise/record_page/history.ex:219
 #, elixir-autogen, elixir-format
 msgid "%{field} changed"
 msgstr ""
@@ -2607,7 +2607,7 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
-#: lib/ash_enterprise/record_page/history.ex:271
+#: lib/ash_enterprise/record_page/history.ex:278
 #, elixir-autogen, elixir-format, fuzzy
 msgid "No"
 msgstr ""
@@ -2627,17 +2627,17 @@ msgstr ""
 msgid "Removed"
 msgstr ""
 
-#: lib/ash_enterprise/record_page/history.ex:270
+#: lib/ash_enterprise/record_page/history.ex:277
 #, elixir-autogen, elixir-format
 msgid "Yes"
 msgstr ""
 
-#: lib/ash_enterprise/record_page/history.ex:215
+#: lib/ash_enterprise/record_page/history.ex:220
 #, elixir-autogen, elixir-format
 msgid "%{field}: %{new}"
 msgstr ""
 
-#: lib/ash_enterprise/record_page/history.ex:216
+#: lib/ash_enterprise/record_page/history.ex:221
 #, elixir-autogen, elixir-format
 msgid "%{field}: %{old} → %{new}"
 msgstr ""
