@@ -1465,37 +1465,37 @@ msgstr ""
 msgid "Which model each profile runs, what it may be used for, whether it is known to answer, and what it is restricted from."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/pinned_app_live.ex:292
+#: lib/ash_enterprise_web/live/pinned_app_live.ex:293
 #, elixir-autogen, elixir-format
 msgid "Data freshness unknown"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/pinned_app_live.ex:283
+#: lib/ash_enterprise_web/live/pinned_app_live.ex:284
 #, elixir-autogen, elixir-format
 msgid "Data read at %{time}"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/pinned_app_live.ex:287
+#: lib/ash_enterprise_web/live/pinned_app_live.ex:288
 #, elixir-autogen, elixir-format
 msgid "Data read at %{time}, over %{minutes} minutes ago"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/pinned_app_live.ex:271
+#: lib/ash_enterprise_web/live/pinned_app_live.ex:272
 #, elixir-autogen, elixir-format
 msgid "Definition invalid"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/pinned_app_live.ex:272
+#: lib/ash_enterprise_web/live/pinned_app_live.ex:273
 #, elixir-autogen, elixir-format
 msgid "Definition not checked yet"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/pinned_app_live.ex:270
+#: lib/ash_enterprise_web/live/pinned_app_live.ex:271
 #, elixir-autogen, elixir-format
 msgid "Definition valid"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/pinned_app_live.ex:220
+#: lib/ash_enterprise_web/live/pinned_app_live.ex:221
 #, elixir-autogen, elixir-format
 msgid "Read again"
 msgstr ""
@@ -2586,9 +2586,14 @@ msgstr ""
 msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
 msgstr ""
 
-#: lib/ash_enterprise/record_page/page.ex:181
+#: lib/ash_enterprise/record_page/page.ex:292
 #, elixir-autogen, elixir-format
 msgid "Open in %{page}"
+msgstr ""
+
+#: lib/ash_enterprise/record_page/page.ex:163
+#, elixir-autogen, elixir-format
+msgid "%{list}, the newest %{count}"
 msgstr ""
 
 #: lib/ash_enterprise/execution/missions/words.ex:68
@@ -2627,6 +2632,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "%{n} tokens out"
 msgstr ""
+
+#: lib/ash_enterprise/execution/missions/rows.ex:124
+#, elixir-autogen, elixir-format
+msgid "1 minute"
+msgid_plural "%{count} minutes"
+msgstr[0] ""
+msgstr[1] ""
 
 #: lib/ash_enterprise/execution/missions/rows.ex:122
 #, elixir-autogen, elixir-format
@@ -2900,10 +2912,3 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "You may not see the newest run of this mission, so nothing it came to is counted."
 msgstr ""
-
-#: lib/ash_enterprise/execution/missions/rows.ex:124
-#, elixir-autogen, elixir-format
-msgid "1 minute"
-msgid_plural "%{count} minutes"
-msgstr[0] ""
-msgstr[1] ""
