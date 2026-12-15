@@ -738,7 +738,13 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
             {AshEnterprise.Planning.Run, [:session_pid]},
             {AshEnterprise.Signatures.Completion, [:chain_head]},
             # By its constraint: the column takes a digest and no word.
-            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]}
+            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]},
+            # By their ending: a key of another system, a place in its pages.
+            {AshEnterprise.Canonical.CalendarEvent, [:external_uid]},
+            {AshEnterprise.Integration.Slack.ConversationCursor, [:page_cursor]},
+            {AshEnterprise.Integration.Gmail.SyncState, [:backfill_page_token]},
+            # Text no action writes, which the system fills in: the format's version and type.
+            {AshEnterprise.Automation.Occurrence, [:specversion, :datacontenttype]}
           ],
           name <- names do
         assert Ash.Resource.Info.public_attribute(resource, name)
