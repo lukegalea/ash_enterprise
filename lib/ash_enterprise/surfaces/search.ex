@@ -88,6 +88,8 @@ defmodule AshEnterprise.Surfaces.Search do
           key: key,
           resource: resource,
           fields: fields,
+          # What a hit is called: the name the type's own pages and links give it.
+          label: Columns.naming(resource),
           path: &"/app/r/#{key}/#{&1}",
           surface: surface
         }
