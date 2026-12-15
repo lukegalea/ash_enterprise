@@ -183,7 +183,7 @@ defmodule AshEnterprise.RecordPage.History do
           name not in @written,
           not match?(%Ash.ForbiddenField{}, Map.get(record, name)) do
         %{
-          keys: [name, :"encrypted_#{name}"],
+          keys: [Atom.to_string(name), "encrypted_#{name}"],
           label: Labels.field(name, locale),
           value: value(resource, name, locale)
         }
@@ -193,10 +193,9 @@ defmodule AshEnterprise.RecordPage.History do
       for %{type: :belongs_to, name: name, source_attribute: key, destination: type} <-
             Page.relationships(resource).one,
           not is_nil(RecordPage.key_for(type, actor)),
-          do: %{keys: [key], label: Labels.field(name, locale), value: nil}
+          do: %{keys: [Atom.to_string(key)], label: Labels.field(name, locale), value: nil}
 
-    for column <- of_its_own ++ links,
-        do: Map.update!(column, :keys, &Enum.map(&1, fn key -> to_string(key) end))
+    of_its_own ++ links
   end
 
   defp changes(event, before, columns) do
@@ -211,7 +210,7 @@ defmodule AshEnterprise.RecordPage.History do
     do: gettext("%{field} changed", field: label)
 
   defp change(%{keys: [key | _sealed], label: label, value: value}, event, {before, cut?}) do
-    new = event |> raw(key) |> value.()
+    new = event |> recorded(key) |> value.()
 
     case {new, before |> old(key, cut?) |> was(value)} do
       {same, same} -> nil
@@ -222,7 +221,7 @@ defmodule AshEnterprise.RecordPage.History do
     end
   end
 
-  defp was({:ok, raw}, value), do: value.(raw)
+  defp was({:ok, recorded}, value), do: value.(recorded)
   defp was(:unknown, _value), do: :unknown
 
   # What the last event to set it set it to. A create that found the record there may not
@@ -233,7 +232,7 @@ defmodule AshEnterprise.RecordPage.History do
     cond do
       not set?(event, key) -> old(older, key, cut?)
       event.action_type == :create and (older != [] or cut?) -> :unknown
-      true -> {:ok, raw(event, key)}
+      true -> {:ok, recorded(event, key)}
     end
   end
 
@@ -241,9 +240,9 @@ defmodule AshEnterprise.RecordPage.History do
   defp set?(event, key),
     do: is_map_key(event.changed_attributes || %{}, key) or is_map_key(event.data || %{}, key)
 
-  defp raw(event, key) do
+  defp recorded(event, key) do
     case event.changed_attributes || %{} do
-      %{^key => raw} -> raw
+      %{^key => value} -> value
       _otherwise -> (event.data || %{})[key]
     end
   end
@@ -262,8 +261,8 @@ defmodule AshEnterprise.RecordPage.History do
     end
   end
 
-  defp in_words(attribute, raw, {choices, context, locale}) do
-    case Ash.Type.cast_from_embedded(attribute.type, raw, attribute.constraints) do
+  defp in_words(attribute, recorded, {choices, context, locale}) do
+    case Ash.Type.cast_from_embedded(attribute.type, recorded, attribute.constraints) do
       {:ok, value} -> words(value, choices, context, locale)
       _unreadable -> :long
     end
