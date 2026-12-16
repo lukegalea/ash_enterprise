@@ -27,6 +27,12 @@ That is the entire LiveView. `use` options:
   answered and refreshed with the main one:
   `surfaces: [order_summary: [ui: MyApp.UI.OrderSummaryUI, context: &summary_context/2]]`
   (see "JS hook wiring" below for the containers).
+- `:read_errors` (optional, default `:raise`) — `:show` lets one table whose
+  read fails say so while the rest of the page stays. A refusal and an
+  invalid request still fail the page. A transport of your own passes it to
+  `build_surface/2`, `build_data_model/2` and `handle/3` alike, and must not
+  read `/records == []` as "there are none" without `/_read_failed`
+  (`AshA2ui.ReadErrors`).
 - `:pubsub` (optional) — enables live refresh:
   `pubsub: [module: MyApp.PubSub, topics: ["tickets:created", ...]]`.
   Topics are explicit configuration — list the topics your resource's
@@ -101,6 +107,15 @@ All injected callbacks (`mount/3`, `render/1`, `handle_event/3`,
 messages while `:pubsub` is configured, override `handle_info/2` —
 otherwise any message is treated as a data-change signal and coalesced into
 a debounced (150 ms) `AshA2ui.Info.build_data_model/2` refresh.
+
+A refresh leaves alone what a person holds: an open form and what is typed in
+it, its errors and choices, the dialog of a row action, a search not yet
+applied (`AshA2ui.Refresh`, ADR 0053). It sends one `updateDataModel` per
+path, never one at `/`. The record that is open is read again: when it is
+gone the form closes and says why, and when it changed the fields the person
+did not touch take the new values. A host that pushes refreshes from a
+transport of its own does the same with `AshA2ui.Refresh.messages/4`; a
+whole data model pushed at `/` starts the surface again, every form closed.
 
 ## Wire events (contract with the JS hook)
 
@@ -290,7 +305,7 @@ containers. For each surface under `:surfaces`:
   query and context state are kept apart from the main surface's (and never
   written to the URL). Anything else goes to the main UI as before;
 - a PubSub refresh rebuilds every surface's data model, each with its own
-  state, in one push.
+  state and what a person holds on it, in one push.
 
 Don't write a `handle_event("a2ui:message", ...)` of your own to route a
 second surface: list it under `:surfaces`. A host that overrides

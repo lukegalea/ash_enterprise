@@ -144,6 +144,10 @@ config :ash_enterprise, Oban,
          # seeded from the date, filing ADR 0079 proposals and nothing more.
          # A tenant-less tick fans out to `:induction_sleep_tenants`.
          {"37 3 * * *", AshEnterprise.Induction.SleepWorker, queue: :induction, max_attempts: 1},
+         # Better match rules from what stewards decided, filed as a proposal
+         # for a person (ADR 0047). One job per tenant with active rules.
+         {"52 3 * * *", AshEnterprise.Mdm.LearnMatchRulesWorker,
+          queue: :induction, max_attempts: 3},
          # One sync step per active linked account per vertical. The
          # scheduler only enqueues; each vertical's worker is unique per linked
          # account, so a tick that lands while a step is still queued, running
@@ -300,7 +304,10 @@ config :ash_compliance,
   read_scope: AshEnterprise.Compliance.ReadScope,
   # And whose rows an actor writes: their own organization's, never another's or a shared one.
   # Seeds, projectors and workers write with `authorize?: false`.
-  write_scope: AshEnterprise.Compliance.ReadScope
+  write_scope: AshEnterprise.Compliance.ReadScope,
+  # Who wrote a rule set, and that somebody else puts it into force, whoever calls
+  # `activate` and however. Seeds name their system actor.
+  authorship: AshEnterprise.Compliance.Authorship
 
 # The projector engine: one config for the repo it drains against, the PubSub
 # server wake-ups broadcast on, the event log it scans, and the projectors it
@@ -717,8 +724,12 @@ config :ash_enterprise, AshEnterprise.Flags.Catalogue,
       "The steward's Why: a button beside a golden record's name and email, and a match's score, that opens where the value came from (ADR 0078). Needs ont_why.",
     "ont_explore" =>
       "Explore at /app/explore: the types a person may read, and the records of each, found by the fields they may see.",
+    "ont_record_page" =>
+      "The record page at /app/r/<type>/<id>: one page for one record of any type a person may read. Off, the address opens the record on its own surface.",
     "ont_proposals" =>
-      "The proposals on /app/approvals: what waits for a person's decision across the places that hold proposals, as one list to read. Each is decided on its own page."
+      "The proposals on /app/approvals: what waits for a person's decision across the places that hold proposals, as one list to read. Each is decided on its own page.",
+    "ont_missions" =>
+      "The missions at /app/missions: the agent work a person may read, where each stands, what its criteria came to and what waits for a person. To read only."
   }
 
 # ADR 0026 as amended: a model outside the zone is a sub-processor, called only for a

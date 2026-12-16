@@ -113,6 +113,11 @@ MFA. The hash on a finding must be traceable to an active `PolicyBundle` row
    with no actor is refused, so seeds and jobs pass `authorize?: false`. Without
    it, check the organization before you call a write for an actor, and never
    leave `organization_id` out of a tenant's row, which shares it with all.
+   `authorship:` (an `AshCompliance.Authorship`) has `activate` refused to
+   everybody who wrote the revision, `authorize?: false` or not: pass
+   `based_on_id` when you draft from another revision, give seeds and jobs an
+   actor the module answers `:system` for, and show
+   `AshCompliance.Authorship.refusal/2` before the button.
    `ApprovalAttempt` and `PolicyOverride` stand as an approval on record, so
    they refuse every write from an actor. Write them through
    `Processes.Approval`/`Processes.Gate`, or from your own authorized action
@@ -260,6 +265,20 @@ control whose answer it compared, with a `kind`:
   its evaluations `:unreproducible`. State a cap on what you read.
 - **Compare bundles with `rules_hash/1`.** `content_hash` covers the manifest
   revision too, so the same rules compiled at two moments can differ in it.
+- **The order of a compile is stated, not the database's.** Rule sets go by layer,
+  then shared before own, then name; overrides by approval. Two sets of one layer that
+  declare the same rule are settled by name, so give the rule one home instead. A
+  `ContributionSource` of your own sorts what it reads.
+- **Nothing is left to the order.** Two active sets of one layer that declare one
+  rule differently, and two active revisions of one shared set, are refused by
+  `compile/1`, naming the rule and the sets, as two sets that disagree about a fact
+  are. `AshCompliance.Compiler.warnings/1` (the options of `compile/1`, so a trial
+  passes `candidate:`) lists them before that, and the `warnings` calculation of a
+  `PolicyBundle` (or `AshCompliance.Compiler.bundle_warnings/1`) names those of a
+  bundle compiled before the refusal (`AshCompliance.Compiler.Warnings`). Sets that
+  declare the rule alike, and a stricter layer replacing it, are not refused.
+  Activating the next revision of a shared set retires the one in force, as for an
+  organization's own.
 
 ## Agent integration
 

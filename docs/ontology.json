@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:87fc1617d6a382082d35eb9fe003615abc0183350594756be4a185fcce2d2b6f",
-  "digest": "sha256:7396079a05bd8fc49d123edcaccc533fc62359c7467c24b40273edfd4d248384",
+  "manifest_digest": "sha256:edb063400a620bfd15d7aedd5d76f6fec207fa849f50ecf184028bd9e42b4ee8",
+  "digest": "sha256:bb348b4d79c53d4890d7d93236179f70be92336f795174910b1ee2f317d5d9e7",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6400,6 +6400,12 @@
           ]
         },
         {
+          "name": "renew_lease",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "request",
           "action_type": "create",
           "primary": false,
@@ -6495,6 +6501,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "count_run",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "define",
           "action_type": "create",
           "primary": false,
@@ -6526,6 +6538,57 @@
           "destination": "AshEnterprise.Execution.AgentVersion"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionCriterion",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionEvent",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionReading",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Execution.ReleaseManifest",
@@ -8914,6 +8977,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "rescore",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "review_queue",
           "action_type": "read",
           "primary": false,
@@ -9012,6 +9081,12 @@
           "action_type": "create",
           "primary": false,
           "consequence": "mutation"
+        },
+        {
+          "name": "in_force",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
         },
         {
           "name": "read",

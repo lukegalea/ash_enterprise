@@ -397,7 +397,7 @@ defmodule AshEnterprise.MixProject do
       # bump.
       {:ash_operations,
        github: "lukegalea/ash_operations",
-       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
        override: true},
       # GitHub's declared operations pack: the REST API's OpenAPI document vendored and
       # pinned by sha-256, the provider's transport and the `AshOperationsGithub.Api`
@@ -456,12 +456,16 @@ defmodule AshEnterprise.MixProject do
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Pinned by ref — publish to Hex, then bump. The ref is the merge of
-      # lukegalea/ash_compliance#67: `AshCompliance.RuleSet.Trial`, which
-      # `AshEnterprise.Compliance.RuleTrial` runs. `AshCompliance.ReadScope` asks
-      # `AshEnterprise.Compliance.ReadScope` whose rows a read gets.
+      # lukegalea/ash_compliance#72: a compile that would leave a rule to the order of
+      # the rule sets is refused, and a shared set's next revision retires the one in
+      # force. Since #71 the bundle page shows those cases and
+      # `AshEnterprise.Compliance.RuleTrial` stores them. Since #69 the same rules always get the same hash, which a trial compares. `AshCompliance.Authorship` asks
+      # `AshEnterprise.Compliance.Authorship` who wrote a rule set and who puts it into
+      # force, and `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
+      # whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "f8ea3ee516973207fa6aba94b2bb79d6e7fd7329",
+       ref: "1cec68700e68fe7f37b399a9913616bd2a616ead",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
@@ -556,7 +560,7 @@ defmodule AshEnterprise.MixProject do
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "911659b8ff1e9fd692756f86f6e04275b48a7fe3",
+       ref: "32e30916b426307a302c3c2cb892b5ac3d0c6c82",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------

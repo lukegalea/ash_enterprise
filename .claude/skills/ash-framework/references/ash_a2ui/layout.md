@@ -27,8 +27,9 @@ topics for the full contracts.
   at the position of its first member in the form's field order. Order the
   form's `fields` list (or `field ... order`) accordingly — don't expect
   groups to render in group-declaration order.
-- Don't reach for `columns 3+` casually: the basic catalog cannot wrap, so
-  wide grids stay wide on narrow clients.
+- Don't reach for `columns 3+` casually: a Row of the basic catalog cannot
+  say that it wraps. The catalogs shipped here go on in another line only
+  where a Row does not fit; another renderer may stay wide.
 
 ## Wizard steps
 
@@ -335,6 +336,14 @@ topics for the full contracts.
   byte-identical to the pre-layout encoder when undeclared, so adding one
   never breaks existing renderers.
 
+- Admin catalog 3.87: a field that most records leave empty is left out of
+  the row where it is empty, with its caption, when the table lists it in
+  `hide_empty`: `hide_empty [:cancelled_by]`. A card or a list row then has
+  no "Cancelled by: —"; a table's cell stays blank. A reason the row gives
+  (`empty_text {:calc, name}`) is still drawn, and so is a field with a
+  mark. Not the layout's `title`, and not with `display :board`,
+  `:calendar`, `:timeline` or `:matrix`.
+
 ## List rows (`display :rows`)
 
 - A record page's related lines (an order's items and prices, its
@@ -393,7 +402,8 @@ topics for the full contracts.
   `footer_note :field` on the table (a field of its context record, read
   like a `section_note`), with an optional `footer_link href: "#history",
   label: "All versions"`. Admin catalog only: the dataGrid's `footerNote`
-  and `footerLink`.
+  and `footerLink`, or a Row of Texts under a table that is no dataGrid (one
+  with `bulk_actions`).
 - `group_subtitle` and `group_icon` need a `group_by`; both fields must be
   the table's and drop out of the default `meta`. Admin catalog 1.14: their
   columns carry `"placement": "group" | "groupSubtitle"` and the dataGrid
@@ -616,8 +626,9 @@ end
 
 - The marks are `:proposed` (a suggestion), `:observed` (a source recorded it,
   nobody has accepted it), `:admitted` (accepted), `:authorized` (a grant, or
-  an effect that may run), `:unknown` and `:stale` (was accepted, and
-  something it rests on has changed). A calculation returns one as an atom or
+  an effect that may run), `:unknown`, `:conflicting` (its sources disagree,
+  and nobody has settled it) and `:stale` (was accepted, and something it
+  rests on has changed). A calculation returns one as an atom or
   as text. See `AshA2ui.Mark`.
 - It **fails towards `:unknown`**, and nothing needs to be written for that: a
   record with no mark or another word, a mark or a value the reader may not
@@ -631,15 +642,21 @@ end
   alert, a cell edited in its row, a value
   folded by a `column`, or a group's header: that does not compile.
 - `mark :authorized` compiles only on a resource that declares `effects`.
+- A calculation returns `:none` (3.77) for a value that needs no mark, such as
+  the rows of a list that are not stale. It is drawn without one. `nil` is not
+  `:none`.
 
 Do not:
 
+- ❌ Return `:none` because nothing is known, or for an error. That is `nil`.
 - ❌ Return `:admitted` from a calculation as its default, or for an error.
   Return `nil`.
 - ❌ Use `:observed` for "probably right", or count observed values with the
   admitted ones. A source recorded them, and that is all.
 - ❌ Compute a mark from a related record's hidden field. Give the mark a field
   policy of its own if its readers may know it.
+- ❌ Return `:unknown` for a value whose sources disagree, or `:conflicting` for
+  one nobody checked. The first needs a decision, the second a look.
 - ❌ Say a mark in a badge or a tone instead. Those carry the domain's words.
 
 ### What the evidence for it comes to: `evidence`
@@ -654,12 +671,64 @@ end
   evidence. Both on one value do not compile. Admin catalog 3.63.
 - The state decides the mark: `:observed` is observed, `:inferred` and
   `:submitted` proposed, `:accepted` and `:established` admitted, `:unverified`
-  and `:conflicting` unknown, `:stale` stale. See `AshA2ui.Evidence`.
+  unknown, `:conflicting` conflicting, `:stale` stale. See `AshA2ui.Evidence`.
 - It fails towards `:unknown` exactly as a mark does. `:unverified` is a
   finding ("we looked, and it does not establish the claim"), so return `nil`,
   not `:unverified`, when nothing is known.
+- `:none` draws the record's value without a mark, as the calculation of a `mark` does,
+  for the rows of a list that need none. It has to be said: `nil` is unknown.
+- ❌ Return `:none` because there is no evidence. That is `nil`.
 - ❌ Return `:accepted` because an item exists. An item nobody reviewed is
   `:submitted`.
+
+### A yes or a no, and a word of your own: `sign` and `mark_words`
+
+```elixir
+field :dated do
+  sign :yes_no                        # a boolean: a tick or a cross, with its word
+end
+
+field :decided_by do
+  sign {:calc, :confirmed}            # a value that tells of a yes or a no
+  mark {:calc, :decided_by_mark}
+  mark_words admitted: [yes: "Confirmed", no: "Rejected"], proposed: "Rule"
+end
+```
+
+- `name` in `{:calc, name}` is a public boolean of the same record. `nil`, and one
+  the reader may not see, is "Not known" and never a no. Admin catalog 3.76. See
+  `AshA2ui.Sign`.
+- `mark_words` are by mark, or by state where the field has `evidence`. A pair
+  needs a `sign`. Literal text, translated in the metadata domain.
+- A word stands alone over an admitted or authorized value only. Elsewhere it
+  follows the mark's: "Proposed: Rule". So write what is left to say ("Rule"), and
+  not "Proposed by rule".
+- A title of a `row_layout` that needs either declares its `mark` on the `field`.
+- `mark_place :beside` in a `row_layout` (admin catalog 3.81) draws the title's mark
+  beside it, as its sign, with the word as its name and its tooltip. Use it where a
+  mark is the exception in a list. Where most rows have one, keep the words.
+- A field with a `sign` is not edited in its place.
+- ❌ Turn a yes or a no into text to show it in words. Keep the boolean, and give
+  it a `sign`.
+- ❌ Give a mark the word of another one. What the library recognises does not
+  compile, and the rest misleads your readers.
+
+### A value that does not apply: `empty_text {:calc, name}`
+
+```elixir
+field :visited_at do
+  empty_text {:calc, :why_no_visit}   # "Does not apply", or nil where it is missing
+end
+```
+
+- `empty_text "Not stated"` says the same of every record. With `{:calc, name}` each
+  record says it, through a public text of its own. Admin catalog 3.82: on cards, in
+  rows and in table cells; basic: a blank.
+- Return `nil` where you do not know why there is no value. It is then drawn as
+  missing: a dash in a table, a blank on a card.
+- The words are not translated by the library. Return them in the reader's language.
+- ❌ Write "Does not apply" into the field itself. A filter, a sort and an export
+  would take it for a value.
 
 ### How much: `assurance` and `disagreement`
 
@@ -678,8 +747,44 @@ end
   reader may not see are drawn as not known. `0` says "none of the five" and
   `0.0` "the sources agree".
 - They do not change the mark.
+- `gauges :foot` in a `row_layout` (3.77) draws those of the title at the foot of
+  the row or card, as wide as it is, so that rows can be compared.
+- `assurance_steps ["Read", "Parsed", "Property", "Proved", "Signed"]` on the field
+  names the five steps, in order: "3 of 5: Property". Exactly five, or none. The
+  `assurance` is then the field's, also where it is the title of a `row_layout`.
+- `disagreement_empty_text {:calc, :why_no_split}` and `assurance_empty_text` say why a
+  record has no number, through a public text of its own: "Disagreement: not known. No
+  candidates yet". "Not known" stays, so write only the reason, in the reader's language.
+  `nil` for no reason. On the `field` that declares the number, also where it is the title
+  of a `row_layout`. It is not given for a number that is there, or may not be seen.
 - ❌ Scale a percentage or a count of your own into `assurance`. It is five
   steps that the value passes in order.
+
+### What each source says: `claims`
+
+```elixir
+field :rent do
+  evidence {:calc, :rent_evidence}    # or mark {:calc, :name}
+  claims {:calc, :rent_claims}        # [%{value:, source:, at:} | :withheld]
+end
+```
+
+- Drawn in the place of the value while its evidence, or its mark, is `:conflicting`,
+  and not at all in any other state. The record's own value is not sent then, in
+  either catalog. Admin catalog 3.71: the count inside the mark, and each claim under
+  it; a table has the count; basic: the words. See `AshA2ui.Claims`.
+- Return `:withheld` for each claim that the reader may not read. A policy that filters
+  it away leaves nothing to count, so the calculation compares with how many there are
+  (`authorize?: false`, ids only). The moduledoc has one that does.
+- The list is in the order to show. No claim is drawn as the likely one.
+- Not on a field that is edited in its place, has a badge, a link, `steps`, `pairs` or a
+  `meter`, nor as the title or the badge of a `row_layout` or the cell of a `:matrix`:
+  it does not compile. Settle a conflict with an action.
+- A form edits the stored value, and a CSV export has it, as without `claims`.
+- ❌ Leave a claim out because the reader may not read it. They would take the rest for
+  all there is.
+- ❌ Put the claim you trust first, or write "likely" in its source. Settle the value
+  with an action, and return another state.
 
 ### A number against its limit: `meter`
 
@@ -968,6 +1073,7 @@ end
   page_header do
     context :order
     title :name
+    eyebrow "Order"              # the kind of record, small, over the title
     crumb "Orders", href: "/orders", page: :back, live: :navigate   # /page/back replaces href
 
     tag :status_text do
@@ -1013,8 +1119,12 @@ end
   value, translated by the host); the tag's `tone` is a field holding one
   of the tone names. An empty value hides its item.
 - A `header_action` with `run` is offered while its `visible` field is
-  `true` and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
-  record carries the result at `_header_action_<name>`. Choosing it sends
+  `true`, the `visible_when` of the `action` it runs holds on the record,
+  and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
+  record carries the result at `_header_action_<name>`. `visible_when` is
+  the way to say it in a composed surface, whose spec names no field of
+  the host's: the host's `action` entity says it once for the row, the
+  header and the pinned acts. Choosing it sends
   the `page_action` ashAction, which re-reads the record through the
   context, re-checks both and runs the action as the person, then re-sends
   `/detail/<context>`. A host that reloads its page afterwards catches that
@@ -1348,6 +1458,21 @@ end
   end
   ```
 
+- A list where every row says "Open" reads as a column of buttons. Catalog 3.77
+  has two quieter forms, and a press on the row does the same in each:
+
+  ```elixir
+  primary_action do
+    label "Show its history"    # the button's name in every form
+    icon :chevron_right
+    icon_position :only         # the icon alone
+    shown :on_focus             # or: seen only while it has the focus
+  end
+  ```
+
+- ❌ Give an icon alone to an act that is not "open this row". Nobody can tell
+  from an arrow that something is approved.
+
 ## Row link (admin dataGrid)
 
 - `row_link` on a `:table` draws a quiet secondary link in each row, before
@@ -1566,7 +1691,10 @@ end
   `date_field` (a public date or datetime attribute). Without a declared or
   requested sort it reads oldest first. Rows carry `_timeline_at` and
   `_timeline_when` (both `""` with no value) and each basic row leads with a
-  caption bound to `_timeline_when`. No `sections`.
+  caption bound to `_timeline_when`. On an admin surface the caption is
+  bound to `_timeline_at` and, like the row's datetime fields, says
+  `format: "datetime"` in its `ash_a2ui` metadata, so the renderer writes
+  it in the reader's language and time zone. No `sections`.
 - A matrix is a `:table` laid out as a grid: `display :matrix` with
   distinct `row_field`, `column_field` and `cell_field` attributes. The
   server serves the grid at `/_matrix_<table>`; a cell with no value is
@@ -1605,7 +1733,11 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
 - A boolean cell: `cell_sign :yes_no` draws a tick or a cross, with "Yes" or "No"
   as its name and tooltip (admin catalog 3.68; basic: the word). It is what the
   value is, and goes with a `cell_mark`, a `cell_evidence` or neither. A missing
-  value is `:unknown`, never a no.
+  value is `:unknown`, never a no. `cell_sign_words yes: "Holds", no: "Does not hold"`
+  gives both words of your own, with the same meaning in every cell.
+- `hide_label true` on the `field` that is the `row_field` leaves the heading in the
+  corner undrawn, where it is plain what the rows are. A screen reader still reads it.
+  Admin catalog 3.83; basic, and a matrix with nothing beside its cells: drawn.
 - ❌ Return evidence `:accepted` for a "yes" to get a tick, or any mark for a
   "no". They say how the value is known. Declare `cell_sign`.
 - ❌ Put two things in one cell and expect the matrix to choose. Filter the
@@ -1617,6 +1749,11 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
 
 - ❌ Expecting a real grid/wrap — "columns" is server-side chunking into
   Rows of equal-weight Columns.
+- ❌ Writing CSS that wraps `ash-a2ui-row`, for the buttons of a card that run
+  off a phone. A Row that does not fit on its line with its words and the
+  labels of its buttons whole goes on in another by itself, also in a column of
+  a split view, and one that fits keeps its line. `flex-wrap: wrap` on every Row
+  also breaks the ones that fit because a text in them takes two lines.
 - ❌ Styling through the DSL — spacing, colors, and card chrome belong to
   the renderer/theme, not the payload.
 - ❌ Duplicating a field across `title`/`badge`/`meta` or across groups.
@@ -1673,3 +1810,59 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
   yourself.
 - An `AshA2ui.Dynamic` spec takes `"layout": {"name", "columns": [...]}`
   under the same rules.
+
+## The shape of a page (`page_flow`, `purpose`)
+
+- Decide which of two pages it is. One that is **read and decided on** scrolls; one that is **watched** fits its
+  window (admin catalog 3.72):
+
+  ```elixir
+  a2ui do
+    page_flow :page   # or :fit
+
+    layout :review do
+      column :record, weight: 2, expanded: true, purpose: :evidence, components: [:pair]
+      column :decision, weight: 1, purpose: :act, components: [:verdict]
+    end
+  end
+  ```
+
+- `:page`: nothing in the page has a scrollbar of its own from top to bottom, so do not give a component a height
+  in it. `:fit`: the columns scroll. In a window too small to be divided it scrolls as `:page` does, so do not
+  declare a second surface for a phone.
+- Without `page_flow` the page scrolls and each component keeps its own height. Not with a `document_pane`; no
+  `section_nav` with `:fit`. It is not `flow_progress`, which is the place of the surface in a flow of pages.
+- `purpose` on a column says what it is for: `:act` (where the reader decides), `:evidence` (what they decide it
+  by) or `:watch` (what they keep an eye on). It changes nothing until a theme sets
+  `--ash-admin-pane-<purpose>-ground`, `-padding`, `-edge` or `-edge-color`. Never say by it what the words do
+  not.
+- The acts of a long page stay in view with `pinned_acts` (admin catalog 3.73):
+
+  ```elixir
+  pinned_acts do
+    context :invoice
+    label :number                 # names the record for the reader: never an id
+    none "No invoice is chosen."
+
+    act :send_back do
+      run :send_back
+    end
+
+    act :approve do
+      run :approve
+      visible :awaiting_approval?
+      variant :primary
+    end
+  end
+  ```
+
+  An `act` takes what a `header_action` takes: `run` (an update action) or `href` (a field), with `visible`, `label`,
+  `variant` and `title`. Put an act in the header or in the bar, not in both. Do not build a bar of your own over the
+  page: this one covers neither the last row nor the control that has the focus.
+- One job for each control. Two buttons that do the same are one too many, and a button that does two things is
+  two.
+- Say a fact once. A title does not repeat the navigation, and a line under it does not repeat the title.
+- A label is the reader's word for the thing. No line of small words over a title, no numbers for panels, no
+  names of components, and nothing about how the page was built.
+- A banner is for an exception. What is always true of a page belongs in its `description`.
+- A figure shows what the text does not. Leave out one that repeats a number beside it.

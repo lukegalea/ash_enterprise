@@ -585,6 +585,14 @@
         {
           "term": "golden record",
           "definition": "The survived, merged record the operational store reads; merges are non-destructive."
+        },
+        {
+          "term": "match rule set",
+          "definition": "A tenant's versioned matching rules, as data. A person activates each version; a learned one merges on its own only once a band table is certified for its content hash."
+        },
+        {
+          "term": "match rule proposal",
+          "definition": "Rules learned from steward verdicts and measured on verdicts held out, filed nightly for a person to activate or reject."
         }
       ],
       "edges": [
@@ -907,7 +915,7 @@
         },
         {
           "term": "rule trial",
-          "definition": "What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it."
+          "definition": "What a draft rule set would change, measured against the recorded evaluations; each flip is acknowledged by a person before the draft goes into force through it, put there by somebody who did not write it."
         }
       ],
       "edges": []
@@ -1107,7 +1115,8 @@
       "mission": "Identity resolution and the governed-invocation lease/job handoff every consequential act runs through.",
       "packages": [],
       "adrs": [
-        55
+        55,
+        89
       ],
       "terms": [
         {
@@ -1133,6 +1142,10 @@
         {
           "term": "comment",
           "definition": "What a person says about a step of a run or a declaration. Append-only, and read by nothing that runs."
+        },
+        {
+          "term": "mission",
+          "definition": "Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met."
         }
       ],
       "edges": []
@@ -1431,6 +1444,10 @@
         {
           "term": "saved set",
           "definition": "An exploration a person kept: its question (dynamic) or the records it found (static). Whoever opens it reads the records as themselves, so sharing it shares nothing it found."
+        },
+        {
+          "term": "record page",
+          "definition": "One page for one record of any type, composed for its reader (AshEnterprise.RecordPage): its values, the records it belongs to and those that belong to it, and what the reader may do to it."
         }
       ],
       "edges": []

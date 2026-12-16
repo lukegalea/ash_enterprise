@@ -48,7 +48,7 @@ defmodule AshEnterprise.Surfaces do
 
   ## Topics are derived, never spelled
 
-  `topics/1` reads a surface's PubSub topics off its resource's `pub_sub`
+  `topics/2` reads a surface's PubSub topics off its resource's `pub_sub`
   publications, so a live surface's subscription has one declaration. A
   resource that publishes nothing yields `[]` and the surface is simply not
   live.
@@ -616,8 +616,11 @@ defmodule AshEnterprise.Surfaces do
       context: :delivery,
       door: :operator
     },
+    # What is sent out, and where to, is set up as the platform is: `layer` says so, for these
+    # two only. What providers send (`:deliveries`, above) stays with the records it brings in.
     %Surface{
       key: :webhook_endpoints,
+      layer: :platform,
       audience: [:operator],
       searchable: [:url],
       label: dgettext_noop("default", "Webhook endpoints"),
@@ -641,6 +644,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :webhook_deliveries,
+      layer: :platform,
       audience: [:operator],
       searchable: [:subject_id],
       label: dgettext_noop("default", "Outbound deliveries"),
@@ -743,6 +747,28 @@ defmodule AshEnterprise.Surfaces do
     },
 
     # --- Processes ----------------------------------------------------------
+    # Behind the `ont_missions` flag: without it the address answers 404. One LiveView, for the
+    # list and for one mission (`/app/missions/:id`).
+    %Surface{
+      key: :missions,
+      audience: [:member, :reviewer],
+      label: dgettext_noop("default", "Missions"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Agent work with a goal a person approved: where each stands, what its criteria came to and what waits for a person."
+        ),
+      group: :processes,
+      order: 15,
+      icon: "hero-flag",
+      path: "/app/missions",
+      live: AshEnterpriseWeb.MissionsLive,
+      renderer: :specialist,
+      ui: A2ui.MissionsUI,
+      resource: AshEnterprise.Execution.MissionReading,
+      flag: "ont_missions",
+      when_closed: :no_route
+    },
     %Surface{
       key: :tasks,
       audience: [:member, :reviewer],
@@ -810,6 +836,7 @@ defmodule AshEnterprise.Surfaces do
     # opens in detail here.
     %Surface{
       key: :why,
+      layer: :knowledge,
       audience: [:reviewer, :operator],
       label: dgettext_noop("default", "Where a value came from"),
       blurb:
@@ -835,6 +862,7 @@ defmodule AshEnterprise.Surfaces do
     # UI resolves over the resource it names.
     %Surface{
       key: :ontology,
+      layer: :experience,
       audience: [:builder],
       resource: AshOntology.Type,
       label: dgettext_noop("default", "Model map"),
@@ -970,6 +998,7 @@ defmodule AshEnterprise.Surfaces do
     # its live_session and this entry.
     %Surface{
       key: :artifacts,
+      layer: :experience,
       audience: [:builder, :reviewer],
       label: dgettext_noop("default", "Artifacts"),
       blurb:
@@ -1017,6 +1046,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :paper_table_review,
+      layer: :experience,
       audience: [:reviewer],
       label: dgettext_noop("default", "Clause tables"),
       blurb:
@@ -1035,6 +1065,7 @@ defmodule AshEnterprise.Surfaces do
     # --- Compliance (ADR 0035) -----------------------------------------------
     %Surface{
       key: :findings,
+      layer: :decision,
       audience: [:reviewer],
       label: dgettext_noop("default", "Findings"),
       blurb: dgettext_noop("default", "Who is breaching which control, and why."),
@@ -1049,6 +1080,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :evaluations,
+      layer: :decision,
       audience: [:reviewer],
       label: dgettext_noop("default", "Evaluations"),
       blurb:
@@ -1067,6 +1099,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :rule_sets,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Rule sets"),
       blurb:
@@ -1082,6 +1115,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :bundles,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Policy bundles"),
       blurb:
@@ -1097,6 +1131,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :catalogs,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Catalogs"),
       blurb:
@@ -1113,6 +1148,7 @@ defmodule AshEnterprise.Surfaces do
     },
     %Surface{
       key: :profiles,
+      layer: :decision,
       audience: [:builder],
       label: dgettext_noop("default", "Profiles"),
       blurb:
@@ -1194,6 +1230,7 @@ defmodule AshEnterprise.Surfaces do
     # --- Projections -----------------------------------------------------------
     %Surface{
       key: :directory,
+      layer: :canonical,
       audience: [:member],
       label: dgettext_noop("default", "Directory"),
       blurb:
@@ -1457,10 +1494,10 @@ defmodule AshEnterprise.Surfaces do
       blurb:
         dgettext_noop(
           "default",
-          "Match-rule weights learned from steward verdicts, replayed over them, for a person to activate."
+          "Better match rules learned from steward verdicts, replayed over them, for a person to activate."
         ),
       description:
-        "Proposed match rules (ADR 0047): new rule weights learned from what stewards " <>
+        "Proposed match rules (ADR 0047): better rules learned from what stewards " <>
           "confirmed and rejected, each replayed over those verdicts beside the active rules. " <>
           "Only a person activates one; nothing changes matching before that.",
       group: :mdm,
@@ -1471,6 +1508,28 @@ defmodule AshEnterprise.Surfaces do
       resource: AshEnterprise.Mdm.MatchRuleProposal,
       context: :proposal,
       acp: %{command: "match rules", aliases: ["match rule proposals"]}
+    },
+    %Surface{
+      key: :mdm_active_rules,
+      audience: [:builder],
+      label: dgettext_noop("default", "Match rules in force"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "What makes two records the same, rule by rule, in plain sentences."
+        ),
+      description:
+        "The match rule sets in force (ADR 0054), one per kind of record, each rule said in " <>
+          "a sentence computed from the rule itself. Read-only: rules change through a " <>
+          "proposal a person activates.",
+      group: :mdm,
+      order: 36,
+      icon: "hero-scale",
+      path: "/app/mdm/active-match-rules",
+      ui: A2ui.MdmActiveRulesUI,
+      resource: AshEnterprise.Mdm.MatchRuleSet,
+      context: :rule_set,
+      acp: %{command: "active match rules", aliases: ["match rules in force"]}
     },
     %Surface{
       key: :mdm_batches,
@@ -1916,13 +1975,12 @@ defmodule AshEnterprise.Surfaces do
 
   @doc """
   The groups with the surfaces `actor` may open, empty groups dropped:
-  `[%{key, label, menu, blurb, surfaces: [Surface.t()]}]`. `surfaces` picks
-  which: `visible/1` (doors only, what the nav lists) by default, or
-  `openable/1`.
+  `[%{key, label, menu, blurb, surfaces: [Surface.t()]}]`, what the nav lists
+  (`visible/1`). The launcher groups by layer: `AshEnterprise.Surfaces.Layers`.
   """
-  @spec grouped(term(), (term() -> [Surface.t()])) :: [map()]
-  def grouped(actor, surfaces \\ &visible/1) do
-    visible = surfaces.(actor)
+  @spec grouped(term()) :: [map()]
+  def grouped(actor) do
+    visible = visible(actor)
 
     @groups
     |> Enum.map(fn group ->
@@ -2108,16 +2166,23 @@ defmodule AshEnterprise.Surfaces do
   # -- live surfaces --------------------------------------------------------------
 
   @doc """
-  The Phoenix.PubSub topics a surface (or UI module) should subscribe to,
-  read off its resource's `Ash.Notifier.PubSub` publications. `[]` when the
-  resource publishes nothing.
-  """
-  @spec topics(Surface.t() | module() | nil) :: [String.t()]
-  def topics(%Surface{ui: nil}), do: []
-  def topics(%Surface{ui: ui}), do: topics(ui)
-  def topics(nil), do: []
+  The Phoenix.PubSub topics a surface (or UI module) should subscribe to for a
+  viewer in `tenant`, read off its resource's `Ash.Notifier.PubSub`
+  publications. `[]` when the resource publishes nothing.
 
-  def topics(module) when is_atom(module) do
+  A publication whose topic is `[[nil, :organization_id], "updated"]` sends each
+  change twice: on its organization's topic (`"tasks:<organization>:updated"`)
+  and on the shared one (`"tasks:updated"`). A viewer with a tenant hears the
+  first, so another organization's write does not refresh their page. A viewer
+  with none reads every organization's rows and hears the second. A topic that
+  names no organization is shared, whoever asks.
+  """
+  @spec topics(Surface.t() | module() | nil, Ash.UUID.t() | nil) :: [String.t()]
+  def topics(%Surface{ui: nil}, _tenant), do: []
+  def topics(%Surface{ui: ui}, tenant), do: topics(ui, tenant)
+  def topics(nil, _tenant), do: []
+
+  def topics(module, tenant) when is_atom(module) do
     resource =
       if Spark.Dsl.is?(module, Ash.Resource), do: module, else: AshA2ui.Info.resource!(module)
 
@@ -2126,9 +2191,7 @@ defmodule AshEnterprise.Surfaces do
 
       resource
       |> Ash.Notifier.PubSub.Info.publications()
-      |> Enum.flat_map(fn publication ->
-        publication.topic |> List.wrap() |> Enum.map(&topic_string(prefix, &1))
-      end)
+      |> Enum.map(&topic_string(prefix, List.wrap(&1.topic), tenant))
       |> Enum.reject(&is_nil/1)
       |> Enum.uniq()
     else
@@ -2136,17 +2199,32 @@ defmodule AshEnterprise.Surfaces do
     end
   end
 
-  # A segment carrying an interpolated field (`[:id, "updated"]`) cannot be
-  # subscribed to without knowing the value, so it is skipped rather than
-  # subscribed to under a wrong name.
-  defp topic_string(prefix, segment) when is_binary(segment),
-    do: if(prefix, do: "#{prefix}:#{segment}", else: segment)
+  # A topic carrying any other field (`[:id, "updated"]`) cannot be subscribed to
+  # without knowing the value, so it is skipped rather than subscribed to under a
+  # wrong name.
+  defp topic_string(prefix, segments, tenant) do
+    segments =
+      Enum.map([prefix | segments], fn
+        [nil, :organization_id] -> tenant
+        segment -> segment
+      end)
 
-  defp topic_string(_prefix, _segment), do: nil
+    if Enum.all?(segments, &(is_nil(&1) or is_binary(&1))),
+      do: segments |> Enum.reject(&is_nil/1) |> Enum.join(":")
+  end
+
+  @doc """
+  An `AshA2ui.LiveRenderer` config that listens for the changes of its surface a
+  viewer in `tenant` should see. A page's config is the same for everyone, so its
+  `mount/3` asks for this one, which subscribes.
+  """
+  @spec listen(map(), Ash.UUID.t() | nil) :: map()
+  def listen(%{ui: ui, pubsub: %{} = pubsub} = config, tenant),
+    do: %{config | pubsub: %{pubsub | topics: topics(ui, tenant)}}
 
   @doc "Whether a surface refreshes itself when its rows change."
   @spec live?(Surface.t() | module()) :: boolean()
-  def live?(surface), do: topics(surface) != []
+  def live?(surface), do: topics(surface, nil) != []
 
   @doc """
   The `AshA2ui.LiveRenderer` config for hosting `surface` at runtime (the
@@ -2159,7 +2237,7 @@ defmodule AshEnterprise.Surfaces do
       actor_fn: fn _socket -> opts[:actor] end,
       tenant_fn: fn _socket -> opts[:tenant] end,
       pubsub:
-        case topics(surface) do
+        case topics(surface, opts[:tenant]) do
           [] -> nil
           topics -> [module: AshEnterprise.PubSub, topics: topics]
         end

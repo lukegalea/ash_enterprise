@@ -23,7 +23,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   # The addresses the generated pages are served at. They must keep working.
   @thin_paths ~w(
     /app/users /app/teams /app/roles /app/business-units
-    /app/mdm /app/mdm/mappings /app/mdm/match-rules /app/mdm/batches
+    /app/mdm /app/mdm/mappings /app/mdm/match-rules /app/mdm/active-match-rules /app/mdm/batches
     /app/judgments /app/judgments/band-tables /app/judgments/certifications
     /app/judgments/calibration /app/judgments/facts /app/judgments/question-proposals
     /app/tasks /app/acknowledgements /app/reviews/stalled /app/credentialing
@@ -39,8 +39,11 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     today calendar inbox slack people action_items approvals accounts erasure
     lineage audit flight brief_flight steward_flight directory mdm_golden legacy_users
     guide_revoke_a_leavers_access guide_create_and_rename_a_team
-    guide_decide_a_match_candidate explore
+    guide_decide_a_match_candidate explore missions
   )a
+
+  # A page about one record has no address to list: it is reached through `/app/r` only.
+  @unlisted [AshEnterpriseWeb.RecordLive]
 
   defp renderer?(module) do
     Code.ensure_loaded?(module) and function_exported?(module, :__ash_a2ui_config__, 0)
@@ -54,6 +57,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     for module <- modules,
         renderer?(module),
         module not in generated,
+        module not in @unlisted,
         not match?(%Surface{renderer: :specialist}, Surfaces.by_live(module)),
         do: module
   end
@@ -108,7 +112,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   describe "the generated pages" do
     test "each renders its entry's UI, named after its key, with deep links" do
       generated = own_generated()
-      assert length(generated) == 36
+      assert length(generated) == 37
 
       for surface <- generated do
         config = surface.live.__ash_a2ui_config__()

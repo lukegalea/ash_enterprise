@@ -1,6 +1,7 @@
 defmodule AshEnterprise.Explore.Labels do
   @moduledoc """
-  The words of the Explore page, in the reader's language.
+  The words of the Explore page and of a record's page (`AshEnterprise.RecordPage`), in the
+  reader's language.
 
   A type's page is composed from the resource, so no surface module declares its labels and
   `mix ash_a2ui.gettext.extract_metadata` does not see them. They have a Gettext domain of
@@ -12,10 +13,13 @@ defmodule AshEnterprise.Explore.Labels do
   A label with no translation reads in English.
   """
 
+  alias Ash.Resource.Info
   alias AshA2ui.{Label, TypeMapper}
   alias AshEnterprise.Explore
   alias AshEnterprise.Explore.{Columns, Page}
+  alias AshEnterprise.RecordPage
   alias AshEnterpriseWeb.Gettext, as: Backend
+  alias AshOntology.Overlay
 
   @domain "explore"
   @metadata "a2ui_metadata"
@@ -51,11 +55,59 @@ defmodule AshEnterprise.Explore.Labels do
 
   @doc "What a person calls `resource`, in `locale`."
   @spec type(Ash.Resource.t(), String.t()) :: String.t()
-  def type(resource, locale), do: say(Label.resource_name(resource), nil, locale)
+  def type(resource, locale), do: say(type_name(resource), nil, locale)
+
+  @doc """
+  The English name of `resource`. A type that another type of the build shares its name with
+  says which part it belongs to: "Definition (Processes)" beside "Definition (Decisions)". A
+  façade over another system's table (`AshStrangler`) is the one that says so when it shares
+  its name with a type of this application: "User (Legacy)" beside "User".
+  """
+  @spec type_name(Ash.Resource.t()) :: String.t()
+  def type_name(resource) do
+    name = Label.resource_name(resource)
+
+    if shared?(resource),
+      do: "#{name} (#{resource |> Info.domain() |> area_name()})",
+      else: name
+  end
+
+  defp facade?(resource),
+    do:
+      Enum.any?([AshStrangler.Resource, AshStrangler.Facade], &(&1 in Spark.extensions(resource)))
+
+  # A façade says its part beside any type of its name; a type of this application's own, only
+  # beside another type a person reads (`AshEnterprise.Explore.all/0`), not a lookup or a façade.
+  defp shared?(resource) do
+    last = "." <> (resource |> Module.split() |> List.last())
+
+    others =
+      if facade?(resource),
+        do: Enum.map(Overlay.resources(), & &1.module),
+        else: for(%{key: key, resource: other} <- Explore.all(), not facade?(other), do: key)
+
+    Enum.any?(others, &(&1 != inspect(resource) and String.ends_with?(&1, last)))
+  end
 
   @doc "What a person calls the field `name`, in `locale`."
   @spec field(atom(), String.t()) :: String.t()
   def field(name, locale), do: name |> Columns.label() |> say(nil, locale)
+
+  @doc """
+  The parts of a name that there are, joined by `between`: one that is empty, missing or
+  hidden from the reader (`Ash.ForbiddenField`) is left out, and with none there is no name.
+  """
+  @spec joined([term()], String.t()) :: String.t() | nil
+  def joined(parts, between) do
+    case for(part when is_binary(part) <- parts, part = String.trim(part), part != "", do: part) do
+      [] -> nil
+      parts -> Enum.join(parts, between)
+    end
+  end
+
+  @doc "What a person calls one of a column's choices: its `label`, in its own context."
+  @spec choice(String.t(), String.t() | nil, String.t()) :: String.t()
+  def choice(label, context, locale), do: say(label, context, locale)
 
   @doc "What a person calls the part of the application `domain` is, in `locale`."
   @spec area(module(), String.t()) :: String.t()
@@ -104,7 +156,11 @@ defmodule AshEnterprise.Explore.Labels do
   @spec messages() :: %{AshA2ui.Gettext.Metadata.key() => [String.t()]}
   def messages do
     elsewhere = declared_elsewhere()
-    of_the_page = for label <- Page.labels(), do: {{nil, label}, inspect(Page)}
+
+    of_the_page =
+      for page <- [Page, RecordPage.Page],
+          label <- page.labels(),
+          do: {{nil, label}, inspect(page)}
 
     of_the_types =
       for %{resource: resource, domain: domain} <- Explore.all(),
@@ -118,11 +174,13 @@ defmodule AshEnterprise.Explore.Labels do
   end
 
   defp labels(resource) do
-    columns = Columns.all(resource)
+    columns = RecordPage.Page.columns(resource)
+    %{one: one, many: many} = RecordPage.Page.relationships(resource)
     choices = for %{kind: :choice, name: name} <- columns, do: name
 
-    [{nil, Label.resource_name(resource)}] ++
+    [{nil, type_name(resource)}] ++
       for(%{name: name} <- columns, do: {nil, Columns.label(name)}) ++
+      for(%{name: name} <- one ++ many, do: {nil, Columns.label(name)}) ++
       for name <- choices,
           {_value, label} <- TypeMapper.choices(resource, name),
           do: {TypeMapper.choice_context(resource, name), label}

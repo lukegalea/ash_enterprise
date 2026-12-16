@@ -58,7 +58,7 @@ defmodule AshEnterpriseBattery.MixProject do
       # lives at a ref, and the pins-match check compares the options too.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "f8ea3ee516973207fa6aba94b2bb79d6e7fd7329",
+       ref: "1cec68700e68fe7f37b399a9913616bd2a616ead",
        override: true},
       # --- Business processes and the decisions they route on -----------------
       # NOTE: ash_decisions brings boxic_dmn, which shells out to `xmllint`:
@@ -92,11 +92,11 @@ defmodule AshEnterpriseBattery.MixProject do
       {:ash_planning, github: "lukegalea/ash_planning"},
       # --- Governed invocations (the agent runtime's fragments) ---------------
       {:ash_agent,
-       github: "lukegalea/ash_agent", ref: "911659b8ff1e9fd692756f86f6e04275b48a7fe3"},
+       github: "lukegalea/ash_agent", ref: "32e30916b426307a302c3c2cb892b5ac3d0c6c82"},
       # --- Declared provider operations (HTTP transport, signed webhook ingress) -
       {:ash_operations,
        github: "lukegalea/ash_operations",
-       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
        override: true},
       {:ash_operations_github,
        github: "lukegalea/ash_operations_github",

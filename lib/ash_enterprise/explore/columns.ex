@@ -9,8 +9,8 @@ defmodule AshEnterprise.Explore.Columns do
       yes or no). A map, a list, an id, a fingerprint, a whole document and the columns the
       platform keeps for itself are left out. What names the record comes first, then its
       choices, its dates and the rest: eight at most, the date it was created last. A type
-      none of whose attributes names it is named by its public `title`, `label` or `name`
-      calculation, when it has one.
+      none of whose attributes names it is named by its public `title`, `label`, `name`,
+      `subject` or `preview` calculation, when it has one.
     * **Asked of.** A filter needs a closed set of values, a range a date or a number, a
       search text. A sort takes any attribute shown.
 
@@ -33,7 +33,7 @@ defmodule AshEnterprise.Explore.Columns do
   @names ~w(name title label subject display_name full_name first_name last_name email key
             code ref unique_name purpose question package currency_name standard_name
             principal)a
-  @naming_calculations ~w(title label name)a
+  @naming_calculations ~w(title label name subject preview)a
 
   @text [Ash.Type.String, Ash.Type.CiString]
   @dates [Ash.Type.Date, Ash.Type.UtcDatetime, Ash.Type.UtcDatetimeUsec]
@@ -42,12 +42,14 @@ defmodule AshEnterprise.Explore.Columns do
   # The platform's own columns (`AshPlatform.SystemAttributes`), bar the two dates
   # and the lifecycle a person does ask about.
   @bookkeeping ~w(overridden_created_on version_number owner_type)a
-  @machine ~r/_(id|hash|digest|bidx|sha|sha256|fingerprint|epoch|lock)\z/
-  @machine_names ~w(traceparent digest fingerprint sha sha256 external_uid specversion
-                    datacontenttype page_cursor backfill_page_token)a
+  @machine ~r/(\A|_)(id|uid|hash|digest|bidx|sha|sha256|fingerprint|epoch|lock|signature|pid|head|cursor|token|traceparent|tracestate)\z/
+  # A whole digest, in each length a column of this build allows for one.
+  @digests for length <- [40, 64], do: String.duplicate("a0", div(length, 2))
 
   # Columns people know by another word than their name.
-  @labels %{risk_tier: "Risk level"}
+  # One invited to an event may have declined it.
+  # A list of one record's own rows names each by its short title, which is still its title.
+  @labels %{risk_tier: "Risk level", attended_events: "Events", short_title: "Title"}
 
   # Text that is a whole document: a page of its own, not a cell.
   @documents ~w(xml spec licence_text instructions prompt command_input)a
@@ -71,19 +73,34 @@ defmodule AshEnterprise.Explore.Columns do
           )
   end
 
-  @doc "The columns of `resource`, whoever reads it: their names and kinds."
+  @doc "The columns of `resource`, whoever reads it: their names and kinds, eight at most."
   @spec all(Ash.Resource.t()) :: [%{name: atom(), kind: kind()}]
   def all(resource) do
+    {created, rest} = resource |> every() |> Enum.split_with(&(&1.name == :created_on))
+    Enum.take(rest, @max - 1) ++ created
+  end
+
+  @doc """
+  Every column of `resource`, in the same order: what a page about one record shows
+  (`AshEnterprise.RecordPage`).
+  """
+  @spec every(Ash.Resource.t()) :: [%{name: atom(), kind: kind()}]
+  def every(resource) do
     attributes =
       for attribute <- Info.public_attributes(resource),
           not attribute.primary_key?,
           kind = kind(attribute),
           attribute.name != :created_on,
-          nameable?(attribute.name) and not machine?(attribute.name),
+          not machine?(attribute),
           do: %{name: attribute.name, kind: kind}
 
-    named = name(attributes)
-    first = if named, do: [named], else: List.wrap(naming_calculation(resource))
+    # A title the type declares comes before a name guessed from its columns.
+    {named, first} =
+      case {title(resource), name(attributes)} do
+        {%{} = title, _named} -> {nil, [title]}
+        {nil, nil} -> {nil, List.wrap(naming_calculation(resource))}
+        {nil, named} -> {named, [named]}
+      end
 
     rest =
       attributes
@@ -92,12 +109,31 @@ defmodule AshEnterprise.Explore.Columns do
       |> Enum.sort_by(fn {column, at} -> {rank(column), at} end)
       |> Enum.map(&elem(&1, 0))
 
-    Enum.take(first ++ rest, @max - 1) ++ created(resource)
+    first ++ rest ++ created(resource)
+  end
+
+  @doc "The column that names a record of `resource`, or `nil` when none does."
+  @spec naming(Ash.Resource.t()) :: atom() | nil
+  def naming(resource) do
+    case every(resource) do
+      [%{name: name} | _rest] when name in @names -> name
+      [%{name: name, kind: :calculation} | _rest] -> name
+      _no_name -> nil
+    end
   end
 
   @doc "The columns of `columns` of one of `kinds` that the reader may ask about."
   @spec open([t()], [kind()]) :: [atom()]
   def open(columns, kinds), do: for(%{open?: true} = c <- columns, c.kind in kinds, do: c.name)
+
+  @doc "The column that says when a record began, for a list with the newest first."
+  @spec began(Ash.Resource.t()) :: atom() | nil
+  def began(resource) do
+    case created(resource) do
+      [%{name: name}] -> name
+      [] -> Enum.find_value(every(resource), &(&1.kind == :date && &1.name))
+    end
+  end
 
   defp created(resource) do
     case Info.public_attribute(resource, :created_on) do
@@ -108,6 +144,13 @@ defmodule AshEnterprise.Explore.Columns do
 
   defp name(columns),
     do: Enum.find_value(@names, fn name -> Enum.find(columns, &(&1.name == name)) end)
+
+  defp title(resource) do
+    case Info.public_calculation(resource, :title) do
+      %{arguments: [], type: type} when type in @text -> %{name: :title, kind: :calculation}
+      _none -> nil
+    end
+  end
 
   defp naming_calculation(resource) do
     Enum.find_value(@naming_calculations, fn name ->
@@ -126,13 +169,36 @@ defmodule AshEnterprise.Explore.Columns do
   defp rank(%{kind: :number}), do: 4
   defp rank(%{kind: :flag}), do: 5
 
-  # GAP: a spec cannot name a field that ends in "?" (lukegalea/ash_a2ui#298): left out.
-  defp nameable?(name), do: not String.ends_with?(Atom.to_string(name), "?")
-
-  defp machine?(name),
+  defp machine?(%{name: name} = attribute),
     do:
-      name in @bookkeeping or name in @machine_names or name in @documents or
-        Regex.match?(@machine, Atom.to_string(name))
+      name in @bookkeeping or name in @documents or
+        Regex.match?(@machine, Atom.to_string(name)) or written_by_the_database?(attribute) or
+        constant?(attribute) or digest?(attribute)
+
+  # Text the database makes itself is a fingerprint or a key, never a sentence.
+  defp written_by_the_database?(%{type: type, generated?: generated?}),
+    do: generated? and type in @text
+
+  # Text no action may write and the system fills in itself: a version of a format, a media
+  # type, never something a person says.
+  defp constant?(%{type: type, writable?: false, default: default}),
+    do: type in @text and is_binary(default)
+
+  defp constant?(_attribute), do: false
+
+  # The column's own constraint takes a digest and no word.
+  defp digest?(%{type: type, constraints: constraints}) when type in @text do
+    case constraints[:match] do
+      nil ->
+        false
+
+      match ->
+        allows? = &match?({:ok, _text}, Ash.Type.apply_constraints(type, &1, match: match))
+        Enum.any?(@digests, allows?) and not allows?.("word")
+    end
+  end
+
+  defp digest?(_attribute), do: false
 
   @doc "What people read for the column `name`."
   @spec label(atom()) :: String.t()
