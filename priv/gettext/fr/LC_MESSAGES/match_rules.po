@@ -99,13 +99,13 @@ msgstr "%{sentence} Seulement quand il y a aussi %{items}."
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "A pair is never admitted without the same %{field}: it reaches %{score} at most."
-msgstr "Une paire n'est jamais admise sans le même %{field} : elle atteint %{score} au maximum."
+msgstr "Sans %{field} identique, une paire n'est jamais admise : elle atteint %{score} au maximum."
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "Agreed: %{items}."
-msgstr "Convenus : %{items}."
+msgstr "Concordance : %{items}."
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:30
@@ -123,7 +123,7 @@ msgstr "Décisions que les personnes ont prises et que cela annulerait : %{count
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "Did not agree: %{items}."
-msgstr "Non convenus : %{items}."
+msgstr "Pas de concordance : %{items}."
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:30
@@ -297,25 +297,25 @@ msgstr "Avec tout le reste en accord, %{evidence} envoie la paire à une personn
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "a %{field} at least %{min} alike"
-msgstr "un %{field} au moins %{min} similaires"
+msgstr "%{field} semblable à au moins %{min}"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "a different %{field}"
-msgstr "un %{field} différent"
+msgstr "%{field} qui diffère"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "a shared %{field}"
-msgstr "un %{field} partagé"
+msgstr "%{field} en commun"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "a similar %{field}"
-msgstr "un %{field} similaire"
+msgstr "%{field} semblable"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/calculations/changed_pairs_text.ex:36
@@ -333,13 +333,13 @@ msgstr "un gestionnaire décide"
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "at least %{count} shared %{field} values"
-msgstr "au moins %{count} valeurs %{field} partagées"
+msgstr "au moins %{count} valeurs en commun pour %{field}"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "at least %{part} of %{field} values shared"
-msgstr "au moins %{part} des valeurs %{field} partagées"
+msgstr "au moins %{part} des valeurs en commun pour %{field}"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise/mdm/match_words.ex:20
@@ -393,4 +393,4 @@ msgstr "la règle %{name}"
 #: lib/ash_enterprise/mdm/match_words.ex:30
 #, elixir-autogen, elixir-format
 msgid "the same %{fields}"
-msgstr "les mêmes %{fields}"
+msgstr "mêmes valeurs pour %{fields}"
