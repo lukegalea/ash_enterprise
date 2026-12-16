@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:c28c9fa1cf96595971f51c7c288c84f461e397bfe297385ad3bdeb8d352d0100",
-  "digest": "sha256:e78db57ee19676edf90b44ecbc9c130c6320534a195ac208561c9aec1eba392d",
+  "manifest_digest": "sha256:c0f977f7726787502db7092b26f3faf3b031cc89e4eab03c3a0cd9a5d4c08e23",
+  "digest": "sha256:d33fae9a179c6cae43418b3e897b8b2277e4920739768c9541c22f2273ef2611",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -8965,6 +8965,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "rescore",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "review_queue",
           "action_type": "read",
           "primary": false,
@@ -9063,6 +9069,12 @@
           "action_type": "create",
           "primary": false,
           "consequence": "mutation"
+        },
+        {
+          "name": "in_force",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
         },
         {
           "name": "read",
