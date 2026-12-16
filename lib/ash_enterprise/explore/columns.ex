@@ -42,7 +42,7 @@ defmodule AshEnterprise.Explore.Columns do
   # The platform's own columns (`AshPlatform.SystemAttributes`), bar the two dates
   # and the lifecycle a person does ask about.
   @bookkeeping ~w(overridden_created_on version_number owner_type)a
-  @machine ~r/(\A|_)(id|uid|hash|digest|bidx|sha|sha256|fingerprint|epoch|lock|signature|pid|head|cursor|token)\z/
+  @machine ~r/(\A|_)(id|uid|hash|digest|bidx|sha|sha256|fingerprint|epoch|lock|signature|pid|head|cursor|token|traceparent|tracestate)\z/
   # A whole digest, in each length a column of this build allows for one.
   @digests for length <- [40, 64], do: String.duplicate("a0", div(length, 2))
 

@@ -743,6 +743,8 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
             {AshEnterprise.Canonical.CalendarEvent, [:external_uid]},
             {AshEnterprise.Integration.Slack.ConversationCursor, [:page_cursor]},
             {AshEnterprise.Integration.Gmail.SyncState, [:backfill_page_token]},
+            # A trace's context (W3C), for the tracing tools.
+            {AshEnterprise.Execution.Run, [:traceparent]},
             # Text no action writes, which the system fills in: the format's version and type.
             {AshEnterprise.Automation.Occurrence, [:specversion, :datacontenttype]}
           ],
