@@ -41,6 +41,10 @@ end
   (1.7) every column whose field is in `sortable` gets a sort control in
   its header; a click sends the `query` action with the new sort and page 1,
   validated against the same allowlist.
+- **`default_sort` need not be `sortable`.** Leave a field out of `sortable`
+  when readers should get its order but not choose it (`position`). The page
+  may send the default back as it got it; another direction, or another field
+  that is not in `sortable`, is rejected.
 - **Declare allowlists minimally.** Only add fields to `sortable`/`filters`/
   `search_fields` that the surface actually needs — every entry is
   client-reachable. Never mirror all public attributes "because they exist".
@@ -100,8 +104,9 @@ end
   - `facet_counts true` (or a list) — per-option counts at
     `/query/facets/<name>/<value>`, counted with search, ranges, the
     preset, the context scope and every *other* filter, under the actor's
-    policies. One aggregate call per faceted filter (a filtered count per
-    option); keep option lists short.
+    policies. One query per faceted filter: an aggregate, or for a path
+    through a relationship a read of every matching record's related values;
+    keep those to tables of a moderate size.
   - `filter_hints status: "..."` and `filter_labels supplier: "Supplier"` —
     the picker's footer hint and label (the label defaults to the field's
     declared `label`, then the humanized name).
@@ -153,6 +158,17 @@ end
   resources do **not** need Ash `pagination` enabled on their read actions.
   `totalCount` may be `null` on data layers that cannot count — handle that
   in renderers.
+
+- **A hidden field is empty to every query.** A field the reader's field
+  policies forbid is `nil` wherever a query names it: `filters`, ranges,
+  `path_filters` and their options, facets, search, `sortable`, the default
+  sort, a preset's `filter`, a calendar window, a context's scope and an
+  option search. A condition on it finds no row and a sort on it gives no
+  order, so neither says what it holds. A related record the reader may not
+  read is not there to be found by. This is decided record by record, as the
+  policy is. A preset that must find rows by a field its readers may not see
+  names a `read_action` that filters: its rows then say what they were
+  chosen by, which is for you to decide.
 
 ## Avoid list
 

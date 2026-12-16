@@ -252,10 +252,9 @@ defmodule AshEnterprise.MixProject do
   # for running Dialyzer against it, so the ignore file is seeded empirically.
   defp dialyzer do
     [
-      # `ash_agent_tools` is `only: [:dev, :test], runtime: false`, so it never appears in
-      # the application tree dialyxir's default `:app_tree` mode walks: runtime
-      # deps only make it into ash_enterprise.app's :applications. Without it in
-      # the PLT, every call into the dep reports unknown_function. Listing it
+      # `ash_agent_tools` is now a runtime dependency, but its modules still
+      # reach the PLT only by listing it: without it, every call into the dep
+      # reports unknown_function. Listing it
       # here both adds it to the PLT and changes the PLT hash (which covers
       # mix.lock plus this app list -- never dep beam contents, so dep-side code
       # changes still need `mix dialyzer.clean` to be picked up).
@@ -328,8 +327,9 @@ defmodule AshEnterprise.MixProject do
       # compiled only when this dependency is loaded, so in dev and test).
       # First-party, public on GitHub and not yet on hex; mix.lock pins the SHA.
       # Tracks master since PR #34 (the domain map generator) merged.
-      {:ash_agent_tools,
-       github: "lukegalea/ash_agent_tools", only: [:dev, :test], runtime: false},
+      # Runtime, not dev/test: the sleep pass mines the laws corpus through
+      # AshAgentTools.Laws.Induction inside the Oban cron.
+      {:ash_agent_tools, github: "lukegalea/ash_agent_tools"},
 
       # Docs as a validator, not a publication: see the EXTRA_DOCS note above
       # `docs/0`.
@@ -397,7 +397,7 @@ defmodule AshEnterprise.MixProject do
       # bump.
       {:ash_operations,
        github: "lukegalea/ash_operations",
-       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
        override: true},
       # GitHub's declared operations pack: the REST API's OpenAPI document vendored and
       # pinned by sha-256, the provider's transport and the `AshOperationsGithub.Api`
@@ -455,10 +455,17 @@ defmodule AshEnterprise.MixProject do
       # projector engine) arrives transitively through `ash_compliance` and is
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
-      # Pinned by ref — publish to Hex, then bump.
+      # Pinned by ref — publish to Hex, then bump. The ref is the merge of
+      # lukegalea/ash_compliance#72: a compile that would leave a rule to the order of
+      # the rule sets is refused, and a shared set's next revision retires the one in
+      # force. Since #71 the bundle page shows those cases and
+      # `AshEnterprise.Compliance.RuleTrial` stores them. Since #69 the same rules always get the same hash, which a trial compares. `AshCompliance.Authorship` asks
+      # `AshEnterprise.Compliance.Authorship` who wrote a rule set and who puts it into
+      # force, and `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
+      # whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "932c69e753c8310447594675ac27ac6dffe692dd",
+       ref: "1cec68700e68fe7f37b399a9913616bd2a616ead",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
@@ -544,14 +551,16 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the commit that added the host run facets
-      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
+      # `ref:` pins the merge of lukegalea/ash_agent#72, after #69's bounded delegation
+      # (`AshAgent.Delegation`) and #67's `pause` and `resume`. It also has the
+      # host run facets (`config :ash_agent, :open_lineage_run_facets`);
+      # `mix.lock` records it.
       # `override: true` because `ash_ontology` also requires `ash_agent`
       # unpinned, and a full re-resolve (a new dependency, say) refuses the
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "eea63d786e79db4ff43169587dfa6030ea3b6753",
+       ref: "32e30916b426307a302c3c2cb892b5ac3d0c6c82",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
@@ -573,10 +582,10 @@ defmodule AshEnterprise.MixProject do
       # The runtime observability package this repository publishes (telemetry/).
       {:ash_enterprise_telemetry, path: "telemetry"},
       # The symbolic-induction kernel, its own repository now (lukegalea/ash_induction):
-      # zero-dependency, pure search over closed IRs. Path, like the telemetry
-      # package, because this repository is its home and Phase 0 (ADR 0096)
-      # consumes it from the host.
-      {:ash_induction, github: "lukegalea/ash_induction"},
+      # zero-dependency, pure search over closed IRs. Override: ash_agent_tools
+      # scopes the same kernel dev/test; the host runs the sleep pass in prod,
+      # so this declaration wins.
+      {:ash_induction, github: "lukegalea/ash_induction", override: true},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is
@@ -634,7 +643,9 @@ defmodule AshEnterprise.MixProject do
       {:ash_json_api, "~> 1.0"},
       {:bcrypt_elixir, "~> 3.0"},
       {:picosat_elixir, "~> 0.2"},
-      {:sourceror, "~> 1.8", only: [:dev, :test]},
+      # Runtime: ash_agent_tools (a runtime dep since the sleep pass) uses it in
+      # prod for the semantic-edit splices.
+      {:sourceror, "~> 1.8"},
       {:ash_admin, "~> 1.0"},
       {:ash_authentication_phoenix, "~> 2.0"},
       {:ash_authentication, "~> 4.0"},
@@ -735,7 +746,14 @@ defmodule AshEnterprise.MixProject do
         "run priv/repo/seeds.exs"
       ],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      test: ["ecto.create --quiet", "ash_enterprise.legacy.setup", "ash.setup --quiet", "test"],
+      # `--no-ledger`: this seed commits outside the sandbox on every run, and nothing would ever
+      # drain the change events it leaves.
+      test: [
+        "ecto.create --quiet",
+        "ash_enterprise.legacy.setup --no-ledger",
+        "ash.setup --quiet",
+        "test"
+      ],
       # The durability tier (docs/DURABILITY-TESTS.md): switch the run off the SQL sandbox onto
       # a database of its own, drop whatever a killed earlier run left of it, then run `test`,
       # which creates and migrates it. The suite drops it again when it ends.

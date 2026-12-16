@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:2ec8da2c1e2cb3d0bda5611de3e86db0a9009614806a909ae05968b37776306a",
-  "digest": "sha256:34ddec6c413b1b191a1d6dc6b1ebcad9a84e4e956ac37cdb3b5693e0976cb7f5",
+  "manifest_digest": "sha256:edb063400a620bfd15d7aedd5d76f6fec207fa849f50ecf184028bd9e42b4ee8",
+  "digest": "sha256:bb348b4d79c53d4890d7d93236179f70be92336f795174910b1ee2f317d5d9e7",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -1058,6 +1058,23 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Accounts.PlacementUnit",
+      "domain": "AshEnterprise.Accounts",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.Accounts.Position",
       "domain": "AshEnterprise.Accounts",
       "kind": "owned",
@@ -1623,6 +1640,12 @@
           "action_type": "read",
           "primary": false,
           "consequence": "read"
+        },
+        {
+          "name": "unplaced",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
         }
       ],
       "relationships": [
@@ -1645,6 +1668,11 @@
           "name": "manager",
           "type": "belongs_to",
           "destination": "AshEnterprise.Accounts.User"
+        },
+        {
+          "name": "placement_units",
+          "type": "has_many",
+          "destination": "AshEnterprise.Accounts.PlacementUnit"
         },
         {
           "name": "position",
@@ -2536,6 +2564,74 @@
           "destination": "AshEnterprise.Assistant.Thread"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Attention.Item",
+      "domain": "AshEnterprise.Attention",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "all",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "blocked",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "rectified",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "shelved",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "summary",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "unacked",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "worst_open_severity",
+          "action_type": "action",
+          "primary": false
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Attention.Proposal",
+      "domain": "AshEnterprise.Attention",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "waiting",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Audit.ArchiveRun",
@@ -4817,6 +4913,142 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Compliance.RuleTrial",
+      "domain": "AshEnterprise.Compliance",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "compliance_rule_trials"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_revision",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "measure",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "put_into_force",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "flips",
+          "type": "has_many",
+          "destination": "AshEnterprise.Compliance.RuleTrialFlip"
+        },
+        {
+          "name": "measured_by",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Accounts.User"
+        },
+        {
+          "name": "put_into_force_by",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Accounts.User"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Compliance.RuleTrialAcknowledgement",
+      "domain": "AshEnterprise.Compliance",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "compliance_rule_trial_acknowledgements"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "acknowledge",
+          "action_type": "create",
+          "primary": true,
+          "consequence": "mutation"
+        },
+        {
+          "name": "acknowledge_batch",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "acknowledged_by",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Accounts.User"
+        },
+        {
+          "name": "rule_trial_flip",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Compliance.RuleTrialFlip"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Compliance.RuleTrialFlip",
+      "domain": "AshEnterprise.Compliance",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "compliance_rule_trial_flips"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "acknowledgement",
+          "type": "has_one",
+          "destination": "AshEnterprise.Compliance.RuleTrialAcknowledgement"
+        },
+        {
+          "name": "rule_trial",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Compliance.RuleTrial"
+        }
+      ]
+    },
+    {
       "module": "AshEnterprise.Credentialing.Clinic",
       "domain": "AshEnterprise.Credentialing",
       "kind": "owned",
@@ -5876,6 +6108,49 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Execution.Comment",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_comments"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        },
+        {
+          "name": "run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
+          "name": "step",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Step"
+        }
+      ]
+    },
+    {
       "module": "AshEnterprise.Execution.Entry",
       "domain": "AshEnterprise.Execution",
       "kind": "owned",
@@ -6125,6 +6400,12 @@
           ]
         },
         {
+          "name": "renew_lease",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "request",
           "action_type": "create",
           "primary": false,
@@ -6220,6 +6501,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "count_run",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "define",
           "action_type": "create",
           "primary": false,
@@ -6251,6 +6538,57 @@
           "destination": "AshEnterprise.Execution.AgentVersion"
         }
       ]
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionCriterion",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionEvent",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Execution.MissionReading",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
     },
     {
       "module": "AshEnterprise.Execution.ReleaseManifest",
@@ -6358,6 +6696,15 @@
           "consequence": "mutation"
         },
         {
+          "name": "delegate",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
           "name": "extend",
           "action_type": "update",
           "primary": false,
@@ -6365,6 +6712,18 @@
         },
         {
           "name": "extend_envelope",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "hold_grant",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "pause",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"
@@ -6414,7 +6773,19 @@
           "consequence": "mutation"
         },
         {
+          "name": "resume",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "settle",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "settle_grant",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"
@@ -6445,6 +6816,11 @@
           "destination": "AshEnterprise.Execution.AgentVersion"
         },
         {
+          "name": "child_runs",
+          "type": "has_many",
+          "destination": "AshEnterprise.Execution.Run"
+        },
+        {
           "name": "erasure_scope",
           "type": "belongs_to",
           "destination": "AshEnterprise.Erasure.Scope"
@@ -6453,6 +6829,11 @@
           "name": "invocations",
           "type": "has_many",
           "destination": "AshEnterprise.Execution.Invocation"
+        },
+        {
+          "name": "parent_run",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Run"
         },
         {
           "name": "process_instance",
@@ -6552,6 +6933,67 @@
       ]
     },
     {
+      "module": "AshEnterprise.Explore.SavedSet",
+      "domain": "AshEnterprise.Explore",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "explore_saved_sets"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "forget",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "mine",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "remove",
+          "action_type": "destroy",
+          "primary": false,
+          "consequence": "destructive"
+        },
+        {
+          "name": "save",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Explore.Type",
+      "domain": "AshEnterprise.Explore",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.Exports.Export",
       "domain": "AshEnterprise.Exports",
       "kind": "owned",
@@ -6611,6 +7053,226 @@
         }
       ],
       "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Forecast.CaseForecast",
+      "domain": "AshEnterprise.Forecast",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_run",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Forecast.ForecastReview",
+      "domain": "AshEnterprise.Forecast",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "forecast_reviews"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Forecast.ForecastRun",
+      "domain": "AshEnterprise.Forecast",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "forecast_runs"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "issue",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Forecast.ForecastSpec",
+      "domain": "AshEnterprise.Forecast",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "forecast_specs"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "declare",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "retire",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Forecast.TrackRecord",
+      "domain": "AshEnterprise.Forecast",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "for_spec",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.CandidateOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "matrix",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.Rederivation",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "induction_rederivations"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "rederive",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.ReviewCase",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "most_informative",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "queue",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Induction.Verdict",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "induction_verdicts"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "erasure_scope",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Erasure.Scope"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Ingestion.SourceObject",
@@ -8315,6 +8977,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "rescore",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "review_queue",
           "action_type": "read",
           "primary": false,
@@ -8413,6 +9081,12 @@
           "action_type": "create",
           "primary": false,
           "consequence": "mutation"
+        },
+        {
+          "name": "in_force",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
         },
         {
           "name": "read",
@@ -8655,6 +9329,11 @@
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"
+        },
+        {
+          "name": "fork_world",
+          "action_type": "action",
+          "primary": false
         },
         {
           "name": "mark_stale",
@@ -11210,6 +11889,78 @@
         },
         {
           "name": "supersede",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.GateCallOutcome",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_gate_call_outcomes"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "destroy",
+          "action_type": "destroy",
+          "primary": false,
+          "consequence": "destructive"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.SystemOne.GateProposal",
+      "domain": "AshEnterprise.SystemOne",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "system_one_gate_proposals"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "confirm",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "propose",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "reject",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"

@@ -35,9 +35,10 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
   button. It decides nothing here; the steward does.
 
   Behind the `ont_steward_why` flag (with the Why page's own `ont_why`), the
-  detail links the score to why the pair matched: the Why page, opened on the
-  score's answer (ADR 0078), with each compared value named by a keyed digest
-  and never shown.
+  score has a button that opens why the pair matched (ADR 0078), read as the
+  steward, with each compared value named by a keyed digest and never shown. It
+  opens over the page and not as a pane of the layout: a pane is there for
+  everyone, and without the flag it would ask for a choice nothing offers.
 
   Served at `/app/mdm`.
   """
@@ -52,6 +53,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     context :candidate do
       resource AshEnterprise.Mdm.MatchCandidate
+      record_name :staged_label
+      picker false
+    end
+
+    context :receipt do
+      resource AshA2ui.Receipt.Address
       picker false
     end
 
@@ -64,9 +71,12 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     component :table do
       # A narrow column beside its record: the grid stays a grid (ADR 0091,
-      # display :compact) — one-line rows, the leading columns that fit.
+      # display :compact) — one-line rows, the leading columns that fit. The
+      # name keeps 10rem, which leaves room for one or two more at most, so the
+      # score comes first: it is short, and its receipt opens from here. The
+      # evidence column names and links the golden record.
       display :compact
-      fields [:staged_label, :golden_label, :score, :waiting_since]
+      fields [:staged_label, :score, :golden_label, :waiting_since]
       read_action :review_queue
       query :queue
       # Bulk removed so the queue renders the table contract's dataGrid: a
@@ -79,13 +89,14 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
       row_layout do
         title :staged_label
-        meta [:golden_label, :score, :waiting_since]
+        meta [:score, :golden_label, :waiting_since]
         columns 2
       end
     end
 
     component :detail, :pair do
       context :candidate
+      no_record_text "Choose a candidate to see the pair here."
 
       fields [
         :staged_name,
@@ -100,15 +111,20 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     component :detail, :evidence do
       context :candidate
-      fields [:explanation_text, :score_why, :golden_label, :staged_batch_label, :review_stage]
-
-      # Offered only behind the steward's Why flag; otherwise no row at all.
-      hide_empty [:score_why]
+      no_record_text "Choose a candidate to see why it matched."
+      fields [:explanation_text, :golden_label, :staged_batch_label, :review_stage]
     end
 
     component :detail, :second_opinion do
       context :candidate
+      no_record_text "Choose a candidate to see the model's second opinion."
       fields [:second_opinion_text]
+    end
+
+    component :receipt, :provenance do
+      label "Where this came from"
+      context :receipt
+      source AshEnterprise.Provenance.ReceiptSource
     end
 
     # The queue is a core table on purpose: a bulk table draws the basic
@@ -136,6 +152,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     action :reject do
       label "Reject match"
+      tone :danger
       visible_when status: :pending
     end
 
@@ -172,11 +189,7 @@ defmodule AshEnterpriseWeb.A2ui.MdmStewardUI do
 
     field :score do
       label "Score"
-    end
-
-    field :score_why do
-      label "Why they matched"
-      link_url :score_why_url
+      receipt true
     end
 
     field :waiting_since do

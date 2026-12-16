@@ -9,13 +9,19 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
     * `:surface` — the `AshEnterprise.Surfaces.Surface`, or `nil` for a page
       that is not a registry surface (the launcher, the helper, the canvas);
     * `:page` — what the app layout needs to draw its chrome:
-      `%{surface:, nav:, as_of:, actor:, context:}`, where `nav` is the registry
+      `%{surface:, nav:, as_of:, actor:, context:, attention:}`, where `nav` is the registry
       groups the actor may open (the grouped menus), `as_of` is when the page
       loaded (the header's as-of line), `actor` is whom the command palette and
       launcher (`AshEnterpriseWeb.Shell`) list for, and `context` is what the
       context band says: tenant, identity and impersonation
-      (`AshEnterpriseWeb.SessionContext`). Pass it on:
+      (`AshEnterpriseWeb.SessionContext`). `attention` is the band's badge: what
+      needs the person and how bad the worst of it is
+      (`AshEnterpriseWeb.AttentionBadge`), read once the page is connected. Pass it on:
       `<Layouts.app page={assigns[:page]}>`.
+
+    * `:skin` — the skin and default theme of the extension whose page this is
+      (`AshEnterprise.Surfaces.skin/1`), which the root layout writes on `<html>`; `nil`
+      on every page of this application's own.
 
   A closed door halts the mount and sends the person to the launcher with a
   flash naming who the surface is for. A closed door that has no route for
@@ -34,7 +40,7 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
 
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Doors
-  alias AshEnterpriseWeb.SessionContext
+  alias AshEnterpriseWeb.{AttentionBadge, SessionContext}
 
   defmodule Unrouted do
     @moduledoc """
@@ -58,7 +64,10 @@ defmodule AshEnterpriseWeb.SurfaceDoor do
         context: SessionContext.for_actor(actor)
       }
 
-      {:cont, Phoenix.Component.assign(socket, surface: surface, page: page)}
+      {:cont,
+       socket
+       |> Phoenix.Component.assign(surface: surface, page: page, skin: Surfaces.skin(surface))
+       |> AttentionBadge.follow(actor)}
     else
       closed(socket, surface)
     end

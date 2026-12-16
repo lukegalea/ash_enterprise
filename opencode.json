@@ -23,13 +23,9 @@
     "serena": {
       "type": "local",
       "command": [
-        "uvx",
-        "--from",
-        "git+https://github.com/oraios/serena",
-        "serena",
-        "start-mcp-server",
-        "--context",
-        "ide-assistant"
+        "sh",
+        "-c",
+        "exec \"$HOME/omp-elixir-workbench/plugins/elixir-workbench/bin/ex-exec\" --serena"
       ],
       "enabled": true
     }

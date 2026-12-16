@@ -15,7 +15,8 @@ defmodule AshEnterprise.Induction.LawSpaceTest do
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 
-  alias AshEnterprise.Induction.{LawOutcomes, LawProposers, LawScorer, LawSpace}
+  alias AshAgentTools.Laws.Induction.{Proposers, Scorer, Space}
+  alias AshEnterprise.Induction.LawOutcomes
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.SystemOne.LawProposal
   alias AshInduction.Search
@@ -95,7 +96,7 @@ defmodule AshEnterprise.Induction.LawSpaceTest do
     }
 
     {:ok, result} =
-      Search.run(LawSpace, [LawProposers], LawScorer, cases,
+      Search.run(Space, [Proposers], AshAgentTools.Laws.Induction.Scorer, cases,
         context: context,
         max_generations: opts[:generations] || 60,
         max_evaluations: opts[:evaluations] || 4_000,
@@ -180,15 +181,19 @@ defmodule AshEnterprise.Induction.LawSpaceTest do
     assert measure.precision != nil and measure.precision >= 0.9
 
     # One detector where the parents were two: the canonical-key count
-    # collapses (LawSpace.canonical_key over the alternation vs its parts).
+    # collapses (AshAgentTools.Laws.Induction.Space.canonical_key over the alternation vs its parts).
     [a, b | _] =
       result.candidates
       |> Enum.reject(&String.contains?(pattern_of(&1), "|"))
       |> Enum.take(2)
 
-    keys = [LawSpace.canonical_key(normalize(a)), LawSpace.canonical_key(normalize(b))]
+    keys = [
+      Space.canonical_key(normalize(a)),
+      Space.canonical_key(normalize(b))
+    ]
+
     assert MapSet.size(MapSet.new(keys)) == 2
-    assert LawSpace.canonical_key(normalize(merged)) not in keys
+    assert AshAgentTools.Laws.Induction.Space.canonical_key(normalize(merged)) not in keys
   end
 
   test "the search is deterministic under a fixed seed", %{tenant: tenant} do
@@ -198,7 +203,7 @@ defmodule AshEnterprise.Induction.LawSpaceTest do
 
     keys = fn r ->
       Enum.map(r.candidates, fn cr ->
-        LawSpace.canonical_key(normalize(cr))
+        AshAgentTools.Laws.Induction.Space.canonical_key(normalize(cr))
       end)
     end
 
@@ -243,7 +248,9 @@ defmodule AshEnterprise.Induction.LawSpaceTest do
     assert {:ok, proposal} = file_propose.(detector)
     assert proposal.status == :proposed
     assert "sha256:" <> _ = proposal.detector_digest
-    assert proposal.detector_digest == LawSpace.canonical_key(normalize_spec(detector))
+
+    assert proposal.detector_digest ==
+             AshAgentTools.Laws.Induction.Space.canonical_key(normalize_spec(detector))
 
     assert {:error, _} =
              file_propose.(%{

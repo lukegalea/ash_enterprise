@@ -31,7 +31,6 @@ defmodule AshEnterprise.Induction.MappingOps.Space do
       {:ok, %{"out" => value}} -> {:ok, value}
       {:ok, _produced_nothing} -> {:ok, nil}
       {:error, {:rule, _rule, _reason}} -> {:ok, nil}
-      {:error, reason} -> {:error, reason}
     end
   end
 

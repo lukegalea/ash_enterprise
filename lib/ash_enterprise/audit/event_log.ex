@@ -136,6 +136,35 @@ defmodule AshEnterprise.Audit.EventLog do
   `docs/plans/event-triggered-processes.md` §2 has the measurements and the design
   that rests on them.
 
+  ## Lock order
+
+  An audited update takes the tenant's advisory lock and then writes its row. A
+  transaction that locks a row first and writes an audited event after it takes the same
+  two in the other order, and Postgres ends one of the two with `40P01` when they meet on
+  one row. So the tenant's lock comes first, always:
+
+    * An AshOban trigger whose action writes an audited row in a transaction sets
+      `lock_for_update? false` (`AshEnterprise.Platform.TriggerLocksTest` checks every one).
+      The lock AshOban would take adds nothing here: the platform's `optimistic_lock` on
+      `version_number` already refuses the write when the row changed after the job read it,
+      the job ends as `:trigger_no_longer_applies`, and the next sweep finds the row again
+      if it still qualifies.
+    * A transaction that needs a row lock of its own, `FOR SHARE` included, takes it with
+      `AshEnterprise.Audit.LockOrder.lock_rows/3`, and an action whose package code locks
+      rows takes `AshEnterprise.Audit.Changes.AuditLockFirst` before that code
+      (`AshEnterprise.Audit.LockOrderTest` checks both).
+    * A package that opens a transaction of its own and locks a row in it is given
+      `AshEnterprise.Audit.LockOrder.audit_lock!/1` to call first (`host_lock` in `ash_bpmn`'s
+      and `ash_decisions`' configuration).
+    * An audited create takes the lock before its row is written
+      (`AshEnterprise.Audit.Changes.AuditLockBeforeCreate`, on every audited resource).
+      AshEvents writes the row first and takes the lock with the event, and by then an upsert
+      holds the row it updates, and an insert the key another transaction is inserting.
+    * A transaction that needs another advisory lock takes
+      `AshEnterprise.Audit.LockOrder.audit_lock!/1` before it.
+    * A transaction that writes in no tenant and in a tenant's chain (a shred that releases
+      documents, a person write that opens an erasure scope) takes the tenant's lock first.
+
   ## Retention
 
   Ninety days hot, then archived; never purged before four hundred days
@@ -503,6 +532,31 @@ defmodule AshEnterprise.Audit.EventLog do
       define_attribute? false
       public? true
       domain AshEnterprise.Lineage
+    end
+  end
+
+  # What an entry says to the person reading it, as far as they may read the record it is
+  # about: never `data` or `changed_attributes` themselves. A record's page lists them.
+  calculations do
+    calculate :told, :map, AshEnterprise.RecordPage.Told do
+      public? false
+      description "The three below, worked out once."
+    end
+
+    calculate :act, :string, {AshEnterprise.RecordPage.Told, part: :act} do
+      public? true
+      description "Created, Changed, Removed or Recorded again."
+    end
+
+    calculate :by, :string, {AshEnterprise.RecordPage.Told, part: :by} do
+      public? true
+      description "Who did it, named only to a reader who may read that person."
+    end
+
+    calculate :change, :string, {AshEnterprise.RecordPage.Told, part: :change} do
+      public? true
+
+      description "What it changed, from what to what, as far as the reader may see the record."
     end
   end
 end

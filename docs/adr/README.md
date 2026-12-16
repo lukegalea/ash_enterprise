@@ -29,8 +29,8 @@ The concrete exit: which files change, and how much work it is.
 ```
 
 The status starts with one of `proposed`, `accepted`, `rejected` or `superseded by ADR-NNNN`; the index row must start with the
-same word. `mix ash_enterprise.adr.check` (run in CI) fails when an index row, a status, a link or an `ADR NNNN` mention
-disagrees with the records. A reversal inside a record's body is not machine-checkable: when a record's decision changes,
+same word. `mix ash_agent.adr --check --contiguous` (run in CI) fails when an index row, a status, a link, an `ADR NNNN`
+mention or a `Supersedes`/`Amends` line disagrees with the records. The domain map shows each ADR's status from its record. A reversal inside a record's body is not machine-checkable: when a record's decision changes,
 change its status in the same commit.
 
 ## Index
@@ -83,7 +83,7 @@ change its status in the same commit.
 | [0044](0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) | Documents are addressed atoms; evidence is an assertion | accepted (2026-09-28); evidence assertions built (verified 2026-10-23) |
 | [0045](0045-system-one-in-tooling-is-advisory.md) | System One in developer and agent tooling is advisory | accepted (2026-09-28); the host's advisory standards review built, the tooling package's model tier not built (verified 2026-10-23) |
 | [0046](0046-the-declaration-is-the-output-contract.md) | The declaration is the output contract | accepted (2026-09-28); wire-schema contracts built for proposals, the one shared type-to-schema mapping not built (verified 2026-10-23) |
-| [0047](0047-learning-produces-proposals.md) | Learning produces proposals | accepted (2026-09-28); person-confirmed proposal records built, and the statistical learner is built since 2026-11-19 (`AshMdm.Tuning` + `Mdm.MatchReplay`, Gate 0 split discipline per [0096](0096-symbolic-induction-produces-proposals.md)); search learners tracked under 0096 (verified 2026-12-08) |
+| [0047](0047-learning-produces-proposals.md) | Learning produces proposals | accepted (2026-09-28); person-confirmed proposal records built, and the statistical learner is built since 2026-11-19 (`AshMdm.Tuning` + `AshMdm.Learning`, Gate 0 split discipline per [0096](0096-symbolic-induction-produces-proposals.md)); search learners tracked under 0096 (verified 2026-12-08) |
 | [0048](0048-a-judgment-is-a-predicate-over-any-set.md) | A judgment is a predicate over any set | accepted (2026-10-02) |
 | [0049](0049-temporal-resources-are-the-validity-substrate.md) | Temporal resources are the platform's validity substrate | accepted (2026-10-06; in progress) |
 | [0050](0050-neobrutalism-design-system.md) | A neobrutalism token system, dark by default, replaces daisyUI | accepted |
@@ -124,16 +124,17 @@ change its status in the same commit.
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
 | [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted, not built (2026-12-03) |
-| [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted, not built (2026-12-04) |
+| [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted (2026-12-04), built in part (2026-12-12): surfaces and doors |
 | [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
 | [0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md) | UI elements for generated surfaces come from one permissive Lit foundation (default Vaadin core), chosen by probe; concepts are borrowed from OpenBridge and the enterprise systems | accepted, not built (2026-12-06) |
 | [0091](0091-a-work-surface-is-a-column-layout-declared-on-the-surface.md) | A work surface is a `layout` of two or three columns of existing components; five archetypes are compositions | accepted (2026-12-06) |
-| [0092](0092-attention-is-state-and-advice-is-not-command.md) | Attention is stateful records with a lifecycle, never toasts; advice is a recommendation beside a value, never a button | accepted, not built (2026-12-06) |
+| [0092](0092-attention-is-state-and-advice-is-not-command.md) | Attention is stateful records with a lifecycle, never toasts; advice is a recommendation beside a value, never a button | accepted (2026-12-06), built in part (2026-12-12): the read model, its list and the badge |
 | [0093](0093-charts-and-graphs-are-catalog-components.md) | Charts and graphs are catalog components: `:chart` (Observable Plot) now; the `graph` increment and process overlays later | accepted (2026-12-06), built in part: the chart component |
 | [0094](0094-generative-ui-stays-catalog-bound.md) | Generative UI stays catalog-bound: `AshA2ui.Dynamic` is the single path, the renderer owns adaptation | accepted, not built (2026-12-06) |
 | [0095](0095-every-table-shares-one-interaction-contract.md) | Every table shares one interaction contract in the admin catalog's `dataGrid`; hosts write none of it | accepted (2026-12-06), built in part: row 10's sort half next minor |
-| [0096](0096-symbolic-induction-produces-proposals.md) | Symbolic induction produces proposals: a pure search kernel over closed IRs, ranked with an out-of-model share, behind Gate 0 split discipline | proposed (2026-12-08), built in part |
+| [0096](0096-symbolic-induction-produces-proposals.md) | Symbolic induction produces proposals: a pure search kernel over closed IRs, ranked with an out-of-model share, behind Gate 0 split discipline | accepted (2026-12-12) |
 | [0097](0097-reactions-are-declared.md) | Reactions are declared: another domain reacts through an Ash signal, and the ADR indexes where each package states its rule | accepted (2026-12-10) |
+| [0098](0098-a-forecast-is-an-issued-projection.md) | A forecast is an issued projection, never a fact and never an action: pinned as-known-at cutoff, immutable and reopenable, typed abstention, induction discovers and the runner executes | accepted (2026-12-12) |
 
 Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress (amended 2026-12-03: machine translation ships provisionally and is reviewed through one queue): its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
@@ -163,10 +164,11 @@ tools and the Cucumber Messages export. It amends 0065: a span links a journey s
 row is the proof.
 0087 is `accepted, not built (2026-12-03)`: the generic platform base moves into the public `ash_platform`
 package, the host declares its base, system actors and actor context through it, and no table moves.
-0088 is `accepted, not built (2026-12-04)`: each registry in this application that lists its own resources, domains,
-integrations or kinds becomes an extension point that a host supplies entries to, declared on the resource where the
-entry is about one resource and as configured modules behind a behaviour otherwise, one registry per change, with
-migrations staying with each host. None is converted yet.
+0088 is `accepted (2026-12-04)`, built in part: each registry in this application that lists its own resources,
+domains, integrations or kinds becomes an extension point that a host supplies entries to, declared on the resource
+where the entry is about one resource and as configured modules behind a behaviour otherwise, one registry per change,
+with migrations staying with each host. Built: surfaces, groups, menus and doors, with a skin
+(`AshEnterprise.Surfaces.Extension`). Not built: every other registry in its table.
 0089 is `accepted (2026-12-04)`: a mission is the goal-bound unit of agent work, a public `ash_agent` fragment binding
 a goal held as `ash_acceptance` criteria, an envelope, a write scope and an agent version, approved by a person. A
 done-condition decides when a run under it is done, agent runs become an `ash_acceptance` evidence source, the judge
@@ -176,12 +178,22 @@ judging and the proof steps are not built.
 0090–0094 are the generated-surface set of 2026-12-06: a permissive Lit foundation, the column work surface,
 attention as state, catalog charts, and generative UI that stays catalog-bound; 0091 and the chart half of 0093 are
 built.
-0096 is `proposed (2026-12-08), built in part`. Symbolic induction produces proposals: the pure `ash_induction`
-kernel (search, posterior with an out-of-model share, three-valued Bongard separator) and the host's Phase 0
-adapter (`AshEnterprise.Induction.RulesSeparator`) exist, with Gate 0 — the four-way split discipline
-(`AshEnterprise.SystemOne.Splits`) enforced on the calibration path, and the MDM proposal path's held-out split
-carried natively by `ash_mdm` since S1-114. Phases 1–4 of the vertical sequencing are not built. It amends thesis 8
-(0038): models observe; induction proposes; declarations decide.
+0096 is `accepted (2026-12-12)`. Symbolic induction produces proposals: the pure `ash_induction` kernel (search,
+posterior with an out-of-model share, three-valued Bongard separator, checkpoint/resume) and the host's adapters —
+Phase 0's `AshEnterprise.Induction.RulesSeparator` and Phase 1's `MappingOps` — with Gate 0, the four-way split
+discipline promoted upstream to `AshJudgments.Calibration.Splits` and enforced on the calibration path and the MDM
+replay, and the synthesis plan's S1 (refutations recorded, surfaced through the review queue's `:induction_proposal`
+kind and the ADR 0076 question route), S2 (decision tables filed as `DmnTableProposal` with the artifact gate), S3
+(laws, gate questions and the wake/sleep pass) and S4 (checkpointed research runs) built. Library learning's first
+instance mines the tenant's own solution corpus (`Induction.Mining`); resolution spaces (S5) stay deferred behind a
+named caller. Amended 2026-12-13: a finished walk is reviewed whole or not at all, a person's verdict on a candidate is
+advice, and a refuted candidate is searched for again only by a person's recorded act. It amends thesis 8 (0038): models observe; induction proposes; declarations decide.
+0098 is `accepted (2026-12-12)`: its records (`ForecastSpec`/`ForecastRun`/`ForecastReview`), the baseline runner, the three-contender comparison and the earned-coverage claim discipline are built (F1–F3 of the plan; F4, roll-forward, stays gated). A forecast is an issued projection — a `ForecastSpec`/`ForecastRun`/
+`ForecastReview` triple whose run pins the as-known-at cutoff, model, runner and judgments and stores a result
+or a typed abstention; a working scenario (0080's R1 twin) rebases and is not a forecast; predictive is not
+causal and a model's fit is not an authority; the three scores stay separate; v1 does not advance a clock; and
+external engines are offline challengers. Amended 2026-12-13: a person reads a run through `CaseForecast` and
+`TrackRecord`, which disclose no case that person may not read. The programme plan is [`docs/plans/ash-forecasting.md`](../plans/ash-forecasting.md).
 **0038–0047 are `accepted, not built (2026-09-28)`:** the decision is taken and none of it is built. A record with that
 status flips to plain `accepted` when its code lands, so `accepted` on its own keeps meaning code that exists.
 **0012–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to
@@ -247,13 +259,13 @@ this index is where the current status lives.
 | 0044 | evidence adjudication over `ash_evidence` documents, recorded as assertions (`SystemOne.Evidence`, `SystemOne.EvidenceAssertion`) | — |
 | 0045 | the advisory standards review over this repository's own code, which never fails a build (`AshEnterprise.Standards`) | the `:model` tier and explicit promotion thresholds in the agent tooling package |
 | 0046 | decode-time wire schemas, validated after decode, for question proposals (a static schema with no confidence field, `SystemOne.QuestionProposal.Schema`) and filter proposals (derived per call from the declared queryables, `SystemOne.Filter.Schema`) | the one generated type-to-JSON-Schema mapping shared by every consumer |
-| 0047 | proposal records that only a person adopts: question proposals, filter proposals and action-item proposals (`SystemOne.QuestionProposal`, `SystemOne.FilterProposal`, `Canonical.Commitments`); since 2026-11-19 also the statistical learner (`AshMdm.Tuning`, `Mdm.MatchReplay`) with Gate 0 split discipline (see the 2026-12-08 correction below) | general search learners over closed IRs — tracked under [0096](0096-symbolic-induction-produces-proposals.md) |
+| 0047 | proposal records that only a person adopts: question proposals, filter proposals and action-item proposals (`SystemOne.QuestionProposal`, `SystemOne.FilterProposal`, `Canonical.Commitments`); since 2026-11-19 also the statistical learner (`AshMdm.Tuning`, `AshMdm.Learning`) with Gate 0 split discipline (see the 2026-12-08 correction below) | general search learners over closed IRs — tracked under [0096](0096-symbolic-induction-produces-proposals.md) |
 
 ## Correction, 2026-12-08: 0047's statistical learner is built
 
 The table above says 0047's "not built" column is "optimisers, distillation and other offline learners". That was
 true on 2026-10-23 and is no longer. `AshMdm.Tuning` (Fellegi–Sunter weight learning) and
-`AshEnterprise.Mdm.MatchReplay` landed with ADR 0047's proposal records on 2026-11-19, and on 2026-12-08 the
+its replay (`AshMdm.Learning` since 2026-12-14) landed with ADR 0047's proposal records on 2026-11-19, and on 2026-12-08 the
 four-way split discipline their calibration claims rest on was enforced in code
 (`AshEnterprise.SystemOne.Splits`), with a disjoint held-out replay on the MDM proposal path. General search
 learners over closed IRs — the remaining sense of "offline learner" — are proposed under
@@ -285,5 +297,5 @@ surface a column layout declared on the surface, 0092 separates attention state
 from advice, 0093 makes charts catalog components (`:chart` is built; graph and
 process overlays are later), 0094 keeps generative UI catalog-bound, and 0095
 gives every table one interaction contract. 0091, 0093 and 0095 are built in
-`ash_a2ui` and adopted in the host; 0090, 0092 and 0094 are accepted, not
-built. Host adoption: #302; the probe and its verdict: #316.
+`ash_a2ui` and adopted in the host, and 0092's read model, list and badge are
+built in the host; 0090 and 0094 are accepted, not built. Host adoption: #302; the probe and its verdict: #316.

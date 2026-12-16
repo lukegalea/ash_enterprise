@@ -31,6 +31,8 @@ defmodule AshEnterpriseWeb.Router do
   #
   # `AshGraphql.Plug` must run last; it reads the actor these plugs installed.
   pipeline :graphql do
+    # What an error that ends the request is answered in, whatever the client accepts.
+    plug :put_format, "json"
     plug :put_api_headers
     plug AshEnterpriseWeb.Plugs.ApiDeprecation
     plug AshEnterpriseWeb.Plugs.LoadFromBearer
@@ -102,6 +104,11 @@ defmodule AshEnterpriseWeb.Router do
     # through the tenant it resolved (ADR 0060). Stored in the session for the
     # LiveView mount, which runs AshEnterpriseWeb.LiveLocale.
     plug AshEnterpriseWeb.Plugs.PutLocale, session: true
+    # Last, for its page is drawn in the locale, with the session and the actor: an address
+    # that names a world (`?world=`) the route cannot show gets a page that says so, with no
+    # records. A live navigation makes no request, so each live session below that runs
+    # `SurfaceDoor` has the same module as a hook.
+    plug AshA2ui.World.Plug, html: {AshEnterpriseWeb.WorldAddress, :refused}
   end
 
   pipeline :api do
@@ -221,6 +228,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app", LauncherLive
@@ -229,12 +237,26 @@ defmodule AshEnterpriseWeb.Router do
     get "/app/hub", PageController, :launcher
     get "/app/demo", PageController, :launcher
 
-    # The deep link every reference link carries: one record on its registry
-    # surface, re-authorized as the signed-in person, then a redirect to the
-    # surface with the record selected. See AshEnterpriseWeb.RecordController.
-    get "/app/r/:surface/:id", RecordController, :show
     # The nth row of a surface's list, as `/open <surface> <n>` asks for it.
     get "/app/r/:surface/row/:n", RecordController, :row
+
+    # The deep link every reference link carries. With `ont_record_page` on for the person
+    # it is the record's page; for everybody else the plug answers with what it has always
+    # been: the record on its registry surface, re-authorized as the signed-in person, then
+    # a redirect to the surface with the record selected. See AshEnterpriseWeb.RecordController.
+    scope "/" do
+      pipe_through AshEnterpriseWeb.Plugs.RecordPage
+
+      ash_authentication_live_session :record,
+        on_mount: [
+          {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
+          AshEnterpriseWeb.LiveLocale,
+          AshA2ui.World.Plug,
+          AshEnterpriseWeb.SurfaceDoor
+        ] do
+        live "/app/r/:surface/:id", RecordLive
+      end
+    end
 
     # The original bytes of a document a signature request names, to the people it names
     # (ADR 0074). 404 for anyone else. See AshEnterpriseWeb.AcknowledgementDocumentController.
@@ -269,11 +291,14 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor,
         AshEnterpriseWeb.Tour
       ] do
       scope "/", alias: false do
-        for surface <- AshEnterprise.Surfaces.generated() do
+        # An extension's are routed at the end of this file.
+        for surface <- AshEnterprise.Surfaces.generated(),
+            is_nil(AshEnterprise.Surfaces.extension(surface)) do
           live surface.path, surface.live
         end
 
@@ -303,9 +328,11 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/today", DailyLive.Today
+      live "/app/explore", ExploreLive
       live "/app/calendar", DailyLive.Calendar
       live "/app/inbox", DailyLive.Inbox
       live "/app/slack", DailyLive.Slack
@@ -327,6 +354,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/lineage", LineageLive
@@ -341,9 +369,15 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/explorer", ExplorerLive
+
+      # Missions (ADR 0089) and one of them, whose run the explorer follows. Behind the
+      # `ont_missions` flag: without it both answer 404.
+      live "/app/missions", MissionsLive, :index
+      live "/app/missions/:id", MissionsLive, :show
     end
 
     # Time travel (PROD-47): who a person resolved to, and what was true about
@@ -353,6 +387,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/time-travel", TimeTravelLive, :index
@@ -367,6 +402,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/agent", AssistantLive
@@ -386,6 +422,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/mdm/import", ImportLive
@@ -395,6 +432,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/legacy-users", A2uiLive.LegacyUsers
@@ -404,6 +442,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/legacy/agent", LegacyAgentLive
@@ -421,6 +460,7 @@ defmodule AshEnterpriseWeb.Router do
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
         {AshEnterpriseWeb.Bpmn.Helpers, :assign_tenant},
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/processes", Bpmn.CatalogLive, :processes
@@ -439,6 +479,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/showcase/credentialing", ShowcaseLive.Credentialing
@@ -452,6 +493,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/recovery", RecoveryLive, :index
@@ -466,6 +508,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/artifacts", ArtifactLive, :index
@@ -479,6 +522,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/models", ModelProfilesLive, :index
@@ -491,6 +535,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/quality/compare", ComparisonLive
@@ -505,6 +550,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       live "/app/flights", FlightLive.Instance
@@ -717,6 +763,7 @@ defmodule AshEnterpriseWeb.Router do
       on_mount: [
         {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
         AshEnterpriseWeb.LiveLocale,
+        AshA2ui.World.Plug,
         AshEnterpriseWeb.SurfaceDoor
       ] do
       scope "/", AshEnterpriseWeb do
@@ -725,5 +772,41 @@ defmodule AshEnterpriseWeb.Router do
         live "/canvas", CanvasLive
       end
     end
+  end
+
+  # --- Surfaces an application built on this one adds (ADR 0088) ----------------
+  #
+  # Each extension's surfaces, at their paths (AshEnterprise.Surfaces.Extension). One live
+  # session each, so entering or leaving an extension loads the page again and its skin
+  # goes with it. Every page here is a registry entry, so SurfaceDoor always has a door to
+  # check. Last in the file, and compared with every route above once the router is
+  # compiled: an extension never serves an address or a LiveView that is already served.
+  for {extension, surfaces} <- AshEnterprise.Surfaces.extensions() do
+    scope "/" do
+      pipe_through :browser
+
+      ash_authentication_live_session extension,
+        on_mount: [
+          {AshEnterpriseWeb.LiveUserAuth, :live_user_required},
+          AshEnterpriseWeb.LiveLocale,
+          AshA2ui.World.Plug,
+          AshEnterpriseWeb.SurfaceDoor,
+          AshEnterpriseWeb.Tour
+        ] do
+        for surface <- surfaces do
+          live surface.path, surface.live, surface.live_action
+        end
+      end
+    end
+  end
+
+  @after_compile __MODULE__
+
+  @doc false
+  def __after_compile__(_env, _bytecode) do
+    AshEnterprise.Surfaces.Extensions.refuse_served!(
+      AshEnterprise.Surfaces.extensions(),
+      __routes__()
+    )
   end
 end

@@ -5,6 +5,12 @@ This is a web application written using the Phoenix web framework.
 This repo ships read-only Ash introspection tooling (`ash_agent_tools`, dev-only dep).
 **Every agent session — you, reading this — must consult it BEFORE grepping source.**
 
+- Before a change whose governing decision you don't know: find its context in
+  `docs/DOMAIN-MAP.md` and follow the context's ADR links. Each link shows the record's
+  current status, so a proposed or "accepted, not built" ADR is intent, not evidence of
+  code. Then verify the live contract with `describe`/`validate`. When you edit an ADR, run
+  `mix ash_agent.domain_map --affected origin/main` and update the contexts it lists in the
+  same change. `mix ash_agent.adr` prints the register, with supersedes/amends chains.
 - Before calling any Ash action or writing a changeset/query call: run
   `mix ash_agent.validate <Resource> <action> '<json-params>'` — it casts against the
   real contract and reports required/optional/unknown inputs with per-path errors.
@@ -1800,6 +1806,10 @@ _An Ash extension that generates A2UI (Agent to UI) 1.0 payloads from Ash resour
 ## ash_a2ui:time-travel usage
 [ash_a2ui:time-travel usage rules](deps/ash_a2ui/usage-rules/time-travel.md)
 <!-- ash_a2ui:time-travel-end -->
+<!-- ash_a2ui:worlds-start -->
+## ash_a2ui:worlds usage
+[ash_a2ui:worlds usage rules](deps/ash_a2ui/usage-rules/worlds.md)
+<!-- ash_a2ui:worlds-end -->
 <!-- ash_a2ui:zero-jank-start -->
 ## ash_a2ui:zero-jank usage
 [ash_a2ui:zero-jank usage rules](deps/ash_a2ui/usage-rules/zero-jank.md)

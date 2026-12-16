@@ -103,11 +103,23 @@ MFA. The hash on a finding must be traceable to an active `PolicyBundle` row
    never raw `Ash.create!`/`Ash.Query` pipelines.
 8. **No API layer.** The package ships resources, actions, the compiler, the
    projector and the editor. Do not add JSON:API/GraphQL surfaces here; the
-   host owns exposure and its policies (the package ships no policy blocks,
-   and `authorize?:`/`actor:` thread through every domain interface). Two
-   resources are the exception: `ApprovalAttempt` and `PolicyOverride` stand
-   as an approval on record, so they carry the policy authorizer, read open
-   and refuse every write from an actor. Write them through
+   host owns exposure, and `authorize?:`/`actor:` thread through every domain
+   interface. A host with tenants sets `config :ash_compliance, read_scope:
+   MyApp.ComplianceReadScope` (an `AshCompliance.ReadScope`): every authorized
+   read is then filtered to the actor's organization and the shared rows.
+   Without it the plain `:read` returns every organization's rows. It sets
+   `write_scope:` too (an `AshCompliance.WriteScope`; the same module will do):
+   every authorized write is then held to the actor's organization, and a write
+   with no actor is refused, so seeds and jobs pass `authorize?: false`. Without
+   it, check the organization before you call a write for an actor, and never
+   leave `organization_id` out of a tenant's row, which shares it with all.
+   `authorship:` (an `AshCompliance.Authorship`) has `activate` refused to
+   everybody who wrote the revision, `authorize?: false` or not: pass
+   `based_on_id` when you draft from another revision, give seeds and jobs an
+   actor the module answers `:system` for, and show
+   `AshCompliance.Authorship.refusal/2` before the button.
+   `ApprovalAttempt` and `PolicyOverride` stand as an approval on record, so
+   they refuse every write from an actor. Write them through
    `Processes.Approval`/`Processes.Gate`, or from your own authorized action
    with `authorize?: false`. An attempt's `outcome` is never an input: the
    row asks the separation-of-duties decision itself.
@@ -207,8 +219,11 @@ an unknown rule probes: `"rule"`, `"message"`, `"evidence"`, `"subject"`,
 
 `use AshCompliance.Web.RulesetEditorLive, domain: ..., organization: ...,
 actor: ...` mounts the operator editor: `:domain` is required;
-`:organization` is an MFA or literal (a route `:organization_id`/`:org` param
-wins; neither raises at mount); `:actor` is an optional MFA threaded through
+`:organization` is an MFA or literal, and then the only source of the
+organization: no parameter overrides it. Without it, the editor takes the
+route's path parameter `:organization_id` (never the query string), and the
+host must check that the person belongs to it. Neither raises at mount. Only
+that organization's revisions open. `:actor` is an optional MFA threaded through
 with `authorize?: true`. The editor edits **structured facts and rules** —
 rows for {name, type, one_of, missing semantics} and {name, id, severity,
 when_requires/fails_when triples, outcome, gap}, `$name` for a variable —
@@ -230,6 +245,40 @@ over the bundles they pin (`rules_json`), never the JSON text. It returns
 bundle does not decode returns `{:error, :unreadable_bundle}`: show that as a
 failure, never as "no changes". An empty list is not identity either: compare
 `content_hash` for that.
+
+## Trying a draft against recorded evaluations
+
+`AshCompliance.RuleSet.Trial.run(candidate, evaluations, events:, bundles:)`
+answers recorded evaluations again under `candidate` and gives one case per
+control whose answer it compared, with a `kind`:
+
+- **Compile the candidate with `:candidate`.** `AshCompliance.Compiler.compile(
+  organization_id: org, candidate: draft)` is the bundle the organization would
+  have with the draft active. Never compare with the draft's own rules alone:
+  profile refinements and waivers decide too.
+- **Read the control, not `outcome`.** An evaluation's `outcome` is the whole
+  bundle's. A subject that fails one control hides a second failure there.
+- **Only `:unchanged` means unchanged.** `:unreproducible` and `:failed` are in
+  `flips/0` because nobody can say the answer stays. A `nil` `severity`
+  means that no rule is filed under the control: unknown, not low.
+- **Load everything it asks for.** An event or a bundle you do not pass makes
+  its evaluations `:unreproducible`. State a cap on what you read.
+- **Compare bundles with `rules_hash/1`.** `content_hash` covers the manifest
+  revision too, so the same rules compiled at two moments can differ in it.
+- **The order of a compile is stated, not the database's.** Rule sets go by layer,
+  then shared before own, then name; overrides by approval. Two sets of one layer that
+  declare the same rule are settled by name, so give the rule one home instead. A
+  `ContributionSource` of your own sorts what it reads.
+- **Nothing is left to the order.** Two active sets of one layer that declare one
+  rule differently, and two active revisions of one shared set, are refused by
+  `compile/1`, naming the rule and the sets, as two sets that disagree about a fact
+  are. `AshCompliance.Compiler.warnings/1` (the options of `compile/1`, so a trial
+  passes `candidate:`) lists them before that, and the `warnings` calculation of a
+  `PolicyBundle` (or `AshCompliance.Compiler.bundle_warnings/1`) names those of a
+  bundle compiled before the refusal (`AshCompliance.Compiler.Warnings`). Sets that
+  declare the rule alike, and a stricter layer replacing it, are not refused.
+  Activating the next revision of a shared set retires the one in force, as for an
+  organization's own.
 
 ## Agent integration
 

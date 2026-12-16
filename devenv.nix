@@ -120,6 +120,11 @@ in
     HEX_HOME = "${stateDir}/hex";
     ELAN_HOME = "${stateDir}/elan";
 
+    # erlexec, which runs the planning solver, downloads a prebuilt exec-port when it is
+    # compiled as a dependency. With this its Makefile compiles ours from the source in
+    # mix.lock. The Dockerfile and .github/actions/setup-beam set it too.
+    REBUILD_ERLEXEC = "1";
+
     # MIX_ENV is deliberately NOT set. Exporting it pins the environment for
     # every mix invocation, so `mix test` runs in :dev -- config/test.exs is
     # never loaded, the Ecto SQL Sandbox pool is never configured, and the
@@ -191,7 +196,18 @@ in
       unset _pgport
     fi
 
-    export DATABASE_URL="ecto://$DB_USER:$DB_PASSWORD@$PGHOST:$PGPORT/$PGDATABASE"
+    # DB-per-worktree: checkouts that are not the canonical clone get a suffixed
+    # database, so parallel agent lanes never share a migrator. Pointing the app
+    # at the shared pg18 dev server is host-level: docke2's ~/.bashrc exports
+    # PGHOST_REMOTE/PGPORT_REMOTE and config/dev.exs reads them directly (the
+    # devenv postgres module re-exports PGHOST/PGPORT after enterShell, so
+    # overriding those here would lose). No PGHOST_REMOTE -> plain local cluster.
+    case "$(basename "$PWD")" in
+      ash_enterprise) : ;;
+      *) export PGDATABASE="''${PGDATABASE}__$(printf %s "$(basename "$PWD")" | tr -c 'A-Za-z0-9' '_')" ;;
+    esac
+
+    export DATABASE_URL="ecto://$DB_USER:$DB_PASSWORD@''${PGHOST_REMOTE:-$PGHOST}:''${PGPORT_REMOTE:-$PGPORT}/$PGDATABASE"
 
     # An EMPTY provider key is worse than an absent one, so drop them.
     #
@@ -363,6 +379,7 @@ in
       mix ash_greenmask.gen.config --check
       mix gettext.extract --check-up-to-date
       mix ash_a2ui.gettext.extract_metadata --check-up-to-date
+      mix ash_enterprise.explore.labels --check
       mix ash_journeys.gettext.extract --check-up-to-date
       mix ash_journeys.gettext.extract --check-translated
       mix ash_journeys.lock --check
@@ -405,6 +422,13 @@ in
     pass_filenames = true;
     entry = "scripts/mix-format-hook.sh";
   };
+
+  # devenv also ships a `devenv:git-hooks:run` task (`prek run -a`: every hook over every file),
+  # ordered before `devenv:enterTest`, and devenv 2.4 runs that on every `devenv shell` too. Here
+  # it formatted the whole tree on each shell entry (~27s), so every agent tool started through the
+  # environment (Expert, serena) paid it, and serena missed the 30s MCP start timeout. Detach it
+  # from the startup graph; it still runs on demand with `devenv tasks run devenv:git-hooks:run`.
+  tasks."devenv:git-hooks:run".before = lib.mkForce [ ];
 
   dotenv.enable = true; # .env carries OPENAI_API_KEY / ANTHROPIC_API_KEY etc.
 }

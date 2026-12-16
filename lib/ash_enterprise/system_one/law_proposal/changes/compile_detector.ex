@@ -9,7 +9,7 @@ defmodule AshEnterprise.SystemOne.LawProposal.Changes.CompileDetector do
 
   use Ash.Resource.Change
 
-  alias AshEnterprise.Induction.LawSpace
+  alias AshAgentTools.Laws.Induction
 
   @impl true
   def change(changeset, _opts, _context) do
@@ -20,18 +20,18 @@ defmodule AshEnterprise.SystemOne.LawProposal.Changes.CompileDetector do
     detector = Ash.Changeset.get_attribute(changeset, :detector)
     pattern = detector["pattern"] || detector[:pattern]
 
-    case LawSpace.compile(pattern) do
+    case Induction.Space.compile(pattern) do
       {:ok, _regex} ->
         Ash.Changeset.force_change_attribute(
           changeset,
           :detector_digest,
-          LawSpace.canonical_key(stringify(detector))
+          Induction.Space.canonical_key(stringify(detector))
         )
 
       {:error, reason} ->
         Ash.Changeset.add_error(changeset,
           field: :detector,
-          message: "the detector pattern does not compile: #{render(reason)}"
+          message: "the detector pattern does not compile: #{inspect(reason, limit: 30)}"
         )
     end
   end
@@ -53,7 +53,4 @@ defmodule AshEnterprise.SystemOne.LawProposal.Changes.CompileDetector do
 
   defp to_atom(v) when is_atom(v), do: v
   defp to_atom(v), do: String.to_existing_atom(v)
-
-  defp render(error) when is_binary(error), do: error
-  defp render(error), do: inspect(error, limit: 30)
 end

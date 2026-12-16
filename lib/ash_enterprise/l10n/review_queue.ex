@@ -204,7 +204,7 @@ defmodule AshEnterprise.L10n.ReviewQueue do
   # -- accepting ---------------------------------------------------------------
 
   defp parse_csv(csv) do
-    [header | rows] = csv |> CSV.parse_string(skip_headers: false) |> Kernel.||([])
+    [header | rows] = CSV.parse_string(csv, skip_headers: false)
 
     missing = @accept_headers -- header
 
