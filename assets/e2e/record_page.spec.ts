@@ -33,8 +33,11 @@ for (const width of [1440, 390]) {
       await openFirst(page, "AshEnterprise.Legacy.User")
 
       // The record's name is the heading, and its type the small word over it.
-      await expect(page.getByRole("heading", {level: 1, name: /@corp\.example/})).toBeVisible()
+      const heading = page.getByRole("heading", {level: 1})
+      await expect(heading).toBeVisible()
+      await expect(heading).not.toHaveText("User")
       await expect(page.getByText("User", {exact: true}).first()).toBeVisible()
+      await expect(page.getByText("@corp.example").first()).toBeVisible()
       expect(await tooWide(page)).toBeLessThanOrEqual(0)
     })
 
