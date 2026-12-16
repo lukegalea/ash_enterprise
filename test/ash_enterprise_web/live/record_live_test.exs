@@ -100,6 +100,11 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     model["records"]
   end
 
+  defp detail(messages) do
+    %{"dataModel" => model} = Enum.find_value(messages, & &1["createSurface"])
+    model["detail"]["record"]
+  end
+
   defp text(sent), do: Jason.encode!(sent)
 
   defp turned_away(person, path) do
@@ -454,6 +459,31 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       refute text(elem(opened(ctx.audits, at("credentials", ctx.credential.id)), 1)) =~ email
     end
 
+    test "says who did it: a person, the system by its name, or that it is not recorded",
+         ctx do
+      system = AshEnterprise.Platform.SystemActor.process()
+
+      by_system =
+        Credentialing.correct_credential!(ctx.credential, %{issuer: "Board of East"},
+          actor: system,
+          tenant: ctx.admin.tenant
+        )
+
+      Credentialing.correct_credential!(by_system, %{issuer: "Board of West"},
+        authorize?: false,
+        tenant: ctx.admin.tenant
+      )
+
+      email = to_string(ctx.admin.user.email)
+
+      assert [nobody, system_did, person | _created] =
+               history(ctx.admin, at("credentials", ctx.credential.id))
+
+      assert nobody["by"] == "Not recorded"
+      assert system_did["by"] =~ "the system ("
+      assert person["by"] == email
+    end
+
     test "an entry says nothing of a record its reader may not read", ctx do
       blind =
         DailyFixtures.member!(ctx.admin, "Log only", [
@@ -534,6 +564,40 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       refute page_title(view) =~ "Synthia"
       refute text(sent) =~ "Synthia"
       refute render(view) =~ "Synthia"
+    end
+  end
+
+  describe "marks" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      :ok
+    end
+
+    defp process!(ctx, key) do
+      AshEnterprise.Bpmn.Definition.create!(
+        %{key: key, name: "Intake #{key}", xml: File.read!("priv/bpmn/morning_brief.bpmn")},
+        ctx.as
+      )
+    end
+
+    test "a version says whether it is in force, as a mark beside its status", ctx do
+      draft = process!(ctx, "intake.a")
+      published = ctx |> process!("intake.b") |> AshEnterprise.Bpmn.Definition.publish!(ctx.as)
+
+      for {definition, mark} <- [{draft, "proposed"}, {published, "admitted"}] do
+        {_view, sent} = opened(ctx.admin, at(AshEnterprise.Bpmn.Definition, definition.id))
+
+        assert %{"status" => _status, "_mark_status" => %{"mark" => ^mark}} =
+                 detail(sent["record"])
+
+        # The status is read in the details, beside its mark, and not in the head's badge.
+        refute Map.has_key?(hd(records(sent["record"])), "status")
+      end
+    end
+
+    test "a status that says nothing of force has no mark", ctx do
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      refute text(sent["record"]) =~ "_mark_"
     end
   end
 
@@ -699,7 +763,15 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
             {AshEnterprise.Planning.Run, [:session_pid]},
             {AshEnterprise.Signatures.Completion, [:chain_head]},
             # By its constraint: the column takes a digest and no word.
-            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]}
+            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]},
+            # By their ending: a key of another system, a place in its pages.
+            {AshEnterprise.Canonical.CalendarEvent, [:external_uid]},
+            {AshEnterprise.Integration.Slack.ConversationCursor, [:page_cursor]},
+            {AshEnterprise.Integration.Gmail.SyncState, [:backfill_page_token]},
+            # A trace's context (W3C), for the tracing tools.
+            {AshEnterprise.Execution.Run, [:traceparent]},
+            # Text no action writes, which the system fills in: the format's version and type.
+            {AshEnterprise.Automation.Occurrence, [:specversion, :datacontenttype]}
           ],
           name <- names do
         assert Ash.Resource.Info.public_attribute(resource, name)

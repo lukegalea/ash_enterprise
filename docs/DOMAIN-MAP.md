@@ -655,7 +655,7 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 | `AshEnterprise.Mdm.Egress` | — | 0 | 0 |
 | `AshEnterprise.Mdm.ImportBatch` | — | 0 | 2 |
 | `AshEnterprise.Mdm.ImportRowRefusal` | — | 0 | 0 |
-| `AshEnterprise.Mdm.Mapping` | — | 0 | 2 |
+| `AshEnterprise.Mdm.Mapping` | — | 0 | 3 |
 | `AshEnterprise.Mdm.MappingProposal` | — | 0 | 0 |
 | `AshEnterprise.Mdm.MatchCandidate` | — | 0 | 14 |
 | `AshEnterprise.Mdm.MatchRuleProposal` | — | 0 | 4 |
@@ -959,7 +959,7 @@ DMN decisions as versioned resources over a native expression engine; band table
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
-| `AshEnterprise.Decisions.Definition` | — | 0 | 1 |
+| `AshEnterprise.Decisions.Definition` | — | 0 | 2 |
 | `AshEnterprise.Decisions.Evaluation` | — | 0 | 0 |
 
 
@@ -1023,7 +1023,7 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Bpmn.Cursor` | — | 0 | 1 |
-| `AshEnterprise.Bpmn.Definition` | — | 0 | 0 |
+| `AshEnterprise.Bpmn.Definition` | — | 0 | 1 |
 | `AshEnterprise.Bpmn.Dispatch` | — | 0 | 0 |
 | `AshEnterprise.Bpmn.HumanTask` | — | 0 | 29 |
 | `AshEnterprise.Bpmn.Instance` | — | 0 | 4 |
@@ -1151,7 +1151,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
-| `AshEnterprise.Execution.AgentVersion` | — | 0 | 0 |
+| `AshEnterprise.Execution.AgentVersion` | — | 0 | 1 |
 | `AshEnterprise.Execution.Comment` | — | 0 | 2 |
 | `AshEnterprise.Execution.Entry` | — | 0 | 0 |
 | `AshEnterprise.Execution.HumanInput` | — | 0 | 0 |
@@ -1161,7 +1161,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | `AshEnterprise.Execution.MissionCriterion` | — | 0 | 0 |
 | `AshEnterprise.Execution.MissionEvent` | — | 0 | 0 |
 | `AshEnterprise.Execution.MissionReading` | — | 0 | 0 |
-| `AshEnterprise.Execution.ReleaseManifest` | — | 0 | 0 |
+| `AshEnterprise.Execution.ReleaseManifest` | — | 0 | 1 |
 | `AshEnterprise.Execution.Run` | — | 0 | 3 |
 | `AshEnterprise.Execution.RunFinished` | — | 0 | 0 |
 | `AshEnterprise.Execution.StartProcess` | — | 0 | 0 |
@@ -1364,7 +1364,7 @@ Agent-quality suites and gated, attested releases.
 | `AshEnterprise.Quality.CertificationSignature` | — | 0 | 0 |
 | `AshEnterprise.Quality.CertificationWaiver` | — | 0 | 0 |
 | `AshEnterprise.Quality.JourneyRun` | — | 0 | 0 |
-| `AshEnterprise.Quality.Suite` | — | 0 | 1 |
+| `AshEnterprise.Quality.Suite` | — | 0 | 2 |
 | `AshEnterprise.Quality.SuiteRun` | — | 0 | 2 |
 | `AshEnterprise.Quality.ToolCall` | — | 0 | 0 |
 
@@ -1593,7 +1593,7 @@ The documents surface: issuing real documents from the host's own data through t
 |---|---|---|---|
 | `AshEnterprise.Documents.PaperAnswer` | — | 0 | 0 |
 | `AshEnterprise.Documents.PaperBinding` | — | 0 | 0 |
-| `AshEnterprise.Documents.PaperClause` | — | 0 | 1 |
+| `AshEnterprise.Documents.PaperClause` | — | 0 | 2 |
 | `AshEnterprise.Documents.PaperDraft` | — | 0 | 1 |
 | `AshEnterprise.Documents.PaperQuestion` | — | 0 | 0 |
 | `AshEnterprise.Documents.PaperRun` | — | 0 | 4 |
@@ -1625,7 +1625,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ b887eecb | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_bpmn` | first-party | git @ cd3527a1 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ 911659b8 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
