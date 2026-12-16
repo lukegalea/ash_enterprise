@@ -158,10 +158,12 @@ defmodule AshEnterprise.RecordPage.Page do
         %{label: Surfaces.translate(label), href: path, live: :navigate}
 
       nil ->
-        with {:ok, type} <- Explore.fetch(key, actor) do
-          %{label: Labels.type(resource, nil), href: Explore.Page.path(type), live: :navigate}
-        else
-          _not_explorable -> nil
+        case Explore.fetch(key, actor) do
+          {:ok, type} ->
+            %{label: Labels.type(resource, nil), href: Explore.Page.path(type), live: :navigate}
+
+          _not_explorable ->
+            nil
         end
 
       _no_page ->
