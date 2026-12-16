@@ -3050,12 +3050,7 @@ msgstr ""
 msgid "Reconciled via"
 msgstr ""
 
-#: AshEnterprise.SystemOne.BandTableCertification
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.CalibrationRun
-#: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Judgment
 msgid "Record version"
 msgstr ""
 
@@ -3403,6 +3398,10 @@ msgstr ""
 #: AshEnterprise.Lineage.Job
 msgctxt "one_of:last_state"
 msgid "Running"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Runs started"
 msgstr ""
 
 #: AshEnterprise.SystemOne.CalibrationRun
