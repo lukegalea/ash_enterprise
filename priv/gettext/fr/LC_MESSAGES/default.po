@@ -2975,7 +2975,7 @@ msgid "Missions"
 msgstr "Missions"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/rows.ex:339
+#: lib/ash_enterprise/execution/missions/rows.ex:340
 #, elixir-autogen, elixir-format
 msgid "More happened than is listed here."
 msgstr "Il s’est passé plus que ce qui est listé ici."
@@ -3119,7 +3119,7 @@ msgid "Waiting for a person"
 msgstr "En attente d’une personne"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/rows.ex:218
+#: lib/ash_enterprise/execution/missions/rows.ex:219
 #, elixir-autogen, elixir-format
 msgid "What happened in the run could not be read."
 msgstr "Ce qui s’est passé dans l’exécution n’a pas pu être lu."
@@ -3466,8 +3466,8 @@ msgid "a call failed at every attempt"
 msgstr "un appel a échoué à chaque tentative"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/rows.ex:305
-#: lib/ash_enterprise/execution/missions/rows.ex:329
+#: lib/ash_enterprise/execution/missions/rows.ex:306
+#: lib/ash_enterprise/execution/missions/rows.ex:330
 #: lib/ash_enterprise/execution/missions/words.ex:215
 #, elixir-autogen, elixir-format
 msgid "a call this application does not know"
@@ -3510,7 +3510,7 @@ msgid "a run it started went past its limits"
 msgstr "une exécution qu’elle a lancée a dépassé ses limites"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/rows.ex:289
+#: lib/ash_enterprise/execution/missions/rows.ex:290
 #, elixir-autogen, elixir-format
 msgid "another agent"
 msgstr "un autre agent"
