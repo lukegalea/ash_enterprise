@@ -592,6 +592,21 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert said["job_title"] == "Nurse"
     end
 
+    test "a list on the page leaves out a date its row has no value for", ctx do
+      {_view, sent} = opened(ctx.sees, at(Clinician, ctx.clinician.id))
+      [row] = records(sent["record_credentials"])
+      # The credential is pending: it has not been activated.
+      assert is_nil(row["activated_at"])
+
+      %{"components" => components} =
+        Enum.find_value(sent["record_credentials"], & &1["createSurface"])
+
+      grid = Enum.find(components, &(&1["component"] == "dataGrid"))
+
+      assert %{"hideEmpty" => true} = Enum.find(grid["columns"], &(&1["path"] == "activated_at"))
+      refute Enum.find(grid["columns"], &(&1["path"] == "short_title"))["hideEmpty"]
+    end
+
     test "a decision named by its key is called by its document's name", ctx do
       xml = File.read!("priv/dmn/access_request_risk.dmn")
 
