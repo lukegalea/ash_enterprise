@@ -88,7 +88,7 @@ defmodule AshEnterprise.Explore.Page do
   name kept as a word with no list of choices: they come first.
 
   When a record was last changed is its own page's to say, and so is when it was made, where
-  a row has another date.
+  a row has another date. A date a row has no value for is left out of it.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
@@ -104,7 +104,12 @@ defmodule AshEnterprise.Explore.Page do
 
     # A column every row holds the same value in says nothing a row's neighbour does not.
     held_names = opts |> Keyword.fetch!(:only) |> held() |> Map.keys()
-    columns = Enum.reject(columns, &(Atom.to_string(&1.name) in held_names))
+
+    columns =
+      columns
+      |> Enum.reject(&(Atom.to_string(&1.name) in held_names))
+      |> within(resource, Keyword.fetch!(opts, :only))
+
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
     links = Keyword.get(opts, :links, [])
@@ -116,6 +121,7 @@ defmodule AshEnterprise.Explore.Page do
       |> Map.update!("fields", &(Enum.map(links, fn link -> link["name"] end) ++ &1))
       |> Map.delete("footer_link")
       |> Map.put("heading", Keyword.fetch!(opts, :label))
+      |> hide_empty_dates(columns)
 
     query =
       held_to(
@@ -141,6 +147,27 @@ defmodule AshEnterprise.Explore.Page do
     )
   end
 
+  # The rows of one record's own list are named without that record, where their type has a
+  # name that leaves it out (`short_title`): a clinician's credentials are "Licence 123", not
+  # "Licence 123, Imogen Hale" on Imogen Hale's own page.
+  defp within(columns, resource, {column, _value}) when column != :id do
+    short? =
+      match?(
+        %{arguments: [], type: Ash.Type.String},
+        Info.public_calculation(resource, :short_title)
+      )
+
+    if short?,
+      do:
+        Enum.map(
+          columns,
+          &if(&1.name == :title, do: %{&1 | name: :short_title}, else: &1)
+        ),
+      else: columns
+  end
+
+  defp within(columns, _resource, _held_to), do: columns
+
   defp held({column, value}), do: %{Atom.to_string(column) => value}
   defp held(by), do: Map.new(by, fn {column, value} -> {Atom.to_string(column), value} end)
 
@@ -153,16 +180,22 @@ defmodule AshEnterprise.Explore.Page do
   defp newest(nil), do: []
   defp newest(column), do: [%{"field" => Atom.to_string(column), "direction" => "desc"}]
 
-  @doc "Resolves a composed `spec` over `resource`, the one type it may name."
-  @spec resolve!(map(), Ash.Resource.t(), String.t()) :: map()
-  def resolve!(spec, resource, surface_id) do
+  @doc """
+  Resolves a composed `spec` over `resource`, the one type it may name. `actions_from`: the
+  declared pages that have the word on the actions it offers.
+  """
+  @spec resolve!(map(), Ash.Resource.t(), String.t(), [module()]) :: map()
+  def resolve!(spec, resource, surface_id, actions_from \\ []) do
     {:ok, surface} =
-      Dynamic.resolve(spec,
-        allowlist: %{"type" => resource, "receipt_address" => AshA2ui.Receipt.Address},
-        sources: %{"provenance" => ReceiptSource},
-        surface_id: surface_id,
-        # Nobody wrote these words for this page: they are looked up as any label is.
-        imported?: true
+      Dynamic.resolve(
+        spec,
+        [
+          allowlist: %{"type" => resource, "receipt_address" => AshA2ui.Receipt.Address},
+          sources: %{"provenance" => ReceiptSource},
+          surface_id: surface_id,
+          # Nobody wrote these words for this page: they are looked up as any label is.
+          imported?: true
+        ] ++ if(actions_from == [], do: [], else: [actions_from: actions_from])
       )
 
     surface.dsl_state
@@ -180,6 +213,15 @@ defmodule AshEnterprise.Explore.Page do
       "fields" => fields(resource, columns, receipts, actor),
       "contexts" => if(receipts == [], do: [], else: [receipt_context()])
     }
+  end
+
+  # A date the record has not reached yet, such as when a pending credential was activated, is
+  # left out of its row and not drawn as a dash.
+  defp hide_empty_dates(table, columns) do
+    case for(%{kind: :date, name: name} <- columns, do: Atom.to_string(name)) do
+      [] -> table
+      dates -> Map.put(table, "hide_empty", dates)
+    end
   end
 
   defp table(resource, names) do
@@ -245,6 +287,7 @@ defmodule AshEnterprise.Explore.Page do
 
     for {column, extra} <- [{first, link} | Enum.map(rest, &{&1, %{}})],
         extra = Map.merge(extra, shown(column, column.name in receipts)),
+        extra = Map.merge(extra, mark(resource, column.name)),
         extra != %{},
         do: Map.put(extra, "name", Atom.to_string(column.name))
   end
@@ -267,6 +310,19 @@ defmodule AshEnterprise.Explore.Page do
   @spec receipt?(Ash.Resource.t(), atom()) :: boolean()
   def receipt?(resource, name) do
     Enum.any?(Info.public_calculations(resource), &(Atom.to_string(&1.name) == "#{name}_receipt"))
+  end
+
+  @doc """
+  The mark beside `name`, whether its value is in force (`AshA2ui.Mark`), where the type gives
+  one: a public `<name>_mark` calculation. Nothing where it gives none.
+  """
+  @spec mark(Ash.Resource.t(), atom()) :: map()
+  def mark(resource, name) do
+    mark = "#{name}_mark"
+
+    if Enum.any?(Info.public_calculations(resource), &(Atom.to_string(&1.name) == mark)),
+      do: %{"mark" => %{"calc" => mark}},
+      else: %{}
   end
 
   @doc "The card a page with `receipts` opens them in, and none for a page without."
