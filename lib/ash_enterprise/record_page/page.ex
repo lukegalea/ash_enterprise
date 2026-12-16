@@ -338,7 +338,14 @@ defmodule AshEnterprise.RecordPage.Page do
   defp spec(%{resource: resource} = opened, actor, acts) do
     columns = columns(resource)
     title = hd(columns).name
-    state = state(tl(columns))
+    # A state that says whether the record is in force is a fact with a mark, read in the
+    # details; the header's tag cannot carry one.
+    state =
+      case state(tl(columns)) do
+        nil -> nil
+        state -> if Explore.Page.mark(resource, state) == %{}, do: state
+      end
+
     # A header draws no receipt: a name that has one is read in the details as well.
     heads = Enum.reject([title, state], &(is_nil(&1) or Explore.Page.receipt?(resource, &1)))
     links = links(resource, actor)
@@ -360,7 +367,8 @@ defmodule AshEnterprise.RecordPage.Page do
         row(opened, title, read, acts) ++
           details(said ++ Enum.map(links, & &1.name) ++ written) ++
           Explore.Page.receipt(receipts),
-      "fields" => Enum.flat_map(columns, &field(&1, receipts)) ++ Enum.map(links, &link/1),
+      "fields" =>
+        Enum.flat_map(columns, &field(resource, &1, receipts)) ++ Enum.map(links, &link/1),
       "contexts" =>
         [%{"name" => "record", "resource" => "type", "picker" => false}] ++
           if(receipts == [], do: [], else: [Explore.Page.receipt_context()])
@@ -455,8 +463,11 @@ defmodule AshEnterprise.RecordPage.Page do
     Map.merge(%{"name" => Atom.to_string(name), "link" => Atom.to_string(name)}, named)
   end
 
-  defp field(%{name: name} = column, receipts) do
-    case Explore.Page.shown(column, name in receipts) do
+  defp field(resource, %{name: name} = column, receipts) do
+    case Map.merge(
+           Explore.Page.shown(column, name in receipts),
+           Explore.Page.mark(resource, name)
+         ) do
       extra when extra == %{} -> []
       extra -> [Map.put(extra, "name", Atom.to_string(name))]
     end

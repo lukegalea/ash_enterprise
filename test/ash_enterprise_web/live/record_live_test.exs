@@ -590,6 +590,40 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     end
   end
 
+  describe "marks" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      :ok
+    end
+
+    defp process!(ctx, key) do
+      AshEnterprise.Bpmn.Definition.create!(
+        %{key: key, name: "Intake #{key}", xml: File.read!("priv/bpmn/morning_brief.bpmn")},
+        ctx.as
+      )
+    end
+
+    test "a version says whether it is in force, as a mark beside its status", ctx do
+      draft = process!(ctx, "intake.a")
+      published = ctx |> process!("intake.b") |> AshEnterprise.Bpmn.Definition.publish!(ctx.as)
+
+      for {definition, mark} <- [{draft, "proposed"}, {published, "admitted"}] do
+        {_view, sent} = opened(ctx.admin, at(AshEnterprise.Bpmn.Definition, definition.id))
+
+        assert %{"status" => _status, "_mark_status" => %{"mark" => ^mark}} =
+                 detail(sent["record"])
+
+        # The status is read in the details, beside its mark, and not as the header's tag.
+        assert %{"header" => %{"tags" => []}} = root(sent["record"])
+      end
+    end
+
+    test "a status that says nothing of force has no mark", ctx do
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      refute text(sent["record"]) =~ "_mark_"
+    end
+  end
+
   describe "the sources" do
     setup ctx do
       turn_on!(ctx.admin)
@@ -752,7 +786,15 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
             {AshEnterprise.Planning.Run, [:session_pid]},
             {AshEnterprise.Signatures.Completion, [:chain_head]},
             # By its constraint: the column takes a digest and no word.
-            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]}
+            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]},
+            # By their ending: a key of another system, a place in its pages.
+            {AshEnterprise.Canonical.CalendarEvent, [:external_uid]},
+            {AshEnterprise.Integration.Slack.ConversationCursor, [:page_cursor]},
+            {AshEnterprise.Integration.Gmail.SyncState, [:backfill_page_token]},
+            # A trace's context (W3C), for the tracing tools.
+            {AshEnterprise.Execution.Run, [:traceparent]},
+            # Text no action writes, which the system fills in: the format's version and type.
+            {AshEnterprise.Automation.Occurrence, [:specversion, :datacontenttype]}
           ],
           name <- names do
         assert Ash.Resource.Info.public_attribute(resource, name)
