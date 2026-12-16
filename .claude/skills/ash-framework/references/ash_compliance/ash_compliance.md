@@ -269,6 +269,16 @@ control whose answer it compared, with a `kind`:
   then shared before own, then name; overrides by approval. Two sets of one layer that
   declare the same rule are settled by name, so give the rule one home instead. A
   `ContributionSource` of your own sorts what it reads.
+- **Nothing is left to the order.** Two active sets of one layer that declare one
+  rule differently, and two active revisions of one shared set, are refused by
+  `compile/1`, naming the rule and the sets, as two sets that disagree about a fact
+  are. `AshCompliance.Compiler.warnings/1` (the options of `compile/1`, so a trial
+  passes `candidate:`) lists them before that, and the `warnings` calculation of a
+  `PolicyBundle` (or `AshCompliance.Compiler.bundle_warnings/1`) names those of a
+  bundle compiled before the refusal (`AshCompliance.Compiler.Warnings`). Sets that
+  declare the rule alike, and a stricter layer replacing it, are not refused.
+  Activating the next revision of a shared set retires the one in force, as for an
+  organization's own.
 
 ## Agent integration
 
