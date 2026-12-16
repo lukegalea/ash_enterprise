@@ -36,7 +36,8 @@ for (const width of [1440, 390]) {
       const heading = page.getByRole("heading", {level: 1})
       await expect(heading).toBeVisible()
       await expect(heading).not.toHaveText("User")
-      await expect(page.getByText("User", {exact: true}).first()).toBeVisible()
+      // A façade's type says what it stands for: "User (" and its area.
+      await expect(page.locator("[data-a2ui-eyebrow]")).toContainText(/^User \(/)
       await expect(page.getByText("@corp.example").first()).toBeVisible()
       expect(await tooWide(page)).toBeLessThanOrEqual(0)
     })
