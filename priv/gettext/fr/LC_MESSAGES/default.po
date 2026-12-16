@@ -2697,7 +2697,7 @@ msgstr "Réessayer"
 msgid "We could not open this page just now. It is not something you did. Wait a moment, then try again."
 msgstr "Nous n’avons pas pu ouvrir cette page pour le moment. Cela ne vient pas de vous. Attendez un instant, puis réessayez."
 
-#: lib/ash_enterprise/record_page/page.ex:421
+#: lib/ash_enterprise/record_page/page.ex:442
 #, elixir-autogen, elixir-format
 msgid "Open in %{page}"
 msgstr "Ouvrir dans %{page}"
@@ -2975,7 +2975,7 @@ msgid "Missions"
 msgstr "Missions"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/rows.ex:335
+#: lib/ash_enterprise/execution/missions/rows.ex:336
 #, elixir-autogen, elixir-format
 msgid "More happened than is listed here."
 msgstr "Il s’est passé plus que ce qui est listé ici."
@@ -3119,7 +3119,7 @@ msgid "Waiting for a person"
 msgstr "En attente d’une personne"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/rows.ex:216
+#: lib/ash_enterprise/execution/missions/rows.ex:217
 #, elixir-autogen, elixir-format
 msgid "What happened in the run could not be read."
 msgstr "Ce qui s’est passé dans l’exécution n’a pas pu être lu."
@@ -3466,8 +3466,8 @@ msgid "a call failed at every attempt"
 msgstr "un appel a échoué à chaque tentative"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/rows.ex:301
-#: lib/ash_enterprise/execution/missions/rows.ex:325
+#: lib/ash_enterprise/execution/missions/rows.ex:302
+#: lib/ash_enterprise/execution/missions/rows.ex:326
 #: lib/ash_enterprise/execution/missions/words.ex:215
 #, elixir-autogen, elixir-format
 msgid "a call this application does not know"
@@ -3510,7 +3510,7 @@ msgid "a run it started went past its limits"
 msgstr "une exécution qu’elle a lancée a dépassé ses limites"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/rows.ex:285
+#: lib/ash_enterprise/execution/missions/rows.ex:286
 #, elixir-autogen, elixir-format
 msgid "another agent"
 msgstr "un autre agent"
