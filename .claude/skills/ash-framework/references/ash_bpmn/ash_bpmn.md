@@ -49,6 +49,8 @@ gateway conditions, never in resolver specs, never in the invoker.
    records the cancellation on the ledger row with a reason
    (`record_cancelled`): Oban keeps no reason for a cancelled job and prunes the
    job itself, so the ledger row is the only answer to "why did this never fire?".
+   To close a standalone task that no longer needs a decision, call
+   `AshBpmn.withdraw_task/2` with a `reason:`, never the task's own `cancel` action.
 7. **The interpreter reads the snapshot, never a module.** The engine loads
    `definition.graph`. Do not introduce compile-time module references into
    execution paths.
@@ -182,15 +184,20 @@ gateway conditions, never in resolver specs, never in the invoker.
     for months; that is a correct steady state. Leave its status to the engine:
     only the wake that claims it out of `:waiting` (`:claim_waiting`, a
     compare-and-set) may move it, which is what makes delivery redelivery-safe and
-    lets the first of a racing timer, boundary or cancel win. The sweep recovers
-    `:active` and stale `:executing` tokens and deliberately never touches
+    lets the first of a racing timer, boundary or cancel win. The recovery sweep
+    (`AshBpmn.Runtime.SweepWorker`, safe on a cron) hands on an `:active` or stale
+    `:executing` token only when no live job carries it, and never touches
     `:waiting` ones; a wait whose waker is gone is reported, not repaired. Do not
     count `:waiting` tokens as stuck work.
 24. **Retry is for `:failed`; restart is for a new definition.**
     `AshBpmn.retry_instance/2` resumes a `:failed` instance and re-enqueues the
     tokens the engine gave up on, each with a fresh attempt budget — so fix the
-    cause first, or the retry spends that budget on the same failure. It refuses an
-    `:errored` instance: an error end event is a designed outcome, and its dead
+    cause first, or the retry spends that budget on the same failure. A step after a
+    human task keeps the person's decision. Use the non-bang form where a person
+    presses the button, and show the message: the retry is refused, with nothing
+    changed, when that decision is no longer on record (a token made by an earlier
+    version, its first job pruned) or somebody has retried the instance already. It
+    refuses an `:errored` instance: an error end event is a designed outcome, and its dead
     tokens are branches killed on purpose — start a new instance instead. Moving a
     run onto another definition is `restart_instance/2` (rule 20), not a retry.
 25. **Live token movement needs a `:pubsub_server`.** `AshBpmn.FlightView`
@@ -280,8 +287,8 @@ gateway conditions, never in resolver specs, never in the invoker.
 34. **Compute a deadline from the case, in the diagram.** A timer's moment may be
     an expression (`date="= subject.notice_at"`, `duration="= ..."`, a `timeDate`
     or `timeDuration` beginning `=`). It is evaluated once, when the timer is
-    armed, and recorded as an instant; declare every subject path it reads in the
-    node's `ash:load`. Missing data is a timer incident (`:timer_unresolved`, the
+    armed, and recorded as an instant; declare every calculation, aggregate and
+    related path it reads in the node's `ash:load` (an attribute is always there). Missing data is a timer incident (`:timer_unresolved`, the
     instance failed at the node), never a default: write the fallback into the
     expression. A literal date is refused. Deduplicate notices on the firing's
     `key`, never on the event id: delivery is at least once. `until="claimed"`
@@ -364,6 +371,21 @@ gateway conditions, never in resolver specs, never in the invoker.
     it from the log (rules 21 and 22). To start a process because an action happened,
     use `StartProcess` on that action.
 
+    Two more things carry the word, and neither is a BPMN signal event. A host may
+    keep a domain record of its own that it calls a signal: to this package it is
+    plain data, and it starts or wakes nothing. And the *promoted signals* of rules
+    10 to 12 (`ash:promote`, `ash:signal`) are named scalars lifted onto a token's
+    routing variables: nothing is thrown or delivered. So "signal" means one of four
+    things (a BPMN signal event, an Ash signal, a host's domain record, a promoted
+    token variable); say which.
+41. **A host whose writes take a lock of their own names it: `host_lock:`.** An audit log
+    written in order takes the tenant's lock before each row. The engine locks an instance
+    before it writes it, so without the setting two transactions can hold what the other
+    wants (`40P01`). `config :ash_bpmn, host_lock: {MyApp.Audit, :lock!, []}` has the engine
+    take that lock first; it is called with the tenant, and must take the lock the host's
+    writes take, until the transaction ends. Inside the engine, a row or advisory lock is
+    taken in a `Step.transaction/3` given `lock:`, or after `AshBpmn.LockOrder.host_lock!/1`.
+
 ## Testing
 
 - Engine tests run against real Postgres with the Oban shim in `:inline` mode
@@ -402,10 +424,10 @@ The laws with the most teeth *for this codebase*:
   five, or at its Oban job's ten, whichever runs out first; the timers allow
   three). Double-advance is
   made safe by the token claim gate (rule 14), not by job uniqueness — the
-  runtime workers deliberately declare no `unique:` because a uniqueness window
-  would suppress a legitimate redelivery, and the trigger sweeps declare
-  uniqueness at the insert site instead. Do not "fix" the missing `unique:` on
-  a runtime worker. And remember the inline test shim reads `unique:` differently
+  workers that carry a token or a timer deliberately declare no `unique:` because
+  a uniqueness window would suppress a legitimate redelivery. The sweeps carry
+  nothing and do: the recovery sweep on the worker, the trigger sweeps at the
+  insert site. Do not "fix" the missing `unique:` on the others. And remember the inline test shim reads `unique:` differently
   from production (`AshBpmn.Runtime.Oban`).
 - **#8 — Oban args are string-keyed.** Job args serialize through JSON, so a
   worker reads `args["instance_id"]`, `args["tenant"]`, `args["kind"]`. An

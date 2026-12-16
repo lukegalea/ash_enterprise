@@ -20,6 +20,14 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
   Reads are the self-service reads, bounded to the signed-in person's own runs
   and candidates in their tenant.
 
+  It can be read in a scenario (`?world=plan:<scenario_ref>`, `AshEnterprise.Worlds`): the
+  runs and candidates are then that scenario's only, Approve and Reject mark its own
+  candidates, and Apply is not offered, since a scenario is never applied (ADR 0080). "Plan a
+  scenario from here" asks for a plan under a new one, which the solver then works on. The
+  run says which run and scenario it is a copy of, and how far it has got: `standing` in a
+  word, beside why its solve ended. The page does not follow a solve, so it says to reload. On the live page both kinds are
+  listed, told apart by the World column.
+
   Known Atlas gap: the per-CheckResult breakdown (checker verdict vs
   independent-validator verdict, with outputs) has no detail component — only
   the aggregate `check_status` renders on the candidate. The breakdown needs a
@@ -53,6 +61,10 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
       default_sort created_on: :desc
       page_size 25
       max_page_size 100
+
+      empty_state title: "No candidate plans",
+                  message:
+                    "A plan appears here once its run is solved and checked. The runs below say how far each has got; reload the page to follow one."
     end
 
     query :runs do
@@ -64,7 +76,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
     end
 
     component :table, :candidates do
-      fields [:index, :check_status, :freshness, :disposition, :run_id, :created_on]
+      fields [:index, :check_status, :freshness, :disposition, :world, :run_id, :created_on]
       read_action :read
       query :candidates
       row_actions [:approve, :reject, :apply]
@@ -73,12 +85,14 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     component :table, :runs do
       fields [
+        :standing,
+        :outcome_reason,
+        :world,
+        :forked_from_run_id,
         :preparation_status,
         :solve_status,
         :optimality,
         :complete?,
-        :world,
-        :outcome_reason,
         :created_on
       ]
 
@@ -90,6 +104,7 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     component :detail, :candidate_detail do
       context :candidate
+      no_record_text "Choose a candidate plan to see it here."
 
       fields [
         :index,
@@ -107,15 +122,19 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     component :detail, :run_detail do
       context :run
+      no_record_text "Choose a run to see it here."
 
       fields [
+        :standing,
+        :outcome_reason,
+        :forked_from_run_id,
+        :forked_from_scenario_ref,
         :preparation_status,
         :solve_status,
-        :optimality,
         :complete?,
+        :optimality,
         :world,
         :scenario_ref,
-        :outcome_reason,
         :snapshot_digest,
         :knowledge_cutoff,
         :unresolved_inputs
@@ -130,14 +149,24 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
 
     action :reject do
       label "Reject"
+      tone :danger
       visible_when disposition: [:proposed, :approved]
       refreshes [:candidates]
     end
 
     action :apply do
       label "Apply"
-      visible_when disposition: :approved, check_status: :correct, freshness: :current
+      # A scenario's plan is never applied (ADR 0080): the action refuses it too.
+      visible_when disposition: :approved,
+                   check_status: :correct,
+                   freshness: :current,
+                   world: :operational
+
       refreshes [:candidates]
+    end
+
+    action :fork_world do
+      label "Plan a scenario from here"
     end
 
     field :index do
@@ -209,8 +238,47 @@ defmodule AshEnterpriseWeb.A2ui.PlanningUI do
       label "Scenario"
     end
 
+    field :standing do
+      label "Standing"
+
+      # A badge does not wrap, and a phone has room for about 28 characters.
+      badge_text waiting: "Waiting for the solver",
+                 needs_input: "An input is missing",
+                 solving: "Being solved",
+                 solved: "Solved",
+                 no_plan: "No plan fits",
+                 not_solved: "Not solved",
+                 cancelled: "Cancelled"
+
+      badge_tones waiting: :info,
+                  needs_input: :warning,
+                  solving: :info,
+                  solved: :success,
+                  no_plan: :warning,
+                  not_solved: :danger
+    end
+
+    field :forked_from_run_id do
+      label "Copy of run"
+    end
+
+    field :forked_from_scenario_ref do
+      label "Copied from scenario"
+    end
+
     field :outcome_reason do
-      label "Outcome"
+      label "Why it ended"
+
+      badge_text model_missing: "No model file on this server",
+                 resource_governor_unavailable: "No prlimit on this server",
+                 memory_limit: "Out of memory",
+                 backend_error: "Solver failed or is missing",
+                 time_limit: "Out of time",
+                 solution_timeout: "Out of time",
+                 fzn_timeout: "Out of time",
+                 lease_lost: "The server stopped",
+                 orphan_swept: "The server stopped",
+                 heavy_solve_busy: "The solver was busy"
     end
 
     field :snapshot_digest do

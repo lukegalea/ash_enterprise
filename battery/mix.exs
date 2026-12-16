@@ -58,13 +58,16 @@ defmodule AshEnterpriseBattery.MixProject do
       # lives at a ref, and the pins-match check compares the options too.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "932c69e753c8310447594675ac27ac6dffe692dd",
+       ref: "1cec68700e68fe7f37b399a9913616bd2a616ead",
        override: true},
       # --- Business processes and the decisions they route on -----------------
       # NOTE: ash_decisions brings boxic_dmn, which shells out to `xmllint`:
       # libxml2 must be on PATH (the devenv provides it).
       {:ash_bpmn, github: "lukegalea/ash_bpmn"},
       {:ash_decisions, github: "lukegalea/ash_decisions"},
+      # ash_decisions' Induction modules search through the kernel; the
+      # host declares it with override (ash_agent_tools scopes it dev/test).
+      {:ash_induction, github: "lukegalea/ash_induction", override: true},
       # --- The business-event ledger (BIZEV) -----------------------------------
       {:ash_discrete_business_events, github: "lukegalea/ash_discrete_business_events"},
       # BIZEV declares ash_open_lineage unpinned; the platform pins it (mix.exs,
@@ -89,11 +92,11 @@ defmodule AshEnterpriseBattery.MixProject do
       {:ash_planning, github: "lukegalea/ash_planning"},
       # --- Governed invocations (the agent runtime's fragments) ---------------
       {:ash_agent,
-       github: "lukegalea/ash_agent", ref: "eea63d786e79db4ff43169587dfa6030ea3b6753"},
+       github: "lukegalea/ash_agent", ref: "32e30916b426307a302c3c2cb892b5ac3d0c6c82"},
       # --- Declared provider operations (HTTP transport, signed webhook ingress) -
       {:ash_operations,
        github: "lukegalea/ash_operations",
-       ref: "db6a3e598735fe753fca19410eb0c777aff3e061",
+       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
        override: true},
       {:ash_operations_github,
        github: "lukegalea/ash_operations_github",

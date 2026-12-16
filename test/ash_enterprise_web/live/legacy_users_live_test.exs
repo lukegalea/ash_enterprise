@@ -37,6 +37,9 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
     |> Plug.Conn.put_session("user_token", token)
   end
 
+  # The estate's topic, which its own viewers hear (`AshEnterprise.Surfaces.topics/2`).
+  defp topic(event), do: "legacy_users:#{Estate.organization_id()}:#{event}"
+
   test "the surface renders the legacy rows", %{conn: conn} do
     {:ok, _view, html} = live(conn, "/app/legacy-users")
 
@@ -72,11 +75,11 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
 
     # Exactly what `Ash.Notifier.PubSub` emits for this resource when the
     # listener dispatches a legacy write.
-    AshEnterpriseWeb.Endpoint.broadcast!("legacy_users:created", "legacy_write", %{})
+    AshEnterpriseWeb.Endpoint.broadcast!(topic("created"), "legacy_write", %{})
 
     # The renderer debounces 150 ms, so the refresh is not synchronous.
-    assert_push_event(view, "a2ui:messages", %{messages: [refresh]}, 2_000)
-    assert Map.has_key?(refresh, "updateDataModel")
+    assert_push_event(view, "a2ui:messages", %{messages: [_ | _] = refresh}, 2_000)
+    assert Enum.all?(refresh, &Map.has_key?(&1, "updateDataModel"))
 
     assert render(view) =~ "The legacy application changed these rows"
   end
@@ -85,11 +88,11 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
     {:ok, view, _html} = live(conn, "/app/legacy-users")
     assert_push_event(view, "a2ui:messages", %{messages: _})
 
-    AshEnterpriseWeb.Endpoint.broadcast!("legacy_users:created", "legacy_write", %{})
-    assert_push_event(view, "a2ui:messages", %{messages: [_]}, 2_000)
+    AshEnterpriseWeb.Endpoint.broadcast!(topic("created"), "legacy_write", %{})
+    assert_push_event(view, "a2ui:messages", %{messages: [_ | _]}, 2_000)
 
-    AshEnterpriseWeb.Endpoint.broadcast!("legacy_users:updated", "legacy_write", %{})
-    assert_push_event(view, "a2ui:messages", %{messages: [_]}, 2_000)
+    AshEnterpriseWeb.Endpoint.broadcast!(topic("updated"), "legacy_write", %{})
+    assert_push_event(view, "a2ui:messages", %{messages: [_ | _]}, 2_000)
 
     # The banner is keyed on the count, so the element is removed and re-added
     # on each refresh -- which is what makes `phx-mounted` fire a second time

@@ -292,9 +292,21 @@ config :ash_enterprise, AshEnterprise.Flags.Catalogue,
     "ont_model_map" => "The model map at /app/ontology, which tests turn on (ADR 0081).",
     "ont_why" => "The Why page and explain's value form, which tests turn on (ADR 0078).",
     "ont_steward_why" => "The steward's Why links, which tests turn on (ADR 0078).",
+    "ont_explore" => "Explore at /app/explore, which tests turn on.",
+    "ont_record_page" => "The record page at /app/r, which tests turn on.",
+    "ont_proposals" => "The proposals on /app/approvals, which tests turn on.",
+    "ont_missions" => "The missions at /app/missions, which tests turn on.",
     "test.alpha" => "A synthetic flag the flag tests turn on and off.",
     "test.beta" => "A second synthetic flag, for isolation between keys."
   }
+
+# The registry is built with two extensions, so the whole suite runs with the extension
+# points in use (`AshEnterprise.Surfaces.Extension`, ADR 0088). Their surfaces open only for a
+# person the tests mark as a field lead, or for nobody.
+config :ash_enterprise, :surface_extensions, [
+  AshEnterprise.Test.FieldExtension,
+  AshEnterprise.Test.FaultyExtension
+]
 
 # MDM proposals: tests stub the LLM MFA per test; no default model runs.
 config :ash_enterprise, :mdm_proposal_llm, nil
@@ -338,11 +350,15 @@ if System.get_env("ASH_ENTERPRISE_DURABILITY") in ["1", "true"] do
   # schedule; a test that needs a sweep runs it. AshOban still adds the entries for resource
   # triggers that declare a scheduler. The inherited Lifeline and Pruner stay: they act after
   # minutes and days, and AshOban treats an Oban with no plugins as one that never leads.
+  #
+  # The `planning` queue starts paused. Asking for a run enqueues its solve, and the tests here
+  # drive a run by hand, so a worker would be a second one at the same run. A test that wants
+  # the queue resumes it.
   config :ash_enterprise, Oban,
     testing: :disabled,
     plugins: [{Oban.Plugins.Cron, crontab: []}],
     peer: {Oban.Peers.Isolated, [leader?: true]},
-    queues: [durability: 5, induction: 2]
+    queues: [durability: 5, induction: 2, planning: [limit: 3, paused: true]]
 end
 
 # FEEL expression compile budget: the 250ms default flakes on loaded machines

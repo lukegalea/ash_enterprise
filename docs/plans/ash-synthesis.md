@@ -95,11 +95,9 @@ two-predicate and unknown-absence cohorts recovered with exact partition parity.
   `lib/ash_enterprise/mdm/mapping_proposal.ex:39`), the same row an LLM proposal lands on. Activation,
   editing and rejection stay with a person; greenmask replaces the raw output in production copies like every
   proposer's.
-- `AshEnterprise.Induction.MatchRuleSearch.search/5`
-  (`lib/ash_enterprise/induction/match_rule_search.ex`): the structural variant family over a rule set (base,
-  each single-rule drop, the `AshMdm.Tuning` output with each drop and floored rules dropped), measured on the
-  held-out verdict split through `AshMdm.Tuning.Split.measure/2`, ranked by precision lift, then recall lift,
-  then simplicity; a variant with insufficient evidence (`:minimum_held_out`, default 10) ranks last.
+- The match-rule search. Until 2026-12-14 a host module tried a fixed family of variants (drop a rule, retune) and
+  ranked them on the held-out split. It is now `AshMdm.Induction` in the package: edits over whole rule sets,
+  including rules nobody wrote, chosen on the tune side only, with the held-out side read once.
 
 ### §1.5 The proposal machinery, the ledger and calibration
 
@@ -129,7 +127,7 @@ The brief describes our System One doctrine as "accepted, not built". That was t
 2026-09-28 and it is no longer the state. `docs/adr/README.md` carries the dated corrections: the 2026-10-23
 correction says 0038–0047 are partly built — the observation ledger, banding, band tables with certification,
 person-only verdicts, the advisory standards review — and the 2026-12-08 correction says 0047's statistical
-learner (`AshMdm.Tuning`, `Mdm.MatchReplay`) landed on 2026-11-19 with the split discipline enforced in code.
+learner (`AshMdm.Tuning`, and the replay that is now `AshMdm.Learning`) landed on 2026-11-19 with the split discipline enforced in code.
 Thesis 8's file carries the 2026-12-08 amendment naming the induction rung. A programme plan written against
 the stale premise would re-plan things that exist and mis-size what remains.
 
@@ -162,7 +160,7 @@ already declared. A synthesis run here is admitted only with all of:
 | `splits` | the split manifest the run was earned against | `AshEnterprise.SystemOne.Splits`; `AshMdm.Tuning.Split` |
 | `budget` | `seed`, `max_generations`, `max_evaluations` | `AshInduction.Search` options; wall-clock budgets refused |
 | `objective` | a `Scorer` (non-negative, zero exact), optional structural distance, complexity | `AshInduction.Scorer`, `Space.complexity/2` |
-| `assurance` | the pre-registered pass bar, the minimum held-out n, the target assurance level (§4) | ADR 0047 point 7 (research posture); `:minimum_held_out` in `MatchRuleSearch` |
+| `assurance` | the pre-registered pass bar, the minimum held-out n, the target assurance level (§4) | ADR 0047 point 7 (research posture); `:minimum_held_out` in `AshMdm.Tuning.Split` |
 | `authority` | who may file, approve, activate — never the search itself | ADR 0096 ("Does it consume ActorContext?"); ADR 0043; ADR 0079 transition table |
 | `posterior` | display ordering with an out-of-model share | `AshInduction.Posterior`; `calibrated?` always `false` |
 
@@ -297,8 +295,9 @@ obligation to B is the handoff document and a cold-clone CI proof of the kernel 
 
 **Application C — resolution.** `ash_mdm` ships resolution and survivorship
 (`deps/ash_mdm/lib/ash_mdm/{resolution.ex,survivorship.ex}`); match-rule structure is already searched
-(`MatchRuleSearch`). A resolution Space (survivorship rules, merge policies) is sequenced **after** decision
-tables and only on a named caller — the same brake the induction plan put on Phase 5. Phase 1's closure
+(`AshMdm.Induction.Space`, **started 2026-12-14**: the match-rule half of S5, with a caller in this host, ADR
+0054's addendum of that date). The rest of a resolution Space (survivorship rules, merge policies) is sequenced
+**after** decision tables and only on a named caller — the same brake the induction plan put on Phase 5. Phase 1's closure
 stands: rules do not chain, and composition beyond one operator is a package change in `ash_mdm`, not a
 host workaround.
 
@@ -326,6 +325,34 @@ is what a claim is earned on; **test** stays held back; **audit** is drawn only 
 (`assign_split/2` never draws it). The abstraction-mining corpus is not a fifth split — it is a named subset
 of optimise-side recorded results, with its digest recorded on anything it trained.
 
+
+## §10 The placement ledger (2026-12-11)
+
+The placement programme replaced the "wait for a second caller" posture
+with the fact on the ground: other host applications already share the
+surface with `ash_enterprise`, and duplicates were drifting (one host with
+its own copy of `iron-laws.sh` and its own baseline, another without the
+machinery at all). What is general moved to the package that owns the IR;
+what is bound to a host's platform base or corpus stayed host-side.
+
+| Piece | Now lives in | Extraction | Remaining exits |
+|---|---|---|---|
+| `Search`, `Posterior`, `Bongard`, the `Space`/`Proposer`/`Scorer` behaviours | `ash_induction` (own repo) | extracted 2026-12-11 | — |
+| Split discipline | `ash_judgments` (`Calibration.Splits`) | extracted (host interim deleted) | — |
+| `DmnTableSpace`, `Dmn.Proposers`, `Dmn.Scorer` | `ash_decisions` (`AshDecisions.Induction.Space`/`Proposers`/`Scorer`, #33) | extracted | — |
+| `LawSpace`, `LawProposers`, `LawScorer` | `ash_agent_tools` (`Laws.Induction.Space`/`Proposers`/`Scorer`, #61) | extracted | — |
+| `GateSpace` | `ash_enterprise/induction/gate_space.ex` | thin: the decision name, the projection | moves to `ash_agent_tools` when a second host runs the gate daemon with its own table |
+| `GateOutcomes` (recorder, FEEL case builder, held-out measure) | `ash_enterprise` | corpus bound to the host's platform base | the cases-builder contract moves with the gate space above |
+| `LawOutcomes` (recorder, split, held-out measure) | `ash_enterprise` | corpus bound | the split/measure pattern is the fragment candidate when a second host records its own outcomes |
+| `GateCallOutcome`, `LawDetectorOutcome`, `InductionCheckpoint`, `LawProposal`, `GateProposal` | `ash_enterprise` (platform-base resources) | not extractable: rows live where the audit chain lives | every host writes its own; the shapes converge by convention |
+| `Research` facade + `ResearchWorker` + `SleepWorker` + cron | `ash_enterprise` | Oban orchestration; the kernel is deliberately Oban-free | an optional Oban extension if two hosts want the scheduled pass |
+| `iron-laws.sh` | per host (a host may keep its own copy) | host glue: paths, baselines, project laws | canonical template shipped from `ash_agent_tools` when the forks converge on one |
+
+Adoption shape for any host: depend on `ash_induction` + `ash_decisions` +
+`ash_agent_tools`, write its own outcome rows on its own platform base,
+copy the ~100-line worker. The coding-harness handoff (§6 B) is the same
+shape.
+
 ## §8 Phases and gates
 
 The brief's Phase 0 ("build a synthesis kernel against a toy DSL") and most of its Phase 1 ("wire it to one
@@ -339,7 +366,16 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   counterexample records the refutation, surfaces it to the reviewer, and suppresses re-proposal of the same
   `source_key`; entropy ordering puts the genuinely-ambiguous subject first without touching the random audit
   sample. *Kill:* any counterexample or queue membership reaching a serving path, or any unasked predicate
-  entering an interview — the phase stops, not the kernel.
+  entering an interview — the phase stops, not the kernel. *Built 2026-12-12: `InductionRefutation` (machine
+  records, digests and case references only) and `Refutations` (key derivation, suppression reads) landed with
+  the sleep pass; `Induction.Review` groups them per canonical key and `ReviewQueue`'s `:induction_proposal`
+  kind surfaces a proposed detector or table with the refutations the recorded examples already defeated on
+  its space; `Review.route_questions/2` intersects a disputed predicate with the questions the interviewed
+  person's own blocked runs are already asking (ADR 0076) and reports the rest as `:unasked` — an undeclared
+  predicate cannot reach an interview. `Disagreement.rank/4` orders by `disagreement_entropy/1` and is a pure
+  read over a posterior; nothing it produces is stored, so the random audit sample is untouched by
+  construction. Pass bar met on fixtures: refutation recorded and surfaced, the same key suppressed in a
+  later search, entropy ordering puts the disputed case first.*
 - **S2 — decision tables (`ash_decisions`).** Was induction Phase 2; subsumed unchanged. Rows as term tuples
   over the table's declared inputs, checked by `AshDecisions.Verification.DecisionTable` — an overlapping
   proposal is refused, not ranked (feasibility gate). *Pass bar (L1→L2):* a planted multi-column table
@@ -359,7 +395,29 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   (`AshEnterprise.SystemOne.LawProposal`, rendering the exact `extra_laws` landing snippets). Pass bar
   met on the synthetic fixture: planted family recovered at held-out precision 1.0 with zero false
   misses; a merge collapses canonical keys without held-out regression. The Gate-question and wake/sleep
-  halves remain planned.*
+  halves: *Built 2026-12-11. The gate-question Space mines the settled
+  tool-call corpus (`AshEnterprise.SystemOne.GateCallOutcome`, split by
+  session) over the pre-flight gate's own DMN table — the host's
+  `priv/decisions/agent_gate_rules.dmn`, else the package seed — with
+  `Dmn.Proposers` writing rules on exactly the recorded feature values the
+  FEEL engine computed, `Dmn.Scorer` scoring a multi-output table on its
+  `decision`, and a person-gated `GateProposal` rendering the mined table
+  for the landing PR (which runs `AshAgentTools.Gate.verify/1`). The
+  loader's fidelity losses on the seed's provenance descriptions are
+  worked around by `GateOutcomes.mining_xml/1` (BLEEDING-EDGE §3) and the
+  mining models round-trip cleanly, so the full byte-fidelity fence
+  applies. Pass bar met on the synthetic fixture: the planted approval
+  behavior recovered as a top-of-table rule, held-out precision 1.0, the
+  table's own refuses untouched. The wake/sleep half is
+  `AshEnterprise.Induction.SleepWorker` (cron `37 3 * * *`, queue
+  `:induction`): per law and for the gate corpus one checkpointed walk
+  seeded from the pass date; a winner better than the walk's root clears
+  the held-out precision bar (0.9) before a proposal is filed; rejection
+  memory (`Refutations` keys plus rejected proposal digests) and
+  open-proposal dedupe keep the pass idempotent for a date, and a
+  checkpoint that already completed skips the walk entirely. Pass bar met:
+  a planted detector filed with its held-out measure, the same date
+  re-running clean, and a rejected detector never re-filed.*
 - **S4 — durable checkpointed research runs (the §5 harness).** Oban research job, checkpoint rows,
   derived-seed resume, durable signal delivery. *Pass bar (L0):* a killed job resumes and reproduces the
   checkpointed frontier exactly, on two seeds; a resumed run that disagrees kills the harness. *Built 2026-12-11: the kernel gained
@@ -372,11 +430,19 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
   walk resumes through its checkpoint and reproduces the uninterrupted frontier exactly, on two seeds,
   through the checkpoint resource, the facade and the Oban queue.* *Kill:* any
   nondeterminism across resume or concurrency; any run started from a serving path.
-- **S5 — resolution spaces (Application C).** Only on a named caller. *Pass bar:* set when the caller names
+- **S5 — resolution spaces (Application C).** **Started 2026-12-14** with match rules (`AshMdm.Induction.Space`, caller:
+  `AshEnterprise.Mdm.MatchRuleProposal`); survivorship and merge policies still wait. Only on a named caller. *Pass bar:* set when the caller names
   itself. *Kill/brake:* ADR 0070.
 - **Deferred or rejected outright:** the recognition policy (Mechanism 2); new packages (§9 rows 17–18); the
   chain synthesizer (Phase 1's closure stands — composition beyond one operator is an `ash_mdm` package
   change).
+
+**The next sibling programme.** The engine side of the next question — what does the record say is *likely to
+happen*, as opposed to what explains what happened — is the [forecasting programme](ash-forecasting.md)
+([ADR 0098](../adr/0098-a-forecast-is-an-issued-projection.md)): an issued projection as a pinned record, a
+baseline-first runner over recorded workflow history, and the induction seam (`ForecastRuleSpace` over
+three-valued guards). It consumes this plan's kernel, split discipline and refutation loop; it adds no new
+search machinery and no serving path.
 
 **First six tickets, re-cut to our starting line:**
 
@@ -393,7 +459,13 @@ with a pre-registered pass bar, kill criteria, and its assurance level.
 5. **The law-detector Space** — S3's pattern space over recorded hit/miss histories with the held-out
    precision bar.
 6. **The rejection-memory mining proposer** — Mechanism 1's first instance, over the mapping-operator corpora
-   only, gated by the corpora check.
+   only, gated by the corpora check. *Built 2026-12-12: `Induction.Mining.load/2` builds the corpus from the
+   tenant's validated or active mappings (drafts and retired versions are never mined) and refuses
+   `:corpus_empty`; `MappingOps.MiningOps` proposes the mined operators and `MappingOps.propose_field_op/2`
+   with `mining:` evaluates them first, stopping on an exact fit and falling back to the exhaustive grid on a
+   miss, so a prior costs at most its own size; the corpus digest rides onto the filed proposal's
+   `raw["mining"]`. Pass bar met on fixtures: empty corpus refused, mined fit answered in one evaluation, miss
+   still answered by the grid with `hit: false` recorded.*
 
 ## §9 Decision table
 

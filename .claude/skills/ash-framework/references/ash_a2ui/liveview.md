@@ -27,11 +27,22 @@ That is the entire LiveView. `use` options:
   answered and refreshed with the main one:
   `surfaces: [order_summary: [ui: MyApp.UI.OrderSummaryUI, context: &summary_context/2]]`
   (see "JS hook wiring" below for the containers).
+- `:read_errors` (optional, default `:raise`) — `:show` lets one table whose
+  read fails say so while the rest of the page stays. A refusal and an
+  invalid request still fail the page. A transport of your own passes it to
+  `build_surface/2`, `build_data_model/2` and `handle/3` alike, and must not
+  read `/records == []` as "there are none" without `/_read_failed`
+  (`AshA2ui.ReadErrors`).
 - `:pubsub` (optional) — enables live refresh:
   `pubsub: [module: MyApp.PubSub, topics: ["tickets:created", ...]]`.
   Topics are explicit configuration — list the topics your resource's
   `Ash.Notifier.PubSub` notifier publishes; the extension does not
-  introspect them.
+  introspect them. `cell_topics: [board: ["tasks", :status, :severity]]`
+  subscribes to one topic per cell of a board (each atom is the cell's value,
+  joined with `":"`) and re-reads only the cell a message names. Publish with
+  `previous_values?: true`, so the cell a record left hears of it too. Other
+  tables showing the same records need a topic in `topics`. The topic of a
+  `:log_tail` is its source's, and is subscribed to without an entry here.
 
 ## A page with no DSL
 
@@ -96,6 +107,15 @@ All injected callbacks (`mount/3`, `render/1`, `handle_event/3`,
 messages while `:pubsub` is configured, override `handle_info/2` —
 otherwise any message is treated as a data-change signal and coalesced into
 a debounced (150 ms) `AshA2ui.Info.build_data_model/2` refresh.
+
+A refresh leaves alone what a person holds: an open form and what is typed in
+it, its errors and choices, the dialog of a row action, a search not yet
+applied (`AshA2ui.Refresh`, ADR 0053). It sends one `updateDataModel` per
+path, never one at `/`. The record that is open is read again: when it is
+gone the form closes and says why, and when it changed the fields the person
+did not touch take the new values. A host that pushes refreshes from a
+transport of its own does the same with `AshA2ui.Refresh.messages/4`; a
+whole data model pushed at `/` starts the surface again, every form closed.
 
 ## Wire events (contract with the JS hook)
 
@@ -285,7 +305,7 @@ containers. For each surface under `:surfaces`:
   query and context state are kept apart from the main surface's (and never
   written to the URL). Anything else goes to the main UI as before;
 - a PubSub refresh rebuilds every surface's data model, each with its own
-  state, in one push.
+  state and what a person holds on it, in one push.
 
 Don't write a `handle_event("a2ui:message", ...)` of your own to route a
 second surface: list it under `:surfaces`. A host that overrides
@@ -296,6 +316,30 @@ params, since the context functions read them.
 Two surfaces in two LiveViews also work: the hook pushes a container's
 `"a2ui:message"` events to the LiveView that owns that container, so each
 LiveRenderer answers its own.
+
+## Inputs the host supplies
+
+- `inputs_fn: &inputs/1` (`socket -> %{action => %{input => value}}`, atom
+  keys) hands a form's action (and an editable document's) inputs the
+  person cannot edit: `%{attach_copy: %{user_agent: socket.assigns.ua}}`.
+  Called on every action call, merged on the server over the client's
+  values (a client sending the same key never wins), never sent to the
+  browser (ADR 0021). Keep what it reads in assigns.
+- Never put such a value in a hidden form field: the client can change it.
+- Another transport passes `ActionHandler.handle/3` an `:inputs` map.
+## A form's submit result
+
+- `on_form_submit: &submitted/3` (`(record, action, socket) -> socket`) gets
+  the record a form's action returned, `__metadata__` included, after a
+  successful `submit_form` and after its outcome is pushed. Use it for the
+  host's own outcome or a navigation. It is never called for a refused
+  submit. The record never crosses the wire (ADR 0020).
+- When only the words change, declare them on the form instead:
+  `success_from :outcome` (a `__metadata__` key the action sets) and
+  `success_messages applied: "Done.", kept: "Kept."`, translated as
+  metadata. A value with no entry keeps the stock words.
+- Another transport passes `ActionHandler.handle/3` an `:on_form_submit`
+  function `(record, action) -> any`.
 
 ## Optional host-side pieces
 

@@ -448,6 +448,75 @@ The review's minor findings on the two MDM explainers changed these. None widens
   acts on is gone, or the golden was erased. Such a candidate stays pending until someone supersedes it.
 - The steward's link texts are translated.
 
+## Amendment, 2026-12-12 — what an address can reach
+
+Section 1 gives every resource a token, and 17 had one. The registry now covers the whole model: each resource in the
+inventory has a token or is left out with a reason, and a test fails for one that has neither. 141 have a token.
+
+A token gives nobody a right. It means an address can be asked about, and then the record is read as the reader, through
+the resource's public primary read. That is only safe where the row policies decide who reads a row, so these are left
+out (`AshEnterprise.Provenance.Registry.left_out/0`):
+
+- **No grant on the row.** The compliance records say whose they are, and the grant to look at them is checked at the door
+  ([ADR 0035](0035-compliance-is-projected-from-events.md), amended 2026-12-13); an address has no door of its own. The
+  legacy twins and the event projections' bookkeeping have no policies at all.
+- **In no tenant.** A grant on a table with no organization reaches every tenant's rows. (Since 2026-12-13 accounts and
+  organizations are kept to the reader's tenant by a policy beside the grant; they have no explainer.) Accounts,
+  organizations, model calls, outbound deliveries, erasure scopes and the rest of the untenanted tables are left out for
+  that. A trace can still name a model call as `model_call:<id>`; that reference is not an address.
+- **A credential.** API keys, tokens and linked identities.
+- **No stored row.** What is computed for one request, or only runs actions.
+
+Seven registered resources are in no tenant, and the registry says why each is safe (`tenancy/1`). Four hold the same
+rows for every tenant. Two are the raw landings, whose grants only the platform operator and the machinery can hold.
+The seventh is the judged fact. A fact is now found only when what admitted it, or the organization its scope names, is
+in the reader's tenant. A fact with neither cannot be shown to be the reader's, and is not found; before, anyone with a
+grant on facts could ask about it. A resource nobody gave a rule to is not found.
+
+The walk does not rely on the declaration alone:
+
+- **It asks the door.** When a surface shows the resource, the door of one of its surfaces must be open to the reader,
+  from the reader's precomputed context and before any read. A closed door is "not found", in the words of every other
+  refusal.
+- **An explainer that breaks is a `:failed` gap.** One that raises, throws, returns an error or answers in the wrong
+  shape used to end the walk. Now the answer says it is not complete and the next explainer is asked. The log names the
+  explainer and not the message, which may hold a value.
+- **A value computed from a sensitive one is not shown.** Section 6 keeps a `sensitive?` field out of a step. A public
+  calculation over one carried its value under another name. An expression is followed to what it reads. A module or a
+  function is given the whole record, so it counts as reading every sensitive attribute the record has. The step still
+  names what the value was derived from.
+- **An aggregate answers.** Asking about a count or a list used to end the walk: the derived explainer returned its step
+  bare. It is an answer of one step over the relationship.
+
+## Amendment, 2026-12-12 — a value opens its receipt on the page
+
+The steward's links to the Why page are gone. `ash_a2ui` (admin catalog 3.53) draws an explanation as a receipt beside
+the value, and the name, the email and a match's score each have a button that opens theirs. The flags are the same two.
+
+- **One source.** `AshEnterprise.Provenance.ReceiptSource` implements `AshA2ui.Receipt.Source` over
+  `Provenance.explain/2`, not over the walk: the tenant rule is applied there. Its rows are the ones the Why page and
+  the assistant's `explain` tool give, so a value has one explanation wherever it is asked for. Each surface names the
+  source on its `:receipt` component; the package has no setting for it.
+- **The address gives no right to read.** It is in the URL (`?ctx[receipt]=<address>`), so it holds ids and no personal
+  value, and anyone can write one. The source reads as the page's reader and asks the Why page's door itself. A malformed
+  address, an unknown type, no record, another tenant's, one the reader may not read and a closed door all get one answer,
+  the same to the last word.
+- **`mark` is decided here.** `AshProvenance.Step` has no such field. A step is a recorded act, so it is `:admitted`. A
+  step whose audit record is altered, whose chain is broken or could not be verified is `:unknown`. A gap is `:unknown`
+  and says which of the five kinds it is. No explainer names an act that waits for a decision, so nothing is `:proposed`
+  yet.
+- **What was not read is said.** The walk puts its bounds on the explanation (`bounds`: the two limits, the depth and the
+  number of steps reached, and `cut?`), and the receipt carries them as they are. A `:failed` gap makes the whole answer
+  an error, which the page draws as one that could not be read in full.
+- **The address is a calculation.** `AshEnterprise.Provenance.Calculations.Receipt` gives a record the address of one of
+  its fields, and nothing when a flag is off. No address, no button. A surface turns it on with `receipt true` on the
+  field.
+- **The Why page stays.** It keeps its address, its form and `?report[why][address]=`, for an address held from
+  elsewhere, and opens the same receipt from `?ctx[receipt]=`.
+
+A receipt opens over the page. The steward queue has a column it could sit in, but a column is there for everyone, and
+without the flag it would ask for a choice that nothing offers.
+
 ## Manifesto amendment
 
 Thesis 3 carries this record's rule for explanations as a dated amendment:

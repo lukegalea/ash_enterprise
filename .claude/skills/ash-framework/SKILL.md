@@ -48,6 +48,7 @@ metadata:
 - [reports](references/ash_a2ui/reports.md)
 - [shell](references/ash_a2ui/shell.md)
 - [time-travel](references/ash_a2ui/time-travel.md)
+- [worlds](references/ash_a2ui/worlds.md)
 - [zero-jank](references/ash_a2ui/zero-jank.md)
 
 ### ash_acceptance
@@ -334,6 +335,7 @@ mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acc
 - `mix ash_graphql.install` - Installs AshGraphql. Should be run with `mix igniter.install ash_graphql`
 - `mix ash_greenmask.gen.config` - Generates greenmask.yml from the resource declarations
 - `mix ash_journeys.approve` - Publishes a passing run's figures and manifests, and updates the lock
+- `mix ash_journeys.drift` - Lists, or fails a build on, how a run differs from the approved lock
 - `mix ash_journeys.export` - Writes each approved journey as a documentation page per locale
 - `mix ash_journeys.export.messages` - Writes a run as a Cucumber Messages NDJSON stream
 - `mix ash_journeys.gettext.extract` - Extracts journeys' and manuals' text into a .pot file

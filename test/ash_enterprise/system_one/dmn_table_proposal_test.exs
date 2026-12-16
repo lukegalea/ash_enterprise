@@ -15,11 +15,11 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 
+  alias AshDecisions.Induction.Proposers
+  alias AshDecisions.Induction.Scorer
+  alias AshDecisions.Induction.Space
   alias AshEnterprise.Decisions.Definition
   alias AshEnterprise.Induction.Artifact
-  alias AshEnterprise.Induction.Dmn.Proposers
-  alias AshEnterprise.Induction.Dmn.Scorer
-  alias AshEnterprise.Induction.DmnTableSpace
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.SystemOne.DmnTableProposal
   alias AshInduction.Search
@@ -99,11 +99,15 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
       decision: @decision,
       allowed_values: %{output: ["admit", "review", "omit"]},
       proposals_per_generation: 4,
-      baseline_rule_count: DmnTableSpace.rule_count(model, @decision)
+      baseline_rule_count: AshDecisions.Induction.Space.rule_count(model, @decision)
     }
 
     {:ok, result} =
-      Search.run(DmnTableSpace, [Proposers], Scorer, cases,
+      Search.run(
+        AshDecisions.Induction.Space,
+        [AshDecisions.Induction.Proposers],
+        AshDecisions.Induction.Scorer,
+        cases,
         context: context,
         max_generations: 1,
         max_evaluations: 50,
@@ -305,13 +309,17 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
       decision: @decision,
       allowed_values: %{output: ["admit", "review", "omit"]},
       proposals_per_generation: 8,
-      baseline_rule_count: DmnTableSpace.rule_count(broken, @decision)
+      baseline_rule_count: AshDecisions.Induction.Space.rule_count(broken, @decision)
     }
 
     # early_stop_rounds widened: the chained fix needs several
     # non-improving generations to assemble (see dmn_table_space_test).
     {:ok, result} =
-      Search.run(DmnTableSpace, [Proposers], Scorer, cases,
+      Search.run(
+        AshDecisions.Induction.Space,
+        [AshDecisions.Induction.Proposers],
+        AshDecisions.Induction.Scorer,
+        cases,
         context: context,
         max_generations: 60,
         max_evaluations: 4_000,

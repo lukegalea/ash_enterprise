@@ -24,16 +24,27 @@ defmodule AshEnterprise.Platform.Resource do
   | Base option | Here |
   |---|---|
   | `:event_log` | `AshEnterprise.Audit.EventLog`, the one central log (ADR 0002) |
-  | `:audit_changes` | `AshEnterprise.Platform.Changes.StampCorrelation`: the request's correlation id on every audit event |
+  | `:audit_changes` | `AshEnterprise.Platform.Changes.StampCorrelation`: the request's correlation id on every audit event; `AshEnterprise.Worlds.Changes.KeepToWorld`: a write asked for in a scenario stays in it (ADR 0080); `AshEnterprise.Audit.Changes.AuditLockBeforeCreate`: a create takes the audit lock before its row |
   | `:extensions` | `AshAdmin.Resource`; `AshOpenLineage.Extension` (ADR 0012); `AshGreenmask.Resource` (ADR 0032) |
+  | `:tenant_references` | `AshEnterprise.Platform.TenantReferences`: a person refers only to rows of their own tenant |
   | `:lineage` | `AshEnterprise.Lineage.Transport`, a silent no-op until `:http_base_url` is configured |
   | `:engines` | the `ash_bpmn` and `ash_decisions` interaction checks (ADR 0009) |
   """
 
   use AshPlatform.Resource,
     event_log: AshEnterprise.Audit.EventLog,
-    audit_changes: [AshEnterprise.Platform.Changes.StampCorrelation],
-    extensions: [AshAdmin.Resource, AshOpenLineage.Extension, AshGreenmask.Resource],
+    audit_changes: [
+      AshEnterprise.Platform.Changes.StampCorrelation,
+      AshEnterprise.Worlds.Changes.KeepToWorld,
+      # After the stamp, which gives the lock its key.
+      AshEnterprise.Audit.Changes.AuditLockBeforeCreate
+    ],
+    extensions: [
+      AshAdmin.Resource,
+      AshOpenLineage.Extension,
+      AshGreenmask.Resource
+    ],
+    tenant_references: AshEnterprise.Platform.TenantReferences,
     lineage: AshEnterprise.Lineage.Transport,
     engines: [AshBpmn.Checks.AshBpmnInteraction, AshDecisions.Checks.AshDecisionsInteraction]
 end

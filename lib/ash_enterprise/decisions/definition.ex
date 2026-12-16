@@ -47,6 +47,13 @@ defmodule AshEnterprise.Decisions.Definition do
   end
 
   calculations do
+    calculate :status_mark, :atom, AshEnterprise.Artifacts.StatusMark do
+      public? true
+      constraints one_of: [:proposed, :admitted, :stale]
+
+      description "Whether this version is in force: proposed, admitted (in force) or stale (out of force)."
+    end
+
     calculate :impact_summary,
               :string,
               AshEnterprise.Documents.Paper.Calculations.ImpactSummary do
@@ -98,5 +105,9 @@ defmodule AshEnterprise.Decisions.Definition do
       because:
         "a tenant's decision tables, not personal data; sensitive? keeps them out of log lines, and the stored bytes are what content_hash names"
     )
+  end
+
+  changes do
+    change AshEnterprise.Decisions.Changes.NameFromDocument, on: [:create]
   end
 end

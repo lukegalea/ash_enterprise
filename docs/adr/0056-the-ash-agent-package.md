@@ -9,7 +9,8 @@
   where a version is published; see [Built](#built-2026-10-31-agent-versions). 2026-12-03 — agent-to-agent delegation
   (decision D6) is allowed, bounded; see [Amendment](#amendment-2026-12-03--bounded-delegation-d6). 2026-12-04 — a run
   can carry a mission ([ADR 0089](0089-missions-goal-bound-agent-work.md)); see
-  [Amendment](#amendment-2026-12-04--missions-adr-0089)
+  [Amendment](#amendment-2026-12-04--missions-adr-0089). 2026-12-12 — a person may hold a run, and comment on it; see
+  [Amendment](#amendment-2026-12-12--a-person-may-hold-a-run-and-comment-on-it)
 - **Related:** [ADR 0009](0009-strangler-and-bpmn-are-first-party.md) (first-party platform extensions),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation),
   [ADR 0057](0057-actions-declare-their-effects.md) (effects),
@@ -335,7 +336,8 @@ so one shred reaches them all ([ADR 0024](0024-audit-retention-and-erasure.md)).
   outlived its lease settles after the next lease took the remainder: both are recorded as spent, and the run waits on
   its budget at its next claim. The limit bounds what a run starts, and the record shows any overrun.
 - **Root runs.** Holds are keyed by the run and lease that took them, so a child run (Phase 6, decision D6) can hold
-  on its root's row. No run has a parent yet: every run is its own root.
+  on its root's row. No run has a parent yet: every run is its own root. (Since 2026-12-13 a run may have one, and
+  its grant is held on its parent's row: see the amendment of that date.)
 - **Tests.** Package: `test/ash_agent/run_test.exs` ("the token budget"). Here, in the durability tier,
   `test/ash_enterprise/execution/budget_test.exs` (invariant 8).
 
@@ -381,7 +383,7 @@ so one shred reaches them all ([ADR 0024](0024-audit-retention-and-erasure.md)).
   so the trigger needed no change.
 - **Not built.** The definition's automation principal (the run starts as the starter only). The run's output is not
   available to the process (a process that needs the answer reads the run, as the starter, in a service task of its
-  own). Run cancellation does not cascade to children (decision D6, Phase 6).
+  own). Run cancellation does not cascade to children (decision D6, Phase 6; it does since 2026-12-13).
 - **Fault points.** `:process_agent_run_started` (the run exists, the token has not moved), `:agent_run_finished_announced`
   (the run is final and announced, neither committed) and `:process_agent_run_outcome_read`.
 - **Tests.** Durability tier: `test/ash_enterprise/bridge/workflow_waits_for_agent_waiting_for_human_test.exs` (a kill at
@@ -409,6 +411,7 @@ on recursive language models: on a code-QA benchmark every level of recursion pa
 - **Budget.** The holds this ADR built for run budgets are keyed so a child holds on its root's row; a child is
   granted at most 40% of what remains, and the parent keeps at least 40%. The unit widens from tokens (D14) to four
   meters: prompt tokens, output tokens, tool calls, and a deadline. Exhaustion is F8 as before, on the child.
+  (Replaced on 2026-12-13: a child that runs out ends. See the amendment of that date.)
 - **Approvals do not travel.** A child's tool calls are approved as any run's are, by a person on the invocation's
   approval task. A parent never approves its child's calls, a child never approves its parent's, and the `delegate`
   call is itself a governed invocation that the Gate rules on.
@@ -422,8 +425,7 @@ on recursive language models: on a code-QA benchmark every level of recursion pa
   no-nesting rule in that module's documentation stands for omp. Delegation exists only between `ash_agent` runs,
   through the `delegate` tool.
 
-Not built yet: the package work (a parent reference on the run, narrowing verified at start, the `delegate` tool, the
-four meters) lands in `ash_agent` first, then this repository instantiates it.
+Built on 2026-12-13: see the amendment of that date.
 
 ## Amendment, 2026-12-04 — missions (ADR 0089)
 
@@ -441,3 +443,110 @@ and a run without a mission is unchanged.
 
 The helper that reads an invocation key (`run:<run id>:<step seq>:<tool call id>`) for ledger lineage moves into the
 package, which defines the key. Not built.
+
+## Amendment, 2026-12-12 — a person may hold a run, and comment on it
+
+A run could be cancelled, and not held. The package gains `pause` and `resume` on the run fragment
+([ash_agent #67](https://github.com/lukegalea/ash_agent/pull/67)), and this application a `Comment` resource. Nothing
+else that acts on a run changes: narrowing what a run may do stays a revision of its mission and a new approval
+([ADR 0089](0089-missions-goal-bound-agent-work.md)), and a pending write is still approved, refused or asked about on
+its task.
+
+- **A paused run claims no step.** `paused_at` is in `needs_step`, so no trigger, sweep or wake-up finds the run, and
+  in the filter of `claim_step`'s own update, so a claim that races the pause happens before it or not at all. The
+  pause is in the row, so a restart does not lift it.
+- **What it does not stop.** A step already claimed finishes and is recorded, and the next one waits. A tool call the
+  run already asked for is not held: it is decided and run on its own row, and its result waits for the run. To stop
+  those, cancel.
+- **The clock goes on.** A paused run keeps its deadline. One resumed after it fails as `timeout` at its next step.
+- **Who may.** A person whose grants let them write runs. Having started the run is not enough. Both are `human_only`
+  ([ADR 0059](0059-version-number-is-an-optimistic-lock.md)), so no system actor and no engine reaches them, and the
+  package refuses an automation principal and any call made from inside an agent's work, which the person's own grants
+  would otherwise carry. Neither is a tool, an API route or an agent protocol command.
+- **Twice, or too late.** Pausing a paused run, resuming one that is not paused, and either on a finished run are
+  refused with the reason. A pause that meets a worker's write on the same version of the row is refused as stale, and
+  is asked again.
+- **It is seen.** A paused run is a `shelved` item of [ADR 0092](0092-attention-is-state-and-advice-is-not-command.md)'s
+  list. One that waits for a review stays blocked: pausing it says nothing about whether it met its criteria.
+- **A comment is for people.** `Execution.Comment` holds what a person says about a step of a run, or about a
+  declaration by its symbol id. It is append-only and sealed under the run's erasure scope. No model is given one: it is
+  not in the journal a model reads, in no tool and in no trace, and it has no provenance address to ask about.
+  Recording one moves nothing, whatever it says.
+
+No page offers the three acts yet. They are called through `AshEnterprise.Execution`.
+
+## Amendment, 2026-12-13 — bounded delegation is built, and a child that runs out ends
+
+The delegation of the 2026-12-03 amendment is built: `AshAgent.Delegation` in the package
+([ash_agent #68](https://github.com/lukegalea/ash_agent/pull/68),
+[#69](https://github.com/lukegalea/ash_agent/pull/69) and
+[#70](https://github.com/lukegalea/ash_agent/pull/70), whose own
+[ADR 0001](https://github.com/lukegalea/ash_agent/blob/main/documentation/adr/0001-bounded-delegation.md) has the
+mechanism), adopted here on `AshEnterprise.Execution.Run`.
+
+**Decided by Luke on 2026-12-13: a child run that uses up its budget, its steps or its time ends.** Its parent is told
+`exhausted`, never a success. It cannot be extended, and it does not wait, because waiting would hold its parent up. The
+parent goes on, and may start another child if it has budget left. This replaces "Exhaustion is F8 as before, on the
+child" in the amendment of 2026-12-03. A run that is not a child still waits on its budget until someone extends it, as
+F8 says.
+
+What this repository adds to the package:
+
+- **Who may ask.** `delegate` is self-service for a person's own run ([ADR 0052](0052-self-service-actions.md)). A run
+  that executes as an automation principal comes in by a grant path of its own,
+  `AshEnterprise.Security.Checks.AgentDelegation`, because self-service admits no principal. Either way the person needs
+  the start grant of both agents, and the agent that delegates must have been published with the tool. `hold_grant` and
+  `settle_grant` are machinery-only.
+- **Whose it is.** A child belongs to the same organization and person as its parent, keeps its correlation id and
+  trace, names the process instance its parent names, and is sealed under its parent's erasure scope, so erasing a
+  subject erases what every run of the tree was given and said. A run's instruction variables are not sealed, so a child
+  is given none, and an agent whose instructions need one cannot be delegated to.
+- **Its calls.** Each is a governed invocation that asks for its own approval, reads the person's grants as they are
+  then, and is recorded like any run's. The `delegate` call is bound to one version of the other agent, and the review
+  packet names it. One that is refused has the `error_code` `delegation_refused`, and why, which can repeat what the
+  model wrote, is in its sealed `rejection_details`
+  ([ash_agent #71](https://github.com/lukegalea/ash_agent/pull/71)).
+- **What does not cross.** A run that is not live (`:eval`, `:shadow`) has its `delegate` call answered from its
+  fixtures and starts nothing. An agent run is not part of a scenario ([ADR 0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md)), so none is
+  started in one.
+- **The budget.** A run's `budget_spent` includes its children's, each from when it ended, and nothing here adds it up
+  over runs. The trace says so where it shows a run's tokens.
+- **Where it is seen.** The execution explorer names a child's parent and lists the runs a run started, each with how it
+  stands. Only a child whose report reached its parent is a success; one that ran out, did not answer readably or in
+  time, failed or was cancelled is named as that.
+- **An agent that does it.** The demo data publishes `credentialing.file_reviewer`, which has the licence reader read a
+  credential's documents. Nothing else registers it.
+
+Two details differ from the amendment of 2026-12-03. A child's budget is held on its parent's row, not its root's. And a
+child under a mission carries no criteria of its own: the mission's done-condition judges its parent, with the child's
+report as one of its tool results and the child's calls, writes and model calls counted with the parent's, so what a
+criterion forbids or limits holds for the whole tree.
+
+## Amendment, 2026-12-13 — a run says how it is doing
+
+A run's status says what it is waiting for and not whether anything is still happening. A run whose worker has died is
+`running`, a run whose sweep is not coming is `queued`, and a parent that waits for a stuck child is `waiting` like any
+other. `AshAgent.Run.Reading` (package) reads a run from what is recorded, and `AshEnterprise.Execution.RunReadings`
+gathers the facts here, for a run and for every run under it:
+
+- **What is said.** The last sign of progress, how long it has been silent, and one reading with its reasons: `moving`,
+  `thinking`, `waiting_on_person`, `stalled`, `paused`, `not_known`, or how the run ended. The status is said beside it
+  and not replaced.
+- **What is progress.** A turn of the model that was recorded, or a call that succeeded by itself. A claim, a recovery,
+  a resume, a raised budget, an approval and a call a person settled or answered are not.
+- **What a stall rests on.** A lease that ran out and was not taken back, claims that came to nothing
+  (`claims_since_turn`, a new column of the run), or work that was due and was not picked up, each against a limit
+  declared here: 120 seconds for the last progress of a run that is moving, 300 for a pick-up, 180 for a lease, 3 claims.
+  Every trigger sweeps once a minute, so one missed sweep is not a stall, and neither is silence alone.
+- **What is not known is said.** A fact that is missing, or that the reader may not read, gives `not_known` with its
+  name. It never gives `moving`, and it does not hide a stall that is known.
+- **A child that is stuck is seen from above.** A run that waits for it reads `stalled` and names it, and `stuck` names
+  every stalled run below, however well the run itself does.
+- **An approved call that has not run is `approved_not_run`.** Only a call that ran is `done`.
+- **Who may.** Runs, journals and calls are read as the person asking, in their tenant. A run they may not read has no
+  reading. A call made for them counts as theirs to read without a grant, as in the assistant. Where they may read the
+  run and not all that is under it, that part is not known.
+
+Nothing acts on a reading: no trigger, policy or notice asks for one. The attention list
+([ADR 0092](0092-attention-is-state-and-advice-is-not-command.md)) does not use it either. It leaves out a run that waits
+on its own calls, and a stalled one would be an item it does not have today.
