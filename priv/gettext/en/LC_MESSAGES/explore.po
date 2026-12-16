@@ -48,6 +48,7 @@ msgctxt "one_of:origin"
 msgid "Acp"
 msgstr ""
 
+#: AshEnterprise.RecordPage.Page
 #: AshEnterprise.Execution.Intervention
 msgid "Act"
 msgstr ""
@@ -164,6 +165,10 @@ msgstr ""
 #: AshEnterprise.Bpmn.Redrive
 msgctxt "one_of:outcome"
 msgid "Already started"
+msgstr ""
+
+#: AshEnterprise.Accounts.BusinessUnit
+msgid "Ancestors"
 msgstr ""
 
 #: AshEnterprise.SystemOne.Judgment
@@ -525,8 +530,8 @@ msgstr ""
 msgid "Certified at"
 msgstr ""
 
-#: AshEnterprise.Signatures.Completion
-msgid "Chain head"
+#: AshEnterprise.RecordPage.Page
+msgid "Change"
 msgstr ""
 
 #: AshEnterprise.Signatures.SignerEvent
@@ -1211,10 +1216,6 @@ msgctxt "one_of:origin_kind"
 msgid "Enrichment"
 msgstr ""
 
-#: AshEnterprise.Quality.CaseResult
-msgid "Epoch"
-msgstr ""
-
 #: AshEnterprise.Erasure.PersonErasure
 msgid "Erasure"
 msgstr ""
@@ -1391,6 +1392,11 @@ msgstr ""
 
 #: AshEnterprise.Credentialing.Credential
 msgid "Expires on"
+msgstr ""
+
+#: AshEnterprise.RecordPage.Page
+#, fuzzy
+msgid "External id"
 msgstr ""
 
 #: AshEnterprise.Canonical.CalendarEvent
@@ -1660,11 +1666,6 @@ msgctxt "one_of:reason"
 msgid "Guard null"
 msgstr ""
 
-#: AshEnterprise.BusinessEvents.Ledger
-#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
-msgid "Hash"
-msgstr ""
-
 #: AshEnterprise.Mdm.MatchRuleProposal
 msgid "Held out evidence"
 msgstr ""
@@ -1681,6 +1682,10 @@ msgstr ""
 #: AshEnterprise.Integration.Gmail.SyncState
 msgctxt "one_of:last_reset_reason"
 msgid "History expired"
+msgstr ""
+
+#: AshEnterprise.RecordPage.Page
+msgid "History, the last 90 days"
 msgstr ""
 
 #: AshEnterprise.SystemOne.LawDetectorOutcome
@@ -2313,10 +2318,6 @@ msgid "Miss"
 msgstr ""
 
 #: AshEnterprise.Execution.Mission
-msgid "Mission"
-msgstr ""
-
-#: AshEnterprise.Execution.Mission
 msgid "Mission key"
 msgstr ""
 
@@ -2745,11 +2746,6 @@ msgctxt "one_of:status"
 msgid "Partially signed"
 msgstr ""
 
-#: AshEnterprise.Canonical.Conversation
-#: AshEnterprise.Canonical.Person
-msgid "Participations"
-msgstr ""
-
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Pass to fail"
@@ -2874,6 +2870,11 @@ msgstr ""
 #: AshEnterprise.Security.AccessRequest
 msgctxt "one_of:requested_role_tier"
 msgid "Privileged"
+msgstr ""
+
+#: AshEnterprise.Security.Role
+#, fuzzy
+msgid "Privileges"
 msgstr ""
 
 #: AshEnterprise.Process.Binding
@@ -3404,15 +3405,6 @@ msgctxt "one_of:last_state"
 msgid "Running"
 msgstr ""
 
-#: AshEnterprise.Agents.AgentRun
-#: AshEnterprise.Bpmn.Instance
-#: AshEnterprise.Execution.Run
-#: AshEnterprise.Quality.SuiteRun
-#: AshEnterprise.SystemOne.InductionCheckpoint
-msgctxt "one_of:status"
-msgid "Running"
-msgstr ""
-
 #: AshEnterprise.SystemOne.CalibrationRun
 #: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.Judgment
@@ -3511,11 +3503,6 @@ msgstr ""
 #: AshEnterprise.Agents.AgentRun
 #, fuzzy
 msgid "Session"
-msgstr ""
-
-#: AshEnterprise.Planning.Run
-#, fuzzy
-msgid "Session pid"
 msgstr ""
 
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -3652,6 +3639,11 @@ msgstr ""
 msgid "Source type"
 msgstr ""
 
+#: AshEnterprise.RecordPage.Page
+#, fuzzy
+msgid "Sources"
+msgstr ""
+
 #: AshEnterprise.Induction.Rederivation
 #: AshEnterprise.Induction.Verdict
 #: AshEnterprise.SystemOne.InductionCheckpoint
@@ -3773,17 +3765,8 @@ msgstr ""
 msgid "Subject type"
 msgstr ""
 
-#: AshEnterprise.Bpmn.Token
-msgid "Subscription signature"
-msgstr ""
-
 #: AshEnterprise.Execution.Intervention
 msgctxt "one_of:resolution"
-msgid "Succeeded"
-msgstr ""
-
-#: AshEnterprise.Execution.Invocation
-msgctxt "one_of:status"
 msgid "Succeeded"
 msgstr ""
 
@@ -4047,10 +4030,6 @@ msgctxt "one_of:failure_class"
 msgid "Transient"
 msgstr ""
 
-#: AshEnterprise.Quality.CertificationCandidate
-msgid "Tree commit"
-msgstr ""
-
 #: AshEnterprise.Automation.Incident
 msgctxt "one_of:closed_reason"
 msgid "Triage concluded"
@@ -4145,6 +4124,10 @@ msgctxt "one_of:role"
 msgid "User"
 msgstr ""
 
+#: AshEnterprise.Legacy.User
+msgid "User (Legacy)"
+msgstr ""
+
 #: AshEnterprise.Security.Role
 msgid "User roles"
 msgstr ""
@@ -4187,12 +4170,6 @@ msgstr ""
 
 #: AshEnterprise.Signatures.Signer
 msgid "Viewed at"
-msgstr ""
-
-#: AshEnterprise.Bpmn.Token
-#: AshEnterprise.Execution.Run
-msgctxt "one_of:status"
-msgid "Waiting"
 msgstr ""
 
 #: AshEnterprise.Bpmn.Dispatch

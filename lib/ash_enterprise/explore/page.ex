@@ -25,7 +25,7 @@ defmodule AshEnterprise.Explore.Page do
 
   alias Ash.Resource.Info
   alias AshA2ui.{Component, Dynamic, Label}
-  alias AshEnterprise.Explore.Columns
+  alias AshEnterprise.Explore.{Columns, Labels}
   alias AshEnterprise.Provenance.ReceiptSource
   alias AshEnterprise.{RecordPage, Surfaces}
   alias Spark.Dsl.Extension
@@ -70,7 +70,7 @@ defmodule AshEnterprise.Explore.Page do
   @spec build!(AshEnterprise.Explore.explorable(), term(), keyword()) :: t()
   def build!(%{resource: resource} = type, actor, opts \\ []) do
     columns = Columns.for_reader(resource, actor)
-    title = Label.resource_name(resource)
+    title = Labels.type_name(resource)
 
     surface = type |> spec(columns, title, actor, opts) |> resolve!(resource, "explore")
     %{resource: resource, title: title, surface: with_bulk(surface, bulk(resource, actor))}
@@ -78,20 +78,42 @@ defmodule AshEnterprise.Explore.Page do
 
   @doc """
   The records of `resource` that belong to one other record, as a list on that record's page
-  (`AshEnterprise.RecordPage`): the same columns and links, held to the rows whose `by:`
-  (`{column, value}`) is that record, newest first, a few at a time, with nothing to ask.
-  `name:` tells the lists of one page apart and `label:` heads this one.
+  (`AshEnterprise.RecordPage`): the same columns and links, `only:` the rows that have one
+  value, or one of some values, in one column (`{column, value}`), or one value in each of
+  some columns (a map), newest first, a few at a time, with nothing to ask. The columns it is
+  held to are the same in every row, so they are not drawn.
+  `name:` tells the lists of one page apart and `label:` heads this one. `links:` are fields,
+  each of which leads to another record, drawn before the columns. `also:` are columns the list
+  is about that a list of the type leaves out, such as a key another system gives a row or a
+  name kept as a word with no list of choices: they come first.
+
+  When a record was last changed is its own page's to say, and so is when it was made, where
+  a row has another date.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
-    columns = Columns.for_reader(resource, actor)
+    # What the list is about, which a list of the type would leave out: it comes first.
+    also = for name <- Keyword.get(opts, :also, []), do: %{name: name, kind: :text, open?: false}
+
+    columns =
+      also ++
+        Enum.reject(
+          brief(Columns.for_reader(resource, actor)),
+          &(&1.name in Keyword.get(opts, :also, []))
+        )
+
+    # A column every row holds the same value in says nothing a row's neighbour does not.
+    held_names = opts |> Keyword.fetch!(:only) |> held() |> Map.keys()
+    columns = Enum.reject(columns, &(Atom.to_string(&1.name) in held_names))
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
-    {by, value} = Keyword.fetch!(opts, :by)
+    links = Keyword.get(opts, :links, [])
+    held = held(Keyword.fetch!(opts, :only))
 
     table =
       resource
       |> table(names)
+      |> Map.update!("fields", &(Enum.map(links, fn link -> link["name"] end) ++ &1))
       |> Map.delete("footer_link")
       |> Map.put("heading", Keyword.fetch!(opts, :label))
 
@@ -99,10 +121,10 @@ defmodule AshEnterprise.Explore.Page do
       held_to(
         %{
           "name" => "records",
-          "default_sort" => [%{"field" => "created_on", "direction" => "desc"}],
+          "default_sort" => newest(Columns.began(resource)),
           "page_size" => @related_page_size
         },
-        %{Atom.to_string(by) => value}
+        held
       )
 
     resolve!(
@@ -111,13 +133,25 @@ defmodule AshEnterprise.Explore.Page do
         "title" => Keyword.fetch!(opts, :label),
         "components" => [table | receipt(receipts)],
         "queries" => [query],
-        "fields" => fields(resource, columns, receipts, actor),
+        "fields" => links ++ fields(resource, columns, receipts, actor),
         "contexts" => if(receipts == [], do: [], else: [receipt_context()])
       },
       resource,
       "record_#{Keyword.fetch!(opts, :name)}"
     )
   end
+
+  defp held({column, value}), do: %{Atom.to_string(column) => value}
+  defp held(by), do: Map.new(by, fn {column, value} -> {Atom.to_string(column), value} end)
+
+  defp brief(columns) do
+    columns = Enum.reject(columns, &(&1.name == :modified_on))
+    dated? = Enum.any?(columns, &(&1.kind == :date and &1.name != :created_on))
+    if dated?, do: Enum.reject(columns, &(&1.name == :created_on)), else: columns
+  end
+
+  defp newest(nil), do: []
+  defp newest(column), do: [%{"field" => Atom.to_string(column), "direction" => "desc"}]
 
   @doc "Resolves a composed `spec` over `resource`, the one type it may name."
   @spec resolve!(map(), Ash.Resource.t(), String.t()) :: map()
@@ -159,9 +193,11 @@ defmodule AshEnterprise.Explore.Page do
   end
 
   # One preset that is always on and draws no picker: nothing an address holds undoes it.
-  defp held_to(query, nil), do: query
+  @doc "`query`, held to the rows that have the values of `filter`, whatever an address asks."
+  @spec held_to(map(), map() | nil) :: map()
+  def held_to(query, nil), do: query
 
-  defp held_to(query, filter) do
+  def held_to(query, filter) do
     Map.merge(query, %{
       "presets" => [%{"name" => "members", "filter" => filter}],
       "default_preset" => "members",
