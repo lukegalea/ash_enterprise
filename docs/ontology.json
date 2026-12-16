@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:028e8bb52c74d148d2d751baa5afd26e14379778af2c92f769cea39abd2efd33",
-  "digest": "sha256:a603162f36fe838d60dc1bad354c84c167909d57466f32d959f2bb3f30baf811",
+  "manifest_digest": "sha256:0096211fddf776cd94fecbc6372d6abaeede931d2e4a4696b25cbb4a210ef19a",
+  "digest": "sha256:bb94e84f58d08c02ea667d379702c92e0605e71ad6f2dedc41cd22b5f2b5b34f",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6400,6 +6400,12 @@
           ]
         },
         {
+          "name": "renew_lease",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "request",
           "action_type": "create",
           "primary": false,
@@ -6490,6 +6496,12 @@
       "actions": [
         {
           "name": "approve",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "count_run",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"
