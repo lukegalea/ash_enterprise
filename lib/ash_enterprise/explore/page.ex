@@ -88,7 +88,7 @@ defmodule AshEnterprise.Explore.Page do
   name kept as a word with no list of choices: they come first.
 
   When a record was last changed is its own page's to say, and so is when it was made, where
-  a row has another date.
+  a row has another date. A date a row has no value for is left out of it.
   """
   @spec related!(Ash.Resource.t(), term(), keyword()) :: map()
   def related!(resource, actor, opts) do
@@ -104,7 +104,12 @@ defmodule AshEnterprise.Explore.Page do
 
     # A column every row holds the same value in says nothing a row's neighbour does not.
     held_names = opts |> Keyword.fetch!(:only) |> held() |> Map.keys()
-    columns = Enum.reject(columns, &(Atom.to_string(&1.name) in held_names))
+
+    columns =
+      columns
+      |> Enum.reject(&(Atom.to_string(&1.name) in held_names))
+      |> within(resource, Keyword.fetch!(opts, :only))
+
     names = Enum.map(columns, & &1.name)
     receipts = Enum.filter(names, &receipt?(resource, &1))
     links = Keyword.get(opts, :links, [])
@@ -116,6 +121,7 @@ defmodule AshEnterprise.Explore.Page do
       |> Map.update!("fields", &(Enum.map(links, fn link -> link["name"] end) ++ &1))
       |> Map.delete("footer_link")
       |> Map.put("heading", Keyword.fetch!(opts, :label))
+      |> hide_empty_dates(columns)
 
     query =
       held_to(
@@ -140,6 +146,27 @@ defmodule AshEnterprise.Explore.Page do
       "record_#{Keyword.fetch!(opts, :name)}"
     )
   end
+
+  # The rows of one record's own list are named without that record, where their type has a
+  # name that leaves it out (`short_title`): a clinician's credentials are "Licence 123", not
+  # "Licence 123, Imogen Hale" on Imogen Hale's own page.
+  defp within(columns, resource, {column, _value}) when column != :id do
+    short? =
+      match?(
+        %{arguments: [], type: Ash.Type.String},
+        Info.public_calculation(resource, :short_title)
+      )
+
+    if short?,
+      do:
+        Enum.map(
+          columns,
+          &if(&1.name == :title, do: %{&1 | name: :short_title}, else: &1)
+        ),
+      else: columns
+  end
+
+  defp within(columns, _resource, _held_to), do: columns
 
   defp held({column, value}), do: %{Atom.to_string(column) => value}
   defp held(by), do: Map.new(by, fn {column, value} -> {Atom.to_string(column), value} end)
@@ -186,6 +213,15 @@ defmodule AshEnterprise.Explore.Page do
       "fields" => fields(resource, columns, receipts, actor),
       "contexts" => if(receipts == [], do: [], else: [receipt_context()])
     }
+  end
+
+  # A date the record has not reached yet, such as when a pending credential was activated, is
+  # left out of its row and not drawn as a dash.
+  defp hide_empty_dates(table, columns) do
+    case for(%{kind: :date, name: name} <- columns, do: Atom.to_string(name)) do
+      [] -> table
+      dates -> Map.put(table, "hide_empty", dates)
+    end
   end
 
   defp table(resource, names) do

@@ -336,6 +336,14 @@ topics for the full contracts.
   byte-identical to the pre-layout encoder when undeclared, so adding one
   never breaks existing renderers.
 
+- Admin catalog 3.87: a field that most records leave empty is left out of
+  the row where it is empty, with its caption, when the table lists it in
+  `hide_empty`: `hide_empty [:cancelled_by]`. A card or a list row then has
+  no "Cancelled by: —"; a table's cell stays blank. A reason the row gives
+  (`empty_text {:calc, name}`) is still drawn, and so is a field with a
+  mark. Not the layout's `title`, and not with `display :board`,
+  `:calendar`, `:timeline` or `:matrix`.
+
 ## List rows (`display :rows`)
 
 - A record page's related lines (an order's items and prices, its
@@ -1111,8 +1119,12 @@ end
   value, translated by the host); the tag's `tone` is a field holding one
   of the tone names. An empty value hides its item.
 - A `header_action` with `run` is offered while its `visible` field is
-  `true` and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
-  record carries the result at `_header_action_<name>`. Choosing it sends
+  `true`, the `visible_when` of the `action` it runs holds on the record,
+  and `Ash.can?/3` lets the person run it (`maybe_is: false`); the
+  record carries the result at `_header_action_<name>`. `visible_when` is
+  the way to say it in a composed surface, whose spec names no field of
+  the host's: the host's `action` entity says it once for the row, the
+  header and the pinned acts. Choosing it sends
   the `page_action` ashAction, which re-reads the record through the
   context, re-checks both and runs the action as the person, then re-sends
   `/detail/<context>`. A host that reloads its page afterwards catches that
@@ -1679,7 +1691,10 @@ end
   `date_field` (a public date or datetime attribute). Without a declared or
   requested sort it reads oldest first. Rows carry `_timeline_at` and
   `_timeline_when` (both `""` with no value) and each basic row leads with a
-  caption bound to `_timeline_when`. No `sections`.
+  caption bound to `_timeline_when`. On an admin surface the caption is
+  bound to `_timeline_at` and, like the row's datetime fields, says
+  `format: "datetime"` in its `ash_a2ui` metadata, so the renderer writes
+  it in the reader's language and time zone. No `sections`.
 - A matrix is a `:table` laid out as a grid: `display :matrix` with
   distinct `row_field`, `column_field` and `cell_field` attributes. The
   server serves the grid at `/_matrix_<table>`; a cell with no value is
