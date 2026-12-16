@@ -35,8 +35,10 @@ defmodule AshEnterprise.Surfaces.Search do
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Surface
 
-  @typedoc "One record found: the surface it opens on, its id, the attribute that matched."
-  @typedoc "A record found, and what its type calls it (nil where the reader may not see it)."
+  @typedoc """
+  One record found: the surface it opens on, its id, the attribute that matched, and what
+  its type calls it (nil where the reader may not see it).
+  """
   @type hit :: %{
           surface: Surface.t(),
           id: String.t(),
