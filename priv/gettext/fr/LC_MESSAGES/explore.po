@@ -115,6 +115,12 @@ msgctxt "one_of:mode"
 msgid "Adhoc"
 msgstr "Ponctuel"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Admit"
+msgstr "Admettre"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentMessage
 msgctxt "one_of:role"
@@ -302,6 +308,11 @@ msgstr "Attribut"
 msgid "Attribute assertion"
 msgstr "Assertion d’attribut"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Audit of"
+msgstr "Audit de"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
 msgctxt "one_of:basis"
@@ -318,6 +329,11 @@ msgstr "Rédigé"
 #: AshEnterprise.Bpmn.Subscription
 msgid "Authority"
 msgstr "Autorité"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Automatic"
+msgstr "Automatique"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Automation.Incident
@@ -395,6 +411,16 @@ msgstr "Commencé le"
 msgctxt "one_of:model_digest_kind"
 msgid "Behavioural"
 msgstr "Comportemental"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Planning.Binding
+msgid "Binding (Planning)"
+msgstr "Liaison (Planification)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Process.Binding
+msgid "Binding (Process operations)"
+msgstr "Liaison (Exploitation des processus)"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -638,6 +664,11 @@ msgstr "Certifié le"
 #: AshEnterprise.RecordPage.Page
 msgid "Change"
 msgstr "Modification"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Change key"
+msgstr "Clé de changement"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent
@@ -1192,6 +1223,16 @@ msgstr "Reporter"
 msgctxt "one_of:tier"
 msgid "Definite"
 msgstr "Certain"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Decisions.Definition
+msgid "Definition (Decisions)"
+msgstr "Définition (Décisions)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Bpmn.Definition
+msgid "Definition (Processes)"
+msgstr "Définition (Processus)"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Decisions.Evaluation
@@ -2415,6 +2456,7 @@ msgid "Known to unknown"
 msgstr "De connu à inconnu"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run
@@ -3080,6 +3122,12 @@ msgctxt "one_of:mode"
 msgid "Offline"
 msgstr "Hors ligne"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Omit"
+msgstr "Omettre"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
@@ -3586,12 +3634,7 @@ msgid "Reconciled via"
 msgstr "Rapproché par"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.SystemOne.BandTableCertification
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.CalibrationRun
-#: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Judgment
 msgid "Record version"
 msgstr "Version de l’enregistrement"
 
@@ -3983,6 +4026,21 @@ msgstr "Confirmation d’essai de règle"
 msgid "Rule trial flip"
 msgstr "Bascule d’essai de règle"
 
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Execution.Run
+msgid "Run (Execution)"
+msgstr "Exécution (Exécution)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Lineage.Run
+msgid "Run (Lineage)"
+msgstr "Exécution (Traçabilité)"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: AshEnterprise.Planning.Run
+msgid "Run (Planning)"
+msgstr "Exécution (Planification)"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Lineage.Job
 msgid "Run count"
@@ -4010,6 +4068,11 @@ msgstr "Version de l’exécutant"
 msgctxt "one_of:last_state"
 msgid "Running"
 msgstr "En cours"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Execution.Mission
+msgid "Runs started"
+msgstr "Exécutions démarrées"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.CalibrationRun
@@ -4158,6 +4221,11 @@ msgstr "Ombre"
 msgctxt "one_of:source"
 msgid "Shadow ledger"
 msgstr "Grand livre fantôme"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Shown score"
+msgstr "Score affiché"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
@@ -4408,6 +4476,11 @@ msgstr "Motif de l’arrêt"
 msgctxt "one_of:status"
 msgid "Stopped"
 msgstr "Arrêté"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Strategy"
+msgstr "Stratégie"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.Judgment

@@ -100,6 +100,19 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     model["records"]
   end
 
+  defp detail(messages) do
+    %{"dataModel" => model} = Enum.find_value(messages, & &1["createSurface"])
+    model["detail"]["record"]
+  end
+
+  # The page's own component: its heading, read from the record.
+  defp root(messages), do: find_root(messages)
+
+  defp find_root(%{"id" => "root"} = component), do: component
+  defp find_root(%{} = map), do: map |> Map.values() |> find_root()
+  defp find_root(list) when is_list(list), do: Enum.find_value(list, &find_root/1)
+  defp find_root(_value), do: nil
+
   defp text(sent), do: Jason.encode!(sent)
 
   defp turned_away(person, path) do
@@ -259,6 +272,23 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert text(sent) =~ "Ask to activate"
     end
 
+    test "the record's name is the heading, and its type the small word over it", ctx do
+      {_view, sent} = opened(ctx.admin, at(Clinic, ctx.clinic.id))
+      assert %{"eyebrow" => "Clinic", "header" => header} = root(sent["record"])
+      assert %{"title" => "name", "context" => "record", "path" => "/detail/record"} = header
+      assert %{"name" => "North Clinic"} = detail(sent["record"])
+    end
+
+    test "an action that cannot be a header button is on the record's row, with its page's word",
+         ctx do
+      # `request_activation` is a generic action, and `open_case` shows by a rule: a header
+      # button runs an update and shows by its own field.
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      assert %{"header" => %{"actions" => []}} = root(sent["record"])
+      assert text(sent["record"]) =~ "Ask to activate"
+      assert text(sent["record"]) =~ "Open in Credentials"
+    end
+
     test "one that is not offered is refused when a message names it", ctx do
       {view, _sent} = opened(ctx.reader, at("credentials", ctx.credential.id))
       tell(view, "record", "request_activation", %{"record_id" => ctx.credential.id})
@@ -268,9 +298,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert [] = Ash.read!(AshEnterprise.Execution.Invocation, ctx.as)
     end
 
-    test "a type with one that cannot be drawn whole offers none, and leads to its own page",
-         ctx do
-      # `approvals` asks before it refuses, and draws it in red: a composed page has neither.
+    test "every type's page can be composed, and its actions drawn as their pages say", ctx do
       # Everybody's page of every type can be composed, and so can every list on one.
       nobody = DailyFixtures.member!(ctx.admin, "Nothing", [])
 
@@ -292,7 +320,7 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
           assert %{} = Page.record!(opened, person.actor)
           lists = Enum.map(Page.relationships(resource).many, & &1.name)
           assert Page.related!(opened, person.actor, lists) |> is_list()
-          assert length(acts.names) == length(acts.actions)
+          assert acts.names == [] or acts.from != []
         end
       end
     end
@@ -454,6 +482,31 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       refute text(elem(opened(ctx.audits, at("credentials", ctx.credential.id)), 1)) =~ email
     end
 
+    test "says who did it: a person, the system by its name, or that it is not recorded",
+         ctx do
+      system = AshEnterprise.Platform.SystemActor.process()
+
+      by_system =
+        Credentialing.correct_credential!(ctx.credential, %{issuer: "Board of East"},
+          actor: system,
+          tenant: ctx.admin.tenant
+        )
+
+      Credentialing.correct_credential!(by_system, %{issuer: "Board of West"},
+        authorize?: false,
+        tenant: ctx.admin.tenant
+      )
+
+      email = to_string(ctx.admin.user.email)
+
+      assert [nobody, system_did, person | _created] =
+               history(ctx.admin, at("credentials", ctx.credential.id))
+
+      assert nobody["by"] == "Not recorded"
+      assert system_did["by"] =~ "the system ("
+      assert person["by"] == email
+    end
+
     test "an entry says nothing of a record its reader may not read", ctx do
       blind =
         DailyFixtures.member!(ctx.admin, "Log only", [
@@ -510,19 +563,116 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
     end
 
     test "a record is called by what tells it from others of its type, everywhere", ctx do
-      {view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
-      assert page_title(view) =~ "Licence, Synthia Person"
+      {view, sent} = opened(ctx.sees, at("credentials", ctx.credential.id))
+      assert page_title(view) =~ "Licence, Board of North, Synthia Person"
       # The clinician's link says the full name.
       assert text(sent["record"]) =~ "Synthia Person"
 
-      {view, sent} = opened(ctx.admin, at(Clinician, ctx.clinician.id))
+      # On the clinician's own page, their credentials are not called by whose they are.
+      {view, sent} = opened(ctx.sees, at(Clinician, ctx.clinician.id))
       assert page_title(view) =~ "Synthia Person"
-      assert [%{"title" => "Licence, Synthia Person"}] = records(sent["record_credentials"])
+
+      assert [%{"short_title" => "Licence, Board of North"} = row] =
+               records(sent["record_credentials"])
+
+      refute Map.has_key?(row, "title")
+      refute text(sent["record_credentials"]) =~ "Synthia"
+    end
+
+    test "the details do not say again what the title says", ctx do
+      {_view, sent} = opened(ctx.sees, at("credentials", ctx.credential.id))
+      said = detail(sent["record"])
+      # "Licence, Board of North, Synthia Person": its kind and its issuer are in the title.
+      refute Map.has_key?(said, "kind") or Map.has_key?(said, "issuer")
+      assert Map.has_key?(said, "expires_on")
+
+      {_view, sent} = opened(ctx.sees, at(Clinician, ctx.clinician.id))
+      said = detail(sent["record"])
+      refute Map.has_key?(said, "first_name") or Map.has_key?(said, "last_name")
+      assert said["job_title"] == "Nurse"
+    end
+
+    test "a list on the page leaves out a date its row has no value for", ctx do
+      {_view, sent} = opened(ctx.sees, at(Clinician, ctx.clinician.id))
+      [row] = records(sent["record_credentials"])
+      # The credential is pending: it has not been activated.
+      assert is_nil(row["activated_at"])
+
+      %{"components" => components} =
+        Enum.find_value(sent["record_credentials"], & &1["createSurface"])
+
+      grid = Enum.find(components, &(&1["component"] == "dataGrid"))
+
+      assert %{"hideEmpty" => true} = Enum.find(grid["columns"], &(&1["path"] == "activated_at"))
+      refute Enum.find(grid["columns"], &(&1["path"] == "short_title"))["hideEmpty"]
+    end
+
+    test "a decision named by its key is called by its document's name", ctx do
+      xml = File.read!("priv/dmn/access_request_risk.dmn")
+
+      for {name, called} <- [{"access.risk", "Access request risk"}, {"Risk", "Risk"}] do
+        key = "access.risk.#{System.unique_integer([:positive])}"
+        name = if name == "access.risk", do: key, else: name
+
+        definition =
+          AshEnterprise.Decisions.Definition.create!(%{key: key, name: name, xml: xml}, ctx.as)
+
+        assert definition.name == called
+
+        {view, _sent} = opened(ctx.admin, at(AshEnterprise.Decisions.Definition, definition.id))
+        assert page_title(view) =~ called
+      end
+    end
+
+    test "two credentials of one kind are told apart by who issued them, never by the number",
+         ctx do
+      other =
+        Credentialing.record_credential!(
+          %{
+            kind: :licence,
+            number: "SYN-OTHER",
+            issuer: "Board of South",
+            clinician_id: ctx.clinician.id
+          },
+          ctx.as
+        )
+
+      for person <- [ctx.sees, ctx.reader],
+          {credential, name} <- [
+            {ctx.credential, "Licence, Board of North, Synthia Person"},
+            {other, "Licence, Board of South, Synthia Person"}
+          ] do
+        {view, _sent} = opened(person, at("credentials", credential.id))
+        assert page_title(view) =~ name
+      end
+
+      {_view, sent} = opened(ctx.reader, at(Clinician, ctx.clinician.id))
+
+      assert sent["record_credentials"]
+             |> records()
+             |> Enum.map(& &1["short_title"])
+             |> Enum.sort() ==
+               ["Licence, Board of North", "Licence, Board of South"]
+
+      refute text(sent) =~ "SYN-"
+    end
+
+    test "two types of one name each say which part they belong to" do
+      alias AshEnterprise.Explore.Labels
+
+      assert Labels.type_name(AshEnterprise.Bpmn.Definition) == "Definition (Processes)"
+      assert Labels.type_name(AshEnterprise.Decisions.Definition) == "Definition (Decisions)"
+      assert Labels.type(AshEnterprise.Bpmn.Definition, "fr") == "Définition (Processus)"
+      assert Labels.type(AshEnterprise.Decisions.Definition, "fr") == "Définition (Décisions)"
+      # A façade is the one that says so beside a type of this application's own.
+      assert Labels.type_name(AshEnterprise.Accounts.User) == "User"
+      assert Labels.type_name(AshEnterprise.Legacy.User) == "User (Legacy)"
+      assert Labels.type_name(Credential) == "Credential"
     end
 
     test "in French, the name is the same name", ctx do
-      {view, _sent} = opened(ctx.admin, at("credentials", ctx.credential.id), "fr")
-      assert page_title(view) =~ "Licence, Synthia Person · Justificatif"
+      {view, _sent} = opened(ctx.sees, at("credentials", ctx.credential.id), "fr")
+      assert page_title(view) =~ "Licence, Board of North, Synthia Person · Justificatif"
     end
 
     test "a part of a name the reader may not read is in no name, title or link", ctx do
@@ -534,6 +684,42 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       refute page_title(view) =~ "Synthia"
       refute text(sent) =~ "Synthia"
       refute render(view) =~ "Synthia"
+    end
+  end
+
+  describe "marks" do
+    setup ctx do
+      turn_on!(ctx.admin)
+      :ok
+    end
+
+    defp process!(ctx, key) do
+      AshEnterprise.Bpmn.Definition.create!(
+        %{key: key, name: "Intake #{key}", xml: File.read!("priv/bpmn/morning_brief.bpmn")},
+        ctx.as
+      )
+    end
+
+    test "a version says whether it is in force, as a mark beside its status", ctx do
+      draft = process!(ctx, "intake.a")
+      published = ctx |> process!("intake.b") |> AshEnterprise.Bpmn.Definition.publish!(ctx.as)
+
+      for {definition, mark} <- [{draft, "proposed"}, {published, "admitted"}] do
+        {_view, sent} = opened(ctx.admin, at(AshEnterprise.Bpmn.Definition, definition.id))
+
+        assert %{"status" => _status, "_mark_status" => %{"mark" => ^mark}} =
+                 detail(sent["record"])
+
+        # The status is read in the details, beside its mark, and not as the header's tag.
+        assert %{"header" => %{"tags" => []}} = root(sent["record"])
+        # A decision is a definition too: the type says which.
+        assert %{"eyebrow" => "Definition (Processes)"} = root(sent["record"])
+      end
+    end
+
+    test "a status that says nothing of force has no mark", ctx do
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+      refute text(sent["record"]) =~ "_mark_"
     end
   end
 
@@ -651,6 +837,32 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       assert text(sent["record"]) =~ at(Clinic, ctx.clinic.id)
     end
 
+    test "sits under the page that lists records of its kind, in the reader's language", ctx do
+      credentials = AshEnterprise.Surfaces.fetch("credentials")
+      crumbs = fn sent -> root(sent["record"])["header"]["breadcrumb"] end
+
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id))
+
+      # The header ends the breadcrumb with its title, the record's name.
+      assert [%{"label" => list, "href" => href, "live" => "navigate"}] = crumbs.(sent)
+      assert {list, href} == {credentials.label, credentials.path}
+
+      # A type with no surface of its own sits on its Explore page.
+      {_view, sent} = opened(ctx.admin, at(Clinic, ctx.clinic.id))
+
+      assert [%{"label" => "Clinic", "href" => "/app/explore?type=" <> _}] = crumbs.(sent)
+
+      {_view, sent} = opened(ctx.admin, at("credentials", ctx.credential.id), "fr")
+      assert [%{"label" => french}] = crumbs.(sent)
+
+      assert french ==
+               Gettext.with_locale(AshEnterpriseWeb.Gettext, "fr", fn ->
+                 AshEnterprise.Surfaces.translate(credentials.label)
+               end)
+
+      refute french == credentials.label
+    end
+
     test "a list with nothing in it takes no room", ctx do
       alone = Credentialing.register_clinic!("Empty Clinic", ctx.as)
       {_view, sent} = opened(ctx.admin, at(Clinic, alone.id))
@@ -671,9 +883,9 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
 
       {view, sent} = opened(admin, at(AshEnterprise.Legacy.User, legacy.id))
       assert text(sent) =~ to_string(legacy.email)
-      # It is not one of this application's own users, and its title says so. The heading
-      # does not yet: a composed page draws no title of its own (GAP: lukegalea/ash_a2ui#324).
+      # It is not one of this application's own users, and its type says so.
       assert page_title(view) =~ "User (Legacy)"
+      assert %{"eyebrow" => "User (Legacy)"} = root(sent["record"])
     end
 
     test "a person's name and address have their receipts for a steward, and only then", ctx do
@@ -699,7 +911,15 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
             {AshEnterprise.Planning.Run, [:session_pid]},
             {AshEnterprise.Signatures.Completion, [:chain_head]},
             # By its constraint: the column takes a digest and no word.
-            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]}
+            {AshEnterprise.Quality.CertificationCandidate, [:tree_commit]},
+            # By their ending: a key of another system, a place in its pages.
+            {AshEnterprise.Canonical.CalendarEvent, [:external_uid]},
+            {AshEnterprise.Integration.Slack.ConversationCursor, [:page_cursor]},
+            {AshEnterprise.Integration.Gmail.SyncState, [:backfill_page_token]},
+            # A trace's context (W3C), for the tracing tools.
+            {AshEnterprise.Execution.Run, [:traceparent]},
+            # Text no action writes, which the system fills in: the format's version and type.
+            {AshEnterprise.Automation.Occurrence, [:specversion, :datacontenttype]}
           ],
           name <- names do
         assert Ash.Resource.Info.public_attribute(resource, name)

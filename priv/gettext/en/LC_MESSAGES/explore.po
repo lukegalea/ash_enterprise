@@ -97,6 +97,11 @@ msgctxt "one_of:mode"
 msgid "Adhoc"
 msgstr ""
 
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Admit"
+msgstr ""
+
 #: AshEnterprise.Agents.AgentMessage
 msgctxt "one_of:role"
 msgid "Agent"
@@ -253,6 +258,10 @@ msgstr ""
 msgid "Attribute assertion"
 msgstr ""
 
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Audit of"
+msgstr ""
+
 #: AshEnterprise.SystemOne.HumanVerdict
 msgctxt "one_of:basis"
 msgid "Audit sample"
@@ -265,6 +274,10 @@ msgstr ""
 
 #: AshEnterprise.Bpmn.Subscription
 msgid "Authority"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Automatic"
 msgstr ""
 
 #: AshEnterprise.Automation.Incident
@@ -328,6 +341,14 @@ msgstr ""
 #: AshEnterprise.SystemOne.Judgment
 msgctxt "one_of:model_digest_kind"
 msgid "Behavioural"
+msgstr ""
+
+#: AshEnterprise.Planning.Binding
+msgid "Binding (Planning)"
+msgstr ""
+
+#: AshEnterprise.Process.Binding
+msgid "Binding (Process operations)"
 msgstr ""
 
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -532,6 +553,10 @@ msgstr ""
 
 #: AshEnterprise.RecordPage.Page
 msgid "Change"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Change key"
 msgstr ""
 
 #: AshEnterprise.Signatures.SignerEvent
@@ -1017,6 +1042,14 @@ msgstr ""
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgctxt "one_of:tier"
 msgid "Definite"
+msgstr ""
+
+#: AshEnterprise.Decisions.Definition
+msgid "Definition (Decisions)"
+msgstr ""
+
+#: AshEnterprise.Bpmn.Definition
+msgid "Definition (Processes)"
 msgstr ""
 
 #: AshEnterprise.Decisions.Evaluation
@@ -2043,6 +2076,7 @@ msgctxt "one_of:kind"
 msgid "Known to unknown"
 msgstr ""
 
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run
@@ -2624,6 +2658,11 @@ msgctxt "one_of:mode"
 msgid "Offline"
 msgstr ""
 
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Omit"
+msgstr ""
+
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
 msgid "On"
@@ -3050,12 +3089,7 @@ msgstr ""
 msgid "Reconciled via"
 msgstr ""
 
-#: AshEnterprise.SystemOne.BandTableCertification
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.CalibrationRun
-#: AshEnterprise.SystemOne.CalibrationSample
 #: AshEnterprise.SystemOne.EvidenceAssertion
-#: AshEnterprise.SystemOne.Judgment
 msgid "Record version"
 msgstr ""
 
@@ -3382,6 +3416,18 @@ msgstr ""
 msgid "Rule trial flip"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgid "Run (Execution)"
+msgstr ""
+
+#: AshEnterprise.Lineage.Run
+msgid "Run (Lineage)"
+msgstr ""
+
+#: AshEnterprise.Planning.Run
+msgid "Run (Planning)"
+msgstr ""
+
 #: AshEnterprise.Lineage.Job
 msgid "Run count"
 msgstr ""
@@ -3403,6 +3449,10 @@ msgstr ""
 #: AshEnterprise.Lineage.Job
 msgctxt "one_of:last_state"
 msgid "Running"
+msgstr ""
+
+#: AshEnterprise.Execution.Mission
+msgid "Runs started"
 msgstr ""
 
 #: AshEnterprise.SystemOne.CalibrationRun
@@ -3529,6 +3579,10 @@ msgstr ""
 #: AshEnterprise.SystemOne.CalibrationRun
 msgctxt "one_of:source"
 msgid "Shadow ledger"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Shown score"
 msgstr ""
 
 #: AshEnterprise.Planning.Run
@@ -3740,6 +3794,10 @@ msgstr ""
 #: AshEnterprise.SystemOne.InductionCheckpoint
 msgctxt "one_of:status"
 msgid "Stopped"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchRuleProposal
+msgid "Strategy"
 msgstr ""
 
 #: AshEnterprise.SystemOne.Judgment

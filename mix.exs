@@ -456,14 +456,16 @@ defmodule AshEnterprise.MixProject do
       # configured under its own :ash_events_projections key.
       {:ash_rules, github: "lukegalea/ash_rules"},
       # Pinned by ref — publish to Hex, then bump. The ref is the merge of
-      # lukegalea/ash_compliance#69: the same rules always get the same hash, which
-      # `AshEnterprise.Compliance.RuleTrial` compares. `AshCompliance.Authorship` asks
+      # lukegalea/ash_compliance#72: a compile that would leave a rule to the order of
+      # the rule sets is refused, and a shared set's next revision retires the one in
+      # force. Since #71 the bundle page shows those cases and
+      # `AshEnterprise.Compliance.RuleTrial` stores them. Since #69 the same rules always get the same hash, which a trial compares. `AshCompliance.Authorship` asks
       # `AshEnterprise.Compliance.Authorship` who wrote a rule set and who puts it into
       # force, and `AshCompliance.ReadScope` asks `AshEnterprise.Compliance.ReadScope`
       # whose rows a read gets.
       {:ash_compliance,
        github: "lukegalea/ash_compliance",
-       ref: "97156847b2976513164c5ec7e1efc7020d7e5530",
+       ref: "1cec68700e68fe7f37b399a9913616bd2a616ead",
        override: true},
 
       # --- The judgment substrate (System One) ---------------------------------
@@ -549,16 +551,16 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#72, after #69's bounded delegation
-      # (`AshAgent.Delegation`) and #67's `pause` and `resume`. It also has the
-      # host run facets (`config :ash_agent, :open_lineage_run_facets`);
-      # `mix.lock` records it.
+      # `ref:` pins the merge of lukegalea/ash_agent#81, an agent's optional `label`,
+      # after #74's mission account, #69's bounded delegation (`AshAgent.Delegation`)
+      # and #67's `pause` and `resume`. It also has the host run facets
+      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
       # `override: true` because `ash_ontology` also requires `ash_agent`
       # unpinned, and a full re-resolve (a new dependency, say) refuses the
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "911659b8ff1e9fd692756f86f6e04275b48a7fe3",
+       ref: "5bedc359e9127a1b0294bc6d90909a1958d48347",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
