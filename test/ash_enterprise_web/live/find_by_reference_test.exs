@@ -284,6 +284,13 @@ defmodule AshEnterpriseWeb.FindByReferenceTest do
     assert [%{label: label}] = Enum.filter(hits, &(&1.id == ctx.credential.id))
     assert label =~ "Licence"
     refute label =~ clinician.last_name
+
+    # In the palette as well: the type's word, and no part of the clinician's name.
+    view = blind.user |> open_launcher!() |> find(ctx.credential.number)
+    assert has_element?(view, "#a2ui-shell-item-0", "Licence")
+    item = view |> element("#a2ui-shell-item-0") |> render()
+    refute item =~ clinician.last_name
+    refute item =~ clinician.first_name
   end
 
   test "a lookup is one read for each surface the text can name a record of, at most", ctx do
