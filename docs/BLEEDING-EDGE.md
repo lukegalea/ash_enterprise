@@ -226,19 +226,10 @@ upstream's changelog, not just the version number: the release must accept the k
 
 ## Current (feat/a2ui-responsiveness-contract)
 
-- `ash_a2ui` is pinned to `d9a2b63` of `feat/responsiveness-contract`
-  (PR https://github.com/lukegalea/ash_a2ui/pull/353, unmerged): the
-  responsiveness contract — scoped pending and outcomes, the work
-  scheduler, optimistic overlays, the retained inspector, `row_opens`,
-  keyed rows, catalog 3.89.0. Drop the `ref:` when the PR merges.
+- `ash_a2ui` is on `main` with lukegalea/ash_a2ui#353 merged (the responsiveness
+  contract, catalog 3.89.0); the temporary `ref:` pin is gone.
 
-## Current (feat/a2ui-responsiveness-contract)
-
-- `ash_a2ui` pinned to `d9a2b63` of `feat/responsiveness-contract`
-  (PR #353, unmerged): the responsiveness contract, catalog 3.89.0.
-  Drop the `ref:` when it merges.
-
-### Page conversions still to do on this pin (recipe R per ADR 0070)
+### Page conversions (recipe R per ADR 0070)
 
 Anchors read at d9a2b63 (apply identically in the aegis fork — the files
 match):
