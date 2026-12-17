@@ -216,8 +216,9 @@ the schema that refuses the export fails it. Never parse Inspect's binary `.eval
 The A2UI tarballs exist because no published `@a2ui` release runs on zod 4. npm's latest (`@a2ui/web_core` 0.18.0)
 pins `zod ^3.25.76`, and every zod before 4.6.6 carries GHSA-mrhx-c7xc-m3w5, which is reachable through web_core's own
 validation of agent payloads; the `zod/v3` entry point inside zod 4 keeps the old behaviour, so it would only quiet the
-scanner. The fork is upstream main `6f588cb` plus a port (upstream issue
-[a2ui-project/a2ui#2160](https://github.com/a2ui-project/a2ui/issues/2160), tracker #4192): web_core's schemas are
+scanner. The fork is upstream main `6f588cb` plus a port, proposed upstream as
+[a2ui-project/a2ui#4884](https://github.com/a2ui-project/a2ui/pull/4884) (issue
+[#2160](https://github.com/a2ui-project/a2ui/issues/2160), tracker #4192): web_core's schemas are
 built with `zod/v4`, `zod` is a peer dependency (`^3.25.76 || ^4.6.6`), and catalogs authored with zod 3 or zod 4 are
 both accepted. The packages are built with upstream's own `prepare-publish` transform (so
 `@a2ui/web_core/catalogs/basic/v1` and the other subpaths resolve as they do from npm), tests left out, and every
