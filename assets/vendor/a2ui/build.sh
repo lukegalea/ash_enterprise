@@ -77,8 +77,12 @@ for (const field of ["dependencies", "peerDependencies"]) {
     }
   }
 }
-pkg.files = ["src", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE",
-  "!**/*.test.*", "!src/test", "!src/tests", "!**/.tsbuildinfo"]
+// web_core, lit, markdown-it and agent publish `src/`. react is bundled at
+// the root of its dist (index.js, chunks, v0_*), so it keeps everything there.
+pkg.files = fs.existsSync(path.join(dist, "src"))
+  ? ["src", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE",
+    "!**/*.test.*", "!src/test", "!src/tests", "!**/.tsbuildinfo"]
+  : ["*", "!**/*.test.*", "!**/.tsbuildinfo"]
 fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n")
 // Where this build came from, inside the package.
 fs.writeFileSync(path.join(dist, "NOTICE"),
