@@ -111,7 +111,6 @@ defmodule AshEnterpriseWeb.A2ui.MissionUI do
 
     action :waive do
       label "Waive"
-      tone :danger
       visible_when waivable: true
       prompt_fields [:reason]
       prompt_title "Waive: it is not known, and why that is accepted"
