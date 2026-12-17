@@ -95,6 +95,10 @@ defmodule AshEnterprise.Mdm.MatchLearning do
 
   @kept 100
 
+  @doc """
+  Keeps the finished walk of the match-rule search, for review. See "The walk"
+  above. A generation on the way is ignored.
+  """
   @impl true
   def walk(golden_resource, scope, tenant, rule_set, %{stop_reason: _} = snapshot) do
     run_ref = "match_rules:#{rule_set.id}:#{snapshot.verdicts_digest}"
