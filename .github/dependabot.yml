@@ -17,6 +17,8 @@ updates:
       # Sobelow 0.20's new checks report seven findings over code 0.15 passes; it
       # stays at 0.15 until they are triaged (#536).
       - dependency-name: sobelow
+      # ash_money 0.2.8's migration drops the money type when rolled back (#538).
+      - dependency-name: ash_money
     groups:
       hex-safe:
         update-types:

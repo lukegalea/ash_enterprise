@@ -9,6 +9,6 @@
     "fuzzystrmatch",
     "btree_gin",
     "vector",
-    "ash_money_v6"
+    "ash_money_v5"
   ]
 }
