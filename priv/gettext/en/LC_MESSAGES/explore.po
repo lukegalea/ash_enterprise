@@ -19,6 +19,11 @@ msgstr ""
 msgid "Abstention reason"
 msgstr ""
 
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Accept"
+msgstr ""
+
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
 msgid "Accepted"
@@ -95,6 +100,11 @@ msgstr ""
 #: AshEnterprise.Quality.SuiteRun
 msgctxt "one_of:mode"
 msgid "Adhoc"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Admit"
 msgstr ""
 
 #: AshEnterprise.Agents.AgentMessage
@@ -251,6 +261,10 @@ msgstr ""
 
 #: AshEnterprise.Mdm.AttributeAssertion
 msgid "Attribute assertion"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Audit of"
 msgstr ""
 
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -849,6 +863,7 @@ msgstr ""
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -940,6 +955,11 @@ msgstr ""
 msgid "Credentialing"
 msgstr ""
 
+#: AshEnterprise.Execution.CriterionReview
+msgid "Criterion review"
+msgstr ""
+
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Quality.CertificationReviewItem
 msgid "Criterion version"
 msgstr ""
@@ -1374,6 +1394,7 @@ msgstr ""
 
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -2067,6 +2088,7 @@ msgctxt "one_of:kind"
 msgid "Known to unknown"
 msgstr ""
 
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run
@@ -2438,6 +2460,7 @@ msgstr ""
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -2646,6 +2669,11 @@ msgstr ""
 #: AshEnterprise.Quality.SuiteRun
 msgctxt "one_of:mode"
 msgid "Offline"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Omit"
 msgstr ""
 
 #: AshEnterprise.Flags.Flag
@@ -3336,6 +3364,10 @@ msgctxt "one_of:basis"
 msgid "Review task"
 msgstr ""
 
+#: AshEnterprise.Execution.CriterionReview
+msgid "Reviewed at"
+msgstr ""
+
 #: AshEnterprise.Induction.Rederivation
 msgid "Reviewed run ref"
 msgstr ""
@@ -3564,6 +3596,10 @@ msgstr ""
 #: AshEnterprise.SystemOne.CalibrationRun
 msgctxt "one_of:source"
 msgid "Shadow ledger"
+msgstr ""
+
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Shown score"
 msgstr ""
 
 #: AshEnterprise.Planning.Run
@@ -4214,6 +4250,11 @@ msgstr ""
 #: AshEnterprise.Bpmn.Dispatch
 #, fuzzy
 msgid "Waiting token"
+msgstr ""
+
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Waive"
 msgstr ""
 
 #: AshEnterprise.Forecast.ForecastReview

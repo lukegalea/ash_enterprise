@@ -21,6 +21,12 @@ msgstr "Abstention"
 msgid "Abstention reason"
 msgstr "Motif d’abstention"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Accept"
+msgstr "Accepter"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
@@ -114,6 +120,12 @@ msgstr "Type d’acteur"
 msgctxt "one_of:mode"
 msgid "Adhoc"
 msgstr "Ponctuel"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Admit"
+msgstr "Admettre"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentMessage
@@ -301,6 +313,11 @@ msgstr "Attribut"
 #: AshEnterprise.Mdm.AttributeAssertion
 msgid "Attribute assertion"
 msgstr "Assertion d’attribut"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Audit of"
+msgstr "Audit de"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -1006,6 +1023,7 @@ msgstr "Créé par"
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -1098,7 +1116,13 @@ msgstr "Créé le"
 msgid "Credentialing"
 msgstr "Justificatifs"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgid "Criterion review"
+msgstr "Revue de critère"
+
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Quality.CertificationReviewItem
 msgid "Criterion version"
 msgstr "Version du critère"
@@ -1616,6 +1640,7 @@ msgstr "En cours d’exécution"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -2445,6 +2470,7 @@ msgid "Known to unknown"
 msgstr "De connu à inconnu"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run
@@ -2875,6 +2901,7 @@ msgstr "Version du modèle"
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
@@ -3109,6 +3136,12 @@ msgstr "Désactivé"
 msgctxt "one_of:mode"
 msgid "Offline"
 msgstr "Hors ligne"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Omit"
+msgstr "Omettre"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Flags.Flag
@@ -3929,6 +3962,11 @@ msgctxt "one_of:basis"
 msgid "Review task"
 msgstr "Tâche de revue"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgid "Reviewed at"
+msgstr "Revu le"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Induction.Rederivation
 msgid "Reviewed run ref"
@@ -4203,6 +4241,11 @@ msgstr "Ombre"
 msgctxt "one_of:source"
 msgid "Shadow ledger"
 msgstr "Grand livre fantôme"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Shown score"
+msgstr "Score affiché"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
@@ -4977,6 +5020,12 @@ msgstr "Consulté le"
 #: AshEnterprise.Bpmn.Dispatch
 msgid "Waiting token"
 msgstr "Jeton en attente"
+
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Waive"
+msgstr "Dispenser"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Forecast.ForecastReview
