@@ -13,11 +13,12 @@ defmodule AshEnterprise.Mdm.MatchRulesReviewTest do
 
   require Ash.Query
 
-  alias AshEnterprise.{Mdm, SystemOne}
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Induction.ReviewSpace
+  alias AshEnterprise.Mdm
   alias AshEnterprise.Mdm.{Banding, MatchCandidate, MatchLearning, MatchRuleSet}
   alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.SystemOne
   alias AshEnterprise.SystemOne.InductionCheckpoint
   alias AshMdm.Tuning.Split
 

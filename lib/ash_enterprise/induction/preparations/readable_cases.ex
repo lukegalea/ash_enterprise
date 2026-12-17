@@ -16,8 +16,8 @@ defmodule AshEnterprise.Induction.Preparations.ReadableCases do
 
   require Ash.Query
 
-  alias AshEnterprise.SystemOne.{GateCallOutcome, InductionCheckpoint, LawDetectorOutcome}
   alias AshEnterprise.Mdm.MatchCandidate
+  alias AshEnterprise.SystemOne.{GateCallOutcome, InductionCheckpoint, LawDetectorOutcome}
 
   @impl true
   def prepare(query, _opts, %{authorize?: false}), do: query
