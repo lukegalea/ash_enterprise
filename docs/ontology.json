@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:74c90ecbddd9b63c36fd9affca6a0c4ca7d431d2158e326974c5e683e96b73d4",
-  "digest": "sha256:46f44e82790ba056ed8ddeaf5956f3a188ab870a7a401838f99def6ec363d885",
+  "manifest_digest": "sha256:ddd6cfe7ae520e898d7863db0c3883efd0bd44b16abb3c70d7d166372b5f8573",
+  "digest": "sha256:97945116641f63a99932730cad292d8e22de82eb3e182a7a13833e9c4d0c3c05",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6151,6 +6151,39 @@
       ]
     },
     {
+      "module": "AshEnterprise.Execution.CriterionReview",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "exec_criterion_reviews"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "review",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "mission",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Execution.Mission"
+        }
+      ]
+    },
+    {
       "module": "AshEnterprise.Execution.Entry",
       "domain": "AshEnterprise.Execution",
       "kind": "owned",
@@ -6548,10 +6581,20 @@
       "hops": [],
       "actions": [
         {
+          "name": "accept",
+          "action_type": "action",
+          "primary": false
+        },
+        {
           "name": "read",
           "action_type": "read",
           "primary": true,
           "consequence": "read"
+        },
+        {
+          "name": "waive",
+          "action_type": "action",
+          "primary": false
         }
       ],
       "relationships": []
