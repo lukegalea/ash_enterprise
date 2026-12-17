@@ -223,3 +223,11 @@ makes npm take the tarball for `@a2ui/markdown-it`'s `^0.10.6` peer as well. `li
 spec text. Then set `"@a2ui/web_core": "<release>"` and `"@a2ui/lit": "<release>"` in `assets/package.json`, delete
 `overrides` and `assets/vendor/a2ui/`, run `npm install --prefix assets` and rebuild with `mix assets.build`. Read
 upstream's changelog, not just the version number: the release must accept the keys above.
+
+## Current (feat/a2ui-responsiveness-contract)
+
+- `ash_a2ui` is pinned to `d9a2b63` of `feat/responsiveness-contract`
+  (PR https://github.com/lukegalea/ash_a2ui/pull/353, unmerged): the
+  responsiveness contract — scoped pending and outcomes, the work
+  scheduler, optimistic overlays, the retained inspector, `row_opens`,
+  keyed rows, catalog 3.89.0. Drop the `ref:` when the PR merges.
