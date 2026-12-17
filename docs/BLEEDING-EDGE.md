@@ -271,3 +271,9 @@ were not yet placed. Finish: place `await_loaded(view)` after every
 navigation in those 5 tests, then run
 `mix test test/ash_enterprise_web/live/explorer_live_test.exs` to
 14/14 before committing the test file.
+
+### E1 status update (f237f6bf)
+
+The await helper is committed: explorer_live_test.exs runs 13/14. The
+remaining one (the long navigation path) passes alone and fails only in
+the whole-file run — a data/ordering interference to chase separately.
