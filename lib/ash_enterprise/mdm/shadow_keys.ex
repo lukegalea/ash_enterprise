@@ -67,19 +67,23 @@ defmodule AshEnterprise.Mdm.ShadowKeys do
   def find(name, blocked_ids, tenant) do
     case words(name) do
       [first | _] = words ->
-        found =
+        pick(
           for key <- Enum.sort(Map.keys(@descriptions)),
               person <- matching(key, first, List.last(words), blocked_ids, tenant),
               do: {person, key}
-
-        case Enum.min_by(found, fn {person, _} -> person.id end, fn -> nil end) do
-          nil -> nil
-          {person, _} -> {person, for({%{id: id}, key} <- found, id == person.id, do: key)}
-        end
+        )
 
       [] ->
         nil
     end
+  end
+
+  # The lowest id, so a retry picks the same person, with every key that found them.
+  defp pick([]), do: nil
+
+  defp pick(found) do
+    {person, _key} = Enum.min_by(found, fn {person, _} -> person.id end)
+    {person, for({%{id: id}, key} <- found, id == person.id, do: key)}
   end
 
   # A single word gives no first-and-last to compare.

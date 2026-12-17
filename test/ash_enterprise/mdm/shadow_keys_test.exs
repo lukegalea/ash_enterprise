@@ -180,7 +180,12 @@ defmodule AshEnterprise.Mdm.ShadowKeysTest do
     |> Ash.update!()
 
     staged = Ash.get!(StagedRecord, staged.id, tenant: ctx.org, authorize?: false)
-    assert staged.status == :created
+    assert staged.status == :rejected
+
+    assert AshEnterprise.Canonical.Person
+           |> Ash.Query.filter(name in ["Bartholomew Li", "B Li"])
+           |> Ash.read!(tenant: ctx.org, authorize?: false)
+           |> length() == 2
 
     assert %{"surname_initial" => %{matched: 0, decided: 1}} = ShadowKeys.findings(ctx.org)
   end

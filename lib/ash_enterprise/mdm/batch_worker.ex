@@ -384,13 +384,17 @@ defmodule AshEnterprise.Mdm.BatchWorker do
       # Nothing in the golden store fit — the same verdict as :omit: the
       # row becomes its own golden. An email collision with an existing
       # person is NOT a merge: the row goes back to stewardship.
-      candidates == [] -> shadow.() || safe_new_golden(staged, batch, tenant) == :ok
+      candidates == [] -> unmatched(staged, batch, shadow, tenant)
       omit -> route_omit(omit, banded, batch, staged, shadow, tenant)
       # Unbanded (no published band table): the row stays undecided —
       # staging worked, routing has not happened yet.
       true -> false
     end
   end
+
+  # Nobody was shortlisted: the row is new, unless a key on trial finds someone.
+  defp unmatched(staged, batch, shadow, tenant),
+    do: shadow.() || safe_new_golden(staged, batch, tenant) == :ok
 
   defp band_of(candidate, tenant) do
     case LearnedRules.band(candidate, tenant) do
