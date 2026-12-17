@@ -35,7 +35,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardEscalation do
       AshEnterprise.Mdm.StewardTask.reason(changeset) ||
         "Steward escalated match candidate #{candidate.id}: the verdict stays open for a senior steward."
 
-    human = record_human_verdict!(candidate, judgment, verdict, reason, actor, tenant)
+    human = record_human_verdict!(judgment, verdict, reason, actor, tenant)
 
     ref = %{"verdict" => verdict, "verdict_id" => human.id, "judgment_id" => judgment.id}
 
@@ -52,7 +52,7 @@ defmodule AshEnterprise.Mdm.Changes.StewardEscalation do
     {:ok, candidate}
   end
 
-  defp record_human_verdict!(candidate, judgment, verdict, reason, actor, tenant) do
+  defp record_human_verdict!(judgment, verdict, reason, actor, tenant) do
     AshEnterprise.SystemOne.HumanVerdict
     |> Ash.Changeset.for_create(
       :record,
