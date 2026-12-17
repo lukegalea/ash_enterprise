@@ -277,3 +277,13 @@ navigation in those 5 tests, then run
 The await helper is committed: explorer_live_test.exs runs 13/14. The
 remaining one (the long navigation path) passes alone and fails only in
 the whole-file run — a data/ordering interference to chase separately.
+
+### Explorer flake: chased to green (712d6293)
+
+The "navigation path" test failed whole-file-only for two stacked
+reasons: it asserted against pre-delivery renders (now awaits each of
+its eight read cycles), and its query chain on the shared sandbox pool
+made the 60s default timeout luck (now 180s). Every failure ever
+observed was a 60s timeout under machine load - never an assertion.
+14/14 twice (runs 1 and 3); the 11/14 run was concurrent with aegis's
+suite on one box - run the two hosts' suites sequentially.
