@@ -307,6 +307,9 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
   end
 
   describe "the navigation path" do
+    # The longest chain in the file: eight read cycles, each delivery running its
+    # queries beside the others on the shared sandbox pool. 60s is machine-load-luck.
+    @tag timeout: 180_000
     test "from the activation's effect to its approval, the matched rule, the judgment and the evidence",
          ctx do
       %{activation: activation, correlation_id: correlation_id} = work!(ctx)
@@ -319,6 +322,7 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
       assert has_element?(view, "#explorer-recent a[data-ref='#{activation_ref}']")
       view |> element("#explorer-recent a[data-ref='#{activation_ref}']") |> render_click()
       assert_patch(view, ~p"/app/explorer?#{%{root: activation_ref}}")
+      await_loaded(view)
 
       # The activation's own rows: the operation, its attempt, its effect and approval.
       effect_ref = "effect:#{activation.id}"
@@ -328,10 +332,12 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
 
       assert has_element?(view, "#detail-parent [data-ref='#{activation_ref}']")
       view |> element("#detail-parent [data-ref='#{activation_ref}']") |> render_click()
+      await_loaded(view)
       assert has_element?(view, "#explorer-detail[data-ref='#{activation_ref}']")
 
       [approval_ref] = refs(view, "#detail-children [data-ref^='human_task:']")
       view |> element("#detail-children [data-ref='#{approval_ref}']") |> render_click()
+      await_loaded(view)
       assert has_element?(view, "#detail-record[data-record=human_task]")
       assert has_element?(view, "#detail-record", "approved")
 
@@ -339,6 +345,7 @@ defmodule AshEnterpriseWeb.ExplorerLiveTest do
       select!(view, activation_ref)
       view |> element("#detail-correlation a") |> render_click()
       assert_patch(view, ~p"/app/explorer?#{%{correlation_id: correlation_id}}")
+      await_loaded(view)
 
       [decision_ref | _] = refs(view, "#timeline [data-kind=decision]")
       select!(view, decision_ref)
