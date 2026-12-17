@@ -231,3 +231,32 @@ upstream's changelog, not just the version number: the release must accept the k
   responsiveness contract — scoped pending and outcomes, the work
   scheduler, optimistic overlays, the retained inspector, `row_opens`,
   keyed rows, catalog 3.89.0. Drop the `ref:` when the PR merges.
+
+## Current (feat/a2ui-responsiveness-contract)
+
+- `ash_a2ui` pinned to `d9a2b63` of `feat/responsiveness-contract`
+  (PR #353, unmerged): the responsiveness contract, catalog 3.89.0.
+  Drop the `ref:` when it merges.
+
+### Page conversions still to do on this pin (recipe R per ADR 0070)
+
+Anchors read at d9a2b63 (apply identically in the aegis fork — the files
+match):
+
+- `explorer_live.ex`: R1 `load/2` + `select/2` reads (handle_params
+  :61-67; `defp load` :129-177; `defp select` :179-190) →
+  `start_async({:load, trace-key})` with plain opts; R2 `entries`/
+  `reports`/`recent` (:132-140) → streams with `source_ref` dom ids;
+  R3 `handle_event("more")` :93-115 → busy + start_async fold-in;
+  R5 `trace`/`select` buttons.
+- `time_travel_live.ex`: R1 `load_party/2`, `load_person/3`,
+  `load_facts/3`; R2 `people`; R5 `search`/`open_subject`.
+  `# GAP:` the blind-index search (`Erasure.BlindIndex.of/2`) and
+  `Resolution.as_of/3` are not surface-expressible.
+- `import_live.ex`: R1 mappings read; R3 `propose`, `validate-activate`;
+  R4 `select-mapping`/`draft-new`; R5 rest.
+- `agent_live.ex`: R3 `propose` (set `thinking?` while the model call
+  runs) and `approve`; R4 `reject`/`dismiss-surface`; R5 rest.
+- E6: `test/e2e/a2ui_conformance_test.exs` — skeleton before rows,
+  `data-a2ui-pending` scoped to the row's control, no `remount` in
+  `_ashA2uiMetrics` across a filter change.
