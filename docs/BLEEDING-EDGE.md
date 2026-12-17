@@ -260,3 +260,14 @@ match):
 - E6: `test/e2e/a2ui_conformance_test.exs` — skeleton before rows,
   `data-a2ui-pending` scoped to the row's control, no `remount` in
   `_ashA2uiMetrics` across a filter change.
+
+### E1 status (uncommitted work in the tree)
+
+`explorer_live.ex` reads off-process (committed, f7bb649c). The test
+await helper is drafted but NOT green: `explorer_live_test.exs` runs
+9/14 with the awaits inserted; the 5 remaining failures assert
+elements reached through interactions (select!/patches) whose awaits
+were not yet placed. Finish: place `await_loaded(view)` after every
+navigation in those 5 tests, then run
+`mix test test/ash_enterprise_web/live/explorer_live_test.exs` to
+14/14 before committing the test file.

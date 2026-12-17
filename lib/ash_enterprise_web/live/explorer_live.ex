@@ -74,7 +74,16 @@ defmodule AshEnterpriseWeb.ExplorerLive do
         # recipe). The previous trace's read, still out, is superseded by
         # key, so only the newest lands.
         opts = opts(socket)
-        socket = assign(socket, trace: trace, loading?: true, error: nil)
+
+        socket =
+          assign(socket,
+            trace: trace,
+            loading?: true,
+            error: nil,
+            # The selection is named by the address; the detail reads once
+            # the trace's entries are in.
+            selected_from_url: params["selected"]
+          )
 
         if connected?(socket) do
           Phoenix.LiveView.start_async(socket, {:explorer_load, trace}, fn ->
@@ -138,17 +147,21 @@ defmodule AshEnterpriseWeb.ExplorerLive do
           :none -> nil
         end
 
-      {:noreply,
-       assign(socket,
-         entries: entries,
-         reports: reports,
-         error: nil,
-         drawing: drawing,
-         nodes: Explorer.nodes(entries, opts(socket)),
-         canvas_error: nil,
-         recent: [],
-         loading?: false
-       )}
+      socket =
+        assign(socket,
+          entries: entries,
+          reports: reports,
+          error: nil,
+          drawing: drawing,
+          nodes: Explorer.nodes(entries, opts(socket)),
+          canvas_error: nil,
+          recent: [],
+          loading?: false
+        )
+
+      # The address named a selection before the entries were in: the
+      # detail reads now, as it would have in one step.
+      {:noreply, select(socket, socket.assigns[:selected_from_url])}
     else
       {:noreply, socket}
     end
@@ -228,6 +241,8 @@ defmodule AshEnterpriseWeb.ExplorerLive do
 
   defp trace_args(%{"correlation_id" => id}) when is_binary(id) and id != "",
     do: %{correlation_id: id}
+
+  defp trace_args(_params), do: nil
 
   # One selection for the three views: the detail reads the selected entry's record, and
   # the diagram highlights the element it happened on (none when it is not on it).
