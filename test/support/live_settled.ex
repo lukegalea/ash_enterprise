@@ -42,7 +42,9 @@ defmodule AshEnterpriseWeb.LiveSettled do
   # is one too, expanded in the test module.
   defmacro live(conn, path) do
     quote do
-      AshEnterpriseWeb.LiveSettled.settled_mount(Phoenix.LiveViewTest.live(unquote(conn), unquote(path)))
+      AshEnterpriseWeb.LiveSettled.settled_mount(
+        Phoenix.LiveViewTest.live(unquote(conn), unquote(path))
+      )
     end
   end
 
@@ -82,13 +84,20 @@ defmodule AshEnterpriseWeb.LiveSettled do
 
   # The work an event or a mount starts may itself start more (a facts task whose handler starts
   # the count), and `render_async/2` waits for what is pending when it is called, so twice.
+  # An element is waited on through its view: the event may have removed the element itself (the
+  # link back to "now" is gone once it is followed), and `render_async/2` on an element looks its
+  # selector up again.
   # A task's result may navigate away (a person who cannot open the page is sent back): the view
   # then ends with the redirect, which is returned the way a redirect made in the callback is.
+  defp settle(%Phoenix.LiveViewTest.Element{proxy: proxy}),
+    do: settle(%Phoenix.LiveViewTest.View{proxy: proxy})
+
   defp settle(target) do
     Phoenix.LiveViewTest.render_async(target, @timeout)
     Phoenix.LiveViewTest.render_async(target, @timeout)
   catch
-    :exit, {{:shutdown, {kind, _opts} = redirect}, _call} when kind in [:live_redirect, :redirect] ->
+    :exit, {{:shutdown, {kind, _opts} = redirect}, _call}
+    when kind in [:live_redirect, :redirect] ->
       {:error, redirect}
   end
 end

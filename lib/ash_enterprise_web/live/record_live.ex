@@ -48,7 +48,12 @@ defmodule AshEnterpriseWeb.RecordLive do
       case compose(key, id, actor) do
         {:ok, page} ->
           params = Map.put(params, "ctx", %{"record" => page.id})
-          socket = assign(socket, record_page: page, page_title: page_title(page, socket))
+
+          socket =
+            socket
+            |> assign(record_page: page, page_title: page_title(page, socket))
+            |> guard_async_results()
+
           LiveRenderer.mount(config(page, actor), params, session, socket)
 
         refused ->
@@ -81,6 +86,9 @@ defmodule AshEnterpriseWeb.RecordLive do
     |> as_now(&LiveRenderer.handle_notification(&1, message, &2))
   end
 
+  def handle_info(:record_guard, socket),
+    do: about({:noreply, socket}, socket.assigns.record_page.id)
+
   def handle_info(message, socket),
     do:
       LiveRenderer.handle_notification(
@@ -90,12 +98,24 @@ defmodule AshEnterpriseWeb.RecordLive do
       )
 
   @impl true
-  # An action runs in a task, so the selection it makes lands here, not in the event: the guard
-  # that this page is about one record (`about/2`) looks at it once it has.
-  def handle_async(key, result, socket) do
-    config(socket.assigns.record_page, socket.assigns.current_user)
-    |> LiveRenderer.handle_async(key, result, socket)
-    |> about(socket.assigns.record_page.id)
+  def handle_async(key, result, socket),
+    do:
+      LiveRenderer.handle_async(
+        config(socket.assigns.record_page, socket.assigns.current_user),
+        key,
+        result,
+        socket
+      )
+
+  # A browser can ask for any selection it likes, and the renderer applies it when its task lands,
+  # not in the event. The renderer takes a task's result in a hook of its own, ahead of this
+  # module's callbacks, so this hook (attached first, so it runs first) only asks for the guard
+  # (`about/2`) to run once that result has been applied: as the next message.
+  defp guard_async_results(socket) do
+    attach_hook(socket, :record_guard, :handle_async, fn _key, _result, socket ->
+      send(self(), :record_guard)
+      {:cont, socket}
+    end)
   end
 
   # --- the page of the address ------------------------------------------------------------

@@ -218,7 +218,10 @@ defmodule AshEnterpriseWeb.RecordLiveTest do
       Phoenix.LiveViewTest.render_hook(
         view,
         "a2ui:message",
-        A2uiMessage.ash_action("record", "context_select", %{"context" => "record", "value" => other.id})
+        A2uiMessage.ash_action("record", "context_select", %{
+          "context" => "record",
+          "value" => other.id
+        })
       )
 
       assert_redirect(view, "/app", 5_000)
