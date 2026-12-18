@@ -55,6 +55,12 @@ defmodule AshBrowserTests.Browser do
   native control under it, in the light DOM and then the shadow tree. Needs
   `AshBrowserTests.Browser.walker/0` in scope (`deep`), which every caller
   includes before it.
+
+  "Drawn" means the control has client rects. Two shapes a host should not
+  draw are resolved worse than a person reads them, and stay that way on
+  purpose: a control styled `display: contents` has no rects of its own and is
+  skipped (the light DOM below answers instead), and an empty placeholder
+  `<a>` in a shadow root (no `href`, nothing to follow) would be taken.
   """
   @spec native() :: String.t()
   def native, do: @native

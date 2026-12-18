@@ -98,23 +98,24 @@ customElements.define("deep-box", DeepBox)
 // A summary card as a host draws one over a table (the manifest's card
 // anchor): an info Tooltip the card embeds ahead of its own link, the card's
 // own link in its shadow root, and sub-links slotted into it, each with a
-// link of its own. Wherever on the card the click lands, the card follows its
-// own link — and `href` is a property, which LiveView's link handling reads
-// when the host carries data-phx-link.
+// link of its own. The sub-link is the live link (data-phx-link on the
+// card-link, whose `href` LiveView's link handling reads as a property), so
+// wherever a wrong click inside the card lands, it follows that click's own
+// link and never the card's — only the card's own link selects the card.
 class StatCard extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({mode: "open"})
+    const href = this.getAttribute("href") || "#"
+    root.innerHTML = `<x-tip></x-tip><a id="own-link" href="${href}"><slot name="label"></slot><slot name="value"></slot></a><slot></slot>`
+  }
+}
+
+class CardLink extends HTMLElement {
   get href() {
     const link = this.getAttribute("href")
     return link ? new URL(link, document.baseURI).href : undefined
   }
 
-  connectedCallback() {
-    const root = this.attachShadow({mode: "open"})
-    const href = this.getAttribute("href") || "#"
-    root.innerHTML = `<x-tip></x-tip><a href="${href}"><slot name="label"></slot><slot name="value"></slot></a><slot></slot>`
-  }
-}
-
-class CardLink extends HTMLElement {
   connectedCallback() {
     const root = this.attachShadow({mode: "open"})
     const href = this.getAttribute("href") || "#"
@@ -138,8 +139,8 @@ class XTip extends HTMLElement {
 
 // The shapes `native()` must resolve (the native shapes test drives them): a
 // slot's fallback button with something slotted over it, a hidden first
-// control ahead of a drawn one, a link inside the button that is the
-// control, and a closed shadow root the rule cannot see into.
+// control ahead of a drawn one, a link that comes before a button in the
+// shadow root's own order, and a closed shadow root the rule cannot see into.
 class XFallback extends HTMLElement {
   connectedCallback() {
     this.attachShadow({mode: "open"}).innerHTML =
@@ -150,15 +151,15 @@ class XFallback extends HTMLElement {
 class XHiddenFirst extends HTMLElement {
   connectedCallback() {
     this.attachShadow({mode: "open"}).innerHTML =
-      `<button id="hidden-first" type="button" style="display: none">hidden</button>` +
+      `<button id="hidden-button" type="button" style="display: none">hidden</button>` +
       `<button id="drawn-second" type="button">drawn</button>`
   }
 }
 
-class XButtonLink extends HTMLElement {
+class XLinkFirst extends HTMLElement {
   connectedCallback() {
     this.attachShadow({mode: "open"}).innerHTML =
-      `<button id="the-button" type="button"><a id="inner-link" href="#">link</a></button>`
+      `<a id="inner-link" href="#">link</a><button id="second-button" type="button">button</button>`
   }
 }
 
@@ -172,7 +173,7 @@ class XClosed extends HTMLElement {
 customElements.define("x-tip", XTip)
 customElements.define("x-fallback", XFallback)
 customElements.define("x-hidden-first", XHiddenFirst)
-customElements.define("x-button-link", XButtonLink)
+customElements.define("x-link-first", XLinkFirst)
 customElements.define("x-closed", XClosed)
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")

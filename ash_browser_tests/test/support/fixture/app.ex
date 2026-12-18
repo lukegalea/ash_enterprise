@@ -1001,11 +1001,13 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
                 {attr(anchor.selector)}
                 href={card_href(assigns, anchor)}
                 aria-disabled={if @fault == "disabled_card", do: "true"}
-                data-phx-link="patch"
-                data-phx-link-state="push"
               >
                 <span slot="label">{anchor.label}</span>
-                <card-link href={card_href(assigns, @anchors["gizmos.card.closed"])}>
+                <card-link
+                  href={card_href(assigns, @anchors["gizmos.card.closed"])}
+                  data-phx-link="patch"
+                  data-phx-link-state="push"
+                >
                   1 stashed
                 </card-link>
               </stat-card>
@@ -1272,13 +1274,26 @@ defmodule AshBrowserTests.Fixture.ShapesLive do
       </x-fallback>
       <x-fallback id="empty-fallback"></x-fallback>
       <x-hidden-first id="hidden-first"></x-hidden-first>
-      <x-button-link id="button-link"></x-button-link>
+      <x-link-first id="link-first"></x-link-first>
       <x-closed id="closed-root">
         <button id="light-button" type="button">light</button>
       </x-closed>
       <span id="disabled-wrapper">
         <button id="disabled-button" type="button" disabled>wrapped</button>
       </span>
+      <%!-- The card the anchors walk (an x-tip ahead of the card's own link,
+          a slotted sub-link), for the shapes test to pin native(): its own
+          link, never the tip's button, never the sub-link. --%>
+      <stat-card id="tipped-card" href="/shapes?tipped=own">
+        <span slot="label">Tipped</span>
+        <card-link
+          href="/shapes?tipped=sublink"
+          data-phx-link="patch"
+          data-phx-link-state="push"
+        >
+          a sub-link
+        </card-link>
+      </stat-card>
     </main>
     """
   end
