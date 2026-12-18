@@ -30,13 +30,19 @@ defmodule AshBrowserTests.Browser do
   @native """
   const native = (el) => {
     if (el.matches("button, a, input, select, textarea")) return el
-    // The element's own control — the one its shadow root renders — before
-    // anything slotted into it: a card's own link is the element's affordance,
-    // while slotted children are the page's content projected into it.
+    // The element's own control, DRAWN, before anything slotted into it: a
+    // card's own link is the element's affordance, while slotted children are
+    // the page's content projected into it. "Own shadow root" means directly
+    // in it — a control inside another component the element embeds is that
+    // component's, not the element's — and a control the page does not draw
+    // (a slot's fallback with something slotted over it, a hidden control)
+    // is not one either.
     const own = el.shadowRoot
-      ? el.shadowRoot.querySelectorAll("button, a, input, select, textarea")
-      : []
-    if (own.length) return own[0]
+      ? [...el.shadowRoot.querySelectorAll("button, a, input, select, textarea")].find(
+          (control) => control.getClientRects().length > 0
+        )
+      : null
+    if (own) return own
     return [el, ...(el.shadowRoot ? [el.shadowRoot] : [])]
       .flatMap((root) => deep(root, "button, a"))[0] || el
   }
@@ -45,11 +51,13 @@ defmodule AshBrowserTests.Browser do
   @doc """
   The JavaScript that defines `native(el)`, for hand-written `evaluate` calls:
   the native control the element stands for. The element itself when it is one;
-  else the control its own shadow root renders; else the first native control
-  under it, in the light DOM and then the shadow tree.
+  else the first drawn control directly in its own shadow root; else the first
+  native control under it, in the light DOM and then the shadow tree. Needs
+  `AshBrowserTests.Browser.walker/0` in scope (`deep`), which every caller
+  includes before it.
   """
-  @spec natives() :: String.t()
-  def natives, do: @native
+  @spec native() :: String.t()
+  def native, do: @native
 
   # --- Sign-in ---------------------------------------------------------------------
 

@@ -244,7 +244,7 @@ defmodule AshBrowserTests.Anchors do
 
   defp helpers_js do
     """
-    #{Browser.natives()}
+    #{Browser.native()}
     const box = (el) => !!(el.offsetParent || el.getClientRects().length)
     const shown = (el) => box(el) || [...el.children, ...(el.shadowRoot ? el.shadowRoot.children : [])].some(shown)
     const disabled = (el) => {

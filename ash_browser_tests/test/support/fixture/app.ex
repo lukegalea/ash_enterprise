@@ -1001,6 +1001,8 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
                 {attr(anchor.selector)}
                 href={card_href(assigns, anchor)}
                 aria-disabled={if @fault == "disabled_card", do: "true"}
+                data-phx-link="patch"
+                data-phx-link-state="push"
               >
                 <span slot="label">{anchor.label}</span>
                 <card-link href={card_href(assigns, @anchors["gizmos.card.closed"])}>
@@ -1249,6 +1251,39 @@ defmodule AshBrowserTests.Fixture.JoinLive do
   def render(assigns), do: ~H(<div id="joined">Joined page</div>)
 end
 
+defmodule AshBrowserTests.Fixture.ShapesLive do
+  @moduledoc false
+  # The shapes `AshBrowserTests.Browser.native/0` must resolve, static markup
+  # over the probe elements the page's `app.js` defines: a slot's fallback
+  # button with something slotted over it, a hidden first control ahead of a
+  # drawn one, a link inside the button that is the control, a closed shadow
+  # root, and a wrapper around a disabled button.
+  use Phoenix.LiveView
+
+  @impl true
+  def mount(_params, _session, socket), do: {:ok, socket}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <main id="shapes">
+      <x-fallback id="filled-fallback">
+        <button id="slotted" type="button">slotted</button>
+      </x-fallback>
+      <x-fallback id="empty-fallback"></x-fallback>
+      <x-hidden-first id="hidden-first"></x-hidden-first>
+      <x-button-link id="button-link"></x-button-link>
+      <x-closed id="closed-root">
+        <button id="light-button" type="button">light</button>
+      </x-closed>
+      <span id="disabled-wrapper">
+        <button id="disabled-button" type="button" disabled>wrapped</button>
+      </span>
+    </main>
+    """
+  end
+end
+
 defmodule AshBrowserTests.Fixture.PlainLive do
   @moduledoc false
   use Phoenix.LiveView
@@ -1291,6 +1326,7 @@ defmodule AshBrowserTests.Fixture.Router do
     live("/busy", BusyLive)
     live("/whoami", WhoamiLive)
     live("/plain", PlainLive)
+    live("/shapes", ShapesLive)
     live("/join", JoinLive)
     live("/console-error", PlainLive)
     live("/page-error", PlainLive)

@@ -438,7 +438,7 @@ defmodule AshBrowserTests.Forms do
     expression = """
     (async () => {
       #{Browser.walker()}
-      #{Browser.natives()}
+      #{Browser.native()}
       #{visible_js()}
       const scope = #{Jason.encode!(scope)}
       const control = #{Jason.encode!(control)}
@@ -446,7 +446,7 @@ defmodule AshBrowserTests.Forms do
       const hunt = (root) => {
         const candidates = control === null ? [root] : deep(root, control)
         for (const el of candidates) {
-          const target = control === null ? el : native(el) || el
+          const target = control === null ? el : native(el)
           if (shown(target)) {
             target.click()
             return true
@@ -463,7 +463,7 @@ defmodule AshBrowserTests.Forms do
       for (const root of scopes) {
         const reveal = deep(root, '[data-a2ui-reveal="actions"]')[0]
         if (reveal) {
-          const revealNative = native(reveal) || reveal
+          const revealNative = native(reveal)
           if (shown(revealNative)) {
             revealNative.click()
             await new Promise((done) => setTimeout(done, 60))

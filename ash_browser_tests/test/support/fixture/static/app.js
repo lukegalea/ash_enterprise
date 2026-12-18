@@ -96,14 +96,21 @@ customElements.define("deep-inner", DeepInner)
 customElements.define("deep-box", DeepBox)
 
 // A summary card as a host draws one over a table (the manifest's card
-// anchor): the card's own link in its shadow root, with sub-links slotted
-// into it, each with a link of its own. Wherever on the card the click lands,
-// the card follows its own link.
+// anchor): an info Tooltip the card embeds ahead of its own link, the card's
+// own link in its shadow root, and sub-links slotted into it, each with a
+// link of its own. Wherever on the card the click lands, the card follows its
+// own link — and `href` is a property, which LiveView's link handling reads
+// when the host carries data-phx-link.
 class StatCard extends HTMLElement {
+  get href() {
+    const link = this.getAttribute("href")
+    return link ? new URL(link, document.baseURI).href : undefined
+  }
+
   connectedCallback() {
     const root = this.attachShadow({mode: "open"})
     const href = this.getAttribute("href") || "#"
-    root.innerHTML = `<a href="${href}"><slot name="label"></slot><slot name="value"></slot></a><slot></slot>`
+    root.innerHTML = `<x-tip></x-tip><a href="${href}"><slot name="label"></slot><slot name="value"></slot></a><slot></slot>`
   }
 }
 
@@ -117,6 +124,56 @@ class CardLink extends HTMLElement {
 
 customElements.define("stat-card", StatCard)
 customElements.define("card-link", CardLink)
+
+// The hub's info Tooltip: a component the card embeds ahead of its own link,
+// whose button lives in ITS shadow root, not the card's. `native()` must
+// never reach it from the card: a rule that searched the whole shadow tree
+// would pick it first and click nothing.
+class XTip extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<button id="tip-button" type="button" aria-label="About">About</button>`
+  }
+}
+
+// The shapes `native()` must resolve (the native shapes test drives them): a
+// slot's fallback button with something slotted over it, a hidden first
+// control ahead of a drawn one, a link inside the button that is the
+// control, and a closed shadow root the rule cannot see into.
+class XFallback extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<slot><button id="fallback-button" type="button">fallback</button></slot>`
+  }
+}
+
+class XHiddenFirst extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<button id="hidden-first" type="button" style="display: none">hidden</button>` +
+      `<button id="drawn-second" type="button">drawn</button>`
+  }
+}
+
+class XButtonLink extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML =
+      `<button id="the-button" type="button"><a id="inner-link" href="#">link</a></button>`
+  }
+}
+
+class XClosed extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "closed"}).innerHTML =
+      `<button id="closed-button" type="button">closed</button>`
+  }
+}
+
+customElements.define("x-tip", XTip)
+customElements.define("x-fallback", XFallback)
+customElements.define("x-hidden-first", XHiddenFirst)
+customElements.define("x-button-link", XButtonLink)
+customElements.define("x-closed", XClosed)
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 
