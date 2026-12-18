@@ -55,7 +55,7 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
   | Declared by | Declaration | Blocks a Hex-only build? |
   |---|---|---|
   | this app | fork branch, `override: true` | yes |
-  | this app | `ash_agent` pinned at `ce7f70c4` with `override: true` (#349's facets hook, the run's `pause` and `resume`, bounded delegation, fixed refusal codes, how a run is doing, a mission that holds its runs to what was approved, an agent's optional `label`, and a person's review of a mission criterion, merged up to [ash_agent#82](https://github.com/lukegalea/ash_agent/pull/82); `ash_ontology` requires it unpinned, so a full re-resolve refuses the ref/no-ref disagreement) | yes |
+  | this app | `ash_agent` pinned at `cde00b76` (the merge of [ash_agent#87](https://github.com/lukegalea/ash_agent/pull/87), after #86's workspace, tool call, checkpoint and objection fragments) with `override: true` (#349's facets hook, the run's `pause` and `resume`, bounded delegation, fixed refusal codes, how a run is doing, a mission that holds its runs to what was approved, an agent's optional `label`, a person's review of a mission criterion, and a check of a tool's result before the model reads it, merged up to [ash_agent#89](https://github.com/lukegalea/ash_agent/pull/89); `ash_ontology` requires it unpinned, so a full re-resolve refuses the ref/no-ref disagreement) | yes |
   | `ash_judgments` | fork branch, `optional: true, override: true` | yes |
   | `ash_discrete_business_events` | fork branch | yes |
   | `ash_compliance` | `~> 0.8` | no |
@@ -114,11 +114,17 @@ Facts below were checked on **2026-11-06**. Upstream status goes stale quickly, 
 `assent` is pinned `~> 0.3.2` with `override: true` (added 2026-10-31). `ash_authentication` 4.x, this app's
 `~> 4.0`, requires `assent` `> 0.2.0 and < 0.3.0`, and
 [EEF-CVE-2026-117656](https://osv.dev/vulnerability/EEF-CVE-2026-117656) (Sign in with Apple callback parameters
-overriding verified ID-token claims) is fixed only in 0.3.2, so `mix hex.audit` fails without it. The app configures
-no OAuth strategy (provider OAuth goes through Nango), so `assent` is only loaded, never called.
+overriding verified ID-token claims) is fixed only in 0.3.2, so `mix hex.audit` fails without it. OIDC sign-in
+(ADR 0071) runs through it: `AshEnterprise.Accounts.OidcHttp` is its HTTP adapter, and
+`AshEnterprise.Security.AuthenticationAudit` reads its errors.
 
-- **Path back:** `ash_authentication` 5.0 requires `~> 0.3.0` (5.0.0-rc.15 as of 2026-10-31). Move to the first 5.x
-  release, then drop the override and run `mix deps.update assent`.
+`assent` 0.4 is held back (2026-12-17). It renames those errors, replaces `HTTPResponse.request_url` and removes the
+Finch adapter that `ash_authentication` 4.x still defaults to, and no released `ash_authentication` is built for it.
+`.github/dependabot.yml` keeps it out of the weekly group (#462).
+
+- **Path back:** `ash_authentication` 5.0 requires `~> 0.4.0` (5.0.0-rc.22 as of 2026-12-16). Move to the first 5.x
+  release and `assent` 0.4 in one change, port `OidcHttp` and `AuthenticationAudit` to 0.4, then drop the override
+  and the Dependabot ignore.
 
 ## 2. Unreleased first-party packages
 
@@ -144,7 +150,7 @@ confined so that removing one is a deletion, not a refactor.
 | `ash_versions` | the version registry the artifact pages read through (`AshEnterprise.Artifacts` implements `AshVersions.Registry`; its entries stay here) and temporal history through as-of reads (`AshVersions.TemporalHistory`); the differs are one `use AshVersions.Differ.Wrapper` line each over the package modules; pinned by ref `1534277` (upstream [lukegalea/ash_versions](https://github.com/lukegalea/ash_versions)) | none | yes, once published to Hex: a Hex release, then `{:ash_versions, "~> <release>"}` |
 | `ash_ontology` | the ontology overlay and the model map (ADR 0081): `AshEnterprise.Governance.OntologySource` implements the package's `AshOntology.Source`, `docs/ontology.json` is written by `mix ash_ontology.overlay` and gated by `--check` in CI, and the overlay travels into the release priv the same way the control file does; pinned by ref `4691ce2` until a Hex release | none | yes |
 | `ash_planning` | planning kernel: fragments, backend behaviour, IR and validators (ADR 0062) | `ash_open_lineage` | after `ash_open_lineage` |
-| `ash_agent` | agent runtime fragments, extension and host behaviours (ADR 0056); upstream [lukegalea/ash_agent](https://github.com/lukegalea/ash_agent); `Execution.Invocation` instantiates the invocation fragment, and `Execution.Mission` the mission fragment with its done-condition (ADR 0089), whose judged stage returns `AshAcceptance.AgentRun.Judged`'s `{:ok, entry}` as is; `AshEnterprise.Lineage.AgentEmitter` is the `open_lineage` emitter its run fragment accepts, behind `config :ash_enterprise, :agent_open_lineage` (off by default), and its `run_facets/1` the run-facets provider (`config :ash_agent, :open_lineage_run_facets`); `Execution.Run` adds the delegation fragment; declared with `ref:` pinned to the merge of [ash_agent#82](https://github.com/lukegalea/ash_agent/pull/82), a person's review of a mission criterion (`AshAgent.Mission.Review`, which `Execution.CriterionReview` instantiates, ADR 0099), after [ash_agent#81](https://github.com/lukegalea/ash_agent/pull/81), an agent's optional `label`, which the missions pages show through `AshEnterprise.Surfaces.ActionName.agent/3`, and [ash_agent#74](https://github.com/lukegalea/ash_agent/pull/74), which holds a mission's runs to its approved scope and approval at every call and gives the mission one account (ADR 0089's 2026-12-16 amendment); the host run facets came with #72, so the mission facet needs no release | none | none planned: the Hex name `ash_agent` belongs to an unrelated project (ADR 0056) |
+| `ash_agent` | agent runtime fragments, extension and host behaviours (ADR 0056); upstream [lukegalea/ash_agent](https://github.com/lukegalea/ash_agent); `Execution.Invocation` instantiates the invocation fragment, and `Execution.Mission` the mission fragment with its done-condition (ADR 0089), whose judged stage returns `AshAcceptance.AgentRun.Judged`'s `{:ok, entry}` as is; `AshEnterprise.Lineage.AgentEmitter` is the `open_lineage` emitter its run fragment accepts, behind `config :ash_enterprise, :agent_open_lineage` (off by default), and its `run_facets/1` the run-facets provider (`config :ash_agent, :open_lineage_run_facets`); `Execution.Run` adds the delegation fragment; declared with `ref:` pinned to the merge of [ash_agent#87](https://github.com/lukegalea/ash_agent/pull/87), which follows [#86](https://github.com/lukegalea/ash_agent/pull/86) (`Execution.Workspace`, `Execution.ToolCall`, `Execution.Checkpoint` and `Execution.Objection` instantiate its fragments), which stacks on the merge of [ash_agent#89](https://github.com/lukegalea/ash_agent/pull/89), after [ash_agent#88](https://github.com/lukegalea/ash_agent/pull/88), a check of a tool's result before the model reads it (no tool here declares one), and [ash_agent#82](https://github.com/lukegalea/ash_agent/pull/82), a person's review of a mission criterion (`AshAgent.Mission.Review`, which `Execution.CriterionReview` instantiates, ADR 0099), after [ash_agent#81](https://github.com/lukegalea/ash_agent/pull/81), an agent's optional `label`, which the missions pages show through `AshEnterprise.Surfaces.ActionName.agent/3`, and [ash_agent#74](https://github.com/lukegalea/ash_agent/pull/74), which holds a mission's runs to its approved scope and approval at every call and gives the mission one account (ADR 0089's 2026-12-16 amendment); the host run facets came with #72, so the mission facet needs no release | none | none planned: the Hex name `ash_agent` belongs to an unrelated project (ADR 0056) |
 | `ash_platform` | the platform base (ADR 0087): the base resource builder, the grant union's checks and policy set, the actor context machinery, the system-actor catalogue and the grant machinery (the privilege catalogue's derivation, privileged roles, the operator-only refusal, the privileged-grant stamp, the boot-time privilege sync) and the check that keeps a person's references in their tenant; `AshEnterprise.Platform.Resource`, `AshEnterprise.Platform.TenantReferences`, `AshEnterprise.Platform.SystemActor`, `AshEnterprise.Security.ActorContext`, `AshEnterprise.Security.PrivilegedRoles` and `AshEnterprise.Platform.PrivilegeSync` declare this application's base through it; upstream [lukegalea/ash_platform](https://github.com/lukegalea/ash_platform) | none | yes |
 | `ash_signatures` | signing request, signer, event and completion fragments, a provider behaviour and the in-platform and upload providers (ADR 0074); `AshEnterprise.Signatures` instantiates all five, signed in the app | none | yes |
 | `ash_compliance` | compliance bundles and findings (ADR 0035), the evidence archive and its verified move (`AshEnterprise.Audit.ArchivedEvidence`), the audit package's OSCAL assessment results, and the forge branch-protection evidence producer (`AshCompliance.Evidence.Producers.GithubBranchProtection`, CC8.1's row in `docs/controls.json`); pinned by ref `1cec687`, the merge of [ash_compliance#72](https://github.com/lukegalea/ash_compliance/pull/72), which refuses a compile that would leave a rule to the order of the rule sets and makes a shared set's next revision retire the one in force; since [#71](https://github.com/lukegalea/ash_compliance/pull/71) such a rule is named (two active sets of one layer that declare it differently, or two active revisions of one shared set: `AshCompliance.Compiler.warnings/1`, the bundle's `warnings` calculation), shown on the bundle page and stored with each rule trial; since [#69](https://github.com/lukegalea/ash_compliance/pull/69) the same rules always get the same hash, whatever order the database returns the rule sets in; since [#68](https://github.com/lukegalea/ash_compliance/pull/68) it has `AshCompliance.Authorship`, the setting that records who wrote a rule set and has somebody else put it into force (`AshEnterprise.Compliance.Authorship` answers); since [#67](https://github.com/lukegalea/ash_compliance/pull/67) it has `AshCompliance.RuleSet.Trial`, the replay under a draft rule set that `AshEnterprise.Compliance.RuleTrial` stores (ADR 0077); since [#66](https://github.com/lukegalea/ash_compliance/pull/66) it has `AshCompliance.WriteScope`, the setting that holds every authorized write to the writer's organization; since [#65](https://github.com/lukegalea/ash_compliance/pull/65) its ruleset editor takes the organization from the host and never from the address; it has `AshCompliance.ReadScope`, the setting that scopes every read of its resources to the reader's organization (`AshEnterprise.Compliance.ReadScope` answers for both); an answer that is not an organization's id reads nothing | `ash_rules`, `ash_events_projections`, `ash_operations` | after those three: publish to Hex, then bump |
@@ -204,7 +210,7 @@ listed gets forgotten.
 | File | Source | Pinned | Used by |
 |---|---|---|---|
 | `priv/quality/inspect/inspect-log-schema.json` | the output of `inspect log schema` (Inspect AI, [inspect.aisi.org.uk](https://inspect.aisi.org.uk/eval-logs.html.md)) | `inspect-ai` 0.3.287, 2026-11-04 | `AshEnterprise.Quality.Interchange.EvalLog.validate/1`, which checks every EvalLog this app exports against its `components.schemas.EvalLog` |
-| `assets/vendor/a2ui/a2ui-web_core-0.15.0-main.8bf644a.tgz`, `assets/vendor/a2ui/a2ui-lit-0.15.0-main.8bf644a.tgz` | the `@a2ui/web_core` and `@a2ui/lit` packages built from [a2ui-project/a2ui](https://github.com/a2ui-project/a2ui) at commit `8bf644a37d680a227296b8c0849a7f4b328b8b73` (package version `0.15.0-main.8bf644a`) | that commit; sha256 `47523d89...0e31fe5` (web_core), `255a3446...20f09840` (lit) | `assets/package.json` (`file:` dependencies and an `overrides` entry): the browser renderer of every A2UI surface |
+| `assets/vendor/a2ui/a2ui-{web_core-0.18.0,lit-0.17.1,markdown-it-0.2.6,react-0.17.1,agent-0.4.0}-zod4.6823f1c.tgz` | the `@a2ui/web_core`, `@a2ui/lit`, `@a2ui/markdown-it`, `@a2ui/react` and `@a2ui/agent` packages built by `assets/vendor/a2ui/build.sh` from the `zod4` branch of [lukegalea/a2ui](https://github.com/lukegalea/a2ui) at commit `6823f1c9b8d10d5396a9ea7410cdc8d9c5b08a5d`: upstream [a2ui-project/a2ui](https://github.com/a2ui-project/a2ui) main `6f588cb61bc807e4bb9a9fd408b782941514c6cf` plus a port that runs `@a2ui/web_core`'s internals on `zod/v4` | that commit; sha256 `ec69edba...0ea69d99` (web_core), `86f99250...3596b3f0` (lit), `f9a96fd5...bfdf141e` (markdown-it), `9addbd81...718ae67f` (react), `3dfd2dcb...1611d1a6` (agent) | `assets/package.json` (`file:` dependencies): the browser renderer of every A2UI surface |
 
 Inspect makes no compatibility promise for its log format, and this is an OpenAPI document of the whole of its
 viewer API, 340 KB of which `EvalLog` is a part. The mapping is one module (`EvalLog`), so a format change is one
@@ -213,68 +219,18 @@ and run `test/ash_enterprise/quality/interchange_test.exs`: it exports a suite r
 the schema that refuses the export fails it. Never parse Inspect's binary `.eval` format natively: convert it with
 `inspect log convert --to json` first.
 
-The A2UI tarballs exist because no published `@a2ui` release renders A2UI 1.0 as `ash_a2ui` emits it. npm `0.15.0`
-rejects the `@checks`, `@accessibility` and `@catalogId` component keys of the 1.0 spec text and drops the surface;
-`8bf644a` is the spec commit `ash_a2ui` vendors, and it accepts them. The packages are built with upstream's own
-`prepare-publish` transform (so `@a2ui/web_core/catalogs/basic/v1` and the other subpaths resolve as they do from npm),
-tests left out, and `@a2ui/lit`'s `@a2ui/web_core` dependency pinned to the exact prerelease. The `overrides` entry
-makes npm take the tarball for `@a2ui/markdown-it`'s `^0.10.6` peer as well. `lit` is `^3.3.3` and `zod` is `^3.25.76`
-(v3, not v4). **Path back:** the first `@a2ui/lit` and `@a2ui/web_core` npm release after 0.15.0 that renders the pinned
-spec text. Then set `"@a2ui/web_core": "<release>"` and `"@a2ui/lit": "<release>"` in `assets/package.json`, delete
-`overrides` and `assets/vendor/a2ui/`, run `npm install --prefix assets` and rebuild with `mix assets.build`. Read
-upstream's changelog, not just the version number: the release must accept the keys above.
-
-## Current (feat/a2ui-responsiveness-contract)
-
-- `ash_a2ui` is on `main` with lukegalea/ash_a2ui#353 merged (the responsiveness
-  contract, catalog 3.89.0); the temporary `ref:` pin is gone.
-
-### Page conversions (recipe R per ADR 0070)
-
-Anchors read at d9a2b63 (apply identically in the aegis fork — the files
-match):
-
-- `explorer_live.ex`: R1 `load/2` + `select/2` reads (handle_params
-  :61-67; `defp load` :129-177; `defp select` :179-190) →
-  `start_async({:load, trace-key})` with plain opts; R2 `entries`/
-  `reports`/`recent` (:132-140) → streams with `source_ref` dom ids;
-  R3 `handle_event("more")` :93-115 → busy + start_async fold-in;
-  R5 `trace`/`select` buttons.
-- `time_travel_live.ex`: R1 `load_party/2`, `load_person/3`,
-  `load_facts/3`; R2 `people`; R5 `search`/`open_subject`.
-  `# GAP:` the blind-index search (`Erasure.BlindIndex.of/2`) and
-  `Resolution.as_of/3` are not surface-expressible.
-- `import_live.ex`: R1 mappings read; R3 `propose`, `validate-activate`;
-  R4 `select-mapping`/`draft-new`; R5 rest.
-- `agent_live.ex`: R3 `propose` (set `thinking?` while the model call
-  runs) and `approve`; R4 `reject`/`dismiss-surface`; R5 rest.
-- E6: `test/e2e/a2ui_conformance_test.exs` — skeleton before rows,
-  `data-a2ui-pending` scoped to the row's control, no `remount` in
-  `_ashA2uiMetrics` across a filter change.
-
-### E1 status (uncommitted work in the tree)
-
-`explorer_live.ex` reads off-process (committed, f7bb649c). The test
-await helper is drafted but NOT green: `explorer_live_test.exs` runs
-9/14 with the awaits inserted; the 5 remaining failures assert
-elements reached through interactions (select!/patches) whose awaits
-were not yet placed. Finish: place `await_loaded(view)` after every
-navigation in those 5 tests, then run
-`mix test test/ash_enterprise_web/live/explorer_live_test.exs` to
-14/14 before committing the test file.
-
-### E1 status update (f237f6bf)
-
-The await helper is committed: explorer_live_test.exs runs 13/14. The
-remaining one (the long navigation path) passes alone and fails only in
-the whole-file run — a data/ordering interference to chase separately.
-
-### Explorer flake: chased to green (712d6293)
-
-The "navigation path" test failed whole-file-only for two stacked
-reasons: it asserted against pre-delivery renders (now awaits each of
-its eight read cycles), and its query chain on the shared sandbox pool
-made the 60s default timeout luck (now 180s). Every failure ever
-observed was a 60s timeout under machine load - never an assertion.
-14/14 twice (runs 1 and 3); the 11/14 run was concurrent with aegis's
-suite on one box - run the two hosts' suites sequentially.
+The A2UI tarballs exist because no published `@a2ui` release runs on zod 4. npm's latest (`@a2ui/web_core` 0.18.0)
+pins `zod ^3.25.76`, and every zod before 4.6.6 carries GHSA-mrhx-c7xc-m3w5, which is reachable through web_core's own
+validation of agent payloads; the `zod/v3` entry point inside zod 4 keeps the old behaviour, so it would only quiet the
+scanner. The fork is upstream main `6f588cb` plus a port, proposed upstream as
+[a2ui-project/a2ui#4884](https://github.com/a2ui-project/a2ui/pull/4884) (issue
+[#2160](https://github.com/a2ui-project/a2ui/issues/2160), tracker #4192): web_core's schemas are
+built with `zod/v4`, `zod` is a peer dependency (`^3.25.76 || ^4.6.6`), and catalogs authored with zod 3 or zod 4 are
+both accepted. The packages are built with upstream's own `prepare-publish` transform (so
+`@a2ui/web_core/catalogs/basic/v1` and the other subpaths resolve as they do from npm), tests left out, and every
+`@a2ui` dependency and peer dependency pinned to the exact build made together. `assets/package.json` has no
+`overrides` entry for `@a2ui/web_core`: all three `@a2ui` packages are `file:` dependencies, so npm resolves one copy.
+`zod` is `^4.6.6` and `lit` is `^3.3.3`. **Path back:** the first `@a2ui` npm release on zod 4.6.6 or later (it must
+also accept the 1.0 envelope keys `@checks`, `@accessibility` and `@catalogId`). Then set the npm versions in
+`assets/package.json`, delete `assets/vendor/a2ui/`, run `npm install --prefix assets` and rebuild with
+`mix assets.build`. Read upstream's changelog, not just the version number.
