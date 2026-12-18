@@ -38,7 +38,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_tool_calls_run_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           ),
           null: false
@@ -67,7 +67,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_tool_calls_erasure_scope_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
@@ -109,7 +109,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_objections_run_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           ),
           null: false
@@ -119,7 +119,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_objections_tool_call_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
@@ -172,7 +172,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
                column: :id,
                name: "exec_agent_tool_calls_workspace_id_fkey",
                type: :uuid,
-               prefix: "public",
+               prefix: prefix(),
                on_delete: :restrict
              )
     end
@@ -183,7 +183,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_workspaces_mission_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
@@ -192,7 +192,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_workspaces_run_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
@@ -245,7 +245,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_checkpoints_run_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           ),
           null: false
@@ -263,7 +263,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_checkpoints_workspace_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
@@ -278,7 +278,7 @@ defmodule AshEnterprise.Repo.Migrations.ExecutionWorkspaceRecords do
             column: :id,
             name: "exec_agent_checkpoints_erasure_scope_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
