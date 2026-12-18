@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.TimeTravelLiveTest do
 
   use AshEnterpriseWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
+  use AshEnterpriseWeb.LiveSettled
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, person!: 3]
 
   alias AshA2ui.AsOf

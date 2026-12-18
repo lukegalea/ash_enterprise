@@ -90,14 +90,13 @@ defmodule AshEnterpriseWeb.RecordLive do
       )
 
   @impl true
-  def handle_async(key, result, socket),
-    do:
-      LiveRenderer.handle_async(
-        config(socket.assigns.record_page, socket.assigns.current_user),
-        key,
-        result,
-        socket
-      )
+  # An action runs in a task, so the selection it makes lands here, not in the event: the guard
+  # that this page is about one record (`about/2`) looks at it once it has.
+  def handle_async(key, result, socket) do
+    config(socket.assigns.record_page, socket.assigns.current_user)
+    |> LiveRenderer.handle_async(key, result, socket)
+    |> about(socket.assigns.record_page.id)
+  end
 
   # --- the page of the address ------------------------------------------------------------
 

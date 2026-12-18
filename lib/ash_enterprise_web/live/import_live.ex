@@ -154,36 +154,7 @@ defmodule AshEnterpriseWeb.ImportLive do
       rules: socket.assigns.rules
     }
 
-    socket =
-      Phoenix.LiveView.start_async(socket, :import_propose, fn ->
-        case Proposal.propose(
-               input.tenant,
-               "AshEnterprise.Canonical.Person",
-               input.observed_schema,
-               samples: input.samples,
-               actor: input.actor
-             ) do
-          {:ok, mapping} ->
-            proposed = Map.new(mapping.field_rules, fn rule -> {rule["path"], rule["target"]} end)
-
-            rules =
-              Map.new(input.rules, fn {field, rule} ->
-                target = Map.get(proposed, field, "")
-
-                {field,
-                 %{
-                   "target" => target,
-                   "op" => if(target == "", do: rule["op"], else: "identity"),
-                   "because" => rule["because"]
-                 }}
-              end)
-
-            {:ok, rules}
-
-          {:error, reason} ->
-            {:error, message(reason)}
-        end
-      end)
+    socket = Phoenix.LiveView.start_async(socket, :import_propose, fn -> propose_rules(input) end)
 
     {:noreply, socket}
   end
@@ -202,53 +173,7 @@ defmodule AshEnterpriseWeb.ImportLive do
     }
 
     socket =
-      Phoenix.LiveView.start_async(socket, :import_activate, fn ->
-        field_rules = build_field_rules(input.rules)
-
-        attrs = %{
-          direction: :ingress,
-          source: "manual_csv",
-          stream: input.slug,
-          target_resource: "AshEnterprise.Canonical.Person",
-          field_rules: field_rules,
-          observed_schema: input.observed_schema
-        }
-
-        with {:ok, draft} <-
-               Mapping
-               |> Ash.Changeset.for_create(:draft, attrs,
-                 tenant: input.tenant,
-                 actor: input.actor
-               )
-               |> Ash.create(),
-             {:ok, validated} <-
-               draft
-               |> Ash.Changeset.for_update(:validate, %{},
-                 tenant: input.tenant,
-                 actor: input.actor
-               )
-               |> Ash.update() do
-          if validated.status == :validated do
-            case validated
-                 |> Ash.Changeset.for_update(:activate, %{activation_note: "ImportLive"},
-                   tenant: input.tenant,
-                   actor: input.actor
-                 )
-                 |> Ash.update() do
-              {:ok, active} ->
-                {:ok, active}
-
-              {:error, error} ->
-                {:activation_refused, message(error)}
-            end
-          else
-            findings = validated.validation_findings || %{"errors" => []}
-            {:validation_refused, finding_text(findings)}
-          end
-        else
-          {:error, error} -> {:refused, message(error)}
-        end
-      end)
+      Phoenix.LiveView.start_async(socket, :import_activate, fn -> activate_mapping(input) end)
 
     {:noreply, socket}
   end
@@ -379,6 +304,78 @@ defmodule AshEnterpriseWeb.ImportLive do
   end
 
   # -- helpers ---------------------------------------------------------------
+
+  # The model's proposal merged into the rules the person has, as one value.
+  defp propose_rules(input) do
+    case Proposal.propose(
+           input.tenant,
+           "AshEnterprise.Canonical.Person",
+           input.observed_schema,
+           samples: input.samples,
+           actor: input.actor
+         ) do
+      {:ok, mapping} -> {:ok, merge_proposed(input.rules, mapping.field_rules)}
+      {:error, reason} -> {:error, message(reason)}
+    end
+  end
+
+  defp merge_proposed(rules, proposed_rules) do
+    proposed = Map.new(proposed_rules, fn rule -> {rule["path"], rule["target"]} end)
+
+    Map.new(rules, fn {field, rule} ->
+      target = Map.get(proposed, field, "")
+
+      {field,
+       %{
+         "target" => target,
+         "op" => if(target == "", do: rule["op"], else: "identity"),
+         "because" => rule["because"]
+       }}
+    end)
+  end
+
+  # Draft, validate, then activate when the validation passed: each step the person's.
+  defp activate_mapping(input) do
+    attrs = %{
+      direction: :ingress,
+      source: "manual_csv",
+      stream: input.slug,
+      target_resource: "AshEnterprise.Canonical.Person",
+      field_rules: build_field_rules(input.rules),
+      observed_schema: input.observed_schema
+    }
+
+    with {:ok, draft} <-
+           Mapping
+           |> Ash.Changeset.for_create(:draft, attrs, tenant: input.tenant, actor: input.actor)
+           |> Ash.create(),
+         {:ok, validated} <-
+           draft
+           |> Ash.Changeset.for_update(:validate, %{}, tenant: input.tenant, actor: input.actor)
+           |> Ash.update() do
+      activate_validated(validated, input)
+    else
+      {:error, error} -> {:refused, message(error)}
+    end
+  end
+
+  defp activate_validated(%{status: :validated} = validated, input) do
+    case validated
+         |> Ash.Changeset.for_update(:activate, %{activation_note: "ImportLive"},
+           tenant: input.tenant,
+           actor: input.actor
+         )
+         |> Ash.update() do
+      {:ok, active} -> {:ok, active}
+      {:error, error} -> {:activation_refused, message(error)}
+    end
+  end
+
+  defp activate_validated(validated, _input) do
+    findings = validated.validation_findings || %{"errors" => []}
+    {:validation_refused, finding_text(findings)}
+  end
+
   defp staged_count(batch_id, status, tenant, actor) do
     StagedRecord
     |> Ash.Query.filter(batch_id == ^batch_id and status == ^status)

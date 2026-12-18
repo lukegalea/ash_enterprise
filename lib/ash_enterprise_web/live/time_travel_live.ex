@@ -62,66 +62,74 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
   def handle_params(params, _uri, socket) do
     as_of = AsOf.from_params(params)
     socket = assign(socket, as_of: as_of, to: DateTime.utc_now())
-    opts = read_opts(socket)
+    open(socket.assigns.live_action, params, socket, as_of, read_opts(socket))
+  end
 
-    case socket.assigns.live_action do
-      :index ->
-        q = (params["q"] || "") |> String.trim()
+  defp open(:index, params, socket, _as_of, opts) do
+    q = (params["q"] || "") |> String.trim()
 
-        if connected?(socket) do
-          socket =
-            Phoenix.LiveView.start_async(socket, {:tt_index, q}, fn -> read_index(q, opts) end)
+    if connected?(socket) do
+      socket = Phoenix.LiveView.start_async(socket, {:tt_index, q}, fn -> read_index(q, opts) end)
 
-          {:noreply, assign(socket, q: q, people: [], opened: nil, loading?: true)}
-        else
-          {:noreply, assign(socket, q: String.trim(params["q"] || ""), people: [], opened: nil)}
-        end
+      {:noreply, assign(socket, q: q, people: [], opened: nil, loading?: true)}
+    else
+      {:noreply, assign(socket, q: q, people: [], opened: nil)}
+    end
+  end
 
-      :person ->
-        id = params["id"]
+  defp open(:person, params, socket, as_of, opts) do
+    id = params["id"]
 
-        case cached_history?(socket, {:person, id}) do
-          {:hit, _history, _facts_history} ->
-            {:noreply, apply_person(socket, id, as_of, opts)}
+    case cached_history?(socket, {:person, id}) do
+      {:hit, _history, _facts_history} -> {:noreply, apply_person(socket, id, as_of, opts)}
+      _miss -> {:noreply, load_person(socket, id, opts)}
+    end
+  end
 
-          _miss ->
-            if connected?(socket) do
-              socket =
-                Phoenix.LiveView.start_async(socket, {:tt_person, id}, fn ->
-                  read_person(id, opts)
-                end)
+  defp open(:facts, params, socket, as_of, opts) do
+    subject = %{type: blank_to_nil(params["type"]), id: params["id"] || ""}
 
-              {:noreply, assign(socket, loading?: true, opened: {:person, id})}
-            else
-              {:noreply, assign(socket, opened: {:person, id}, loading?: true)}
-            end
-        end
+    if subject.id == "" do
+      {:noreply, push_navigate(socket, to: ~p"/app/time-travel")}
+    else
+      open_facts(socket, subject, as_of, opts)
+    end
+  end
 
-      :facts ->
-        subject = %{type: blank_to_nil(params["type"]), id: params["id"] || ""}
+  defp open_facts(socket, subject, as_of, opts) do
+    opened = {:facts, subject}
 
-        if subject.id == "" do
-          {:noreply, push_navigate(socket, to: ~p"/app/time-travel")}
-        else
-          opened = {:facts, subject}
+    case cached_history?(socket, opened) do
+      {:hit, _history, facts_history} ->
+        {:noreply, apply_facts(socket, subject, opened, facts_history, as_of, opts)}
 
-          case cached_history?(socket, opened) do
-            {:hit, _history, facts_history} ->
-              {:noreply, apply_facts(socket, subject, opened, facts_history, as_of, opts)}
+      _miss ->
+        {:noreply, load_facts(socket, subject, opened, as_of, opts)}
+    end
+  end
 
-            _miss ->
-              if connected?(socket) do
-                socket =
-                  Phoenix.LiveView.start_async(socket, {:tt_facts, subject}, fn ->
-                    {:ok, FactHistory.history(subject, Keyword.put(opts, :at, as_of))}
-                  end)
+  # A person's history is read in a task once connected; the dead render only names who is open.
+  defp load_person(socket, id, opts) do
+    if connected?(socket) do
+      socket =
+        Phoenix.LiveView.start_async(socket, {:tt_person, id}, fn -> read_person(id, opts) end)
 
-                {:noreply, assign(socket, loading?: true, opened: opened)}
-              else
-                {:noreply, assign(socket, opened: opened, subject: subject, loading?: true)}
-              end
-          end
-        end
+      assign(socket, loading?: true, opened: {:person, id})
+    else
+      assign(socket, opened: {:person, id}, loading?: true)
+    end
+  end
+
+  defp load_facts(socket, subject, opened, as_of, opts) do
+    if connected?(socket) do
+      socket =
+        Phoenix.LiveView.start_async(socket, {:tt_facts, subject}, fn ->
+          {:ok, FactHistory.history(subject, Keyword.put(opts, :at, as_of))}
+        end)
+
+      assign(socket, loading?: true, opened: opened)
+    else
+      assign(socket, opened: opened, subject: subject, loading?: true)
     end
   end
 
@@ -148,7 +156,9 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
 
   # The person's histories, off the process.
   defp read_person(id, opts) do
-    Resolution.history(id, opts)
+    with {:ok, history} <- Resolution.history(id, opts) do
+      {:ok, history, FactHistory.history(%{type: nil, id: history.person.id}, opts)}
+    end
   end
 
   @impl true
@@ -182,10 +192,12 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
      )}
   end
 
-  def handle_async({:tt, _any}, {:exit, reason}, socket) do
+  # A read that died, or answered with nothing the page can show: logged, and the page stops
+  # loading rather than taking the view down.
+  def handle_async({tag, _key}, result, socket) when tag in [:tt_index, :tt_person, :tt_facts] do
     require Logger
 
-    Logger.error("The time-travel page could not read: #{Exception.format_exit(reason)}")
+    Logger.error("The time-travel page could not read: #{inspect(result, limit: 5)}")
     {:noreply, assign(socket, loading?: false)}
   end
 
@@ -412,7 +424,7 @@ defmodule AshEnterpriseWeb.TimeTravelLive do
   def render(%{live_action: :facts} = assigns) do
     ~H"""
     <Layouts.app flash={@flash} page={assigns[:page]} as_of={@as_of} width="max-w-5xl">
-      <div :if={assigns[:subject]} class="space-y-6">
+      <div :if={assigns[:subject] && !@loading?} class="space-y-6">
         <div>
           <.link navigate={~p"/app/time-travel"} class="text-sm underline">Time travel</.link>
           <h2 id="time-travel-subject-heading" class="font-display text-2xl">

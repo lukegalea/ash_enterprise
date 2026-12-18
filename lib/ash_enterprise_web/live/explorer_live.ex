@@ -69,32 +69,27 @@ defmodule AshEnterpriseWeb.ExplorerLive do
       if trace == socket.assigns.trace and socket.assigns.recent != nil do
         socket
       else
-        # The page's reads run in a task with plain values - the actor is
-        # captured, the socket never crosses (ADR 0058 of ash_a2ui's host
-        # recipe). The previous trace's read, still out, is superseded by
-        # key, so only the newest lands.
-        opts = opts(socket)
-
-        socket =
-          assign(socket,
-            trace: trace,
-            loading?: true,
-            error: nil,
-            # The selection is named by the address; the detail reads once
-            # the trace's entries are in.
-            selected_from_url: params["selected"]
-          )
-
-        if connected?(socket) do
-          Phoenix.LiveView.start_async(socket, {:explorer_load, trace}, fn ->
-            read_trace(trace, opts)
-          end)
-        else
-          load_placeholders(socket)
-        end
+        load_trace(socket, trace, params["selected"])
       end
 
     {:noreply, select(socket, params["selected"])}
+  end
+
+  # The page's reads run in a task with plain values - the actor is captured, the socket never
+  # crosses (ADR 0058 of ash_a2ui's host recipe). The previous trace's read, still out, is
+  # superseded by key, so only the newest lands. The selection is named by the address; the
+  # detail reads once the trace's entries are in.
+  defp load_trace(socket, trace, selected) do
+    opts = opts(socket)
+    socket = assign(socket, trace: trace, loading?: true, error: nil, selected_from_url: selected)
+
+    if connected?(socket) do
+      Phoenix.LiveView.start_async(socket, {:explorer_load, trace}, fn ->
+        read_trace(trace, opts)
+      end)
+    else
+      load_placeholders(socket)
+    end
   end
 
   # The read the task runs: exactly what `load/1` read, as plain values.
