@@ -27,6 +27,30 @@ defmodule AshBrowserTests.Browser do
   @spec walker() :: String.t()
   def walker, do: @walker
 
+  @native """
+  const native = (el) => {
+    if (el.matches("button, a, input, select, textarea")) return el
+    // The element's own control — the one its shadow root renders — before
+    // anything slotted into it: a card's own link is the element's affordance,
+    // while slotted children are the page's content projected into it.
+    const own = el.shadowRoot
+      ? el.shadowRoot.querySelectorAll("button, a, input, select, textarea")
+      : []
+    if (own.length) return own[0]
+    return [el, ...(el.shadowRoot ? [el.shadowRoot] : [])]
+      .flatMap((root) => deep(root, "button, a"))[0] || el
+  }
+  """
+
+  @doc """
+  The JavaScript that defines `native(el)`, for hand-written `evaluate` calls:
+  the native control the element stands for. The element itself when it is one;
+  else the control its own shadow root renders; else the first native control
+  under it, in the light DOM and then the shadow tree.
+  """
+  @spec natives() :: String.t()
+  def natives, do: @native
+
   # --- Sign-in ---------------------------------------------------------------------
 
   @doc """

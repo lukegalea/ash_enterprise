@@ -991,16 +991,34 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
         <div id="cards">
           <%= for card <- ~w(open closed) do %>
             <% anchor = @anchors["gizmos.card." <> card] %>
-            <span {attr(anchor.selector)}>
-              <button
-                type="button"
-                phx-click="card"
-                phx-value-card={card}
-                disabled={@fault == "disabled_card"}
+            <%!-- The open card as a host draws a summary card over a table: a
+                custom element whose own link lives in its shadow root, with
+                sub-links slotted into it, each with a link of its own. The
+                closed card stays a plain wrapper around a button, so both
+                shapes a card anchor lands on share the page. --%>
+            <%= if card == "open" do %>
+              <stat-card
+                {attr(anchor.selector)}
+                href={card_href(assigns, anchor)}
+                aria-disabled={if @fault == "disabled_card", do: "true"}
               >
-                {anchor.label}
-              </button>
-            </span>
+                <span slot="label">{anchor.label}</span>
+                <card-link href={card_href(assigns, @anchors["gizmos.card.closed"])}>
+                  1 stashed
+                </card-link>
+              </stat-card>
+            <% else %>
+              <span {attr(anchor.selector)}>
+                <button
+                  type="button"
+                  phx-click="card"
+                  phx-value-card={card}
+                  disabled={@fault == "disabled_card"}
+                >
+                  {anchor.label}
+                </button>
+              </span>
+            <% end %>
           <% end %>
         </div>
         <div data-a2ui-id={@table.component_id}>
@@ -1098,6 +1116,17 @@ defmodule AshBrowserTests.Fixture.JourneyGizmosLive do
       [name, value] -> [{name, value}]
       [name] -> [{name, true}]
     end
+  end
+
+  # The address a summary card links to: the list filtered to what the card
+  # selects, as a host's card link does. The fault rides along, so a journey
+  # that clicks through stays on its broken page.
+  defp card_href(assigns, anchor) do
+    params =
+      %{"q" => %{"preset" => "current", "filters" => anchor.filters, "page" => 1}}
+      |> then(&if(f = assigns.fault, do: Map.put(&1, "fault", f), else: &1))
+
+    "/journey/gizmos?" <> Plug.Conn.Query.encode(params)
   end
 
   defp model(shown) do

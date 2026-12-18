@@ -95,6 +95,29 @@ class DeepBox extends HTMLElement {
 customElements.define("deep-inner", DeepInner)
 customElements.define("deep-box", DeepBox)
 
+// A summary card as a host draws one over a table (the manifest's card
+// anchor): the card's own link in its shadow root, with sub-links slotted
+// into it, each with a link of its own. Wherever on the card the click lands,
+// the card follows its own link.
+class StatCard extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({mode: "open"})
+    const href = this.getAttribute("href") || "#"
+    root.innerHTML = `<a href="${href}"><slot name="label"></slot><slot name="value"></slot></a><slot></slot>`
+  }
+}
+
+class CardLink extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({mode: "open"})
+    const href = this.getAttribute("href") || "#"
+    root.innerHTML = `<a href="${href}"><slot></slot></a>`
+  }
+}
+
+customElements.define("stat-card", StatCard)
+customElements.define("card-link", CardLink)
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 
 const liveSocket = new LiveView.LiveSocket("/live", Phoenix.Socket, {
