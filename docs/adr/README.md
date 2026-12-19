@@ -118,7 +118,7 @@ change its status in the same commit.
 | [0079](0079-a-proposal-is-fenced-checked-and-remembered.md) | A proposal is fenced, checked and remembered | proposed (2026-11-19) |
 | [0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md) | What-if is a scenario on the simulation twin, and every act carries its execution context | accepted (2026-12-06), built in part |
 | [0081](0081-the-ontology-view-is-derived.md) | The ontology view is derived: a generated overlay keyed by a manifest digest, a backing facet per resource, one dataset name per relation | proposed (2026-11-19) |
-| [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | accepted, not built (2026-12-18); previews stay proposed |
+| [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | accepted, not built (2026-12-19); previews stay proposed |
 | [0083](0083-an-ontology-facade-is-a-resource-over-resources.md) | An ontology façade is a resource over resources: a computed resource that renames, reads as the viewer and writes through named source actions | accepted (2026-11-30), built in part |
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |

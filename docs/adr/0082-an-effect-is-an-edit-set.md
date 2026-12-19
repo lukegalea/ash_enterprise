@@ -1,6 +1,6 @@
 # ADR 0082 — An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet
 
-- **Status:** accepted, not built (2026-12-18, amended twice): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application has not pinned it or declared `edits`. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
+- **Status:** accepted, not built (2026-12-19, amended three times): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application has not pinned it or declared `edits`. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation, the target digest),
@@ -322,10 +322,25 @@ first.
 - `ash_evidence` and `ash_signatures` hold document versions and signatures over them. A patch is not a document a
   person signs.
 
-**Still open.**
+**Still open.** Answered in the third amendment below.
 
-1. Whether a record's changed attributes in an event are enough for a reviewer, or the packet also loads the record
-   at the run's end.
-2. The size limit for a sealed patch, and what a larger one does.
-3. Deriving signal listeners and foreign-key effects (decision 5), unchanged.
-4. Whether `footprint_machinery` includes the audit log and the execution tables. It must, or every run reports them.
+## Amendment 2026-12-19 (third): the three open items are decided
+
+1. **The packet loads the record as it stood at the run's end.** The changed attributes in an event say what moved,
+   not what a reviewer is left with. For each record in the run's record edits the packet also shows the record at
+   the run's end, read under the reviewer's own actor, so a secured column the reviewer may not see stays hidden
+   (ADR 0073). A record destroyed in the run shows as destroyed. The approval's keyed digest covers the edit set
+   as listed (event ids and row hashes, as decided above); the end-state read is shown to the reviewer and is not
+   part of the digest, because it can move after the run.
+2. **A file edit is a patch set, not one patch.** A run's file edits are stored as several sealed patch files, one
+   per changed path (or per group of paths, when a rename pairs two). Each is sealed under the run's erasure scope
+   like the single patch before it, and the edit set's digest is taken over the ordered list of per-file digests.
+   A large change then costs the files it touches, and the packet can show or withhold one file at a time. A single
+   file larger than the limit is stored as its path, its before and after digests and a "too large to show" marker,
+   never silently truncated. The limit itself is a host setting, set when the sealing is built.
+3. **Signal listeners and foreign-key effects are derived** by `AshAgent.Effects.Footprint.derive/2`, so a
+   declaration does not have to name them. A write that is neither declared nor derived is reported as undeclared,
+   as before.
+
+Still unbuilt: the host declarations, the `footprint_machinery` list (it includes the audit log and the execution
+tables), the packet's `edits` section and the keyed approval digest.
