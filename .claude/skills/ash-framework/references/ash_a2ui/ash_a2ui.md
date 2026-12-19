@@ -424,6 +424,8 @@ end
 - Row actions that need user input declare `prompt_fields` on their
   `action` entity (Modal prompt — an admin dialog under `:admin_v1`;
   `invoke` then carries a `"values"` map filtered + cast to those fields).
+  A `header_action` or `act` that `run`s that action asks for the same
+  fields, from the chosen record (admin catalog 3.91).
   Prompt inputs get the widgets form fields get (relationship and enum
   pickers, searchable selects with `option_search`). A relationship prompt
   lists every option the actor reads; to offer only the row's options
