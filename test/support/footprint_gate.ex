@@ -18,12 +18,12 @@ defmodule AshEnterprise.Test.FootprintGate do
   def start do
     {:ok, _pid} = Agent.start(fn -> MapSet.new() end, name: __MODULE__)
 
-    :ok = :telemetry.attach(@handler, @event, &__MODULE__.handle_event/4, nil)
+    :ok = :telemetry.attach(@handler, @event, &__MODULE__.record_undeclared/4, nil)
     ExUnit.after_suite(fn _result -> report() end)
   end
 
   @doc false
-  def handle_event(_event, _measurements, metadata, _config) do
+  def record_undeclared(_event, _measurements, metadata, _config) do
     Agent.update(
       __MODULE__,
       &MapSet.put(&1, {metadata.target, metadata.resource, metadata.action_type})
