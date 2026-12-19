@@ -884,7 +884,7 @@ Signature and acknowledgement requests: the five fragments on the platform base.
 | `AshEnterprise.Signatures.Request` | — | 0 | 0 |
 | `AshEnterprise.Signatures.RequestDocument` | — | 0 | 0 |
 | `AshEnterprise.Signatures.Signer` | — | 0 | 7 |
-| `AshEnterprise.Signatures.SignerEvent` | — | 0 | 5 |
+| `AshEnterprise.Signatures.SignerEvent` | — | 0 | 8 |
 
 
 <!-- domain-map:context:signatures:end -->
@@ -1632,7 +1632,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 847551ff | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
-| `ash_planning` | first-party | git @ dde71d3c | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
+| `ash_planning` | first-party | git @ 1238dfce | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ b98174ea | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 536a404d | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 1d48bde5 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
@@ -1640,13 +1640,13 @@ The documents surface: issuing real documents from the host's own data through t
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ 918877e3 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ 7638a227 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
-| `ash_signatures` | first-party | git @ cb192d44 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
+| `ash_signatures` | first-party | git @ 5b36977f | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ 15342776 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
 | `ash_journeys` | first-party | git @ 0a07d4c7 | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
-| `ash_acceptance` | first-party | git @ 02e1455d | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
+| `ash_acceptance` | first-party | git @ abc4cf22 | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
-| `ash_induction` | first-party | git @ bb811bd9 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
+| `ash_induction` | first-party | git @ badf5ce2 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
 
 <!-- domain-map:substrates:end -->
 
