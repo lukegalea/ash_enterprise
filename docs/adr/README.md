@@ -118,7 +118,7 @@ change its status in the same commit.
 | [0079](0079-a-proposal-is-fenced-checked-and-remembered.md) | A proposal is fenced, checked and remembered | proposed (2026-11-19) |
 | [0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md) | What-if is a scenario on the simulation twin, and every act carries its execution context | accepted (2026-12-06), built in part |
 | [0081](0081-the-ontology-view-is-derived.md) | The ontology view is derived: a generated overlay keyed by a manifest digest, a backing facet per resource, one dataset name per relation | proposed (2026-11-19) |
-| [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | proposed (2026-11-19) |
+| [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | accepted, partly built (2026-12-19): footprint and record edits built; file edits, the approval binding and previews are not |
 | [0083](0083-an-ontology-facade-is-a-resource-over-resources.md) | An ontology façade is a resource over resources: a computed resource that renames, reads as the viewer and writes through named source actions | accepted (2026-11-30), built in part |
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
@@ -135,6 +135,7 @@ change its status in the same commit.
 | [0096](0096-symbolic-induction-produces-proposals.md) | Symbolic induction produces proposals: a pure search kernel over closed IRs, ranked with an out-of-model share, behind Gate 0 split discipline | accepted (2026-12-12) |
 | [0097](0097-reactions-are-declared.md) | Reactions are declared: another domain reacts through an Ash signal, and the ADR indexes where each package states its rule | accepted (2026-12-10) |
 | [0098](0098-a-forecast-is-an-issued-projection.md) | A forecast is an issued projection, never a fact and never an action: pinned as-known-at cutoff, immutable and reopenable, typed abstention, induction discovers and the runner executes | accepted (2026-12-12) |
+| [0099](0099-a-person-reviews-a-criterion-and-never-their-own-approval.md) | A person reviews a mission's criterion, never one they approved: accept met or proposed, waive not known with a reason (never met, never not met), each review an audited record that lapses with the criteria or the next judged run | accepted (2026-12-16) |
 
 Records 0001–0005, 0007–0009, 0020–0023, 0026 (as amended 2026-11-16: a metadata-only call record and the tenant's opt-in at the one model-call guard), 0027–0031, 0033–0037, 0050–0054, 0059 and 0061 are `accepted` and describe code that exists. 0006 is superseded by 0050, and 0016 by 0072. 0049 is accepted and in progress: Phase 0 (PostgreSQL 18) and the System One fact cut-over have landed. 0060 is accepted and in progress (amended 2026-12-03: machine translation ships provisionally and is reviewed through one queue): its phases 1 (ash_a2ui) and 2 (this repository) have landed; the downstream host's phases and CLDR formatting are not built.
 0076 and 0077 are `accepted, not built (2026-11-18)`: they extend 0067 and 0068 to the two acts around an issued
@@ -149,7 +150,7 @@ explain themselves from the master data statements and rule set; a steward reach
 authorize less than its source's. 0080 is `accepted (2026-12-06), built in part`: an execution context (`live`, `scenario`,
 `eval` or `shadow`) is stamped on audit writes and stated where live work starts, and a process task or a declared
 operation call reaches a provider only when it is live; a stub or a typed refusal answers otherwise. Its amendment lists
-what is open. 0079, 0081, 0082 and 0084 are `proposed (2026-11-19)` and none of them is built.
+what is open. 0079, 0081 and 0084 are `proposed (2026-11-19)` and none of them is built. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
 0078–0084 are one set for the ontology work: how a value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
 scenarios and the execution context every act carries (0080), the generated ontology view (0081, with an amendment to
 0034), an effect described as an edit set (0082), ontology façades over existing resources (0083), and

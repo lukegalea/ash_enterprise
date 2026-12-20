@@ -41,7 +41,9 @@ defmodule AshEnterprise.Execution do
 
   A mission (`AshEnterprise.Execution.Mission`, ADR 0089) binds a goal held as acceptance
   criteria to an agent version under an envelope; a person approves it, and a run started
-  under it is done when its criteria are met (`AshEnterprise.Execution.Missions`).
+  under it is done when its criteria are met (`AshEnterprise.Execution.Missions`). A person
+  who did not approve it may accept a criterion or waive one that is not known, with a
+  reason (`AshEnterprise.Execution.CriterionReview`, ADR 0099).
 
   `trace/2` follows one piece of work through every record it left, in order and as the
   caller may read them (`AshEnterprise.Execution.Entry`, over the sources registered in
@@ -116,6 +118,11 @@ defmodule AshEnterprise.Execution do
       define :list_missions, action: :read
     end
 
+    resource AshEnterprise.Execution.CriterionReview do
+      define :review_criterion, action: :review
+      define :list_criterion_reviews, action: :read
+    end
+
     # What the mission pages read: computed for the reader, never stored.
     resource AshEnterprise.Execution.MissionReading
     resource AshEnterprise.Execution.MissionCriterion
@@ -140,6 +147,36 @@ defmodule AshEnterprise.Execution do
 
     resource AshEnterprise.Execution.Step do
       define :list_agent_steps, action: :read
+    end
+
+    resource AshEnterprise.Execution.Workspace do
+      define :provision_workspace, action: :provision
+      define :mark_workspace_ready, action: :mark_ready
+      define :mark_workspace_failed, action: :mark_failed
+      define :tear_down_workspace, action: :tear_down
+      define :list_workspaces, action: :read
+    end
+
+    resource AshEnterprise.Execution.ToolCall do
+      define :record_tool_call, action: :record
+      define :list_tool_calls, action: :read
+    end
+
+    resource AshEnterprise.Execution.FilePatch do
+      define :record_file_patch, action: :record
+      define :list_file_patches, action: :read
+    end
+
+    resource AshEnterprise.Execution.Checkpoint do
+      define :record_checkpoint, action: :record
+      define :list_checkpoints, action: :read
+    end
+
+    resource AshEnterprise.Execution.Objection do
+      define :raise_objection, action: :raise_objection
+      define :heed_objection, action: :heed
+      define :override_objection, action: :override
+      define :list_objections, action: :read
     end
 
     resource AshEnterprise.Execution.Comment do

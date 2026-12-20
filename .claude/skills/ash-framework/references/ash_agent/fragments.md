@@ -200,13 +200,13 @@ changes (`documentation/topics/approval-postures.md`). The fragment declares no 
 
 ## `AshAgent.AgentVersion`
 
-One immutable, numbered definition of an agent, which a run pins: `key` and `version`, `instructions` (plain text),
+One immutable, numbered definition of an agent, which a run pins: `key` and `version`, an optional `label`, `instructions` (plain text),
 `model_profile`, `toolset` (each target with its digest when the version was written), `limits`, `output_type`, and
 `content_hash` over them. Lifecycle `draft → published → retired`, one way. When the latest published version is the live one, add
 `AshAgent.AgentVersion.Changes.RetireSuperseded` to `apply_publish` (a global `change ... where: action_is(:apply_publish)`)
 to retire the earlier ones as you publish; not when a release step chooses the live version. Declare an agent in code with
-`use AshAgent.Agent` (key, instructions, model profile, tools as `{resource, action}`, limits, output type) and sync it
-with `register_from_code`.
+`use AshAgent.Agent` (key, an optional label, instructions, model profile, tools as `{resource, action}`, limits,
+output type) and sync it with `register_from_code`.
 
 ```elixir
 defmodule MyClinic.Execution.AgentVersion do
@@ -227,27 +227,32 @@ end
 
 1. Sync code-declared agents with `register_from_code`. It returns the key's latest version when the content hash is
    unchanged and writes nothing; otherwise it writes the next version as a draft. Run it on every boot or deploy.
-2. Instructions are plain text. The fragment ships no template language. A version is identified by `content_hash`;
+2. Show a person an agent's `label`, not its key, and fall back to the key when it is `nil`. The label is one
+   language's words: translate it through the host's own catalog (Gettext, with the label as the message id, declared
+   in the host where the extractor finds it). The label is content, like the instructions: changing it writes the next
+   version, which is published as any other. A version with no label hashes as it did before labels existed, so
+   upgrading writes no new versions.
+3. Instructions are plain text. The fragment ships no template language. A version is identified by `content_hash`;
    what a model was shown at a step is identified by `AshAi.Transcript.fingerprint/2`, recorded on the step.
-3. A toolset target is `"<resource module>.<action>"`, as for an invocation. Its digest is the target's own
+4. A toolset target is `"<resource module>.<action>"`, as for an invocation. Its digest is the target's own
    (`AshAgent.Invocation.Target.digest/1`), derived when the version is written; a digest a caller supplies is
    ignored. A target that does not resolve, or declares no effects, is stored with a `nil` digest, and the version
    cannot be published.
-4. `apply_publish` refuses a draft with a toolset target that declares no effects, or whose declaration or input
+5. `apply_publish` refuses a draft with a toolset target that declares no effects, or whose declaration or input
    schema changed since the draft was written, or with a limit missing
    (`AshAgent.AgentVersion.Definition.publish_problems/1`). Revise the draft, then publish.
-5. Who runs act as is chosen at publish: `authority` defaults to the requester; an automation principal is named
+6. Who runs act as is chosen at publish: `authority` defaults to the requester; an automation principal is named
    explicitly (`%{"type" => "automation", "name" => principal}`). `requesterless: true` is allowed only with an
    automation authority. Check that the principal exists on your resource; the fragment cannot.
-6. Publish through an approval. Put `validate {AshAgent.Validations.Governed, invocation: MyClinic.Invocation}` and an
+7. Publish through an approval. Put `validate {AshAgent.Validations.Governed, invocation: MyClinic.Invocation}` and an
    effects declaration that asks for approval (`approval: :four_eyes, approver_role: ...`) on `apply_publish`, and
    reach it only through `invoke`. The approval binds the draft's `version_number`, so a draft revised while waiting
    goes stale. Check anything else you require of a published version (such as which model profiles may be used) in a
    validation of your own on `apply_publish`.
-7. A run pins a version's id and calls `AshAgent.AgentVersion.Definition.check_pinned/1` before every step. A
+8. A run pins a version's id and calls `AshAgent.AgentVersion.Definition.check_pinned/1` before every step. A
    drifted toolset target is `AshAgent.AgentVersion.DefinitionDrift` (`reason: :definition_drift`): fail the run
    closed. Publishing a later version or retiring this one does not stop a run already pinned to it.
-8. Start new runs on `latest_published` for the key. Never edit a published version; publish another.
+9. Start new runs on `latest_published` for the key. Never edit a published version; publish another.
 
 ### What you add on the resource
 
@@ -255,7 +260,7 @@ end
 |---|---|
 | Tenancy and ownership | Versions are numbered per key within whatever scope your base gives |
 | Policies | Who may sync, draft, request a publish and retire |
-| The governed publish path | An effects declaration and `Governed` on `apply_publish`, and an action that asks for it through `invoke` (rule 6) |
+| The governed publish path | An effects declaration and `Governed` on `apply_publish`, and an action that asks for it through `invoke` (rule 7) |
 | Publish checks of your own | Allowed model profiles, known automation principals |
 | Copying a shared baseline | `AshAgent.AgentVersion.Actions.RegisterFromCode.register/3` writes content from anywhere under the same rule as the sync, with `baseline_id` |
 
@@ -546,6 +551,15 @@ end
    `define` and at `approve`, as is any key but `"actions"` and `"paths"`.
 10. A run without a mission is held to none of this. Neither are `:eval` and `:shadow` runs to the scope: their calls
    never reach a target.
+11. A person can review a criterion once a run has been judged, on a resource with the
+   `AshAgent.Mission.CriterionReview` fragment, under the rules of `AshAgent.Mission.Review`: accept a `met` criterion
+   or one waiting for a person (`review`, which then counts as met); waive one that is not known (`unknown` or
+   `stale`) with a written reason, which counts as waived and never as met; never accept or waive `not_met`. Never the
+   person who approved the mission, and once per criterion. The fragment's `review` takes the mission, criterion,
+   decision and reason; your change locks the mission, reads the criterion's outcome and judged run from your own
+   reading, calls `Review.check/4`, and stamps `Review.binding/3` and the reviewer's principal. Count with
+   `Review.lapsed?/3` and `Review.counts_as/2`: a review lapses when the criteria lock, the criterion's version or the
+   judged run changes, and a lapsed one counts for nothing.
 
 ### What you add on the resource
 
@@ -554,3 +568,32 @@ end
 | Tenancy and ownership | A mission is its tenant's; its runs read it as their starter |
 | Policies | Who may define, approve (people only, and which people), revise, retire (`count_run` is the package's own write and needs no one's access); who may `decide` a run under review and `extend_envelope` |
 | A done-condition | Evidence the rows do not hold (code checks, the files changed), the journeys a change touches, a judge, and the self-check prompt |
+
+## `AshAgent.Workspace`, `AshAgent.ToolCall`, `AshAgent.Checkpoint` and `AshAgent.Objection`
+
+Four fragments for work an agent does in an isolated checkout. Each goes on a resource built from your own base, like
+the others, with its own table and `postgres` block.
+
+```elixir
+use Ash.Resource, domain: MyClinic.Execution, data_layer: AshPostgres.DataLayer, fragments: [AshAgent.Workspace]
+```
+
+1. `Workspace` records a checkout and its lease: `provision`, `mark_ready`, `mark_failed`, `tear_down`. It does not make
+   or remove the checkout; your code does, and calls the action to say so. A torn-down workspace never becomes ready
+   again.
+2. `ToolCall` is the journal of a run's tool calls, one row per call, numbered by `seq`, append-only. `args` and
+   `result` are sensitive; seal them if you encrypt at rest. It sits beside `AshAgent.Step`, which holds the
+   conversation.
+3. `Checkpoint` is a numbered, append-only row with a `kind` (`:progress`, `:restart`, `:resume`, `:completion`) and
+   seven free-form fields that say where a run stood. A restart is a `:restart` checkpoint, so count those.
+4. `Objection` is what a gate raised: `:nudge` (go on) or `:block`. `heed` and `override` resolve it, once; an override
+   needs `resolution_note`. Who may override is your policy.
+5. None of the four declares tenancy, ownership, policies or relationships.
+
+`AshAgent.Roles.instructions/1` gives plain-text instructions for the roles `:planner`, `:coder`, `:reviewer` and
+`:verifier`, with `{{variable}}` placeholders; `AshAgent.Roles.variables/1` lists what a run must supply.
+
+`AshAgent.Install.execution_resources(igniter, domain: ..., repo: ..., base: ..., table_prefix: ...)` writes the four resources
+into a host. The package has no mix task (the `mix ash_agent.*` names are another tool's), so the host calls it from its own
+`Igniter.Mix.Task`, with `igniter` in its deps. It leaves a module that exists alone and writes no policies and no migration: run
+`mix ash.codegen` after it and review the result.

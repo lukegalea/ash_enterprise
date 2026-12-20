@@ -113,6 +113,8 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
 
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).
   greenmask do
+    keep(:shadow_keys, because: "names of blocking keys; no values")
+
     keep(:comparisons,
       because: "agreed, differed or missing per compared field, and similarity scores; no values"
     )
@@ -261,6 +263,27 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       description "Why the pair scored what it did, in sentences computed from its rules."
     end
 
+    # The score as the steward queue shows it: none on a pair drawn for a
+    # random check, which a steward decides on the records alone
+    # (`AshEnterprise.Mdm.Audit`).
+    calculate :shown_score, :decimal, expr(if is_nil(audit_of), do: score, else: nil) do
+      public? true
+
+      description "The score, except on a pair drawn for a random check, whose steward does not see it."
+    end
+
+    calculate :shown_score_receipt,
+              :string,
+              {AshEnterprise.Provenance.Calculations.Receipt, field: :score, hidden_by: :audit_of} do
+      public? true
+      description "The address of the score, for its receipt, unless the score is hidden."
+    end
+
+    calculate :audit_text, :string, AshEnterprise.Mdm.Calculations.CandidateAuditText do
+      public? true
+      description "Says a pair was drawn for a random check; nil otherwise."
+    end
+
     # Why the pair matched (ADR 0078): the address the score's receipt opens
     # on, nil when the reader is not offered one.
     calculate :score_receipt,
@@ -337,6 +360,12 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
   end
 
   attributes do
+    attribute :shadow_keys, {:array, :string} do
+      public? true
+
+      description "The blocking keys on trial that found this pair, which blocking did not. Nil otherwise."
+    end
+
     attribute :second_opinion, :map do
       public? true
 
@@ -411,7 +440,12 @@ defmodule AshEnterprise.Mdm.MatchCandidate do
       destructive?: true,
       open_world?: false,
       approval: :confirm,
-      intent: :approve
+      intent: :approve,
+      edits: [
+        {AshEnterprise.Mdm.AttributeAssertion, [:create]},
+        {AshEnterprise.Mdm.SourceIdentity, [:create]},
+        {AshEnterprise.Mdm.StagedRecord, [:update]}
+      ]
 
     action :reject,
       kind: :edit,

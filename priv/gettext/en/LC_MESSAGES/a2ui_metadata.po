@@ -36,7 +36,12 @@ msgid "About"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Accept"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Accept: it holds, as its check found or proposes"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
@@ -780,6 +785,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Check"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Checked at random"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
@@ -1672,7 +1681,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Events"
 msgstr ""
 
@@ -3385,6 +3393,10 @@ msgstr ""
 msgid "Questions an instrument drafts from policy text appear here until a person confirms them."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+msgid "Random check"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgid "Reach"
 msgstr ""
@@ -3412,6 +3424,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Reason"
@@ -3723,6 +3736,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Review"
 msgstr ""
 
@@ -4906,6 +4920,14 @@ msgstr ""
 msgid "Waits for"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Waive"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Waive: it is not known, and why that is accepted"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Waived"
@@ -4954,6 +4976,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 #, fuzzy
 msgid "What it is for"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+msgid "What it wrote"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1

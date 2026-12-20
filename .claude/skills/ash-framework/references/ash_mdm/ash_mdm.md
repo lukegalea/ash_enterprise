@@ -227,7 +227,18 @@ natively; the package never assumes an actor model.
   and it stays out of the held-out measure because nobody picked it at random.
 - Inventing rules (`:induce`) needs the optional `ash_induction` dependency.
   It is **not MIT**; read its licence before adding it. Without it the learner
-  only re-weighs and drops rules.
+  only re-weighs and drops rules. With it, the search also tries rules that
+  read two fields together (`AshMdm.Induction.Separate`, a separator search
+  over the stored comparisons: one rule over both fields, a guarded rule, a
+  guarded conflict). It reads only what `AshMdm.Match.Comparisons` recorded,
+  so a field the host left out of comparisons (`:except`) is never learned
+  from.
+- To review the search (which pair a person should decide next, where the
+  candidates disagree), pass `on_walk:` to `AshMdm.Learning.propose/3` and keep
+  the last snapshot it is given (the only one with `:stop_reason`); a
+  `Learning.Source` gets it through the optional `walk/5`. It covers the tune
+  side only, never a held-out pair, comes whether or not anything is
+  proposed, and carries `:verdicts_digest` to name the run.
 - A match rule may list `"standardize"`, a closed vocabulary in
   `AshMdm.Standardize`, applied after trim and lowercase. `lei` returns nil for
   a value that fails its check, so a bad identifier counts as absent. A rule
@@ -299,6 +310,11 @@ natively; the package never assumes an actor model.
   `:confirmed` or `:rejected`. Those are a person's acts, on actions the host
   defines and gates. `:record_verdict_ref` only stamps `human_verdict_ref`
   after such a decision has committed.
+- To check a band table without bias, draw some of the pairs it would admit or
+  omit at random (by the candidate's id, never by anything about the pair) and
+  send them to a person instead: the machine `:update` sets `band: :review` and
+  `audit_of`, the band the table gave. Hide the score from that person. An
+  audited pair refuses `:rescore`, so the person decides the pair that was drawn.
 - A match candidate pairs a golden with a staged record (`:create`) or with
   another golden of the same `golden_resource` (`:create_golden_pair`): exactly
   one of `staged_record_id` and `other_golden_id` is set, enforced by

@@ -102,6 +102,7 @@ defmodule AshEnterprise.Provenance.Registry do
     {"paper_draft", AshEnterprise.Documents.PaperDraft},
     {"paper_run", AshEnterprise.Documents.PaperRun},
     {"agent_version", AshEnterprise.Execution.AgentVersion},
+    {"criterion_review", AshEnterprise.Execution.CriterionReview},
     {"intervention", AshEnterprise.Execution.Intervention},
     {"invocation", AshEnterprise.Execution.Invocation},
     {"mission", AshEnterprise.Execution.Mission},
@@ -230,6 +231,14 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Accounts.Organization,
        AshEnterprise.Accounts.User,
        AshEnterprise.Compliance.EventLog
+     ]},
+    {"A record of an agent's own work in its workspace: sealed, written by machinery and read through the run, so no lookup of an address explains it to a model.",
+     [
+       AshEnterprise.Execution.Checkpoint,
+       AshEnterprise.Execution.FilePatch,
+       AshEnterprise.Execution.Objection,
+       AshEnterprise.Execution.ToolCall,
+       AshEnterprise.Execution.Workspace
      ]},
     {"For people only: an address can be asked about by an agent's lookup, and no model is given a comment.",
      [

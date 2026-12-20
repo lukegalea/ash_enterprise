@@ -279,6 +279,8 @@ defmodule AshEnterprise.MixProject do
     [
       preferred_envs: [
         precommit: :test,
+        "precommit.full": :test,
+        "test.changed": :test,
         "test.durability": :test,
         "test.browser": :test,
         # The report reads the `:phoenix_test` configuration for the screenshot
@@ -551,16 +553,19 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#72, after #69's bounded delegation
-      # (`AshAgent.Delegation`) and #67's `pause` and `resume`. It also has the
-      # host run facets (`config :ash_agent, :open_lineage_run_facets`);
-      # `mix.lock` records it.
+      # `ref:` pins the merge of lukegalea/ash_agent#91 (the write footprint of #90, a bulk-run destroy listed as a destroy), after #87 (`AshAgent.Install`), after #86's
+      # workspace, tool call, checkpoint and objection fragments, #89 and #88's checks of a
+      # tool's result before the model reads it (`AshAgent.ResultCheck`), #82's
+      # person's review of one mission criterion (`AshAgent.Mission.Review`),
+      # #81's optional agent `label`, #74's mission account, #69's bounded delegation
+      # (`AshAgent.Delegation`) and #67's `pause` and `resume`. It also has the host run facets
+      # (`config :ash_agent, :open_lineage_run_facets`); `mix.lock` records it.
       # `override: true` because `ash_ontology` also requires `ash_agent`
       # unpinned, and a full re-resolve (a new dependency, say) refuses the
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "32e30916b426307a302c3c2cb892b5ac3d0c6c82",
+       ref: "35e64a81926e6512e76a7da27b6c89853389ee18",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
@@ -669,7 +674,7 @@ defmodule AshEnterprise.MixProject do
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.2.0"},
       {:lazy_html, ">= 0.1.0", only: :test},
-      {:phoenix_live_dashboard, "~> 0.8.3"},
+      {:phoenix_live_dashboard, "~> 0.9.1"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons,
@@ -687,7 +692,7 @@ defmodule AshEnterprise.MixProject do
       {:jason, "~> 1.2"},
       {:jsv, "~> 0.26"},
       {:yaml_elixir, "~> 2.11"},
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3.1"},
       {:bandit, "~> 1.5"}
     ]
   end
@@ -721,6 +726,27 @@ defmodule AshEnterprise.MixProject do
 
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
+    # What `test` does before it runs anything: the database exists, the legacy
+    # schema is there, Ash has migrated it. `test.changed` does the same so
+    # `ast.check` finds the database it boots the app against even when no test
+    # file is selected.
+    #
+    # `--no-ledger`: the legacy seed commits outside the sandbox on every run, and
+    # nothing would ever drain the change events it leaves.
+    prepare_test_db = [
+      "ecto.create --quiet",
+      "ash_enterprise.legacy.setup --no-ledger",
+      "ash.setup --quiet"
+    ]
+
+    # Everything `precommit` runs except the tests and the check after them.
+    precommit_static = [
+      "compile --warnings-as-errors",
+      "deps.unlock --unused",
+      "format",
+      "cmd scripts/iron-laws.sh"
+    ]
+
     [
       # `ash_enterprise.legacy.setup` before every migrate, and after the database
       # exists. The strangler migration declares a VIEW over `legacy.users`, so
@@ -731,6 +757,9 @@ defmodule AshEnterprise.MixProject do
       # a migration that created `legacy.*` would make Ash the owner of a schema
       # the whole exercise depends on Ash NOT owning. See priv/legacy/README.md.
       setup: [
+        # First and instant: even a setup that fails later leaves the commit hook and the
+        # pre-push gate installed (.githooks/README.md).
+        "cmd bin/install-hooks",
         "deps.get",
         "ecto.create --quiet",
         "ash_enterprise.legacy.setup",
@@ -746,14 +775,11 @@ defmodule AshEnterprise.MixProject do
         "run priv/repo/seeds.exs"
       ],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
-      # `--no-ledger`: this seed commits outside the sandbox on every run, and nothing would ever
-      # drain the change events it leaves.
-      test: [
-        "ecto.create --quiet",
-        "ash_enterprise.legacy.setup --no-ledger",
-        "ash.setup --quiet",
-        "test"
-      ],
+      test: prepare_test_db ++ ["test"],
+      # The test files this change affects (scripts/changed-tests.exs), not the
+      # suite. The suite is CI's job: sharded over 26 runners it takes about 25
+      # minutes, and on one machine it takes hours (ship-a-change skill).
+      "test.changed": prepare_test_db ++ [&test_changed/1],
       # The durability tier (docs/DURABILITY-TESTS.md): switch the run off the SQL sandbox onto
       # a database of its own, drop whatever a killed earlier run left of it, then run `test`,
       # which creates and migrates it. The suite drops it again when it ends.
@@ -773,20 +799,34 @@ defmodule AshEnterprise.MixProject do
       ],
       # ast.check gates the agent-facing surface: the usage-rules links in
       # AGENTS.md and the action contracts agents call.
-      # Last in the list so the suite has already prepared the database that
-      # booting the app for it needs. See docs/AST-CHECK.md.
+      # The local gate: the static checks, the tests this change affects, then
+      # ast.check. Not the suite, which is CI's (`mix precommit.full` runs it).
+      # ast.check is last so `test.changed` has already prepared the database
+      # that booting the app for it needs. See docs/AST-CHECK.md.
       #
       # scripts/iron-laws.sh runs the laws judge over what this change adds and
       # over the tree against its reviewed baseline. It sets MIX_ENV=dev for
       # the judge itself. See docs/IRON-LAWS.md.
-      precommit: [
-        "compile --warnings-as-errors",
-        "deps.unlock --unused",
-        "format",
-        "cmd scripts/iron-laws.sh",
-        "test",
-        "ast.check"
-      ]
+      precommit: precommit_static ++ ["test.changed", "ast.check"],
+      "precommit.full": precommit_static ++ ["test", "ast.check"]
     ]
+  end
+
+  # `mix test` on the files scripts/changed-tests.exs selects. Nothing selected is
+  # not a failure: the change touches nothing a test can be mapped to, and CI runs
+  # the suite.
+  defp test_changed(args) do
+    {files, 0} = System.cmd("elixir", ["scripts/changed-tests.exs"])
+
+    case String.split(files, "\n", trim: true) do
+      [] ->
+        Mix.shell().info(
+          "test.changed: no test file is affected by this change; CI runs the suite"
+        )
+
+      selected ->
+        Mix.shell().info("test.changed: #{length(selected)} test file(s)")
+        Mix.Task.run("test", selected ++ args)
+    end
   end
 end

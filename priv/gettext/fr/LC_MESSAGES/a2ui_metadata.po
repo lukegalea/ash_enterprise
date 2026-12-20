@@ -38,8 +38,14 @@ msgid "About"
 msgstr "À propos"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Accept"
 msgstr "Accepter"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Accept: it holds, as its check found or proposes"
+msgstr "Accepter : il tient, comme sa vérification l’a trouvé ou le propose"
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "Access"
@@ -798,6 +804,11 @@ msgstr "Modifications demandées"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Check"
 msgstr "Vérification"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
+msgid "Checked at random"
+msgstr "Vérifié aléatoirement"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
@@ -1721,7 +1732,6 @@ msgstr "Types d’événements"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
-#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Events"
 msgstr "Événements"
 
@@ -3479,6 +3489,11 @@ msgstr "Questions"
 msgid "Questions an instrument drafts from policy text appear here until a person confirms them."
 msgstr "Les questions qu’un instrument rédige à partir du texte d’une politique apparaissent ici jusqu’à ce qu’une personne les confirme."
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+msgid "Random check"
+msgstr "Vérification aléatoire"
+
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgid "Reach"
 msgstr "Portée"
@@ -3506,6 +3521,7 @@ msgstr "Lectures"
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 msgid "Reason"
@@ -3821,6 +3837,7 @@ msgstr "Nouvelle tentative"
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Review"
 msgstr "Revue"
 
@@ -5035,6 +5052,16 @@ msgstr "En attente depuis"
 msgid "Waits for"
 msgstr "Attend"
 
+# review: machine claude-opus-5-5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Waive"
+msgstr "Dispenser"
+
+# review: machine claude-opus-5-5 2026-12-16
+#: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
+msgid "Waive: it is not known, and why that is accepted"
+msgstr "Dispenser : il n’est pas connu, et pourquoi on l’accepte"
+
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
 msgid "Waived"
@@ -5087,6 +5114,11 @@ msgstr "Ce qu’il affirme"
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "What it is for"
 msgstr "Son but"
+
+# review: machine claude-sonnet-5-5 2026-12-19
+#: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+msgid "What it wrote"
+msgstr "Ce qu’il a écrit"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1

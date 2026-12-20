@@ -21,6 +21,12 @@ msgstr "Abstention"
 msgid "Abstention reason"
 msgstr "Motif d’abstention"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Accept"
+msgstr "Accepter"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
@@ -109,11 +115,28 @@ msgstr "Nom de l’acteur"
 msgid "Actor type"
 msgstr "Type d’acteur"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Added"
+msgstr "Ajouté"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Additions"
+msgstr "Ajouts"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Quality.SuiteRun
 msgctxt "one_of:mode"
 msgid "Adhoc"
 msgstr "Ponctuel"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Admit"
+msgstr "Admettre"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentMessage
@@ -302,6 +325,11 @@ msgstr "Attribut"
 msgid "Attribute assertion"
 msgstr "Assertion d’attribut"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Audit of"
+msgstr "Audit de"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
 msgctxt "one_of:basis"
@@ -373,6 +401,11 @@ msgstr "Classé le"
 msgid "Banding"
 msgstr "Classement en bandes"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Base"
+msgstr "Référence de départ"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgctxt "one_of:outcome"
@@ -416,6 +449,12 @@ msgstr "Liaison (Exploitation des processus)"
 msgid "Blind?"
 msgstr "À l’aveugle ?"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgctxt "one_of:severity"
+msgid "Block"
+msgstr "Blocage"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Run
 msgid "Blocked on"
@@ -432,6 +471,12 @@ msgstr "Tableau"
 msgctxt "one_of:phase"
 msgid "Bootstrap"
 msgstr "Amorçage"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Bounced"
+msgstr "Rejeté"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Process.Binding
@@ -454,6 +499,11 @@ msgstr "Limite"
 msgctxt "one_of:origin"
 msgid "Bpmn"
 msgstr "BPMN"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Branch"
+msgstr "Branche"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.ProcessEvent
@@ -507,6 +557,11 @@ msgstr "Professionnel"
 #: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
 msgid "Business events"
 msgstr "Événements d’affaires"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Byte size"
+msgstr "Taille en octets"
 
 #: AshEnterprise.SystemOne.Judgment
 msgid "Cache key"
@@ -651,6 +706,7 @@ msgstr "Certifié le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.RecordPage.Page
+#: AshEnterprise.Execution.FilePatch
 msgid "Change"
 msgstr "Modification"
 
@@ -697,6 +753,11 @@ msgstr "Motif du vérificateur"
 #: AshEnterprise.Planning.CheckResult
 msgid "Checker status"
 msgstr "Statut du vérificateur"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Checkpoint
+msgid "Checkpoint"
+msgstr "Point de reprise"
 
 #: AshEnterprise.Accounts.BusinessUnit
 msgid "Child business units"
@@ -819,6 +880,12 @@ msgstr "Terminé le"
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Completion
 #: AshEnterprise.Signatures.Request
+msgid "Completion"
+msgstr "Achèvement"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Checkpoint
+msgctxt "one_of:kind"
 msgid "Completion"
 msgstr "Achèvement"
 
@@ -1005,14 +1072,20 @@ msgstr "Créé par"
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.Objection
 #: AshEnterprise.Execution.ReleaseManifest
 #: AshEnterprise.Execution.Run
 #: AshEnterprise.Execution.RunFinished
 #: AshEnterprise.Execution.Step
+#: AshEnterprise.Execution.ToolCall
+#: AshEnterprise.Execution.Workspace
 #: AshEnterprise.Explore.SavedSet
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastReview
@@ -1089,6 +1162,12 @@ msgstr "Créé par"
 msgid "Created on"
 msgstr "Créé le"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgctxt "one_of:status"
+msgid "Creating"
+msgstr "En création"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Credentialing.Clinic
 #: AshEnterprise.Credentialing.Clinician
@@ -1098,7 +1177,13 @@ msgstr "Créé le"
 msgid "Credentialing"
 msgstr "Justificatifs"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgid "Criterion review"
+msgstr "Revue de critère"
+
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.CriterionReview
 #: AshEnterprise.Quality.CertificationReviewItem
 msgid "Criterion version"
 msgstr "Version du critère"
@@ -1229,11 +1314,28 @@ msgstr "Définition (Processus)"
 msgid "Definition version"
 msgstr "Version de la définition"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Deleted"
+msgstr "Supprimé"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Deletions"
+msgstr "Suppressions"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:status"
 msgid "Delivered"
 msgstr "Livrée"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Delivered"
+msgstr "Livré"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Integration.Outbound.Delivery
@@ -1389,6 +1491,7 @@ msgstr "Durable"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Assistant.Turn
+#: AshEnterprise.Execution.ToolCall
 msgid "Duration ms"
 msgstr "Durée (ms)"
 
@@ -1615,14 +1718,20 @@ msgstr "En cours d’exécution"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.Objection
 #: AshEnterprise.Execution.ReleaseManifest
 #: AshEnterprise.Execution.Run
 #: AshEnterprise.Execution.RunFinished
 #: AshEnterprise.Execution.Step
+#: AshEnterprise.Execution.ToolCall
+#: AshEnterprise.Execution.Workspace
 msgid "Execution"
 msgstr "Exécution"
 
@@ -1631,6 +1740,11 @@ msgstr "Exécution"
 #: AshEnterprise.Lineage.Run
 msgid "Execution context"
 msgstr "Contexte d’exécution"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.ToolCall
+msgid "Exit code"
+msgstr "Code de sortie"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.TimerJob
@@ -1735,6 +1849,11 @@ msgctxt "one_of:resolution"
 msgid "Failed"
 msgstr "Échoué"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Failure"
+msgstr "Échec"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Run
@@ -1762,6 +1881,11 @@ msgstr "Fonction non disponible"
 #: AshEnterprise.SystemOne.LawDetectorOutcome
 msgid "File"
 msgstr "Fichier"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "File patch"
+msgstr "Modification de fichier"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.FilterExecution
@@ -1896,11 +2020,21 @@ msgctxt "one_of:approval_mode"
 msgid "Four eyes"
 msgstr "Double regard"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "From path"
+msgstr "Chemin d’origine"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Dispatch
 msgctxt "one_of:reason"
 msgid "Funnel error"
 msgstr "Erreur d’entonnoir"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgid "Gate"
+msgstr "Garde-fou"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.GateCallOutcome
@@ -1993,6 +2127,12 @@ msgstr "Expression FEEL de la garde"
 msgctxt "one_of:reason"
 msgid "Guard null"
 msgstr "Garde sans valeur"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgctxt "one_of:status"
+msgid "Heeded"
+msgstr "Pris en compte"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -2203,6 +2343,11 @@ msgstr "Masque des droits hérités"
 #: AshEnterprise.Execution.Invocation
 msgid "Input task"
 msgstr "Tâche de saisie"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Inserted at"
+msgstr "Enregistré le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.TimerJob
@@ -2445,6 +2590,7 @@ msgid "Known to unknown"
 msgstr "De connu à inconnu"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.AgentVersion
 #: AshEnterprise.Integration.LinkedAccount
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.Run
@@ -2543,6 +2689,11 @@ msgstr "Résultat du détecteur de règles"
 #: AshEnterprise.SystemOne.LawProposal
 msgid "Law proposal"
 msgstr "Proposition de règle"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Lease"
+msgstr "Bail"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -2816,6 +2967,12 @@ msgstr "Verdict du modèle"
 msgid "Model version"
 msgstr "Version du modèle"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Modified"
+msgstr "Modifié"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.BusinessUnit
 #: AshEnterprise.Accounts.Offboarding
@@ -2874,14 +3031,20 @@ msgstr "Version du modèle"
 #: AshEnterprise.Documents.PaperRun
 #: AshEnterprise.Erasure.PersonErasure
 #: AshEnterprise.Execution.AgentVersion
+#: AshEnterprise.Execution.Checkpoint
 #: AshEnterprise.Execution.Comment
+#: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Intervention
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Execution.Mission
+#: AshEnterprise.Execution.Objection
 #: AshEnterprise.Execution.ReleaseManifest
 #: AshEnterprise.Execution.Run
 #: AshEnterprise.Execution.RunFinished
 #: AshEnterprise.Execution.Step
+#: AshEnterprise.Execution.ToolCall
+#: AshEnterprise.Execution.Workspace
 #: AshEnterprise.Explore.SavedSet
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastReview
@@ -3074,6 +3237,12 @@ msgctxt "one_of:kind"
 msgid "Notice undelivered"
 msgstr "Avis non remis"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Notified"
+msgstr "Notifié"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Signer
 msgid "Notified at"
@@ -3084,6 +3253,17 @@ msgstr "Avisé le"
 msgctxt "one_of:answer_kind"
 msgid "Noul"
 msgstr "Noul"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgctxt "one_of:severity"
+msgid "Nudge"
+msgstr "Avertissement"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgid "Objection"
+msgstr "Objection"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.BusinessEvents.Ledger
@@ -3109,6 +3289,18 @@ msgstr "Désactivé"
 msgctxt "one_of:mode"
 msgid "Offline"
 msgstr "Hors ligne"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.ToolCall
+msgctxt "one_of:status"
+msgid "Ok"
+msgstr "Réussi"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgctxt "one_of:audit_of"
+msgid "Omit"
+msgstr "Omettre"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Flags.Flag
@@ -3195,6 +3387,12 @@ msgstr "Jetons de sortie utilisés"
 #: AshEnterprise.Execution.AgentVersion
 msgid "Output type"
 msgstr "Type de sortie"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgctxt "one_of:status"
+msgid "Overridden"
+msgstr "Écartée"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.HumanVerdict
@@ -3292,6 +3490,9 @@ msgstr "Passé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.BusinessUnit
+#: AshEnterprise.Execution.FilePatch
+#: AshEnterprise.Execution.Objection
+#: AshEnterprise.Execution.Workspace
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Path"
 msgstr "Chemin"
@@ -3470,6 +3671,12 @@ msgstr "Tâche de processus"
 msgid "Processes"
 msgstr "Processus"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Checkpoint
+msgctxt "one_of:kind"
+msgid "Progress"
+msgstr "Avancement"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Quality.CaseResult
 msgid "Prohibited effect hit"
@@ -3572,6 +3779,12 @@ msgctxt "one_of:status"
 msgid "Queued"
 msgstr "En file d’attente"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#
+#: AshEnterprise.Execution.Objection
+msgid "Raised at"
+msgstr "Soulevée le"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Accounts.Offboarding
 msgctxt "one_of:leaver_state"
@@ -3585,9 +3798,15 @@ msgstr "Statut de la relecture"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
+#: AshEnterprise.Execution.Workspace
 msgctxt "one_of:status"
 msgid "Ready"
 msgstr "Prêt"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Ready at"
+msgstr "Prêt le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.Banding
@@ -3622,6 +3841,9 @@ msgstr "Version de l’enregistrement"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.ProcessEvent
+#: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
+#: AshEnterprise.Execution.ToolCall
 msgid "Recorded at"
 msgstr "Enregistré le"
 
@@ -3662,6 +3884,7 @@ msgid "Refused"
 msgstr "Refusée"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.ToolCall
 #: AshEnterprise.SystemOne.FilterProposal
 #: AshEnterprise.SystemOne.QuestionProposal
 msgctxt "one_of:status"
@@ -3730,6 +3953,12 @@ msgstr "Rappeler"
 msgctxt "one_of:type"
 msgid "Reminded"
 msgstr "Rappel envoyé"
+
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgctxt "one_of:change"
+msgid "Renamed"
+msgstr "Renommé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperRun
@@ -3837,6 +4066,11 @@ msgstr "Étiquette de résidence"
 msgid "Resolution"
 msgstr "Résolution"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgid "Resolution note"
+msgstr "Motif de la décision"
+
 # review: machine claude-opus-5-5 2026-12-14
 #
 #: AshEnterprise.Execution.Invocation
@@ -3861,6 +4095,16 @@ msgctxt "one_of:status"
 msgid "Resolved"
 msgstr "Résolu"
 
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgid "Resolved at"
+msgstr "Résolue le"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+msgid "Resolved by"
+msgstr "Résolue par"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Security.AccessGrant
 msgid "Resource name"
@@ -3870,6 +4114,18 @@ msgstr "Nom de la ressource"
 #: AshEnterprise.Canonical.EventAttendee
 msgid "Response status"
 msgstr "Statut de la réponse"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Checkpoint
+msgctxt "one_of:kind"
+msgid "Restart"
+msgstr "Redémarrage"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Checkpoint
+msgctxt "one_of:kind"
+msgid "Resume"
+msgstr "Reprise"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.AgentVersion
@@ -3928,6 +4184,11 @@ msgstr "Exécution de la revue"
 msgctxt "one_of:basis"
 msgid "Review task"
 msgstr "Tâche de revue"
+
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgid "Reviewed at"
+msgstr "Revu le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Induction.Rederivation
@@ -4137,6 +4398,12 @@ msgctxt "one_of:status"
 msgid "Sent"
 msgstr "Envoyé"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-19
+#: AshEnterprise.Signatures.SignerEvent
+msgctxt "one_of:type"
+msgid "Sent"
+msgstr "Envoyé"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Canonical.Message
 #: AshEnterprise.Signatures.Request
@@ -4150,7 +4417,10 @@ msgid "Sent messages"
 msgstr "Messages envoyés"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
 #: AshEnterprise.Execution.Step
+#: AshEnterprise.Execution.ToolCall
 msgid "Seq"
 msgstr "Numéro"
 
@@ -4203,6 +4473,11 @@ msgstr "Ombre"
 msgctxt "one_of:source"
 msgid "Shadow ledger"
 msgstr "Grand livre fantôme"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
+#: AshEnterprise.Mdm.MatchCandidate
+msgid "Shown score"
+msgstr "Score affiché"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
@@ -4453,6 +4728,11 @@ msgstr "Motif de l’arrêt"
 msgctxt "one_of:status"
 msgid "Stopped"
 msgstr "Arrêté"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Store name"
+msgstr "Nom du magasin"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: AshEnterprise.Mdm.MatchRuleProposal
@@ -4766,7 +5046,13 @@ msgctxt "one_of:cancel_reason"
 msgid "Token consumed"
 msgstr "Jeton consommé"
 
+# review: machine claude-sonnet-5-5 2026-12-20
+#: AshEnterprise.Execution.FilePatch
+msgid "Too large"
+msgstr "Trop volumineux"
+
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Execution.ToolCall
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Tool"
 msgstr "Outil"
@@ -4777,6 +5063,12 @@ msgstr "Outil"
 msgctxt "one_of:role"
 msgid "Tool"
 msgstr "Outil"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Objection
+#: AshEnterprise.Execution.ToolCall
+msgid "Tool call"
+msgstr "Appel d’outil"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -4795,6 +5087,17 @@ msgstr "Nombre d’appels d’outil"
 msgctxt "one_of:blocked_on"
 msgid "Tools"
 msgstr "Outils"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgctxt "one_of:status"
+msgid "Torn down"
+msgstr "Démonté"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Workspace
+msgid "Torn down at"
+msgstr "Démonté le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -4978,6 +5281,12 @@ msgstr "Consulté le"
 msgid "Waiting token"
 msgstr "Jeton en attente"
 
+# review: machine claude-opus-5-5 2026-12-17
+#: AshEnterprise.Execution.CriterionReview
+msgctxt "one_of:decision"
+msgid "Waive"
+msgstr "Dispenser"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Forecast.ForecastReview
 msgid "Window end"
@@ -4988,6 +5297,14 @@ msgstr "Fin de la fenêtre"
 msgctxt "one_of:type"
 msgid "Withdrawn"
 msgstr "Retiré"
+
+# review: machine claude-sonnet-5-5 2026-12-18
+#: AshEnterprise.Execution.Checkpoint
+#: AshEnterprise.Execution.FilePatch
+#: AshEnterprise.Execution.ToolCall
+#: AshEnterprise.Execution.Workspace
+msgid "Workspace"
+msgstr "Espace de travail"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentSession
