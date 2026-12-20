@@ -17,7 +17,7 @@ defmodule AshEnterprise.Execution.Roles.Coder do
       max_steps: 12,
       max_tool_calls: 40,
       deadline: [hours: 3],
-      token_budget: 60000,
+      token_budget: 60_000,
       max_repairs: 1
     ],
     output_type: :string

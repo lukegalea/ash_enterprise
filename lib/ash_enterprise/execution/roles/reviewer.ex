@@ -17,7 +17,7 @@ defmodule AshEnterprise.Execution.Roles.Reviewer do
       max_steps: 6,
       max_tool_calls: 20,
       deadline: [hours: 3],
-      token_budget: 30000,
+      token_budget: 30_000,
       max_repairs: 1
     ],
     output_type: :string
