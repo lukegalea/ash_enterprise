@@ -12,7 +12,7 @@ defmodule AshEnterprise.Execution.WorkspaceToolsTest do
   require Ash.Query
 
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{ToolCall, ToolJournal, WorkspaceTools, Workspaces}
+  alias AshEnterprise.Execution.{ToolCall, ToolJournal, Workspaces, WorkspaceTools}
 
   setup do
     in_zone!()
