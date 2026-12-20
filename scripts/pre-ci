@@ -62,7 +62,7 @@ done
 # ash.codegen 2, compile 1. hex.audit: a new advisory turns every branch red at
 # once (2026-12-10). package-refs: a pin bump that left docs/packages.json
 # behind is red only after the whole suite ran. The rest are what they need.
-push_steps=" deps.get deps.compile format unused-deps compile credo ash.codegen domain-map hex.audit usage-rules battery-pins package-refs "
+push_steps=" ci-probe deps.get deps.compile format unused-deps compile credo ash.codegen domain-map hex.audit usage-rules battery-pins package-refs "
 
 # The fix for a failed push-subset step, printed under its FAIL line.
 declare -A hint=(
@@ -128,6 +128,8 @@ step() {
 }
 
 # The main job, in order. The durability and e2e jobs are test runs, not static steps.
+# THROWAWAY: fails only under GitHub Actions, to prove the fail-fast gate.
+step ci-probe bash -c '[ -z "${GITHUB_ACTIONS:-}" ]'
 step deps.get mix deps.get
 # Dependencies compile on their own, before the compile gate: a dependency's own warning (oban's
 # dead clause, toml's charlists) stays visible here instead of failing the gate for our code.
