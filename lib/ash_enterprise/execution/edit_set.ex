@@ -170,25 +170,12 @@ defmodule AshEnterprise.Execution.EditSet do
     case read_events(ids, opts, true) do
       {:ok, events, more?} ->
         writes = Enum.map(events, &write/1)
-        unknown? = Enum.any?(writes, &is_binary(&1.resource))
-
         records = records(events, opts)
         footprint = footprint(target, writes)
         system = current_digest(invocation, opts[:tenant])
 
         reasons =
-          Enum.reject(
-            [
-              events == [] && :no_events,
-              more? && :more_events,
-              unknown? && :unknown_resource,
-              files == :not_recorded && :file_edits_not_recorded,
-              files == :unreadable && :files_unreadable,
-              partly_hidden?(ids, events, opts) && :partly_hidden,
-              records.omitted? && :records_omitted
-            ],
-            &(&1 == false)
-          )
+          reasons(events, more?, writes, files, records, partly_hidden?(ids, events, opts))
 
         %{
           edits: Enum.map(events, &edit/1),
@@ -211,6 +198,21 @@ defmodule AshEnterprise.Execution.EditSet do
       {:ok, all, _more?} -> length(all) != length(events)
       :unreadable -> true
     end
+  end
+
+  defp reasons(events, more?, writes, files, records, partly_hidden?) do
+    Enum.reject(
+      [
+        events == [] && :no_events,
+        more? && :more_events,
+        Enum.any?(writes, &is_binary(&1.resource)) && :unknown_resource,
+        files == :not_recorded && :file_edits_not_recorded,
+        files == :unreadable && :files_unreadable,
+        partly_hidden? && :partly_hidden,
+        records.omitted? && :records_omitted
+      ],
+      &(&1 == false)
+    )
   end
 
   defp digest_of({:ok, digest}), do: digest
