@@ -1,6 +1,6 @@
 # ADR 0082 — An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet
 
-- **Status:** accepted, not built (2026-12-19, amended three times): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application has not pinned it or declared `edits`. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
+- **Status:** accepted, partly built (2026-12-19, amended three times; the record-edit half of the review packet is built, the file half, the approval binding and the pure previews are not): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application pins it, declares `edits` and fails its suite on an undeclared write, and shows the record edits in the review packet. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation, the target digest),
@@ -326,12 +326,14 @@ first.
 
 ## Amendment 2026-12-19 (third): the three open items are decided
 
-1. **The packet loads the record as it stood at the run's end.** The changed attributes in an event say what moved,
-   not what a reviewer is left with. For each record in the run's record edits the packet also shows the record at
-   the run's end, read under the reviewer's own actor, so a secured column the reviewer may not see stays hidden
-   (ADR 0073). A record destroyed in the run shows as destroyed. The approval's keyed digest covers the edit set
-   as listed (event ids and row hashes, as decided above); the end-state read is shown to the reviewer and is not
-   part of the digest, because it can move after the run.
+1. **The packet also shows each record, read as the viewer can read it at review time.** The owner asked for the
+   record as it stood at the run's end. That is not possible here: no resource is temporal, so nothing can read a
+   record as of an earlier instant. The changed attributes in an event say what moved; the packet adds the record
+   as the reviewer's own actor reads it when the packet is read, so a secured column the reviewer may not see
+   stays hidden (ADR 0073). A record destroyed in the run shows as destroyed. The approval's keyed digest covers
+   the edit set as listed (event ids and row hashes, as decided above); the record read is shown and is not part
+   of the digest, because it can move after the run. A run-end read becomes possible only for a resource that is
+   made temporal.
 2. **A file edit is a patch set, not one patch.** A run's file edits are stored as several sealed patch files, one
    per changed path (or per group of paths, when a rename pairs two). Each is sealed under the run's erasure scope
    like the single patch before it, and the edit set's digest is taken over the ordered list of per-file digests.
@@ -342,5 +344,41 @@ first.
    declaration does not have to name them. A write that is neither declared nor derived is reported as undeclared,
    as before.
 
-Still unbuilt: the host declarations, the `footprint_machinery` list (it includes the audit log and the execution
-tables), the packet's `edits` section and the keyed approval digest.
+What is built and what is not, at 2026-12-20:
+
+- **Built (#558, #559).** The host pins the write footprint and declares `edits` on the governed targets, lists the
+  audit log and the execution tables as `footprint_machinery`, and fails its suite on an undeclared write. The
+  packet has an `edits` section: record edits from the audit log, each record as the viewer reads it now, the
+  footprint, a coverage line, and a keyed digest of the run's events.
+- **Not built.** The patch set (the sealed per-file store), file edits in the packet, binding the keyed digest into
+  the approval, the pure previews, and the derivation of signal listeners and foreign-key effects (the package's
+  `derive/2` returns the action's own resource, `manage_relationship` destinations and declared edits only, so
+  those are still declared by hand).
+
+Point 3 above was decided as a direction; `derive/2` does not do it yet.
+
+## Amendment 2026-12-19: the host half, built in two steps
+
+**Step one (merged).** The application pins the package's write footprint, lists the audit log and the execution
+journal as `footprint_machinery`, declares `edits` on the governed targets the suite found writing past their own
+resource, and fails the suite on an undeclared write. Those targets' digests moved once.
+
+**Step two (merged, #559).** The review packet has an `edits` section (`AshEnterprise.Execution.EditSet`, shown as
+`review_edits` beside the task): the record edits read from the audit log by the run's correlation id, each record as
+the viewer reads it now, the footprint with undeclared writes flagged and never blocked, and a coverage line. A set
+that could not be read whole, or whose run has not run yet, says `Incomplete` and why; an empty read is a gap
+(`no_events`), never "no edits". The keyed digest (events' ids and row hashes in sequence order, under
+`AshEnterprise.Execution.DigestKey`) is shown only when the set is complete.
+
+Not built, and why:
+
+- **File edits.** Nothing stores a patch: the workspace row holds a path and a ref, and `Checkpoint` has no patch
+  attribute. A run that has a workspace says its file changes are not recorded. Sealing per-file patches under the
+  run's erasure scope needs a column, so a migration, which waits for the owner's deploy decision.
+- **The record at the run's end.** Records are read as the viewer reads them now. No resource here is temporal, so
+  a read at the run's end is not available.
+- **Binding the digest into the approval's decision.** The digest is shown with the set. The approval row binds the
+  request's digest before the run, and carries no place for a digest of what the run later wrote, so binding it is a
+  column on the approval, also waiting for the owner.
+- **A run that spawned processes.** A write from a process that did not inherit the correlation id is missing, not
+  absent, and cannot be detected from the log. The section says only what carries the id.
