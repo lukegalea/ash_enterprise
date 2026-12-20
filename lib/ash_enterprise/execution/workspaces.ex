@@ -21,6 +21,10 @@ defmodule AshEnterprise.Execution.Workspaces do
 
   @timeout 120_000
 
+  # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
+  # `--warnings-as-errors` from calling it unused (see Audit.Export).
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   @type option :: {:source, Path.t()} | {:root, Path.t()} | {:base, String.t()}
 
   @doc "The configured `root` and `source`, for a caller that has no better."
@@ -31,6 +35,8 @@ defmodule AshEnterprise.Execution.Workspaces do
   Provisions a workspace for `run`. Options: `:source` and `:root` (required, or from
   `config/0`) and `:base`, a ref of the source (default `"HEAD"`).
   """
+  # The path is `<root>/<run id>`: the caller's root and a run's uuid.
+  @sobelow_skip ["Traversal.FileModule"]
   @spec provision(map(), [option()]) :: {:ok, struct()} | {:error, term()}
   def provision(run, opts) do
     opts = Keyword.merge(config(), opts)
@@ -59,6 +65,8 @@ defmodule AshEnterprise.Execution.Workspaces do
   end
 
   @doc "Removes `workspace`'s directory and records it as torn down."
+  # Removed only after `inside/2` has shown the path is under the caller's root.
+  @sobelow_skip ["Traversal.FileModule"]
   @spec tear_down(struct(), keyword()) :: {:ok, struct()} | {:error, term()}
   def tear_down(workspace, opts) do
     opts = Keyword.merge(config(), opts)

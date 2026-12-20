@@ -17,6 +17,10 @@ defmodule AshEnterprise.Execution.WorkspaceFiles do
 
   @max_bytes 1_048_576
 
+  # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
+  # `--warnings-as-errors` from calling it unused (see Audit.Export).
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   @doc "The largest file read or edited, in bytes."
   @spec max_bytes() :: pos_integer()
   def max_bytes, do: @max_bytes
@@ -121,6 +125,9 @@ defmodule AshEnterprise.Execution.WorkspaceFiles do
     end
   end
 
+  # The path is `resolve/2`'s: relative, no `..`, no `.git`, no link on the way, under the
+  # workspace's own root.
+  @sobelow_skip ["Traversal.FileModule"]
   defp read_all(path) do
     case File.read(path) do
       {:ok, content} -> {:ok, content}
@@ -132,6 +139,8 @@ defmodule AshEnterprise.Execution.WorkspaceFiles do
     if String.valid?(content), do: {:ok, content}, else: {:error, :not_text}
   end
 
+  # As `read_all/1`: only a path `resolve/2` returned.
+  @sobelow_skip ["Traversal.FileModule"]
   defp write(path, content) do
     with :ok <- File.mkdir_p(Path.dirname(path)),
          :ok <- File.write(path, content) do

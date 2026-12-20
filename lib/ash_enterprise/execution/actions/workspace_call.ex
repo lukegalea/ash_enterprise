@@ -19,6 +19,10 @@ defmodule AshEnterprise.Execution.Actions.WorkspaceCall do
 
   require Ash.Query
 
+  # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
+  # `--warnings-as-errors` from calling it unused (see Audit.Export).
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   alias AshEnterprise.Credentialing.Actions.FindingContext
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.{ToolJournal, Workspace, WorkspaceFiles}
@@ -112,6 +116,8 @@ defmodule AshEnterprise.Execution.Actions.WorkspaceCall do
   # The digest the model read the file at, when it gives one, must still be the file's.
   defp fresh(_run, _abs, nil), do: :ok
 
+  # `abs` is `WorkspaceFiles.resolve/2`'s, inside the run's own workspace.
+  @sobelow_skip ["Traversal.FileModule"]
   defp fresh(run, abs, given) do
     with {:ok, content} <- File.read(abs),
          {:ok, current} <- ToolJournal.digest(run, content) do
