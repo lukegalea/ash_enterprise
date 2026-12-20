@@ -38,7 +38,7 @@ defmodule AshEnterprise.Repo.Migrations.FilePatchesAndBoundEditSetDigest do
             column: :id,
             name: "exec_agent_file_patches_run_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           ),
           null: false
@@ -48,7 +48,7 @@ defmodule AshEnterprise.Repo.Migrations.FilePatchesAndBoundEditSetDigest do
             column: :id,
             name: "exec_agent_file_patches_workspace_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
@@ -87,7 +87,7 @@ defmodule AshEnterprise.Repo.Migrations.FilePatchesAndBoundEditSetDigest do
             column: :id,
             name: "exec_agent_file_patches_erasure_scope_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           )
 
