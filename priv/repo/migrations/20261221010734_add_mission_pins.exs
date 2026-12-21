@@ -8,11 +8,6 @@ defmodule AshEnterprise.Repo.Migrations.AddMissionPins do
   use Ecto.Migration
 
   def up do
-    alter table(:exec_agent_tool_calls) do
-      add :digest_before, :text
-      add :digest_after, :text
-    end
-
     alter table(:exec_agent_missions) do
       add :code_revision, :text
       add :policy_version, :text
@@ -25,11 +20,6 @@ defmodule AshEnterprise.Repo.Migrations.AddMissionPins do
       remove :evaluator_suite
       remove :policy_version
       remove :code_revision
-    end
-
-    alter table(:exec_agent_tool_calls) do
-      remove :digest_after
-      remove :digest_before
     end
   end
 end
