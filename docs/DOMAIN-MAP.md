@@ -81,7 +81,7 @@ flowchart LR
     ctx_bpmn["Processes<br/>11 resources"]
     ctx_process["Process instances<br/>2 resources"]
     ctx_automation["Automation<br/>2 resources"]
-    ctx_execution["Execution<br/>21 resources"]
+    ctx_execution["Execution<br/>22 resources"]
     ctx_execution-sources["Execution sources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
@@ -1149,7 +1149,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | **mission** | Agent work with a goal, the criteria it is judged by and the limits of a run, approved by a person before it starts. Where it stands is read from its newest run; a criterion nobody could establish is unknown, never met. |
 | **pin** | What an approved mission is held to besides its goal and limits: the code commit the deployment runs, the active policy bundle and the evaluator suites run against its agent. Recorded at approval; one that moved needs a new approval; one nothing records is shown as not known. |
 
-**Resources** — 21 introspected
+**Resources** — 22 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
@@ -1174,6 +1174,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 | `AshEnterprise.Execution.Step` | — | 0 | 2 |
 | `AshEnterprise.Execution.ToolCall` | — | 0 | 2 |
 | `AshEnterprise.Execution.Workspace` | — | 0 | 0 |
+| `AshEnterprise.Execution.WorkspaceTools` | — | 0 | 0 |
 
 
 <!-- domain-map:context:execution:end -->

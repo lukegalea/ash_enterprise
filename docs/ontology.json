@@ -7211,6 +7211,44 @@
       ]
     },
     {
+      "module": "AshEnterprise.Execution.WorkspaceTools",
+      "domain": "AshEnterprise.Execution",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "edit_file",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "list_files",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "read_file",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.Explore.SavedSet",
       "domain": "AshEnterprise.Explore",
       "kind": "owned",
