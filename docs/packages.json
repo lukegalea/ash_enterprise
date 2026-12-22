@@ -793,7 +793,7 @@
       "version": "0.2.0",
       "stated_status": null,
       "maturity": "used-and-tested-here",
-      "battery": false,
+      "battery": true,
       "distribution": "git only: a git dependency of this repository, pinned by tag v0.1.0 and mix.lock; its own CI runs format, compile with warnings as errors, credo --strict and tests (lukegalea/scoped_env)",
       "builds_on": [],
       "hex_name": "free",

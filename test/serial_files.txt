@@ -69,7 +69,6 @@ test/ash_enterprise/compliance/repository_settings_worker_test.exs
 test/ash_enterprise/compliance/rule_set_authors_test.exs
 test/ash_enterprise/compliance/rule_trial_test.exs
 test/ash_enterprise/compliance/seeds_test.exs
-test/ash_enterprise/credentialing/clinic_scenario_test.exs
 test/ash_enterprise/credentialing/registry_activation_test.exs
 test/ash_enterprise/credentialing/registry_api_test.exs
 test/ash_enterprise/credentialing/registry_disclosure_gate_test.exs
@@ -103,7 +102,6 @@ test/ash_enterprise/execution/comment_test.exs
 test/ash_enterprise/execution/delegation_test.exs
 test/ash_enterprise/execution/enable_agent_test.exs
 test/ash_enterprise/execution/file_edits_test.exs
-test/ash_enterprise/execution/governed_test.exs
 test/ash_enterprise/execution/handoff_test.exs
 test/ash_enterprise/execution/human_input_test.exs
 test/ash_enterprise/execution/human_wait_test.exs
@@ -114,7 +112,6 @@ test/ash_enterprise/execution/lease_fencing_test.exs
 test/ash_enterprise/execution/mission_test.exs
 test/ash_enterprise/execution/missions/board_test.exs
 test/ash_enterprise/execution/missions/criterion_review_test.exs
-test/ash_enterprise/execution/missions/demo_data_test.exs
 test/ash_enterprise/execution/missions/judge_test.exs
 test/ash_enterprise/execution/missions/pins_test.exs
 test/ash_enterprise/execution/no_network_contract_test.exs
@@ -141,7 +138,6 @@ test/ash_enterprise/explore/saved_set_test.exs
 test/ash_enterprise/explore_test.exs
 test/ash_enterprise/faults_test.exs
 test/ash_enterprise/flags/flags_test.exs
-test/ash_enterprise/forecast/demo_data_test.exs
 test/ash_enterprise/forecast/reads_test.exs
 test/ash_enterprise/induction/rederivation_test.exs
 test/ash_enterprise/induction/review_reads_test.exs
@@ -173,7 +169,6 @@ test/ash_enterprise/mdm/audit_test.exs
 test/ash_enterprise/mdm/batch_test.exs
 test/ash_enterprise/mdm/bulk_import_test.exs
 test/ash_enterprise/mdm/cs_import_flow_test.exs
-test/ash_enterprise/mdm/demo_data_test.exs
 test/ash_enterprise/mdm/export_test.exs
 test/ash_enterprise/mdm/learned_rules_test.exs
 test/ash_enterprise/mdm/lineage_test.exs
@@ -185,9 +180,7 @@ test/ash_enterprise/mdm/proposal_test.exs
 test/ash_enterprise/mdm/resolution_test.exs
 test/ash_enterprise/mdm/second_opinion_test.exs
 test/ash_enterprise/mdm/shadow_keys_test.exs
-test/ash_enterprise/mdm/steward_review_baseline_test.exs
 test/ash_enterprise/mdm/steward_task_test.exs
-test/ash_enterprise/mdm/why_demo_data_test.exs
 test/ash_enterprise/observability/security_rules_test.exs
 test/ash_enterprise/ontology/model_map_gate_test.exs
 test/ash_enterprise/planning/candidate_apply_test.exs
@@ -218,7 +211,6 @@ test/ash_enterprise/process/standing_grant_test.exs
 test/ash_enterprise/provenance/archive_test.exs
 test/ash_enterprise/provenance/audit_evidence_test.exs
 test/ash_enterprise/provenance/delegated_test.exs
-test/ash_enterprise/provenance/demo_data_test.exs
 test/ash_enterprise/provenance/derived_gaps_test.exs
 test/ash_enterprise/provenance/dispatch_order_test.exs
 test/ash_enterprise/provenance/erased_test.exs
@@ -257,10 +249,7 @@ test/ash_enterprise/security/secured_fields_test.exs
 test/ash_enterprise/security/task_candidacy_test.exs
 test/ash_enterprise/security/tenant_references_test.exs
 test/ash_enterprise/security/unreadable_context_test.exs
-test/ash_enterprise/showcase/credentialing_case_test.exs
-test/ash_enterprise/showcase/history_test.exs
 test/ash_enterprise/showcase/history_two_node_test.exs
-test/ash_enterprise/showcase/licence_reader_test.exs
 test/ash_enterprise/showcase/release_slice_test.exs
 test/ash_enterprise/signatures/open_acknowledgements_test.exs
 test/ash_enterprise/signatures/policy_reacknowledgement_test.exs
@@ -269,7 +258,6 @@ test/ash_enterprise/standards/choice_questions_test.exs
 test/ash_enterprise/standards/standing_test.exs
 test/ash_enterprise/standards/standing_worker_test.exs
 test/ash_enterprise/surfaces/extension_test.exs
-test/ash_enterprise/surfaces/facets_test.exs
 test/ash_enterprise/system_one/approval_loop_test.exs
 test/ash_enterprise/system_one/banding_test.exs
 test/ash_enterprise/system_one/calibration_input_test.exs
@@ -323,17 +311,13 @@ test/ash_enterprise_web/live/missions_live_test.exs
 test/ash_enterprise_web/live/model_profiles_live_test.exs
 test/ash_enterprise_web/live/organization_refresh_test.exs
 test/ash_enterprise_web/live/record_live_test.exs
-test/ash_enterprise_web/live/recovery_live_test.exs
 test/ash_enterprise_web/live/shell_live_test.exs
 test/ash_enterprise_web/live/showcase_case_live_test.exs
 test/ash_enterprise_web/live/showcase_credentialing_durability_test.exs
 test/ash_enterprise_web/live/showcase_credentialing_live_test.exs
-test/ash_enterprise_web/live/showcase_file_reviewer_test.exs
 test/ash_enterprise_web/live/showcase_licence_reader_live_test.exs
 test/ash_enterprise_web/live/showcase_release_live_test.exs
-test/ash_enterprise_web/live/showcase_search_live_test.exs
 test/ash_enterprise_web/live/showcase_tour_index_live_test.exs
-test/ash_enterprise_web/live/stalled_reviews_live_test.exs
 test/ash_enterprise_web/live/surface_door_test.exs
 test/ash_enterprise_web/live/why_live_test.exs
 test/ash_enterprise_web/live/worlds_live_test.exs
