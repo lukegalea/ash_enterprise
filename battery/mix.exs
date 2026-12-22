@@ -108,6 +108,9 @@ defmodule AshEnterpriseBattery.MixProject do
       {:ash_events, github: "lukegalea/ash_events", branch: "main-no-rollback", override: true},
       # The audit log's hash chain, its verifier and its verified move to an archive.
       {:ash_events_chain, github: "lukegalea/ash_events_chain"},
+      # Declared as the platform declares it (override: the ash_* commits locked here still
+      # declare tag v0.1.0; v0.2.0 only adds the guard modules).
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.2.0", override: true},
 
       # --- Platform base --------------------------------------------------------
       {:ash_postgres, "~> 2.0"},
