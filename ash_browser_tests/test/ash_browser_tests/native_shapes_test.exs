@@ -14,18 +14,6 @@ defmodule AshBrowserTests.NativeShapesTest do
 
   @moduletag screenshot: false
 
-  defp eval(conn, expression) do
-    parent = self()
-    ref = make_ref()
-    PhoenixTest.Playwright.evaluate(conn, expression, &send(parent, {ref, &1}))
-
-    receive do
-      {^ref, result} -> result
-    after
-      5_000 -> flunk("the page did not answer evaluate")
-    end
-  end
-
   defp probe_js do
     """
     (() => {
@@ -59,7 +47,7 @@ defmodule AshBrowserTests.NativeShapesTest do
              "closedRoot" => "light-button",
              "disabledWrapper" => "disabled-button",
              "tippedCard" => "own-link"
-           } = eval(conn, probe_js())
+           } = Fluffy.Playwright.evaluate(conn, probe_js())
   end
 
   test "control() reads the disabled button through its wrapper, and drawn own controls as ready",

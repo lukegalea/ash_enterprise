@@ -7,6 +7,8 @@ defmodule AshEnterprise.Mix.ChangedTestsTest do
   Code.require_file("scripts/changed-tests.exs")
 
   @all [
+    "test/e2e/page_rail_test.exs",
+    "test/playwright/invoice_test.exs",
     "test/ash_enterprise/billing/invoice_test.exs",
     "test/ash_enterprise/billing/invoice_line_test.exs",
     "test/ash_enterprise/reports/summary_test.exs",
@@ -14,6 +16,8 @@ defmodule AshEnterprise.Mix.ChangedTestsTest do
   ]
 
   @contents %{
+    "test/e2e/page_rail_test.exs" => "alias AshEnterprise.Billing.Invoice",
+    "test/playwright/invoice_test.exs" => "alias AshEnterprise.Billing.Invoice",
     "test/ash_enterprise/billing/invoice_test.exs" => "alias AshEnterprise.Billing.Invoice",
     "test/ash_enterprise/billing/invoice_line_test.exs" =>
       "AshEnterprise.Billing.InvoiceLine.new()",
@@ -71,6 +75,7 @@ defmodule AshEnterprise.Mix.ChangedTestsTest do
         [
           "test/ash_enterprise/unrelated_test.exs",
           "test/e2e/page_rail_test.exs",
+          "test/playwright/invoice_test.exs",
           "config/test.exs",
           "priv/repo/migrations/1_x.exs"
         ],

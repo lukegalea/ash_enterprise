@@ -83,8 +83,7 @@ else
     AshEnterprise.Platform.Seeder.seed_privileges()
   end)
 
-  # Starts the Playwright supervisor, points PhoenixTest at the endpoint and
-  # attaches the sandbox hook. Only for the tier that needs a browser.
+  # Points Fluffy at the endpoint and attaches the sandbox hook only for browser tests.
   if e2e? do
     AshBrowserTests.start!(endpoint: AshEnterpriseWeb.Endpoint)
   end

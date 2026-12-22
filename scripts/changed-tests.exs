@@ -42,12 +42,14 @@ defmodule ChangedTests do
   as a deleted file would give). Returns `{test_files, notes}`.
   """
   def select(changed, all, contents, read) do
-    all_set = MapSet.new(all)
+    eligible = Enum.reject(all, &browser_test?/1)
+    all_set = MapSet.new(eligible)
+    contents = Map.take(contents, eligible)
 
     {tests, lib, other} =
       Enum.reduce(changed, {[], [], []}, fn path, {t, l, o} ->
         cond do
-          String.starts_with?(path, "test/e2e/") ->
+          browser_test?(path) ->
             {t, l, o}
 
           MapSet.member?(all_set, path) ->
@@ -88,6 +90,8 @@ defmodule ChangedTests do
 
     {files, notes ++ unmapped}
   end
+
+  defp browser_test?(path), do: String.starts_with?(path, ["test/e2e/", "test/playwright/"])
 
   defp map_lib(path, src, all_set, contents) do
     counterpart =

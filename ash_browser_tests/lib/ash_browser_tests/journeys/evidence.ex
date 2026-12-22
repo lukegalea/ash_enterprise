@@ -48,8 +48,7 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
 
     alias AshBrowserTests.Settle
     alias AshJourneys.Manifest.Measurement
-    alias PlaywrightEx.Connection
-    alias PlaywrightEx.Frame
+    alias Playwright.Frame
 
     @mark "data-journey-evidence"
     @current_mark "data-journey-current"
@@ -203,7 +202,7 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     defp read(frame_id, surface_id) do
       token = Integer.to_string(System.unique_integer([:positive]))
 
-      case evaluate(frame_id, @locate, %{surface: surface_id, mark: @mark, token: token}) do
+      case evaluate(frame_id, @locate, %{surface: surface_id || :null, mark: @mark, token: token}) do
         {:ok, %{} = found} ->
           found = Map.new(found, fn {key, value} -> {to_string(key), value} end)
 
@@ -231,13 +230,14 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
 
     defp measure(frame_id, surface_id, token, %{"found" => 1} = found) do
       data_model =
-        if found["error"],
+        if is_binary(found["error"]),
           do:
             Measurement.unmeasured(
               "errored",
               "the data model could not be read: " <> String.slice(found["error"], 0, 500)
             ),
-          else: Measurement.data_model(surface_id, stringify(found["model"]))
+          else:
+            Measurement.data_model(surface_id, AshBrowserTests.Browser.json_value(found["model"]))
 
       %{
         "url" => Measurement.url(found["href"]),
@@ -298,17 +298,14 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     end
 
     defp aria_text(frame_id, selector) do
-      message = %{
-        guid: frame_id,
-        method: :aria_snapshot,
-        params: %{selector: selector, timeout: @timeout}
-      }
-
-      case Connection.send(PlaywrightEx.Supervisor.Connection, message, @timeout + 1_000) do
-        %{result: %{snapshot: text}} when is_binary(text) ->
+      case frame_id
+           |> Frame.locator(selector)
+           |> Playwright.Locator.first()
+           |> Playwright.Locator.aria_snapshot(timeout: @timeout) do
+        {:ok, text} when is_binary(text) ->
           {:ok, text}
 
-        %{error: error} ->
+        {:error, error} ->
           {:error,
            "no accessibility snapshot of #{selector}: " <> String.slice(inspect(error), 0, 400)}
 
@@ -371,19 +368,8 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     defp field(map, key), do: Map.get(map, key) || Map.get(map, String.to_existing_atom(key))
 
     defp evaluate(frame_id, expression, arg) do
-      Frame.evaluate(frame_id,
-        expression: expression,
-        is_function: true,
-        arg: arg,
-        timeout: @timeout
-      )
+      Frame.evaluate(frame_id, expression, arg)
     end
-
-    defp stringify(map) when is_map(map),
-      do: Map.new(map, fn {k, v} -> {to_string(k), stringify(v)} end)
-
-    defp stringify(list) when is_list(list), do: Enum.map(list, &stringify/1)
-    defp stringify(value), do: value
 
     @doc """
     What the host's `c:AshBrowserTests.Journeys.Host.assert_audit/3` answered,
