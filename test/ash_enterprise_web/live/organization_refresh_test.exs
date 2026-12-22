@@ -11,7 +11,9 @@ defmodule AshEnterpriseWeb.OrganizationRefreshTest do
   `:erlang.trace_delivered/1` says the trace is complete.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: true
+  # Serial: a test subscribes to the global `*:created` PubSub topics and refutes any other
+  # broadcast, which every other test that creates a task or record sends there.
+  use AshEnterpriseWeb.ConnCase, async: false
 
   import AshEnterprise.Test.DailyFixtures
   import Phoenix.LiveViewTest

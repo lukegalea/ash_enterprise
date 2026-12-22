@@ -12,7 +12,10 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
   or through the console's direct-open buttons.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: true
+  # Async in the :legacy_estate group: these files read and write the one legacy estate
+  # (its fixed organization, its schema's rows and its PubSub topics), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterpriseWeb.ConnCase, async: true, group: :legacy_estate
 
   import Phoenix.LiveViewTest
 

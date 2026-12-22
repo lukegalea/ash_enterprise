@@ -13,7 +13,9 @@ defmodule AshEnterprise.Signatures.OpenAcknowledgementsTest do
   SYNTHETIC data only: every person is on `example.test` and every policy is a fixture.
   """
 
-  use AshEnterprise.DataCase, async: true
+  # Serial: a test subscribes to the global projections PubSub topic and asserts an
+  # `:event_committed` arrives, which any other test's write would also send.
+  use AshEnterprise.DataCase, async: false
 
   require Ash.Query
 

@@ -14,7 +14,9 @@ defmodule AshEnterprise.Legacy.ReadModelTest do
       between the resource's publications and the surface's subscriptions.
   """
 
-  use AshEnterprise.DataCase, async: true
+  # Serial: tests subscribe to the global `legacy_users:created` PubSub topic and take the
+  # first broadcast, which another test's legacy write could send first.
+  use AshEnterprise.DataCase, async: false
 
   require Ash.Query
 

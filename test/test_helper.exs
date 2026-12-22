@@ -79,13 +79,8 @@ else
   # test holding a page open, past the 15-second checkout deadline, which cancels
   # the statement (57014, #241). Committed once here, the catalogue is already whole
   # when a test seeds, and its `seed_privileges/0` only reads.
-  #
-  # The platform organization is one row with a fixed unique name, and the process resolver
-  # memoises its id node-wide. Committed here too, every test's `seed_platform_organization/0`
-  # finds it, and no two async tests insert it at once and deadlock on its unique index.
   Ecto.Adapters.SQL.Sandbox.unboxed_run(AshEnterprise.Repo, fn ->
     AshEnterprise.Platform.Seeder.seed_privileges()
-    AshEnterprise.Platform.Seeder.seed_platform_organization()
   end)
 
   # Starts the Playwright supervisor, points PhoenixTest at the endpoint and
