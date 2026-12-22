@@ -5,7 +5,7 @@ defmodule AshEnterprise.Mdm.DemoDataTest do
   populate changes nothing (idempotent — the demo task is safe to re-run).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Mdm.{DemoData, MatchCandidate}
