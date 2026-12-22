@@ -103,7 +103,7 @@ defmodule AshEnterprise.Journeys.OperatedTenant do
   """
   @spec journeys() :: %{String.t() => %{module: module(), ir: map()}}
   def journeys do
-    {:ok, declared} = AshJourneys.Lock.declared(Application.get_env(:ash_journeys, :journeys, []))
+    {:ok, declared} = AshJourneys.Lock.declared()
 
     declared
     |> Enum.filter(fn {_id, %{ir: ir}} ->

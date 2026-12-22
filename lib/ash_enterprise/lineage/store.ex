@@ -146,9 +146,11 @@ defmodule AshEnterprise.Lineage.Store do
     {summary, %{state | buffer: [], size: 0, dropped: 0, timer: nil}}
   end
 
+  # Read in the recording process, so a test switches the mode for its own process tree
+  # (`ScopedEnv.Test.put_env/3`).
   defp config(key) do
     :ash_enterprise
-    |> Application.get_env(__MODULE__, [])
+    |> ScopedEnv.get_env(__MODULE__, [])
     |> Keyword.get(key, @defaults[key])
   end
 

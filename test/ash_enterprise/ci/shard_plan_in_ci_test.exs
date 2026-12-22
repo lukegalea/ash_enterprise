@@ -42,22 +42,28 @@ defmodule AshEnterprise.CI.ShardPlanInCiTest do
 
   test "each shard hands on what it ran, and the required result needs every file in a list",
        %{jobs: jobs} do
-    # The suite's and the durability tier's shards run through the flaky-rerun
-    # action, which writes the log itself and keeps mix test's exit status.
+    # The suite's shards run through the flaky-rerun action, which writes the log
+    # itself and keeps mix test's exit status; the durability tier's run mix
+    # directly (no rerun: any failure is red).
     for id <- ["test-shards", "durability-shards"] do
       steps = jobs[id]["steps"]
-      rerun = Enum.find_index(steps, &((&1["uses"] || "") =~ "ci-kit/flaky-rerun@"))
-      assert is_integer(rerun), id
-      assert Enum.at(steps, rerun)["with"]["log-file"] == "${{ runner.temp }}/test.log", id
-      assert index(steps, "ci-shard.exs ran") > rerun, id
+      run = Enum.find_index(steps, &((&1["with"]["command"] || &1["run"] || "") =~ ~r/^mix test/))
+      assert is_integer(run), id
+      assert index(steps, "ci-shard.exs ran") > run, id
 
       # The list and the timings come from AshEnterprise.TestTimings, not from the log:
       # `--trace` (which `--slowest` and `--slowest-modules` turn on) would force
       # `max_cases: 1` and run every async file one at a time.
-      test_step = Enum.at(steps, rerun)
+      test_step = Enum.at(steps, run)
+      command = test_step["with"]["command"] || test_step["run"]
       assert test_step["env"]["TEST_TIMINGS_OUT"] == "${{ runner.temp }}/ran/timings.json", id
-      refute test_step["with"]["command"] =~ ~r/--trace|--slowest/, id
+      refute command =~ ~r/--trace|--slowest/, id
     end
+
+    rerun =
+      Enum.find(jobs["test-shards"]["steps"], &((&1["uses"] || "") =~ "ci-kit/flaky-rerun@"))
+
+    assert rerun["with"]["log-file"] == "${{ runner.temp }}/test.log"
 
     check = Enum.find(jobs["tests"]["steps"], &((&1["run"] || "") =~ "ci-shard.exs covered"))
     assert check["run"] =~ "ci-shard.exs durability covered"

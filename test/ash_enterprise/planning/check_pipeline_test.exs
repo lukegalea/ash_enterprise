@@ -4,6 +4,8 @@ defmodule AshEnterprise.Planning.CheckPipelineTest do
   verdict and the independent validator's separately, and is idempotent.
   """
 
+  # Serial: `TestKit.world!/0` sets `:planning_model_dir` globally, and
+  # `publish_requirements!/0` publishes the platform's one planning requirements decision.
   use AshEnterprise.DataCase, async: false
 
   import AshEnterprise.Planning.TestKit
@@ -75,27 +77,15 @@ defmodule AshEnterprise.Planning.CheckPipelineTest do
   test "a scenario run's check lineage is stored as scenario and never posted", %{w: w} do
     inline_store!()
     test_pid = self()
-    previous_url = Application.get_env(:ash_open_lineage, :http_base_url)
-    previous = Application.get_env(:ash_enterprise, AshEnterprise.Lineage.Transport)
 
-    Application.put_env(:ash_open_lineage, :http_base_url, "https://marquez.example.test")
+    ScopedEnv.Test.put_env(:ash_open_lineage, :http_base_url, "https://marquez.example.test")
 
-    Application.put_env(:ash_enterprise, AshEnterprise.Lineage.Transport,
+    ScopedEnv.Test.put_env(:ash_enterprise, AshEnterprise.Lineage.Transport,
       poster: fn event ->
         send(test_pid, {:posted, event})
         :ok
       end
     )
-
-    on_exit(fn ->
-      if previous_url,
-        do: Application.put_env(:ash_open_lineage, :http_base_url, previous_url),
-        else: Application.delete_env(:ash_open_lineage, :http_base_url)
-
-      if previous,
-        do: Application.put_env(:ash_enterprise, AshEnterprise.Lineage.Transport, previous),
-        else: Application.delete_env(:ash_enterprise, AshEnterprise.Lineage.Transport)
-    end)
 
     scenario =
       Planning.request_planning_run!(

@@ -6,7 +6,7 @@ defmodule AshEnterprise.LineageTest do
   window and job; nobody reads another tenant's lineage; retention deletes.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3, person!: 3]
   import AshEnterprise.Test.LineageFixtures
@@ -444,21 +444,11 @@ defmodule AshEnterprise.LineageTest do
     end
   end
 
+  # For this test's process tree only: the transport reads both through ScopedEnv.
   defp with_backend!(poster) do
-    previous_url = Application.get_env(:ash_open_lineage, :http_base_url)
-    previous_transport = Application.get_env(:ash_enterprise, Transport)
-
-    Application.put_env(:ash_open_lineage, :http_base_url, "https://marquez.example.test")
-    Application.put_env(:ash_enterprise, Transport, poster: poster)
-
-    on_exit(fn ->
-      restore_env(:ash_open_lineage, :http_base_url, previous_url)
-      restore_env(:ash_enterprise, Transport, previous_transport)
-    end)
+    ScopedEnv.Test.put_env(:ash_open_lineage, :http_base_url, "https://marquez.example.test")
+    ScopedEnv.Test.put_env(:ash_enterprise, Transport, poster: poster)
   end
-
-  defp restore_env(app, key, nil), do: Application.delete_env(app, key)
-  defp restore_env(app, key, value), do: Application.put_env(app, key, value)
 
   defp counted_poster! do
     test_pid = self()
