@@ -715,7 +715,7 @@ jobs:
   # request is opened with this workflow's token, which starts no workflows, so
   # the job dispatches this workflow on the branch for its checks; the job fails
   # when it cannot open the pull request or dispatch the workflow. It reads the
-  # suite shards' flakes only: the durability tier's are reported below.
+  # suite shards' flakes only: the durability tier has no rerun, so no flakes.
   flaky-report:
     name: Report flaky tests
     needs: [test-shards]
@@ -731,29 +731,6 @@ jobs:
         with:
           artifacts: flaky-tests-test-shards-*
           dispatch-workflow: ci.yml
-
-  # The durability tier's flakes: issues only, from pushes to main (a comment
-  # on a pull request), never a quarantine entry. A durability run selects its
-  # tests with `include: [:durability]` (AshEnterprise.Durability), and ExUnit's
-  # include wins over the quarantine's exclusion, so a listed durability test
-  # would still run there; and the nightly, which runs the list without the
-  # durability switch, would run it on the sandbox. Its rerun absorbs the flake
-  # meanwhile, and each new one comments on the issue. Not a required check.
-  flaky-report-durability:
-    name: Report flaky durability tests
-    needs: [durability, durability-shards]
-    if: ${{ always() && (needs.durability.result != 'skipped' || needs.durability-shards.result != 'skipped') }}
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-      issues: write
-      pull-requests: write
-    steps:
-      - uses: lukegalea/ci-kit/flaky-report@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
-        with:
-          artifacts: flaky-tests-durability*
-          quarantine: "false"
 
   migrations-and-docs:
     name: Migrations, SQL lint and generated catalogs
@@ -901,15 +878,11 @@ jobs:
       - run: mix deps.get
       - run: mix deps.compile
 
-      # Flaky tests: as in test-shards, a red run is rerun whole with the same
-      # seed. `mix test.durability` drops the tier's database before it runs,
-      # so the rerun starts from a fresh one with no reset of its own. Its
-      # flakes get issues, not a quarantine (flaky-report-durability).
+      # No rerun: any failure here is red (docs/FLAKY-TESTS.md, "Scope"). A
+      # race this tier exists to catch fails only sometimes, so a rerun that
+      # passes proves nothing. A red run on main opens the main-red issue.
       - name: Durability tier
-        uses: lukegalea/ci-kit/flaky-rerun@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
-        with:
-          command: mix test.durability ${{ matrix.file }}
-          label: Durability tier (${{ matrix.file }})
+        run: mix test.durability ${{ matrix.file }}
 
   durability-shards:
     name: Durability shard ${{ matrix.partition }} of ${{ strategy.job-total }}
@@ -989,16 +962,11 @@ jobs:
           test "${#files[@]}" -gt 0
           echo "files=${files[*]}" >> "$GITHUB_OUTPUT"
 
-      # Flaky tests: as in the `durability` job above. Both runs' output goes
-      # to test.log, which the next step reads.
+      # No rerun, as in the `durability` job above: any failure is red.
       - name: Durability tier
-        uses: lukegalea/ci-kit/flaky-rerun@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         env:
           TEST_TIMINGS_OUT: ${{ runner.temp }}/ran/timings.json
-        with:
-          command: mix test.durability ${{ steps.files.outputs.files }}
-          log-file: ${{ runner.temp }}/test.log
-          label: Durability shard ${{ matrix.partition }}
+        run: mix test.durability ${{ steps.files.outputs.files }}
 
       - name: List the test files this shard ran
         run: elixir scripts/ci-shard.exs ran "$RUNNER_TEMP/ran/timings.json" > "$RUNNER_TEMP/ran/ran.txt"
@@ -1812,7 +1780,6 @@ jobs:
       - test-shards
       - tests
       - flaky-report
-      - flaky-report-durability
       - migrations-and-docs
       - durability
       - durability-shards
