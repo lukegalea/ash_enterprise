@@ -15,8 +15,7 @@ fixes it. A person decides.
    red without a rerun. The rerun costs one more shard run, on red shards only; the step summary says how long it
    took. Same seed is also same state: before the rerun the shard drops its database (`reset-command: mix
    ecto.drop --quiet --force-drop`), and the `test` alias creates and migrates it again, so the rerun does not see
-   rows the first run committed outside the sandbox. The durability tier reruns the same way; `mix
-   test.durability` drops its own database first.
+   rows the first run committed outside the sandbox. The durability tier is never rerun (see Scope).
 2. **Report.** Each flake gets a warning annotation and a line in the shard's step summary.
    - On a **pull request**, the `Report flaky tests` job keeps one comment on the pull request listing the flakes,
      and files nothing. A flake there may be a race the pull request itself adds; fix it there if so. Dependabot and
@@ -63,9 +62,10 @@ nights are not proof the cause is gone: find it in the failure first.
 - **Timings and the ran list.** Both come from the file `AshEnterprise.TestTimings` writes when a run ends
   (`TEST_TIMINGS_OUT`). The rerun runs the whole shard again and rewrites it, so after a rerun they are the
   rerun's. Neither decides the result.
-- **Scope.** The suite's shards (`Test shard n of N`) and the durability tier (`Durability tier (...)`,
-  `Durability shard n of N`) rerun; the integration job and the browser tests do not. The durability tier selects
-  its tests with `include: [:durability]` (`AshEnterprise.Durability`), and include wins over exclude, so the list
-  cannot take a durability test out of it. Its flakes are reported by their own job, `Report flaky durability
-  tests`: an issue per test from `main` (a comment on a pull request), and no quarantine entry. The rerun keeps
-  absorbing such a flake, and each new one comments on its issue, until it is fixed.
+- **Scope.** Only the suite's shards (`Test shard n of N`) rerun. The integration job, the browser tests and the
+  durability tier (`Durability tier (...)`, `Durability shard n of N`) do not: there any failure is red. The
+  durability tier tests races between connections, killed jobs and taken-over leases, so a test that fails only
+  sometimes is the race it exists to catch, and a rerun that passes proves nothing. It has no quarantine either: it
+  selects its tests with `include: [:durability]` (`AshEnterprise.Durability`), and include wins over exclude, so
+  the list could not take a durability test out of it. A red durability run on `main` opens or comments on the
+  `main-red` issue (`lukegalea/ci-kit/main-red-issue`) like any other red job.

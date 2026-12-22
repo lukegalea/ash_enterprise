@@ -51,10 +51,9 @@ defmodule AshEnterprise.CI.DurabilityTierInCiTest do
 
   test "the shards' job runs the files the script hands it, after checking the assignment",
        %{jobs: jobs} do
-    # A step's command is its `run`, or the `command` it hands flaky-rerun.
     commands =
       jobs["durability-shards"]["steps"]
-      |> Enum.map(&(&1["run"] || get_in(&1, ["with", "command"])))
+      |> Enum.map(& &1["run"])
       |> Enum.reject(&is_nil/1)
 
     check = Enum.find_index(commands, &(&1 =~ "ci-shard.exs durability check"))
@@ -66,13 +65,19 @@ defmodule AshEnterprise.CI.DurabilityTierInCiTest do
     assert Enum.at(commands, run) =~ "steps.files.outputs.files"
   end
 
-  test "a red durability run is rerun whole, same seed, through flaky-rerun", %{jobs: jobs} do
+  # A race this tier exists to catch fails only sometimes, so a rerun that passes proves
+  # nothing: any failure stays red, and nothing reports the tier's flakes.
+  test "a red durability run stays red: no step reruns it", %{jobs: jobs} do
     for job <- ["durability", "durability-shards"] do
-      step = Enum.find(jobs[job]["steps"], &(&1["name"] == "Durability tier"))
+      steps = jobs[job]["steps"]
+      step = Enum.find(steps, &(&1["name"] == "Durability tier"))
 
-      assert step["uses"] =~ ~r"^lukegalea/ci-kit/flaky-rerun@[0-9a-f]{40}$", job
-      assert step["with"]["command"] =~ "mix test.durability", job
+      assert step["run"] =~ ~r/^mix test\.durability /, job
+      refute step["continue-on-error"], job
+      refute Enum.any?(steps, &((&1["uses"] || "") =~ "flaky-rerun")), job
     end
+
+    refute Map.has_key?(jobs, "flaky-report-durability")
   end
 
   test "the required result of the suite waits for the tier's shards and fails with them",
