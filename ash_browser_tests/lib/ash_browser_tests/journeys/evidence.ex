@@ -9,9 +9,10 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
       * `tree/1`: the checkout the run ran from: the commit's full SHA, its
         git tree's SHA, and whether `git status` showed no change to a tracked
         or unignored file;
-      * `snapshot/2`: once a step's last entry is done, the page's path, the
-        accessibility snapshot of the step's surface region, and the A2UI data
-        model of its surface;
+      * `snapshot/3`: once a step's last entry is done, the page's path, the
+        accessibility snapshot of the step's surface region (after the page's
+        chrome, when the host declares it), and the A2UI data model of its
+        surface;
       * `region_text/3`: the accessibility snapshot of a figure's frame.
 
     ## The surface region
@@ -31,6 +32,22 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     shadow roots included, as the page rendered it in its locale. Masks are not
     applied: a mask keeps a raster stable, and the text is not compared byte for
     byte.
+
+    ## The page's chrome
+
+    A host's layout draws chrome around every surface: a top bar, a side nav.
+    It is outside the surface region, so a step's text would not hold it, and a
+    criterion about every label on the page could not read the top bar's. A host
+    that declares its chrome (`c:AshBrowserTests.Journeys.Host.chrome/0`, CSS
+    selectors) has each selector's accessibility text written first, in the
+    order it lists them, then the region's, as one text: in reading order, as a
+    top bar comes before the page it sits on. The measurement's `region` still
+    names the region (`"surface"` or `"page"`), and the region's text is
+    unchanged. A selector that matches nothing on the page is left out of that
+    step's text; one whose element sits inside the region is read once, in the
+    region, and one that holds the region is left out. A chrome text that
+    cannot be taken leaves the step's text unmeasured (`errored`), never the
+    region's alone read as if it were all.
 
     The snapshot writes an element's checked, disabled, expanded, level,
     pressed and selected states, never `aria-current`, the state a screen
@@ -117,6 +134,21 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     }
     """
 
+    # For each chrome selector, whether it matches an element on the page that
+    # neither sits inside the region `region` finds (read there already) nor
+    # holds it (which would read the region twice).
+    @chrome_present """
+    ({chrome, region}) => {
+      const inside = document.querySelector(region)
+      return chrome.map((selector) => {
+        const el = document.querySelector(selector)
+        if (el === null) return false
+        if (inside === null) return true
+        return !inside.contains(el) && !el.contains(inside)
+      })
+    }
+    """
+
     @doc "What a capturing run captures of each step (`AshJourneys.Manifest`'s `capture`)."
     @spec capture() :: [String.t()]
     def capture, do: AshJourneys.Manifest.capture_kinds()
@@ -158,15 +190,21 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     m, "data_model" => m}`. Waits for the page to settle first; a page that does
     not settle leaves the snapshot and the data model unmeasured, as does
     `{:error, detail}`, a surface whose A2UI manifest could not be built.
+
+    Options:
+
+      * `:chrome`: the CSS selectors of the page's chrome, whose text is
+        written before the region's (see "The page's chrome"). Default `[]`.
     """
-    @spec snapshot(struct(), String.t() | nil | {:error, String.t()}) ::
+    @spec snapshot(struct(), String.t() | nil | {:error, String.t()}, keyword()) ::
             %{String.t() => Measurement.t()}
-    def snapshot(conn, surface_id) do
+    def snapshot(conn, surface_id, opts \\ []) do
       frame_id = Settle.ids(conn).frame_id
+      chrome = Keyword.get(opts, :chrome, [])
 
       case settled(conn) do
         :ok ->
-          read(frame_id, surface_id)
+          read(frame_id, surface_id, chrome)
 
         {:error, detail} ->
           unsettled = Measurement.unmeasured("unsettled", detail)
@@ -195,12 +233,12 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
       error in ExUnit.AssertionError -> {:error, String.slice(error.message, 0, 500)}
     end
 
-    defp read(frame_id, {:error, detail}) do
+    defp read(frame_id, {:error, detail}, _chrome) do
       unknown = Measurement.unmeasured("errored", String.slice(detail, 0, 500))
       %{"url" => url(frame_id), "a11y" => unknown, "data_model" => unknown}
     end
 
-    defp read(frame_id, surface_id) do
+    defp read(frame_id, surface_id, chrome) do
       token = Integer.to_string(System.unique_integer([:positive]))
 
       case evaluate(frame_id, @locate, %{surface: surface_id, mark: @mark, token: token}) do
@@ -208,7 +246,7 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
           found = Map.new(found, fn {key, value} -> {to_string(key), value} end)
 
           try do
-            measure(frame_id, surface_id, token, found)
+            measure(frame_id, surface_id, token, found, chrome)
           after
             _ = evaluate(frame_id, @unmark, %{mark: @mark})
           end
@@ -218,18 +256,18 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
       end
     end
 
-    defp measure(frame_id, nil, _token, found) do
+    defp measure(frame_id, nil, _token, found, chrome) do
       selector = if found["main"], do: "main", else: "body"
 
       %{
         "url" => Measurement.url(found["href"]),
-        "a11y" => aria(frame_id, selector, "page"),
+        "a11y" => aria(frame_id, selector, "page", chrome),
         "data_model" =>
           Measurement.unmeasured("no_surface", "the surface has no A2UI UI, so no data model")
       }
     end
 
-    defp measure(frame_id, surface_id, token, %{"found" => 1} = found) do
+    defp measure(frame_id, surface_id, token, %{"found" => 1} = found, chrome) do
       data_model =
         if found["error"],
           do:
@@ -241,12 +279,12 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
 
       %{
         "url" => Measurement.url(found["href"]),
-        "a11y" => aria(frame_id, ~s([#{@mark}="#{token}"]), "surface"),
+        "a11y" => aria(frame_id, ~s([#{@mark}="#{token}"]), "surface", chrome),
         "data_model" => data_model
       }
     end
 
-    defp measure(_frame_id, surface_id, _token, found) do
+    defp measure(_frame_id, surface_id, _token, found, _chrome) do
       detail =
         if found["found"] == 0,
           do: "no <a2ui-surface> on the page is bound to surface #{inspect(surface_id)}",
@@ -289,11 +327,40 @@ if Code.ensure_loaded?(AshJourneys.Manifest.Measurement) do
     end
 
     # Playwright's ARIA snapshot (`Frame.ariaSnapshot`) of the first element
-    # `selector` matches, with `aria-current` added (the moduledoc).
-    defp aria(frame_id, selector, region) do
-      case aria_text(frame_id, selector) do
-        {:ok, text} -> Measurement.text(region, with_current(frame_id, text))
+    # `selector` matches, after the text of the page's chrome, with
+    # `aria-current` added (the moduledoc).
+    defp aria(frame_id, selector, region, chrome \\ []) do
+      with {:ok, before} <- chrome_text(frame_id, selector, chrome),
+           {:ok, text} <- aria_text(frame_id, selector) do
+        Measurement.text(region, with_current(frame_id, Enum.join(before ++ [text], "\n")))
+      else
         {:error, detail} -> Measurement.unmeasured("errored", detail)
+      end
+    end
+
+    # The text of each chrome selector that matches an element outside the
+    # region `selector` finds, in the order the host lists them.
+    defp chrome_text(_frame_id, _selector, []), do: {:ok, []}
+
+    defp chrome_text(frame_id, selector, chrome) do
+      case evaluate(frame_id, @chrome_present, %{chrome: chrome, region: selector}) do
+        {:ok, present} when is_list(present) ->
+          chrome
+          |> Enum.zip(present)
+          |> Enum.filter(fn {_chrome, present?} -> present? == true end)
+          |> Enum.reduce_while({:ok, []}, fn {chrome, _present?}, {:ok, acc} ->
+            case aria_text(frame_id, chrome) do
+              {:ok, text} -> {:cont, {:ok, [text | acc]}}
+              {:error, detail} -> {:halt, {:error, "the page's chrome: " <> detail}}
+            end
+          end)
+          |> case do
+            {:ok, texts} -> {:ok, Enum.reverse(texts)}
+            error -> error
+          end
+
+        other ->
+          {:error, "the page's chrome could not be found: #{inspect(other, limit: 5)}"}
       end
     end
 

@@ -63,6 +63,17 @@ defmodule AshBrowserTests.Journeys.Host do
   @callback mask(region :: atom()) :: String.t()
 
   @doc """
+  The CSS selectors of the page's chrome: what the layout draws around every
+  surface (a top bar, a side nav), outside the surface's own region. A run that
+  captures evidence reads each one's accessibility text, in this order, before
+  the step's surface region, so the step's recorded text holds the chrome too
+  (`AshBrowserTests.Journeys.Evidence.snapshot/3`). A plain CSS selector, not a
+  Playwright one; one that matches nothing on a page is left out there. Without
+  it, the text holds the surface region alone.
+  """
+  @callback chrome() :: [String.t()]
+
+  @doc """
   Asserts, for `expect audit: true`, the audit row one of the step's row actions
   or form submits wrote: by `acted.action` of `acted.resource`, about
   `acted.record` (the bound record the row action was performed on, or the
@@ -226,6 +237,7 @@ defmodule AshBrowserTests.Journeys.Host do
   @optional_callbacks app: 1,
                       url: 3,
                       mask: 1,
+                      chrome: 0,
                       assert_audit: 3,
                       created: 2,
                       visible_data: 1,
