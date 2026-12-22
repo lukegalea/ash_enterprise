@@ -59,7 +59,7 @@ defmodule AshEnterprise.Lineage.Transport do
 
     store(event, meta, context)
 
-    if post?(context) and Application.get_env(:ash_open_lineage, :http_base_url) do
+    if post?(context) and ScopedEnv.get_env(:ash_open_lineage, :http_base_url) do
       Task.Supervisor.start_child(AshEnterprise.TaskSupervisor, fn -> post(event) end)
     end
 
@@ -146,10 +146,11 @@ defmodule AshEnterprise.Lineage.Transport do
   end
 
   # The catalogue client. A test replaces it, by module or by function, to count what
-  # would have left.
+  # would have left (`ScopedEnv.Test.put_env/3`, for its own process tree: the post runs in
+  # a task whose `$callers` lead back to the sender).
   defp poster,
     do:
       :ash_enterprise
-      |> Application.get_env(__MODULE__, [])
+      |> ScopedEnv.get_env(__MODULE__, [])
       |> Keyword.get(:poster)
 end
