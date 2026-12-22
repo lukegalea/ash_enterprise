@@ -150,7 +150,7 @@ explain themselves from the master data statements and rule set; a steward reach
 authorize less than its source's. 0080 is `accepted (2026-12-06), built in part`: an execution context (`live`, `scenario`,
 `eval` or `shadow`) is stamped on audit writes and stated where live work starts, and a process task or a declared
 operation call reaches a provider only when it is live; a stub or a typed refusal answers otherwise. Its amendment lists
-what is open. 0079, 0081 and 0084 are `proposed (2026-11-19)` and none of them is built. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
+what is open. 0079, 0081 and 0084 are still `proposed (2026-11-19)`. 0081's generated view is in use all the same: `ash_ontology` renders `docs/ontology.json`, and CI checks it. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
 0078–0084 are one set for the ontology work: how a value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
 scenarios and the execution context every act carries (0080), the generated ontology view (0081, with an amendment to
 0034), an effect described as an edit set (0082), ontology façades over existing resources (0083), and
