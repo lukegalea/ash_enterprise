@@ -545,6 +545,11 @@ defmodule AshBrowserTests.Fixture.JourneyWidgetsLive do
   @impl true
   def render(%{evidence: true} = assigns) do
     ~H"""
+    <%!-- The page's chrome, outside the surface region: the host's `chrome/0`
+         names it, so a step's text reads it before the surface's. --%>
+    <header id="widgets-chrome">
+      <a href="/journey/widgets?evidence=1">Back to the start</a>
+    </header>
     <main>
       <a2ui-surface data-surface="widgets" data-model={Jason.encode!(model(@widgets, @huge))}>
         {widgets(assigns)}
