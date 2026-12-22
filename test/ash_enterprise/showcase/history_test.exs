@@ -11,10 +11,7 @@ defmodule AshEnterprise.Showcase.HistoryTest do
   the held path is the one under test; the process engine runs inline, as in every test.
   """
 
-  # Async in the :demo_tenant group: these files share the one demo tenant
-  # (`AshEnterprise.Platform.DemoTenant`, a fixed unique name), so they run one
-  # after another, and alongside every other async file.
-  use AshEnterprise.DataCase, async: true, group: :demo_tenant
+  use AshEnterprise.DataCase, async: false
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true

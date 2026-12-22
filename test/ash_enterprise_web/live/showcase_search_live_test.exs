@@ -8,10 +8,7 @@ defmodule AshEnterpriseWeb.ShowcaseSearchLiveTest do
   SYNTHETIC data only.
   """
 
-  # Async in the :demo_tenant group: these files share the one demo tenant
-  # (`AshEnterprise.Platform.DemoTenant`, a fixed unique name), so they run one
-  # after another, and alongside every other async file.
-  use AshEnterpriseWeb.ConnCase, async: true, group: :demo_tenant
+  use AshEnterpriseWeb.ConnCase, async: false
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true
