@@ -20,7 +20,7 @@
   "ash_credo": {:hex, :ash_credo, "0.20.0", "3391f6f6e0f57832591f4496eed0324e8ebcdbc51edf3ad0478ba7f08dd54032", [:mix], [{:credo, "~> 1.7", [hex: :credo, repo: "hexpm", optional: false]}, {:igniter, "~> 0.8", [hex: :igniter, repo: "hexpm", optional: true]}], "hexpm", "6d0f100c50f2d3d9ee6d03e291e0a7901ca21cc3cb9bbe15b2d9711cde107924"},
   "ash_decisions": {:git, "https://github.com/lukegalea/ash_decisions.git", "60a3c0d1ae00081be4487a863874cc6e924722fc", []},
   "ash_diagram": {:hex, :ash_diagram, "0.2.3", "b37f07ca640d0e979720ac9c7908dfc3224aa093a66a3f2b4e20dea3adfb05c8", [:mix], [{:ash, "~> 3.7", [hex: :ash, repo: "hexpm", optional: false]}, {:clarity, "~> 0.3", [hex: :clarity, repo: "hexpm", optional: true]}, {:crux, "~> 0.1", [hex: :crux, repo: "hexpm", optional: false]}, {:ex_cmd, "~> 0.16", [hex: :ex_cmd, repo: "hexpm", optional: true]}, {:req, "~> 0.5", [hex: :req, repo: "hexpm", optional: true]}], "hexpm", "761628bdb25c0669214d7933a375cf13d531abd00c61bb133affcd864516a3c7"},
-  "ash_discrete_business_events": {:git, "https://github.com/lukegalea/ash_discrete_business_events.git", "e753b5621cc12cebdc64b131c4a0595282e6e795", []},
+  "ash_discrete_business_events": {:git, "https://github.com/lukegalea/ash_discrete_business_events.git", "7190f12dd54eb9932601abb1338a0533a4975d2b", []},
   "ash_events": {:git, "https://github.com/lukegalea/ash_events.git", "763d042fcde7c9789b0b910e4741cab9667ed21b", [branch: "main-no-rollback"]},
   "ash_events_chain": {:git, "https://github.com/lukegalea/ash_events_chain.git", "8ec4b1d8f49c7a5e4e41aa1d3a632dfdc0e6a9cf", []},
   "ash_events_projections": {:git, "https://github.com/lukegalea/ash_events_projections.git", "61dc02c1c9615ca528e18d2a18c03027e639fec1", []},
