@@ -20,7 +20,8 @@ defmodule AshEnterprise.Mdm.BlockingTest do
     %{organization: org, user: admin} =
       Seeder.seed_tenant(
         name: "Mdm Blocking #{System.unique_integer([:positive])}",
-        unique_name: "mdm-blocking-#{System.unique_integer([:positive])}"
+        unique_name: "mdm-blocking-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{org: org.id, admin: admin}

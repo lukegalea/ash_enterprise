@@ -465,7 +465,8 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
          %{conn: conn} do
       greenfield =
         AshEnterprise.Platform.Seeder.seed_tenant(
-          unique_name: "greenfield-agent-#{System.unique_integer([:positive])}"
+          unique_name: "greenfield-agent-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
         )
 
       {:ok, token, _claims} = AshAuthentication.Jwt.token_for_user(greenfield.user)

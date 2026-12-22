@@ -28,7 +28,11 @@ defmodule AshEnterpriseWeb.QuestionProposalsLiveTest do
     n = System.unique_integer([:positive])
 
     %{organization: organization, user: admin} =
-      Seeder.seed_tenant(name: "Question proposals #{n}", unique_name: "question-proposals-#{n}")
+      Seeder.seed_tenant(
+        name: "Question proposals #{n}",
+        unique_name: "question-proposals-#{n}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
+      )
 
     %{
       conn: sign_in(conn, admin),

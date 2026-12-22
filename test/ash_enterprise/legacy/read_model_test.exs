@@ -119,7 +119,8 @@ defmodule AshEnterprise.Legacy.ReadModelTest do
       # it is that these rows are invisible from the other organization.
       greenfield =
         AshEnterprise.Platform.Seeder.seed_tenant(
-          unique_name: "greenfield-#{System.unique_integer([:positive])}"
+          unique_name: "greenfield-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
         )
 
       other_admin =

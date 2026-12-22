@@ -18,7 +18,8 @@ defmodule AshEnterprise.Mdm.MatchCandidateTest do
     %{organization: organization, user: admin} =
       Seeder.seed_tenant(
         name: "Cand #{System.unique_integer([:positive])}",
-        unique_name: "cand-#{System.unique_integer([:positive])}"
+        unique_name: "cand-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     {:ok, org: organization.id, admin: admin}

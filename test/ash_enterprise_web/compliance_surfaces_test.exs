@@ -25,7 +25,8 @@ defmodule AshEnterpriseWeb.ComplianceSurfacesTest do
   setup do
     seeded =
       AshEnterprise.Platform.Seeder.seed_tenant(
-        unique_name: "comp-a2ui-#{System.unique_integer([:positive])}"
+        unique_name: "comp-a2ui-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     admin =

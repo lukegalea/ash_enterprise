@@ -11,7 +11,7 @@ defmodule AshEnterprise.Observability.SecurityRulesTest do
   """
 
   # Not async: the metrics reporter is a named singleton.
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias AshEnterprise.Audit.{EventSource, OtlpExport}
 

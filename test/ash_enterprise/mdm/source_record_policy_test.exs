@@ -16,13 +16,15 @@ defmodule AshEnterprise.Mdm.SourceRecordPolicyTest do
     %{organization: a} =
       Seeder.seed_tenant(
         name: "Landing A #{System.unique_integer([:positive])}",
-        unique_name: "landing-a-#{System.unique_integer([:positive])}"
+        unique_name: "landing-a-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     %{organization: b, user: admin_b} =
       Seeder.seed_tenant(
         name: "Landing B #{System.unique_integer([:positive])}",
-        unique_name: "landing-b-#{System.unique_integer([:positive])}"
+        unique_name: "landing-b-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     # Tenant A lands a row with a payload that must never reach a person.

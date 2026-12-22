@@ -26,7 +26,8 @@ defmodule AshEnterprise.AI.RoleRequestTest do
   setup do
     seeded =
       AshEnterprise.Platform.Seeder.seed_tenant(
-        unique_name: "agent-#{System.unique_integer([:positive])}"
+        unique_name: "agent-#{System.unique_integer([:positive])}",
+        email: "admin-#{System.unique_integer([:positive])}@example.test"
       )
 
     tenant = seeded.organization.id

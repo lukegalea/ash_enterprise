@@ -263,7 +263,12 @@ defmodule AshEnterprise.Execution.InvocationTest do
     end
 
     test "a new tenant's Administrator holds the invocation privileges" do
-      seeded = Seeder.seed_tenant(unique_name: "exec-#{System.unique_integer([:positive])}")
+      seeded =
+        Seeder.seed_tenant(
+          unique_name: "exec-#{System.unique_integer([:positive])}",
+          email: "admin-#{System.unique_integer([:positive])}@example.test"
+        )
+
       name = inspect(Invocation)
 
       granted =
