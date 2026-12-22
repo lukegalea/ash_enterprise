@@ -11,7 +11,11 @@ defmodule AshEnterprise.Showcase.HistoryTest do
   the held path is the one under test; the process engine runs inline, as in every test.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :credentialing_demo group: these files populate the credentialing demo
+  # (`AshEnterprise.Credentialing.DemoData`, directly or through the demo tenant), whose
+  # people have fixed emails, so they run one after another, and alongside every other
+  # async file.
+  use AshEnterprise.DataCase, async: true, group: :credentialing_demo
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true
