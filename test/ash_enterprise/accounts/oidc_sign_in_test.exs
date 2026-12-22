@@ -13,7 +13,9 @@ defmodule AshEnterprise.Accounts.OidcSignInTest do
   Fault points are application environment: not async.
   """
 
-  use AshEnterprise.DataCase, async: true
+  # Serial: Faults.arm writes the node-global application environment, so a concurrent test's
+  # sign-in would take the armed :authentication_event_record fault (and its on_exit disarms it).
+  use AshEnterprise.DataCase, async: false
 
   require Ash.Query
 
