@@ -13,11 +13,10 @@ defmodule AshEnterpriseWeb.RecoveryLiveTest do
   completed effects are not reversed); and finds each act listed with who did it and why.
   """
 
-  # Async in the :credentialing_demo group: these files populate the credentialing demo
-  # (`AshEnterprise.Credentialing.DemoData`, directly or through the demo tenant), whose
-  # people have fixed emails, so they run one after another, and alongside every other
-  # async file.
-  use AshEnterpriseWeb.ConnCase, async: true, group: :credentialing_demo
+  # Serial: this file arms or disarms fault points (AshEnterprise.Faults), which live in the
+  # node-global application environment, so a concurrent async test would take an armed
+  # fault. It also populates the credentialing demo, whose people have fixed emails.
+  use AshEnterpriseWeb.ConnCase, async: false
 
   # The clinic's demo data ingests its licence documents into the evidence store, and
   # seeding it takes most of a minute.
