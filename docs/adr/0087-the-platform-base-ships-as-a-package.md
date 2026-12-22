@@ -1,6 +1,7 @@
 # ADR 0087 — The platform base ships as a package
 
-- **Status:** accepted, not built (2026-12-03)
+- **Status:** accepted (2026-12-03); package built, and this repository's platform base is declared on it (verified
+  2026-12-22)
 - **Date:** 2026-12-03
 - **Related:** [ADR 0003](0003-attribute-multitenancy.md) (tenancy and the business-unit hierarchy),
   [ADR 0043](0043-automation-authority-is-a-grant.md) (automation authority is a grant),

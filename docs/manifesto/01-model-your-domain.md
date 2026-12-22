@@ -21,6 +21,47 @@ The ratio of consequences to facts is what determines whether this pays off. In 
 one, and declarative machinery is pure overhead. In enterprise software it is large — and it is largest for exactly the
 concerns listed in [the index](00-index.md): ownership, hierarchy, audit, lifecycle, tenancy, exposure.
 
+## One fact, one owner
+
+The narrow claim has a rule inside it: **each fact is stated once, by whoever owns it. Everything else is derived from
+that statement, or links to it.**
+
+It covers more than code. A package's purpose, a decision's status, a screenshot and the meaning of "customer" are all
+facts, and each one drifts the moment it is typed in a second place. So:
+
+- **Derive it** when a machine can: the migration, the API contract, the domain map's tables, a status in a README.
+- **Check the derived copy.** A generated file that is committed has a `--check` in CI, because a derived artifact that
+  can drift from its source will.
+- **Link to it** when it is prose. One page explains an idea in full; the others give it a sentence.
+
+This is also what makes the rest of the argument safe. Zero, one, many
+([ADR 0070](../adr/0070-upstream-first-placement.md)) is this rule applied to code: the second copy is the signal to
+lower the foundation. And an agent that reads the declaration reads what the application runs, not somebody's summary
+of it.
+
+One owner does not mean one database. A legacy system can own a fact for years while the new application reads it. What
+it rules out is two systems that both believe they own it.
+
+## Name the contexts first
+
+A model is only shared if the words are. "Account" means a login to the security team, a customer to sales and a ledger
+line to finance. One `Account` resource that tries to be all three serves none of them.
+
+Domain-driven design has the tools for this, and this repository uses them by name:
+
+- A **bounded context** is where one set of words has one meaning. Each context here is an Ash domain, a package seam or
+  a substrate, with a one-sentence mission.
+- Its **ubiquitous language** is the handful of terms people, code, processes and agents all use for the same thing.
+- A **context map** says how contexts relate: who conforms to whom, and where a translation happens.
+
+[The domain map](../DOMAIN-MAP.md) is that map, and it is the front door to this repository. It obeys the rule above. The
+missions, terms and edges are written once, in `docs/domain-map.json`, because no tool can know them. The resources,
+relationships and decision statuses are read from the code and the records. CI fails when a domain has no context
+([ADR 0085](../adr/0085-the-domain-map-is-generated.md)).
+
+Start here in an existing enterprise too. Before anything is migrated or automated, the map of who owns which fact, and
+what each group calls it, is the cheapest useful thing you can make ([thesis 9](09-automation-and-missions.md)).
+
 ## What Ash actually derives
 
 An Ash resource is not an ORM model with annotations. It is a description complete enough that the following are

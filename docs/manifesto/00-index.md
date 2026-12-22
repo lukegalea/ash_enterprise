@@ -38,7 +38,7 @@ are all *derived* rather than written.
 The claim this repository tests is that the derivation covers enough ground to be decisive at enterprise scale, and
 that where it does not, the gaps are nameable and small.
 
-## The eight theses
+## The nine theses
 
 | # | Thesis | In one line |
 |---|---|---|
@@ -49,7 +49,8 @@ that where it does not, the gaps are nameable and small.
 | [5](05-agents-are-users.md) | **Agents are users** | The LLM gets the same action layer and the same policies as the web UI. Not a parallel path with parallel bugs. |
 | [6](06-reversibility.md) | **Reversibility** | Every alpha, unpublished, or commercial dependency is isolated behind a named seam, with the exit documented. |
 | [7](07-what-we-do-not-have.md) | **What we do not have** | The honest list. A reference architecture that hides its gaps is marketing, not engineering. |
-| [8](08-models-observe-declarations-decide.md) | **Models observe; induction proposes; declarations decide** | A probabilistic model produces observations; a bounded search over recorded evidence proposes candidate declarations inside a closed IR, ranked, with an honest out-of-model share; only actions, policies, decision tables and rules turn them into anything with authority, and a person activates. *Accepted; the System One path and Gate 0 are built, induction proposed (2026-12-08).* |
+| [8](08-models-observe-declarations-decide.md) | **Models observe; induction proposes; declarations decide** | A probabilistic model produces observations; a bounded search over recorded evidence proposes candidate declarations inside a closed IR, ranked, with an honest out-of-model share; only actions, policies, decision tables and rules turn them into anything with authority, and a person activates. |
+| [9](09-automation-and-missions.md) | **Automate the known path; give the unknown one a mission** | A process walks a path you declared. A mission holds an agent to a goal, a scope, a budget and a done-check. Both act through the same governed actions, and repeated missions become processes. |
 
 ## What this repository is
 
@@ -58,8 +59,8 @@ A **base template**. It is meant to be cloned and grown, not depended upon. It s
 - A reproducible development environment (`devenv.nix`) — Postgres with pgvector, the pinned BEAM toolchain, one command.
 - A **platform layer**: one base resource carrying the cross-cutting concerns, and the policy checks that implement a
   full hierarchical access-control model.
-- Four working domains covering identity, access control, audit, and reference data — derived from a published
-  enterprise schema rather than invented.
+- Working domains, each a bounded context on [the domain map](../DOMAIN-MAP.md). The core ones are derived from a
+  published enterprise schema rather than invented.
 - A repeatable, documented **process** for adopting the next slice of that schema when a new problem domain arrives.
 - Admin UI, an agent console, API surfaces, and diagram-driven introspection — all derived from the same resources.
 - The tooling that lets an AI coding agent work on it accurately: dependency-derived usage rules, MCP servers, and
@@ -77,8 +78,10 @@ here is overhead.
 ## How to read this
 
 Read thesis 1 and 3 first — they carry the weight. Thesis 4 is the mechanism that makes 1 and 3 practical. Theses 2, 5
-and 6 are consequences. Thesis 7 is the one to read before making a commitment. Thesis 8 is the newest and the least
-evidenced: it applies 1 and 3 to probabilistic models before any are wired in.
+and 6 are consequences. Thesis 7 is the one to read before making a commitment. Thesis 8 applies 1 and 3 to
+probabilistic models. Thesis 9 says when to declare a workflow and when to hand an agent a mission.
+
+To see what the system is before reading why, start with [the domain map](../DOMAIN-MAP.md).
 
 The manifesto argues the position. Five documents outside this directory record what came of it, and reading only the
 theses gives you the argument without the score.

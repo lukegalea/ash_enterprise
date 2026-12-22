@@ -36,7 +36,7 @@ true:
   credentials.
 - **48 ADRs**, 0001 to 0048. The status split is in
   [`adr/README.md`](adr/README.md) rather than here.
-- **Eight theses** in [`manifesto/`](manifesto/00-index.md).
+- **Nine theses** in [`manifesto/`](manifesto/00-index.md).
 - **Ash comes from hex.** The earlier pin to a fork of Ash is gone, and so is
   the config flag it existed for.
 - **Every first-party package is a public GitHub dependency** tracking its own
@@ -217,7 +217,7 @@ These are the ones that cost real time and are not written in any upstream doc.
 
 ## 4. Architecture, in one screen
 
-The argument is `docs/manifesto/` (eight theses); the decisions are `docs/adr/`,
+The argument is `docs/manifesto/` (nine theses); the decisions are `docs/adr/`,
 whose README carries the index and what each status means. In short: a record
 marked `accepted` describes code that exists, `accepted, not built` is a decision
 taken with no code yet, and `proposed` is neither. Records 0009 onward carry one

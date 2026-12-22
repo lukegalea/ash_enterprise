@@ -187,14 +187,14 @@ Two statements above no longer match the code, checked against `main` on 2026-10
 
 The steps' substance is right where a proposal is used: the person sees the concrete mutation, and it runs through the
 policies with the person as the actor. None of the others binds an approval to a digest of what was approved.
-[ADR 0055](../adr/0055-consequential-acts-are-governed-invocations.md) (accepted, not built) replaces them with one
+[ADR 0055](../adr/0055-consequential-acts-are-governed-invocations.md) replaces them with one
 governed invocation whose approval is an ash_bpmn `HumanTask` and is bound to the exact request.
 
 **The runtime is not in `lib/ash_enterprise/ai/`.** That directory holds the console's interpreter, proposals, model
 resolution and the per-call `ModelCall` record. The assistant's loop is `lib/ash_enterprise/assistant/runner.ex`, tools
 are declared on the domains (`lib/ash_enterprise/assistant.ex`, `accounts.ex`, `security.ex`, `agents.ex`,
 `legacy_agent.ex`), and the coding-agent bridge is `lib/ash_enterprise/agents/`. The durable runtime that
-[ADR 0056](../adr/0056-the-ash-agent-package.md) describes is a separate package, not yet built.
+[ADR 0056](../adr/0056-the-ash-agent-package.md) describes is a separate package, `ash_agent`, which this application uses for its agent runs and missions.
 
 ## Further reading
 

@@ -1,7 +1,7 @@
 # The domain map
 
 This is the map of the platform's bounded contexts: which capability each owns, what language it
-speaks, and how it relates to the others. Regenerate it with `mix ash_enterprise.domain_map`
+speaks, and how it relates to the others. Regenerate it with `mix ash_agent.domain_map`
 (`--check` in CI); the editorial content — missions, terms, edges, package roles — lives in
 [`domain-map.json`](domain-map.json), edited there and never in the generated regions.
 
@@ -190,7 +190,7 @@ flowchart LR
 
 <!-- domain-map:context:platform:start -->
 
-Plane: **Platform** · Packages: `ash_platform`, `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md) (accepted), [ADR 87](adr/0087-the-platform-base-ships-as-a-package.md) (accepted, not built)
+Plane: **Platform** · Packages: `ash_platform`, `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md) (accepted), [ADR 87](adr/0087-the-platform-base-ships-as-a-package.md) (accepted)
 
 The base resource and its inherited concerns; the cross-substrate battery proving the seams.
 
@@ -367,7 +367,7 @@ Crypto-shredding and retention: the right to be forgotten over an append-only le
 
 <!-- domain-map:context:standards:start -->
 
-Plane: **Platform** · Packages: `ash_agent_tools` · ADRs: [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built)
+Plane: **Platform** · Packages: `ash_agent_tools` · ADRs: [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted)
 
 The advisory standards review over this repository's own code; never fails a build.
 
@@ -752,7 +752,7 @@ Bulk export out: a tenant's data as CSV, under the same policies as every other 
 
 <!-- domain-map:context:system-one:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence`, `ash_provenance` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md) (accepted, not built), [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built), [ADR 40](adr/0040-record-dont-recompute.md) (accepted, not built), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) (accepted, not built), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md) (accepted, not built), [ADR 47](adr/0047-learning-produces-proposals.md) (accepted, not built), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md) (accepted), [ADR 53](adr/0053-subject-state-digest-third-axis.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence`, `ash_provenance` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md) (accepted), [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted), [ADR 40](adr/0040-record-dont-recompute.md) (accepted), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) (accepted), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md) (accepted), [ADR 47](adr/0047-learning-produces-proposals.md) (accepted), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md) (accepted), [ADR 53](adr/0053-subject-state-digest-third-axis.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted)
 
 Declared questions, the append-only judgment ledger, banding, admitted facts, human verdicts; evidence adjudication as assertions.
 
@@ -837,7 +837,7 @@ The credentialing vertical slice composing evidence, judgment and process end to
 
 <!-- domain-map:context:licences:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Licences` · ADRs: [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Licences` · ADRs: [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted)
 
 Dependency licence adjudication; judgments declared on dependency resources.
 
@@ -944,7 +944,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 
 <!-- domain-map:context:decisions:start -->
 
-Plane: **Deterministic authority** · Domain: `AshEnterprise.Decisions` · Packages: `ash_decisions`, `boxic_dmn`, `boxic_feel` · ADRs: [ADR 27](adr/0027-feel-is-the-expression-language.md) (accepted), [ADR 28](adr/0028-decisions-are-dmn.md) (accepted), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built)
+Plane: **Deterministic authority** · Domain: `AshEnterprise.Decisions` · Packages: `ash_decisions`, `boxic_dmn`, `boxic_feel` · ADRs: [ADR 27](adr/0027-feel-is-the-expression-language.md) (accepted), [ADR 28](adr/0028-decisions-are-dmn.md) (accepted), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted)
 
 DMN decisions as versioned resources over a native expression engine; band tables live here.
 
@@ -1802,14 +1802,14 @@ table the day one does.
 ## Staying current
 
 The map is generated, not maintained by hand. `docs/domain-map.json` is the editorial source; every
-region between the `domain-map:*` markers above is rewritten by `mix ash_enterprise.domain_map`
+region between the `domain-map:*` markers above is rewritten by `mix ash_agent.domain_map`
 from that file plus what the registered domains declare about themselves — resources, relationships
 and counts, introspected at compile time. CI runs `--check` and fails when any region is stale,
 next to the roadmap check, for the same reason: a derived artifact that can drift from its source
 will.
 
 Two completeness rules are enforced, in the generator and in
-`test/mix/tasks/ash_enterprise_domain_map_test.exs`: every registered domain must have a context
+the `domain-map` step in `scripts/pre-ci`: every registered domain must have a context
 here, and every first-party lock entry must be claimed by a substrate or a context. A context added
 to the JSON without its section fails the same way. `/clarity` — a dev-only companion — is the
 interactive deep-dive over the same declarations when a table row is not enough.

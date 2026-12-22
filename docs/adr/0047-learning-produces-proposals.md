@@ -1,6 +1,8 @@
 # ADR 0047 — Learning produces proposals
 
-- **Status:** accepted, not built (2026-09-28)
+- **Status:** accepted (2026-09-28); person-confirmed proposal records built, and the statistical learner is built
+  since 2026-11-19 (`AshMdm.Tuning` + `AshMdm.Learning`, Gate 0 split discipline per
+  [0096](0096-symbolic-induction-produces-proposals.md)); search learners tracked under 0096 (verified 2026-12-08)
 - **Date:** 2026-09-28
 - **Amended 2026-09-28 (operator answers):** the activating human is the author of record, which is what satisfies
   ADR 0028's business-authored requirement; reflection and teacher models are in-zone profiles only

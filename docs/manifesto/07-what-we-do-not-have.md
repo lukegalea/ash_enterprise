@@ -232,8 +232,9 @@ might not meet.
 **→ Roadmap:** [ADR 0024 — retention: partition for age, crypto-shred for erasure](../adr/0024-audit-retention-and-erasure.md).
 Accepted 2026-10-12. Its erasure half is built and in use. Content that arrives through an external connection is sealed
 under that connection's key, and destroying the key makes the content unreadable, including in the audit log, with the
-chain intact (`AshEnterprise.Erasure`, [runbook](../runbooks/crypto-shredding.md)). Per-person erasure, purge
-schedules and partitioning are still not built. It is the hardest decision in the set and the least reversible — encryption is one-way for anyone
+chain intact (`AshEnterprise.Erasure`, [runbook](../runbooks/crypto-shredding.md)). Audit rows older than 90 days
+move to an archive table, an optional purge deletes from there (off by default), and one person's data can be erased by
+their address. Monthly partitions and erasure that reaches the core user and organization records are still not built. It is the hardest decision in the set and the least reversible — encryption is one-way for anyone
 whose key has already been destroyed — which is the argument for designing it before it is urgent rather than during an
 incident.
 
@@ -281,9 +282,9 @@ nothing for the document half.
 
 *Updated 2026-11-21.* ADR 0014 is still `proposed`. The document half is decided in
 [ADR 0067](../adr/0067-a-document-is-a-pure-function-of-recorded-inputs.md) (accepted 2026-11-10): a document is a pure
-function of recorded inputs, rendered by Typst, with a public rendering package, `lukegalea/ash_paper`. That package
-is not a dependency of this application and nothing here renders a PDF yet, so **pixel-controlled PDF generation is
-decided and not wired in.**
+function of recorded inputs, rendered by Typst, with a public rendering package, `lukegalea/ash_paper`. *Updated 2026-12-22.* The
+package is now a dependency and renders one document here, a credential status letter
+(`AshEnterprise.Documents.PaperRun`). **PDF generation is wired in for that one document;** the others are still to do.
 
 ## 9. OpenTelemetry depth
 
@@ -294,14 +295,10 @@ polished, and is the integration the Ash docs actually endorse, at the cost of v
 That version has not moved: **0.1.3, published 2025-07-11**, thirteen months stale as of 2026-08-18. The repository is
 not dead — the last several commits are dependency bumps, with no feature work since.
 
-Two things are true of *this repository* specifically, verified 2026-08-18. `OpentelemetryPhoenix.setup/1` and
-`OpentelemetryEcto.setup/1` are **never called** anywhere in `lib/` or `config/`, so those two declared dependencies
-emit nothing and the only spans produced are Ash's. And `config/config.exs` says the OTLP endpoint is set in
-`config/runtime.exs`, which contains **no OpenTelemetry configuration at all**. Instrumentation here is declared, not
-wired.
+*Updated 2026-12-22.* In this repository the instrumentation is wired: the Phoenix and Ecto handlers are set up when the
+application starts, and `config/runtime.exs` configures the exporter. Until late 2026 both were declared and never called.
 
-**→ Named, not closed.** [ADR 0018 — Grafana LGTM as the observability backend](../adr/0018-grafana-lgtm-observability-backend.md)
-picks a destination. This entry is about the bridge, and a destination does not thicken a bridge — the record says so
+**→ Named, not closed.** [ADR 0065](../adr/0065-signoz-and-glitchtip-observability-backends.md) picks a destination, in place of ADR 0018. This entry is about the bridge, and a destination does not thicken a bridge — the record says so
 itself.
 
 ## 10. No canonical deployment guide
