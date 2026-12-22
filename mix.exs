@@ -598,7 +598,9 @@ defmodule AshEnterprise.MixProject do
       # Configuration reads a test can override for its own process tree, so a
       # test that switches a setting can run async (`ScopedEnv.get_env/3` in lib,
       # `ScopedEnv.Test.put_env/3` in the test). Pinned by tag until a Hex release.
-      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.1.0"},
+      # `override: true`: the ash_* commits locked here still declare tag v0.1.0; v0.2.0 only
+      # adds ScopedEnv.Guard.Case. Drop it when their pins reach a main that declares v0.2.0.
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.2.0", override: true},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced. The
       # sibling package, by path as the telemetry one is — this repository is
