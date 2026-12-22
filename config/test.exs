@@ -78,8 +78,9 @@ config :ash_enterprise, :display_time_zone, "Etc/UTC"
 config :ash_enterprise, AshEnterprise.BusinessEvents, emit?: false, region: :test
 
 # The lineage store keeps nothing in tests by default: most tests write rows
-# and none of them is about lineage. The lineage tests are `async: false` and
-# switch it to `:inline`, which writes inside their own sandbox transaction.
+# and none of them is about lineage. The lineage tests switch it to `:inline` for
+# their own process tree (`LineageFixtures.inline_store!/0`, through ScopedEnv),
+# which writes inside their own sandbox transaction.
 config :ash_enterprise, AshEnterprise.Lineage.Store, mode: :off
 config :ash, policies: [show_policy_breakdowns?: true], disable_async?: true
 

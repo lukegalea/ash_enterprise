@@ -6,7 +6,6 @@ test/ash_agent_spike/s3_internal_effect_transaction_test.exs
 test/ash_agent_spike/s7_tool_call_ids_test.exs
 test/ash_agent_spike/s9_package_fragment_test.exs
 test/ash_enterprise/acceptance/certify_test.exs
-test/ash_enterprise/acceptance/plan_test.exs
 test/ash_enterprise/accounts/api_key_test.exs
 test/ash_enterprise/accounts/offboarding_test.exs
 test/ash_enterprise/accounts/team_restore_test.exs
@@ -161,7 +160,6 @@ test/ash_enterprise/integration/outbound/outbound_webhook_test.exs
 test/ash_enterprise/integration/projection_guards_test.exs
 test/ash_enterprise/integration/slack_sync_test.exs
 test/ash_enterprise/integration/tenant_isolation_test.exs
-test/ash_enterprise/journeys/audience_test.exs
 test/ash_enterprise/journeys/control_reference_test.exs
 test/ash_enterprise/journeys/evidence_sink_test.exs
 test/ash_enterprise/journeys/figure_store_test.exs
@@ -171,7 +169,6 @@ test/ash_enterprise/ledger/user_drain_notification_test.exs
 test/ash_enterprise/legacy/read_model_test.exs
 test/ash_enterprise/legacy/reconcile_worker_test.exs
 test/ash_enterprise/licences/rungs_test.exs
-test/ash_enterprise/lineage_test.exs
 test/ash_enterprise/mdm/audit_test.exs
 test/ash_enterprise/mdm/batch_test.exs
 test/ash_enterprise/mdm/bulk_import_test.exs
@@ -195,7 +192,6 @@ test/ash_enterprise/observability/security_rules_test.exs
 test/ash_enterprise/ontology/model_map_gate_test.exs
 test/ash_enterprise/planning/candidate_apply_test.exs
 test/ash_enterprise/planning/candidate_execution_context_test.exs
-test/ash_enterprise/planning/check_pipeline_test.exs
 test/ash_enterprise/planning/demo_data_test.exs
 test/ash_enterprise/planning/fork_solve_test.exs
 test/ash_enterprise/planning/integration/solverl_adapter_test.exs
@@ -323,7 +319,6 @@ test/ash_enterprise_web/live/find_by_reference_test.exs
 test/ash_enterprise_web/live/how_do_i_test.exs
 test/ash_enterprise_web/live/import_live_test.exs
 test/ash_enterprise_web/live/launcher_live_test.exs
-test/ash_enterprise_web/live/lineage_live_test.exs
 test/ash_enterprise_web/live/missions_live_test.exs
 test/ash_enterprise_web/live/model_profiles_live_test.exs
 test/ash_enterprise_web/live/organization_refresh_test.exs

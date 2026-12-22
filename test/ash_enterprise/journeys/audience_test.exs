@@ -6,12 +6,12 @@ defmodule AshEnterprise.Journeys.AudienceTest do
   surfaces its main persona acts on, for the personas the journeys' world seeds.
 
   The tests configure `AshEnterprise.Test.ReadingJourneys` beside the application's
-  journeys, so the suite is not async.
+  journeys, for their own process tree (`ScopedEnv.Test`).
 
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
 
@@ -35,17 +35,7 @@ defmodule AshEnterprise.Journeys.AudienceTest do
     }
   end
 
-  defp configure_journeys!(modules) do
-    previous = Application.fetch_env(:ash_journeys, :journeys)
-    Application.put_env(:ash_journeys, :journeys, modules)
-
-    on_exit(fn ->
-      case previous do
-        {:ok, value} -> Application.put_env(:ash_journeys, :journeys, value)
-        :error -> Application.delete_env(:ash_journeys, :journeys)
-      end
-    end)
-  end
+  defp configure_journeys!(modules), do: ScopedEnv.Test.put_env(:ash_journeys, :journeys, modules)
 
   describe "a main persona that acts on no surface" do
     setup do
