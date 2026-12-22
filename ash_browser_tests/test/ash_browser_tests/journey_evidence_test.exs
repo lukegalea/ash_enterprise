@@ -153,6 +153,13 @@ defmodule AshBrowserTests.JourneyEvidenceTest do
       assert text =~ ~s(link "All widgets" [current=page])
       assert text =~ ~s(link "3 Active" [current])
       refute text =~ ~s(link "Active widgets" [current)
+      # The page's chrome the host declares, outside the surface region, read
+      # first and once; the selector no page draws is left out.
+      [chrome, rest] = String.split(text, "Back to the start", parts: 2)
+      assert chrome =~ "link"
+      refute chrome =~ "Sprocket"
+      assert rest =~ "Sprocket"
+      refute rest =~ "Back to the start"
       assert %{"status" => "measured", "surface_id" => "widgets", "value" => value} = model
       assert value["api_token"] == "[redacted]"
       assert value["note"] == "billing key [redacted]"
@@ -168,6 +175,7 @@ defmodule AshBrowserTests.JourneyEvidenceTest do
       # A surface with no A2UI UI: the page's text, and no data model.
       looks = step(manifest, "viewer_looks")
       assert looks.snapshot["a11y"]["region"] == "page"
+      refute looks.snapshot["a11y"]["text"] =~ "Back to the start"
       assert looks.snapshot["data_model"]["status"] == "unmeasured"
       assert looks.snapshot["data_model"]["reason"] == "no_surface"
       assert looks.audit == []
