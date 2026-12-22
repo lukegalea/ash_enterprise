@@ -471,7 +471,11 @@ Each step that ran gets:
   ARIA snapshot Playwright takes: roles, names and visible text in reading order, as the
   locale rendered them) of the step's surface region, and the A2UI data model of its
   surface. The region is the `<a2ui-surface>` element bound to the surface's
-  `surface_id`, or the page's `main` (else `body`) for a surface with no A2UI UI.
+  `surface_id`, or the page's `main` (else `body`) for a surface with no A2UI UI. A
+  host whose layout draws chrome around every surface (a top bar, a side nav) names it
+  with `c:AshBrowserTests.Journeys.Host.chrome/0`, CSS selectors: each one's text is
+  written first, in that order, then the region's, so a criterion about every label on
+  the page reads the chrome's too. A selector that matches nothing on a page is left out.
 
 Each figure gets `a11y`, the accessibility snapshot of its frame. A value that cannot be
 taken (the page did not settle, the surface is not on the page or is bound twice, the

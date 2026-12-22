@@ -121,6 +121,10 @@ defmodule AshBrowserTests.Fixture.JourneyHost do
   @impl true
   def mask(:as_of), do: "#as-of"
 
+  # The widgets page's chrome, and one no page draws (left out of every step).
+  @impl true
+  def chrome, do: ["#widgets-chrome", "#no-such-chrome"]
+
   # The fixture has no audit table: the test is told what the runner asked
   # about, and checks it is what the step traced and did. A test tagged
   # `audit_rows: true` is answered with the row the action changed, standing in

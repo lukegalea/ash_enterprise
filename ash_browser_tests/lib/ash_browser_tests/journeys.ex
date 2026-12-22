@@ -178,8 +178,9 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         for each row action and submit it proved (empty when the step expects no
         audit row);
       * `snapshot`: once the step is done, the page's path, the accessibility
-        snapshot of the step's surface region and the A2UI data model of its
-        surface (`AshBrowserTests.Journeys.Evidence.snapshot/2`);
+        snapshot of the step's surface region (after the page's chrome, when the
+        host declares it: `c:AshBrowserTests.Journeys.Host.chrome/0`) and the
+        A2UI data model of its surface (`AshBrowserTests.Journeys.Evidence.snapshot/3`);
 
     and each figure its `a11y`, the accessibility snapshot of its frame. A value
     the runner cannot take is recorded as unmeasured, with the reason, and never
@@ -2991,8 +2992,34 @@ if Code.ensure_loaded?(AshJourneys.Info) do
         expectations: Enum.sort_by(acc.expectations ++ not_run, & &1["node"]),
         audit:
           Enum.map(acc.audits, fn {acted, answer} -> Evidence.audit_entry(acted, answer) end),
-        snapshot: Evidence.snapshot(conn(acc), a2ui_surface_id(acc.run, acc.app, acc.on))
+        snapshot:
+          Evidence.snapshot(conn(acc), a2ui_surface_id(acc.run, acc.app, acc.on),
+            chrome: chrome!(acc.run.host)
+          )
       }
+    end
+
+    # The selectors of the page's chrome the host declares, read before the
+    # step's surface region (`c:AshBrowserTests.Journeys.Host.chrome/0`).
+    defp chrome!(host) do
+      if Callbacks.defines?(host, :chrome, 0) do
+        case host.chrome() do
+          selectors when is_list(selectors) ->
+            if Enum.all?(selectors, &(is_binary(&1) and &1 != "")),
+              do: selectors,
+              else: chrome_error!(host, selectors)
+
+          other ->
+            chrome_error!(host, other)
+        end
+      else
+        []
+      end
+    end
+
+    defp chrome_error!(host, answer) do
+      raise ArgumentError,
+            "#{inspect(host)}.chrome/0 answers a list of CSS selectors, got #{inspect(answer)}"
     end
 
     # The A2UI surface id of `surface`, `nil` for a surface with no A2UI UI.
