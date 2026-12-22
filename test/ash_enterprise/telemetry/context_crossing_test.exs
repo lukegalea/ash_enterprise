@@ -11,7 +11,10 @@ defmodule AshEnterprise.Telemetry.ContextCrossingTest do
   The spans are read back from the trace sink, which the suite's pipeline feeds synchronously.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: true
+  # Serial: it clears and reads the node-global trace sink (`TraceSink.clear/0`,
+  # `TraceSink.last/1`), so another test's traces with the same span names (a drained
+  # ledger job, a query) would be found in place of its own, and its clear wipes theirs.
+  use AshEnterpriseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 

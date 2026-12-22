@@ -14,6 +14,12 @@ else
   ExUnit.start()
 end
 
+# A LiveView's patch or a process's reply reaches the test as a message, and with async files
+# sharing the cores it can take longer than ExUnit's default 100 ms to arrive. Waiting up to a
+# second changes no outcome: `assert_receive`/`assert_patch` still fail if it never comes, and
+# `refute_receive` keeps its own timeout.
+ExUnit.configure(assert_receive_timeout: 1_000)
+
 # `AshEnterprise.TestTimings` records the files a run ran and their seconds, for CI's balanced
 # shards (scripts/ci-shard.exs). Only when TEST_TIMINGS_OUT names the file to write.
 if System.get_env("TEST_TIMINGS_OUT") do

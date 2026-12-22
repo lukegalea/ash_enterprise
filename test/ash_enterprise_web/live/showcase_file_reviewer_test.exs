@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.ShowcaseFileReviewerTest do
   model and no key.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: true
+  use AshEnterpriseWeb.ConnCase, async: false
   use Oban.Testing, repo: AshEnterprise.Repo
 
   # The clinic's demo data ingests its licence documents into the evidence store.

@@ -5,7 +5,7 @@ defmodule AshEnterprise.Mdm.StewardReviewBaselineTest do
   populating the demo must not stack up identical baseline versions.
   """
 
-  use AshEnterprise.DataCase, async: true
+  use AshEnterprise.DataCase, async: false
 
   require Ash.Query
 

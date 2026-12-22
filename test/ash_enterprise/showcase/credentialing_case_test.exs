@@ -14,7 +14,7 @@ defmodule AshEnterprise.Showcase.CredentialingCaseTest do
   only.
   """
 
-  use AshEnterprise.DataCase, async: true
+  use AshEnterprise.DataCase, async: false
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true
