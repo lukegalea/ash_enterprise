@@ -326,8 +326,10 @@ config :ash_enterprise, AshEnterprise.Showcase, fault_controls?: true
 # Each test's audit-chain lock is its own (`AshEvents.Chain.LockKeyGenerator`, "Tests in a
 # database sandbox"). A sandboxed test holds the lock it takes until it ends, and every tenant a
 # test seeds writes to the one chain with no tenant, so without this async tests wait on each
-# other, one at a time. The durability tier commits for real and turns it off below.
-config :ash_events_chain, scope_locks_to_test_case?: true
+# other, one at a time. The durability tier commits for real and turns it off below. The
+# browser tier keeps the shared lock too: its trace assertions lose spans when every
+# browser test really runs at once.
+config :ash_events_chain, scope_locks_to_test_case?: System.get_env("E2E") != "1"
 
 # The durability tier (`mix test.durability`, see docs/DURABILITY-TESTS.md). Its tests need
 # what the SQL sandbox takes away: commits other connections can see, and a real Oban
