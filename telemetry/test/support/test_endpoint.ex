@@ -71,6 +71,7 @@ defmodule AshEnterprise.Telemetry.TestRouter do
 
     live_session :traced, on_mount: [AshEnterprise.Telemetry.LiveMount] do
       live("/async", AshEnterprise.Telemetry.TestAsyncLive)
+      live("/traced", AshEnterprise.Telemetry.TestLive)
     end
   end
 end

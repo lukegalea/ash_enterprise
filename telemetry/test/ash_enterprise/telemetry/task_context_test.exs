@@ -1,6 +1,7 @@
 defmodule AshEnterprise.Telemetry.TaskContextTest do
   use ExUnit.Case, async: true
 
+  alias AshEnterprise.Telemetry.Actor
   alias AshEnterprise.Telemetry.Correlation
   alias AshEnterprise.Telemetry.TaskContext
   alias OpenTelemetry.Tracer
@@ -110,12 +111,33 @@ defmodule AshEnterprise.Telemetry.TaskContextTest do
       assert task_span.parent_span_id == mount_span.span_id
     end
 
-    test "the current correlation wins over the mount's" do
-      Correlation.start_new()
-      Tracer.with_span("mount.span", do: TaskContext.capture_mount())
+    test "the mount's correlation goes with the mount's trace" do
       id = Correlation.start_new()
+      Tracer.with_span("mount.span", do: TaskContext.capture_mount())
+      Correlation.start_new()
 
       assert run_task(TaskContext.bind_with_fallback(&Correlation.current/0)) == id
+    end
+
+    test "the actor is the current one, not the mount's" do
+      Actor.put(id: "mount-user")
+      Tracer.with_span("mount.span", do: TaskContext.capture_mount())
+      Actor.put(id: "later-user")
+
+      assert run_task(TaskContext.bind_with_fallback(&Actor.current/0)) ==
+               %{"enduser.id": "later-user"}
+    end
+
+    test "an event's capture as the fallback gives a later task the event's trace and correlation" do
+      key = test_key!()
+      id = Correlation.start_new()
+      event = Tracer.with_span("event.span", do: TaskContext.capture())
+      Correlation.put("later")
+
+      assert run_task(TaskContext.bind_with_fallback(traced_task(key), event)) == id
+
+      assert span_named(key, "task.span").parent_span_id ==
+               span_named(key, "event.span").span_id
     end
 
     test "with no span and no mount recorded, the task has an empty context" do
