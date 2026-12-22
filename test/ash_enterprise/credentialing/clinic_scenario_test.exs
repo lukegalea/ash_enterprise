@@ -10,7 +10,7 @@ defmodule AshEnterprise.Credentialing.ClinicScenarioTest do
   `:apply_decision` job applies it: `apply_decision` as the `oban` system actor.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
   use Oban.Testing, repo: AshEnterprise.Repo
 
   # The clinic's demo data ingests its licence documents into the evidence store.

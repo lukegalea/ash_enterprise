@@ -7,7 +7,7 @@ defmodule AshEnterprise.Mdm.MappingTest do
   a seeded tenant admin, so personhood AND privilege are both exercised.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 

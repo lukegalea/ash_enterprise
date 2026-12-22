@@ -16,7 +16,7 @@ defmodule AshEnterprise.Process.FlightDiagramTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 

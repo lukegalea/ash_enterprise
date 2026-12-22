@@ -13,7 +13,7 @@ defmodule AshEnterprise.Audit.EveryWriteTest do
   it, under the correlation id of the request.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

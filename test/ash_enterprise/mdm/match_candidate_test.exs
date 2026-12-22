@@ -5,7 +5,7 @@ defmodule AshEnterprise.Mdm.MatchCandidateTest do
   kinds are refused, and a person's decision is recorded as provenance.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 

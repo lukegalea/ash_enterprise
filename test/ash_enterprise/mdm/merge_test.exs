@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.MergeTest do
   correction restores the loser.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 

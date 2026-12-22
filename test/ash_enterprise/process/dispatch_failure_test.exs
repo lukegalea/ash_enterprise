@@ -13,7 +13,7 @@ defmodule AshEnterprise.Process.DispatchFailureTest do
   an event that left no row) or could never be retried.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

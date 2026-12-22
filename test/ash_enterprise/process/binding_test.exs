@@ -8,7 +8,7 @@ defmodule AshEnterprise.Process.BindingTest do
   customized cannot be told apart from one that was and then reverted.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

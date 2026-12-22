@@ -11,7 +11,7 @@ defmodule AshEnterprise.Telemetry.ContextCrossingTest do
   The spans are read back from the trace sink, which the suite's pipeline feeds synchronously.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

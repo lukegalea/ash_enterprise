@@ -9,7 +9,7 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
   end from a real search over the S2 decision-table space.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

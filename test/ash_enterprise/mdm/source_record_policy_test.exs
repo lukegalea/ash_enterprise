@@ -5,7 +5,7 @@ defmodule AshEnterprise.Mdm.SourceRecordPolicyTest do
   steward's surfaces are the tenant-scoped staged records and goldens.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Mdm.SourceRecord
   alias AshEnterprise.Platform.Seeder

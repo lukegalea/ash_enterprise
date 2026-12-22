@@ -13,7 +13,7 @@ defmodule AshEnterprise.Showcase.LicenceReaderTest do
   Jobs are drained by hand: `:agent_runs` takes the steps, `:execution` the tool calls.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true

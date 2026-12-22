@@ -5,7 +5,7 @@ defmodule AshEnterpriseWeb.MdmSurfacesLiveTest do
   mappings, golden records (never merged losers) and import batches.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Mdm.TestSupport

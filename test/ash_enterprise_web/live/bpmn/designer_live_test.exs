@@ -11,7 +11,7 @@ defmodule AshEnterpriseWeb.Bpmn.DesignerLiveTest do
   catalogue MFAs arriving through the real LiveView, not through a double.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

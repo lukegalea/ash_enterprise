@@ -11,7 +11,7 @@ defmodule AshEnterprise.Process.DecisionResolverTest do
   could not be written fails (`record: :required`).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Decisions
   alias AshEnterprise.Faults

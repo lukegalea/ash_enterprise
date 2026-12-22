@@ -11,7 +11,7 @@ defmodule AshEnterprise.Surfaces.FacetsTest do
       could not be searched is reported, never read as "no match".
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true

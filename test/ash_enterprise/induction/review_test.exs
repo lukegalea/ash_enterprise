@@ -5,7 +5,7 @@ defmodule AshEnterprise.Induction.ReviewTest do
   routing that can only offer questions the interview already asks.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

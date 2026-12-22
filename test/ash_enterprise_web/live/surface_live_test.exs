@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   A renderer written by hand and not declared fails here.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
   import Phoenix.LiveViewTest

@@ -13,7 +13,7 @@ defmodule AshEnterpriseWeb.LegacyUsersLiveTest do
   silently never updates.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

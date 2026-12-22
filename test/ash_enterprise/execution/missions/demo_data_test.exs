@@ -4,7 +4,10 @@ defmodule AshEnterprise.Execution.Missions.DemoDataTest do
   a mission can be found in, and the same ones however often the demo runs. SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :demo_tenant group: these files share the one demo tenant
+  # (`AshEnterprise.Platform.DemoTenant`, a fixed unique name), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :demo_tenant
 
   # The demo's clinic ingests its licence documents into the evidence store.
   @moduletag evidence: true

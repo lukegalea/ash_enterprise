@@ -4,7 +4,7 @@ defmodule AshEnterprise.Forecast.DemoDataTest do
   what the runner made of the recorded history, and filling the tenant again adds nothing.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true

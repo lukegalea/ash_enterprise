@@ -7,7 +7,7 @@ defmodule AshEnterprise.Forecast.RunnerTest do
   nothing here decides anything.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

@@ -12,7 +12,7 @@ defmodule AshEnterprise.Process.SubscriptionTest do
   over an installed subscription is the end-to-end demo test's subject.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

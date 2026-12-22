@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.Bpmn.BaselineEditorsTest do
   `Resolver.fork/4`, exactly as on the catalogue.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

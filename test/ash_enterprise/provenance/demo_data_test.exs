@@ -7,7 +7,10 @@ defmodule AshEnterprise.Provenance.DemoDataTest do
   SYNTHETIC data only; `scripts/provenance-demo.sh` walks the demo steps over it.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :demo_tenant group: these files share the one demo tenant
+  # (`AshEnterprise.Platform.DemoTenant`, a fixed unique name), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :demo_tenant
 
   # The judged facts cite documents in the evidence store.
   @moduletag evidence: true

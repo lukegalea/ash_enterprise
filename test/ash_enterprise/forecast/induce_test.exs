@@ -6,7 +6,7 @@ defmodule AshEnterprise.Forecast.InduceTest do
   recorded, and the search refuses a corpus too thin to split.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

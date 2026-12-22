@@ -6,7 +6,7 @@ defmodule AshEnterprise.Induction.MiningTest do
   mined fit while still falling back to the exhaustive grid on a miss.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

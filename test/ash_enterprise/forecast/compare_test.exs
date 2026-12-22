@@ -6,7 +6,7 @@ defmodule AshEnterprise.Forecast.CompareTest do
   coverage claim was earned.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

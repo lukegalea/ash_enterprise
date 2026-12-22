@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.QuestionProposalsLiveTest do
   cannot confirm, and a confirmed proposal offers no confirm.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

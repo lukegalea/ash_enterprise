@@ -13,7 +13,7 @@ defmodule AshEnterprise.Ledger.UserLifecycleTest do
   beside it keeps the comparison from passing because both paths are wrong the same way.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.ProjectedUser
   alias AshEnterprise.Ledger.UserDrainWorker

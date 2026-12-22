@@ -7,7 +7,7 @@ defmodule AshEnterprise.Induction.GateSpaceTest do
   already refuses.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 
   alias AshAgentTools.Laws.Induction

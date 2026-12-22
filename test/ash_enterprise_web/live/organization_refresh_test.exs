@@ -11,7 +11,7 @@ defmodule AshEnterpriseWeb.OrganizationRefreshTest do
   `:erlang.trace_delivered/1` says the trace is complete.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
   import Phoenix.LiveViewTest

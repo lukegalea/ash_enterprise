@@ -9,7 +9,7 @@ defmodule AshEnterprise.Induction.LawSpaceTest do
   and renders the exact snippets a person lands.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

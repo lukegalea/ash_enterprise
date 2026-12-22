@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.QualityRulesTest do
   mix with MDM's).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

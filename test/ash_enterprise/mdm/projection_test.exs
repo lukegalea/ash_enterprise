@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.ProjectionTest do
   not resurrected.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 

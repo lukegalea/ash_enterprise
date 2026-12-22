@@ -6,7 +6,7 @@ defmodule AshEnterpriseWeb.A2uiLocaleLiveTest do
   every identifier are exactly what English serves.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

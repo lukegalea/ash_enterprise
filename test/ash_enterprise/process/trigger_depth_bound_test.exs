@@ -14,7 +14,7 @@ defmodule AshEnterprise.Process.TriggerDepthBoundTest do
   and every lap was recorded as a person's write at depth 1: the bound never fired.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

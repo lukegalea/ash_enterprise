@@ -10,7 +10,7 @@ defmodule AshEnterpriseWeb.A2uiSurfacesTest do
   failure this file exists to catch.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Security.ActorContext
   alias AshEnterpriseWeb.A2ui.BusinessUnitUI

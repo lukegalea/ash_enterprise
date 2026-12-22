@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.QualityStewardshipTest do
   is claimable stewardship work, and completing it finishes the instance.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
   use Oban.Testing, repo: AshEnterprise.Repo
 
   alias AshEnterprise.Bpmn.Definition

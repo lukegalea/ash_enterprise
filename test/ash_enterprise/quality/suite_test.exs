@@ -5,7 +5,7 @@ defmodule AshEnterprise.Quality.SuiteTest do
   vocabulary. What a suite run does is `no_live_effects_test.exs`.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

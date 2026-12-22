@@ -15,7 +15,7 @@ defmodule AshEnterpriseWeb.FlightLiveTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures

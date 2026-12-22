@@ -20,7 +20,7 @@ defmodule AshEnterprise.Legacy.UserBackfillTest do
     * and asserting a unique email on the projected table would have silently dropped a person.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Accounts.ProjectedUser
   alias AshEnterprise.Legacy.Estate

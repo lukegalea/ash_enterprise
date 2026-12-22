@@ -9,7 +9,7 @@ defmodule AshEnterprise.Execution.InvocationTest do
   durability tier beside this file.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
   use Oban.Testing, repo: AshEnterprise.Repo
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]

@@ -15,7 +15,7 @@ defmodule AshEnterprise.AI.RoleRequestTest do
   changes nothing on its own.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

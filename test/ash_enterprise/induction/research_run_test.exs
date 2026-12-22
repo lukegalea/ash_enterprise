@@ -9,7 +9,7 @@ defmodule AshEnterprise.Induction.ResearchRunTest do
   a job to completion.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

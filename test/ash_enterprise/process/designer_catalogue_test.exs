@@ -7,7 +7,7 @@ defmodule AshEnterprise.Process.DesignerCatalogueTest do
   expects, and an editor path that points at the DMN editor route this app actually serves.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Decisions
   alias AshEnterprise.Platform.{Seeder, SystemActor}

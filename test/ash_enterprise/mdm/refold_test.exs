@@ -6,7 +6,7 @@ defmodule AshEnterprise.Mdm.RefoldTest do
   """
 
   # Not async: `seed_platform_organization` writes the one platform org row.
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport, only: [staged_candidate!: 4]
 

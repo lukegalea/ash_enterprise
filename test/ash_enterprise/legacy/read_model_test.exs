@@ -14,7 +14,7 @@ defmodule AshEnterprise.Legacy.ReadModelTest do
       between the resource's publications and the surface's subscriptions.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

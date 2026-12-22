@@ -13,7 +13,7 @@ defmodule AshEnterpriseWeb.RecoveryLiveTest do
   completed effects are not reversed); and finds each act listed with who did it and why.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   # The clinic's demo data ingests its licence documents into the evidence store, and
   # seeding it takes most of a minute.

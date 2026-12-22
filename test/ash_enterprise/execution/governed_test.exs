@@ -8,7 +8,7 @@ defmodule AshEnterprise.Execution.GovernedTest do
   does not execute as.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   # The clinic's demo data ingests its licence documents into the evidence store.
   @moduletag evidence: true

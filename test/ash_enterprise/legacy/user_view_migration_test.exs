@@ -17,7 +17,7 @@ defmodule AshEnterprise.Legacy.UserViewMigrationTest do
   until the test's transaction ends.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Repo
 

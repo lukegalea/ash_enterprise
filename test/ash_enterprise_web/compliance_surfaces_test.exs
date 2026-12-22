@@ -11,7 +11,7 @@ defmodule AshEnterpriseWeb.ComplianceSurfacesTest do
   "the surface renders" would pass with the door wired open.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces.Doors

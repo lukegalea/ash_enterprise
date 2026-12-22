@@ -5,7 +5,7 @@ defmodule AshEnterprise.Process.DefinitionLoaderTest do
   callback and through `AshBpmn.start_instance/2`, which is how every start reaches it.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

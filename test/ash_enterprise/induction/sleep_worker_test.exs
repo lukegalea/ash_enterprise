@@ -7,7 +7,7 @@ defmodule AshEnterprise.Induction.SleepWorkerTest do
   rejected is never re-filed (the rejection memory).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 
   alias AshEnterprise.Induction.{LawOutcomes, SleepWorker}

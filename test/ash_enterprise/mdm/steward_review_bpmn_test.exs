@@ -10,7 +10,7 @@ defmodule AshEnterprise.Mdm.StewardReviewBpmnTest do
   to drive a merge (that gate is MDM-4's point).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Mdm.TestSupport
 

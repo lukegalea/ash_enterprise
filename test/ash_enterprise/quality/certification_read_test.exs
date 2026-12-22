@@ -8,7 +8,7 @@ defmodule AshEnterprise.Quality.CertificationReadTest do
   judged and no model is called.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.SystemOne.Support, only: [person: 1]
 

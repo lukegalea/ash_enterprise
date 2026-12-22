@@ -13,7 +13,7 @@ defmodule AshEnterprise.Signatures.OpenAcknowledgementsTest do
   SYNTHETIC data only: every person is on `example.test` and every policy is a fixture.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

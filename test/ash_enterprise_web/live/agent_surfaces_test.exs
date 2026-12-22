@@ -12,7 +12,7 @@ defmodule AshEnterpriseWeb.AgentSurfacesTest do
   or through the console's direct-open buttons.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 

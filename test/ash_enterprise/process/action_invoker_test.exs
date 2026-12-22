@@ -8,7 +8,7 @@ defmodule AshEnterprise.Process.ActionInvokerTest do
   because they are one list by construction.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

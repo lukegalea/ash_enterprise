@@ -11,7 +11,7 @@ defmodule AshEnterprise.Audit.EventSourceTest do
   deliberately not duplicated here.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   require Ash.Query
 

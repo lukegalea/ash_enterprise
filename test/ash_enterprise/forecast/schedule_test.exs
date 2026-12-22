@@ -5,7 +5,7 @@ defmodule AshEnterprise.Forecast.ScheduleTest do
   repeat makes nothing, and one organization's failure is its own. SYNTHETIC data.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
   use Oban.Testing, repo: AshEnterprise.Repo
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]

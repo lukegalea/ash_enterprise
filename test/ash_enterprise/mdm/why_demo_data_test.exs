@@ -8,7 +8,10 @@ defmodule AshEnterprise.Mdm.WhyDemoDataTest do
   steps over it.
   """
 
-  use AshEnterprise.DataCase, async: false
+  # Async in the :demo_tenant group: these files share the one demo tenant
+  # (`AshEnterprise.Platform.DemoTenant`, a fixed unique name), so they run one
+  # after another, and alongside every other async file.
+  use AshEnterprise.DataCase, async: true, group: :demo_tenant
 
   # The demo tenant's clinic cites documents in the evidence store.
   @moduletag evidence: true

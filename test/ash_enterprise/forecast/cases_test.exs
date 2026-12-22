@@ -4,7 +4,7 @@ defmodule AshEnterprise.Forecast.CasesTest do
   one case with its replacement, and a designed "no" apart from the engine giving up.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 

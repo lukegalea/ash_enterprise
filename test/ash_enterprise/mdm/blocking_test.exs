@@ -10,7 +10,7 @@ defmodule AshEnterprise.Mdm.BlockingTest do
   SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Mdm.Blocking
