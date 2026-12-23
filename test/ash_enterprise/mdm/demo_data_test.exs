@@ -5,7 +5,7 @@ defmodule AshEnterprise.Mdm.DemoDataTest do
   populate changes nothing (idempotent — the demo task is safe to re-run).
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   alias AshEnterprise.Canonical.Person
   alias AshEnterprise.Mdm.{DemoData, MatchCandidate}
@@ -14,10 +14,14 @@ defmodule AshEnterprise.Mdm.DemoDataTest do
   require Ash.Query
 
   setup do
+    unique = System.unique_integer([:positive])
+
+    # A unique admin email: async tests that seed the default one block on its unique index.
     %{organization: org, user: admin} =
       Seeder.seed_tenant(
-        name: "Demo #{System.unique_integer([:positive])}",
-        unique_name: "demo-#{System.unique_integer([:positive])}"
+        name: "Demo #{unique}",
+        unique_name: "demo-#{unique}",
+        email: "demo-admin-#{unique}@example.com"
       )
 
     %{org: org.id, admin: admin}

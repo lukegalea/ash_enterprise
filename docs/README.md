@@ -8,7 +8,7 @@ Four kinds of document live here.
 | [**COMPLIANCE.md**](COMPLIANCE.md) | The control map: named SOC 2, ISO 27001 and GDPR controls, where each stands, and what proves it. Generated from the ledger. | Someone has sent you a security questionnaire. |
 | [**ROADMAP.md**](ROADMAP.md) | Where the gaps go, in what order, and what each choice beat. | You want to know where it is heading, or whether a decision was reasoned. |
 | [**DOMAIN-MAP.md**](DOMAIN-MAP.md) | The bounded contexts: seven capability planes, each context's mission and language, the substrates, and the edges between contexts. Generated from [`domain-map.json`](domain-map.json). | You want the map of the whole before diving into one part. |
-| [**manifesto/**](manifesto/00-index.md) | The argument. Eight theses, one of which is the honest list of what is missing. | You want to know *why* anything here is shaped the way it is. |
+| [**manifesto/**](manifesto/00-index.md) | The argument. Nine theses, one of which is the honest list of what is missing. | You want to know *why* anything here is shaped the way it is. |
 | [**adr/**](adr/README.md) | The decisions, each with the exit from it. | You disagree with something and want to know what it would cost to change. |
 | [**plans/**](plans/README.md) | The specifications. Long-form designs for work that is proposed or partly built. | You are about to build one of them. |
 | [**BLEEDING-EDGE.md**](BLEEDING-EDGE.md) | Every dependency that is not a Hex release: forks of upstream packages, our unreleased packages, and host-side workarounds, each with its path back. | You are starting a new application from this template, or bumping a dependency. |
@@ -61,7 +61,7 @@ rasterize in the sandbox these were first captured in (`page.screenshot()` hung 
 every `--disable-gpu` / `--single-process` / `--headless=old` combination tried). That no longer holds:
 the browser tests run on Chromium and take screenshots, and the journeys' approved figures
 (`priv/journeys/`) are Chromium captures. These captures stay Firefox until they are retaken;
-`BROWSER=chromium` takes them in Chromium. The history is in [`HANDOFF.md`](HANDOFF.md), and 1440 is also why the four workflow pages are grouped under one nav
+`BROWSER=chromium` takes them in Chromium. The history is in [`HANDOFF.md`](HANDOFF.md), and 1440 is also why the four process pages are grouped under one nav
 dropdown: the bar already carries six items and wraps below about 1400px, so four more top-level buttons
 would put a wrapped nav in every capture.
 

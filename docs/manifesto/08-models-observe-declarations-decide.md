@@ -3,23 +3,11 @@
 > A probabilistic model is an instrument that produces observations. Only declarations — actions, policies, decision
 > tables, rules — turn observations into anything with authority.
 
-This thesis is newer than the other seven and carries less weight of evidence. It and
-[ADRs 0038–0047](../adr/README.md) are **accepted, not built (2026-09-28)**: the operator reviewed and approved them,
-and **nothing they describe is built yet.** It is written now because the decision
-is cheapest to reason about before the first call site exists. *Amended 2026-09-28:* the generative rung is typed by
-the same declaration and runs in the data's zone; learning loops end in proposals. *Amended 2026-09-28 (operator
-answers):* every instrument runs in the zone and the hosted model is none of them; the activating person is the author
-of record for anything learned; the inference pipeline is presented as a separate subsystem that consumes
-declarations; prior work is cited as related work rather than argued over. *Accepted 2026-09-28:* the automation
-principal never bypasses grants, although system actors do; the `ai` system actor loses its bypass; thesis 5's human
-decision moves to the moment a grant is made; ADR 0042 narrows ADR 0026 to flows that leave a zone. *Generalised
-2026-09-28 (proposed, [ADR 0048](../adr/0048-a-judgment-is-a-predicate-over-any-set.md)):* a judgment is a predicate
-over any set, so filters, search, segments and standing queries consume the same vocabulary rules do; compliance is one
-consumer among several. *Amended 2026-12-08 (proposed, [ADR 0096](../adr/0096-symbolic-induction-produces-proposals.md),
-built in part):* symbolic induction joins the pipeline between observing and deciding — a pure, deterministic search
-over recorded evidence proposes candidate declarations inside a closed IR, ranked with an explicit out-of-model share,
-gated by disjoint splits and ending, like every learner, in a proposal only a person activates. The kernel never
-decides, never authorizes, and its probabilities are advisory until calibrated on held-out data.
+This thesis was written on 2026-09-27, before the first call site existed, because the decision was cheapest to reason
+about then. Much of it has been built since. What is built is recorded once, on each decision record
+([0038 to 0048](../adr/README.md) and [0096](../adr/0096-symbolic-induction-produces-proposals.md)), and
+[the domain map](../DOMAIN-MAP.md) shows those statuses beside the System One context. This page argues; it does not
+keep score.
 
 ## Why this needs saying
 
@@ -147,6 +135,43 @@ band and for anything whose consequence is severe; their verdicts become the eva
 Every answer on every surface says which rung produced it. Descending the ladder is triggered by calibrated uncertainty
 declared in a table, never by a branch in code.
 
+## The spectrum
+
+Turn the ladder on its side and it is a spectrum from neural to symbolic. On the right, a person or an open-ended model
+reads the situation and answers in words. On the left, the answer cannot come out any other way.
+
+| | Left: symbolic | | | | Right: open |
+|---|---|---|---|---|---|
+| **The answer comes from** | a schema or a type | a rule, a decision table or a constraint | an induced candidate | a typed, calibrated judgment | a person or an open-ended model |
+| **For example** | `one_of`, a foreign key | "refunds over 500 need a manager" | "these three facts separate the breaches" | "is this clause a limitation of liability?" | "what is going on with this vendor?" |
+| **Same input, same answer** | always | always | the search repeats; adopting it is a choice | no, so the answer is recorded | no |
+| **It may** | make the wrong thing impossible | decide | propose | be admitted as a fact, by a table | propose, or decide if it is a person |
+| **Cost of one more answer** | nothing | almost nothing | a bounded search | milliseconds, in the zone | seconds and tokens, or somebody's afternoon |
+
+Neither end is better. Language has to be read by something that can read. The mistake is to leave a question on the
+right after its answer has become predictable.
+
+**So work shifts left, whenever the evidence allows it.** Each step has a mechanism, and each ends with a person:
+
+- **Open to judgment.** A question people keep asking in prose becomes a declared question with a closed set of answers.
+  An exploratory search term that keeps coming back can be
+  proposed as one.
+- **Judgment to admitted fact.** Recorded answers and people's verdicts calibrate the question. A band table then says
+  which answers are safe to admit without a review ([ADR 0041](../adr/0041-thresholds-are-dmn-earned-by-calibration.md)).
+- **Facts to candidate.** A bounded search over the recorded evidence looks for a rule that already explains the
+  answers, and says how much it cannot explain ([ADR 0096](../adr/0096-symbolic-induction-produces-proposals.md)).
+- **Candidate to declaration.** A person reads the rule, which is short enough to read, and activates it. From then on
+  no model is asked.
+- **Declaration to schema.** A rule that has no exceptions left may belong in a constraint or a type, where nothing can
+  break it.
+
+Movement the other way is normal, and it is visible. A rule that people keep overriding is a question that was moved too
+early. The overrides are the evidence for moving it back.
+
+This is a direction of travel, not a machine that runs itself. Nothing learned goes live on its own, which is the next
+section. The same movement at the level of whole pieces of work, from missions to automations, is
+[thesis 9](09-automation-and-missions.md).
+
 ## Learning is a proposal
 
 Every learning loop the programme contemplates — searching a question's wording with an optimiser, distilling reviewer
@@ -176,7 +201,7 @@ the moment of the write to the moment of the grant, the grant is per question fa
 family is ever granted is still open. Under the same record the `ai` system actor loses its bypass, so no model-driven
 actor writes without either a person or a grant behind it.
 
-[Thesis 7](07-what-we-do-not-have.md) gains an entry, because none of this is built, and two of its existing items —
+[Thesis 7](07-what-we-do-not-have.md) gained an entry, because none of this was built at the time, and two of its items —
 the missing publish-time overlap check and the decision trail that cannot say which row fired — are preconditions for
 auditable threshold tables in this repository. Both are fixed in the decision package upstream and not yet adopted here.
 
@@ -249,11 +274,11 @@ model output against declared types is the subject of TypeChat (2023) and type-c
   [ADR 0045](../adr/0045-system-one-in-tooling-is-advisory.md) — questions, the ledger, thresholds, zones,
   automation authority, evidence, tooling
 - [ADR 0048 — a judgment is a predicate over any set](../adr/0048-a-judgment-is-a-predicate-over-any-set.md) — filters,
-  search, segments and standing queries as consumers of the same vocabulary (proposed)
+  search, segments and standing queries as consumers of the same vocabulary
 - [ADR 0046 — the declaration is the output contract](../adr/0046-the-declaration-is-the-output-contract.md) and
   [ADR 0047 — learning produces proposals](../adr/0047-learning-produces-proposals.md)
 - [ADR 0096 — symbolic induction produces proposals](../adr/0096-symbolic-induction-produces-proposals.md) — the
-  induction rung: a pure kernel over closed IRs, Gate 0 split discipline, and the hard red lines (proposed)
+  induction rung: a pure kernel over closed IRs, Gate 0 split discipline, and the hard red lines
 - [`../plans/system-one.md`](../plans/system-one.md) — the execution plan, and the decisions still open
 - [`../plans/ash-induction.md`](../plans/ash-induction.md) — the induction programme: verified audit, gap map,
   upstream split-discipline spec, and the phased blueprint

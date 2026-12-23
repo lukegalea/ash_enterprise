@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 # Ash Enterprise: 0 - Philosophy
 
-Effort: **light** — reading and two exercises, no code you keep. *You'll leave with a rule for where human judgment lives in the stack.*
+Effort: **light** — reading and three exercises, no code you keep. *You'll leave with a rule for where human judgment lives in the stack.*
 
 ```elixir
 Application.put_env(:ash, :validate_domain_resource_inclusion?, false)
@@ -79,6 +79,20 @@ The measure of success is simple:
 
 A good change touches a few DSL lines that read like the business. A bad change is three hundred lines of plausible Elixir that only a careful reading can clear.
 
+## One fact, one owner
+
+Raising the level only works if there is one place to read. The moment a rule is also written in a controller, a wiki page and a prompt, you are back to reading everything, because you cannot tell which copy is true.
+
+So the rule under every lesson here is: **state each fact once, where it is owned, and derive or link to it everywhere else.** The resource owns the shape of a refund; the migration, the API and the form are derived. A decision record owns its status; the map reads it. When a derived copy has to be committed, a check in CI fails if it drifts.
+
+## Start with the words: contexts and the domain map
+
+Before you can state a fact once, people have to agree on what the words mean. "Ticket" is a customer's problem to support and a unit of work to engineering. **Domain-driven design** calls the place where a word has one meaning a **bounded context**, and the words people, code and agents share inside it the **ubiquitous language**.
+
+In Ash, a domain is a natural home for a context. In `ash_enterprise`, every context has a mission, a short list of terms and named edges to its neighbours, and all of them are drawn on one generated page: [the domain map](https://github.com/lukegalea/ash_enterprise/blob/main/docs/DOMAIN-MAP.md). Read it before you read code. So should your agent: it is the shortest path from "what is this about?" to the right resource.
+
+Later lessons build one small context, a support desk. Try the map's three questions on it now. What is its mission, in one sentence? Which three words must never be ambiguous? Which other context does it depend on, and who adapts to whom?
+
 ## Exercise: who reads it?
 
 For each artifact, decide who must read it for you to trust the system: **human**, **machine**, or **both, for now**.
@@ -113,12 +127,14 @@ artifacts = [
 The model will not always fit. You will go to express a requirement and find the platform has no elegant way to say it. `ash_enterprise` follows the **0 / 1 / N** rule for that moment:
 
 * **0:** the platform already says it. Use the DSL. Done.
-* **1:** the first time the platform cannot say it, an inelegant expression is fine. A custom `change`, an anonymous `validate fn`, a manual action. Ship it, leave a one-line comment naming the missing concept.
-* **N:** the moment it is **about to repeat**, stop. Do not write the second copy. Drop down a layer or two and extend the foundation so the next use is back at **0**:
+* **1:** the first time the platform cannot say it, an inelegant expression is fine. A custom `change`, an anonymous `validate fn`, a manual action. Ship it, and leave a `# GAP:` comment naming the missing concept, with a link to the issue you opened for it.
+* **N:** the moment it is **about to repeat**, stop. A second use you can already name in a ticket counts. Do not write the second copy. Drop down a layer or two and extend the foundation so the next use is back at **0**:
   * a reusable `Ash.Resource.Change` / `Validation` / `Preparation` module with options;
   * a builtin on the base resource (`AshEnterprise.Platform.Resource`) so every resource inherits it;
   * a Spark DSL extension, transformer or verifier, so it is declared and checked at compile time;
   * or, if it belongs below us, a package change upstream (`ash_*`) or a flag raised in its usage rules or an ADR.
+
+There is a brake as well. Do not lower the foundation for a use nobody has asked for, and never teach a shared package the name of your product.
 
 Each step down costs more once and makes every future use cheaper to write **and to review**. That is the trade: you read a foundation once, carefully; after that you read one declarative line per use.
 
@@ -205,6 +221,67 @@ Now product wants the same rule on `Comment.body` and `Refund.reason`. That is N
   </div>
 </details>
 
+## The spectrum: from open to symbolic
+
+Zero, one, many moves *code* into the foundation. The same movement applies to *decisions*.
+
+Every decision in a system is made somewhere on a spectrum. At the open end, a person or a large model reads the situation and answers in words. At the symbolic end, the answer is a type or a constraint and cannot come out wrong. In between are typed judgments (a model answers one closed question, and the answer is recorded), candidates (a bounded search proposes a rule) and rules or decision tables.
+
+| Someone asks | Where it starts | Where it can end up |
+|---|---|---|
+| "Is this customer angry?" | a person reads the ticket | a declared question with a calibrated answer |
+| "Should this refund be approved?" | a manager decides each one | a decision table, with the manager for the exceptions |
+| "Which tickets breach the SLA?" | an analyst's spreadsheet | a rule |
+| "Can a refund exceed the payment?" | a review comment | a constraint |
+
+**Shift left whenever the evidence allows it**, towards the symbolic end: it is cheaper, it repeats and it can be reviewed by reading. Three rules keep that honest:
+
+* **Models observe, declarations decide.** A model's answer is recorded as an observation. A table or a rule gives it consequences (lessons 19 and 22).
+* **Learning only proposes.** A mined rule or a tuned threshold is a proposal. A person activates it.
+* **Unknown is an answer.** A question that cannot be answered goes to a person. It never becomes a quiet "no" or a quiet "yes".
+
+The full argument is [thesis 8](https://github.com/lukegalea/ash_enterprise/blob/main/docs/manifesto/08-models-observe-declarations-decide.md).
+
+## Automation or a mission?
+
+One more line to draw before the lessons, because both sides of it get called "AI" now. Ask: **can you write down the path before the work starts?**
+
+* **Yes: automate it.** A process, a trigger or a rule walks the path you declared. One step may ask a model a question; that does not make it an agent. Lessons 15 to 21 build this.
+* **No, but you can state the goal: give an agent a mission.** It gets a contract, not just a prompt: acceptance criteria, a scope, a budget, a person's approval and a done-check it does not control.
+
+Both go through the same actions, policies and audit trail. When you have run the same mission a few times, you know the path, so write it down as a process. That is a shift left too.
+
+This is also how the ideas fit a company that already has software. Map its contexts, wrap one legacy table (lesson 24), govern it, automate the known paths, and give missions the unknown ones. The old system stays the owner of its facts until you cut over. [Thesis 9](https://github.com/lukegalea/ash_enterprise/blob/main/docs/manifesto/09-automation-and-missions.md) has the whole story.
+
+## Exercise: which one is it?
+
+Decide for each: a **schema or constraint**, a **rule or decision table**, a **process**, a **typed judgment**, or a **mission**.
+
+```elixir
+work = [
+  "refunds over 500 need a manager's approval, and escalate after two days",
+  "every refund belongs to exactly one ticket",
+  "find out why refund volume doubled in March",
+  "does this email ask for a refund?",
+  "gold customers get refunds up to 100 with no approval",
+  "move the legacy credits table onto a resource, with its tests green"
+]
+```
+
+<details class="rounded-lg my-4" style="background-color: #96ef86; color: #040604;">
+  <summary class="cursor-pointer font-bold p-4">Show Solution</summary>
+  <div class="p-4">
+
+  * The approval with an escalation: a **process**. It has waits and people in it.
+  * One ticket per refund: a **schema or constraint**.
+  * Why volume doubled: a **mission**. You can say what a good answer must show, and not how to find it.
+  * Does this email ask for a refund: a **typed judgment**. It takes reading, and the answers are closed.
+  * The gold limit: a **decision table**. Someone in the business should be able to change the number.
+  * The legacy table: a **mission** the first time. Its done-check is the tests. By the fifth table, most of it should be a generator.
+
+  </div>
+</details>
+
 ## When to raise a flag instead
 
 Not every gap should be filled by you, in this repo, today. Raise it deeper when:
@@ -216,9 +293,12 @@ Not every gap should be filled by you, in this repo, today. Raise it deeper when
 ## How humans and AI work best, in one list
 
 * **The human models.** Names, boundaries, which layer owns which rule, what absence means.
+* **Every fact has one owner.** If you are about to type it again, derive it or link to it.
 * **The AI fills in declared shapes**, asking the system before writing (describe, validate, dry-run).
 * **The platform derives** everything mechanical, deterministically.
 * **Review reads the model, not the derivation.** Keep diffs small and declarative.
+* **Shift left when the evidence allows.** Open question, typed judgment, rule, constraint. A person approves each move.
+* **Declare the path when you know it; contract the goal when you do not.**
 * **Inelegance is a signal.** Once is fine; the second time, lower the foundation so it goes back to zero.
 * **Make it fun.** The goal is to spend your attention on the interesting part: understanding the real world well enough to describe it. Leave the rest to the machine you can trust.
 

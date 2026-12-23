@@ -7,7 +7,7 @@ defmodule AshEnterpriseWeb.LineageLiveTest do
   person without the grant.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]

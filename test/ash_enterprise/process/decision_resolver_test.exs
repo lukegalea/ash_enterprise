@@ -11,6 +11,9 @@ defmodule AshEnterprise.Process.DecisionResolverTest do
   could not be written fails (`record: :required`).
   """
 
+  # Serial: Faults.arm writes the node-global application environment (AshEnterprise.Faults),
+  # so a concurrent test's decision would take the armed :decision_evaluation_recording fault
+  # (and this file's on_exit disarms every point).
   use AshEnterprise.DataCase, async: false
 
   alias AshEnterprise.Decisions

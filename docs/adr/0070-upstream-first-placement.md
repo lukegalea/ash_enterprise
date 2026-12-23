@@ -1,6 +1,7 @@
 # ADR 0070 — Upstream-first placement: code goes at the highest layer where it is true
 
-- **Status:** proposed (2026-11-11)
+- **Status:** accepted (2026-12-23; proposed 2026-11-11), built in part: the checklist in `AGENTS.md` and
+  `docs/UPSTREAM-EXCEPTIONS.md` are in use; the pull request template line, the CI ratchets and the `# GAP:` test are not built
 - **Date:** 2026-11-12
 - **Related:** [ADR 0005](0005-admin-and-a2ui-division-of-labour.md) (ash_admin and ash_a2ui), [ADR 0050](0050-neobrutalism-design-system.md) (design
   system), [ADR 0056](0056-the-ash-agent-package.md) (the ash_agent package), [ADR 0063](0063-declared-operations-are-a-package.md)
@@ -231,7 +232,7 @@ Not built yet:
    remove-by date that has not passed.
 4. A review check that flags a new module duplicating a package module or a known copy.
 
-So this record is `accepted, not built` when it is accepted, and becomes `accepted` when items 1 to 3 run in CI.
+The record says `built in part` until items 1 to 3 run in CI, and plain `accepted` after that.
 A rule without a ratchet did not stop host workarounds before, and will not now.
 
 ### 10. The early-phase bias, and when it ends

@@ -21,19 +21,19 @@ by the same actor context — and a lightweight in-app version in the reference 
 development never requires the real provider. Where your organization has the real thing, the seam
 is the whole story, and entries 1 and 2 below are scope statements first.
 
-The second is a genuine gap: something every deployment needs and nothing provides yet — retention
-and erasure, field-level security. Those are open work, and this page is where they are named.
+The second is a genuine gap: something every deployment needs and nothing in the ecosystem provides whole, such as
+retention and erasure, or field-level security. Both are now built in part here, and entries 5 and 12 say which part.
 
 ## 1. Passkeys / WebAuthn / FIDO2
 
 **The largest gap.** `ash_authentication` has no WebAuthn strategy — not in stable 4.x, and not in the 5.0 release
 candidates. There is no community package on hex either.
 
-This matters because passkeys are increasingly a procurement checkbox rather than a nice-to-have, and because the
-alternative we ship (password + TOTP) is the thing security teams are trying to move away from.
+This matters because passkeys are increasingly a procurement checkbox rather than a nice-to-have.
 
-**What exists instead:** password, magic link, OAuth2, OIDC, API keys, and — in the 5.0 RC line — TOTP with recovery
-codes.
+**What exists instead:** `ash_authentication` offers password, magic link, OAuth2, OIDC, API keys and, in the 5.0 RC
+line, TOTP with recovery codes. This application uses password sign-in, OIDC and API keys
+([question 1](../QUESTIONS.md)). It ships no second factor of its own; with OIDC, the provider owns it.
 
 **Work-around:** implement a custom strategy through `ash_authentication`'s `providers` extension point, over `wax` or
 `webauthn_components`. This is real work, not a weekend.
@@ -55,7 +55,7 @@ For many enterprise sales cycles this is a blocking requirement. Know it before 
 
 ## 3. Approval workflows / maker-checker
 
-An extension for the single most requested enterprise workflow pattern now exists, and it is first-party.
+An extension for maker-checker, the most requested enterprise pattern of its kind, now exists, and it is first-party.
 `ash_bpmn` supplies an action that requires a second person's approval before it takes effect, with delegation,
 escalation, and an audit trail of who approved what: an `Ash.Resource.Change` dropped on any action, a materialized
 candidate list, maker-checker exclusion applied by subtraction at candidate resolution rather than as a `forbid_if`,
@@ -75,31 +75,24 @@ opening an editor. The design is in [`docs/plans/ash-bpmn-in-reference-app.md`](
 and [`docs/plans/decisions-and-feel.md`](../plans/decisions-and-feel.md); every collision it caused is in §4 of the
 first.
 
-**Approvals are no longer the gap. Business rules are, and seven things are missing.** In descending
-order of how much they cost:
+**Approvals are no longer the gap. Business rules are.** Seven items are listed below, in descending order of what
+they cost when written. The first two have since been mostly built and are kept, corrected, so the numbering holds.
 
-1. **An author cannot try a decision before publishing it.** The DMN editor landed: `/app/decisions` has a
-   "Customize" button that forks a baseline, `/app/decisions/:key/editor` opens dmn-js on the resulting draft, and the
-   save/publish lifecycle is covered by tests. What it has no way to do is **evaluate** — there is no panel for feeding
-   the table sample inputs and seeing which row fires, so a rule author publishes a decision having never once watched
-   it answer. `Evaluation` rows exist and are only written by a business rule task at runtime, which means the first
-   real evaluation of a newly published rule happens in a live process. For a layer whose entire premise is that
-   non-developers change business logic, "you may edit it but not test it" is the gap that matters most, and it is
-   ours to close rather than the engine's.
+1. **Trying a decision before publishing it is built, outside the editor.** *Corrected 2026-12-23.* The Try it panel at
+   `/app/decisions/:key/try` runs any readable version against sample inputs and shows the answer and the rules that
+   matched, without writing an `Evaluation` (`test/ash_enterprise_web/live/decisions/try_live_test.exs`). Still
+   missing: the panel inside the dmn-js editor, a way to try a platform baseline without customising it, and sample
+   inputs saved with the draft.
 
    The narrower editing gap alongside it: **there is still no FEEL editor.** `@bpmn-io/feel-editor` is MIT and would
    give literal expressions and input entries syntax highlighting and autocompletion, and it is present only as an
    unused transitive dependency of dmn-js. So the most error-prone text in a decision table is typed into a plain box.
 
-2. **Publish-time overlap and completeness analysis does not exist.** This was meant to be the thing `ash_decisions`
-   offers over a hosted DMN engine, and it is designed and unbuilt: no overlap check, no completeness check, no
-   decidable/undecidable distinction, and no obligations mechanism. The design is sound and the technique is already
-   proven next door — `ash_strangler`'s proof-obligation engine ([ADR 0008](../adr/0008-typed-invertible-legacy-mappings.md))
-   does exactly this shape of work, decidable by finite-domain enumeration and interval algebra for cells that are
-   S-FEEL unary tests over enumerable domains or numeric intervals, with the undecidable remainder carried as unproven
-   obligations re-checked at runtime. **None of it is code.** The consequence is concrete: a `UNIQUE` table with two
-   overlapping rules publishes without complaint, and the conflict surfaces as a runtime error on the first case that
-   matches both rows. An error rather than a silent wrong answer, and much later than it needed to be found.
+2. **Publish-time overlap and completeness analysis is built, with limits.** *Corrected 2026-12-23.*
+   `AshDecisions.Verifier` runs on publish: it proves overlapping rules, gaps in the input space and rules that can
+   never fire, and an error-severity finding blocks the publish. What it cannot decide, such as an opaque cell or an
+   untyped column, is stored as an open obligation. It does not block, so an undecidable table can still publish and
+   fail at runtime.
 
 3. **The audit trail can say a decision was evaluated, what it returned and which rule fired.** *Corrected
    2026-11-21; this entry once said the trail could not show the row.* `Evaluation` records `matched_rule_ids` and
@@ -167,15 +160,14 @@ order of how much they cost:
 
 **What the seven mean for System One's band tables.** A band table ([thesis 8](08-models-observe-declarations-decide.md),
 [ADR 0041](../adr/0041-thresholds-are-dmn-earned-by-calibration.md)) is a DMN decision from `ash_decisions` that turns
-one probability into a band, so it meets the same engine and the same gaps. Per gap, as of 2026-11-26:
+one probability into a band, so it meets the same engine and the same gaps. Per gap, as of 2026-11-26, items 1 and 2 updated 2026-12-23:
 
-1. *No try-before-publish in the editor:* **partly affected.** A band table is not authored cold. A calibration run
+1. *Trying before publishing:* **partly affected.** A band table is not authored cold. A calibration run
    proposes its thresholds from labelled samples and records the measured error, and a person certifies the table that
-   was measured. The editor gap itself stays open for every other decision.
-2. *No publish-time overlap or completeness analysis:* **affected, and not closed.** A band table is a short ladder
-   over one number, so an overlap is easy to see, but nothing checks it before publication. What holds today is the
-   read side: a band table that reports no `matched_rule_ids` is refused, and a probability no row takes is an
-   unknown, never an admission.
+   was measured.
+2. *Overlap and completeness analysis:* **covered by the publish gate.** A band table is a DMN decision, so the same
+   verifier runs on it. On the read side, a band table that reports no `matched_rule_ids` is refused, and a
+   probability no row takes is an unknown, never an admission.
 3. *The audit trail and the fired rule:* **closed for this use** (the correction in that item). The ledger names the
    band, the rule ids and the table's definition version.
 4. *Three-valued logic:* **affected, and handled by declaration.** A missing probability is `null`, and the table's
@@ -194,8 +186,8 @@ first-party](../adr/0009-strangler-and-bpmn-are-first-party.md),
 [ADR 0027 — FEEL is the one expression language](../adr/0027-feel-is-the-expression-language.md),
 [ADR 0028 — decisions are DMN, measured against the TCK](../adr/0028-decisions-are-dmn.md),
 [ADR 0029 — process configuration is tenant data](../adr/0029-process-configuration-is-tenant-data.md) and
-[ADR 0030 — events trigger processes through a dispatched cursor](../adr/0030-events-trigger-processes.md). The seven
-items above are what those records do not close.
+[ADR 0030 — events trigger processes through a dispatched cursor](../adr/0030-events-trigger-processes.md). The items
+above record what those records did not close.
 
 ## 4. Dialyzer certainty
 
@@ -214,12 +206,11 @@ a rigour we have not verified.
 
 ## 5. Data retention, purge, and right-to-erasure
 
-`ash_archival` is **soft delete only**. There is no extension for hard purge on a retention schedule, no anonymization
-or pseudonymization pipeline, and only partial tooling for a GDPR Article 17 erasure request that has to reach the
-audit log and the event store as well as the row: crypto-shredding covers content that arrived through an external
-connection (below), not a person's data in general.
+`ash_archival` is **soft delete only**, and no extension purges on a retention schedule or answers a GDPR Article 17
+erasure request. This application builds part of both itself (below). Its pseudonymised production copies come from a
+separate first-party package ([ADR 0032](../adr/0032-anonymization-config-is-generated.md)).
 
-This is a real gap for anything holding EU personal data, and it interacts awkwardly with [thesis 4](04-batteries-are-inherited.md):
+What is left is a real gap for anything holding EU personal data, and it interacts awkwardly with [thesis 4](04-batteries-are-inherited.md):
 an immutable central audit log is exactly what a right-to-erasure request runs into. Design the retention story
 deliberately; do not assume soft delete is compliance.
 
@@ -232,8 +223,9 @@ might not meet.
 **→ Roadmap:** [ADR 0024 — retention: partition for age, crypto-shred for erasure](../adr/0024-audit-retention-and-erasure.md).
 Accepted 2026-10-12. Its erasure half is built and in use. Content that arrives through an external connection is sealed
 under that connection's key, and destroying the key makes the content unreadable, including in the audit log, with the
-chain intact (`AshEnterprise.Erasure`, [runbook](../runbooks/crypto-shredding.md)). Per-person erasure, purge
-schedules and partitioning are still not built. It is the hardest decision in the set and the least reversible — encryption is one-way for anyone
+chain intact (`AshEnterprise.Erasure`, [runbook](../runbooks/crypto-shredding.md)). Audit rows older than 90 days
+move to an archive table, an optional purge deletes from there (off by default), and one person's data can be erased by
+their address. Monthly partitions and erasure that reaches the core user and organization records are still not built. It is the hardest decision in the set and the least reversible — encryption is one-way for anyone
 whose key has already been destroyed — which is the argument for designing it before it is urgent rather than during an
 incident.
 
@@ -281,9 +273,9 @@ nothing for the document half.
 
 *Updated 2026-11-21.* ADR 0014 is still `proposed`. The document half is decided in
 [ADR 0067](../adr/0067-a-document-is-a-pure-function-of-recorded-inputs.md) (accepted 2026-11-10): a document is a pure
-function of recorded inputs, rendered by Typst, with a public rendering package, `lukegalea/ash_paper`. That package
-is not a dependency of this application and nothing here renders a PDF yet, so **pixel-controlled PDF generation is
-decided and not wired in.**
+function of recorded inputs, rendered by Typst, with a public rendering package, `lukegalea/ash_paper`. *Updated 2026-12-22.* The
+package is now a dependency and renders one document here, a credential status letter
+(`AshEnterprise.Documents.PaperRun`). **PDF generation is wired in for that one document;** the others are still to do.
 
 ## 9. OpenTelemetry depth
 
@@ -294,14 +286,10 @@ polished, and is the integration the Ash docs actually endorse, at the cost of v
 That version has not moved: **0.1.3, published 2025-07-11**, thirteen months stale as of 2026-08-18. The repository is
 not dead — the last several commits are dependency bumps, with no feature work since.
 
-Two things are true of *this repository* specifically, verified 2026-08-18. `OpentelemetryPhoenix.setup/1` and
-`OpentelemetryEcto.setup/1` are **never called** anywhere in `lib/` or `config/`, so those two declared dependencies
-emit nothing and the only spans produced are Ash's. And `config/config.exs` says the OTLP endpoint is set in
-`config/runtime.exs`, which contains **no OpenTelemetry configuration at all**. Instrumentation here is declared, not
-wired.
+*Updated 2026-12-22.* In this repository the instrumentation is wired: the Phoenix and Ecto handlers are set up when the
+application starts, and `config/runtime.exs` configures the exporter. Until late 2026 both were declared and never called.
 
-**→ Named, not closed.** [ADR 0018 — Grafana LGTM as the observability backend](../adr/0018-grafana-lgtm-observability-backend.md)
-picks a destination. This entry is about the bridge, and a destination does not thicken a bridge — the record says so
+**→ Named, not closed.** [ADR 0065](../adr/0065-signoz-and-glitchtip-observability-backends.md) picks a destination, in place of ADR 0018. This entry is about the bridge, and a destination does not thicken a bridge — the record says so
 itself.
 
 ## 10. No canonical deployment guide
@@ -386,12 +374,18 @@ record, what of it is built.
   ([ADR 0045](../adr/0045-system-one-in-tooling-is-advisory.md)). Review-banded master-data match pairs may get a model
   second opinion that decides nothing until its own table is certified.
 
-**What does not exist.** The offline learners ([ADR 0047](../adr/0047-learning-produces-proposals.md)): a proposal is
-a record a person adopts, and there is no job that makes one without being asked. The flow rule of
+**The learners** ([ADR 0047](../adr/0047-learning-produces-proposals.md),
+[ADR 0096](../adr/0096-symbolic-induction-produces-proposals.md)) run unasked and only file proposals a person adopts.
+A nightly job proposes better match rules from what stewards decided
+(`AshEnterprise.Mdm.LearnMatchRulesWorker`). A second nightly pass searches the recorded corpora
+(`AshEnterprise.Induction.SleepWorker`), for the tenants listed in `:induction_sleep_tenants`, which is empty by
+default.
+
+**What does not exist.** The flow rule of
 [ADR 0042](../adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md). Certification of any family for
 unattended admission of a high-consequence fact. A held-out calibration set for the newest families.
 
-**What stands in the way here, specifically:** the seven items in §3, scoped for band tables at the end of that item.
+**What stands in the way here, specifically:** the items in §3, scoped for band tables at the end of that item.
 The vendor that defined the decision-model wire protocol is also very new, which is why every instrument runs in the
 data's own declared zone and no hosted model is used.
 
@@ -420,12 +414,11 @@ the loop is built and used, and what is listed above as missing is open, tracked
   façade explainer.
 
 **What does not exist.** Explainers for the ledger and strangler observations; the ledger and
-signature integrity anchors; the generated ontology view a façade would appear in
-([ADR 0081](../adr/0081-the-ontology-view-is-derived.md), proposed); and a façade of this application's own under an
+signature integrity anchors; and a façade of this application's own under an
 address, so the façade explainer is exercised only by test façades here.
 
 **→ Decided, 2026-11-30.** ADR 0078 and ADR 0083 are accepted and built in part; their 2026-11-30 amendments list what
-is open.
+is open. The generated view that a façade appears in, [ADR 0081](../adr/0081-the-ontology-view-is-derived.md), is built.
 
 ## 15. What a what-if may touch
 

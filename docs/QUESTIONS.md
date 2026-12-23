@@ -152,7 +152,7 @@ coverage number. The rows without one are the answer to the general question.
 
 ## Where to go next
 
-- [The manifesto](manifesto/00-index.md) — the seven theses, and why any of this is shaped the way it is.
+- [The manifesto](manifesto/00-index.md) — the nine theses, and why any of this is shaped the way it is.
 - [The roadmap](ROADMAP.md) — the 🔵 rows, sequenced, with the tool comparisons behind each.
 - [What we do not have](manifesto/07-what-we-do-not-have.md) — the ⚪ rows, at length, with what each costs.
 - [Decision records](adr/README.md) — every fork in the road, and the reversal path out of it.

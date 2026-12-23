@@ -236,9 +236,15 @@ defmodule AshEnterprise.Application do
   # attach bridge and `mix ash_acp.stdio` agree. An explicit `config :ash_acp,
   # agent_info:` still wins.
   defp configure_acp_agent_info do
-    if is_nil(Application.get_env(:ash_acp, :agent_info)) do
-      Application.put_env(:ash_acp, :agent_info, AshEnterprise.Brand.acp_agent_info())
+    with %{} = info <- acp_agent_info() do
+      Application.put_env(:ash_acp, :agent_info, info)
     end
+  end
+
+  @doc false
+  # The `agentInfo` to set at boot, or `nil` when one is configured.
+  def acp_agent_info do
+    if is_nil(ScopedEnv.get_env(:ash_acp, :agent_info)), do: AshEnterprise.Brand.acp_agent_info()
   end
 
   defp check_external_binaries do

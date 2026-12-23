@@ -16,6 +16,6 @@ transport, and a resource macro that injects the `operations` block. Read the mo
 - Never edit `priv/vendor/github/openapi.json` by hand. Re-pin the vendored spec by replacing
   the file, re-checking the declarations, and moving `spec_sha256` in the same change.
 - The transport's token is the host's runtime secret, read on every call from
-  `config :ash_operations_github, :transport`. It is never a parameter of an operation.
+  `config :ash_operations_github, AshOperationsGithub.Transport`. It is never a parameter of an operation.
 - The package ships read operations only. A write needs its own review of the spec's
   endpoint before it is declared.

@@ -4,37 +4,29 @@ defmodule AshEnterprise.Test.LineageFixtures do
   building RunEvents the way `ash_open_lineage` builds them.
   """
 
-  import ExUnit.Callbacks, only: [on_exit: 1]
+  alias ScopedEnv.Test, as: Env
 
   @store AshEnterprise.Lineage.Store
 
   @doc """
   Records lineage inline (in the test's own sandbox) until the test exits.
-  Call from `setup` of an `async: false` test only: the mode is global.
+  The mode is this test's process tree's own (`ScopedEnv.Test`), so the
+  test can be async. Call from `setup` or the test body.
   """
-  def inline_store! do
-    previous = Application.get_env(:ash_enterprise, @store)
-    Application.put_env(:ash_enterprise, @store, Keyword.put(previous || [], :mode, :inline))
-
-    on_exit(fn ->
-      if previous,
-        do: Application.put_env(:ash_enterprise, @store, previous),
-        else: Application.delete_env(:ash_enterprise, @store)
-    end)
-  end
+  def inline_store!, do: Env.merge_env(:ash_enterprise, @store, mode: :inline)
 
   @doc """
-  Runs `fun` with the store off, so fixtures (seeding a tenant, a role)
-  leave no lineage of their own. For `async: false` tests only.
+  Runs `fun` with the store off for this test's process tree, so fixtures
+  (seeding a tenant, a role) leave no lineage of their own.
   """
   def quietly(fun) do
-    previous = Application.get_env(:ash_enterprise, @store) || []
-    Application.put_env(:ash_enterprise, @store, Keyword.put(previous, :mode, :off))
+    previous = ScopedEnv.get_env(:ash_enterprise, @store, [])
+    Env.put_env(:ash_enterprise, @store, Keyword.put(previous, :mode, :off))
 
     try do
       fun.()
     after
-      Application.put_env(:ash_enterprise, @store, previous)
+      Env.put_env(:ash_enterprise, @store, previous)
     end
   end
 

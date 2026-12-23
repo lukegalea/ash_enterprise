@@ -81,6 +81,7 @@ or passes `{module, function, args}` to decide per request.
 | Who acted, on every span | a plug after authentication and a LiveView `on_mount` | `Actor` |
 | A link from an error to its trace | `config :ash_enterprise_telemetry, :trace_url, "https://.../trace/{trace_id}"` | `SentryWiring` |
 | Work in a `Task` | around the spawn | `TaskContext` |
+| A LiveView's tasks started from `handle_async` or `handle_info` | `live_session` `on_mount` (after the actor hook), and `TaskContext.bind_with_fallback/1` called in the LiveView process around the spawn, or as a library's task wrapper | `LiveMount` |
 | Trace on a Postgres session | `Repo.on_transaction_begin/1` | `Postgres` |
 | Trace on outbound HTTP | nothing: `setup/1` adds it to Req's default plugins (`req: false` to opt out) | `AshEnterprise.Telemetry.Req` |
 | Naming the action on a span | `setup(event_attributes: ...)`; `declared:` for actions not in the UI module | `A2uiEventAttributes` |

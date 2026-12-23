@@ -7,7 +7,11 @@ defmodule AshEnterpriseWeb.StalledReviewsLiveTest do
   and no candidacy sees an empty table, not the task.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  # Async in the :credentialing_demo group: these files populate the credentialing demo
+  # (`AshEnterprise.Credentialing.DemoData`, directly or through the demo tenant), whose
+  # people have fixed emails, so they run one after another, and alongside every other
+  # async file.
+  use AshEnterpriseWeb.ConnCase, async: true, group: :credentialing_demo
 
   # The clinic's demo data ingests its licence documents into the evidence store, and
   # seeding it takes most of a minute.

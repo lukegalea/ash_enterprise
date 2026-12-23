@@ -1,6 +1,7 @@
 # ADR 0046 — The declaration is the output contract
 
-- **Status:** accepted, not built (2026-09-28)
+- **Status:** accepted (2026-09-28); wire-schema contracts built for proposals, the one shared type-to-schema
+  mapping not built (verified 2026-10-23)
 - **Date:** 2026-09-28
 - **Amended 2026-09-28 (operator answers):** related work cited neutrally; the generative instruments are in-zone
   runtimes only

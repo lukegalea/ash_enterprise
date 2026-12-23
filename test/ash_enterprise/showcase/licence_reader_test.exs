@@ -13,6 +13,11 @@ defmodule AshEnterprise.Showcase.LicenceReaderTest do
   Jobs are drained by hand: `:agent_runs` takes the steps, `:execution` the tool calls.
   """
 
+  # Serial, not async: this file arms fault points (`AshEnterprise.Faults`), which live in the
+  # node-global application environment, so a point it arms would fire in whichever concurrent
+  # test reaches it first and its `Faults.disarm_all/0` would disarm everyone's. It also
+  # populates the credentialing demo (`AshEnterprise.Credentialing.DemoData`), whose people
+  # have fixed emails. Serial files run after the async ones, so neither can overlap.
   use AshEnterprise.DataCase, async: false
 
   # The clinic's demo data ingests its licence documents into the evidence store.
