@@ -205,7 +205,7 @@ jobs:
           fail-on-finding: "false"
           # The other locks the battery-pins and package checks read: each
           # gets the same bump, in the same pull request.
-          lockfiles: battery/mix.lock telemetry/mix.lock ash_browser_tests/mix.lock
+          lockfiles: battery/mix.lock telemetry/mix.lock
 
   publish:
     name: Open the bump pull request
