@@ -15,6 +15,11 @@ defmodule AshEnterprise.Journeys.World.Decision do
 
   @behaviour AshEnterprise.Journeys.World.Record
 
+  # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
+  # the attribute from reading as unused. The path is a fixed file in this app's
+  # own priv directory: no input reaches it.
+  Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
+
   alias AshEnterprise.Decisions.Definition
   alias AshEnterprise.Platform.Seeder
   alias AshEnterprise.Platform.SystemActor
@@ -68,6 +73,7 @@ defmodule AshEnterprise.Journeys.World.Decision do
     published
   end
 
+  @sobelow_skip ["Traversal.FileModule"]
   defp publish_baseline!({key, file}, platform) do
     opts = [actor: SystemActor.process(), tenant: platform]
     xml = :ash_enterprise |> Application.app_dir(["priv", "dmn", file]) |> File.read!()
