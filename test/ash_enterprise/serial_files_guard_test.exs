@@ -10,7 +10,9 @@ defmodule AshEnterprise.SerialFilesGuardTest do
   (`AshEnterprise.Faults`), so a point one async file arms fires in whichever concurrent test
   reaches it first, and its `disarm_all/0` disarms everyone's. `Faults.arm/3`, `disarm/1` and
   `disarm_all/0` are declared writers, and so is every function under `lib/` that reaches one
-  (the showcase's fault controls), through an alias or from another file.
+  (the showcase's fault controls), through an alias, from another file or from inside an `if`
+  block. A call by name (`apply(Tour, :arm_lost_answer, [])`) counts, and a declared writer that
+  is renamed fails the guard.
   """
 
   use ScopedEnv.Guard.Case,

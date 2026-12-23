@@ -75,7 +75,7 @@ defmodule AshEnterpriseBattery.MixProject do
       # to resolve the commit the platform runs.
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "d96ea73e7114d330a0744bde2c6b01c657c123e0",
+       ref: "94b9712722b68718a445c234915894c13ca0e30c",
        override: true},
       # The platform pins the fork with `override: true` (docs/BLEEDING-EDGE.md):
       # ash_agent declares ash_oban from Hex, so the battery does the same to
@@ -96,11 +96,11 @@ defmodule AshEnterpriseBattery.MixProject do
       # --- Declared provider operations (HTTP transport, signed webhook ingress) -
       {:ash_operations,
        github: "lukegalea/ash_operations",
-       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
+       ref: "eb173c5781bec1e5a4bfb206db542d521ae275b1",
        override: true},
       {:ash_operations_github,
        github: "lukegalea/ash_operations_github",
-       ref: "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+       ref: "5c4491870bdd21a412d8a25dcbcd0eaaec8cd73d",
        override: true},
       # --- Facades over canonical resources (a resource over resources) -------
       {:ash_strangler, github: "lukegalea/ash_strangler"},
@@ -109,8 +109,8 @@ defmodule AshEnterpriseBattery.MixProject do
       # The audit log's hash chain, its verifier and its verified move to an archive.
       {:ash_events_chain, github: "lukegalea/ash_events_chain"},
       # Declared as the platform declares it (override: the ash_* commits locked here still
-      # declare an older tag; v0.2.0 and v0.3.0 only add and widen the guard modules).
-      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.3.0", override: true},
+      # declare an older tag; v0.2.0 to v0.3.1 only add and widen the guard modules).
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.3.1", override: true},
 
       # --- Platform base --------------------------------------------------------
       {:ash_postgres, "~> 2.0"},

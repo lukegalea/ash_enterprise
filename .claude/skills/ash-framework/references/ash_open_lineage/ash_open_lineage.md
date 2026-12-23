@@ -30,10 +30,8 @@ next to the README when feeding an agent or LLM.
   takes `producer` (the URI in each event's `producer` and facets' `_producer`;
   defaults to this library's GitHub URL, so set it to your application's) and
   `emit_on` (action types that emit; default `[:create, :update, :destroy]`).
-- **Know when notifications dispatch.** On **ash ≥ 3.34** they fire
-  automatically after every successful action, so extended resources emit
-  without extra call-site ceremony. On earlier 3.x, Ash requires the per-call
-  opt-in: `Ash.create!(changeset, notify?: true)`. Either way the notifier only
+- **Notifications dispatch on their own.** Extended resources emit after every
+  successful action with no extra option at the call site. The notifier only
   sees successful, authorized actions.
 - **Fill the holes.** Any data movement that does not go through a resource
   action (a Meltano/Singer tap wrapper, a nightly brief) MUST emit
@@ -76,7 +74,7 @@ next to the README when feeding an agent or LLM.
 ## KNOW
 
 - Reads are never emitted, and resource START/FAIL are out of scope by design
-  (ADR 0012): a notifier can only state what already happened. Use
+  ([ADR 0012](https://github.com/lukegalea/ash_enterprise/blob/main/docs/adr/0012-openlineage-and-marquez.md)): a notifier can only state what already happened. Use
   `emit/2`/`fail/3` for anything the host drives itself.
 - `namespace` defaults to the domain module's last segment, underscored.
   Override it when other producers write to the same catalogue — a mismatched
