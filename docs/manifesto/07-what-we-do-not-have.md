@@ -417,12 +417,11 @@ the loop is built and used, and what is listed above as missing is open, tracked
   façade explainer.
 
 **What does not exist.** Explainers for the ledger and strangler observations; the ledger and
-signature integrity anchors; the generated ontology view a façade would appear in
-([ADR 0081](../adr/0081-the-ontology-view-is-derived.md), proposed); and a façade of this application's own under an
+signature integrity anchors; and a façade of this application's own under an
 address, so the façade explainer is exercised only by test façades here.
 
 **→ Decided, 2026-11-30.** ADR 0078 and ADR 0083 are accepted and built in part; their 2026-11-30 amendments list what
-is open.
+is open. The generated view that a façade appears in, [ADR 0081](../adr/0081-the-ontology-view-is-derived.md), is built.
 
 ## 15. What a what-if may touch
 

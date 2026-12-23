@@ -1,6 +1,7 @@
 # ADR 0081 — The ontology view is derived: a generated overlay, a backing facet per resource, and one dataset name per relation
 
-- **Status:** proposed (2026-11-19)
+- **Status:** accepted (2026-12-23; proposed 2026-11-19), built: the overlay is generated and checked in CI, and Explore
+  and the record page read it (both behind flags that are off)
 - **Date:** 2026-11-19
 - **Related:** [ADR 0012](0012-openlineage-and-marquez.md) (OpenLineage as the schema),
   [ADR 0013](0013-openmetadata-as-catalog.md) (catalogue column names),

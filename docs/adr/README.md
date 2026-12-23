@@ -70,7 +70,7 @@ change its status in the same commit.
 | [0031](0031-the-legacy-estate-is-projected-not-cut-over.md) | The legacy estate is projected, not cut over | accepted |
 | [0032](0032-anonymization-config-is-generated.md) | Anonymization config is generated from the resource declarations | accepted |
 | [0033](0033-experience-layer-adoption.md) | The A2UI experience layer is adopted app-wide: experience v2 with the admin catalog | accepted |
-| [0034](0034-canvas-dev-surface.md) | The canvas starts as a dev-only object graph with a naked-object inspector | accepted; amended (proposed, with 0081): the model map gives the canvas an audience |
+| [0034](0034-canvas-dev-surface.md) | The canvas starts as a dev-only object graph with a naked-object inspector | accepted; amended with 0081: the model map gives the canvas an audience |
 | [0035](0035-compliance-is-projected-from-events.md) | Compliance is projected from events under an immutable rule bundle | accepted |
 | [0036](0036-converge-process-triggers-onto-projection-checkpoints.md) | Converge process triggers onto projection checkpoints | accepted |
 | [0037](0037-projections-are-host-declared.md) | Projections are host-declared, from a vocabulary the library owns | accepted |
@@ -106,7 +106,7 @@ change its status in the same commit.
 | [0067](0067-a-document-is-a-pure-function-of-recorded-inputs.md) | A document is a pure function of recorded inputs | accepted (2026-11-10) |
 | [0068](0068-paper-separates-schema-layout-theme-and-wording.md) | Paper separates schema, layout, theme and wording | accepted (2026-11-10) |
 | [0069](0069-a-recipe-runs-on-an-authority-chosen-per-version.md) | A recipe runs on an authority chosen per version; a standing grant is a person's own act | accepted (2026-11-09); built (2026-11-12); amended 2026-11-12: the rows it is decided from are engine-only or written by publishing, and it covers only the diagrams its publisher saw |
-| [0070](0070-upstream-first-placement.md) | Upstream-first placement: code goes at the highest layer where it is true; find gaps first, stop at the second use | proposed (2026-11-11) |
+| [0070](0070-upstream-first-placement.md) | Upstream-first placement: code goes at the highest layer where it is true; find gaps first, stop at the second use | accepted (2026-12-23), built in part: the checklist and the exceptions file; no CI ratchets yet |
 | [0071](0071-one-oidc-identity-provider-per-deployment.md) | One OpenID Connect identity provider per deployment, matched to verified accounts only; no provisioning | accepted (2026-11-14) |
 | [0072](0072-ash-native-tenant-flags.md) | Feature flags are tenant rows, resolved once into the actor's context; a deployment kill switch; never authorization | accepted (2026-11-14) |
 | [0073](0073-secured-columns-are-grants.md) | Secured columns are grants: a column a row grant does not hand over | accepted (2026-11-14), built for reads |
@@ -117,7 +117,7 @@ change its status in the same commit.
 | [0078](0078-values-explain-themselves.md) | Values explain themselves: an address per value, PROV-DM steps and typed gaps, read as the reader (amends thesis 3) | accepted (2026-11-30), built in part |
 | [0079](0079-a-proposal-is-fenced-checked-and-remembered.md) | A proposal is fenced, checked and remembered | proposed (2026-11-19) |
 | [0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md) | What-if is a scenario on the simulation twin, and every act carries its execution context | accepted (2026-12-06), built in part |
-| [0081](0081-the-ontology-view-is-derived.md) | The ontology view is derived: a generated overlay keyed by a manifest digest, a backing facet per resource, one dataset name per relation | proposed (2026-11-19) |
+| [0081](0081-the-ontology-view-is-derived.md) | The ontology view is derived: a generated overlay keyed by a manifest digest, a backing facet per resource, one dataset name per relation | accepted (2026-12-23), built |
 | [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | accepted, partly built (2026-12-19): footprint and record edits built; file edits, the approval binding and previews are not |
 | [0083](0083-an-ontology-facade-is-a-resource-over-resources.md) | An ontology façade is a resource over resources: a computed resource that renames, reads as the viewer and writes through named source actions | accepted (2026-11-30), built in part |
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
@@ -150,7 +150,7 @@ explain themselves from the master data statements and rule set; a steward reach
 authorize less than its source's. 0080 is `accepted (2026-12-06), built in part`: an execution context (`live`, `scenario`,
 `eval` or `shadow`) is stamped on audit writes and stated where live work starts, and a process task or a declared
 operation call reaches a provider only when it is live; a stub or a typed refusal answers otherwise. Its amendment lists
-what is open. 0079, 0081 and 0084 are still `proposed (2026-11-19)`. 0081's generated view is in use all the same: `ash_ontology` renders `docs/ontology.json`, and CI checks it. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
+what is open. 0079 and 0084 are still `proposed (2026-11-19)`. 0081 is accepted and built: `ash_ontology` renders `docs/ontology.json`, and CI checks it. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
 0078–0084 are one set for the ontology work: how a value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
 scenarios and the execution context every act carries (0080), the generated ontology view (0081, with an amendment to
 0034), an effect described as an edit set (0082), ontology façades over existing resources (0083), and
