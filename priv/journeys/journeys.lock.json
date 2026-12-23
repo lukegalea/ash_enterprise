@@ -5,6 +5,284 @@
   },
   "format": 2,
   "journeys": {
+    "acknowledge_a_policy": {
+      "en": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "find_the_request.asked": {
+            "file": "find_the_request.asked.png",
+            "file_sha256": "2ea8c31ed38d4807c5927e56e93b896aa6209ac7d801763460f40c27df81f191",
+            "height": 800,
+            "raster_sha256": "b9e4693b7b47f3552df18d37a39d1c12e629fb8f008bdd829bcfa77953aaf79b",
+            "width": 1280
+          },
+          "look_at_what_was_recorded.acknowledged": {
+            "file": "look_at_what_was_recorded.acknowledged.png",
+            "file_sha256": "b07f5759646709296250ea2f2a801398a4abe7bc18c1623ae0eb09c7fdf956d0",
+            "height": 800,
+            "raster_sha256": "26df5fb7692f468659df04c3d4cd467a460e310a18a0be155ef1fa87215fe04d",
+            "width": 1280
+          },
+          "open_the_documents.reading": {
+            "file": "open_the_documents.reading.png",
+            "file_sha256": "ccd0f11977bb3bde75f1d9e6e74548440654a7c03ccb3ca53dfad32dced68ead",
+            "height": 800,
+            "raster_sha256": "fb259f316ead4d1a19047b92d3576c824d1213d00adb1bfea7a33520a8770ac5",
+            "width": 1280
+          }
+        },
+        "hash": "dcb7ebc968bb5754f5acfec7a3bcb11b69a2ba6d5611902bae5fecf25be48e98",
+        "manifest_sha256": "dcf0eaac7aab8564459ca1aca0c8d245cb1844c1104ee8039cd293631eda214b",
+        "run": "ci-51246110881",
+        "version": 1
+      },
+      "fr": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "find_the_request.asked": {
+            "file": "find_the_request.asked.png",
+            "file_sha256": "926fccf60c52363bc1f295d88ff531137a80b46183445891ccda14af935fe454",
+            "height": 800,
+            "raster_sha256": "31810eef6a8a3058510f7bde10751699dd8d395683099167b9f3876b54254643",
+            "width": 1280
+          },
+          "look_at_what_was_recorded.acknowledged": {
+            "file": "look_at_what_was_recorded.acknowledged.png",
+            "file_sha256": "71384db2206872184efe616c07cc269c59b85e2e5aa0d3b409f5be7472f53f7b",
+            "height": 800,
+            "raster_sha256": "74e5e6c456248df4de5b33a2a660dd6b5045b0d47b8939eef02fc752148c23d4",
+            "width": 1280
+          },
+          "open_the_documents.reading": {
+            "file": "open_the_documents.reading.png",
+            "file_sha256": "d4c3ee86fff44337e015f34331874b72c9a2fc828ad86e1a562ef37f832482b1",
+            "height": 800,
+            "raster_sha256": "d4407b21f969a1fa097acfde9ff608e8518f52fa718027ca9e284966efbda3fc",
+            "width": 1280
+          }
+        },
+        "hash": "dcb7ebc968bb5754f5acfec7a3bcb11b69a2ba6d5611902bae5fecf25be48e98",
+        "manifest_sha256": "c9748e9af0de1ffbde48151d946595498a4db1e970618e6ec7ec4e25d525bcc7",
+        "run": "ci-51246110881",
+        "version": 1
+      }
+    },
+    "approve_a_waiting_task": {
+      "en": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "approve_it.approved": {
+            "file": "approve_it.approved.png",
+            "file_sha256": "9bf38280d07c36810757707e2efa840a4bb688e723c8e6835a60886d3dce81aa",
+            "height": 69,
+            "raster_sha256": "6575b6622410508288fa78f0eb21f55baf12b4528555a80e3d00dd193d5906c4",
+            "width": 1216
+          },
+          "nothing_left_waiting.emptied": {
+            "file": "nothing_left_waiting.emptied.png",
+            "file_sha256": "97cffef6e22706c1085d4f0ec509efb04a146fcf9a721d04ab7cbefba85dc1c7",
+            "height": 800,
+            "raster_sha256": "c20d60ebb429b3cffccf897eb6e5e53b776d739c2f2e60cf5d5a4ee179bfe882",
+            "width": 1280
+          },
+          "read_what_it_is_about.brief": {
+            "file": "read_what_it_is_about.brief.png",
+            "file_sha256": "09eb64b7a4a7e66f9d8b2e3fa4a2a3acb4ea8bac19203f14413cbc90277c90a7",
+            "height": 95,
+            "raster_sha256": "4ce2cca56bac9a5394ceb3d27ab4bbf5ed3926ff1d5eb129a9b069fc19364a0d",
+            "width": 1216
+          },
+          "see_what_is_waiting.waiting": {
+            "file": "see_what_is_waiting.waiting.png",
+            "file_sha256": "5f0da75ee89123c350bb554acae0d0278413c0539a80e69bb9d3980d02f7a27a",
+            "height": 800,
+            "raster_sha256": "03f61cd1a5a8617b594acd0b2f8f3a99eba66d6cb43b0218f47dd42c7b84df34",
+            "width": 1280
+          }
+        },
+        "hash": "1e3bb1c98789baa887043c323788786c88631810e943b13755a74a275f4a529f",
+        "manifest_sha256": "90cf8c004760e455e6671d143056639b43aa66fb4c2f7afc467a576a459be002",
+        "run": "ci-51246110881",
+        "version": 1
+      },
+      "fr": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "approve_it.approved": {
+            "file": "approve_it.approved.png",
+            "file_sha256": "3bfb5a7f7f9bf4a75b465b1fb7c0990b637f2d971fd05ef3d3f7d7d5f9553570",
+            "height": 69,
+            "raster_sha256": "46d3c7447fed990c8f964412d489f4f5b4b736d75119636a68f36e283c079e5e",
+            "width": 1216
+          },
+          "nothing_left_waiting.emptied": {
+            "file": "nothing_left_waiting.emptied.png",
+            "file_sha256": "0050add586e95e1e6e9a1a62de837e77ed1b713ce893d8c277b47e03155df267",
+            "height": 800,
+            "raster_sha256": "003addcef14114a85f6618b55bcc8f0bd40e41df33d27bdf11e7cced3fac168b",
+            "width": 1280
+          },
+          "read_what_it_is_about.brief": {
+            "file": "read_what_it_is_about.brief.png",
+            "file_sha256": "b3a2c8060cae8be0912aa7a2d0dc3e981a52796adf1821a7eb686fb439ae0afb",
+            "height": 95,
+            "raster_sha256": "729edb6e312e45b4ee5334f03dab3d09cce1d1909108cc3bcdb16f81099c0168",
+            "width": 1216
+          },
+          "see_what_is_waiting.waiting": {
+            "file": "see_what_is_waiting.waiting.png",
+            "file_sha256": "fdc5beeb150d0994bb298846eed27b4ee30baa7403d5f524c0e153addec86c7f",
+            "height": 800,
+            "raster_sha256": "46d86d43d05d9067eb3a67dc3356b14ea961f1f80728c5aee311597aa581a7d0",
+            "width": 1280
+          }
+        },
+        "hash": "1e3bb1c98789baa887043c323788786c88631810e943b13755a74a275f4a529f",
+        "manifest_sha256": "86be1ecf4d0119a3246a9a97f638d6e910d42866fdf4d2ced127b97e32862ca4",
+        "run": "ci-51246110881",
+        "version": 1
+      }
+    },
+    "check_an_agents_mission": {
+      "en": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "open_the_one_that_waits.mission": {
+            "file": "open_the_one_that_waits.mission.png",
+            "file_sha256": "9711a4064daee48ff8cdc8c516e5f58a11ad65bbed245fa6c5d4afeb86244d75",
+            "height": 800,
+            "raster_sha256": "767a648109d78f3ce68ac1433bd2caccd5763f02d32aa936120efd6df3835629",
+            "width": 1280
+          },
+          "read_what_was_checked.criteria": {
+            "file": "read_what_was_checked.criteria.png",
+            "file_sha256": "96ae13bd71c35970147abba62bb17f7307543b74a97e94c413ceeaed67882929",
+            "height": 288,
+            "raster_sha256": "54fe3c02ec5b10c946a59ce505c4748cd2a9d86f75336877bdac9a8ffdd3bd56",
+            "width": 1216
+          },
+          "see_the_missions.missions": {
+            "file": "see_the_missions.missions.png",
+            "file_sha256": "d6ca2e3edbb8d3d38c01d6f18c49970179d7089a0e2e63dc3162128716ad49ac",
+            "height": 800,
+            "raster_sha256": "a0e490e07e976a1df93d3bb210cefb290001a333caacd7609f1159328ac67d2d",
+            "width": 1280
+          }
+        },
+        "hash": "a88531166dbd094e7b2ad035c00e824b9b5fd49f51d067e5f63965659a9e75e6",
+        "manifest_sha256": "804451bdf1b0d506c71320cd220cf31af3d02d85d54b2f1322f4dc1277ae7eb4",
+        "run": "ci-51246110881",
+        "version": 1
+      },
+      "fr": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "open_the_one_that_waits.mission": {
+            "file": "open_the_one_that_waits.mission.png",
+            "file_sha256": "d3dbd4b5399b4462905158ec6a8f27fdcae6780be654740cdbe81d8a9638c659",
+            "height": 800,
+            "raster_sha256": "a3c0e96d0e28093b3c749daba53068413f2081969a49e4bf57fe58150e4d79e9",
+            "width": 1280
+          },
+          "read_what_was_checked.criteria": {
+            "file": "read_what_was_checked.criteria.png",
+            "file_sha256": "95a73da4dd540d39b591ea05418d7d8f6ace10a7c6991cd9c54ffa0cc979760c",
+            "height": 310,
+            "raster_sha256": "bb948cbb674035efa06af5642bc5d108fbf90847b0629394317b6ddb5593bbd2",
+            "width": 1216
+          },
+          "see_the_missions.missions": {
+            "file": "see_the_missions.missions.png",
+            "file_sha256": "627a231c980e4c26f50e2479e2561caa8605b6fa80286a929ad1ef865717d80a",
+            "height": 800,
+            "raster_sha256": "93907515845e6cd32d90d2481bb5bd7a383992d7b089d033c7a5c0089036792b",
+            "width": 1280
+          }
+        },
+        "hash": "a88531166dbd094e7b2ad035c00e824b9b5fd49f51d067e5f63965659a9e75e6",
+        "manifest_sha256": "75db6b6ebd083b1ac87cdcdb443d7ed6a1619c9c198981afc1ee139d8cf7f6fe",
+        "run": "ci-51246110881",
+        "version": 1
+      }
+    },
     "create_and_rename_a_team": {
       "en": {
         "browser": {
@@ -195,6 +473,80 @@
         "version": 1
       }
     },
+    "read_an_uncertain_judgment": {
+      "en": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "open_the_queue.queue": {
+            "file": "open_the_queue.queue.png",
+            "file_sha256": "474f86519514167ce14af186d4ad7dca5833562244385685c6969f1082945277",
+            "height": 800,
+            "raster_sha256": "980ca5ddb32d5b9d69fe1cb6ddc4b5bfd6ed3dff1e7f2566c61ec7fb19a9d20a",
+            "width": 1280
+          },
+          "read_the_question_and_the_evidence.question_and_evidence": {
+            "file": "read_the_question_and_the_evidence.question_and_evidence.png",
+            "file_sha256": "c6d215defcaf22b863acd91f9c89614a4af485f400f98ea28f8ffbfb1bc0c1b2",
+            "height": 800,
+            "raster_sha256": "424d2cbed5beabe7d522a58412a95a49408ce3454b3735f2fb014235408e6948",
+            "width": 1280
+          }
+        },
+        "hash": "55556896789e8610ec7f54831a89acc98ed87c262851722ca823027825989333",
+        "manifest_sha256": "f2b230c0c2b308c2a41526d822b758ca7c8a31232a01c260538d1659e8b07417",
+        "run": "ci-51246110881",
+        "version": 1
+      },
+      "fr": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "open_the_queue.queue": {
+            "file": "open_the_queue.queue.png",
+            "file_sha256": "e93069b2fa7de5d95b08d428a102803891f02f0fe3785f768ad80501cd08d06c",
+            "height": 800,
+            "raster_sha256": "fcd7370913aafed6ce206f252268ae44b6c420ad6fd2fc9e5512948b913576b0",
+            "width": 1280
+          },
+          "read_the_question_and_the_evidence.question_and_evidence": {
+            "file": "read_the_question_and_the_evidence.question_and_evidence.png",
+            "file_sha256": "5c4d5a6fcc3e0dda4cf055ac390f574c0e95171eb830f1eba94ae04147394549",
+            "height": 800,
+            "raster_sha256": "cbff66e84b77e67dc8e333440a1b97d1d9802299254bef6e1ffed48389df9b21",
+            "width": 1280
+          }
+        },
+        "hash": "55556896789e8610ec7f54831a89acc98ed87c262851722ca823027825989333",
+        "manifest_sha256": "b51e441d29e4190333d92f9b4789d11835fad742a26c881ae4e23ab464f0551d",
+        "run": "ci-51246110881",
+        "version": 1
+      }
+    },
     "revoke_a_leavers_access": {
       "en": {
         "browser": {
@@ -295,6 +647,182 @@
         "manifest_sha256": "89ba3799f2da20d89aaf41982762d5c74e8bec3fdf006a4378c9a541d23f2ac2",
         "run": "ci-47883855654",
         "version": 2
+      }
+    },
+    "see_why_a_control_is_breached": {
+      "en": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "list_them_by_control.ledger": {
+            "file": "list_them_by_control.ledger.png",
+            "file_sha256": "6e11b9ae7fa68dec7a7941bfc4a00ed1e4b2dc1c4893df3e68b89ef12b654ff5",
+            "height": 800,
+            "raster_sha256": "880acec5b720d9bfd7779767b2adb22c2d5e8abeb9dac53f09d56cf22a7efb74",
+            "width": 1280
+          },
+          "read_the_breach.breach": {
+            "file": "read_the_breach.breach.png",
+            "file_sha256": "8e8842cab6864bb151cfe53075cf34ca82e7331ae9809e57810b70dd0ebd8a31",
+            "height": 33,
+            "raster_sha256": "36c34049d52530ccfc894d6ee70766034f2acea9d5fed93f8e4b8db343891756",
+            "width": 1212
+          },
+          "read_the_missing_evidence.cannot_evaluate": {
+            "file": "read_the_missing_evidence.cannot_evaluate.png",
+            "file_sha256": "b5c7032b5161c9b44b04d2b4bbe82ec6ff7ba7d6c3ba708294f645779b18a226",
+            "height": 33,
+            "raster_sha256": "398d04205189ed87b5a35d23bacca2e3a809b5bef624fce7ae533f0b1e5ac7a2",
+            "width": 1212
+          }
+        },
+        "hash": "a81b277c32ba3c14513ab803a29bd306f1ab572b9fb4e00c664231e307711603",
+        "manifest_sha256": "13c96c62410e6f87e4dc84e1ce55a99db2e2b2b45a099790e1270f42a37cd4b0",
+        "run": "ci-51246110881",
+        "version": 1
+      },
+      "fr": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "list_them_by_control.ledger": {
+            "file": "list_them_by_control.ledger.png",
+            "file_sha256": "dd4bb5359c9cd06fe85eeb05a86c4f3986792985d07dcc7d8b3ed9423a2a853a",
+            "height": 800,
+            "raster_sha256": "2c852437eabc326bbaa5545859379c978800044a20211cb1ba9d09ca6470373a",
+            "width": 1280
+          },
+          "read_the_breach.breach": {
+            "file": "read_the_breach.breach.png",
+            "file_sha256": "f945d72b12cf40e294de35b72f105203554fcb06b0dd67a0d7ab6127bfdbf04f",
+            "height": 33,
+            "raster_sha256": "e5ac8775e9f88285bf56a786eade6cb3681016d4127d215cde7f3e4235894ee6",
+            "width": 1212
+          },
+          "read_the_missing_evidence.cannot_evaluate": {
+            "file": "read_the_missing_evidence.cannot_evaluate.png",
+            "file_sha256": "07040711b2fbbdc51b1908ef7680b65b1ad0e5f029753fd9878b4cc4d23ee6e3",
+            "height": 51,
+            "raster_sha256": "b260182f2cd4ad02173d7667f015dc675da9cb2dd3b037a3217f56ca11132d1d",
+            "width": 1212
+          }
+        },
+        "hash": "a81b277c32ba3c14513ab803a29bd306f1ab572b9fb4e00c664231e307711603",
+        "manifest_sha256": "1e443eb7bd1702a84fecc6795b96d509bf5054140494fcbba86c131b291f215c",
+        "run": "ci-51246110881",
+        "version": 1
+      }
+    },
+    "work_with_the_old_systems_people": {
+      "en": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "open_the_old_systems_people.people": {
+            "file": "open_the_old_systems_people.people.png",
+            "file_sha256": "82be1f2d1a320d7150d2ccfcf445bece8fa2ed3a6accb4aeea9cbb6d63ab6095",
+            "height": 800,
+            "raster_sha256": "ffcbbd24dd17586c8ae04be92ad453344530282d3e29bef5ca0b2e2f624aafb8",
+            "width": 1280
+          },
+          "read_the_record.one_person": {
+            "file": "read_the_record.one_person.png",
+            "file_sha256": "75144a072366cdebd2afa95a6d1109b5164680683f67639a4d6066de5714b491",
+            "height": 68,
+            "raster_sha256": "bcd879067da345df9f19893dc0ba7d954e38a3bdb4bfd80de427e15e5f2f4f6b",
+            "width": 1216
+          },
+          "see_the_old_data_as_it_is.two_accounts": {
+            "file": "see_the_old_data_as_it_is.two_accounts.png",
+            "file_sha256": "47b85db2cc21ad24ec0bc623c1489beff62bdd257b77b6c3012ff9d4c64c44dc",
+            "height": 100,
+            "raster_sha256": "9e3d4323a8a8b89454dd7c81b6ed47695f792b760db8eff2bf19519b1405888e",
+            "width": 1216
+          }
+        },
+        "hash": "f8d367f0ca4e5290886bd0aebfcbe363b18baf2e1f3c4ae6d1dd64a764827465",
+        "manifest_sha256": "1696682f7bf75287097a2e11ae9482af624fb6c8c55a5c88523cabbf57217d92",
+        "run": "ci-51246110881",
+        "version": 1
+      },
+      "fr": {
+        "browser": {
+          "name": "chromium",
+          "version": "158.0.8127.18"
+        },
+        "ci": {
+          "attempt": 1,
+          "conclusion": "success",
+          "job": "Journeys (advisory)",
+          "job_id": 158296284819,
+          "run_id": 51246110881,
+          "tree": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+        },
+        "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+        "environment": "test",
+        "figures": {
+          "open_the_old_systems_people.people": {
+            "file": "open_the_old_systems_people.people.png",
+            "file_sha256": "61c4e1e86f4e3594a8319a1c94d951571b538106c99a80ae842acde5c3873b14",
+            "height": 800,
+            "raster_sha256": "4c86027e183fce47739b8c993a224aa5308246b52ed065884f0a162cfdef8900",
+            "width": 1280
+          },
+          "read_the_record.one_person": {
+            "file": "read_the_record.one_person.png",
+            "file_sha256": "c9eabd25597ca9b381ccbb556e3e011838005f536bd3eefe6db2e8ec1f662a3f",
+            "height": 69,
+            "raster_sha256": "777eab6f2bd8fc070b578d864fd9c00f68ae3fa8dacfdb8636cae13059efa8b2",
+            "width": 1216
+          },
+          "see_the_old_data_as_it_is.two_accounts": {
+            "file": "see_the_old_data_as_it_is.two_accounts.png",
+            "file_sha256": "b8358aa330bdfad7b1172838c43d881709161eaf8ec24f431451f20cf8caadb8",
+            "height": 101,
+            "raster_sha256": "29f23226a1fdcb9718bfef44124fd940fb877e00bcfeaa66dc1b94fc25141710",
+            "width": 1216
+          }
+        },
+        "hash": "f8d367f0ca4e5290886bd0aebfcbe363b18baf2e1f3c4ae6d1dd64a764827465",
+        "manifest_sha256": "6a161d0d405217a27a2a5789b03a7e8391342e29f1df2b2d0306fa79b2cb2907",
+        "run": "ci-51246110881",
+        "version": 1
       }
     }
   },

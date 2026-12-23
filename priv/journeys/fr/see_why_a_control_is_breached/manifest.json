@@ -1,0 +1,1182 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "a81b277c32ba3c14513ab803a29bd306f1ab572b9fb4e00c664231e307711603",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "fr",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "see_why_a_control_is_breached",
+  "locale": "fr",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 67,
+        "to": 140
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "findings",
+          "type": "open"
+        }
+      ],
+      "label": "01-open_the_findings",
+      "name": "open_the_findings",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Constatation\" [level=1]\n- table \"Constatation\":\n  - rowgroup:\n    - row \"Identifiant du contrôle Statut Identifiant du sujet Gravité Nombre de manquements Pourquoi\":\n      - columnheader \"Identifiant du contrôle\":\n        - button \"Identifiant du contrôle\"\n      - columnheader \"Statut\":\n        - button \"Statut\"\n      - columnheader \"Identifiant du sujet\":\n        - button \"Identifiant du sujet\"\n      - columnheader \"Gravité\":\n        - button \"Gravité\"\n      - columnheader \"Nombre de manquements\"\n      - columnheader \"Pourquoi\"\n  - rowgroup:\n    - 'row \"kyc.identity Inconnu customer-1042 Élevé 0 cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"':\n      - rowheader \"kyc.identity\"\n      - cell \"Inconnu\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - 'cell \"cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"'\n    - row \"kyc.sanctions Non conforme customer-1042 Critique 1 sanctions screening has not cleared\":\n      - rowheader \"kyc.sanctions\"\n      - cell \"Non conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"1\"\n      - cell \"sanctions screening has not cleared\"\n    - row \"kyc.remediations Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.remediations\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.sanctions_floor Conforme customer-1042 Critique 0 no violation observed\":\n      - rowheader \"kyc.sanctions_floor\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.enhanced_review Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.enhanced_review\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.migration Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.migration\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.accounts Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.accounts\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.mfa Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.mfa\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.welcome Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.welcome\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.tier Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.tier\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.contact Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.contact\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.jurisdiction Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.jurisdiction\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "compliance-findings",
+          "value": {
+            "_empty_message": "Aucun enregistrement Constatation pour le moment.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–12 sur 12",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "desc",
+                "field": "status"
+              },
+              "totalCount": 12
+            },
+            "records": [
+              {
+                "_badge_status": "Inconnu",
+                "_values": {
+                  "severity": "high",
+                  "status": "unknown"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.identity",
+                "explanation": "cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)",
+                "id": "e8113a36-d869-4154-99f3-2c929b239a99",
+                "severity": "Élevé",
+                "status": "Inconnu",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Non conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "noncompliant"
+                },
+                "breach_count": 1,
+                "control_id": "kyc.sanctions",
+                "explanation": "sanctions screening has not cleared",
+                "id": "0b07afc2-a52e-4dcb-b5af-e1cb576abecc",
+                "severity": "Critique",
+                "status": "Non conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.remediations",
+                "explanation": "no violation observed",
+                "id": "13c22cdd-d520-4f0b-9470-8aac3fb37fb8",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.sanctions_floor",
+                "explanation": "no violation observed",
+                "id": "27827d7c-ba70-4941-bd54-580a994a8949",
+                "severity": "Critique",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.enhanced_review",
+                "explanation": "no violation observed",
+                "id": "2d0d4f40-fad9-4b0a-a27b-67ad80d12b38",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.migration",
+                "explanation": "no violation observed",
+                "id": "2fb90d71-e00e-4d33-90f2-b4cb2023016a",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.accounts",
+                "explanation": "no violation observed",
+                "id": "3d09ff9e-5ffe-4a07-a77e-11468d8c577c",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.mfa",
+                "explanation": "no violation observed",
+                "id": "409fcfae-2ac0-4549-95d2-e19f04b96a71",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.welcome",
+                "explanation": "no violation observed",
+                "id": "b0f252f7-dbcd-485c-8447-218df2813db4",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.tier",
+                "explanation": "no violation observed",
+                "id": "b9d3bdbc-e8d1-4e8a-8ee7-e2e6a9eb966f",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.contact",
+                "explanation": "no violation observed",
+                "id": "dc1780f0-5f88-4c98-a10b-4e52b264c900",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.jurisdiction",
+                "explanation": "no violation observed",
+                "id": "e20b2a4b-2628-48f2-af25-5f62a9c5951f",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/compliance/findings",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 140,
+        "to": 166
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Constatations\" [level=1]\n  - paragraph: Qui enfreint quel contrôle, et pourquoi.\n  - text: Au 04:30\n  - heading \"Constatation\" [level=1]\n  - table \"Constatation\":\n    - rowgroup:\n      - row \"Identifiant du contrôle Statut Identifiant du sujet Gravité Nombre de manquements Pourquoi\":\n        - columnheader \"Identifiant du contrôle\":\n          - button \"Identifiant du contrôle\"\n        - columnheader \"Statut\":\n          - button \"Statut\"\n        - columnheader \"Identifiant du sujet\":\n          - button \"Identifiant du sujet\"\n        - columnheader \"Gravité\":\n          - button \"Gravité\"\n        - columnheader \"Nombre de manquements\"\n        - columnheader \"Pourquoi\"\n    - rowgroup:\n      - row \"kyc.accounts Conforme customer-1042 Faible 0 no violation observed\":\n        - rowheader \"kyc.accounts\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Faible\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.contact Conforme customer-1042 Faible 0 no violation observed\":\n        - rowheader \"kyc.contact\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Faible\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.enhanced_review Conforme customer-1042 Élevé 0 no violation observed\":\n        - rowheader \"kyc.enhanced_review\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Élevé\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - 'row \"kyc.identity Inconnu customer-1042 Élevé 0 cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"':\n        - rowheader \"kyc.identity\"\n        - cell \"Inconnu\"\n        - cell \"customer-1042\"\n        - cell \"Élevé\"\n        - cell \"0\"\n        - 'cell \"cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"'\n      - row \"kyc.jurisdiction Conforme customer-1042 Moyen 0 no violation observed\":\n        - rowheader \"kyc.jurisdiction\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Moyen\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.mfa Conforme customer-1042 Élevé 0 no violation observed\":\n        - rowheader \"kyc.mfa\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Élevé\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.migration Conforme customer-1042 Faible 0 no violation observed\":\n        - rowheader \"kyc.migration\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Faible\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.remediations Conforme customer-1042 Moyen 0 no violation observed\":\n        - rowheader \"kyc.remediations\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Moyen\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.sanctions Non conforme customer-1042 Critique 1 sanctions screening has not cleared\":\n        - rowheader \"kyc.sanctions\"\n        - cell \"Non conforme\"\n        - cell \"customer-1042\"\n        - cell \"Critique\"\n        - cell \"1\"\n        - cell \"sanctions screening has not cleared\"\n      - row \"kyc.sanctions_floor Conforme customer-1042 Critique 0 no violation observed\":\n        - rowheader \"kyc.sanctions_floor\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Critique\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.tier Conforme customer-1042 Élevé 0 no violation observed\":\n        - rowheader \"kyc.tier\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Élevé\"\n        - cell \"0\"\n        - cell \"no violation observed\"\n      - row \"kyc.welcome Conforme customer-1042 Faible 0 no violation observed\":\n        - rowheader \"kyc.welcome\"\n        - cell \"Conforme\"\n        - cell \"customer-1042\"\n        - cell \"Faible\"\n        - cell \"0\"\n        - cell \"no violation observed\""
+          },
+          "file": "list_them_by_control.ledger.png",
+          "file_sha256": "dd4bb5359c9cd06fe85eeb05a86c4f3986792985d07dcc7d8b3ed9423a2a853a",
+          "height": 800,
+          "highlight": null,
+          "name": "ledger",
+          "raster_sha256": "2c852437eabc326bbaa5545859379c978800044a20211cb1ba9d09ca6470373a",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "anchor": "table.sort.control_id",
+          "effect": {
+            "after": "{\"dir\":\"asc\",\"field\":\"control_id\"}",
+            "before": "{\"dir\":\"desc\",\"field\":\"status\"}",
+            "kind": "state",
+            "path": "/query/sort"
+          },
+          "node": 0,
+          "status": "performed",
+          "surface": "findings",
+          "type": "sort"
+        }
+      ],
+      "label": "02-list_them_by_control",
+      "name": "list_them_by_control",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Constatation\" [level=1]\n- table \"Constatation\":\n  - rowgroup:\n    - row \"Identifiant du contrôle Statut Identifiant du sujet Gravité Nombre de manquements Pourquoi\":\n      - columnheader \"Identifiant du contrôle\":\n        - button \"Identifiant du contrôle\"\n      - columnheader \"Statut\":\n        - button \"Statut\"\n      - columnheader \"Identifiant du sujet\":\n        - button \"Identifiant du sujet\"\n      - columnheader \"Gravité\":\n        - button \"Gravité\"\n      - columnheader \"Nombre de manquements\"\n      - columnheader \"Pourquoi\"\n  - rowgroup:\n    - row \"kyc.accounts Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.accounts\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.contact Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.contact\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.enhanced_review Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.enhanced_review\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - 'row \"kyc.identity Inconnu customer-1042 Élevé 0 cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"':\n      - rowheader \"kyc.identity\"\n      - cell \"Inconnu\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - 'cell \"cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"'\n    - row \"kyc.jurisdiction Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.jurisdiction\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.mfa Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.mfa\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.migration Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.migration\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.remediations Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.remediations\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.sanctions Non conforme customer-1042 Critique 1 sanctions screening has not cleared\":\n      - rowheader \"kyc.sanctions\"\n      - cell \"Non conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"1\"\n      - cell \"sanctions screening has not cleared\"\n    - row \"kyc.sanctions_floor Conforme customer-1042 Critique 0 no violation observed\":\n      - rowheader \"kyc.sanctions_floor\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.tier Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.tier\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.welcome Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.welcome\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "compliance-findings",
+          "value": {
+            "_empty_message": "Aucun enregistrement Constatation pour le moment.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–12 sur 12",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "control_id"
+              },
+              "totalCount": 12
+            },
+            "records": [
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.accounts",
+                "explanation": "no violation observed",
+                "id": "3d09ff9e-5ffe-4a07-a77e-11468d8c577c",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.contact",
+                "explanation": "no violation observed",
+                "id": "dc1780f0-5f88-4c98-a10b-4e52b264c900",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.enhanced_review",
+                "explanation": "no violation observed",
+                "id": "2d0d4f40-fad9-4b0a-a27b-67ad80d12b38",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Inconnu",
+                "_values": {
+                  "severity": "high",
+                  "status": "unknown"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.identity",
+                "explanation": "cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)",
+                "id": "e8113a36-d869-4154-99f3-2c929b239a99",
+                "severity": "Élevé",
+                "status": "Inconnu",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.jurisdiction",
+                "explanation": "no violation observed",
+                "id": "e20b2a4b-2628-48f2-af25-5f62a9c5951f",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.mfa",
+                "explanation": "no violation observed",
+                "id": "409fcfae-2ac0-4549-95d2-e19f04b96a71",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.migration",
+                "explanation": "no violation observed",
+                "id": "2fb90d71-e00e-4d33-90f2-b4cb2023016a",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.remediations",
+                "explanation": "no violation observed",
+                "id": "13c22cdd-d520-4f0b-9470-8aac3fb37fb8",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Non conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "noncompliant"
+                },
+                "breach_count": 1,
+                "control_id": "kyc.sanctions",
+                "explanation": "sanctions screening has not cleared",
+                "id": "0b07afc2-a52e-4dcb-b5af-e1cb576abecc",
+                "severity": "Critique",
+                "status": "Non conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.sanctions_floor",
+                "explanation": "no violation observed",
+                "id": "27827d7c-ba70-4941-bd54-580a994a8949",
+                "severity": "Critique",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.tier",
+                "explanation": "no violation observed",
+                "id": "b9d3bdbc-e8d1-4e8a-8ee7-e2e6a9eb966f",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.welcome",
+                "explanation": "no violation observed",
+                "id": "b0f252f7-dbcd-485c-8447-218df2813db4",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "loading": false,
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/compliance/findings",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 166,
+        "to": 168
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 0,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "row",
+            "status": "measured",
+            "text": "- row \"kyc.sanctions Non conforme customer-1042 Critique 1 sanctions screening has not cleared\":\n  - rowheader \"kyc.sanctions\"\n  - cell \"Non conforme\"\n  - cell \"customer-1042\"\n  - cell \"Critique\"\n  - cell \"1\"\n  - cell \"sanctions screening has not cleared\""
+          },
+          "file": "read_the_breach.breach.png",
+          "file_sha256": "f945d72b12cf40e294de35b72f105203554fcb06b0dd67a0d7ab6127bfdbf04f",
+          "height": 33,
+          "highlight": null,
+          "name": "breach",
+          "raster_sha256": "e5ac8775e9f88285bf56a786eade6cb3681016d4127d215cde7f3e4235894ee6",
+          "settled": true,
+          "width": 1212
+        }
+      ],
+      "interactions": [],
+      "label": "03-read_the_breach",
+      "name": "read_the_breach",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Constatation\" [level=1]\n- table \"Constatation\":\n  - rowgroup:\n    - row \"Identifiant du contrôle Statut Identifiant du sujet Gravité Nombre de manquements Pourquoi\":\n      - columnheader \"Identifiant du contrôle\":\n        - button \"Identifiant du contrôle\"\n      - columnheader \"Statut\":\n        - button \"Statut\"\n      - columnheader \"Identifiant du sujet\":\n        - button \"Identifiant du sujet\"\n      - columnheader \"Gravité\":\n        - button \"Gravité\"\n      - columnheader \"Nombre de manquements\"\n      - columnheader \"Pourquoi\"\n  - rowgroup:\n    - row \"kyc.accounts Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.accounts\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.contact Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.contact\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.enhanced_review Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.enhanced_review\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - 'row \"kyc.identity Inconnu customer-1042 Élevé 0 cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"':\n      - rowheader \"kyc.identity\"\n      - cell \"Inconnu\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - 'cell \"cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"'\n    - row \"kyc.jurisdiction Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.jurisdiction\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.mfa Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.mfa\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.migration Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.migration\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.remediations Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.remediations\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.sanctions Non conforme customer-1042 Critique 1 sanctions screening has not cleared\":\n      - rowheader \"kyc.sanctions\"\n      - cell \"Non conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"1\"\n      - cell \"sanctions screening has not cleared\"\n    - row \"kyc.sanctions_floor Conforme customer-1042 Critique 0 no violation observed\":\n      - rowheader \"kyc.sanctions_floor\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.tier Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.tier\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.welcome Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.welcome\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "compliance-findings",
+          "value": {
+            "_empty_message": "Aucun enregistrement Constatation pour le moment.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–12 sur 12",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "control_id"
+              },
+              "totalCount": 12
+            },
+            "records": [
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.accounts",
+                "explanation": "no violation observed",
+                "id": "3d09ff9e-5ffe-4a07-a77e-11468d8c577c",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.contact",
+                "explanation": "no violation observed",
+                "id": "dc1780f0-5f88-4c98-a10b-4e52b264c900",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.enhanced_review",
+                "explanation": "no violation observed",
+                "id": "2d0d4f40-fad9-4b0a-a27b-67ad80d12b38",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Inconnu",
+                "_values": {
+                  "severity": "high",
+                  "status": "unknown"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.identity",
+                "explanation": "cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)",
+                "id": "e8113a36-d869-4154-99f3-2c929b239a99",
+                "severity": "Élevé",
+                "status": "Inconnu",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.jurisdiction",
+                "explanation": "no violation observed",
+                "id": "e20b2a4b-2628-48f2-af25-5f62a9c5951f",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.mfa",
+                "explanation": "no violation observed",
+                "id": "409fcfae-2ac0-4549-95d2-e19f04b96a71",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.migration",
+                "explanation": "no violation observed",
+                "id": "2fb90d71-e00e-4d33-90f2-b4cb2023016a",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.remediations",
+                "explanation": "no violation observed",
+                "id": "13c22cdd-d520-4f0b-9470-8aac3fb37fb8",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Non conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "noncompliant"
+                },
+                "breach_count": 1,
+                "control_id": "kyc.sanctions",
+                "explanation": "sanctions screening has not cleared",
+                "id": "0b07afc2-a52e-4dcb-b5af-e1cb576abecc",
+                "severity": "Critique",
+                "status": "Non conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.sanctions_floor",
+                "explanation": "no violation observed",
+                "id": "27827d7c-ba70-4941-bd54-580a994a8949",
+                "severity": "Critique",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.tier",
+                "explanation": "no violation observed",
+                "id": "b9d3bdbc-e8d1-4e8a-8ee7-e2e6a9eb966f",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.welcome",
+                "explanation": "no violation observed",
+                "id": "b0f252f7-dbcd-485c-8447-218df2813db4",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "loading": false,
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/compliance/findings",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 168,
+        "to": 170
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 0,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "row",
+            "status": "measured",
+            "text": "- 'row \"kyc.identity Inconnu customer-1042 Élevé 0 cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"':\n  - rowheader \"kyc.identity\"\n  - cell \"Inconnu\"\n  - cell \"customer-1042\"\n  - cell \"Élevé\"\n  - cell \"0\"\n  - 'cell \"cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"'"
+          },
+          "file": "read_the_missing_evidence.cannot_evaluate.png",
+          "file_sha256": "07040711b2fbbdc51b1908ef7680b65b1ad0e5f029753fd9878b4cc4d23ee6e3",
+          "height": 51,
+          "highlight": null,
+          "name": "cannot_evaluate",
+          "raster_sha256": "b260182f2cd4ad02173d7667f015dc675da9cb2dd3b037a3217f56ca11132d1d",
+          "settled": true,
+          "width": 1212
+        }
+      ],
+      "interactions": [],
+      "label": "04-read_the_missing_evidence",
+      "name": "read_the_missing_evidence",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Constatation\" [level=1]\n- table \"Constatation\":\n  - rowgroup:\n    - row \"Identifiant du contrôle Statut Identifiant du sujet Gravité Nombre de manquements Pourquoi\":\n      - columnheader \"Identifiant du contrôle\":\n        - button \"Identifiant du contrôle\"\n      - columnheader \"Statut\":\n        - button \"Statut\"\n      - columnheader \"Identifiant du sujet\":\n        - button \"Identifiant du sujet\"\n      - columnheader \"Gravité\":\n        - button \"Gravité\"\n      - columnheader \"Nombre de manquements\"\n      - columnheader \"Pourquoi\"\n  - rowgroup:\n    - row \"kyc.accounts Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.accounts\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.contact Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.contact\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.enhanced_review Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.enhanced_review\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - 'row \"kyc.identity Inconnu customer-1042 Élevé 0 cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"':\n      - rowheader \"kyc.identity\"\n      - cell \"Inconnu\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - 'cell \"cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)\"'\n    - row \"kyc.jurisdiction Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.jurisdiction\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.mfa Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.mfa\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.migration Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.migration\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.remediations Conforme customer-1042 Moyen 0 no violation observed\":\n      - rowheader \"kyc.remediations\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Moyen\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.sanctions Non conforme customer-1042 Critique 1 sanctions screening has not cleared\":\n      - rowheader \"kyc.sanctions\"\n      - cell \"Non conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"1\"\n      - cell \"sanctions screening has not cleared\"\n    - row \"kyc.sanctions_floor Conforme customer-1042 Critique 0 no violation observed\":\n      - rowheader \"kyc.sanctions_floor\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Critique\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.tier Conforme customer-1042 Élevé 0 no violation observed\":\n      - rowheader \"kyc.tier\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Élevé\"\n      - cell \"0\"\n      - cell \"no violation observed\"\n    - row \"kyc.welcome Conforme customer-1042 Faible 0 no violation observed\":\n      - rowheader \"kyc.welcome\"\n      - cell \"Conforme\"\n      - cell \"customer-1042\"\n      - cell \"Faible\"\n      - cell \"0\"\n      - cell \"no violation observed\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "compliance-findings",
+          "value": {
+            "_empty_message": "Aucun enregistrement Constatation pour le moment.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–12 sur 12",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "control_id"
+              },
+              "totalCount": 12
+            },
+            "records": [
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.accounts",
+                "explanation": "no violation observed",
+                "id": "3d09ff9e-5ffe-4a07-a77e-11468d8c577c",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.contact",
+                "explanation": "no violation observed",
+                "id": "dc1780f0-5f88-4c98-a10b-4e52b264c900",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.enhanced_review",
+                "explanation": "no violation observed",
+                "id": "2d0d4f40-fad9-4b0a-a27b-67ad80d12b38",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Inconnu",
+                "_values": {
+                  "severity": "high",
+                  "status": "unknown"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.identity",
+                "explanation": "cannot evaluate: kyc.identity_confirmed (missing customer/identity_confirmed)",
+                "id": "e8113a36-d869-4154-99f3-2c929b239a99",
+                "severity": "Élevé",
+                "status": "Inconnu",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.jurisdiction",
+                "explanation": "no violation observed",
+                "id": "e20b2a4b-2628-48f2-af25-5f62a9c5951f",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.mfa",
+                "explanation": "no violation observed",
+                "id": "409fcfae-2ac0-4549-95d2-e19f04b96a71",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.migration",
+                "explanation": "no violation observed",
+                "id": "2fb90d71-e00e-4d33-90f2-b4cb2023016a",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "medium",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.remediations",
+                "explanation": "no violation observed",
+                "id": "13c22cdd-d520-4f0b-9470-8aac3fb37fb8",
+                "severity": "Moyen",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Non conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "noncompliant"
+                },
+                "breach_count": 1,
+                "control_id": "kyc.sanctions",
+                "explanation": "sanctions screening has not cleared",
+                "id": "0b07afc2-a52e-4dcb-b5af-e1cb576abecc",
+                "severity": "Critique",
+                "status": "Non conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "critical",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.sanctions_floor",
+                "explanation": "no violation observed",
+                "id": "27827d7c-ba70-4941-bd54-580a994a8949",
+                "severity": "Critique",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "high",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.tier",
+                "explanation": "no violation observed",
+                "id": "b9d3bdbc-e8d1-4e8a-8ee7-e2e6a9eb966f",
+                "severity": "Élevé",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              },
+              {
+                "_badge_status": "Conforme",
+                "_values": {
+                  "severity": "low",
+                  "status": "compliant"
+                },
+                "breach_count": 0,
+                "control_id": "kyc.welcome",
+                "explanation": "no violation observed",
+                "id": "b0f252f7-dbcd-485c-8447-218df2813db4",
+                "severity": "Faible",
+                "status": "Conforme",
+                "subject_id": "customer-1042"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "loading": false,
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/compliance/findings",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "goal": "Savoir quel contrôle un client enfreint, ou sur lequel on ne peut pas le juger, et pourquoi.",
+    "list_them_by_control.narration.1": "Triez par identifiant du contrôle pour les parcourir un par un. La plupart des contrôles sont respectés et indiquent qu'aucune infraction n'a été observée.",
+    "open_the_findings.narration.1": "Ouvrez Constatation. Un ensemble de règles écrites a jugé l'examen d'un client, et chaque ligne est la réponse pour un contrôle.",
+    "open_the_findings.ui.surface": "Constatation",
+    "outcome": "Le manquement et l'élément manquant sont chacun nommés, avec le contrôle dont ils relèvent.",
+    "read_the_breach.narration.1": "Le contrôle des sanctions est enfreint. Sa ligne donne la gravité et la raison : le filtrage des sanctions n'est pas validé.",
+    "read_the_missing_evidence.narration.1": "Personne n'a indiqué si l'identité de ce client a été confirmée. Les règles ne comptent pas cela comme une réussite : le contrôle apparaît comme inconnu et nomme le fait manquant.",
+    "title": "Voir pourquoi un contrôle est enfreint"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}

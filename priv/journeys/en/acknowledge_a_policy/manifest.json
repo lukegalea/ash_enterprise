@@ -1,0 +1,1110 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "dcb7ebc968bb5754f5acfec7a3bcb11b69a2ba6d5611902bae5fecf25be48e98",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "acknowledge_a_policy",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 112,
+        "to": 179
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Acknowledgements\" [level=1]\n  - paragraph: The policies you have been asked to read and acknowledge, and the ones you already have.\n  - text: As of 04:29\n  - heading \"Acknowledgements\" [level=1]\n  - tabpanel \"List\":\n    - table \"acknowledgement\":\n      - rowgroup:\n        - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n          - columnheader \"Policies\"\n          - columnheader \"Where it stands\"\n          - columnheader \"Asked on\"\n          - columnheader \"Acknowledged on\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Acceptable use, version 1 Notified Mar 2, 2026, 9:00 AM — Select request Open the documents More actions\":\n          - rowheader \"Acceptable use, version 1\"\n          - cell \"Notified\"\n          - cell \"Mar 2, 2026, 9:00 AM\"\n          - cell \"—\"\n          - cell \"Select request Open the documents More actions\":\n            - button \"Select request\"\n            - button \"Open the documents\"\n            - button \"More actions\"\n  - tabpanel \"Record\":\n    - heading \"Request detail\" [level=3]\n    - status: Choose a request to see it here."
+          },
+          "file": "find_the_request.asked.png",
+          "file_sha256": "2ea8c31ed38d4807c5927e56e93b896aa6209ac7d801763460f40c27df81f191",
+          "height": 800,
+          "highlight": null,
+          "name": "asked",
+          "raster_sha256": "b9e4693b7b47f3552df18d37a39d1c12e629fb8f008bdd829bcfa77953aaf79b",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "open"
+        }
+      ],
+      "label": "01-find_the_request",
+      "name": "find_the_request",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Acknowledgements\" [level=1]\n- tabpanel \"List\":\n  - table \"acknowledgement\":\n    - rowgroup:\n      - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n        - columnheader \"Policies\"\n        - columnheader \"Where it stands\"\n        - columnheader \"Asked on\"\n        - columnheader \"Acknowledged on\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Notified Mar 2, 2026, 9:00 AM — Select request Open the documents More actions\":\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Notified\"\n        - cell \"Mar 2, 2026, 9:00 AM\"\n        - cell \"—\"\n        - cell \"Select request Open the documents More actions\":\n          - button \"Select request\"\n          - button \"Open the documents\"\n          - button \"More actions\"\n- tabpanel \"Record\":\n  - heading \"Request detail\" [level=3]\n  - status: Choose a request to see it here."
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "No acknowledgement records yet.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "request": {}
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [
+                  "view",
+                  "decline"
+                ],
+                "_values": {
+                  "status": "notified"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [
+                  {
+                    "id": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+                  }
+                ],
+                "_visible_sign": [],
+                "_visible_view": [
+                  {
+                    "id": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+                  }
+                ],
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": null,
+                "status": "Notified"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "view",
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "resource": "AshEnterprise.Signatures.Signer",
+          "rows": [
+            "01a2a129-8220-7bdf-8314-a64f432064d5"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "5ed3ec4c-427a-4e69-aae7-90945b6e8811",
+      "cursor": {
+        "from": 179,
+        "to": 279
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Acknowledgements\" [level=1]\n  - paragraph: The policies you have been asked to read and acknowledge, and the ones you already have.\n  - text: As of 04:29\n  - heading \"Acknowledgements\" [level=1]\n  - tabpanel \"List\":\n    - table \"acknowledgement\":\n      - rowgroup:\n        - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n          - columnheader \"Policies\"\n          - columnheader \"Where it stands\"\n          - columnheader \"Asked on\"\n          - columnheader \"Acknowledged on\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Acceptable use, version 1 Viewed Mar 2, 2026, 9:00 AM — Select request I agree More actions\" [current]:\n          - rowheader \"Acceptable use, version 1\"\n          - cell \"Viewed\"\n          - cell \"Mar 2, 2026, 9:00 AM\"\n          - cell \"—\"\n          - cell \"Select request I agree More actions\":\n            - button \"Select request\"\n            - button \"I agree\"\n            - button \"More actions\"\n  - tabpanel \"Record\":\n    - heading \"Request detail\" [level=3]\n    - status: Acceptable use, version 1 is shown.\n    - term: Policies\n    - definition: Acceptable use, version 1\n    - term: Where it stands\n    - definition: Viewed\n    - term: The documents\n    - definition: \"Acceptable use, version 1 SHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 The original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n    - term: What you agree to\n    - definition: By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.\n    - term: Asked on\n    - definition: Mar 2, 2026, 9:00 AM\n    - term: Opened on\n    - definition: Dec 23, 2026, 4:29 AM\n    - term: Agreed on\n    - definition: —\n    - term: Acknowledged on\n    - definition: —\n    - term: Fingerprint of what you were shown\n    - definition: —"
+          },
+          "file": "open_the_documents.reading.png",
+          "file_sha256": "ccd0f11977bb3bde75f1d9e6e74548440654a7c03ccb3ca53dfad32dced68ead",
+          "height": 800,
+          "highlight": null,
+          "name": "reading",
+          "raster_sha256": "fb259f316ead4d1a19047b92d3576c824d1213d00adb1bfea7a33520a8770ac5",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "id": "requests.view",
+          "node": 0,
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "row_action"
+        },
+        {
+          "node": 1,
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "table": "requests",
+          "type": "open_row"
+        }
+      ],
+      "label": "02-open_the_documents",
+      "name": "open_the_documents",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Acknowledgements\" [level=1]\n- tabpanel \"List\":\n  - table \"acknowledgement\":\n    - rowgroup:\n      - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n        - columnheader \"Policies\"\n        - columnheader \"Where it stands\"\n        - columnheader \"Asked on\"\n        - columnheader \"Acknowledged on\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Viewed Mar 2, 2026, 9:00 AM — Select request I agree More actions\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Viewed\"\n        - cell \"Mar 2, 2026, 9:00 AM\"\n        - cell \"—\"\n        - cell \"Select request I agree More actions\":\n          - button \"Select request\"\n          - button \"I agree\"\n          - button \"More actions\"\n- tabpanel \"Record\":\n  - heading \"Request detail\" [level=3]\n  - status: Acceptable use, version 1 is shown.\n  - term: Policies\n  - definition: Acceptable use, version 1\n  - term: Where it stands\n  - definition: Viewed\n  - term: The documents\n  - definition: \"Acceptable use, version 1 SHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 The original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: What you agree to\n  - definition: By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.\n  - term: Asked on\n  - definition: Mar 2, 2026, 9:00 AM\n  - term: Opened on\n  - definition: Dec 23, 2026, 4:29 AM\n  - term: Agreed on\n  - definition: —\n  - term: Acknowledged on\n  - definition: —\n  - term: Fingerprint of what you were shown\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "No acknowledgement records yet.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "search": "",
+                "value": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "viewed"
+                },
+                "consent_wording": "By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.",
+                "consented_at": null,
+                "documents_shown": "Acceptable use, version 1\nSHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nThe original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": null,
+                "signed_at": null,
+                "status": "Viewed",
+                "viewed_at": "2026-12-23T04:29:41.788901Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [
+                  "consent",
+                  "decline"
+                ],
+                "_values": {
+                  "status": "viewed"
+                },
+                "_visible_consent": [
+                  {
+                    "id": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+                  }
+                ],
+                "_visible_decline": [
+                  {
+                    "id": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+                  }
+                ],
+                "_visible_sign": [],
+                "_visible_view": [],
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": null,
+                "status": "Viewed"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "754ac08b-c421-4e7a-8e80-0498b86e2614",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "82a4c48763abd142",
+        "90edf5afcea69577",
+        "b404bda0833c1fa5",
+        "fafe893a7db014c3",
+        "00c6da7ea41d3a20",
+        "a13ceb7e3ccbed76",
+        "47d800abe4083501",
+        "0f5f3f8289a887bd",
+        "be4766cccb50f036",
+        "3a5d176cfdea9f1d",
+        "8b4e38b1c829a725",
+        "4c9b0a93332c42e2",
+        "10285ccb04e9b2d0",
+        "94bc58b08a4f2d98",
+        "3339980abec4ed4a",
+        "d01ec0cee0437d9c",
+        "63cdf906ecc70568",
+        "16ccc51ccc01f13d",
+        "172909034edd571f",
+        "af06411042d8554f",
+        "37e97f48f684eec1",
+        "c35a2ea22eebd9e5",
+        "3ac9a92e6a248d47",
+        "2c05189cbfe7fd11",
+        "d33aefe290f3fcb3",
+        "5aedb61210c2538e",
+        "b869c130a23056fa",
+        "91588aced27f73b9",
+        "4ca775b795c14deb",
+        "e12bac00d6ffb311",
+        "90033f4b5776f181",
+        "2c64fa3755520951",
+        "c24b3459bd13caa0",
+        "de1cbe30eb6758c7",
+        "e8a86e54ef1ceb26",
+        "f2b9be595fdb8895",
+        "c4df58df6f068266",
+        "4e611098a29356cf",
+        "e8c8d5067ace96aa",
+        "9a44d49f4d424788",
+        "d38a54937d5e8aad",
+        "1f109f8b10d04990",
+        "5b4b90eec2058192",
+        "4fac67f1521c08a8",
+        "43b0055880098f46",
+        "c7cf1c81107b3fe8",
+        "648729a66449d98f",
+        "c1ecff7c3775d1ab",
+        "a0df968a6072bed9",
+        "3c57db5ac4a573af",
+        "b537a3b8de2daaed",
+        "ec2856efa9244aa2",
+        "5bcc60ce943b1512",
+        "f8820631b965993a",
+        "a16638b343999acb",
+        "4231142f05eda336",
+        "cb1dec75d85d499a",
+        "6081e24482044f46",
+        "1d5ddf3599a1704b",
+        "06e28f112f00eb67",
+        "b58e356053f361fe",
+        "835b09223a6dd537",
+        "d78d65593b26b755",
+        "e0673185c4ee81d7",
+        "a0dacc04223b72b4",
+        "62b0da99ddeae3f8",
+        "fb19ac49b8da77a0",
+        "adcbc49974a56049",
+        "ebbe021dec54b775",
+        "e08bf6f25c81d26d",
+        "b103a3b97c732c73",
+        "d9d7f56f69aac602",
+        "2a620f5224c64fce",
+        "4167cdeba74a5a56",
+        "f9f935692fdfb4c1",
+        "fd1d19e41d18f4c1",
+        "c1ad8717c006cc87",
+        "4ef776587478ba2a",
+        "97567c3cd3d6da3e",
+        "ba27db73e62daf38",
+        "8d25dc9fbc4fb0bd",
+        "abdbbf63d2780527",
+        "c8020243a3d97f54",
+        "a3210f76196a9db6",
+        "61382b6bb8d3cb3c",
+        "a3fb972b13721a03",
+        "281b82f7bc3584e3",
+        "b90a47c57b5f9339",
+        "11256c0c986b0e30",
+        "90e70a31a5a4ceca",
+        "0ef084d2c38a032d",
+        "d7156b0005ceaa02",
+        "91f925e37b744b83",
+        "4fc1bf114cdaec0d",
+        "9545c5c2a6067bd0",
+        "275c5ae3402e073f"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "consent",
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "resource": "AshEnterprise.Signatures.Signer",
+          "rows": [
+            "01a2a129-8570-7e7e-a47f-4cd7173d65bb"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "5ed3ec4c-427a-4e69-aae7-90945b6e8811",
+      "cursor": {
+        "from": 279,
+        "to": 338
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "id": "requests.consent",
+          "node": 0,
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "row_action"
+        }
+      ],
+      "label": "03-agree_to_sign_electronically",
+      "name": "agree_to_sign_electronically",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Acknowledgements\" [level=1]\n- status: \"I agree: done.\"\n- tabpanel \"List\":\n  - table \"acknowledgement\":\n    - rowgroup:\n      - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n        - columnheader \"Policies\"\n        - columnheader \"Where it stands\"\n        - columnheader \"Asked on\"\n        - columnheader \"Acknowledged on\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Viewed Mar 2, 2026, 9:00 AM — Select request Acknowledge More actions\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Viewed\"\n        - cell \"Mar 2, 2026, 9:00 AM\"\n        - cell \"—\"\n        - cell \"Select request Acknowledge More actions\":\n          - button \"Select request\"\n          - button \"Acknowledge\"\n          - button \"More actions\"\n- tabpanel \"Record\":\n  - heading \"Request detail\" [level=3]\n  - status: Acceptable use, version 1 is shown.\n  - term: Policies\n  - definition: Acceptable use, version 1\n  - term: Where it stands\n  - definition: Viewed\n  - term: The documents\n  - definition: \"Acceptable use, version 1 SHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 The original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: What you agree to\n  - definition: By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.\n  - term: Asked on\n  - definition: Mar 2, 2026, 9:00 AM\n  - term: Opened on\n  - definition: Dec 23, 2026, 4:29 AM\n  - term: Agreed on\n  - definition: —\n  - term: Acknowledged on\n  - definition: —\n  - term: Fingerprint of what you were shown\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "No acknowledgement records yet.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "search": "",
+                "value": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "viewed"
+                },
+                "consent_wording": "By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.",
+                "consented_at": null,
+                "documents_shown": "Acceptable use, version 1\nSHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nThe original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": null,
+                "signed_at": null,
+                "status": "Viewed",
+                "viewed_at": "2026-12-23T04:29:41.788901Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [
+                  "sign",
+                  "decline"
+                ],
+                "_values": {
+                  "status": "viewed"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [
+                  {
+                    "id": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+                  }
+                ],
+                "_visible_sign": [
+                  {
+                    "id": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+                  }
+                ],
+                "_visible_view": [],
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": null,
+                "status": "Viewed"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "9857e397-f033-4dcd-b4c2-d523a2312c11",
+                "kind": "success",
+                "message": "I agree: done.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "216cc84bb20362f1",
+        "3aaaad5318aaab47",
+        "9faa76d89eb7cb1f",
+        "890f8fa25a4da33a",
+        "1c75c3c9596feea8",
+        "b17196278e9639e9",
+        "c75a451e49d3e0a1",
+        "3258445744da9119",
+        "01d56ee48bc61cd6",
+        "060e48767a34a4a7",
+        "1441f9e8fee83f0e",
+        "02339dcf0af4153c",
+        "406d0ad9c262ad81",
+        "1a1ac8403fb88f7d",
+        "3f9eaab5725320a7",
+        "4b477004743c633f",
+        "72951c783d34e5b1",
+        "87221cac1e5aba02",
+        "c3f271747eb3ba08",
+        "651d07f4d198c62e",
+        "c9f178f35f6b7b44",
+        "928ded94ced056d8",
+        "5ebf55355aa1899b",
+        "9b6b9a31aead6fd5",
+        "65f2700d489f62c2",
+        "799ea7cfe0cd69d4",
+        "7c9376430602562a",
+        "da2a5e6e25e01933",
+        "5eb6ae0bb3099d48",
+        "862c4b9761417313",
+        "7f94cd72670c4f47",
+        "796b03b5bcd8b2bf",
+        "5e05cc76f50ce16e",
+        "cc2984e4b7f057b5",
+        "4758cad58d80c039",
+        "0835fb30c9addc21",
+        "7653ea280d76ca05",
+        "5c3c8138134978f0",
+        "b240c67701810a30",
+        "64d395cc1d258b08",
+        "37c73d13814bff35",
+        "6006eb53d2ba0cb3",
+        "6cc0afa17a02cefd",
+        "a121acd016ec495a",
+        "1a39efaa63dda9c6",
+        "08917e6812ed8e49",
+        "abb44529ba0242b9",
+        "e1e32074de4b1c94",
+        "3e273517b8e1314c",
+        "ba86aae56964d7a8",
+        "a6573c54d9e1bdc9",
+        "52588eca55e176d8",
+        "39d1a26888f5d9c3",
+        "6bd6daa21c0fd312",
+        "6e3ce487561869a9"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "sign",
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "resource": "AshEnterprise.Signatures.Signer",
+          "rows": [
+            "01a2a129-8649-738d-a981-415f467ab6bb"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "5ed3ec4c-427a-4e69-aae7-90945b6e8811",
+      "cursor": {
+        "from": 338,
+        "to": 453
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "id": "requests.sign",
+          "node": 0,
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "row_action"
+        }
+      ],
+      "label": "04-acknowledge_the_policy",
+      "name": "acknowledge_the_policy",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Acknowledgements\" [level=1]\n- status: \"Acknowledge: done.\"\n- tabpanel \"List\":\n  - table \"acknowledgement\":\n    - rowgroup:\n      - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n        - columnheader \"Policies\"\n        - columnheader \"Where it stands\"\n        - columnheader \"Asked on\"\n        - columnheader \"Acknowledged on\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Signed Mar 2, 2026, 9:00 AM Dec 23, 2026, 4:29 AM Select request\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Signed\"\n        - cell \"Mar 2, 2026, 9:00 AM\"\n        - cell \"Dec 23, 2026, 4:29 AM\"\n        - cell \"Select request\":\n          - button \"Select request\"\n- tabpanel \"Record\":\n  - heading \"Request detail\" [level=3]\n  - status: Acceptable use, version 1 is shown.\n  - term: Policies\n  - definition: Acceptable use, version 1\n  - term: Where it stands\n  - definition: Viewed\n  - term: The documents\n  - definition: \"Acceptable use, version 1 SHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 The original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: What you agree to\n  - definition: By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.\n  - term: Asked on\n  - definition: Mar 2, 2026, 9:00 AM\n  - term: Opened on\n  - definition: Dec 23, 2026, 4:29 AM\n  - term: Agreed on\n  - definition: —\n  - term: Acknowledged on\n  - definition: —\n  - term: Fingerprint of what you were shown\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "No acknowledgement records yet.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "search": "",
+                "value": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "viewed"
+                },
+                "consent_wording": "By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.",
+                "consented_at": null,
+                "documents_shown": "Acceptable use, version 1\nSHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nThe original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": null,
+                "signed_at": null,
+                "status": "Viewed",
+                "viewed_at": "2026-12-23T04:29:41.788901Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [],
+                "_row_actions_reason": "No actions available for this record.",
+                "_values": {
+                  "status": "signed"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [],
+                "_visible_sign": [],
+                "_visible_view": [],
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": "2026-12-23T04:29:42.853495Z",
+                "status": "Signed"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "395dfd68-4ad8-4510-838b-36f944ab61ad",
+                "kind": "success",
+                "message": "Acknowledge: done.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "e5244c663d41c4ad",
+        "5c69693eb6ae82fb",
+        "12b38e2468606053",
+        "f1a0b118bfc5bc56",
+        "6fae1c9f89ad59f2",
+        "761c7112144ba0cf",
+        "f7ce55b4453defa9",
+        "5bf13e9ae8d2786a",
+        "e0a7408115aa246c",
+        "1403f30ad8a01845",
+        "a8755d916b43d2c6",
+        "75ea0ebe1ca21c09",
+        "f708d506099f9d7b",
+        "c89cde06784767c6",
+        "e763ca750162ae19",
+        "53a1a9d15b7e84cc",
+        "3c577f5cb6870c47",
+        "16398b83a11f0b00",
+        "b135f547f06a5f16",
+        "e4b12073f9c917ce",
+        "aa141d11d3dad345",
+        "1b4cad00f8264769",
+        "f261def3207524c3",
+        "d17bfea28e9baa82",
+        "b11a8a310125194e",
+        "3d7230b7238b7d27",
+        "3b525f22b64255df",
+        "bff383ccdd0c460f",
+        "f701bb25088b8627",
+        "95ab73af206570e9",
+        "96cdbeba74435611",
+        "32caafebd1d6d2a9",
+        "935a3b2803da2530",
+        "c68f692723055462",
+        "e440d491b9ef3e68",
+        "f44020254a557e32",
+        "c36a9ba9c2c71a9a",
+        "87cd4ac805caa116",
+        "c5203574abb6bffb",
+        "35fb38226bace989",
+        "127d84bccbe8cb7c",
+        "e8d8d043868f98aa",
+        "128f6181112056dd",
+        "a9a68915dad64721",
+        "9c5f51aacd2400bd",
+        "31fc5cb3cd50298a",
+        "40d8544fe7b04c0a",
+        "577e592f1623015c",
+        "7e8951feceef78c6",
+        "16bede9fe52b8ab0",
+        "224204e506298ab4",
+        "313ce10a76c382bf",
+        "58e7c356a24e1d78",
+        "578d49ecf7b3179c",
+        "8b728f34f8493f91",
+        "b48a4f8fe49c111d",
+        "605b56d12327da6c",
+        "ed8cd5178cad6fdc",
+        "32973c9d2fc56423",
+        "7928d1d51d69c8be",
+        "fec4a8a86e305de4",
+        "cbd0089ce5806674",
+        "2c9fba92c44131ed",
+        "09debb3be882a75e",
+        "61d0c7878dcb24ae",
+        "2dabb20004e63c45",
+        "f76b01480fbecba0",
+        "2f950ca844b84b09",
+        "ae4965a9733a7505",
+        "5462ebb065f61504",
+        "329cd520567f1bc3",
+        "4cbded77d9c20236",
+        "f0842f0aa1bdcf13",
+        "3c75f5308e23e654",
+        "f2d37af3bcdfab3e",
+        "d16b2b8b99365714",
+        "51aef5031672be6b",
+        "218f79951dccbf18",
+        "2834cd24995e538f",
+        "50454cde1d7a9997",
+        "fb41ae63bc224324",
+        "c8cf6be783b6b1e6",
+        "5a5e97770caac589",
+        "9228c6638b097c3a",
+        "bb2b837924e502bd",
+        "e46f3519aae8116f",
+        "d0e858a3ad255d1c",
+        "2ee91cbed877ba44",
+        "8b2a0ea54e0fcc16",
+        "4c18b7167854e954",
+        "6b04af20af0634fa",
+        "f15cd10ca05bec96",
+        "86a1c5cb012dfc7a",
+        "e117afad5e1f5c08",
+        "a38b860c9d1ae959",
+        "fb1d490140ddcda2",
+        "061754f3f52cc0a9",
+        "4bde0c6b1a3df742",
+        "6c3594db93309869",
+        "ea3d5b13a7680289",
+        "236a7239b63091fe",
+        "b0ca4ed6b5ef3caa",
+        "f7a6e44f5bebc1c3",
+        "12b67d9dad58b1c7",
+        "43c8472150181a01",
+        "162c385c81593df6",
+        "1987327aaa33196f",
+        "ff39dd24fbc88b60",
+        "3bec7218815b8a84"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 453,
+        "to": 561
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Acknowledgements\" [level=1]\n  - paragraph: The policies you have been asked to read and acknowledge, and the ones you already have.\n  - text: As of 04:29\n  - heading \"Acknowledgements\" [level=1]\n  - tabpanel \"List\":\n    - table \"acknowledgement\":\n      - rowgroup:\n        - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n          - columnheader \"Policies\"\n          - columnheader \"Where it stands\"\n          - columnheader \"Asked on\"\n          - columnheader \"Acknowledged on\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Acceptable use, version 1 Signed Mar 2, 2026, 9:00 AM Dec 23, 2026, 4:29 AM Select request\" [current]:\n          - rowheader \"Acceptable use, version 1\"\n          - cell \"Signed\"\n          - cell \"Mar 2, 2026, 9:00 AM\"\n          - cell \"Dec 23, 2026, 4:29 AM\"\n          - cell \"Select request\":\n            - button \"Select request\"\n  - tabpanel \"Record\":\n    - heading \"Request detail\" [level=3]\n    - status: Acceptable use, version 1 is shown.\n    - term: Policies\n    - definition: Acceptable use, version 1\n    - term: Where it stands\n    - definition: Signed\n    - term: The documents\n    - definition: \"Acceptable use, version 1 SHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 The original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n    - term: What you agree to\n    - definition: By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.\n    - term: Asked on\n    - definition: Mar 2, 2026, 9:00 AM\n    - term: Opened on\n    - definition: Dec 23, 2026, 4:29 AM\n    - term: Agreed on\n    - definition: Dec 23, 2026, 4:29 AM\n    - term: Acknowledged on\n    - definition: Dec 23, 2026, 4:29 AM\n    - term: Fingerprint of what you were shown\n    - definition: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6"
+          },
+          "file": "look_at_what_was_recorded.acknowledged.png",
+          "file_sha256": "b07f5759646709296250ea2f2a801398a4abe7bc18c1623ae0eb09c7fdf956d0",
+          "height": 800,
+          "highlight": null,
+          "name": "acknowledged",
+          "raster_sha256": "26df5fb7692f468659df04c3d4cd467a460e310a18a0be155ef1fa87215fe04d",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "open"
+        },
+        {
+          "node": 1,
+          "record": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "table": "requests",
+          "type": "open_row"
+        }
+      ],
+      "label": "05-look_at_what_was_recorded",
+      "name": "look_at_what_was_recorded",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Acknowledgements\" [level=1]\n- tabpanel \"List\":\n  - table \"acknowledgement\":\n    - rowgroup:\n      - row \"Policies Where it stands Asked on Acknowledged on Actions\":\n        - columnheader \"Policies\"\n        - columnheader \"Where it stands\"\n        - columnheader \"Asked on\"\n        - columnheader \"Acknowledged on\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Signed Mar 2, 2026, 9:00 AM Dec 23, 2026, 4:29 AM Select request\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Signed\"\n        - cell \"Mar 2, 2026, 9:00 AM\"\n        - cell \"Dec 23, 2026, 4:29 AM\"\n        - cell \"Select request\":\n          - button \"Select request\"\n- tabpanel \"Record\":\n  - heading \"Request detail\" [level=3]\n  - status: Acceptable use, version 1 is shown.\n  - term: Policies\n  - definition: Acceptable use, version 1\n  - term: Where it stands\n  - definition: Signed\n  - term: The documents\n  - definition: \"Acceptable use, version 1 SHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 The original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: What you agree to\n  - definition: By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.\n  - term: Asked on\n  - definition: Mar 2, 2026, 9:00 AM\n  - term: Opened on\n  - definition: Dec 23, 2026, 4:29 AM\n  - term: Agreed on\n  - definition: Dec 23, 2026, 4:29 AM\n  - term: Acknowledged on\n  - definition: Dec 23, 2026, 4:29 AM\n  - term: Fingerprint of what you were shown\n  - definition: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "No acknowledgement records yet.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "search": "",
+                "value": "01a2a129-7d23-70aa-8183-817bd20cfbce"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "signed"
+                },
+                "consent_wording": "By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown.",
+                "consented_at": "2026-12-23T04:29:42.638484Z",
+                "documents_shown": "Acceptable use, version 1\nSHA-256: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nThe original: /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": "9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6",
+                "signed_at": "2026-12-23T04:29:42.853495Z",
+                "status": "Signed",
+                "viewed_at": "2026-12-23T04:29:41.788901Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [],
+                "_row_actions_reason": "No actions available for this record.",
+                "_values": {
+                  "status": "signed"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [],
+                "_visible_sign": [],
+                "_visible_view": [],
+                "id": "01a2a129-7d23-70aa-8183-817bd20cfbce",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": "2026-12-23T04:29:42.853495Z",
+                "status": "Signed"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "761b6085-33fb-44f0-bdd5-f7a174b5e10c",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-7d23-70aa-8183-817bd20cfbce",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "acknowledge_the_policy.narration.1": "Press Acknowledge. Your acknowledgement is recorded with the fingerprint of what you were shown, and the request closes with a completion record.",
+    "acknowledge_the_policy.ui.action": "Acknowledge",
+    "agree_to_sign_electronically.narration.1": "Read it, then press I agree to agree to acknowledge electronically. You cannot acknowledge before you have agreed.",
+    "agree_to_sign_electronically.ui.action": "I agree",
+    "find_the_request.narration.1": "Open Acknowledgements. It lists only what you yourself have been asked to read, and here one policy is waiting.",
+    "find_the_request.ui.surface": "Acknowledgements",
+    "goal": "The person asked has read the policy and put on record that they did.",
+    "look_at_what_was_recorded.narration.1": "Come back to Acknowledgements at any time and choose the request: it reads signed, with the date and the text you acknowledged.",
+    "look_at_what_was_recorded.ui.surface": "Acknowledgements",
+    "open_the_documents.narration.1": "Press Open the documents, then choose the request. The application notes that you opened it, and shows the policy beside the list with a fingerprint of its exact text.",
+    "open_the_documents.ui.action": "Open the documents",
+    "outcome": "The request is completed, and the application keeps a record of what the person was shown and when they acknowledged it.",
+    "title": "Acknowledge a policy"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}

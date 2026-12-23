@@ -1,0 +1,1110 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "dcb7ebc968bb5754f5acfec7a3bcb11b69a2ba6d5611902bae5fecf25be48e98",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "fr",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "acknowledge_a_policy",
+  "locale": "fr",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 112,
+        "to": 179
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Prises d’acte\" [level=1]\n  - paragraph: Les politiques que l’on vous a demandé de lire et dont prendre acte, et celles dont vous avez déjà pris acte.\n  - text: Au 04:29\n  - heading \"Prises d’acte\" [level=1]\n  - tabpanel \"List\":\n    - table \"prise d’acte\":\n      - rowgroup:\n        - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n          - columnheader \"Politiques\"\n          - columnheader \"Où en est-on\"\n          - columnheader \"Demandé le\"\n          - columnheader \"Pris acte le\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Acceptable use, version 1 Notifié 2 mars 2026, 09:00 — Sélectionner la demande Ouvrir les documents Plus d'actions\":\n          - rowheader \"Acceptable use, version 1\"\n          - cell \"Notifié\"\n          - cell \"2 mars 2026, 09:00\"\n          - cell \"—\"\n          - cell \"Sélectionner la demande Ouvrir les documents Plus d'actions\":\n            - button \"Sélectionner la demande\"\n            - button \"Ouvrir les documents\"\n            - button \"Plus d'actions\"\n  - tabpanel \"Enregistrement\":\n    - heading \"Détail de la demande\" [level=3]\n    - status: Choisissez une demande pour la voir ici."
+          },
+          "file": "find_the_request.asked.png",
+          "file_sha256": "926fccf60c52363bc1f295d88ff531137a80b46183445891ccda14af935fe454",
+          "height": 800,
+          "highlight": null,
+          "name": "asked",
+          "raster_sha256": "31810eef6a8a3058510f7bde10751699dd8d395683099167b9f3876b54254643",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "open"
+        }
+      ],
+      "label": "01-find_the_request",
+      "name": "find_the_request",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Prises d’acte\" [level=1]\n- tabpanel \"List\":\n  - table \"prise d’acte\":\n    - rowgroup:\n      - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n        - columnheader \"Politiques\"\n        - columnheader \"Où en est-on\"\n        - columnheader \"Demandé le\"\n        - columnheader \"Pris acte le\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Notifié 2 mars 2026, 09:00 — Sélectionner la demande Ouvrir les documents Plus d'actions\":\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Notifié\"\n        - cell \"2 mars 2026, 09:00\"\n        - cell \"—\"\n        - cell \"Sélectionner la demande Ouvrir les documents Plus d'actions\":\n          - button \"Sélectionner la demande\"\n          - button \"Ouvrir les documents\"\n          - button \"Plus d'actions\"\n- tabpanel \"Enregistrement\":\n  - heading \"Détail de la demande\" [level=3]\n  - status: Choisissez une demande pour la voir ici."
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "Aucun enregistrement prise d’acte pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "request": {}
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [
+                  "view",
+                  "decline"
+                ],
+                "_values": {
+                  "status": "notified"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [
+                  {
+                    "id": "01a2a129-5386-786e-ae46-024be38bf166"
+                  }
+                ],
+                "_visible_sign": [],
+                "_visible_view": [
+                  {
+                    "id": "01a2a129-5386-786e-ae46-024be38bf166"
+                  }
+                ],
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": null,
+                "status": "Notifié"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "view",
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "resource": "AshEnterprise.Signatures.Signer",
+          "rows": [
+            "01a2a129-5887-7822-bce1-d02d2f934742"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "9f23709a-1f16-41db-a9f7-b4355ee14c97",
+      "cursor": {
+        "from": 179,
+        "to": 279
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Prises d’acte\" [level=1]\n  - paragraph: Les politiques que l’on vous a demandé de lire et dont prendre acte, et celles dont vous avez déjà pris acte.\n  - text: Au 04:29\n  - heading \"Prises d’acte\" [level=1]\n  - tabpanel \"List\":\n    - table \"prise d’acte\":\n      - rowgroup:\n        - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n          - columnheader \"Politiques\"\n          - columnheader \"Où en est-on\"\n          - columnheader \"Demandé le\"\n          - columnheader \"Pris acte le\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Acceptable use, version 1 Ouvert 2 mars 2026, 09:00 — Sélectionner la demande J’accepte Plus d'actions\" [current]:\n          - rowheader \"Acceptable use, version 1\"\n          - cell \"Ouvert\"\n          - cell \"2 mars 2026, 09:00\"\n          - cell \"—\"\n          - cell \"Sélectionner la demande J’accepte Plus d'actions\":\n            - button \"Sélectionner la demande\"\n            - button \"J’accepte\"\n            - button \"Plus d'actions\"\n  - tabpanel \"Enregistrement\":\n    - heading \"Détail de la demande\" [level=3]\n    - status: Acceptable use, version 1 est affiché.\n    - term: Politiques\n    - definition: Acceptable use, version 1\n    - term: Où en est-on\n    - definition: Ouvert\n    - term: Les documents\n    - definition: \"Acceptable use, version 1 SHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 L’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n    - term: Ce que vous acceptez\n    - definition: En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.\n    - term: Demandé le\n    - definition: 2 mars 2026, 09:00\n    - term: Ouvert le\n    - definition: 23 déc. 2026, 04:29\n    - term: Accepté le\n    - definition: —\n    - term: Pris acte le\n    - definition: —\n    - term: Empreinte de ce qui vous a été présenté\n    - definition: —"
+          },
+          "file": "open_the_documents.reading.png",
+          "file_sha256": "d4c3ee86fff44337e015f34331874b72c9a2fc828ad86e1a562ef37f832482b1",
+          "height": 800,
+          "highlight": null,
+          "name": "reading",
+          "raster_sha256": "d4407b21f969a1fa097acfde9ff608e8518f52fa718027ca9e284966efbda3fc",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "id": "requests.view",
+          "node": 0,
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "row_action"
+        },
+        {
+          "node": 1,
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "table": "requests",
+          "type": "open_row"
+        }
+      ],
+      "label": "02-open_the_documents",
+      "name": "open_the_documents",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Prises d’acte\" [level=1]\n- tabpanel \"List\":\n  - table \"prise d’acte\":\n    - rowgroup:\n      - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n        - columnheader \"Politiques\"\n        - columnheader \"Où en est-on\"\n        - columnheader \"Demandé le\"\n        - columnheader \"Pris acte le\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Ouvert 2 mars 2026, 09:00 — Sélectionner la demande J’accepte Plus d'actions\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Ouvert\"\n        - cell \"2 mars 2026, 09:00\"\n        - cell \"—\"\n        - cell \"Sélectionner la demande J’accepte Plus d'actions\":\n          - button \"Sélectionner la demande\"\n          - button \"J’accepte\"\n          - button \"Plus d'actions\"\n- tabpanel \"Enregistrement\":\n  - heading \"Détail de la demande\" [level=3]\n  - status: Acceptable use, version 1 est affiché.\n  - term: Politiques\n  - definition: Acceptable use, version 1\n  - term: Où en est-on\n  - definition: Ouvert\n  - term: Les documents\n  - definition: \"Acceptable use, version 1 SHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 L’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: Ce que vous acceptez\n  - definition: En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.\n  - term: Demandé le\n  - definition: 2 mars 2026, 09:00\n  - term: Ouvert le\n  - definition: 23 déc. 2026, 04:29\n  - term: Accepté le\n  - definition: —\n  - term: Pris acte le\n  - definition: —\n  - term: Empreinte de ce qui vous a été présenté\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "Aucun enregistrement prise d’acte pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-5386-786e-ae46-024be38bf166",
+                "search": "",
+                "value": "01a2a129-5386-786e-ae46-024be38bf166"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "viewed"
+                },
+                "consent_wording": "En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.",
+                "consented_at": null,
+                "documents_shown": "Acceptable use, version 1\nSHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nL’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": null,
+                "signed_at": null,
+                "status": "Ouvert",
+                "viewed_at": "2026-12-23T04:29:31.139934Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [
+                  "consent",
+                  "decline"
+                ],
+                "_values": {
+                  "status": "viewed"
+                },
+                "_visible_consent": [
+                  {
+                    "id": "01a2a129-5386-786e-ae46-024be38bf166"
+                  }
+                ],
+                "_visible_decline": [
+                  {
+                    "id": "01a2a129-5386-786e-ae46-024be38bf166"
+                  }
+                ],
+                "_visible_sign": [],
+                "_visible_view": [],
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": null,
+                "status": "Ouvert"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "e5ee316f-2af7-45f3-9028-7ece618294f6",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "9b4ebd68a81ea753",
+        "c26cb109ae29aa7e",
+        "184222268a096463",
+        "9a738b1b9593bba8",
+        "629a4e4eae494ef9",
+        "99b8fc67a8df6607",
+        "6712eb290761233e",
+        "7b6a9f70fb3c8d1c",
+        "615e6610f56ed190",
+        "b8ac04163aad2c59",
+        "c385e7a06c7ff134",
+        "0f39e240a86abec8",
+        "3979bed3278b0357",
+        "948095d3dd6bb228",
+        "63e2943ffa163433",
+        "5c54e1409df91414",
+        "8ab1c7ca483a6854",
+        "01e66b39cd8cf7a0",
+        "7dc616829478f8e0",
+        "35ef83668933b30c",
+        "884c1f5b84c897e5",
+        "e2682531f67fb3c2",
+        "77317143bed6aa56",
+        "a28d34481c58d4a9",
+        "d6f9a07022d1be56",
+        "3ea1a4f310f59546",
+        "346950fd8d9b6ccc",
+        "d532263e10f562e2",
+        "9f0e91e950a041cb",
+        "513ae06b21721ad9",
+        "63188e4b29c1c761",
+        "4788fb5f67ad5e74",
+        "ca51a818b9d4aadd",
+        "0748d238abac580f",
+        "770deb5a186d3965",
+        "86123cb6c9423814",
+        "9ba2df5e5d9f59cf",
+        "7dbe94788a38de32",
+        "8acbbbe146d3003e",
+        "0dd5a041625a82c0",
+        "6df51f275a4596a4",
+        "50c552074aafb5ce",
+        "64844789855378cc",
+        "48b3c0c191e7e0df",
+        "d5b963cddccc328b",
+        "4a17ca26d61af441",
+        "8ff4fcefe1cd4d33",
+        "d2695f9dde919dbd",
+        "acdaf7e840938a99",
+        "788dc6ee878abfa7",
+        "d3695c8bf3addede",
+        "05067b97c13cf449",
+        "edca889af9005a62",
+        "e218ceffb1a60e99",
+        "87f6bd6527bea3dc",
+        "f3f85d97cce8e0d8",
+        "9a578e71a9dfe2d9",
+        "5f065d81d35117c5",
+        "11561a152bed1afa",
+        "735850c343a04e98",
+        "746e563d5eb14351",
+        "362c38e24483a30c",
+        "902a4a9d30d92ba9",
+        "c23b79ab0cdf5eec",
+        "76fcaad989b3bfef",
+        "ca972a8666f3008a",
+        "99630e72241e30b2",
+        "c5d4e2ac83d7f1df",
+        "27b7075af7271321",
+        "cefa957d79866265",
+        "f34a03a86d8ec971",
+        "333b39119ae59147",
+        "853ba92efee40e65",
+        "9fc62d8f55a854b9",
+        "d2ba30cce728c4fe",
+        "1fdd3150be2f8732",
+        "20d841a67dcaf908",
+        "1365710e5f9e27c2",
+        "a301bc00f223fecb",
+        "ca825187d146a134",
+        "1740fcc48c0c6e1c",
+        "4ee01c38cb22b147",
+        "0706e97db6fd38b1",
+        "08726cac71f15ad3",
+        "a8b52be5cf37d150",
+        "51b2acc2e36fabd5",
+        "33dcad81aa580faf",
+        "b164c6cd7cca0fa6",
+        "06ac71601d277d74",
+        "ccc95fe443fa5323",
+        "13e92d2127e59702",
+        "bdb975fd3a81f150",
+        "6aef80d766cc7436",
+        "3191c98df564562e",
+        "8cd9b408a40e2adc",
+        "bf74ae4c0246a8eb"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "consent",
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "resource": "AshEnterprise.Signatures.Signer",
+          "rows": [
+            "01a2a129-5bc5-7419-b1c7-07d8695cf60e"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "9f23709a-1f16-41db-a9f7-b4355ee14c97",
+      "cursor": {
+        "from": 279,
+        "to": 338
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "id": "requests.consent",
+          "node": 0,
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "row_action"
+        }
+      ],
+      "label": "03-agree_to_sign_electronically",
+      "name": "agree_to_sign_electronically",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Prises d’acte\" [level=1]\n- status: \"J’accepte : terminé.\"\n- tabpanel \"List\":\n  - table \"prise d’acte\":\n    - rowgroup:\n      - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n        - columnheader \"Politiques\"\n        - columnheader \"Où en est-on\"\n        - columnheader \"Demandé le\"\n        - columnheader \"Pris acte le\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Ouvert 2 mars 2026, 09:00 — Sélectionner la demande Prendre acte Plus d'actions\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Ouvert\"\n        - cell \"2 mars 2026, 09:00\"\n        - cell \"—\"\n        - cell \"Sélectionner la demande Prendre acte Plus d'actions\":\n          - button \"Sélectionner la demande\"\n          - button \"Prendre acte\"\n          - button \"Plus d'actions\"\n- tabpanel \"Enregistrement\":\n  - heading \"Détail de la demande\" [level=3]\n  - status: Acceptable use, version 1 est affiché.\n  - term: Politiques\n  - definition: Acceptable use, version 1\n  - term: Où en est-on\n  - definition: Ouvert\n  - term: Les documents\n  - definition: \"Acceptable use, version 1 SHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 L’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: Ce que vous acceptez\n  - definition: En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.\n  - term: Demandé le\n  - definition: 2 mars 2026, 09:00\n  - term: Ouvert le\n  - definition: 23 déc. 2026, 04:29\n  - term: Accepté le\n  - definition: —\n  - term: Pris acte le\n  - definition: —\n  - term: Empreinte de ce qui vous a été présenté\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "Aucun enregistrement prise d’acte pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-5386-786e-ae46-024be38bf166",
+                "search": "",
+                "value": "01a2a129-5386-786e-ae46-024be38bf166"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "viewed"
+                },
+                "consent_wording": "En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.",
+                "consented_at": null,
+                "documents_shown": "Acceptable use, version 1\nSHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nL’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": null,
+                "signed_at": null,
+                "status": "Ouvert",
+                "viewed_at": "2026-12-23T04:29:31.139934Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [
+                  "sign",
+                  "decline"
+                ],
+                "_values": {
+                  "status": "viewed"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [
+                  {
+                    "id": "01a2a129-5386-786e-ae46-024be38bf166"
+                  }
+                ],
+                "_visible_sign": [
+                  {
+                    "id": "01a2a129-5386-786e-ae46-024be38bf166"
+                  }
+                ],
+                "_visible_view": [],
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": null,
+                "status": "Ouvert"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "2e008fbf-94bc-4258-a4ff-aef843f79bc8",
+                "kind": "success",
+                "message": "J’accepte : terminé.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "3b776420fd4ef190",
+        "a1b96f67d869c6c5",
+        "bbe436c89bed9401",
+        "f248b40045b0b144",
+        "bafa089a415c86fd",
+        "461f0374fad7a167",
+        "37f112eae0d0581f",
+        "c64fe85c14794e13",
+        "0aa3584244ace1c6",
+        "4d0ac64b15f1d9ab",
+        "17e5943f9c678759",
+        "20092f9ee2eaae0e",
+        "5484f3b79f587777",
+        "bec57a0894fa0ae7",
+        "20420dcc3ee7499b",
+        "c59aa367f65b1993",
+        "b8712e28b88c8956",
+        "f62b73c613b54426",
+        "313d01d3a18ea079",
+        "f928894ae7d07b31",
+        "ef89b06e27adc37f",
+        "6f3100ac7b267e36",
+        "05f8dda9d73046e8",
+        "388bf78fa697272b",
+        "98a29fcaed5bbcd3",
+        "3e0133fc01aa1a26",
+        "5f56fcb0231a3789",
+        "6cbd9d6fb05425da",
+        "8eda9c7187048342",
+        "ad76f25045ef90b4",
+        "099d772e3dc77626",
+        "7fb18d9ea5708c16",
+        "6e84661a802cc85f",
+        "8a841b2e73a23d00",
+        "bbf11cd1a9d25fe4",
+        "2ca7fb309dd5c138",
+        "8c6f20bfa0b6194d",
+        "30c9c863921768d2",
+        "852b6f73a10327a8",
+        "161bb6cc6de36757",
+        "2b8d1999b4c34830",
+        "b5697c9af0f4b31d",
+        "f702ae3982045f4f",
+        "0f22eaad7fc64605",
+        "8067057023341016",
+        "1cda3b67b589badd",
+        "89e60112699003df",
+        "a1b1ab29d1b6b88c",
+        "0eea1ccb9d29e293",
+        "c4a030b4f1b5f96b",
+        "81a070fd3c5e0369",
+        "effdb6a452f173b9",
+        "f4fb42b1ae4694d6",
+        "e500f6e87d9dc161",
+        "c46d711a2eed776c"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "sign",
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "resource": "AshEnterprise.Signatures.Signer",
+          "rows": [
+            "01a2a129-5ca0-7887-bef2-13ce6d9e8726"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "9f23709a-1f16-41db-a9f7-b4355ee14c97",
+      "cursor": {
+        "from": 338,
+        "to": 453
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "id": "requests.sign",
+          "node": 0,
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "row_action"
+        }
+      ],
+      "label": "04-acknowledge_the_policy",
+      "name": "acknowledge_the_policy",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Prises d’acte\" [level=1]\n- status: \"Prendre acte : terminé.\"\n- tabpanel \"List\":\n  - table \"prise d’acte\":\n    - rowgroup:\n      - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n        - columnheader \"Politiques\"\n        - columnheader \"Où en est-on\"\n        - columnheader \"Demandé le\"\n        - columnheader \"Pris acte le\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Signé 2 mars 2026, 09:00 23 déc. 2026, 04:29 Sélectionner la demande\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Signé\"\n        - cell \"2 mars 2026, 09:00\"\n        - cell \"23 déc. 2026, 04:29\"\n        - cell \"Sélectionner la demande\":\n          - button \"Sélectionner la demande\"\n- tabpanel \"Enregistrement\":\n  - heading \"Détail de la demande\" [level=3]\n  - status: Acceptable use, version 1 est affiché.\n  - term: Politiques\n  - definition: Acceptable use, version 1\n  - term: Où en est-on\n  - definition: Ouvert\n  - term: Les documents\n  - definition: \"Acceptable use, version 1 SHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 L’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: Ce que vous acceptez\n  - definition: En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.\n  - term: Demandé le\n  - definition: 2 mars 2026, 09:00\n  - term: Ouvert le\n  - definition: 23 déc. 2026, 04:29\n  - term: Accepté le\n  - definition: —\n  - term: Pris acte le\n  - definition: —\n  - term: Empreinte de ce qui vous a été présenté\n  - definition: —"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "Aucun enregistrement prise d’acte pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-5386-786e-ae46-024be38bf166",
+                "search": "",
+                "value": "01a2a129-5386-786e-ae46-024be38bf166"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "viewed"
+                },
+                "consent_wording": "En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.",
+                "consented_at": null,
+                "documents_shown": "Acceptable use, version 1\nSHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nL’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": null,
+                "signed_at": null,
+                "status": "Ouvert",
+                "viewed_at": "2026-12-23T04:29:31.139934Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [],
+                "_row_actions_reason": "Aucune action disponible pour cet enregistrement.",
+                "_values": {
+                  "status": "signed"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [],
+                "_visible_sign": [],
+                "_visible_view": [],
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": "2026-12-23T04:29:32.188705Z",
+                "status": "Signé"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "3ba6e84b-5d6f-499a-9d6c-0d9070cd5227",
+                "kind": "success",
+                "message": "Prendre acte : terminé.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "87047bc6cee5a492",
+        "72f4211376893616",
+        "4c1d6d1db1b8e942",
+        "903597c2b54dc686",
+        "cbd858b13ac38e8e",
+        "a5b89aaecccc2e34",
+        "ad32b1e45cef8f81",
+        "43a0daa66fdb7198",
+        "cd38b46588076e3a",
+        "c60a9d09c472ab04",
+        "85077e28946a97c2",
+        "1add65f07429023e",
+        "5b7aeaf2f530867a",
+        "c9cbd8176d7187e9",
+        "78242115f05a0d77",
+        "cf877a3d074d3ad4",
+        "6e7103a0bd720095",
+        "dc3cc4f533f1b5ba",
+        "c96c223e049c2c5e",
+        "f41748d7767909f9",
+        "1dd640c00fbc0842",
+        "f3d79758d467c3f3",
+        "c22a93ac0b43265c",
+        "6d60f14732d4d504",
+        "db60bb2a75d4410c",
+        "cc029a2ccb4800a8",
+        "17bb29502bb611f4",
+        "a1cd039cdfb6962d",
+        "37b30d36cd60f333",
+        "7495cd507d40f8a7",
+        "1ba042cd796e4353",
+        "3edc40cb6347949f",
+        "9f77bccd10ac7f84",
+        "fa05cecd8c408a21",
+        "cbf5fbd7605d80be",
+        "b8131809ba754444",
+        "5e87a387709c976c",
+        "d1cabd5cadb8cee4",
+        "d79b40d9911031e5",
+        "992fe758cb64f712",
+        "f52ae7e7f493939b",
+        "88758bc3b959bd86",
+        "ab780a8b8b8b7a7e",
+        "015d019411be9c1a",
+        "141241b411be96f4",
+        "70d8e21cea71db5b",
+        "4fd2b0dc80c218e5",
+        "ff73de154d383c43",
+        "99f2674e30fca974",
+        "97c197c44cc93223",
+        "8c6ee80edde3ff43",
+        "5369d551bf0e17d0",
+        "e31788866b5ee0de",
+        "ed45fc610b077fd6",
+        "e13562650c4be1ab",
+        "a3edbf89f719bff1",
+        "1b6018010f7190db",
+        "a15ecf06b76e23c3",
+        "7e9756a134497e35",
+        "ac1beae87a9b7233",
+        "61b933c0ff2e738d",
+        "dce2de7fab8be036",
+        "e89ea56b0add23d5",
+        "4717f1a89ba37526",
+        "ba081b7860bb6b52",
+        "c1abfc2e1d52da12",
+        "2e34081c69e70d4a",
+        "d2035be0a8ddddbe",
+        "50ae811a0b6cac9c",
+        "5125bd7d0d3bdd1c",
+        "271c72057c30bb6c",
+        "473398bbb11b3521",
+        "a38d2392229d3433",
+        "917616c67759493b",
+        "85339a6ca7d2a84f",
+        "2a33ac5117c907f9",
+        "78cfd450cf421b1a",
+        "624128b4e0514b1e",
+        "51e8944278704c3c",
+        "e38fc0d894537acc",
+        "445d25c16f3b9b63",
+        "db968da53bd139ca",
+        "d765d3b59e30496c",
+        "c05aaa7987ab2b74",
+        "a8558e310d70f401",
+        "952ffda3efb17d22",
+        "583b6c5e913369f5",
+        "5b1214f5af1f0d04",
+        "cfbcc06aff04b895",
+        "d49283caa9dba9b7",
+        "8ad67a2a37a2e1de",
+        "1f763f36133d65d2",
+        "927b95c55cb1a295",
+        "498d334989b07028",
+        "8637558ce54b7e25",
+        "fe15d0cb8da67af9",
+        "f86d1740e825e2d7",
+        "cd1c5b61e0143cfe",
+        "640dd387ba63a8c3",
+        "e7877f60c6a73446",
+        "01c3ce06c8699302",
+        "3a3af6107dbbda34",
+        "9bf89bcbc3977386",
+        "fcb5e3e57f344da5",
+        "2ecc698a0c0fcef5",
+        "c9d2f284c716b478",
+        "76dc81fb597a5a5f",
+        "d192f004082a9463",
+        "302a1111a0028713"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "dana",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 453,
+        "to": 561
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Prises d’acte\" [level=1]\n  - paragraph: Les politiques que l’on vous a demandé de lire et dont prendre acte, et celles dont vous avez déjà pris acte.\n  - text: Au 04:29\n  - heading \"Prises d’acte\" [level=1]\n  - tabpanel \"List\":\n    - table \"prise d’acte\":\n      - rowgroup:\n        - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n          - columnheader \"Politiques\"\n          - columnheader \"Où en est-on\"\n          - columnheader \"Demandé le\"\n          - columnheader \"Pris acte le\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"Acceptable use, version 1 Signé 2 mars 2026, 09:00 23 déc. 2026, 04:29 Sélectionner la demande\" [current]:\n          - rowheader \"Acceptable use, version 1\"\n          - cell \"Signé\"\n          - cell \"2 mars 2026, 09:00\"\n          - cell \"23 déc. 2026, 04:29\"\n          - cell \"Sélectionner la demande\":\n            - button \"Sélectionner la demande\"\n  - tabpanel \"Enregistrement\":\n    - heading \"Détail de la demande\" [level=3]\n    - status: Acceptable use, version 1 est affiché.\n    - term: Politiques\n    - definition: Acceptable use, version 1\n    - term: Où en est-on\n    - definition: Signé\n    - term: Les documents\n    - definition: \"Acceptable use, version 1 SHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 L’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n    - term: Ce que vous acceptez\n    - definition: En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.\n    - term: Demandé le\n    - definition: 2 mars 2026, 09:00\n    - term: Ouvert le\n    - definition: 23 déc. 2026, 04:29\n    - term: Accepté le\n    - definition: 23 déc. 2026, 04:29\n    - term: Pris acte le\n    - definition: 23 déc. 2026, 04:29\n    - term: Empreinte de ce qui vous a été présenté\n    - definition: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6"
+          },
+          "file": "look_at_what_was_recorded.acknowledged.png",
+          "file_sha256": "71384db2206872184efe616c07cc269c59b85e2e5aa0d3b409f5be7472f53f7b",
+          "height": 800,
+          "highlight": null,
+          "name": "acknowledged",
+          "raster_sha256": "74e5e6c456248df4de5b33a2a660dd6b5045b0d47b8939eef02fc752148c23d4",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "acknowledgements",
+          "type": "open"
+        },
+        {
+          "node": 1,
+          "record": "01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "performed",
+          "surface": "acknowledgements",
+          "table": "requests",
+          "type": "open_row"
+        }
+      ],
+      "label": "05-look_at_what_was_recorded",
+      "name": "look_at_what_was_recorded",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Prises d’acte\" [level=1]\n- tabpanel \"List\":\n  - table \"prise d’acte\":\n    - rowgroup:\n      - row \"Politiques Où en est-on Demandé le Pris acte le Actions\":\n        - columnheader \"Politiques\"\n        - columnheader \"Où en est-on\"\n        - columnheader \"Demandé le\"\n        - columnheader \"Pris acte le\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Acceptable use, version 1 Signé 2 mars 2026, 09:00 23 déc. 2026, 04:29 Sélectionner la demande\" [current]:\n        - rowheader \"Acceptable use, version 1\"\n        - cell \"Signé\"\n        - cell \"2 mars 2026, 09:00\"\n        - cell \"23 déc. 2026, 04:29\"\n        - cell \"Sélectionner la demande\":\n          - button \"Sélectionner la demande\"\n- tabpanel \"Enregistrement\":\n  - heading \"Détail de la demande\" [level=3]\n  - status: Acceptable use, version 1 est affiché.\n  - term: Politiques\n  - definition: Acceptable use, version 1\n  - term: Où en est-on\n  - definition: Signé\n  - term: Les documents\n  - definition: \"Acceptable use, version 1 SHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6 L’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001 SYNTHETIC POLICY 1. Never share your password. 2. Lock your screen when away. 3. Report a lost laptop today.\"\n  - term: Ce que vous acceptez\n  - definition: En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.\n  - term: Demandé le\n  - definition: 2 mars 2026, 09:00\n  - term: Ouvert le\n  - definition: 23 déc. 2026, 04:29\n  - term: Accepté le\n  - definition: 23 déc. 2026, 04:29\n  - term: Pris acte le\n  - definition: 23 déc. 2026, 04:29\n  - term: Empreinte de ce qui vous a été présenté\n  - definition: 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "acknowledgements",
+          "value": {
+            "_empty_message": "Aucun enregistrement prise d’acte pour le moment.",
+            "_empty_visible": [],
+            "context": {
+              "request": {
+                "label": "01a2a129-5386-786e-ae46-024be38bf166",
+                "search": "",
+                "value": "01a2a129-5386-786e-ae46-024be38bf166"
+              }
+            },
+            "detail": {
+              "request": {
+                "_record_name": "Acceptable use, version 1",
+                "_values": {
+                  "status": "signed"
+                },
+                "consent_wording": "En choisissant « J’accepte », vous acceptez de prendre acte de ces documents par voie électronique. Prendre acte enregistre que vous avez lu cette version, avec l’heure et une empreinte (SHA-256) du texte qui vous a été présenté.",
+                "consented_at": "2026-12-23T04:29:31.970521Z",
+                "documents_shown": "Acceptable use, version 1\nSHA-256 : 9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6\nL’original : /app/acknowledgements/documents/5a1d0c5e-0000-4000-8000-000000000001\n\nSYNTHETIC POLICY\n1. Never share your password.\n2. Lock your screen when away.\n3. Report a lost laptop today.\n",
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "shown_sha256": "9bfa8a81523f41a8b3e39ee21a2be2320ccd44a80703e8b79b3e3a9d4796adb6",
+                "signed_at": "2026-12-23T04:29:32.188705Z",
+                "status": "Signé",
+                "viewed_at": "2026-12-23T04:29:31.139934Z"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "decline": {
+                  "reason": ""
+                }
+              }
+            },
+            "records": [
+              {
+                "_actions": [],
+                "_row_actions_reason": "Aucune action disponible pour cet enregistrement.",
+                "_values": {
+                  "status": "signed"
+                },
+                "_visible_consent": [],
+                "_visible_decline": [],
+                "_visible_sign": [],
+                "_visible_view": [],
+                "id": "01a2a129-5386-786e-ae46-024be38bf166",
+                "notified_at": "2026-03-02T09:00:00.000000Z",
+                "policies_label": "Acceptable use, version 1",
+                "signed_at": "2026-12-23T04:29:32.188705Z",
+                "status": "Signé"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "f09cea79-a0af-4b1b-89e4-ec9af91b284e",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/acknowledgements?ctx[request]=01a2a129-5386-786e-ae46-024be38bf166",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "acknowledge_the_policy.narration.1": "Choisissez Prendre acte. Votre prise d’acte est enregistrée avec l’empreinte de ce qui vous a été présenté, et la demande se clôt par un relevé d’achèvement.",
+    "acknowledge_the_policy.ui.action": "Prendre acte",
+    "agree_to_sign_electronically.narration.1": "Lisez-la, puis choisissez J’accepte pour accepter d’en prendre acte par voie électronique. On ne peut pas en prendre acte avant d’avoir accepté.",
+    "agree_to_sign_electronically.ui.action": "J’accepte",
+    "find_the_request.narration.1": "Ouvrez Prises d’acte. La page ne liste que ce qu’on vous a demandé de lire, à vous ; ici, une politique attend.",
+    "find_the_request.ui.surface": "Prises d’acte",
+    "goal": "La personne sollicitée a lu la politique et a consigné qu’elle l’a fait.",
+    "look_at_what_was_recorded.narration.1": "Revenez sur Prises d’acte quand vous voulez et choisissez la demande : elle indique qu’elle est signée, avec la date et le texte dont vous avez pris acte.",
+    "look_at_what_was_recorded.ui.surface": "Prises d’acte",
+    "open_the_documents.narration.1": "Choisissez Ouvrir les documents, puis la demande. L’application note que vous l’avez ouverte et affiche la politique à côté de la liste, avec une empreinte de son texte exact.",
+    "open_the_documents.ui.action": "Ouvrir les documents",
+    "outcome": "La demande est terminée, et l’application garde la trace de ce qui a été présenté à la personne et du moment où elle en a pris acte.",
+    "title": "Prendre acte d’une politique"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}

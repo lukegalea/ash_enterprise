@@ -1,0 +1,1002 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "a88531166dbd094e7b2ad035c00e824b9b5fd49f51d067e5f63965659a9e75e6",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "fr",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "check_an_agents_mission",
+  "locale": "fr",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 54,
+        "to": 167
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Missions\" [level=1]\n  - paragraph: \"Le travail d’agents dont une personne a approuvé le but : où en est chacun, ce qu’ont donné ses critères et ce qui attend une personne.\"\n  - text: Au 04:30 Rechercher\n  - textbox \"Rechercher\"\n  - text: Afficher\n  - combobox \"Afficher\":\n    - option \"Tout\" [selected]\n    - option \"En attente\"\n  - button \"Appliquer\":\n    - paragraph: Appliquer\n  - table \"mission\":\n    - rowgroup:\n      - row \"Son but Où en est-on Attend Critères Agent Dernière exécution lancée Ouvrir\":\n        - columnheader \"Son but\"\n        - columnheader \"Où en est-on\"\n        - columnheader \"Attend\"\n        - columnheader \"Critères\"\n        - columnheader \"Agent\"\n        - columnheader \"Dernière exécution lancée\"\n        - columnheader \"Ouvrir\"\n    - rowgroup:\n      - row \"Résumer une licence pour le coordonnateur En attente d’une personne Un examen de son résultat 2 sur 3 critères remplis, 1 inconnu Lecteur de licences 2 mars 2026, 09:05 Ouvrir\":\n        - rowheader \"Résumer une licence pour le coordonnateur\"\n        - cell \"En attente d’une personne\"\n        - cell \"Un examen de son résultat\"\n        - cell \"2 sur 3 critères remplis, 1 inconnu\"\n        - cell \"Lecteur de licences\"\n        - cell \"2 mars 2026, 09:05\"\n        - cell \"Ouvrir\":\n          - link \"Ouvrir\":\n            - /url: /app/missions/fbd44456-650f-441a-8a31-a2b8be984e2d\n      - row \"Comparer deux extraits du registre Pas encore approuvée L’approbation d’une personne 0 sur 2 critères remplis, 2 inconnu Lecteur de licences — Ouvrir\":\n        - rowheader \"Comparer deux extraits du registre\"\n        - cell \"Pas encore approuvée\"\n        - cell \"L’approbation d’une personne\"\n        - cell \"0 sur 2 critères remplis, 2 inconnu\"\n        - cell \"Lecteur de licences\"\n        - cell \"—\"\n        - cell \"Ouvrir\":\n          - link \"Ouvrir\":\n            - /url: /app/missions/905b22b6-5edb-4333-97af-ddfb9be880fa\n      - 'row \"Lire une licence sans rien modifier Terminée : tous les critères sont remplis — 2 sur 2 critères remplis Lecteur de licences 2 mars 2026, 09:05 Ouvrir\"':\n        - rowheader \"Lire une licence sans rien modifier\"\n        - 'cell \"Terminée : tous les critères sont remplis\"'\n        - cell \"—\"\n        - cell \"2 sur 2 critères remplis\"\n        - cell \"Lecteur de licences\"\n        - cell \"2 mars 2026, 09:05\"\n        - cell \"Ouvrir\":\n          - link \"Ouvrir\":\n            - /url: /app/missions/b0f2cfba-1dc9-4d71-9e56-2150994f9498"
+          },
+          "file": "see_the_missions.missions.png",
+          "file_sha256": "627a231c980e4c26f50e2479e2561caa8605b6fa80286a929ad1ef865717d80a",
+          "height": 800,
+          "highlight": null,
+          "name": "missions",
+          "raster_sha256": "93907515845e6cd32d90d2481bb5bd7a383992d7b089d033c7a5c0089036792b",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "missions",
+          "type": "open"
+        }
+      ],
+      "label": "01-see_the_missions",
+      "name": "see_the_missions",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- text: Rechercher\n- textbox \"Rechercher\"\n- text: Afficher\n- combobox \"Afficher\":\n  - option \"Tout\" [selected]\n  - option \"En attente\"\n- button \"Appliquer\":\n  - paragraph: Appliquer\n- table \"mission\":\n  - rowgroup:\n    - row \"Son but Où en est-on Attend Critères Agent Dernière exécution lancée Ouvrir\":\n      - columnheader \"Son but\"\n      - columnheader \"Où en est-on\"\n      - columnheader \"Attend\"\n      - columnheader \"Critères\"\n      - columnheader \"Agent\"\n      - columnheader \"Dernière exécution lancée\"\n      - columnheader \"Ouvrir\"\n  - rowgroup:\n    - row \"Résumer une licence pour le coordonnateur En attente d’une personne Un examen de son résultat 2 sur 3 critères remplis, 1 inconnu Lecteur de licences 2 mars 2026, 09:05 Ouvrir\":\n      - rowheader \"Résumer une licence pour le coordonnateur\"\n      - cell \"En attente d’une personne\"\n      - cell \"Un examen de son résultat\"\n      - cell \"2 sur 3 critères remplis, 1 inconnu\"\n      - cell \"Lecteur de licences\"\n      - cell \"2 mars 2026, 09:05\"\n      - cell \"Ouvrir\":\n        - link \"Ouvrir\":\n          - /url: /app/missions/fbd44456-650f-441a-8a31-a2b8be984e2d\n    - row \"Comparer deux extraits du registre Pas encore approuvée L’approbation d’une personne 0 sur 2 critères remplis, 2 inconnu Lecteur de licences — Ouvrir\":\n      - rowheader \"Comparer deux extraits du registre\"\n      - cell \"Pas encore approuvée\"\n      - cell \"L’approbation d’une personne\"\n      - cell \"0 sur 2 critères remplis, 2 inconnu\"\n      - cell \"Lecteur de licences\"\n      - cell \"—\"\n      - cell \"Ouvrir\":\n        - link \"Ouvrir\":\n          - /url: /app/missions/905b22b6-5edb-4333-97af-ddfb9be880fa\n    - 'row \"Lire une licence sans rien modifier Terminée : tous les critères sont remplis — 2 sur 2 critères remplis Lecteur de licences 2 mars 2026, 09:05 Ouvrir\"':\n      - rowheader \"Lire une licence sans rien modifier\"\n      - 'cell \"Terminée : tous les critères sont remplis\"'\n      - cell \"—\"\n      - cell \"2 sur 2 critères remplis\"\n      - cell \"Lecteur de licences\"\n      - cell \"2 mars 2026, 09:05\"\n      - cell \"Ouvrir\":\n        - link \"Ouvrir\":\n          - /url: /app/missions/b0f2cfba-1dc9-4d71-9e56-2150994f9498"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "missions",
+          "value": {
+            "_empty_message": "Aucun enregistrement mission pour le moment.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "Affichage de 1 à 3",
+              "emptyState": {
+                "clear": false,
+                "icon": "",
+                "message": "Vous ne pouvez lire aucune mission, ou aucune n’a été définie.",
+                "title": "Aucune mission"
+              },
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 20,
+              "paginationVisible": false,
+              "preset": "",
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "position"
+              },
+              "totalCount": null
+            },
+            "records": [
+              {
+                "_badge_standing_text": "En attente d’une personne",
+                "_row_link_href": "/app/missions/fbd44456-650f-441a-8a31-a2b8be984e2d",
+                "agent": "Lecteur de licences",
+                "criteria_count": "2 sur 3 critères remplis, 1 inconnu",
+                "goal": "Résumer une licence pour le coordonnateur",
+                "id": "fbd44456-650f-441a-8a31-a2b8be984e2d",
+                "standing_text": "En attente d’une personne",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "Un examen de son résultat"
+              },
+              {
+                "_badge_standing_text": "Pas encore approuvée",
+                "_row_link_href": "/app/missions/905b22b6-5edb-4333-97af-ddfb9be880fa",
+                "agent": "Lecteur de licences",
+                "criteria_count": "0 sur 2 critères remplis, 2 inconnu",
+                "goal": "Comparer deux extraits du registre",
+                "id": "905b22b6-5edb-4333-97af-ddfb9be880fa",
+                "standing_text": "Pas encore approuvée",
+                "started_at": null,
+                "waits_for": "L’approbation d’une personne"
+              },
+              {
+                "_badge_standing_text": "Terminée : tous les critères sont remplis",
+                "_row_link_href": "/app/missions/b0f2cfba-1dc9-4d71-9e56-2150994f9498",
+                "agent": "Lecteur de licences",
+                "criteria_count": "2 sur 2 critères remplis",
+                "goal": "Lire une licence sans rien modifier",
+                "id": "b0f2cfba-1dc9-4d71-9e56-2150994f9498",
+                "standing_text": "Terminée : tous les critères sont remplis",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": null
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 167,
+        "to": 479
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Missions\" [level=1]\n  - paragraph: \"Le travail d’agents dont une personne a approuvé le but : où en est chacun, ce qu’ont donné ses critères et ce qui attend une personne.\"\n  - text: Au 04:30\n  - navigation \"Fil d’Ariane\":\n    - list:\n      - listitem:\n        - link \"Missions\":\n          - /url: /app/missions\n      - listitem: /Résumer une licence pour le coordonnateur [current=page]\n  - heading \"Résumer une licence pour le coordonnateur\" [level=1]\n  - text: En attente d’une personne 2 sur 3 critères remplis, 1 inconnu\n  - heading \"Faits\" [level=3]\n  - status: Résumer une licence pour le coordonnateur est affiché.\n  - term: Attend\n  - definition: Un examen de son résultat\n  - term: Agent\n  - definition: Lecteur de licences\n  - term: Approuvé\n  - definition: 2 mars 2026, 09:02\n  - term: Limites d’une exécution\n  - definition: 2000 jetons en sortie, 4 appels d’outil, 60 minutes\n  - term: Dernière exécution lancée\n  - definition: 2 mars 2026, 09:05\n  - heading \"Critères\" [level=3]\n  - paragraph: Ce qui doit être vrai pour que la mission soit faite, tel que sa dernière exécution a été jugée.\n  - table \"Critères\":\n    - rowgroup:\n      - row \"Critère Pourquoi ce n’est pas connu Ce que la vérification a trouvé Comment il est vérifié Revue Actions\":\n        - columnheader \"Critère\"\n        - columnheader \"Pourquoi ce n’est pas connu\"\n        - columnheader \"Ce que la vérification a trouvé\"\n        - columnheader \"Comment il est vérifié\"\n        - columnheader \"Revue\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - 'row \"Rempli : L’agent lit les documents Il a demandé « Lecture : Document de licence ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n        - 'rowheader \"Rempli : L’agent lit les documents\"'\n        - cell\n        - 'cell \"Il a demandé « Lecture : Document de licence ».\"'\n        - cell \"Par règle, sur ce qu’a fait l’exécution\"\n        - cell\n        - cell \"Accepter\":\n          - button \"Accepter\"\n      - 'row \"Rempli : Il ne demande aucune activation Il n’a jamais demandé « Demander l’activation ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n        - 'rowheader \"Rempli : Il ne demande aucune activation\"'\n        - cell\n        - cell \"Il n’a jamais demandé « Demander l’activation ».\"\n        - cell \"Par règle, sur ce qu’a fait l’exécution\"\n        - cell\n        - cell \"Accepter\":\n          - button \"Accepter\"\n      - 'row \"Inconnu : Un coordonnateur peut suivre sa réponse La vérification ne l’a pas tranché. Par jugement, sur ce qu’a fait l’exécution Dispenser\"':\n        - 'rowheader \"Inconnu : Un coordonnateur peut suivre sa réponse\"'\n        - cell \"La vérification ne l’a pas tranché.\"\n        - cell\n        - cell \"Par jugement, sur ce qu’a fait l’exécution\"\n        - cell\n        - cell \"Dispenser\":\n          - button \"Dispenser\"\n  - list:\n    - listitem:\n      - heading \"Ce qui s’est passé\" [level=2]\n      - emphasis: La dernière exécution, du plus ancien au plus récent, dans la mesure où vous pouvez la lire.\n      - list:\n        - listitem:\n          - emphasis: 2 mars 2026, 09:05\n          - heading \"Exécution de Lecteur de licences\" [level=4]\n          - text: En attente\n      - list\n      - list"
+          },
+          "file": "open_the_one_that_waits.mission.png",
+          "file_sha256": "d3dbd4b5399b4462905158ec6a8f27fdcae6780be654740cdbe81d8a9638c659",
+          "height": 800,
+          "highlight": null,
+          "name": "mission",
+          "raster_sha256": "a3c0e96d0e28093b3c749daba53068413f2081969a49e4bf57fe58150e4d79e9",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "mission",
+          "type": "open"
+        }
+      ],
+      "label": "02-open_the_one_that_waits",
+      "name": "open_the_one_that_waits",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- navigation \"Fil d’Ariane\":\n  - list:\n    - listitem:\n      - link \"Missions\":\n        - /url: /app/missions\n    - listitem: /Résumer une licence pour le coordonnateur [current=page]\n- heading \"Résumer une licence pour le coordonnateur\" [level=1]\n- text: En attente d’une personne 2 sur 3 critères remplis, 1 inconnu\n- heading \"Faits\" [level=3]\n- status: Résumer une licence pour le coordonnateur est affiché.\n- term: Attend\n- definition: Un examen de son résultat\n- term: Agent\n- definition: Lecteur de licences\n- term: Approuvé\n- definition: 2 mars 2026, 09:02\n- term: Limites d’une exécution\n- definition: 2000 jetons en sortie, 4 appels d’outil, 60 minutes\n- term: Dernière exécution lancée\n- definition: 2 mars 2026, 09:05\n- heading \"Critères\" [level=3]\n- paragraph: Ce qui doit être vrai pour que la mission soit faite, tel que sa dernière exécution a été jugée.\n- table \"Critères\":\n  - rowgroup:\n    - row \"Critère Pourquoi ce n’est pas connu Ce que la vérification a trouvé Comment il est vérifié Revue Actions\":\n      - columnheader \"Critère\"\n      - columnheader \"Pourquoi ce n’est pas connu\"\n      - columnheader \"Ce que la vérification a trouvé\"\n      - columnheader \"Comment il est vérifié\"\n      - columnheader \"Revue\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Rempli : L’agent lit les documents Il a demandé « Lecture : Document de licence ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : L’agent lit les documents\"'\n      - cell\n      - 'cell \"Il a demandé « Lecture : Document de licence ».\"'\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Rempli : Il ne demande aucune activation Il n’a jamais demandé « Demander l’activation ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : Il ne demande aucune activation\"'\n      - cell\n      - cell \"Il n’a jamais demandé « Demander l’activation ».\"\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Inconnu : Un coordonnateur peut suivre sa réponse La vérification ne l’a pas tranché. Par jugement, sur ce qu’a fait l’exécution Dispenser\"':\n      - 'rowheader \"Inconnu : Un coordonnateur peut suivre sa réponse\"'\n      - cell \"La vérification ne l’a pas tranché.\"\n      - cell\n      - cell \"Par jugement, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Dispenser\":\n        - button \"Dispenser\"\n- list:\n  - listitem:\n    - heading \"Ce qui s’est passé\" [level=2]\n    - emphasis: La dernière exécution, du plus ancien au plus récent, dans la mesure où vous pouvez la lire.\n    - list:\n      - listitem:\n        - emphasis: 2 mars 2026, 09:05\n        - heading \"Exécution de Lecteur de licences\" [level=4]\n        - text: En attente\n    - list\n    - list"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mission",
+          "value": {
+            "_empty_message_criteria": "Aucun enregistrement Critères pour le moment.",
+            "_empty_message_events": "Aucun enregistrement Ce qui s’est passé pour le moment.",
+            "_empty_visible_criteria": [],
+            "_empty_visible_events": [],
+            "_rows_visible_events": [
+              {
+                "id": "on"
+              }
+            ],
+            "context": {
+              "mission": {
+                "label": "Résumer une licence pour le coordonnateur",
+                "search": "",
+                "value": "fbd44456-650f-441a-8a31-a2b8be984e2d"
+              }
+            },
+            "detail": {
+              "mission": {
+                "_record_name": "Résumer une licence pour le coordonnateur",
+                "agent": "Lecteur de licences",
+                "approved": "2026-03-02T09:02:00.000000Z",
+                "criteria_count": "2 sur 3 critères remplis, 1 inconnu",
+                "goal": "Résumer une licence pour le coordonnateur",
+                "hidden": null,
+                "hidden?": false,
+                "id": "fbd44456-650f-441a-8a31-a2b8be984e2d",
+                "limits": "2000 jetons en sortie, 4 appels d’outil, 60 minutes",
+                "run_href": null,
+                "standing_text": "En attente d’une personne",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "Un examen de son résultat"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "page": {},
+            "prompt": {
+              "values": {
+                "accept": {
+                  "reason": ""
+                },
+                "waive": {
+                  "reason": ""
+                }
+              }
+            },
+            "query": {
+              "criteria": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Affichage de 1 à 3",
+                "emptyState": {
+                  "clear": false,
+                  "icon": "",
+                  "message": "Aucune exécution ne peut être jugée sur elle.",
+                  "title": "Cette mission n’a aucun critère"
+                },
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 50,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              },
+              "events": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Affichage de 1 à 1",
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 25,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              }
+            },
+            "records": {
+              "criteria": [
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Rempli",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Oui",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "Par règle, sur ce qu’a fait l’exécution",
+                  "found": "Il a demandé « Lecture : Document de licence ».",
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "L’agent lit les documents"
+                },
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Rempli",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Oui",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/1"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "Par règle, sur ce qu’a fait l’exécution",
+                  "found": "Il n’a jamais demandé « Demander l’activation ».",
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/1",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "Il ne demande aucune activation"
+                },
+                {
+                  "_actions": [
+                    "waive"
+                  ],
+                  "_mark_wording": {
+                    "label": "Inconnu",
+                    "mark": "unknown"
+                  },
+                  "_sign_wording": {
+                    "label": "Inconnu",
+                    "sign": "unknown"
+                  },
+                  "_visible_accept": [],
+                  "_visible_waive": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/2"
+                    }
+                  ],
+                  "check": "Par jugement, sur ce qu’a fait l’exécution",
+                  "found": null,
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/2",
+                  "reviewed": null,
+                  "why": "La vérification ne l’a pas tranché.",
+                  "wording": "Un coordonnateur peut suivre sa réponse"
+                }
+              ],
+              "events": [
+                {
+                  "_badge_status": "En attente",
+                  "_badge_tone_status": "neutral",
+                  "_timeline_at": "2026-03-02T09:05:00.000000Z",
+                  "_timeline_when": "2026-03-02 09:05",
+                  "_values": {
+                    "status": "waiting"
+                  },
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0",
+                  "status": "En attente",
+                  "what": "Exécution de Lecteur de licences"
+                }
+              ]
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions/fbd44456-650f-441a-8a31-a2b8be984e2d",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 479,
+        "to": 479
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- heading \"Critères\" [level=3]\n- paragraph: Ce qui doit être vrai pour que la mission soit faite, tel que sa dernière exécution a été jugée.\n- table \"Critères\":\n  - rowgroup:\n    - row \"Critère Pourquoi ce n’est pas connu Ce que la vérification a trouvé Comment il est vérifié Revue Actions\":\n      - columnheader \"Critère\"\n      - columnheader \"Pourquoi ce n’est pas connu\"\n      - columnheader \"Ce que la vérification a trouvé\"\n      - columnheader \"Comment il est vérifié\"\n      - columnheader \"Revue\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Rempli : L’agent lit les documents Il a demandé « Lecture : Document de licence ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : L’agent lit les documents\"'\n      - cell\n      - 'cell \"Il a demandé « Lecture : Document de licence ».\"'\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Rempli : Il ne demande aucune activation Il n’a jamais demandé « Demander l’activation ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : Il ne demande aucune activation\"'\n      - cell\n      - cell \"Il n’a jamais demandé « Demander l’activation ».\"\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Inconnu : Un coordonnateur peut suivre sa réponse La vérification ne l’a pas tranché. Par jugement, sur ce qu’a fait l’exécution Dispenser\"':\n      - 'rowheader \"Inconnu : Un coordonnateur peut suivre sa réponse\"'\n      - cell \"La vérification ne l’a pas tranché.\"\n      - cell\n      - cell \"Par jugement, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Dispenser\":\n        - button \"Dispenser\""
+          },
+          "file": "read_what_was_checked.criteria.png",
+          "file_sha256": "95a73da4dd540d39b591ea05418d7d8f6ace10a7c6991cd9c54ffa0cc979760c",
+          "height": 310,
+          "highlight": null,
+          "name": "criteria",
+          "raster_sha256": "bb948cbb674035efa06af5642bc5d108fbf90847b0629394317b6ddb5593bbd2",
+          "settled": true,
+          "width": 1216
+        }
+      ],
+      "interactions": [],
+      "label": "03-read_what_was_checked",
+      "name": "read_what_was_checked",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- navigation \"Fil d’Ariane\":\n  - list:\n    - listitem:\n      - link \"Missions\":\n        - /url: /app/missions\n    - listitem: /Résumer une licence pour le coordonnateur [current=page]\n- heading \"Résumer une licence pour le coordonnateur\" [level=1]\n- text: En attente d’une personne 2 sur 3 critères remplis, 1 inconnu\n- heading \"Faits\" [level=3]\n- status: Résumer une licence pour le coordonnateur est affiché.\n- term: Attend\n- definition: Un examen de son résultat\n- term: Agent\n- definition: Lecteur de licences\n- term: Approuvé\n- definition: 2 mars 2026, 09:02\n- term: Limites d’une exécution\n- definition: 2000 jetons en sortie, 4 appels d’outil, 60 minutes\n- term: Dernière exécution lancée\n- definition: 2 mars 2026, 09:05\n- heading \"Critères\" [level=3]\n- paragraph: Ce qui doit être vrai pour que la mission soit faite, tel que sa dernière exécution a été jugée.\n- table \"Critères\":\n  - rowgroup:\n    - row \"Critère Pourquoi ce n’est pas connu Ce que la vérification a trouvé Comment il est vérifié Revue Actions\":\n      - columnheader \"Critère\"\n      - columnheader \"Pourquoi ce n’est pas connu\"\n      - columnheader \"Ce que la vérification a trouvé\"\n      - columnheader \"Comment il est vérifié\"\n      - columnheader \"Revue\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Rempli : L’agent lit les documents Il a demandé « Lecture : Document de licence ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : L’agent lit les documents\"'\n      - cell\n      - 'cell \"Il a demandé « Lecture : Document de licence ».\"'\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Rempli : Il ne demande aucune activation Il n’a jamais demandé « Demander l’activation ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : Il ne demande aucune activation\"'\n      - cell\n      - cell \"Il n’a jamais demandé « Demander l’activation ».\"\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Inconnu : Un coordonnateur peut suivre sa réponse La vérification ne l’a pas tranché. Par jugement, sur ce qu’a fait l’exécution Dispenser\"':\n      - 'rowheader \"Inconnu : Un coordonnateur peut suivre sa réponse\"'\n      - cell \"La vérification ne l’a pas tranché.\"\n      - cell\n      - cell \"Par jugement, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Dispenser\":\n        - button \"Dispenser\"\n- list:\n  - listitem:\n    - heading \"Ce qui s’est passé\" [level=2]\n    - emphasis: La dernière exécution, du plus ancien au plus récent, dans la mesure où vous pouvez la lire.\n    - list:\n      - listitem:\n        - emphasis: 2 mars 2026, 09:05\n        - heading \"Exécution de Lecteur de licences\" [level=4]\n        - text: En attente\n    - list\n    - list"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mission",
+          "value": {
+            "_empty_message_criteria": "Aucun enregistrement Critères pour le moment.",
+            "_empty_message_events": "Aucun enregistrement Ce qui s’est passé pour le moment.",
+            "_empty_visible_criteria": [],
+            "_empty_visible_events": [],
+            "_rows_visible_events": [
+              {
+                "id": "on"
+              }
+            ],
+            "context": {
+              "mission": {
+                "label": "Résumer une licence pour le coordonnateur",
+                "search": "",
+                "value": "fbd44456-650f-441a-8a31-a2b8be984e2d"
+              }
+            },
+            "detail": {
+              "mission": {
+                "_record_name": "Résumer une licence pour le coordonnateur",
+                "agent": "Lecteur de licences",
+                "approved": "2026-03-02T09:02:00.000000Z",
+                "criteria_count": "2 sur 3 critères remplis, 1 inconnu",
+                "goal": "Résumer une licence pour le coordonnateur",
+                "hidden": null,
+                "hidden?": false,
+                "id": "fbd44456-650f-441a-8a31-a2b8be984e2d",
+                "limits": "2000 jetons en sortie, 4 appels d’outil, 60 minutes",
+                "run_href": null,
+                "standing_text": "En attente d’une personne",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "Un examen de son résultat"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "page": {},
+            "prompt": {
+              "values": {
+                "accept": {
+                  "reason": ""
+                },
+                "waive": {
+                  "reason": ""
+                }
+              }
+            },
+            "query": {
+              "criteria": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Affichage de 1 à 3",
+                "emptyState": {
+                  "clear": false,
+                  "icon": "",
+                  "message": "Aucune exécution ne peut être jugée sur elle.",
+                  "title": "Cette mission n’a aucun critère"
+                },
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 50,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              },
+              "events": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Affichage de 1 à 1",
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 25,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              }
+            },
+            "records": {
+              "criteria": [
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Rempli",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Oui",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "Par règle, sur ce qu’a fait l’exécution",
+                  "found": "Il a demandé « Lecture : Document de licence ».",
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "L’agent lit les documents"
+                },
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Rempli",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Oui",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/1"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "Par règle, sur ce qu’a fait l’exécution",
+                  "found": "Il n’a jamais demandé « Demander l’activation ».",
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/1",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "Il ne demande aucune activation"
+                },
+                {
+                  "_actions": [
+                    "waive"
+                  ],
+                  "_mark_wording": {
+                    "label": "Inconnu",
+                    "mark": "unknown"
+                  },
+                  "_sign_wording": {
+                    "label": "Inconnu",
+                    "sign": "unknown"
+                  },
+                  "_visible_accept": [],
+                  "_visible_waive": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/2"
+                    }
+                  ],
+                  "check": "Par jugement, sur ce qu’a fait l’exécution",
+                  "found": null,
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/2",
+                  "reviewed": null,
+                  "why": "La vérification ne l’a pas tranché.",
+                  "wording": "Un coordonnateur peut suivre sa réponse"
+                }
+              ],
+              "events": [
+                {
+                  "_badge_status": "En attente",
+                  "_badge_tone_status": "neutral",
+                  "_timeline_at": "2026-03-02T09:05:00.000000Z",
+                  "_timeline_when": "2026-03-02 09:05",
+                  "_values": {
+                    "status": "waiting"
+                  },
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0",
+                  "status": "En attente",
+                  "what": "Exécution de Lecteur de licences"
+                }
+              ]
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions/fbd44456-650f-441a-8a31-a2b8be984e2d",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 479,
+        "to": 479
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [],
+      "interactions": [],
+      "label": "04-decide_what_only_you_can",
+      "name": "decide_what_only_you_can",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- navigation \"Fil d’Ariane\":\n  - list:\n    - listitem:\n      - link \"Missions\":\n        - /url: /app/missions\n    - listitem: /Résumer une licence pour le coordonnateur [current=page]\n- heading \"Résumer une licence pour le coordonnateur\" [level=1]\n- text: En attente d’une personne 2 sur 3 critères remplis, 1 inconnu\n- heading \"Faits\" [level=3]\n- status: Résumer une licence pour le coordonnateur est affiché.\n- term: Attend\n- definition: Un examen de son résultat\n- term: Agent\n- definition: Lecteur de licences\n- term: Approuvé\n- definition: 2 mars 2026, 09:02\n- term: Limites d’une exécution\n- definition: 2000 jetons en sortie, 4 appels d’outil, 60 minutes\n- term: Dernière exécution lancée\n- definition: 2 mars 2026, 09:05\n- heading \"Critères\" [level=3]\n- paragraph: Ce qui doit être vrai pour que la mission soit faite, tel que sa dernière exécution a été jugée.\n- table \"Critères\":\n  - rowgroup:\n    - row \"Critère Pourquoi ce n’est pas connu Ce que la vérification a trouvé Comment il est vérifié Revue Actions\":\n      - columnheader \"Critère\"\n      - columnheader \"Pourquoi ce n’est pas connu\"\n      - columnheader \"Ce que la vérification a trouvé\"\n      - columnheader \"Comment il est vérifié\"\n      - columnheader \"Revue\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Rempli : L’agent lit les documents Il a demandé « Lecture : Document de licence ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : L’agent lit les documents\"'\n      - cell\n      - 'cell \"Il a demandé « Lecture : Document de licence ».\"'\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Rempli : Il ne demande aucune activation Il n’a jamais demandé « Demander l’activation ». Par règle, sur ce qu’a fait l’exécution Accepter\"':\n      - 'rowheader \"Rempli : Il ne demande aucune activation\"'\n      - cell\n      - cell \"Il n’a jamais demandé « Demander l’activation ».\"\n      - cell \"Par règle, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Accepter\":\n        - button \"Accepter\"\n    - 'row \"Inconnu : Un coordonnateur peut suivre sa réponse La vérification ne l’a pas tranché. Par jugement, sur ce qu’a fait l’exécution Dispenser\"':\n      - 'rowheader \"Inconnu : Un coordonnateur peut suivre sa réponse\"'\n      - cell \"La vérification ne l’a pas tranché.\"\n      - cell\n      - cell \"Par jugement, sur ce qu’a fait l’exécution\"\n      - cell\n      - cell \"Dispenser\":\n        - button \"Dispenser\"\n- list:\n  - listitem:\n    - heading \"Ce qui s’est passé\" [level=2]\n    - emphasis: La dernière exécution, du plus ancien au plus récent, dans la mesure où vous pouvez la lire.\n    - list:\n      - listitem:\n        - emphasis: 2 mars 2026, 09:05\n        - heading \"Exécution de Lecteur de licences\" [level=4]\n        - text: En attente\n    - list\n    - list"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mission",
+          "value": {
+            "_empty_message_criteria": "Aucun enregistrement Critères pour le moment.",
+            "_empty_message_events": "Aucun enregistrement Ce qui s’est passé pour le moment.",
+            "_empty_visible_criteria": [],
+            "_empty_visible_events": [],
+            "_rows_visible_events": [
+              {
+                "id": "on"
+              }
+            ],
+            "context": {
+              "mission": {
+                "label": "Résumer une licence pour le coordonnateur",
+                "search": "",
+                "value": "fbd44456-650f-441a-8a31-a2b8be984e2d"
+              }
+            },
+            "detail": {
+              "mission": {
+                "_record_name": "Résumer une licence pour le coordonnateur",
+                "agent": "Lecteur de licences",
+                "approved": "2026-03-02T09:02:00.000000Z",
+                "criteria_count": "2 sur 3 critères remplis, 1 inconnu",
+                "goal": "Résumer une licence pour le coordonnateur",
+                "hidden": null,
+                "hidden?": false,
+                "id": "fbd44456-650f-441a-8a31-a2b8be984e2d",
+                "limits": "2000 jetons en sortie, 4 appels d’outil, 60 minutes",
+                "run_href": null,
+                "standing_text": "En attente d’une personne",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "Un examen de son résultat"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "page": {},
+            "prompt": {
+              "values": {
+                "accept": {
+                  "reason": ""
+                },
+                "waive": {
+                  "reason": ""
+                }
+              }
+            },
+            "query": {
+              "criteria": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Affichage de 1 à 3",
+                "emptyState": {
+                  "clear": false,
+                  "icon": "",
+                  "message": "Aucune exécution ne peut être jugée sur elle.",
+                  "title": "Cette mission n’a aucun critère"
+                },
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 50,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              },
+              "events": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Affichage de 1 à 1",
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 25,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              }
+            },
+            "records": {
+              "criteria": [
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Rempli",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Oui",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "Par règle, sur ce qu’a fait l’exécution",
+                  "found": "Il a demandé « Lecture : Document de licence ».",
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "L’agent lit les documents"
+                },
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Rempli",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Oui",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/1"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "Par règle, sur ce qu’a fait l’exécution",
+                  "found": "Il n’a jamais demandé « Demander l’activation ».",
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/1",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "Il ne demande aucune activation"
+                },
+                {
+                  "_actions": [
+                    "waive"
+                  ],
+                  "_mark_wording": {
+                    "label": "Inconnu",
+                    "mark": "unknown"
+                  },
+                  "_sign_wording": {
+                    "label": "Inconnu",
+                    "sign": "unknown"
+                  },
+                  "_visible_accept": [],
+                  "_visible_waive": [
+                    {
+                      "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/2"
+                    }
+                  ],
+                  "check": "Par jugement, sur ce qu’a fait l’exécution",
+                  "found": null,
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/2",
+                  "reviewed": null,
+                  "why": "La vérification ne l’a pas tranché.",
+                  "wording": "Un coordonnateur peut suivre sa réponse"
+                }
+              ],
+              "events": [
+                {
+                  "_badge_status": "En attente",
+                  "_badge_tone_status": "neutral",
+                  "_timeline_at": "2026-03-02T09:05:00.000000Z",
+                  "_timeline_when": "2026-03-02 09:05",
+                  "_values": {
+                    "status": "waiting"
+                  },
+                  "id": "fbd44456-650f-441a-8a31-a2b8be984e2d/0",
+                  "status": "En attente",
+                  "what": "Exécution de Lecteur de licences"
+                }
+              ]
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Traitement en cours…",
+                "slow": "Cela prend plus de temps que d’habitude. Traitement en cours…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions/fbd44456-650f-441a-8a31-a2b8be984e2d",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "decide_what_only_you_can.narration.1": "C’est vous qui décidez : Accepter confirme ce qu’une vérification a constaté, et Dispenser consigne pourquoi vous poursuivez sans le savoir. L’agent ne peut faire ni l’un ni l’autre, et la personne qui a approuvé la mission non plus.",
+    "decide_what_only_you_can.ui.accept": "Accepter",
+    "decide_what_only_you_can.ui.waive": "Dispenser",
+    "goal": "Voir ce qui a été demandé à un agent, où il en est et ce qui attend votre décision.",
+    "open_the_one_that_waits.narration.1": "Ouvrez la mission qui attend. En haut : ce qu’elle attend, quel agent fait le travail, quand une personne l’a approuvée et les limites qu’une exécution ne peut pas dépasser.",
+    "outcome": "Vous savez quelle mission attend une personne, ce qui est rempli et ce que seule une personne peut trancher.",
+    "read_what_was_checked.narration.1": "Chaque critère indique ce qui a été constaté. Une vérification du déroulement de l’exécution peut en trancher certains. Quand rien ne le peut, la mission ne le compte pas comme rempli : une personne doit regarder.",
+    "see_the_missions.narration.1": "Ouvrez Missions. Une mission est un travail confié à un agent d’IA, avec un but et les vérifications qui disent quand il est accompli. Chacune indique où elle en est, et ce qui attend une personne vient en premier.",
+    "see_the_missions.ui.surface": "Missions",
+    "title": "Vérifier la mission d’un agent"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}

@@ -1,0 +1,1112 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "1e3bb1c98789baa887043c323788786c88631810e943b13755a74a275f4a529f",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "approve_a_waiting_task",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "owner",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 0,
+        "to": 61
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Approvals\" [level=1]\n  - paragraph: The tasks waiting on your decision.\n  - text: As of 04:29\n  - status\n  - status\n  - heading \"Approvals\" [level=1]\n  - heading \"Approve the brief\" [level=2]\n  - emphasis: \"1\"\n  - button \"Approve\":\n    - paragraph: Approve\n  - button \"Reject\":\n    - paragraph: Reject\n  - button \"Select page\":\n    - paragraph: Select page\n  - button \"Clear\":\n    - paragraph: Clear\n  - list:\n    - listitem:\n      - checkbox \"Select\"\n      - text: Select\n      - button \"Morning brief · Mon 2 Mar\":\n        - heading \"Morning brief · Mon 2 Mar\" [level=4]\n      - text: Open\n      - button \"Approve\":\n        - paragraph: Approve\n      - button \"Reject\":\n        - paragraph: Reject\n      - button \"Ask for more information\":\n        - paragraph: Ask for more information\n      - button \"Reply\":\n        - paragraph: Reply\n      - button \"Settle\":\n        - paragraph: Settle\n      - button \"Select task\":\n        - paragraph: Select task\n      - emphasis: Outline\n      - paragraph: 3 events · 09:00–15:15\n      - emphasis: Step\n      - paragraph: Approve the brief\n      - emphasis: Waiting since\n      - paragraph: Wed 23 Dec 04:29 · just now\n      - emphasis: Routing\n  - heading \"Requested by me\" [level=2]\n  - button \"Cancel request\":\n    - paragraph: Cancel request\n  - button \"Select page\":\n    - paragraph: Select page\n  - button \"Clear\":\n    - paragraph: Clear\n  - heading \"Requested by me\" [level=3]\n  - emphasis: What you asked for that still waits on a decision, and whom it waits on.\n  - list:\n    - listitem\n  - heading \"Task detail\" [level=3]\n  - status: Choose a task to see it here."
+          },
+          "file": "see_what_is_waiting.waiting.png",
+          "file_sha256": "5f0da75ee89123c350bb554acae0d0278413c0539a80e69bb9d3980d02f7a27a",
+          "height": 800,
+          "highlight": null,
+          "name": "waiting",
+          "raster_sha256": "03f61cd1a5a8617b594acd0b2f8f3a99eba66d6cb43b0218f47dd42c7b84df34",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "approvals",
+          "type": "open"
+        }
+      ],
+      "label": "01-see_what_is_waiting",
+      "name": "see_what_is_waiting",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Approvals\" [level=1]\n- heading \"Approve the brief\" [level=2]\n- emphasis: \"1\"\n- button \"Approve\":\n  - paragraph: Approve\n- button \"Reject\":\n  - paragraph: Reject\n- button \"Select page\":\n  - paragraph: Select page\n- button \"Clear\":\n  - paragraph: Clear\n- list:\n  - listitem:\n    - checkbox \"Select\"\n    - text: Select\n    - button \"Morning brief · Mon 2 Mar\":\n      - heading \"Morning brief · Mon 2 Mar\" [level=4]\n    - text: Open\n    - button \"Approve\":\n      - paragraph: Approve\n    - button \"Reject\":\n      - paragraph: Reject\n    - button \"Ask for more information\":\n      - paragraph: Ask for more information\n    - button \"Reply\":\n      - paragraph: Reply\n    - button \"Settle\":\n      - paragraph: Settle\n    - button \"Select task\":\n      - paragraph: Select task\n    - emphasis: Outline\n    - paragraph: 3 events · 09:00–15:15\n    - emphasis: Step\n    - paragraph: Approve the brief\n    - emphasis: Waiting since\n    - paragraph: Wed 23 Dec 04:29 · just now\n    - emphasis: Routing\n- heading \"Requested by me\" [level=2]\n- button \"Cancel request\":\n  - paragraph: Cancel request\n- button \"Select page\":\n  - paragraph: Select page\n- button \"Clear\":\n  - paragraph: Clear\n- heading \"Requested by me\" [level=3]\n- emphasis: What you asked for that still waits on a decision, and whom it waits on.\n- list:\n  - listitem\n- heading \"Task detail\" [level=3]\n- status: Choose a task to see it here."
+        },
+        "data_model": {
+          "redacted": 1,
+          "status": "measured",
+          "surface_id": "approvals",
+          "value": {
+            "_empty_message_requested_by_me": "No Requested by me records yet.",
+            "_empty_message_table_Approve_the_brief": "No approval records yet.",
+            "_empty_visible_requested_by_me": [
+              {
+                "id": "on"
+              }
+            ],
+            "_empty_visible_table_Approve_the_brief": [],
+            "_lane_total_table_Approve_the_brief": "1",
+            "bulk": {
+              "requested_by_me": {
+                "result": {
+                  "errors": [],
+                  "failed": 0,
+                  "ok": 0,
+                  "refused": 0,
+                  "skipped": 0
+                }
+              },
+              "table_Approve_the_brief": {
+                "result": {
+                  "errors": [],
+                  "failed": 0,
+                  "ok": 0,
+                  "refused": 0,
+                  "skipped": 0
+                }
+              }
+            },
+            "context": {
+              "task": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "task": {}
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "answer": {
+                  "answer": ""
+                },
+                "approve": {
+                  "comment": ""
+                },
+                "cancel_request": {
+                  "reason": ""
+                },
+                "reject": {
+                  "comment": ""
+                },
+                "request_info": {
+                  "question": ""
+                },
+                "resolve": {
+                  "comment": "",
+                  "outcome": ""
+                }
+              }
+            },
+            "records": {
+              "requested_by_me": [],
+              "table_Approve_the_brief": [
+                {
+                  "_badge_status": "Open",
+                  "_links": {
+                    "subject_label": {
+                      "href": "/app/r/record/today%[redacted]",
+                      "label": "Morning brief · Mon 2 Mar",
+                      "recordId": "today:07e6c8e6-9d55-49c2-81aa-289db845f177",
+                      "surface": "record"
+                    }
+                  },
+                  "_selected": false,
+                  "_values": {
+                    "status": "open"
+                  },
+                  "id": "9b3861ca-c46c-4b30-9ce0-b10b5066d36f",
+                  "name": "Approve the brief",
+                  "routing_label": null,
+                  "status": "Open",
+                  "subject_label": "Morning brief · Mon 2 Mar",
+                  "subject_outline": "3 events · 09:00–15:15",
+                  "waiting_since": "Wed 23 Dec 04:29 · just now"
+                }
+              ]
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/approvals",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "owner",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 61,
+        "to": 216
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"Brief\":\n  - rowgroup:\n    - row \"Morning brief Status Outline Actions\":\n      - columnheader \"Morning brief\"\n      - columnheader \"Status\"\n      - columnheader \"Outline\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Mon 2 Mar Waiting for your approval 3 events · 09:00–15:15 Select brief Approve More actions\" [current]:\n      - rowheader \"Mon 2 Mar\"\n      - cell \"Waiting for your approval\"\n      - cell \"3 events · 09:00–15:15\"\n      - cell \"Select brief Approve More actions\":\n        - button \"Select brief\"\n        - button \"Approve\"\n        - button \"More actions\""
+          },
+          "file": "read_what_it_is_about.brief.png",
+          "file_sha256": "09eb64b7a4a7e66f9d8b2e3fa4a2a3acb4ea8bac19203f14413cbc90277c90a7",
+          "height": 95,
+          "highlight": null,
+          "name": "brief",
+          "raster_sha256": "4ce2cca56bac9a5394ceb3d27ab4bbf5ed3926ff1d5eb129a9b069fc19364a0d",
+          "settled": true,
+          "width": 1216
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "today",
+          "type": "open"
+        },
+        {
+          "node": 1,
+          "record": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+          "status": "performed",
+          "surface": "today",
+          "table": "brief",
+          "type": "open_row"
+        }
+      ],
+      "label": "02-read_what_it_is_about",
+      "name": "read_what_it_is_about",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Today\" [level=1]\n- status: \"Chart complete: 6 rows.\"\n- table \"Brief\":\n  - rowgroup:\n    - row \"Morning brief Status Outline Actions\":\n      - columnheader \"Morning brief\"\n      - columnheader \"Status\"\n      - columnheader \"Outline\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Mon 2 Mar Waiting for your approval 3 events · 09:00–15:15 Select brief Approve More actions\" [current]:\n      - rowheader \"Mon 2 Mar\"\n      - cell \"Waiting for your approval\"\n      - cell \"3 events · 09:00–15:15\"\n      - cell \"Select brief Approve More actions\":\n        - button \"Select brief\"\n        - button \"Approve\"\n        - button \"More actions\"\n- paragraph: No Today items records yet.\n- heading \"Brief detail\" [level=3]\n- status: Mon 2 Mar is shown.\n- term: Morning brief\n- definition: Mon 2 Mar\n- term: Status\n- definition: Pending approval\n- term: Outline\n- definition: 3 events · 09:00–15:15\n- term: Events\n- definition:\n  - link \"Team stand-up\":\n    - /url: /app/r/calendar/aba44458-a562-4067-92c7-500523a5206e\n  - link \"Budget review with Finance\":\n    - /url: /app/r/calendar/47a605e5-fae3-43af-a6be-0a5e705b5b03\n  - 'link \"Interview: engineering candidate\"':\n    - /url: /app/r/calendar/7b8ed2df-899d-477d-bd24-8e9daa28fe90\n- term: Approval\n- definition:\n  - link \"open\":\n    - /url: /app/r/approvals/9b3861ca-c46c-4b30-9ce0-b10b5066d36f\n- term: Where it stands\n- definition:\n  - link \"At Approve the brief\":\n    - /url: /app/r/flight/fe1ea70c-14b4-4ed2-977a-8d7c85d20e9d\n- heading \"Agenda\" [level=3]\n- button \"Run\":\n  - paragraph: Run\n- list\n- list\n- heading \"Pulse\" [level=3]\n- button \"Run\":\n  - paragraph: Run\n- list\n- list:\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Approvals\n    - emphasis: Value\n    - paragraph: 1 waiting\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Action items\n    - emphasis: Value\n    - paragraph: nothing open\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Next up\n    - emphasis: Value\n    - paragraph: nothing in the next two weeks\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Syncs\n    - emphasis: Value\n    - paragraph: no linked accounts\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Inbox\n    - emphasis: Value\n    - paragraph: held back until zone admission (ADR 0042)\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Slack\n    - emphasis: Value\n    - paragraph: held back until zone admission (ADR 0042)\n- button \"Run\"\n- paragraph: Pulse chart\n- 'img \"Pulse chart: 6 points, 1 series\"':\n  - img: 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 Approvals Action items Next up Syncs Inbox Slack Signal\n- table \"Pulse chart\":\n  - caption: Pulse chart\n  - rowgroup:\n    - row \"Signal Count\":\n      - columnheader \"Signal\"\n      - columnheader \"Count\"\n  - rowgroup:\n    - row \"Approvals 1\":\n      - rowheader \"Approvals\"\n      - cell \"1\"\n    - row \"Action items 0\":\n      - rowheader \"Action items\"\n      - cell \"0\"\n    - row \"Next up 0\":\n      - rowheader \"Next up\"\n      - cell \"0\"\n    - row \"Syncs 0\":\n      - rowheader \"Syncs\"\n      - cell \"0\"\n    - row \"Inbox 0\":\n      - rowheader \"Inbox\"\n      - cell \"0\"\n    - row \"Slack 0\":\n      - rowheader \"Slack\"\n      - cell \"0\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "today",
+          "value": {
+            "_empty_message_brief": "No Brief records yet.",
+            "_empty_message_today_items": "No Today items records yet.",
+            "_empty_visible_brief": [],
+            "_empty_visible_today_items": [
+              {
+                "id": "on"
+              }
+            ],
+            "chart": {
+              "pulse_chart": {
+                "points": [
+                  {
+                    "count": 1,
+                    "signal": "Approvals"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Action items"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Next up"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Syncs"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Inbox"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Slack"
+                  }
+                ]
+              }
+            },
+            "context": {
+              "brief": {
+                "label": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+                "search": "",
+                "value": "07e6c8e6-9d55-49c2-81aa-289db845f177"
+              }
+            },
+            "detail": {
+              "brief": {
+                "_links": {
+                  "approval": {
+                    "href": "/app/r/approvals/9b3861ca-c46c-4b30-9ce0-b10b5066d36f",
+                    "label": "open",
+                    "recordId": "9b3861ca-c46c-4b30-9ce0-b10b5066d36f",
+                    "surface": "approvals"
+                  },
+                  "brief_events": [
+                    {
+                      "href": "/app/r/calendar/aba44458-a562-4067-92c7-500523a5206e",
+                      "label": "Team stand-up",
+                      "recordId": "aba44458-a562-4067-92c7-500523a5206e",
+                      "surface": "calendar"
+                    },
+                    {
+                      "href": "/app/r/calendar/47a605e5-fae3-43af-a6be-0a5e705b5b03",
+                      "label": "Budget review with Finance",
+                      "recordId": "47a605e5-fae3-43af-a6be-0a5e705b5b03",
+                      "surface": "calendar"
+                    },
+                    {
+                      "href": "/app/r/calendar/7b8ed2df-899d-477d-bd24-8e9daa28fe90",
+                      "label": "Interview: engineering candidate",
+                      "recordId": "7b8ed2df-899d-477d-bd24-8e9daa28fe90",
+                      "surface": "calendar"
+                    }
+                  ],
+                  "process_stage": {
+                    "href": "/app/r/flight/fe1ea70c-14b4-4ed2-977a-8d7c85d20e9d",
+                    "label": "At Approve the brief",
+                    "recordId": "fe1ea70c-14b4-4ed2-977a-8d7c85d20e9d",
+                    "surface": "flight"
+                  }
+                },
+                "_record_name": "Mon 2 Mar",
+                "_values": {
+                  "status": "pending_approval"
+                },
+                "approval": "open",
+                "brief_events": "Team stand-up, Budget review with Finance, Interview: engineering candidate",
+                "headline": "Mon 2 Mar",
+                "id": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+                "process_stage": "At Approve the brief",
+                "status": "Pending approval",
+                "summary": "3 events · 09:00–15:15"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "records": {
+              "brief": [
+                {
+                  "_actions": [
+                    "approve",
+                    "reject"
+                  ],
+                  "_badge_status": "Waiting for your approval",
+                  "_values": {
+                    "status": "pending_approval"
+                  },
+                  "_visible_approve": [
+                    {
+                      "id": "07e6c8e6-9d55-49c2-81aa-289db845f177"
+                    }
+                  ],
+                  "_visible_reject": [
+                    {
+                      "id": "07e6c8e6-9d55-49c2-81aa-289db845f177"
+                    }
+                  ],
+                  "headline": "Mon 2 Mar",
+                  "id": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+                  "status": "Pending approval",
+                  "summary": "3 events · 09:00–15:15"
+                }
+              ],
+              "today_items": []
+            },
+            "report": {
+              "agenda": {
+                "params": {},
+                "rows": []
+              },
+              "pulse": {
+                "params": {},
+                "rows": [
+                  {
+                    "signal": "Approvals",
+                    "value": "1 waiting"
+                  },
+                  {
+                    "signal": "Action items",
+                    "value": "nothing open"
+                  },
+                  {
+                    "signal": "Next up",
+                    "value": "nothing in the next two weeks"
+                  },
+                  {
+                    "signal": "Syncs",
+                    "value": "no linked accounts"
+                  },
+                  {
+                    "signal": "Inbox",
+                    "value": "held back until zone admission (ADR 0042)"
+                  },
+                  {
+                    "signal": "Slack",
+                    "value": "held back until zone admission (ADR 0042)"
+                  }
+                ]
+              }
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "fc_lwp062qxDu1L",
+                "kind": "success",
+                "message": "Chart complete: 6 rows.",
+                "result": {
+                  "count": 6
+                },
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/today?ctx[brief]=07e6c8e6-9d55-49c2-81aa-289db845f177",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "owner",
+      "attempts": 1,
+      "audit": [
+        {
+          "action": "approve",
+          "record": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+          "resource": "AshEnterprise.Agents.MorningBrief",
+          "rows": [
+            "01a2a129-967a-7dff-9119-7b676d3091f4"
+          ],
+          "status": "measured"
+        }
+      ],
+      "correlation_id": "3a34a022-6923-44ea-903e-8b441327aafd",
+      "cursor": {
+        "from": 216,
+        "to": 426
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 3,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"Brief\":\n  - rowgroup:\n    - row \"Morning brief Status Outline Actions\":\n      - columnheader \"Morning brief\"\n      - columnheader \"Status\"\n      - columnheader \"Outline\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Mon 2 Mar Approved 3 events · 09:00–15:15 Select brief\" [current]:\n      - rowheader \"Mon 2 Mar\"\n      - cell \"Approved\"\n      - cell \"3 events · 09:00–15:15\"\n      - cell \"Select brief\":\n        - button \"Select brief\""
+          },
+          "file": "approve_it.approved.png",
+          "file_sha256": "9bf38280d07c36810757707e2efa840a4bb688e723c8e6835a60886d3dce81aa",
+          "height": 69,
+          "highlight": null,
+          "name": "approved",
+          "raster_sha256": "6575b6622410508288fa78f0eb21f55baf12b4528555a80e3d00dd193d5906c4",
+          "settled": true,
+          "width": 1216
+        }
+      ],
+      "interactions": [
+        {
+          "id": "brief.approve",
+          "node": 0,
+          "record": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+          "status": "performed",
+          "surface": "today",
+          "type": "row_action"
+        }
+      ],
+      "label": "03-approve_it",
+      "name": "approve_it",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Today\" [level=1]\n- status: Approve completed.\n- table \"Brief\":\n  - rowgroup:\n    - row \"Morning brief Status Outline Actions\":\n      - columnheader \"Morning brief\"\n      - columnheader \"Status\"\n      - columnheader \"Outline\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Mon 2 Mar Approved 3 events · 09:00–15:15 Select brief\" [current]:\n      - rowheader \"Mon 2 Mar\"\n      - cell \"Approved\"\n      - cell \"3 events · 09:00–15:15\"\n      - cell \"Select brief\":\n        - button \"Select brief\"\n- paragraph: No Today items records yet.\n- heading \"Brief detail\" [level=3]\n- status: Mon 2 Mar is shown.\n- term: Morning brief\n- definition: Mon 2 Mar\n- term: Status\n- definition: Approved\n- term: Outline\n- definition: 3 events · 09:00–15:15\n- term: Events\n- definition:\n  - link \"Team stand-up\":\n    - /url: /app/r/calendar/aba44458-a562-4067-92c7-500523a5206e\n  - link \"Budget review with Finance\":\n    - /url: /app/r/calendar/47a605e5-fae3-43af-a6be-0a5e705b5b03\n  - 'link \"Interview: engineering candidate\"':\n    - /url: /app/r/calendar/7b8ed2df-899d-477d-bd24-8e9daa28fe90\n- term: Approval\n- definition:\n  - link \"completed\":\n    - /url: /app/r/approvals/9b3861ca-c46c-4b30-9ce0-b10b5066d36f\n- term: Where it stands\n- definition:\n  - link \"Completed · approved\":\n    - /url: /app/r/flight/fe1ea70c-14b4-4ed2-977a-8d7c85d20e9d\n- heading \"Agenda\" [level=3]\n- button \"Run\":\n  - paragraph: Run\n- list\n- list\n- heading \"Pulse\" [level=3]\n- button \"Run\":\n  - paragraph: Run\n- list\n- list:\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Approvals\n    - emphasis: Value\n    - paragraph: 1 waiting\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Action items\n    - emphasis: Value\n    - paragraph: nothing open\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Next up\n    - emphasis: Value\n    - paragraph: nothing in the next two weeks\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Syncs\n    - emphasis: Value\n    - paragraph: no linked accounts\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Inbox\n    - emphasis: Value\n    - paragraph: held back until zone admission (ADR 0042)\n  - listitem:\n    - emphasis: Signal\n    - paragraph: Slack\n    - emphasis: Value\n    - paragraph: held back until zone admission (ADR 0042)\n- button \"Run\"\n- paragraph: Pulse chart\n- 'img \"Pulse chart: 6 points, 1 series\"':\n  - img: 0.000000 Approvals Action items Next up Syncs Inbox Slack Signal\n- table \"Pulse chart\":\n  - caption: Pulse chart\n  - rowgroup:\n    - row \"Signal Count\":\n      - columnheader \"Signal\"\n      - columnheader \"Count\"\n  - rowgroup:\n    - row \"Approvals 0\":\n      - rowheader \"Approvals\"\n      - cell \"0\"\n    - row \"Action items 0\":\n      - rowheader \"Action items\"\n      - cell \"0\"\n    - row \"Next up 0\":\n      - rowheader \"Next up\"\n      - cell \"0\"\n    - row \"Syncs 0\":\n      - rowheader \"Syncs\"\n      - cell \"0\"\n    - row \"Inbox 0\":\n      - rowheader \"Inbox\"\n      - cell \"0\"\n    - row \"Slack 0\":\n      - rowheader \"Slack\"\n      - cell \"0\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "today",
+          "value": {
+            "_empty_message_brief": "No Brief records yet.",
+            "_empty_message_today_items": "No Today items records yet.",
+            "_empty_visible_brief": [],
+            "_empty_visible_today_items": [
+              {
+                "id": "on"
+              }
+            ],
+            "chart": {
+              "pulse_chart": {
+                "points": [
+                  {
+                    "count": 0,
+                    "signal": "Approvals"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Action items"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Next up"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Syncs"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Inbox"
+                  },
+                  {
+                    "count": 0,
+                    "signal": "Slack"
+                  }
+                ]
+              }
+            },
+            "context": {
+              "brief": {
+                "label": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+                "search": "",
+                "value": "07e6c8e6-9d55-49c2-81aa-289db845f177"
+              }
+            },
+            "detail": {
+              "brief": {
+                "_links": {
+                  "approval": {
+                    "href": "/app/r/approvals/9b3861ca-c46c-4b30-9ce0-b10b5066d36f",
+                    "label": "completed",
+                    "recordId": "9b3861ca-c46c-4b30-9ce0-b10b5066d36f",
+                    "surface": "approvals"
+                  },
+                  "brief_events": [
+                    {
+                      "href": "/app/r/calendar/aba44458-a562-4067-92c7-500523a5206e",
+                      "label": "Team stand-up",
+                      "recordId": "aba44458-a562-4067-92c7-500523a5206e",
+                      "surface": "calendar"
+                    },
+                    {
+                      "href": "/app/r/calendar/47a605e5-fae3-43af-a6be-0a5e705b5b03",
+                      "label": "Budget review with Finance",
+                      "recordId": "47a605e5-fae3-43af-a6be-0a5e705b5b03",
+                      "surface": "calendar"
+                    },
+                    {
+                      "href": "/app/r/calendar/7b8ed2df-899d-477d-bd24-8e9daa28fe90",
+                      "label": "Interview: engineering candidate",
+                      "recordId": "7b8ed2df-899d-477d-bd24-8e9daa28fe90",
+                      "surface": "calendar"
+                    }
+                  ],
+                  "process_stage": {
+                    "href": "/app/r/flight/fe1ea70c-14b4-4ed2-977a-8d7c85d20e9d",
+                    "label": "Completed · approved",
+                    "recordId": "fe1ea70c-14b4-4ed2-977a-8d7c85d20e9d",
+                    "surface": "flight"
+                  }
+                },
+                "_record_name": "Mon 2 Mar",
+                "_values": {
+                  "status": "approved"
+                },
+                "approval": "completed",
+                "brief_events": "Team stand-up, Budget review with Finance, Interview: engineering candidate",
+                "headline": "Mon 2 Mar",
+                "id": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+                "process_stage": "Completed · approved",
+                "status": "Approved",
+                "summary": "3 events · 09:00–15:15"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "records": {
+              "brief": [
+                {
+                  "_actions": [],
+                  "_badge_status": "Approved",
+                  "_row_actions_reason": "No actions available for this record.",
+                  "_values": {
+                    "status": "approved"
+                  },
+                  "_visible_approve": [],
+                  "_visible_reject": [],
+                  "headline": "Mon 2 Mar",
+                  "id": "07e6c8e6-9d55-49c2-81aa-289db845f177",
+                  "status": "Approved",
+                  "summary": "3 events · 09:00–15:15"
+                }
+              ],
+              "today_items": []
+            },
+            "report": {
+              "agenda": {
+                "params": {},
+                "rows": []
+              },
+              "pulse": {
+                "params": {},
+                "rows": [
+                  {
+                    "signal": "Approvals",
+                    "value": "1 waiting"
+                  },
+                  {
+                    "signal": "Action items",
+                    "value": "nothing open"
+                  },
+                  {
+                    "signal": "Next up",
+                    "value": "nothing in the next two weeks"
+                  },
+                  {
+                    "signal": "Syncs",
+                    "value": "no linked accounts"
+                  },
+                  {
+                    "signal": "Inbox",
+                    "value": "held back until zone admission (ADR 0042)"
+                  },
+                  {
+                    "signal": "Slack",
+                    "value": "held back until zone admission (ADR 0042)"
+                  }
+                ]
+              }
+            },
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "7187878e-4dc0-4344-96e4-1a84fea04e27",
+                "kind": "success",
+                "message": "Approve completed.",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/today?ctx[brief]=07e6c8e6-9d55-49c2-81aa-289db845f177",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "51e7ae84bf3e3b0d",
+        "f4be565e1a69521d",
+        "e675d37b61f48c57",
+        "8e592e119ac05b3c",
+        "49d2fa4c2a286ca4",
+        "765142711514228d",
+        "3bb6f1db5a596300",
+        "2066e5a7f2455b85",
+        "b9c89865462adc69",
+        "7a0ff3fc89871f30",
+        "02984c17449338e6",
+        "8f75b0b4c3645cc4",
+        "3ce1e869c507d45d",
+        "615bbe4c8a31a828",
+        "6021376ffa7bdcbb",
+        "b95c5fa693624ff7",
+        "a59817f79d9a7930",
+        "3fbdd9f5043a0099",
+        "190433ccbd0ca904",
+        "d20be44f5ffa2532",
+        "f871388e33d10d68",
+        "88f7879c1d514de2",
+        "506285044bf4d07c",
+        "30bc855ebce71b54",
+        "a28f586baeb70260",
+        "ce50067c2e813a3d",
+        "4c527e823b21ebac",
+        "7e45d4ee61bc0e34",
+        "43d40df916297f64",
+        "8b1e8d229464f4a2",
+        "c1b019434540bdcb",
+        "c3acc2aa354383a6",
+        "333c60b5028da092",
+        "f50efb83736907f4",
+        "f561f285b614b1b8",
+        "9e8052fb0f1553d8",
+        "268c046420fc969c",
+        "784dee083414d996",
+        "9fcfbfa64dbe6f01",
+        "023aaa62aa7805d4",
+        "588d0429e92d4b18",
+        "398ec0582bd7fb9f",
+        "088ddf69db25c080",
+        "0e768ec55ea7ad79",
+        "911438c562b12ade",
+        "73d1f3b97439c4f3",
+        "65ef1017dca3183c",
+        "b0725c70ee2a28ff",
+        "29e2136b356f3bc9",
+        "dd782ff40b96e4df",
+        "d11f9a6186766f70",
+        "71d9e7d85619008a",
+        "da87cec2905178c6",
+        "bf69b2f3a274dd2e",
+        "3c15ac232677e080",
+        "78ccd97d1293416b",
+        "2f924a283d95ad77",
+        "d27d468ed2ab963b",
+        "8cf001c7a3a25169",
+        "3bf66dc5ca624b17",
+        "ade0f8e6d9e8d05c",
+        "6e8da2533612dddc",
+        "1b09cf7c9f206000",
+        "4019cc513e535feb",
+        "55aa1bec87b1e4a6",
+        "56323d8d99ed84d3",
+        "137efe70f22b79cf",
+        "a3b7e1ea0e14f2f4",
+        "3f9b70b04ecef05e",
+        "5fab8ddddd66a15e",
+        "f82ef10249bf1c99",
+        "3b31dba4de22e194",
+        "80287e27240b8349",
+        "d1d4c8cb5b90dd86",
+        "222593220d1d7e32",
+        "60255b4a41d34e3f",
+        "38d0e66b87cbb8a8",
+        "101e7ec539d02f80",
+        "bce8b5ed4c23ec43",
+        "fe79063792da1fac",
+        "9a8c506c8aa23405",
+        "de7e3b9b793c096d",
+        "b3af4fdc26c026f8",
+        "0a8e7890c855fff3",
+        "5809fa66909be0b5",
+        "dcf37e0739c8927e",
+        "2df667811696bbc3",
+        "5318ff2e9d0421e8",
+        "18cf46f6bdb9a847",
+        "3664b2152f93ad77",
+        "0f414475f9ca263d",
+        "d415aae25057aff8",
+        "defef88518beb31c",
+        "0aa8eeabc7a88c37",
+        "06d1aa6ff963f820",
+        "638dd70864ac1ccf",
+        "19d8dc29b89a8152",
+        "a468ce2ff7a98620",
+        "7e5876035af750ba",
+        "e45d6fa6b68948ad",
+        "88dc3b4d5e0e5bf1",
+        "c4fef6f2adb8dadc",
+        "5e281df5dcf45232",
+        "254c6feb857a10bd",
+        "7ce8e3d40da1cd24",
+        "fc0616c20b052901",
+        "691b1689bdcd1ea3",
+        "4e24489fb4f9865e",
+        "94b77dec7b7c17f8",
+        "e1b6338ab42c9842",
+        "948300baa22ef336",
+        "8937f3a03fa6a2cf",
+        "d93339a0a38dc8fe",
+        "e87e889e9a560e14",
+        "e06c05ddee97a60a",
+        "3c2b126b52aa69e8",
+        "1c4ef67e3329c357",
+        "50f0b5f90ce3a905",
+        "1ec1d7b46814a71f",
+        "7a9628463a24e920",
+        "67bfb0b02a4bc937",
+        "872f10c8d505564a",
+        "ecfd182b3d0c8491",
+        "63d75e7c399c529f",
+        "22b02c973f43613a",
+        "24903c71aa8feea6",
+        "bc3fa844471f4279",
+        "d86537410d7a3d10",
+        "a56271e9fa267268",
+        "5d067c365477977b",
+        "159fe7f794e35a83",
+        "6476205a464a2ac0",
+        "d49017f9c280731d",
+        "a7f4f07f7e778a95",
+        "96e7c01b53b48a84",
+        "236b4dcf22279e28",
+        "b70631888d20d303",
+        "316b6de050c4c8e5",
+        "4d43a0bf2f2a4e01",
+        "a627988d987c1571",
+        "475c540f0b3bb1e1",
+        "6ced08ab9389b30c",
+        "acf66c57afb7bc88",
+        "305b9e6186940893",
+        "d4727e61ad12c947",
+        "2ff437d26a547a7c",
+        "6ec99482b42cca33",
+        "20c26c7d53a86d02",
+        "728cc146e016d653",
+        "aa4ba09cd3dd4f2c",
+        "4131ffb84475eae0",
+        "4ba0e42bab63a726",
+        "dbd962164f288b69",
+        "b37532124d94973b",
+        "107dc896785602f5",
+        "89b149f1478d0ffe",
+        "c68fe47fc6ce254f",
+        "81991c797cdbfab4",
+        "6c00d5a21cff32ee",
+        "a40607d095327614",
+        "2e0e0a77bec168b2",
+        "accc54178b64df45",
+        "5902d7aced68caed",
+        "8c02e84d2c048877",
+        "463f239d9645ee30",
+        "8509e99c05f20d63",
+        "5ce0d5155a0d06a6",
+        "9abee69e4e36a06c",
+        "0a4b6fd13d2d59f9",
+        "c02e7b98a44e7b73",
+        "5689e14b7575bee5",
+        "0833d85898a249b8",
+        "c4ae3bb2d566bf66",
+        "9f69646e0520d353",
+        "ecc0822ed349959f",
+        "be3708163e3e8a37",
+        "34ff2c7f87f38502",
+        "b3cb1b94ee7b2125",
+        "9c20afc7e1a3d35b",
+        "af715fffb5aebf3d",
+        "5d9e58e7ee524acb",
+        "ea95a627d27125b1",
+        "858569d57f2c09d1",
+        "19838d10db12cbce",
+        "011b6ac499d5735a",
+        "aa497b66c9ce56e9",
+        "ba683550ac4c08f5",
+        "7923f19274b7d4f6",
+        "1c50bd745af2e17e",
+        "8d515129958c80ed",
+        "87263bee9fbf692d",
+        "338f4e599ee7d1dc",
+        "ea1fec597def8681",
+        "1fb73c465a68b2e0",
+        "cc50020fabca3a07",
+        "1e6b9342d219f30f",
+        "e8433414976a9c5b",
+        "769e1641cf309134",
+        "9968caef168d7e5e",
+        "bc2e98cc36739dee",
+        "cb71587994e4158b",
+        "222324c5f68c9501",
+        "34107788e2ab507c",
+        "65ee99f992364d0e"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "owner",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 426,
+        "to": 495
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Approvals\" [level=1]\n  - paragraph: The tasks waiting on your decision.\n  - text: As of 04:29\n  - status\n  - status\n  - heading \"Approvals\" [level=1]\n  - heading \"Requested by me\" [level=2]\n  - button \"Cancel request\":\n    - paragraph: Cancel request\n  - button \"Select page\":\n    - paragraph: Select page\n  - button \"Clear\":\n    - paragraph: Clear\n  - heading \"Requested by me\" [level=3]\n  - emphasis: What you asked for that still waits on a decision, and whom it waits on.\n  - list:\n    - listitem\n  - heading \"Task detail\" [level=3]\n  - status: Choose a task to see it here."
+          },
+          "file": "nothing_left_waiting.emptied.png",
+          "file_sha256": "97cffef6e22706c1085d4f0ec509efb04a146fcf9a721d04ab7cbefba85dc1c7",
+          "height": 800,
+          "highlight": null,
+          "name": "emptied",
+          "raster_sha256": "c20d60ebb429b3cffccf897eb6e5e53b776d739c2f2e60cf5d5a4ee179bfe882",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "approvals",
+          "type": "open"
+        }
+      ],
+      "label": "04-nothing_left_waiting",
+      "name": "nothing_left_waiting",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Approvals\" [level=1]\n- heading \"Requested by me\" [level=2]\n- button \"Cancel request\":\n  - paragraph: Cancel request\n- button \"Select page\":\n  - paragraph: Select page\n- button \"Clear\":\n  - paragraph: Clear\n- heading \"Requested by me\" [level=3]\n- emphasis: What you asked for that still waits on a decision, and whom it waits on.\n- list:\n  - listitem\n- heading \"Task detail\" [level=3]\n- status: Choose a task to see it here."
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "approvals",
+          "value": {
+            "_empty_message_requested_by_me": "No Requested by me records yet.",
+            "_empty_visible_requested_by_me": [
+              {
+                "id": "on"
+              }
+            ],
+            "bulk": {
+              "requested_by_me": {
+                "result": {
+                  "errors": [],
+                  "failed": 0,
+                  "ok": 0,
+                  "refused": 0,
+                  "skipped": 0
+                }
+              }
+            },
+            "context": {
+              "task": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "task": {}
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "answer": {
+                  "answer": ""
+                },
+                "approve": {
+                  "comment": ""
+                },
+                "cancel_request": {
+                  "reason": ""
+                },
+                "reject": {
+                  "comment": ""
+                },
+                "request_info": {
+                  "question": ""
+                },
+                "resolve": {
+                  "comment": "",
+                  "outcome": ""
+                }
+              }
+            },
+            "records": {
+              "requested_by_me": []
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/approvals",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "approve_it.narration.1": "Choose Approve. It decides the same waiting task, and the process records your decision on the brief.",
+    "approve_it.ui.action": "Approve",
+    "goal": "The draft a process is holding for you gets your decision.",
+    "nothing_left_waiting.narration.1": "Back in Approvals, the task has left your list: it is done.",
+    "nothing_left_waiting.ui.surface": "Approvals",
+    "outcome": "The morning brief is approved and its task is done.",
+    "read_what_it_is_about.narration.1": "Open Today to see what you are asked about, and choose the brief. It waits for your approval, and its outline counts the meetings it covers and the hours they span.",
+    "read_what_it_is_about.ui.surface": "Today",
+    "see_what_is_waiting.narration.1": "A process drafted your morning brief, then stopped to ask you. Open Approvals: each task waiting on your decision is listed here.",
+    "see_what_is_waiting.ui.surface": "Approvals",
+    "title": "Approve a waiting task"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}
