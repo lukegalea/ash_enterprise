@@ -1,26 +1,29 @@
 defmodule Mix.Tasks.AshEnterprise.PackageRefs do
-  @shortdoc "Set each docs/packages.json ref to the commit mix.lock pins"
+  @shortdoc "Set each docs/packages.json ref and purpose from the pinned dependency"
 
   @moduledoc """
   Sets the `ref` of every package and fork in `docs/packages.json` to the
-  commit `mix.lock` pins for it, so a pin bump cannot leave the file behind.
+  commit `mix.lock` pins for it, and the `purpose` of every package to the
+  `description` in that dependency's own `mix.exs`. What a package is has one
+  owner, the package: change it there, bump the pin, and run this.
 
-      mix ash_enterprise.package_refs           # rewrite the refs that moved
-      mix ash_enterprise.package_refs --check   # fail if any ref is behind
+      mix ash_enterprise.package_refs           # rewrite what moved
+      mix ash_enterprise.package_refs --check   # fail if anything is behind
 
   Run it in the same commit as any `mix deps.update` of a first-party package
   or fork. `test/ash_enterprise/site_data_test.exs` fails on every CI run until
   the refs match, and twice a pin bump pushed without it turned main red for
   everyone; `scripts/pre-ci` runs the check so it shows before CI does.
 
-  Only the refs change. A new commit can also change a row's `version` or
+  Only refs and purposes change. A package whose `mix.exs` has no description
+  keeps the purpose written here. A new commit can also change a row's `version` or
   `stated_status`, so the task lists the rows it moved: re-read those two
   fields at the new commit. A package that appears or disappears in `mix.lock`
   needs a row added or removed by hand; the site data test names it.
 
   The file is rewritten line for line, so its layout and every other field
-  stay exactly as they were and the diff shows only the refs that moved.
-  Nothing is compiled or started.
+  stay exactly as they were and the diff shows only what moved. Each dependency's
+  `mix.exs` is evaluated to read its description; nothing is compiled or started.
   """
 
   use Mix.Task
@@ -39,15 +42,19 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefs do
     {opts, _rest} = OptionParser.parse!(argv, strict: [check: :boolean])
     refs = @lock |> Mix.Dep.Lock.read() |> lock_refs()
 
-    {:ok, synced, changes} = sync(File.read!(@path), refs)
+    text = File.read!(@path)
+
+    {:ok, synced, moved} = sync(text, refs)
+    {:ok, synced, reworded} = sync_purposes(synced, text |> package_names() |> descriptions())
+    changes = moved ++ reworded
 
     cond do
       changes == [] ->
-        Mix.shell().info("#{@path}: every ref matches #{@lock}.")
+        Mix.shell().info("#{@path}: every ref and purpose matches its pinned dependency.")
 
       Keyword.get(opts, :check, false) ->
         Mix.shell().error("""
-        #{@path} is behind #{@lock}:
+        #{@path} is behind the pinned dependencies:
         #{describe(changes)}
         Run `mix ash_enterprise.package_refs`, re-read each moved row's version and
         stated_status at the new commit, and commit the file with the pin bump.
@@ -83,7 +90,7 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefs do
   in file order. Rows whose name `refs` does not know are left alone.
   """
   @spec sync(String.t(), %{String.t() => String.t()}) ::
-          {:ok, String.t(), [{String.t(), String.t(), String.t()}]}
+          {:ok, String.t(), [{String.t(), String.t() | nil, String.t()}]}
   def sync(text, refs) do
     data = Jason.decode!(text)
 
@@ -100,14 +107,84 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefs do
     {:ok, synced, changes}
   end
 
+  @doc """
+  Each package's `description`, on one line, from the `mix.exs` of its checkout, for
+  those of `names` that have one.
+  """
+  @spec descriptions([String.t()]) :: %{String.t() => String.t()}
+  def descriptions(names) do
+    for name <- names,
+        path = Path.join(Mix.Project.deps_path(), name),
+        File.exists?(Path.join(path, "mix.exs")),
+        description = description(name, path),
+        into: %{},
+        do: {name, description}
+  end
+
+  # The names are the rows of the committed file, and Mix names a project by its app.
+  defp description(name, path) do
+    app = Enum.find(Mix.Dep.Lock.read() |> Map.keys(), &(to_string(&1) == name))
+
+    case app && Mix.Project.in_project(app, path, fn _ -> Mix.Project.config()[:description] end) do
+      text when is_binary(text) -> text |> String.split() |> Enum.join(" ")
+      _none -> nil
+    end
+  end
+
+  defp package_names(text),
+    do: text |> Jason.decode!() |> Map.fetch!("packages") |> Enum.map(& &1["name"])
+
+  @doc """
+  Rewrites the purposes in `text` to `purposes`, by package name.
+
+  Returns the new text and one `{name, old, new}` per row that changed, in file order.
+  """
+  @spec sync_purposes(String.t(), %{String.t() => String.t()}) ::
+          {:ok, String.t(), [{String.t(), String.t(), String.t()}]}
+  def sync_purposes(text, purposes) do
+    data = Jason.decode!(text)
+
+    changes =
+      for %{"name" => name, "purpose" => old} <- data["packages"],
+          new = purposes[name],
+          new != old,
+          do: {name, old, new}
+
+    synced = Enum.reduce(changes, text, &replace_purpose/2)
+
+    expected =
+      Map.update!(data, "packages", fn rows ->
+        Enum.map(rows, fn
+          %{"purpose" => old, "name" => name} = row ->
+            Map.put(row, "purpose", purposes[name] || old)
+
+          row ->
+            row
+        end)
+      end)
+
+    if Jason.decode!(synced) != expected do
+      Mix.raise("#{@path}: the rewrite changed more than the purposes; set them by hand.")
+    end
+
+    {:ok, synced, changes}
+  end
+
+  # A purpose is one line of the file, the first "purpose" after the row's name.
+  defp replace_purpose({name, _old, new}, text) do
+    pattern = ~r/("name":\s*"#{Regex.escape(name)}"[^{}]*?"purpose":\s*)"(?:[^"\\]|\\.)*"/
+    Regex.replace(pattern, text, fn _all, head -> head <> Jason.encode!(new) end, global: false)
+  end
+
   # The row's "ref" is the first one after its "name", before the row closes:
   # rows hold no nested objects, so `[^{}]` cannot run into the next row.
+  # A package that has just become a git dependency has a null ref.
   defp replace_ref({name, old, new}, text) do
     pattern =
-      ~r/("name":\s*"#{Regex.escape(name)}"[^{}]*?"ref":\s*")#{Regex.escape(old)}"/
+      ~r/("name":\s*"#{Regex.escape(name)}"[^{}]*?"ref":\s*)#{Regex.escape(Jason.encode!(old))}/
 
     if Regex.match?(pattern, text) do
-      Regex.replace(pattern, text, "\\g{1}#{new}\"", global: false)
+      Regex.replace(pattern, text, "\\g{1}\"#{new}\"", global: false)
     else
       Mix.raise("#{@path}: could not find the ref line of #{name}; set it by hand.")
     end
@@ -137,7 +214,7 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefs do
 
   defp describe(changes) do
     Enum.map_join(changes, "\n", fn {name, old, new} ->
-      "  #{name}: #{String.slice(old, 0, 12)} -> #{String.slice(new, 0, 12)}"
+      "  #{name}: #{String.slice(old || "none", 0, 12)} -> #{String.slice(new, 0, 12)}"
     end)
   end
 end

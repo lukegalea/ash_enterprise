@@ -2,7 +2,7 @@ This is a web application written using the Phoenix web framework.
 
 ## Agent Tooling Mandate (opinionated)
 
-This repo ships read-only Ash introspection tooling (`ash_agent_tools`, dev-only dep).
+This repo ships read-only Ash introspection tooling (`ash_agent_tools`).
 **Every agent session — you, reading this — must consult it BEFORE grepping source.**
 
 - Before a change whose governing decision you don't know: find its context in

@@ -104,6 +104,41 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefsTest do
     end
   end
 
+  test "a package that has just become a git dependency gets its first ref" do
+    {:ok, synced, changes} = PackageRefs.sync(@file_text, %{"local_pkg" => @new_a})
+
+    assert changes == [{"local_pkg", nil, @new_a}]
+    assert synced == String.replace(@file_text, ~s("ref": null), ~s("ref": "#{@new_a}"))
+  end
+
+  test "a purpose comes from the package, quotes and all, and only that line changes" do
+    text = """
+    {
+      "packages": [
+        {
+          "name": "pkg_a",
+          "purpose": "Old \\"words\\" here.",
+          "ref": "x"
+        },
+        {
+          "name": "pkg_b",
+          "purpose": "Kept."
+        }
+      ]
+    }
+    """
+
+    {:ok, synced, changes} = PackageRefs.sync_purposes(text, %{"pkg_a" => ~s(New "ones" \\1.)})
+
+    assert [{"pkg_a", ~s(Old "words" here.), ~s(New "ones" \\1.)}] = changes
+
+    assert [%{"purpose" => ~s(New "ones" \\1.)}, %{"purpose" => "Kept."}] =
+             Jason.decode!(synced)["packages"]
+
+    assert PackageRefs.sync_purposes(synced, %{"pkg_a" => ~s(New "ones" \\1.)}) ==
+             {:ok, synced, []}
+  end
+
   test "the committed file matches the committed lock" do
     refs = "mix.lock" |> Mix.Dep.Lock.read() |> PackageRefs.lock_refs()
     text = File.read!("docs/packages.json")
