@@ -61,6 +61,7 @@ defmodule AshEnterprise.Journeys.World do
   # The records a journey may bind besides people, each seeded by a module of its own
   # (`AshEnterprise.Journeys.World.Record`), one line per kind.
   @records %{
+    finding: AshEnterprise.Journeys.World.Finding,
     match_candidate: AshEnterprise.Journeys.World.MatchCandidate
   }
 
@@ -86,7 +87,9 @@ defmodule AshEnterprise.Journeys.World do
     {:tenant_admin, "steward"},
     {:match_candidate, "Cand 1"},
     {:match_candidate, "Cand 2"},
-    {:match_candidate, "Cand 3"}
+    {:match_candidate, "Cand 3"},
+    {:finding, "kyc.sanctions"},
+    {:finding, "kyc.identity"}
   ]
 
   @doc "The name of the organization every journey's world seeds."
