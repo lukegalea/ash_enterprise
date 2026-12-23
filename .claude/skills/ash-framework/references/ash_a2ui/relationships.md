@@ -73,6 +73,12 @@ end
   rejected). Don't write `/form/<field>` client-side from option data.
 - Non-searchable selects are byte-for-byte unchanged — adding
   `option_search` is opt-in per field.
+- The same search and re-read serve a `record_choice` on an editable
+  `:detail` card (admin catalog 3.96): its options at
+  `/options/<card>.<field>`, its `"option_search"` naming
+  `"<card>.<field>"`, and its `"option_select"` carrying `"component"` and
+  `"field"`, which reads the record again and writes a refusal to
+  `/ui/edit_errors/<card>/<field>` (rules in `ash_a2ui:layout`).
 
 ## Nested relationship forms (`nested_form`)
 

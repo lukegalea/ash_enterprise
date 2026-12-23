@@ -102,6 +102,20 @@ end
   draws with basic components keeps the admin picker, with the counts.
   Prefer these to tabs of your own that link to
   `?q[preset]=...`.
+- **A table named after its preset.** `table_label "Archived orders"` on a
+  preset names the table while that preset is selected: the runner writes
+  the (translated) name to `/query/tableLabel`, and the admin grid's
+  `presetLabel` (catalog 3.97) binds to it, so a screen reader hears
+  "Archived orders" on the Archived tab. A preset without a `table_label`
+  keeps the table's own name (`label`, which is always sent). The basic
+  heading, and an admin table drawn with basic components (a timeline, an
+  `editable` table, bulk actions off the grid), follow the preset only when
+  every preset names the table and the query has a `default_preset`;
+  otherwise they keep the table's own name. A host that swaps `dataGrid`
+  names its table `presetLabel || label`. The verifier
+  refuses a blank name, a named query shared by two tables, and one on a
+  calendar, matrix, board or sectioned table. A query whose presets
+  declare none sends what it did.
 - `apply_on_change true` applies the query as its controls change (search
   after a 300 ms pause) instead of on Apply. The Apply button stays in the
   tree; renderers that honour the `/query` state's `autoApply` hide it.
