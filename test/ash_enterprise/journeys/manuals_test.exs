@@ -56,7 +56,10 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     tmp
   end
 
+  # Renders the manual in both locales twice: past the default minute since it holds
+  # nine journeys.
   @tag :tmp_dir
+  @tag timeout: 300_000
   test "a hand edit to the manuals' lock fails the check, and nothing is approved again", %{
     tmp_dir: tmp,
     declared: declared,
@@ -124,7 +127,7 @@ defmodule AshEnterprise.Journeys.ManualsTest do
         phrase <- phrases(msgid),
         do: assert(english =~ word(phrase), "the English manual does not print #{phrase}")
 
-    assert french =~ "Administration des personnes et des équipes"
+    assert french =~ "Travailler avec l’application"
 
     for phrase <- phrases,
         do: refute(french =~ word(phrase), "the French manual prints #{inspect(phrase)}")

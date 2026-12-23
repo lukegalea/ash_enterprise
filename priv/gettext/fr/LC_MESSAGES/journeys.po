@@ -32,10 +32,6 @@ msgid "Acknowledge a policy"
 msgstr "Prendre acte d’une politique"
 
 #: lib/ash_enterprise/journeys/manuals.ex
-msgid "Administering people and teams"
-msgstr "Administration des personnes et des équipes"
-
-#: lib/ash_enterprise/journeys/manuals.ex
 msgid "Administrator"
 msgstr "Administrateur"
 
@@ -180,6 +176,10 @@ msgstr "Lire un jugement incertain"
 msgid "Read it, then press %{action} to agree to acknowledge electronically. You cannot acknowledge before you have agreed."
 msgstr "Lisez-la, puis choisissez %{action} pour accepter d’en prendre acte par voie électronique. On ne peut pas en prendre acte avant d’avoir accepté."
 
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Reviewer"
+msgstr "Examinateur"
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Revoke a leaver's access"
 msgstr "Révoquer l'accès d'une personne qui s'en va"
@@ -228,6 +228,11 @@ msgstr "La prochaine fois que cette personne ouvre l'application, elle est renvo
 msgid "The people of the old system are found and read inside the new application."
 msgstr "Les personnes de l'ancien système sont trouvées et consultées dans la nouvelle application."
 
+#: lib/ash_enterprise/journeys/manuals.ex
+#, fuzzy
+msgid "The person asked"
+msgstr "La personne sollicitée"
+
 #: lib/ash_enterprise/journeys/policy_acknowledgement.ex
 msgid "The person asked has read the policy and put on record that they did."
 msgstr "La personne sollicitée a lu la politique et a consigné qu’elle l’a fait."
@@ -235,6 +240,11 @@ msgstr "La personne sollicitée a lu la politique et a consigné qu’elle l’a
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "The person leaving"
 msgstr "La personne qui s'en va"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+#, fuzzy
+msgid "The person signing"
+msgstr "La personne qui signe"
 
 #: lib/ash_enterprise/journeys/offboarding.ex
 #: lib/ash_enterprise/journeys/offboarding_acceptance.ex
@@ -305,6 +315,10 @@ msgstr "Qui"
 #: lib/ash_enterprise/journeys/old_system_people.ex
 msgid "Work with the old system's people"
 msgstr "Travailler avec les personnes de l'ancien système"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Working with the application"
+msgstr "Travailler avec l’application"
 
 #: lib/ash_enterprise/journeys/check_mission.ex
 msgid "You decide: %{accept} confirms what a check found, and %{waive} records why you go on without knowing. The agent cannot do either, and the person who approved the mission cannot either."

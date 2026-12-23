@@ -315,6 +315,27 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.AcknowledgeAPolicy",
+      "path": "/app/guide/acknowledge_a_policy",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.ApproveAWaitingTask",
+      "path": "/app/guide/approve_a_waiting_task",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.CheckAnAgentsMission",
+      "path": "/app/guide/check_an_agents_mission",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.GuideLive.CreateAndRenameATeam",
       "path": "/app/guide/create_and_rename_a_team",
       "verb": "GET"
@@ -336,8 +357,29 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.ReadAnUncertainJudgment",
+      "path": "/app/guide/read_an_uncertain_judgment",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.GuideLive.RevokeALeaversAccess",
       "path": "/app/guide/revoke_a_leavers_access",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.SeeWhyAControlIsBreached",
+      "path": "/app/guide/see_why_a_control_is_breached",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.GuideLive.WorkWithTheOldSystemsPeople",
+      "path": "/app/guide/work_with_the_old_systems_people",
       "verb": "GET"
     },
     {

@@ -319,9 +319,9 @@ The open question was whether a person approves it as well.
 
 **Decision.**
 
-- One manual, `AshEnterprise.Journeys.Manuals` (`:administrators`, "Administering people and teams"), holds every
+- One manual, `AshEnterprise.Journeys.Manuals` (`:administrators`, "Working with the application"), holds every
   journey this application declares, in the order `config :ash_journeys, journeys:` lists them, for the people who
-  administer an organization. Each persona its journeys name gets a reader-facing label there, never on the journey,
+  use and administer an organization. Each persona its journeys name gets a reader-facing label there, never on the journey,
   so no journey's declaration hash moves. It is made in English and French. Its title, labels and fixed strings
   (column headers, the word for each kind of note, the proof line) are msgids in the `journeys` domain, so
   `--check-translated` covers them.
