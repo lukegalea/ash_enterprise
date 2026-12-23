@@ -76,6 +76,21 @@ defmodule AshEnterprise.Journeys.WorldTest do
              World.seed(world(packs: [:no_such_pack]), [])
   end
 
+  @tag evidence: true
+  test "the two acknowledgement bindings name one sent request, whichever is seeded first" do
+    asked = {:asked, {:acknowledgement, "dana"}}
+    request = {:request, {:acknowledgement_request, "dana"}}
+    admin = {:admin, {:tenant_admin, "admin"}}
+
+    assert {:ok, bound} =
+             World.seed(world(bind: [admin, request, asked, {:dana, {:member, "dana"}}]), [])
+
+    assert bound.asked.request_id == bound.request.id
+    assert bound.asked.user_id == bound.dana.id
+    assert bound.asked.status == :notified
+    assert Ash.reload!(bound.request, authorize?: false).status == :sent
+  end
+
   describe "a world with the offboarding pack" do
     setup do
       journey = Info.journey!(Offboarding, :revoke_a_leavers_access)

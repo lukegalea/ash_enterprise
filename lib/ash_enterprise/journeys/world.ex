@@ -61,7 +61,9 @@ defmodule AshEnterprise.Journeys.World do
   # The records a journey may bind besides people, each seeded by a module of its own
   # (`AshEnterprise.Journeys.World.Record`), one line per kind.
   @records %{
-    match_candidate: AshEnterprise.Journeys.World.MatchCandidate
+    match_candidate: AshEnterprise.Journeys.World.MatchCandidate,
+    acknowledgement: AshEnterprise.Journeys.World.Acknowledgement,
+    acknowledgement_request: AshEnterprise.Journeys.World.AcknowledgementRequest
   }
 
   @kinds [:tenant_admin, :member | Map.keys(@records)]

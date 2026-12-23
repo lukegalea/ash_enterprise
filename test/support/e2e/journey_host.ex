@@ -63,6 +63,14 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   @impl true
   def mask(:as_of), do: ~s([id$="-as-of"])
 
+  # The attention strip's "read at" time, the other request-time label of the app
+  # shell, beside `:as_of`.
+  def mask(:read_at), do: "#context-attention-link ~ span:last-child"
+
+  # The time a person acted, written by their own action during the run, so no
+  # seed can pin it.
+  def mask(:acted_at), do: ~s(td[data-a2ui-column="signed_at"])
+
   # GAP: server-translated boolean labels in the admin catalog (lukegalea/ash_a2ui#160).
   # The catalog formats a boolean cell as "Yes" or "No" in every locale
   # (`formatDisplayValue/2`), so a French figure of a table with a boolean
@@ -74,6 +82,33 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   def visible_data(bindings) do
     [AshEnterprise.Brand.product_name(), World.organization_name(), "ctrl p"] ++
       Enum.flat_map(bindings, &record_data/1)
+  end
+
+  # What a signer row shows as data: the policy's title and words, the
+  # fingerprint and address of the document version, and when it was asked and
+  # acted on. The sentences around them are the application's, and must be
+  # translated.
+  defp record_data({_binding, %AshEnterprise.Signatures.Signer{} = signer}) do
+    signer = Ash.reload!(signer, authorize?: false)
+
+    [entry] =
+      AshEnterprise.Signatures.Documents.for_requests(
+        [signer.request_id],
+        signer.organization_id
+      )[signer.request_id]
+
+    times =
+      [signer.notified_at, signer.viewed_at, signer.consented_at, signer.signed_at]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(&Calendar.strftime(&1, "%b %-d, %Y, %H:%M"))
+
+    times ++
+      [
+        entry.title,
+        entry.sha256,
+        AshEnterprise.Signatures.Documents.path(entry.version_id)
+      ] ++
+      String.split(AshEnterprise.Journeys.World.Acknowledgement.text(), "\n", trim: true)
   end
 
   # A person is their email, and the instant their row was created, as the
