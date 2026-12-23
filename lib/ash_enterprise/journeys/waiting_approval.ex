@@ -18,7 +18,8 @@ defmodule AshEnterprise.Journeys.WaitingApproval do
       waiting for approval, with its outline;
     * approving is traced from the server's event to the `approve` action under one
       correlation id, and that correlation id wrote the brief's audit row;
-    * the process recorded the decision on the brief and completed the task.
+    * the process recorded the decision on the brief and completed the task, and
+      Approvals no longer lists it.
   """
 
   use AshJourneys.Journeys,
@@ -101,6 +102,14 @@ defmodule AshEnterprise.Journeys.WaitingApproval do
 
     step :nothing_left_waiting, as: :owner do
       open(:approvals)
+
+      # The emptied list is the proof that the task has left it. Capturing it also
+      # waits for the LiveView to connect and the attention badge to be read, so the
+      # test does not end while the page is still mounting.
+      figure(:emptied,
+        frame: :page,
+        mask: [{:as_of, width: "6rem"}, {:read_at, width: "6rem"}]
+      )
 
       say("Back in %{surface}, the task has left your list: it is done.",
         surface: ui(:approvals)
