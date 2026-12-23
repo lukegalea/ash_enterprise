@@ -19,6 +19,9 @@ defmodule AshEnterprise.Journeys.World do
   Nobody signs in with a password (the browser tier signs a persona in by its
   session cookie), so each person gets a random one.
 
+  Any other kind is a record, seeded by its own module (`@records`), so a journey
+  over a new surface adds a module and one line here.
+
   ## Packs
 
   A journey's world may name recipe packs (`world packs: [:offboarding]`). Each is
@@ -51,12 +54,17 @@ defmodule AshEnterprise.Journeys.World do
   alias AshEnterprise.Bpmn.{Definition, Packs, Subscription}
   alias AshEnterprise.Platform.DemoData
   alias AshEnterprise.Platform.Seeder
-  alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
   alias AshEnterprise.Security.ActorContext
 
-  @kinds [:tenant_admin, :member, :match_candidate]
+  # The records a journey may bind besides people, each seeded by a module of its own
+  # (`AshEnterprise.Journeys.World.Record`), one line per kind.
+  @records %{
+    match_candidate: AshEnterprise.Journeys.World.MatchCandidate
+  }
+
+  @kinds [:tenant_admin, :member | Map.keys(@records)]
   @organization "Example Corp"
 
   # What the `recipe_runner` must hold, at global depth, for a pack's steps to run: the
@@ -116,6 +124,8 @@ defmodule AshEnterprise.Journeys.World do
       tenant = seeded.organization.id
       root = DemoData.root_business_unit!(tenant, SystemActor.seed())
 
+      context = %{tenant: tenant, admin: seeded.user, root: root}
+
       bindings =
         Map.new(bind, fn
           {^admin, _ref} ->
@@ -124,26 +134,12 @@ defmodule AshEnterprise.Journeys.World do
           {binding, {:member, name}} ->
             {binding, role(DemoData.ensure_user!(email(name), root, tenant, password()), :member)}
 
-          {binding, {:match_candidate, name}} ->
-            {binding, match_candidate(tenant, seeded.user, root, name)}
+          {binding, {kind, name}} ->
+            {binding, @records |> Map.fetch!(kind) |> seed_record(name, context)}
         end)
 
-      # A steward persona holds the Data Steward role: the verdict actions are
-      # person-gated, and the journey's steps run them as the steward.
-      if Enum.any?(bind, &match?({_, {:match_candidate, _}}, &1)) do
-        Seeder.ensure_role(tenant, :data_steward, dry_run?: false)
-
-        role =
-          AshEnterprise.Security.Role
-          |> Ash.Query.filter(name == ^StarterRoles.fetch!(:data_steward).name)
-          |> Ash.read_one!(tenant: tenant, authorize?: false)
-
-        AshEnterprise.Security.UserRole
-        |> Ash.Changeset.for_create(:assign, %{user_id: seeded.user.id, role_id: role.id},
-          tenant: tenant,
-          authorize?: false
-        )
-        |> Ash.create!(tenant: tenant, authorize?: false)
+      for {kind, module} <- @records, Enum.any?(bind, &match?({_, {^kind, _}}, &1)) do
+        module.prepare!(context)
       end
 
       Enum.each(packs, &make_live!(&1, seeded.user, root, tenant))
@@ -288,17 +284,8 @@ defmodule AshEnterprise.Journeys.World do
     end
   end
 
-  # A review-banded candidate the journey's steps can open by name: the same
-  # seven production actions the browser fixture runs
-  # (`AshEnterprise.Mdm.TestSupport.staged_candidate!/4`), with the candidate's
-  # staged label carrying the bind name.
-  defp match_candidate(tenant, admin, _root, name) do
-    candidate =
-      DemoData.review_candidates(tenant, admin, 1, prefix: name)
-      |> List.first()
-
-    Ash.Resource.put_metadata(candidate, :journey_record, name)
-  end
+  defp seed_record(module, name, context),
+    do: name |> module.seed!(context) |> Ash.Resource.put_metadata(:journey_record, name)
 
   defp role(user, kind), do: Ash.Resource.put_metadata(user, :journey_role, kind)
 
