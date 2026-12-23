@@ -66,7 +66,8 @@ defmodule AshEnterprise.Journeys.World do
     brief_approval: AshEnterprise.Journeys.World.BriefApproval,
     finding: AshEnterprise.Journeys.World.Finding,
     mission: AshEnterprise.Journeys.World.Mission,
-    legacy_person: AshEnterprise.Journeys.World.LegacyPerson
+    legacy_person: AshEnterprise.Journeys.World.LegacyPerson,
+    review_judgment: AshEnterprise.Journeys.World.ReviewJudgment
   }
 
   @kinds [:tenant_admin, :member | Map.keys(@records)]
@@ -99,7 +100,8 @@ defmodule AshEnterprise.Journeys.World do
     {:tenant_admin, "reviewer"},
     {:mission, "waiting"},
     {:mission, "done"},
-    {:mission, "draft"}
+    {:mission, "draft"},
+    {:review_judgment, "launch-update"}
   ]
 
   @doc "The name of the organization every journey's world seeds."

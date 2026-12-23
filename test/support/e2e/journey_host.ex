@@ -196,6 +196,26 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
         do: Calendar.strftime(at, "%b %-d, %Y, %H:%M")
   end
 
+  # A judgment waiting for a verdict is its wording, subject, the judged text, the
+  # ids it is filed under, and the instant it started waiting.
+  # GAP: the lean sentence is written in English by ash_judgments
+  # (`AshJudgments.Banding.Review.describe_lean/2`), so a French reader sees it in
+  # English (lukegalea/ash_judgments#78).
+  defp record_data({_binding, %AshEnterprise.SystemOne.Banding{} = banding}) do
+    fields = [:question_text, :subject, :judged_excerpt, :judged_text, :lean, :question, :family]
+
+    loaded =
+      Ash.load!(banding, fields,
+        actor: AshEnterprise.Platform.SystemActor.process(),
+        tenant: banding.organization_id
+      )
+
+    waiting = Ash.reload!(banding, authorize?: false, tenant: banding.organization_id).banded_at
+
+    [Calendar.strftime(waiting, "%b %-d, %Y, %H:%M")] ++
+      for field <- fields, value = Map.get(loaded, field), do: to_string(value)
+  end
+
   defp record_data(_other), do: []
 
   defp pair_value(candidate, field) do

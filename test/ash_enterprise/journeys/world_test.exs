@@ -192,4 +192,40 @@ defmodule AshEnterprise.Journeys.WorldTest do
     assert Surfaces.path(:sign_in) == "/sign-in"
     assert Surfaces.surface(:no_such_surface) == nil
   end
+
+  test "a review judgment waits for a verdict, and the reviewer's verdict admits the fact" do
+    bind = [reviewer: {:tenant_admin, "reviewer"}, judgment: {:review_judgment, "launch-update"}]
+
+    assert {:ok, %{reviewer: reviewer, judgment: banding}} = World.seed(world(bind: bind), [])
+
+    tenant = banding.organization_id
+
+    opts = [
+      actor: ActorContext.attach(reviewer, ActorContext.build(reviewer, tenant: tenant)),
+      tenant: tenant
+    ]
+
+    awaiting = fn ->
+      AshEnterprise.SystemOne.Banding
+      |> Ash.Query.for_read(:awaiting_verdict, %{}, opts)
+      |> Ash.read!()
+    end
+
+    assert [row] = awaiting.()
+    assert row.id == banding.id
+    assert banding.band == :review
+
+    AshEnterprise.SystemOne.Banding
+    |> Ash.ActionInput.for_action(
+      :record_verdict,
+      %{record_id: banding.id, answer: :no, why: "Nobody agreed to that date."},
+      opts
+    )
+    |> Ash.run_action!()
+
+    assert awaiting.() == []
+
+    assert [%{value: false, admission_grade: :person}] =
+             Ash.read!(AshEnterprise.SystemOne.Fact, authorize?: false, tenant: tenant)
+  end
 end
