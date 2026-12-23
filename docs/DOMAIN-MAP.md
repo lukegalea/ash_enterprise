@@ -1619,7 +1619,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
 | `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
 | `ash_events_projections` | transitive | git @ 6035fee2 | [Compliance](#compliance) | The projector engine behind compliance findings. |
-| `ash_strangler` | first-party | git @ 636bd27d | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
+| `ash_strangler` | first-party | git @ dbc27676 | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ eb173c57 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_operations_github` | first-party | git @ 5c449187 | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ ed45499f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
