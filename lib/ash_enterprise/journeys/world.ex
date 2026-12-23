@@ -69,8 +69,7 @@ defmodule AshEnterprise.Journeys.World do
     legacy_person: AshEnterprise.Journeys.World.LegacyPerson,
     review_judgment: AshEnterprise.Journeys.World.ReviewJudgment,
     acknowledgement: AshEnterprise.Journeys.World.Acknowledgement,
-    acknowledgement_request: AshEnterprise.Journeys.World.AcknowledgementRequest,
-    decision: AshEnterprise.Journeys.World.Decision
+    acknowledgement_request: AshEnterprise.Journeys.World.AcknowledgementRequest
   }
 
   @kinds [:tenant_admin, :member | Map.keys(@records)]

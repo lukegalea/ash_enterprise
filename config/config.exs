@@ -946,8 +946,7 @@ config :ash_journeys,
     AshEnterprise.Journeys.CheckMission,
     AshEnterprise.Journeys.OldSystemPeople,
     AshEnterprise.Journeys.UncertainJudgment,
-    AshEnterprise.Journeys.PolicyAcknowledgement,
-    AshEnterprise.Journeys.Decisions
+    AshEnterprise.Journeys.PolicyAcknowledgement
   ]
 
 # This application's own acceptance criteria (`ash_acceptance`), in the journeys'

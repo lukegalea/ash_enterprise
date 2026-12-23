@@ -15,7 +15,6 @@ defmodule AshEnterprise.Journeys.WorldTest do
 
   alias AshEnterprise.Accounts.{BusinessUnit, User}
   alias AshEnterprise.Bpmn.{Definition, HumanTask, Subscription, TaskCandidate}
-  alias AshEnterprise.Decisions
   alias AshEnterprise.Journeys.Offboarding
   alias AshEnterprise.Journeys.Personas
   alias AshEnterprise.Journeys.Surfaces
@@ -243,29 +242,5 @@ defmodule AshEnterprise.Journeys.WorldTest do
 
     assert [%{value: false, admission_grade: :person}] =
              Ash.read!(AshEnterprise.SystemOne.Fact, authorize?: false, tenant: tenant)
-  end
-
-  test "a decision's world makes the organization's own stricter version the one that answers" do
-    assert {:ok, %{admin: admin, risk: risk}} =
-             World.seed(
-               world(
-                 bind: [admin: {:tenant_admin, "admin"}, risk: {:decision, "access_request.risk"}]
-               ),
-               []
-             )
-
-    tenant =
-      Ash.get!(BusinessUnit, admin.owning_business_unit_id, authorize?: false).organization_id
-
-    # 50 characters argue an elevated role well enough for the platform's 40, not the
-    # organization's 80.
-    inputs = %{"requestedRoleTier" => "elevated", "justificationLength" => 50}
-
-    assert {:ok, answer} =
-             Decisions.evaluate(risk.key, inputs, tenant: tenant, record: false)
-
-    assert answer.outputs == "high"
-    assert answer.definition_version == risk.version
-    assert answer.matched_rule_ids == ["rule_elevated_thin"]
   end
 end

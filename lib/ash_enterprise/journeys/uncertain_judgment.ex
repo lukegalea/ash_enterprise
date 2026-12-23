@@ -60,7 +60,8 @@ defmodule AshEnterprise.Journeys.UncertainJudgment do
       )
 
       say(
-        "Choose a judgment to read the question, the text the model judged, and how strongly it leaned."
+        "Choose a judgment to read the question, the text the model judged, and how strongly it leaned. %{action} is where your own answer goes.",
+        action: ui({:row_action, "table.record_verdict"})
       )
     end
   end

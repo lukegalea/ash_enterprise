@@ -64,7 +64,8 @@ msgid "Choose %{action}. It decides the same waiting task, and the process recor
 msgstr ""
 
 #: lib/ash_enterprise/journeys/uncertain_judgment.ex
-msgid "Choose a judgment to read the question, the text the model judged, and how strongly it leaned."
+#, fuzzy
+msgid "Choose a judgment to read the question, the text the model judged, and how strongly it leaned. %{action} is where your own answer goes."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/policy_acknowledgement.ex
@@ -93,10 +94,6 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Every step passed on its first attempt in run %{run}, at commit %{commit}."
-msgstr ""
-
-#: lib/ash_enterprise/journeys/decisions.ex
-msgid "Find a decision your processes ask, see which version answers, read its rules, and try a case on it."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/uncertain_judgment.ex
@@ -159,10 +156,6 @@ msgstr ""
 msgid "Open %{surface}. These people are still in the old system's database. This application reads them there, through a database view, and lists them like records of its own."
 msgstr ""
 
-#: lib/ash_enterprise/journeys/decisions.ex
-msgid "Open Decisions. A process does not hold its own rules: it asks a decision by name. Each row says which version answers, and whether it is the platform's or your own."
-msgstr ""
-
 #: lib/ash_enterprise/journeys/check_mission.ex
 msgid "Open the mission that waits. At the top: what it waits for, which agent does the work, when a person approved it, and the limits a run may not go past."
 msgstr ""
@@ -185,10 +178,6 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/policy_acknowledgement.ex
 msgid "Read it, then press %{action} to agree to acknowledge electronically. You cannot acknowledge before you have agreed."
-msgstr ""
-
-#: lib/ash_enterprise/journeys/decisions.ex
-msgid "Read the decision a process asks"
 msgstr ""
 
 #: lib/ash_enterprise/journeys/offboarding.ex
@@ -217,10 +206,6 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/breach_review.ex
 msgid "The breach and the missing evidence are each named, with the control they fall under."
-msgstr ""
-
-#: lib/ash_enterprise/journeys/decisions.ex
-msgid "The builder knows which version of the decision answers, what its rules are, and what it says for a case."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/waiting_approval.ex
@@ -293,10 +278,6 @@ msgstr ""
 msgid "Tip"
 msgstr ""
 
-#: lib/ash_enterprise/journeys/decisions.ex
-msgid "Try a case before you rely on the rules: an elevated role with a justification of 50 characters. The page shows the answer and the rule that gave it, and records nothing."
-msgstr ""
-
 #: lib/ash_enterprise/journeys/old_system_people.ex
 msgid "Type a name, a login or an email address in the search box. The old rows are searched like any other list here."
 msgstr ""
@@ -331,8 +312,4 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/check_mission.ex
 msgid "You know which mission waits for a person, what was met, and what only a person can settle."
-msgstr ""
-
-#: lib/ash_enterprise/journeys/decisions.ex
-msgid "Your organization's own version of the access request decision opens as a table. Each row is a rule: when the inputs match, the output is the risk."
 msgstr ""

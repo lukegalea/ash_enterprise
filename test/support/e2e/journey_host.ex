@@ -247,23 +247,6 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       for field <- fields, value = Map.get(loaded, field), do: to_string(value)
   end
 
-  # A decision is its key, its name, the inputs it declares with their types, and
-  # its rules' ids: what a person typed into the document, not the page's words.
-  defp record_data({_binding, %AshEnterprise.Decisions.Definition{} = definition}) do
-    inputs =
-      definition
-      |> AshDecisions.Trial.inputs()
-      |> Enum.flat_map(&[&1.name, to_string(&1.type)])
-
-    rules = ~w(rule_privileged rule_elevated_thin rule_elevated_argued
-               rule_standard_thin rule_standard_argued)
-
-    # The keys of the other baselines the catalogue lists beside it.
-    keys = [definition.key, "canonical_planning.requirements", "mdm_match.bands"]
-
-    keys ++ [definition.name, "RiskTier", "UNIQUE", "high", "elevated"] ++ inputs ++ rules
-  end
-
   defp record_data(_other), do: []
 
   defp pair_value(candidate, field) do
