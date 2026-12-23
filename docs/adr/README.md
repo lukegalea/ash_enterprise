@@ -110,7 +110,7 @@ change its status in the same commit.
 | [0071](0071-one-oidc-identity-provider-per-deployment.md) | One OpenID Connect identity provider per deployment, matched to verified accounts only; no provisioning | accepted (2026-11-14) |
 | [0072](0072-ash-native-tenant-flags.md) | Feature flags are tenant rows, resolved once into the actor's context; a deployment kill switch; never authorization | accepted (2026-11-14) |
 | [0073](0073-secured-columns-are-grants.md) | Secured columns are grants: a column a row grant does not hand over | accepted (2026-11-14), built for reads |
-| [0074](0074-signatures-are-a-package.md) | Signatures are a package (`ash_signatures`): a request over hashed document versions, signed in-platform, with providers behind one asynchronous seam | accepted, not built (2026-11-16) |
+| [0074](0074-signatures-are-a-package.md) | Signatures are a package (`ash_signatures`): a request over hashed document versions, signed in-platform, with providers behind one asynchronous seam | accepted (2026-11-16); package built 2026-11-17; second use instantiated here 2026-11-20 |
 | [0075](0075-outbound-webhooks-are-a-declared-operation.md) | Outbound webhooks are a declared operation: a signed CloudEvent nudge per audited write | accepted (2026-11-17), built |
 | [0076](0076-what-to-ask-is-what-a-requirement-cannot-yet-decide.md) | What to ask is what a requirement cannot yet decide | accepted, built in part (2026-11-18) |
 | [0077](0077-a-candidate-is-judged-against-recorded-history.md) | A candidate is judged against recorded history | accepted, built in part (2026-11-18) |
@@ -123,7 +123,7 @@ change its status in the same commit.
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
-| [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted, not built (2026-12-03) |
+| [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted (2026-12-03); package built, and this repository's platform base is declared on it (verified 2026-12-22) |
 | [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted (2026-12-04), built in part (2026-12-12): surfaces and doors |
 | [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
 | [0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md) | UI elements for generated surfaces come from one permissive Lit foundation (default Vaadin core), chosen by probe; concepts are borrowed from OpenBridge and the enterprise systems | accepted, not built (2026-12-06) |
@@ -150,7 +150,7 @@ explain themselves from the master data statements and rule set; a steward reach
 authorize less than its source's. 0080 is `accepted (2026-12-06), built in part`: an execution context (`live`, `scenario`,
 `eval` or `shadow`) is stamped on audit writes and stated where live work starts, and a process task or a declared
 operation call reaches a provider only when it is live; a stub or a typed refusal answers otherwise. Its amendment lists
-what is open. 0079, 0081 and 0084 are `proposed (2026-11-19)` and none of them is built. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
+what is open. 0079, 0081 and 0084 are still `proposed (2026-11-19)`. 0081's generated view is in use all the same: `ash_ontology` renders `docs/ontology.json`, and CI checks it. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
 0078–0084 are one set for the ontology work: how a value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
 scenarios and the execution context every act carries (0080), the generated ontology view (0081, with an amendment to
 0034), an effect described as an edit set (0082), ontology façades over existing resources (0083), and
@@ -160,11 +160,11 @@ kept in-app, and a backend is an optional forwarder.
 reaches one goal, and its tests, docs pages, in-app guide and evidence are projections of it that may show only what a
 passing run of the same version recorded. Built: the declaration and its verifiers, the browser runner in
 `ash_browser_tests`, lock and approve (`priv/journeys/journeys.lock.json`, checked in CI), the docs pages
-(`docs/journeys/`) and the in-app guide (`/guide <journey>`). Not built: the evidence and figure sinks, the agent
-tools and the Cucumber Messages export. It amends 0065: a span links a journey step to its audit rows, and the audit
+(`docs/journeys/`) and the in-app guide (`/guide <journey>`). The evidence and figure sinks are built too
+(`AshEnterprise.Journeys.EvidenceSink` and `FigureStore`). Not built: the agent tools and the Cucumber Messages export. It amends 0065: a span links a journey step to its audit rows, and the audit
 row is the proof.
-0087 is `accepted, not built (2026-12-03)`: the generic platform base moves into the public `ash_platform`
-package, the host declares its base, system actors and actor context through it, and no table moves.
+0087 is accepted and built: the generic platform base is the public `ash_platform` package, the host declares its base,
+system actors and actor context through it, and no table moved.
 0088 is `accepted (2026-12-04)`, built in part: each registry in this application that lists its own resources,
 domains, integrations or kinds becomes an extension point that a host supplies entries to, declared on the resource
 where the entry is about one resource and as configured modules behind a behaviour otherwise, one registry per change,
@@ -195,8 +195,8 @@ or a typed abstention; a working scenario (0080's R1 twin) rebases and is not a 
 causal and a model's fit is not an authority; the three scores stay separate; v1 does not advance a clock; and
 external engines are offline challengers. Amended 2026-12-13: a person reads a run through `CaseForecast` and
 `TrackRecord`, which disclose no case that person may not read. The programme plan is [`docs/plans/ash-forecasting.md`](../plans/ash-forecasting.md).
-**0038–0047 are `accepted, not built (2026-09-28)`:** the decision is taken and none of it is built. A record with that
-status flips to plain `accepted` when its code lands, so `accepted` on its own keeps meaning code that exists.
+**0038–0047 were accepted on 2026-09-28 before any of them was built.** Each record's status line now says what is built;
+the table below says what is not.
 **0012–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to
 *reverse* — while the alternatives are still fresh, and because
 [thesis 6](../manifesto/06-reversibility.md) asks for the exit before the entrance. Three of them
@@ -270,7 +270,7 @@ its replay (`AshMdm.Learning` since 2026-12-14) landed with ADR 0047's proposal 
 four-way split discipline their calibration claims rest on was enforced in code
 (`AshEnterprise.SystemOne.Splits`), with a disjoint held-out replay on the MDM proposal path. General search
 learners over closed IRs — the remaining sense of "offline learner" — are proposed under
-[0087](0096-symbolic-induction-produces-proposals.md), with its Phase 0 adapter built.
+[0096](0096-symbolic-induction-produces-proposals.md), with its Phase 0 adapter built.
 
 0055–0058 record the agent runtime decided on 2026-10-22 and 2026-10-23: one governed invocation for every
 consequential act, the runtime as a separate package the host instantiates, a per-action effects declaration, and

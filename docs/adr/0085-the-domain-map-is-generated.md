@@ -97,3 +97,9 @@ empty database and no actor. Nothing here can bypass, shadow or second-guess the
 because nothing here evaluates one; the map *describes* contexts whose every read goes through
 `ActorContext`, and the completeness rules keep that description from drifting away from what the
 registry actually secures.
+
+## Amendment, 2026-12-22: the task lives in `ash_agent_tools`
+
+The generator moved to the `ash_agent_tools` package and is `mix ash_agent.domain_map`. Its tests moved with it. This
+application keeps the source, `docs/domain-map.json`, and the `--check` step in `scripts/pre-ci` and CI. Read the older
+names above as that task.
