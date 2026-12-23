@@ -11,6 +11,8 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       the labels the reader sees.
     * `:as_of` is the page header's "As of" time, the one request-time label on a
       surface page. It cannot be pinned by a seed, so a figure masks it.
+    * `:attention_read_at` is the time the context band's attention badge was read
+      ("read at"), request-time like `:as_of`.
     * `:yes_no` is the teams table's default column, which the catalog writes in
       English in every locale (see `mask/1`).
     * What the pseudo-locale run does not count as untranslated: the product's
@@ -62,6 +64,8 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
   @impl true
   def mask(:as_of), do: ~s([id$="-as-of"])
+
+  def mask(:attention_read_at), do: "#context-attention dd > span.opacity-70"
 
   # GAP: server-translated boolean labels in the admin catalog (lukegalea/ash_a2ui#160).
   # The catalog formats a boolean cell as "Yes" or "No" in every locale
@@ -147,6 +151,16 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     [task.name, task.subject_label, task.subject_outline, task.subject_detail]
     |> Enum.reject(&is_nil/1)
     |> Enum.flat_map(&String.split(&1, "\n", trim: true))
+  end
+
+  # A finding is a row of the ledger, and the ledger shows every control's row for
+  # the tenant: their ids, subject and the engine's explanation are data.
+  defp record_data({_binding, %AshCompliance.Resources.Finding{organization_id: tenant}}) do
+    AshCompliance.Resources.Finding
+    |> Ash.read!(authorize?: false, tenant: tenant)
+    |> Enum.filter(&(&1.organization_id == tenant))
+    |> Enum.flat_map(&[&1.control_id, &1.subject_id, &1.explanation])
+    |> Enum.reject(&is_nil/1)
   end
 
   defp record_data(_other), do: []

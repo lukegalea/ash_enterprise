@@ -941,7 +941,8 @@ config :ash_journeys,
     AshEnterprise.Journeys.Teams,
     AshEnterprise.Journeys.OffboardingAcceptance,
     AshEnterprise.Journeys.StewardReview,
-    AshEnterprise.Journeys.WaitingApproval
+    AshEnterprise.Journeys.WaitingApproval,
+    AshEnterprise.Journeys.BreachReview
   ]
 
 # This application's own acceptance criteria (`ash_acceptance`), in the journeys'
