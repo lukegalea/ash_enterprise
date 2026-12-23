@@ -70,6 +70,14 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   # server's translations.
   def mask(:yes_no), do: ~s(td[data-a2ui-column="is_default"])
 
+  # When a task opened, on the wall clock and as an age ("just now"): the engine
+  # writes it, so no seed can pin it. A card's meta field carries no
+  # column attribute, so it is found by the component id of its value.
+  def mask(:waiting_since), do: ~s([data-a2ui-id$="_meta_value_waiting_since"])
+
+  # When the top bar last read what needs the reader: request time.
+  def mask(:read_at), do: "#context-attention dd > span:last-child"
+
   @impl true
   def visible_data(bindings) do
     [AshEnterprise.Brand.product_name(), World.organization_name(), "ctrl p"] ++
@@ -112,6 +120,33 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
     fields
     |> Enum.flat_map(&pair_value(candidate, &1))
+  end
+
+  # A morning brief and its approval task show what the records hold: the day, the
+  # outline, the draft and its meetings, and the task's and process's step names.
+  # The subject's label and outline are composed by the server in English in every
+  # locale, so they are counted as the record's text.
+  defp record_data({_binding, %AshEnterprise.Agents.MorningBrief{} = brief}) do
+    brief =
+      Ash.load!(brief, [:headline, :summary, :draft_text, events: [:title, :location]],
+        authorize?: false
+      )
+
+    [brief.headline, brief.summary, brief.draft_text]
+    |> Enum.concat(Enum.flat_map(brief.events, &[&1.title, &1.location]))
+    |> Enum.reject(&is_nil/1)
+    |> Enum.flat_map(&String.split(&1, "\n", trim: true))
+  end
+
+  defp record_data({_binding, %AshEnterprise.Bpmn.HumanTask{} = task}) do
+    task =
+      Ash.load!(task, [:subject_label, :subject_outline, :name, :subject_detail],
+        authorize?: false
+      )
+
+    [task.name, task.subject_label, task.subject_outline, task.subject_detail]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.flat_map(&String.split(&1, "\n", trim: true))
   end
 
   defp record_data(_other), do: []

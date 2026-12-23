@@ -22,10 +22,18 @@ defmodule AshEnterprise.Journeys.Manuals do
 
   manual :administrators do
     title "Administering people and teams"
-    journeys [:revoke_a_leavers_access, :create_and_rename_a_team, :decide_a_match_candidate]
+
+    journeys [
+      :revoke_a_leavers_access,
+      :create_and_rename_a_team,
+      :decide_a_match_candidate,
+      :approve_a_waiting_task
+    ]
+
     locales [:en, :fr]
     persona :admin, "Administrator"
     persona :steward, "Steward"
     persona :leaver, "The person leaving"
+    persona :owner, "The person asked"
   end
 end
