@@ -1619,7 +1619,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
 | `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
 | `ash_events_projections` | transitive | git @ 6035fee2 | [Compliance](#compliance) | The projector engine behind compliance findings. |
-| `ash_strangler` | first-party | git @ 636bd27d | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
+| `ash_strangler` | first-party | git @ dbc27676 | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
 | `ash_operations` | first-party | git @ eb173c57 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_operations_github` | first-party | git @ 5c449187 | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ ed45499f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
@@ -1638,8 +1638,8 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_planning` | first-party | git @ f8d8ce8d | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ 4c079592 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 2de984a8 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
-| `ash_a2ui` | first-party | git @ 7d5e13d6 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
-| `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
+| `ash_a2ui` | first-party | git @ 600a35e3 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
+| `ash_agent_tools` | first-party dev | git @ 8e4d9f0b | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
 | `ash_events_chain` | first-party | git @ 00d33755 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ ae9f9c64 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
