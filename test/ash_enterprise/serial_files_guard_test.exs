@@ -5,6 +5,12 @@ defmodule AshEnterprise.SerialFilesGuardTest do
   `test/serial_files.txt` or say, in a comment within 4 lines above `async: false`, which global
   resource forces it; an async file writes no node-global state, itself or through a helper under
   `test/support` it calls, imports, `use`s or names in `setup`. Every list only shrinks.
+
+  Arming a fault point is such a write: armed points live in the application environment
+  (`AshEnterprise.Faults`), so a point one async file arms fires in whichever concurrent test
+  reaches it first, and its `disarm_all/0` disarms everyone's. `Faults.arm/3`, `disarm/1` and
+  `disarm_all/0` are declared writers, and so is every function under `lib/` that reaches one
+  (the showcase's fault controls), through an alias or from another file.
   """
 
   use ScopedEnv.Guard.Case,
@@ -15,5 +21,11 @@ defmodule AshEnterprise.SerialFilesGuardTest do
       "test/ash_enterprise/canonical/conversation_reads_test.exs",
       "test/ash_enterprise/mdm/llm_proposer_test.exs",
       "test/mix/changed_tests_test.exs"
-    ]
+    ],
+    global_writers: [
+      {AshEnterprise.Faults, :arm},
+      {AshEnterprise.Faults, :disarm},
+      {AshEnterprise.Faults, :disarm_all}
+    ],
+    global_writer_paths: ["lib/**/*.ex"]
 end
