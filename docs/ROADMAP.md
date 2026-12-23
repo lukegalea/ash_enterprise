@@ -3,12 +3,12 @@
 > Where the ⚪ and 🔵 rows of [the checklist](QUESTIONS.md) go, in what order, and why each choice
 > beat the alternative.
 
-This repository proves one half of an enterprise application well: identity, authorization, ownership,
-hierarchy, audit, lifecycle, tenancy, and the surfaces derived from all of it. It is close to silent on
-the other half — **where data comes from, where it goes, how it is traced, how it is integrated, and
-how its contracts change.** [`docs/HANDOFF.md`](HANDOFF.md) ends at "what is genuinely not done";
-[thesis 7](manifesto/07-what-we-do-not-have.md) names the ecosystem gaps but proposes nothing. This is
-the missing forward half.
+This repository first proved one half of an enterprise application: identity, authorization, ownership,
+hierarchy, audit, lifecycle, tenancy, and the surfaces derived from all of it. This page covers the other half:
+**where data comes from, where it goes, how it is traced, how it is integrated, and how its contracts change.**
+Much of it is now built in part. The table gives each item's status, and
+[the checklist](QUESTIONS.md) says what each answer still lacks.
+[Thesis 7](manifesto/07-what-we-do-not-have.md) names the ecosystem gaps.
 
 <!-- roadmap:items:start -->
 | Priority | Gap | Choice | Status | ADR |
@@ -121,13 +121,10 @@ already ships an OpenLineage emitter for column-level mappings, so the pattern i
 family before it is generalized. The integration hub sits alongside rather than after, because it
 answers a different question — data you pull versus systems you talk to.
 
-Sharing priority 1 with all of that is the composition already half-built: adopting `ash_strangler` and
-`ash_bpmn` here. The three authorization gaps
-[ADR 0009](adr/0009-strangler-and-bpmn-are-first-party.md) named in `ash_bpmn` were closed upstream on
-2026-08-18 — the engine carries an actor and a tenant through one declared policy bypass, and its
-resources can sit on this platform's base resource — so what remains is depending on both packages
-here and demonstrating them. That work is first because it is the only item where the claim on the
-landing page is ahead of the code, and that is the one kind of debt this repository refuses to carry.
+Sharing priority 1 with all of that was the composition of `ash_strangler` and `ash_bpmn` in this application,
+under [ADR 0009](adr/0009-strangler-and-bpmn-are-first-party.md). Both are adopted and running here. The legacy
+migration itself stops at read, project and reconcile: there is no cutover
+([question 22](QUESTIONS.md)).
 
 **Priority 2 consumes what priority 1 produces.** A catalog needs something to catalogue; BI needs
 something to report on. API versioning sits here rather than lower because it is the item most likely
@@ -138,31 +135,27 @@ after which changing it becomes expensive.
 stage a rollout to. Entity resolution matters when the same customer has arrived from three systems,
 which is a consequence of priority 1 rather than a precondition for it.
 
-## What is not on the roadmap, and stays open
+## What is still open
 
-These have no decision, and saying so is the point of
+These are named so that nobody has to discover them, in the spirit of
 [thesis 7](manifesto/07-what-we-do-not-have.md):
 
-- **WebAuthn / passkeys and SAML 2.0.** Scope, not omission: most deployments federate to the IdP
-  their enterprise already runs — Okta, Entra ID, Keycloak — which provides SAML, passkeys and MFA,
-  and this platform meets it at the AshAuthentication seam rather than duplicating it. For the
-  deployments that must authenticate in-app, the enterprise-identity item in priority 1 is the
-  planned seam; no ecosystem answer exists yet and building one is real work, not a weekend.
-- **Retention, purge and right-to-erasure.** The hardest of the open items, because it is in genuine
-  tension with [thesis 4](manifesto/04-batteries-are-inherited.md): an append-only audit log inherited
-  by every resource is exactly what a GDPR Article 17 request runs into. The design is
-  [ADR 0024](adr/0024-audit-retention-and-erasure.md) (accepted 2026-10-12), and its erasure half is built:
-  content from an external connection is crypto-shredded per connection, audit copies included
-  ([runbook](runbooks/crypto-shredding.md)). Still open: partitioning for age, purge schedules, and
-  per-person erasure that reaches `canonical_people`.
-- **Column-level security.** The corpus already models `FieldPermission` and `FieldSecurityProfile`,
-  and Ash field policies would carry it on the same additive model — but nothing is declared today, and
-  [thesis 4](manifesto/04-batteries-are-inherited.md) currently claims otherwise. That claim is being
-  corrected rather than implemented.
+- **WebAuthn / passkeys and SAML 2.0.** Not built. Sign-in through one OpenID Connect provider per deployment is
+  built ([question 29](QUESTIONS.md)), and that provider can supply SAML, passkeys and MFA. For deployments that must
+  authenticate in-app, the enterprise-identity item above is the planned seam. SCIM provisioning is not built either.
+- **The rest of retention and erasure.** The design is [ADR 0024](adr/0024-audit-retention-and-erasure.md)
+  (accepted 2026-10-12). Built: content from an external connection is crypto-shredded per connection, audit copies
+  included ([runbook](runbooks/crypto-shredding.md)); a correspondent can be erased by their address; audit events
+  and evidence artifacts older than 90 days move to archive tables, with a purge that is off unless configured. Not
+  built: monthly partitions, erasure of core user and organization records, and request intake with its 30-day clock
+  ([question 14](QUESTIONS.md), [question 36](QUESTIONS.md)).
+- **The rest of column-level security.** Secured columns are grants for reads
+  ([ADR 0073](adr/0073-secured-columns-are-grants.md), [question 6](QUESTIONS.md)). A write to a secured column
+  still follows the row's grant.
 - **Content internationalization.** Three competing packages, none adopted. UI strings are covered by
   Gettext; a product name in six languages, per tenant, is not.
-- **Data residency.** Attribute multitenancy makes this a deployment question rather than a schema one,
-  which defers it rather than answering it.
+- **Data residency.** Zones and an admission rule are built in part ([question 15](QUESTIONS.md)). Where the
+  database physically sits is the deployment's: one deployment per jurisdiction.
 
 ## How this page stays honest
 
