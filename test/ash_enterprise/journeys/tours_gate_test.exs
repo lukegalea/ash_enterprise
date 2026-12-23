@@ -6,7 +6,7 @@ defmodule AshEnterprise.Journeys.ToursGateTest do
   not approvable (`AshBrowserTests.Journeys`, "Tours").
 
   That a broken anchor fails such a run is the runner's own test
-  (`ash_browser_tests/test/ash_browser_tests/journey_tours_test.exs`: an anchor
+  (`test/ash_browser_tests/journey_tours_test.exs` in lukegalea/ash_browser_tests: an anchor
   removed from the page, matching two elements, an overlay that never starts, a
   highlight on another element). What this test holds is the wiring: the job's
   module does not quietly run with tours off, which would pass every moved button, and
