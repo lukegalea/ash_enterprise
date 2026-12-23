@@ -940,7 +940,8 @@ config :ash_journeys,
     AshEnterprise.Journeys.Offboarding,
     AshEnterprise.Journeys.Teams,
     AshEnterprise.Journeys.OffboardingAcceptance,
-    AshEnterprise.Journeys.StewardReview
+    AshEnterprise.Journeys.StewardReview,
+    AshEnterprise.Journeys.OldSystemPeople
   ]
 
 # This application's own acceptance criteria (`ash_acceptance`), in the journeys'
