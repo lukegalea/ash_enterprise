@@ -13,6 +13,7 @@ defmodule AshEnterprise.Journeys.DecisionNames do
   def name(key, locale), do: Gettext.with_locale(@backend, locale, fn -> resolve(key) end)
 
   defp resolve("try_it"), do: Gettext.dgettext(@backend, "default", "Try it")
+  defp resolve("open_editor"), do: Gettext.dgettext(@backend, "default", "Open editor")
   defp resolve("trial_try_it"), do: decisions("Try it")
   defp resolve("result"), do: decisions("Result")
 
@@ -24,9 +25,11 @@ defmodule AshEnterprise.Journeys.DecisionNames do
     do:
       Enum.join(
         [
-          "access_request.risk v1 published customized",
+          "access_request.risk v1",
+          Gettext.dgettext(@backend, "default", "published"),
+          Gettext.dgettext(@backend, "default", "customized"),
           Gettext.dgettext(@backend, "default", "Try it"),
-          "Open editor"
+          Gettext.dgettext(@backend, "default", "Open editor")
         ],
         " "
       )

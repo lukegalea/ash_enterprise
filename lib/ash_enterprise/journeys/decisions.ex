@@ -58,7 +58,7 @@ defmodule AshEnterprise.Journeys.Decisions do
       # The page's name is written into the sentence: `ui/1` resolves a label only
       # from an A2UI surface's manifest, and this page has none.
       open(:decisions)
-      expect(text: {"catalog.own_row", "published"})
+      expect(text: {"catalog.own_row", "v1"})
 
       figure(:catalog,
         frame: :page,
@@ -75,7 +75,8 @@ defmodule AshEnterprise.Journeys.Decisions do
       click("editor.table_tab")
       expect(text: {"editor.privileged", "privileged"})
       expect(text: {"editor.threshold_low", "low"})
-      figure(:rules, frame: :page)
+      # GAP: no figure. In the dark theme the editor draws every other rule dark on dark
+      # (lukegalea/ash_decisions#42).
 
       say(
         "Your organization's own version of the access request decision opens as a table. Each row is a rule: when the inputs match, the output is the risk."

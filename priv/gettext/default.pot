@@ -1210,6 +1210,7 @@ msgstr ""
 msgid "Run status"
 msgstr ""
 
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:345
 #: lib/ash_enterprise_web/live/explorer_live.ex:940
 #, elixir-autogen, elixir-format
 msgid "Running"
@@ -1545,7 +1546,7 @@ msgstr ""
 msgid "Every decision"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:414
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:424
 #, elixir-autogen, elixir-format
 msgid "Try it"
 msgstr ""
@@ -1650,12 +1651,12 @@ msgstr ""
 msgid "Where this organization's events are sent, what each endpoint is sent, and whether it is working."
 msgstr ""
 
-#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:65
+#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:69
 #, elixir-autogen, elixir-format
 msgid "%{title}\nSHA-256: %{sha256}\nThe original: %{path}"
 msgstr ""
 
-#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:61
+#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:65
 #, elixir-autogen, elixir-format
 msgid "%{title}, version %{version}"
 msgstr ""
@@ -1665,17 +1666,17 @@ msgstr ""
 msgid "Acknowledgements"
 msgstr ""
 
-#: lib/ash_enterprise/signatures/calculations/consent_wording.ex:15
+#: lib/ash_enterprise/signatures/calculations/consent_wording.ex:19
 #, elixir-autogen, elixir-format
 msgid "By choosing \"I agree\" you agree to acknowledge these documents electronically. Acknowledging records that you read this version, with the time and a fingerprint (SHA-256) of the text you were shown."
 msgstr ""
 
-#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:58
+#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:62
 #, elixir-autogen, elixir-format
 msgid "Document %{sha}"
 msgstr ""
 
-#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:51
+#: lib/ash_enterprise/signatures/calculations/policy_documents.ex:55
 #, elixir-autogen, elixir-format
 msgid "Open the documents to read them."
 msgstr ""
@@ -3373,4 +3374,75 @@ msgstr ""
 #: lib/ash_enterprise/execution/missions/words.ex:110
 #, elixir-autogen, elixir-format
 msgid "Waived by %{who}: %{reason}"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:407
+#, elixir-autogen, elixir-format
+msgid "Customize"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:46
+#, elixir-autogen, elixir-format
+msgid "Draft created from the baseline."
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:397
+#, elixir-autogen, elixir-format
+msgid "In flight"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:344
+#, elixir-autogen, elixir-format
+msgid "Key"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:415
+#, elixir-autogen, elixir-format
+msgid "Open designer"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:432
+#, elixir-autogen, elixir-format
+msgid "Open editor"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:346
+#, elixir-autogen, elixir-format
+msgid "Source"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:443
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:451
+#, elixir-autogen, elixir-format
+msgid "View"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:360
+#, elixir-autogen, elixir-format
+msgid "customized"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:532
+#, elixir-autogen, elixir-format
+msgid "draft"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:372
+#, elixir-autogen, elixir-format
+msgid "forked from platform v%{from} · platform is now v%{now}"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:361
+#, elixir-autogen, elixir-format
+msgid "platform baseline"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:533
+#, elixir-autogen, elixir-format
+msgid "published"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:534
+#, elixir-autogen, elixir-format
+msgid "retired"
 msgstr ""

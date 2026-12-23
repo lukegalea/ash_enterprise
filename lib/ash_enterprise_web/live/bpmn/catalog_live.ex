@@ -43,7 +43,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
       {:ok, _draft} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Draft created from the baseline. Publish it to switch over.")
+         |> put_flash(:info, dgettext("default", "Draft created from the baseline."))
          |> push_navigate(to: editor_path(kind, key))}
 
       {:error, error} ->
@@ -341,19 +341,24 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
             <table class={table_class()} id="catalog-table">
               <thead>
                 <tr>
-                  <th>Key</th>
-                  <th>Running</th>
-                  <th>Source</th>
+                  <th>{dgettext("default", "Key")}</th>
+                  <th>{dgettext("default", "Running")}</th>
+                  <th>{dgettext("default", "Source")}</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody>
                 <tr :for={row <- @rows} id={"catalog-#{row.key}"}>
                   <td class="font-mono text-xs">{row.key}</td>
-                  <td>v{row.version} <span class="text-foreground/70 text-xs">{row.status}</span></td>
+                  <td>
+                    v{row.version}
+                    <span class="text-foreground/70 text-xs">{status_label(row.status)}</span>
+                  </td>
                   <td>
                     <.badge tone={if(row.source == :tenant, do: "yellow")}>
-                      {if row.source == :tenant, do: "customized", else: "platform baseline"}
+                      {if row.source == :tenant,
+                        do: dgettext("default", "customized"),
+                        else: dgettext("default", "platform baseline")}
                     </.badge>
                     <%!-- The whole reason this page exists: a fork that has fallen behind is
                         invisible everywhere else, and this is where somebody decides whether
@@ -364,7 +369,12 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                       class="ml-2 text-xs text-foreground/70"
                     >
                       <%= if drift.behind_by && drift.behind_by > 0 do %>
-                        forked from platform v{drift.forked_from_version} · platform is now v{drift.platform_version}
+                        {dgettext(
+                          "default",
+                          "forked from platform v%{from} · platform is now v%{now}",
+                          from: drift.forked_from_version,
+                          now: drift.platform_version
+                        )}
                       <% end %>
                     </span>
                   </td>
@@ -384,7 +394,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                       size="xs"
                       id={"flight-#{row.key}"}
                     >
-                      In flight
+                      {dgettext("default", "In flight")}
                     </.button>
                     <.button
                       :if={row.source == :platform}
@@ -394,7 +404,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                       variant="ghost"
                       size="xs"
                     >
-                      Customize
+                      {dgettext("default", "Customize")}
                     </.button>
                     <.button
                       :if={@kind == :process and row.source == :tenant}
@@ -402,7 +412,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                       variant="ghost"
                       size="xs"
                     >
-                      Open designer
+                      {dgettext("default", "Open designer")}
                     </.button>
                     <.button
                       :if={@kind == :decision and row.own?}
@@ -419,7 +429,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                       variant="ghost"
                       size="xs"
                     >
-                      Open editor
+                      {dgettext("default", "Open editor")}
                     </.button>
                     <%!-- A baseline is readable but not editable from here: publishing into the
                         platform organization is `mix ash_enterprise.bpmn.publish` and nothing
@@ -430,7 +440,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                       variant="ghost"
                       size="xs"
                     >
-                      View
+                      {dgettext("default", "View")}
                     </.button>
                     <.button
                       :if={@kind == :decision and row.source == :platform}
@@ -438,7 +448,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                       variant="ghost"
                       size="xs"
                     >
-                      View
+                      {dgettext("default", "View")}
                     </.button>
                   </td>
                 </tr>
@@ -518,4 +528,9 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
   defp state_tone(%{status: :published, enabled: true}), do: "green"
   defp state_tone(%{status: :published, enabled: false}), do: "yellow"
   defp state_tone(_), do: "neutral"
+
+  defp status_label(:draft), do: dgettext("default", "draft")
+  defp status_label(:published), do: dgettext("default", "published")
+  defp status_label(:retired), do: dgettext("default", "retired")
+  defp status_label(status), do: to_string(status)
 end

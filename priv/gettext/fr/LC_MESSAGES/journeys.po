@@ -19,9 +19,17 @@ msgstr "Une personne qui s'en va perd son accès"
 msgid "A new team is set up, under the name it should have."
 msgstr "Une nouvelle équipe est créée, sous le nom qu'elle doit porter."
 
-#: lib/ash_enterprise/journeys/manuals.ex
-msgid "Administering people and teams"
-msgstr "Administration des personnes et des équipes"
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "A person of the old system is on screen as a record, with nothing moved."
+msgstr "Une personne de l'ancien système est à l'écran comme un enregistrement, sans que rien ait été déplacé."
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "A process drafted your morning brief, then stopped to ask you. Open %{surface}: each task waiting on your decision is listed here."
+msgstr "Un processus a rédigé votre synthèse du matin, puis s'est arrêté pour vous demander votre avis. Ouvrez %{surface} : chaque tâche qui attend votre décision y figure."
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Acknowledge a policy"
+msgstr "Prendre acte d’une politique"
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Administrator"
@@ -31,9 +39,33 @@ msgstr "Administrateur"
 msgid "An administrator then reviews what they held."
 msgstr "Un administrateur examine ensuite ce que cette personne détenait."
 
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Approve a waiting task"
+msgstr "Approuver une tâche en attente"
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Back in %{surface}, the task has left your list: it is done."
+msgstr "De retour dans %{surface}, la tâche a quitté votre liste : elle est terminée."
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Check an agent's mission"
+msgstr "Vérifier la mission d’un agent"
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Choose %{action} on their row, and confirm."
 msgstr "Choisissez %{action} sur sa ligne, puis confirmez."
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Choose %{action}. It decides the same waiting task, and the process records your decision on the brief."
+msgstr "Choisissez %{action}. La décision porte sur la même tâche en attente, et le processus l'inscrit sur la synthèse du matin."
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "Choose a judgment to read the question, the text the model judged, and how strongly it leaned."
+msgstr "Choisissez un jugement pour lire la question, le texte que le modèle a jugé et la force de son penchant."
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Come back to %{surface} at any time and choose the request: it reads signed, with the date and the text you acknowledged."
+msgstr "Revenez sur %{surface} quand vous voulez et choisissez la demande : elle indique qu’elle est signée, avec la date et le texte dont vous avez pris acte."
 
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "Create a team and rename it"
@@ -51,9 +83,29 @@ msgstr "Chaque candidat reçoit un verdict : rejeté, confirmé ou marqué incer
 msgid "Each candidate in the steward queue gets a person's verdict."
 msgstr "Chaque candidat de la file du gardien reçoit le verdict d'une personne."
 
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Each criterion says what was found. A check of the run's record can settle some. Where nothing could, the mission does not count it as met: a person has to look."
+msgstr "Chaque critère indique ce qui a été constaté. Une vérification du déroulement de l’exécution peut en trancher certains. Quand rien ne le peut, la mission ne le compte pas comme rempli : une personne doit regarder."
+
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Every step passed on its first attempt in run %{run}, at commit %{commit}."
 msgstr "Chaque étape a réussi dès la première tentative lors de l'exécution %{run}, au commit %{commit}."
+
+#: lib/ash_enterprise/journeys/decisions.ex
+msgid "Find a decision your processes ask, see which version answers, read its rules, and try a case on it."
+msgstr "Trouver une décision que vos processus interrogent, voir quelle version répond, lire ses règles et l'essayer sur un cas."
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "Know what a model was asked, what it read, and why its answer is not enough."
+msgstr "Savoir quelle question a été posée au modèle, ce qu’il a lu et pourquoi sa réponse ne suffit pas."
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Know which control a customer breaches or cannot be judged on, and why."
+msgstr "Savoir quel contrôle un client enfreint, ou sur lequel on ne peut pas le juger, et pourquoi."
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Nobody recorded whether this customer's identity was confirmed. The rules do not count that as a pass: the control reads as unknown and names the missing fact."
+msgstr "Personne n'a indiqué si l'identité de ce client a été confirmée. Les règles ne comptent pas cela comme une réussite : le contrôle apparaît comme inconnu et nomme le fait manquant."
 
 #: lib/ash_enterprise/journeys/steward_review.ex
 msgid "Not sure? %{action} records your verdict and keeps the candidate open for a senior steward."
@@ -63,25 +115,101 @@ msgstr "Incertain ? %{action} enregistre votre verdict et laisse le candidat ouv
 msgid "Note"
 msgstr "Remarque"
 
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Now search for Kowalczyk. Two accounts answer, with email addresses that differ only in a capital letter. The old system allowed it, and you can see it before moving any data."
+msgstr "Cherchez maintenant Kowalczyk. Deux comptes répondent, avec des adresses courriel qui ne diffèrent que par une majuscule. L'ancien système le permettait, et vous le voyez avant de déplacer la moindre donnée."
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Open %{surface} and find the person who is leaving."
 msgstr "Ouvrez %{surface} et trouvez la personne qui s'en va."
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Open %{surface} to see what you are asked about, and choose the brief. It waits for your approval, and its outline counts the meetings it covers and the hours they span."
+msgstr "Ouvrez %{surface} pour voir sur quoi porte la demande, et choisissez la synthèse du matin. Elle attend votre approbation, et son aperçu indique le nombre de réunions qu'elle couvre et la plage horaire."
 
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "Open %{surface}, start a new team, and give it a %{name}, a %{description} and a %{type}."
 msgstr "Ouvrez %{surface}, commencez une nouvelle équipe, puis renseignez les champs %{name}, %{description} et %{type}."
 
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Open %{surface}. A mission is a piece of work given to an AI agent, with a goal and the checks that say when it is done. Each shows where it stands, and what waits for a person comes first."
+msgstr "Ouvrez %{surface}. Une mission est un travail confié à un agent d’IA, avec un but et les vérifications qui disent quand il est accompli. Chacune indique où elle en est, et ce qui attend une personne vient en premier."
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "Open %{surface}. A model has answered a question about a piece of work, but not surely enough to count, so it waits here for a person."
+msgstr "Ouvrez %{surface}. Un modèle a répondu à une question sur un travail, mais avec trop peu de certitude pour que sa réponse compte : elle attend ici qu’une personne décide."
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Open %{surface}. A set of written rules has judged one customer's review, and each row is the answer for one control."
+msgstr "Ouvrez %{surface}. Un ensemble de règles écrites a jugé l'examen d'un client, et chaque ligne est la réponse pour un contrôle."
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Open %{surface}. It lists only what you yourself have been asked to read, and here one policy is waiting."
+msgstr "Ouvrez %{surface}. La page ne liste que ce qu’on vous a demandé de lire, à vous ; ici, une politique attend."
+
 #: lib/ash_enterprise/journeys/steward_review.ex
 msgid "Open %{surface}. The queue lists every candidate waiting for a verdict; choose one to read the pair beside it."
 msgstr "Ouvrez %{surface}. La file liste chaque candidat en attente d'un verdict ; choisissez-en un pour lire la paire à côté."
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Open %{surface}. These people are still in the old system's database. This application reads them there, through a database view, and lists them like records of its own."
+msgstr "Ouvrez %{surface}. Ces personnes sont toujours dans la base de données de l'ancien système. Cette application les y lit, par une vue de base de données, et les liste comme ses propres enregistrements."
+
+#: lib/ash_enterprise/journeys/decisions.ex
+msgid "Open Decisions. A process does not hold its own rules: it asks a decision by name. Each row says which version answers, and whether it is the platform's or your own."
+msgstr "Ouvrez Décisions. Un processus ne contient pas ses propres règles : il interroge une décision par son nom. Chaque ligne indique quelle version répond, et si c'est celle de la plateforme ou la vôtre."
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Open the mission that waits. At the top: what it waits for, which agent does the work, when a person approved it, and the limits a run may not go past."
+msgstr "Ouvrez la mission qui attend. En haut : ce qu’elle attend, quel agent fait le travail, quand une personne l’a approuvée et les limites qu’une exécution ne peut pas dépasser."
 
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "Open the team's row, change its %{name}, and save."
 msgstr "Ouvrez la ligne de l'équipe, modifiez le champ %{name}, puis enregistrez."
 
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Press %{action}, then choose the request. The application notes that you opened it, and shows the policy beside the list with a fingerprint of its exact text."
+msgstr "Choisissez %{action}, puis la demande. L’application note que vous l’avez ouverte et affiche la politique à côté de la liste, avec une empreinte de son texte exact."
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Press %{action}. Your acknowledgement is recorded with the fingerprint of what you were shown, and the request closes with a completion record."
+msgstr "Choisissez %{action}. Votre prise d’acte est enregistrée avec l’empreinte de ce qui vous a été présenté, et la demande se clôt par un relevé d’achèvement."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Process builder"
+msgstr "Responsable des processus"
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "Read an uncertain judgment"
+msgstr "Lire un jugement incertain"
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Read it, then press %{action} to agree to acknowledge electronically. You cannot acknowledge before you have agreed."
+msgstr "Lisez-la, puis choisissez %{action} pour accepter d’en prendre acte par voie électronique. On ne peut pas en prendre acte avant d’avoir accepté."
+
+#: lib/ash_enterprise/journeys/decisions.ex
+msgid "Read the decision a process asks"
+msgstr "Lire la décision qu'un processus interroge"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Reviewer"
+msgstr "Examinateur"
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Revoke a leaver's access"
 msgstr "Révoquer l'accès d'une personne qui s'en va"
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "See what an agent was asked to do, how far it got, and what waits for you."
+msgstr "Voir ce qui a été demandé à un agent, où il en est et ce qui attend votre décision."
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "See why a control is breached"
+msgstr "Voir pourquoi un contrôle est enfreint"
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Sort by the control's id to go through them one by one. Most controls are met and say that no violation was observed."
+msgstr "Triez par identifiant du contrôle pour les parcourir un par un. La plupart des contrôles sont respectés et indiquent qu'aucune infraction n'a été observée."
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Step"
@@ -91,6 +219,22 @@ msgstr "Étape"
 msgid "Steward"
 msgstr "Gardien"
 
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "The breach and the missing evidence are each named, with the control they fall under."
+msgstr "Le manquement et l'élément manquant sont chacun nommés, avec le contrôle dont ils relèvent."
+
+#: lib/ash_enterprise/journeys/decisions.ex
+msgid "The builder knows which version of the decision answers, what its rules are, and what it says for a case."
+msgstr "Le concepteur sait quelle version de la décision répond, quelles sont ses règles et ce qu'elle répond pour un cas."
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "The draft a process is holding for you gets your decision."
+msgstr "Le brouillon qu'un processus garde pour vous reçoit votre décision."
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "The morning brief is approved and its task is done."
+msgstr "La synthèse du matin est approuvée et sa tâche est terminée."
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The next thing they do in the app sends them to sign in."
 msgstr "Sa prochaine action dans l'application la renvoie vers la page de connexion."
@@ -99,9 +243,27 @@ msgstr "Sa prochaine action dans l'application la renvoie vers la page de connex
 msgid "The next time they open the app, they are sent to sign in."
 msgstr "La prochaine fois que cette personne ouvre l'application, elle est renvoyée vers la page de connexion."
 
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "The people of the old system are found and read inside the new application."
+msgstr "Les personnes de l'ancien système sont trouvées et consultées dans la nouvelle application."
+
+#: lib/ash_enterprise/journeys/manuals.ex
+#, fuzzy
+msgid "The person asked"
+msgstr "La personne sollicitée"
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "The person asked has read the policy and put on record that they did."
+msgstr "La personne sollicitée a lu la politique et a consigné qu’elle l’a fait."
+
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "The person leaving"
 msgstr "La personne qui s'en va"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+#, fuzzy
+msgid "The person signing"
+msgstr "La personne qui signe"
 
 #: lib/ash_enterprise/journeys/offboarding.ex
 #: lib/ash_enterprise/journeys/offboarding_acceptance.ex
@@ -111,6 +273,22 @@ msgstr "La personne qui s'en va ne peut plus utiliser l'application."
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The person who is leaving is still signed in, with the app open."
 msgstr "La personne qui s'en va est toujours connectée, avec l'application ouverte."
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "The request is completed, and the application keeps a record of what the person was shown and when they acknowledged it."
+msgstr "La demande est terminée, et l’application garde la trace de ce qui a été présenté à la personne et du moment où elle en a pris acte."
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "The reviewer has what they need to answer for themselves."
+msgstr "La personne qui relit a ce qu’il lui faut pour répondre elle-même."
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "The row shows both readings side by side: the old system says suspended, and this application counts that as inactive. This page only reads, so a change is made in the old system."
+msgstr "La ligne montre les deux lectures côte à côte : l'ancien système dit « suspended », et cette application le compte comme inactif. Cette page ne fait que lire : une modification se fait dans l'ancien système."
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "The sanctions control is breached. Its row gives the severity and the reason: the sanctions screening has not cleared."
+msgstr "Le contrôle des sanctions est enfreint. Sa ligne donne la gravité et la raison : le filtrage des sanctions n'est pas validé."
 
 #: lib/ash_enterprise/journeys/steward_review.ex
 msgid "The staged record and the possible duplicate sit side by side, with the reason they matched on the right."
@@ -128,6 +306,14 @@ msgstr "Son compte est inactif, et sa prochaine action dans l'application la ren
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Tip"
 msgstr "Conseil"
+
+#: lib/ash_enterprise/journeys/decisions.ex
+msgid "Try a case before you rely on the rules: an elevated role with a justification of 50 characters. The page shows the answer and the rule that gave it, and records nothing."
+msgstr "Essayez un cas avant de vous fier aux règles : un rôle élevé avec une justification de 50 caractères. La page montre la réponse et la règle qui l'a donnée, et n'enregistre rien."
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Type a name, a login or an email address in the search box. The old rows are searched like any other list here."
+msgstr "Saisissez un nom, un identifiant de connexion ou une adresse courriel dans le champ de recherche. Les anciennes lignes se cherchent comme toute autre liste ici."
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Warning"
@@ -148,3 +334,23 @@ msgstr "Quand c'est la même personne, %{action} fusionne l'enregistrement en tr
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Who"
 msgstr "Qui"
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Work with the old system's people"
+msgstr "Travailler avec les personnes de l'ancien système"
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Working with the application"
+msgstr "Travailler avec l’application"
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "You decide: %{accept} confirms what a check found, and %{waive} records why you go on without knowing. The agent cannot do either, and the person who approved the mission cannot either."
+msgstr "C’est vous qui décidez : %{accept} confirme ce qu’une vérification a constaté, et %{waive} consigne pourquoi vous poursuivez sans le savoir. L’agent ne peut faire ni l’un ni l’autre, et la personne qui a approuvé la mission non plus."
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "You know which mission waits for a person, what was met, and what only a person can settle."
+msgstr "Vous savez quelle mission attend une personne, ce qui est rempli et ce que seule une personne peut trancher."
+
+#: lib/ash_enterprise/journeys/decisions.ex
+msgid "Your organization's own version of the access request decision opens as a table. Each row is a rule: when the inputs match, the output is the risk."
+msgstr "La version propre à votre organisation de la décision sur les demandes d'accès s'ouvre sous forme de tableau. Chaque ligne est une règle : quand les entrées correspondent, la sortie est le niveau de risque."

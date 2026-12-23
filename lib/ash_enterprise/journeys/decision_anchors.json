@@ -6,7 +6,7 @@
     "decisions": {
       "anchors": [
         {"id": "catalog.own_row", "role": "row", "name_key": "own_row", "steps": ["text"]},
-        {"id": "catalog.open_editor", "role": "link", "names": {"en": "Open editor", "fr": "Open editor", "en_XA": "Open editor"}, "steps": ["click"]},
+        {"id": "catalog.open_editor", "role": "link", "name_key": "open_editor", "steps": ["click"]},
         {"id": "catalog.try", "role": "link", "name_key": "try_it", "steps": ["click"]},
         {"id": "editor.table_tab", "role": "button", "names": {"en": "Decision table RiskTier", "fr": "Decision table RiskTier", "en_XA": "Decision table RiskTier"}, "steps": ["click"]},
         {"id": "editor.privileged", "role": "cell", "names": {"en": "\"privileged\"", "fr": "\"privileged\"", "en_XA": "\"privileged\""}, "steps": ["text"]},

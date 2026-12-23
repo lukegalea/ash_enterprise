@@ -12,6 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:95
+#: lib/ash_enterprise/journeys/world/mission.ex:113
 #, elixir-autogen, elixir-format
 msgid "A coordinator can follow its answer"
 msgstr "Un coordonnateur peut suivre sa réponse"
@@ -22,11 +23,13 @@ msgid "Check a licence in a single look"
 msgstr "Vérifier une licence d’un seul coup d’œil"
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:110
+#: lib/ash_enterprise/journeys/world/mission.ex:91
 #, elixir-autogen, elixir-format
 msgid "Compare two register extracts"
 msgstr "Comparer deux extraits du registre"
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:81
+#: lib/ash_enterprise/journeys/world/mission.ex:106
 #, elixir-autogen, elixir-format
 msgid "It asks for no activation"
 msgstr "Il ne demande aucune activation"
@@ -42,6 +45,7 @@ msgid "It takes at most 4 steps"
 msgstr "Il fait au plus 4 étapes"
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:98
+#: lib/ash_enterprise/journeys/world/mission.ex:87
 #, elixir-autogen, elixir-format
 msgid "Read a licence without changing anything"
 msgstr "Lire une licence sans rien modifier"
@@ -62,11 +66,13 @@ msgid "Sum up a licence for the committee"
 msgstr "Résumer une licence pour le comité"
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:102
+#: lib/ash_enterprise/journeys/world/mission.ex:82
 #, elixir-autogen, elixir-format
 msgid "Sum up a licence for the coordinator"
 msgstr "Résumer une licence pour le coordonnateur"
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:73
+#: lib/ash_enterprise/journeys/world/mission.ex:97
 #, elixir-autogen, elixir-format
 msgid "The agent reads the documents"
 msgstr "L’agent lit les documents"

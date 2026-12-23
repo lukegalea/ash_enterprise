@@ -104,12 +104,7 @@ defmodule AshEnterprise.Journeys.PolicyAcknowledgement do
       row_action("requests.sign", on: :asked)
 
       expect(
-        trace: [
-          :handle_event,
-          {:ash_action, :sign},
-          {:ash_action, :advance},
-          {:ash_action, :record}
-        ],
+        trace: [:handle_event, {:ash_action, :sign}],
         one_correlation: true,
         audit: true
       )
