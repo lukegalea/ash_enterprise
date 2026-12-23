@@ -603,11 +603,10 @@ defmodule AshEnterprise.MixProject do
       # pins reach a main that declares v0.3.0.
       {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.3.1", override: true},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
-      # the endpoint, with each test asserting the trace it produced. The
-      # sibling package, by path as the telemetry one is — this repository is
-      # its home, and a path dependency is the one arrangement where the
-      # package and its first host cannot drift apart.
-      {:ash_browser_tests, path: "ash_browser_tests", only: :test},
+      # the endpoint, with each test asserting the trace it produced.
+      # The package has one home, its own repository: change it there and bump the pin
+      # here. A copy lived in this tree until 2026-12-23 and the two drifted apart.
+      {:ash_browser_tests, github: "lukegalea/ash_browser_tests", only: :test},
 
       # --- Static analysis -----------------------------------------------------
       # Dialyzer runs NON-BLOCKING in CI: there is no official guidance for
