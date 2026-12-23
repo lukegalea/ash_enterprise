@@ -68,6 +68,11 @@ defmodule AshEnterprise.Telemetry.TestRouter do
     pipe_through(:browser)
     live("/live", AshEnterprise.Telemetry.TestLive)
     live("/strict", AshEnterprise.Telemetry.TestStrictLive)
+
+    live_session :traced, on_mount: [AshEnterprise.Telemetry.LiveMount] do
+      live("/async", AshEnterprise.Telemetry.TestAsyncLive)
+      live("/traced", AshEnterprise.Telemetry.TestLive)
+    end
   end
 end
 

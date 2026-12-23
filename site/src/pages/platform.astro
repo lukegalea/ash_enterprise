@@ -219,8 +219,9 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
           operator.
         </p>
         <p>
-          People sign in with a password. Bringing your own identity provider is not built; the
-          chip above says so.
+          People sign in with a password, or through one OpenID Connect provider per deployment when
+          the build configures it. A provider sign-in links only to a user who already exists and
+          never creates one. SAML, SCIM and a provider per organization are not built.
         </p>
         <p class="flex flex-wrap gap-x-5 gap-y-2">
           <a class="ae-link" href={withBase('/docs/manifesto/03-authorization-is-data/')}>
@@ -284,9 +285,9 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
         <p>
           Erasure is by crypto-shredding. Content that arrives through an external connection is
           sealed under that connection's key; destroying the key leaves the rows and the chain
-          intact and the content readable only as <code class="ae-code">shredded</code>. A person's
-          core records are not covered yet, and the log does not record where a change was made
-          from. The chips say both.
+          intact and the content readable only as <code class="ae-code">shredded</code>. A
+          correspondent can also be erased by their address. Users and organizations themselves are
+          not covered yet, and the log does not record where a change was made from.
         </p>
         {
           adr('0024', 'audit retention and erasure') && (
@@ -594,8 +595,11 @@ const roadmapHref = pageHref('/roadmap/', '/docs/roadmap/');
           }
         </p>
         <p>
-          Other systems cannot yet subscribe to what happens here, and there is no bulk path in or
-          out. The chips say so.
+          Other systems subscribe through outbound webhooks: each matching audit event is sent as a
+          signed CloudEvent that names the record and carries nothing else of it, so the receiver
+          reads it through the API under its own grants. Business units, teams and positions export
+          as CSV under the requester's policies, and bulk import goes through the master data
+          staged import. There is no screen for registering a webhook endpoint yet.
         </p>
         <p class="flex flex-wrap gap-x-5 gap-y-2">
           {

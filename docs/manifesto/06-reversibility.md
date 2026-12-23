@@ -36,8 +36,7 @@ route. Removing any of these must be a deletion, never a refactor.
 `ash_a2ui` (unpublished, git dep) · `clarity` (self-described alpha) · `ash_diagram` · `ash_strangler` (0.1.0,
 first-party, not on hex) · `ash_bpmn` (0.1.0, first-party, not on hex) · `ash_decisions` (0.1.0, first-party, not on
 hex) · `boxic_dmn` / `boxic_feel` (0.x, Apache-2.0, one author) · the judgments package,
-`ash_judgments` (first-party, accepted, not built (2026-09-28)) · the evidence package, `ash_evidence` (first-party,
-accepted, not built (2026-09-28)) · everything commercial
+`ash_judgments` (first-party, not on hex) · the evidence package, `ash_evidence` (first-party, not on hex) · everything commercial
 
 The rule that makes the tiers real: **tier 3 code may not be imported by tier 1 or tier 2 code.** Dependencies point one
 way. A resource never knows that `ash_a2ui` exists.
@@ -104,12 +103,12 @@ diamond only at the git SHAs `mix.lock` pins, and the four-way agreement is curr
 of the git dependencies rather than a local path, which is the practice but not the gate. `ash_strangler` being red on
 `main` for four consecutive runs is the precedent for why "green locally" is not evidence, and it applies to this too.
 
-### `ash_judgments` and `ash_evidence` — accepted, not built (2026-09-28), first-party
+### `ash_judgments` and `ash_evidence` — first-party
 
 [Thesis 8](08-models-observe-declarations-decide.md) and [ADRs 0038–0047](../adr/README.md) place two more first-party
-packages in this tier before either exists: the judgments package, `ash_judgments` (formerly the working name
-`ash_ai_systemone`), and the evidence package, `ash_evidence`. Both are **accepted, not built (2026-09-28) — the
-decision is taken and nothing is built** — and are recorded here now because this thesis asks for the exit before the entrance.
+packages in this tier, and did so before either existed: the judgments package, `ash_judgments` (formerly the working name
+`ash_ai_systemone`), and the evidence package, `ash_evidence`. Both are now
+built and used here. They were recorded here first because this thesis asks for the exit before the entrance.
 
 The seam: each is confined to its own directory and one host domain (the judgment ledger resource and its evaluate
 actions; the document, atom and assertion resources), reached only through the questions and actions each declares.
@@ -209,7 +208,7 @@ something:
 
 | Commercial option | What we use | What we give up |
 |---|---|---|
-| **Oban Pro** — durable Workflows, Smart Engine, `await_signal/1` | `Reactor` 1.0 + plain Oban | The strongest case on this list, and stronger than first written. Reactor's saga orchestration is in-process and cannot durably park a process — verified against v1.0.6, where halting a pending inline step breaks on the next deploy and `{:halt, _}` checkpoints rather than parks (ADR 0004). **Oban Pro 1.7 (April 2026) shipped `await_signal/1`**: durable wait-for-human-approval with a deadline, holding no connection — exactly the primitive Reactor lacks. It is no longer the answer to the approval-workflow gap — `ash_bpmn` parks a token in a Postgres row and closed that gap without it ([thesis 7 §3](07-what-we-do-not-have.md#3-approval-workflows--maker-checker)) — which weakens this row rather than removing it: `await_signal/1` is still the better primitive for a *Reactor* that has to wait. The seam: orchestration lives in Reactor modules, which Pro workflows could replace one at a time. |
+| **Oban Pro** — durable Workflows, Smart Engine, `await_signal/1` | `Reactor` 1.0 + plain Oban | The strongest case on this list, and stronger than first written. Reactor's saga orchestration is in-process and cannot durably park a process — verified against v1.0.6, where halting a pending inline step breaks on the next deploy and `{:halt, _}` checkpoints rather than parks (ADR 0004). **Oban Pro 1.7 (April 2026) shipped `await_signal/1`**: durable wait-for-human-approval with a deadline, holding no connection — exactly the primitive Reactor lacks. It is no longer the answer to the approval gap — `ash_bpmn` parks a token in a Postgres row and closed that gap without it ([thesis 7 §3](07-what-we-do-not-have.md#3-approval-workflows--maker-checker)) — which weakens this row rather than removing it: `await_signal/1` is still the better primitive for a *Reactor* that has to wait. The seam: orchestration lives in Reactor modules, which Pro workflows could replace one at a time. |
 | **Oban Web** — job dashboard | `ash_admin` over the Oban tables + LiveDashboard | A real loss. Job introspection is meaningfully worse. |
 | **Fluxon UI** — dense form components | Hand-written components over a token sheet ([ADR 0050](../adr/0050-neobrutalism-design-system.md)) | Autocomplete, date-range and tags inputs are better in Fluxon. But Fluxon is a closed hex package, so **Claude cannot read or modify its source** — a material cost in an agent-driven codebase, and the reason this was not a close call. |
 | **AppSignal** — turnkey APM | OpenTelemetry + `opentelemetry_ash` | `ash_appsignal` is more polished than `opentelemetry_ash` (0.1.x, thin). OTel keeps us vendor-neutral; expect to write more collector configuration. |

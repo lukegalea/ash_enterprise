@@ -1,7 +1,7 @@
 # The domain map
 
 This is the map of the platform's bounded contexts: which capability each owns, what language it
-speaks, and how it relates to the others. Regenerate it with `mix ash_enterprise.domain_map`
+speaks, and how it relates to the others. Regenerate it with `mix ash_agent.domain_map`
 (`--check` in CI); the editorial content — missions, terms, edges, package roles — lives in
 [`domain-map.json`](domain-map.json), edited there and never in the generated regions.
 
@@ -190,7 +190,7 @@ flowchart LR
 
 <!-- domain-map:context:platform:start -->
 
-Plane: **Platform** · Packages: `ash_platform`, `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md) (accepted), [ADR 87](adr/0087-the-platform-base-ships-as-a-package.md) (accepted, not built)
+Plane: **Platform** · Packages: `ash_platform`, `battery` · ADRs: [ADR 4](adr/0004-reactor-over-oban-pro.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 59](adr/0059-version-number-is-an-optimistic-lock.md) (accepted), [ADR 87](adr/0087-the-platform-base-ships-as-a-package.md) (accepted)
 
 The base resource and its inherited concerns; the cross-substrate battery proving the seams.
 
@@ -367,7 +367,7 @@ Crypto-shredding and retention: the right to be forgotten over an append-only le
 
 <!-- domain-map:context:standards:start -->
 
-Plane: **Platform** · Packages: `ash_agent_tools` · ADRs: [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built)
+Plane: **Platform** · Packages: `ash_agent_tools` · ADRs: [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted)
 
 The advisory standards review over this repository's own code; never fails a build.
 
@@ -752,7 +752,7 @@ Bulk export out: a tenant's data as CSV, under the same policies as every other 
 
 <!-- domain-map:context:system-one:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence`, `ash_provenance` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md) (accepted, not built), [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built), [ADR 40](adr/0040-record-dont-recompute.md) (accepted, not built), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) (accepted, not built), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted, not built), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md) (accepted, not built), [ADR 47](adr/0047-learning-produces-proposals.md) (accepted, not built), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md) (accepted), [ADR 53](adr/0053-subject-state-digest-third-axis.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.SystemOne` · Packages: `ash_judgments`, `ash_evidence`, `ash_provenance` · ADRs: [ADR 38](adr/0038-models-observe-declarations-decide.md) (accepted), [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted), [ADR 40](adr/0040-record-dont-recompute.md) (accepted), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted), [ADR 42](adr/0042-in-zone-inference-leaving-the-zone-is-a-disclosure.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 44](adr/0044-documents-are-addressed-atoms-evidence-is-an-assertion.md) (accepted), [ADR 45](adr/0045-system-one-in-tooling-is-advisory.md) (accepted), [ADR 46](adr/0046-the-declaration-is-the-output-contract.md) (accepted), [ADR 47](adr/0047-learning-produces-proposals.md) (accepted), [ADR 48](adr/0048-a-judgment-is-a-predicate-over-any-set.md) (accepted), [ADR 53](adr/0053-subject-state-digest-third-axis.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted)
 
 Declared questions, the append-only judgment ledger, banding, admitted facts, human verdicts; evidence adjudication as assertions.
 
@@ -837,7 +837,7 @@ The credentialing vertical slice composing evidence, judgment and process end to
 
 <!-- domain-map:context:licences:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Licences` · ADRs: [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted, not built)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Licences` · ADRs: [ADR 39](adr/0039-judgments-are-declared-questions.md) (accepted)
 
 Dependency licence adjudication; judgments declared on dependency resources.
 
@@ -944,7 +944,7 @@ Findings projected from the event log under immutable, content-hashed rule bundl
 
 <!-- domain-map:context:decisions:start -->
 
-Plane: **Deterministic authority** · Domain: `AshEnterprise.Decisions` · Packages: `ash_decisions`, `boxic_dmn`, `boxic_feel` · ADRs: [ADR 27](adr/0027-feel-is-the-expression-language.md) (accepted), [ADR 28](adr/0028-decisions-are-dmn.md) (accepted), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted, not built)
+Plane: **Deterministic authority** · Domain: `AshEnterprise.Decisions` · Packages: `ash_decisions`, `boxic_dmn`, `boxic_feel` · ADRs: [ADR 27](adr/0027-feel-is-the-expression-language.md) (accepted), [ADR 28](adr/0028-decisions-are-dmn.md) (accepted), [ADR 41](adr/0041-thresholds-are-dmn-earned-by-calibration.md) (accepted)
 
 DMN decisions as versioned resources over a native expression engine; band tables live here.
 
@@ -1432,7 +1432,7 @@ What needs someone, and what waits for a decision, read as them from the records
 
 <!-- domain-map:context:explore:start -->
 
-Plane: **Surfaces** · Domain: `AshEnterprise.Explore` · ADRs: [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted), [ADR 81](adr/0081-the-ontology-view-is-derived.md) (proposed)
+Plane: **Surfaces** · Domain: `AshEnterprise.Explore` · ADRs: [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted), [ADR 81](adr/0081-the-ontology-view-is-derived.md) (accepted)
 
 Finding records of any type a person may read, asking only about the fields they may see.
 
@@ -1618,39 +1618,40 @@ The documents surface: issuing real documents from the host's own data through t
 |---|---|---|---|
 | `ash_events` | fork | git @ 763d042f | [Audit](#audit) | Audit/event ledger with as-of capture/replay (ADR 0002). |
 | `ash_oban` | fork | git @ 1cadb5f1 | [Execution](#execution) | Triggers and scheduled actions on the resources. |
-| `ash_events_projections` | transitive | git @ 61dc02c1 | [Compliance](#compliance) | The projector engine behind compliance findings. |
+| `ash_events_projections` | transitive | git @ 6035fee2 | [Compliance](#compliance) | The projector engine behind compliance findings. |
 | `ash_strangler` | first-party | git @ 636bd27d | [Legacy estate](#legacy), [Change ledger](#ledger) | Strangler-fig mappings, ledger, drain. |
-| `ash_operations` | first-party | git @ 11e18d70 | [Integration](#integration) | Declared provider operations + webhook ingress. |
-| `ash_operations_github` | first-party | git @ 8f9430ac | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
-| `ash_discrete_business_events` | first-party | git @ e753b562 | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
-| `ash_platform` | first-party | git @ eb197b7d | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
-| `ash_mdm` | first-party | git @ 2a92e6ab | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
-| `ash_open_lineage` | first-party | git @ d96ea73e | [Lineage](#lineage) | Run events from action notifications. |
-| `ash_judgments` | first-party | git @ 295b4fee | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
+| `ash_operations` | first-party | git @ eb173c57 | [Integration](#integration) | Declared provider operations + webhook ingress. |
+| `ash_operations_github` | first-party | git @ 5c449187 | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
+| `ash_discrete_business_events` | first-party | git @ ed45499f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
+| `ash_platform` | first-party | git @ 1fc9f31f | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
+| `ash_mdm` | first-party | git @ eea1c686 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
+| `ash_open_lineage` | first-party | git @ 94b97127 | [Lineage](#lineage) | Run events from action notifications. |
+| `ash_judgments` | first-party | git @ 1f249b1b | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
-| `ash_provenance` | first-party | git @ 0de973b3 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
-| `ash_rules` | first-party | git @ d9b16483 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
+| `ash_provenance` | first-party | git @ 451c68a5 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
+| `ash_rules` | first-party | git @ c34b1d54 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
 | `ash_compliance` | first-party | git @ b8a19e9f | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
-| `ash_decisions` | first-party | git @ 60a3c0d1 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
+| `ash_decisions` | first-party | git @ 0d71b7d3 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ d99d57a8 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
-| `ash_planning` | first-party | git @ 1238dfce | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
+| `ash_bpmn` | first-party | git @ c66e99a6 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_planning` | first-party | git @ f8d8ce8d | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ 4c079592 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
-| `ash_acp` | first-party | git @ d9aea393 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
+| `ash_acp` | first-party | git @ 2de984a8 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ 7d5e13d6 | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ dd0797aa | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
-| `ash_events_chain` | first-party | git @ 918877e3 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
-| `ash_greenmask` | first-party | git @ 7638a227 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
-| `ash_signatures` | first-party | git @ 5b36977f | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
-| `ash_versions` | first-party | git @ 15342776 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
+| `ash_events_chain` | first-party | git @ 00d33755 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
+| `ash_greenmask` | first-party | git @ ae9f9c64 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
+| `ash_signatures` | first-party | git @ c5828c36 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
+| `ash_versions` | first-party | git @ 19f6d963 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
+| `ash_browser_tests` | first-party | git @ 3b438ccc | [Surfaces](#surfaces) | The browser tier: a real-browser test per declared surface, and the runner that walks the journeys. |
 | `ash_journeys` | first-party | git @ 4a82769e | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
 | `ash_acceptance` | first-party | git @ 723f7fbe | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
-| `scoped_env` | first-party | git @ 3c827704 |  | Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests). |
-| `ash_induction` | first-party | git @ badf5ce2 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
+| `scoped_env` | first-party | git @ b3428637 |  | Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests). |
+| `ash_induction` | first-party | git @ d4f570a9 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
 
 <!-- domain-map:substrates:end -->
 
@@ -1802,14 +1803,14 @@ table the day one does.
 ## Staying current
 
 The map is generated, not maintained by hand. `docs/domain-map.json` is the editorial source; every
-region between the `domain-map:*` markers above is rewritten by `mix ash_enterprise.domain_map`
+region between the `domain-map:*` markers above is rewritten by `mix ash_agent.domain_map`
 from that file plus what the registered domains declare about themselves — resources, relationships
 and counts, introspected at compile time. CI runs `--check` and fails when any region is stale,
 next to the roadmap check, for the same reason: a derived artifact that can drift from its source
 will.
 
 Two completeness rules are enforced, in the generator and in
-`test/mix/tasks/ash_enterprise_domain_map_test.exs`: every registered domain must have a context
+the `domain-map` step in `scripts/pre-ci`: every registered domain must have a context
 here, and every first-party lock entry must be claimed by a substrate or a context. A context added
 to the JSON without its section fails the same way. `/clarity` — a dev-only companion — is the
 interactive deep-dive over the same declarations when a table row is not enough.

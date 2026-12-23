@@ -2,7 +2,7 @@ This is a web application written using the Phoenix web framework.
 
 ## Agent Tooling Mandate (opinionated)
 
-This repo ships read-only Ash introspection tooling (`ash_agent_tools`, dev-only dep).
+This repo ships read-only Ash introspection tooling (`ash_agent_tools`).
 **Every agent session — you, reading this — must consult it BEFORE grepping source.**
 
 - Before a change whose governing decision you don't know: find its context in
@@ -1816,9 +1816,8 @@ _An Ash extension that generates A2UI (Agent to UI) 1.0 payloads from Ash resour
 <!-- ash_a2ui:zero-jank-end -->
 <!-- ash_bpmn-start -->
 ## ash_bpmn usage
-_BPMN-designed, Ash-executed business processes: an embedded bpmn-js designer, a
-compiler from BPMN XML to an immutable graph snapshot, and a durable token
-interpreter over Postgres and Oban._
+_Approvals and business processes for Ash: draw the process in BPMN, publish it as an
+immutable version, and let a durable engine run it over Postgres and Oban._
 
 [ash_bpmn usage rules](deps/ash_bpmn/usage-rules.md)
 <!-- ash_bpmn-end -->
@@ -1855,10 +1854,8 @@ _The extension for tracking changes to your resources via a centralized event lo
 <!-- ash_events-end -->
 <!-- ash_events_chain-start -->
 ## ash_events_chain usage
-_A tamper-evident hash chain for an AshEvents event log: chain and immutability
-triggers from one SQL source, a verifier that reads the hot table and its
-archive as one chain, and a verified hot-to-archive retention move with a run
-ledger._
+_Detect edits to an AshEvents log in Postgres: a hash chain on every event, a verifier, and retention
+that moves old events to an archive without breaking the chain._
 
 [ash_events_chain usage rules](deps/ash_events_chain/usage-rules.md)
 <!-- ash_events_chain-end -->
@@ -2781,22 +2778,19 @@ _Declare a provider's HTTP operations on an Ash resource: one generic action per
 <!-- ash_operations-end -->
 <!-- ash_greenmask-start -->
 ## ash_greenmask usage
-_Pseudoanonymization config generated from Ash resource declarations — the greenmask YAML is derived, never hand-maintained._
+_Generate a greenmask config from your Ash resources, so a copy of production data is transformed by rules written beside each attribute._
 
 [ash_greenmask usage rules](deps/ash_greenmask/usage-rules.md)
 <!-- ash_greenmask-end -->
 <!-- ash_open_lineage-start -->
 ## ash_open_lineage usage
-_Emits OpenLineage spec 2-0-2 RunEvents from Ash: a Spark extension +
-Ash.Notifier that emits a COMPLETE event for each successful create, update or destroy,
-and a small public API for non-Ash jobs. Facets carry structural names only — never actor, tenant or
-data values._
+_Send OpenLineage 2-0-2 run events from Ash create, update and destroy actions and from other jobs. Events from resource actions name jobs, resources and tables, never actors, tenants or data values._
 
 [ash_open_lineage usage rules](deps/ash_open_lineage/usage-rules.md)
 <!-- ash_open_lineage-end -->
 <!-- ash_acp-start -->
 ## ash_acp usage
-_Agent Client Protocol (ACP) server wire adapter for Ash. JSON-RPC 2.0 over ndjson stdio or HTTP — sessions, streamed updates and permission requests mapped onto host-declared behaviours. Transport and mapping only: no business logic and no second authorization model._
+_Serve an Ash application to Agent Client Protocol clients over stdio or HTTP. Your modules hold sessions and approvals, and Ash policies decide every action._
 
 [ash_acp usage rules](deps/ash_acp/usage-rules.md)
 <!-- ash_acp-end -->
@@ -2826,10 +2820,8 @@ resource, data layer, tenancy, policies and triggers._
 <!-- ash_agent:triggers-end -->
 <!-- ash_signatures-start -->
 ## ash_signatures usage
-_Signature requests for Ash Framework hosts: Spark fragments for a request over hashed
-document versions, its signers, their events and one completion record, with providers
-behind one asynchronous behaviour. The host supplies the base resource, data layer,
-relationships, tenancy, policies and every decision._
+_Signature requests for Ash: ask people to sign or acknowledge exact document versions,
+in order, and keep an append-only record of who signed what._
 
 [ash_signatures usage rules](deps/ash_signatures/usage-rules.md)
 <!-- ash_signatures-end -->
@@ -2844,10 +2836,8 @@ truth._
 <!-- ash_compliance-end -->
 <!-- ash_discrete_business_events-start -->
 ## ash_discrete_business_events usage
-_The canonical discrete business-event ledger for Ash: SourceRecord raw
-landing with temporal version history, a dedicated chained event ledger
-with commit-order sequences, and mappings-as-data — the land → map →
-ledger boundary external SaaS history enters the platform through._
+_Keep the history of records from other systems, map them with versioned rules, and record them as events in an
+append-only, hash-chained ledger on Ash and Postgres._
 
 [ash_discrete_business_events usage rules](deps/ash_discrete_business_events/usage-rules.md)
 <!-- ash_discrete_business_events-end -->
@@ -2862,48 +2852,35 @@ the host, and the run row is the seam where it plugs in._
 <!-- ash_evidence-end -->
 <!-- ash_judgments-start -->
 ## ash_judgments usage
-_The System One judgment substrate for Ash: declared, typed, calibrated
-questions over any subject resource, a provenance-carrying judgment ledger,
-and the bridges that turn recorded judgments into DMN inputs, rule facts and
-process signals. Transport is upstream `ash_ai` evaluate over ReqLLM — this
-package ships no HTTP client or provider._
+_Ask a model a declared, typed question, record the answer with its provenance, and let
+a decision table or a person decide what it counts for._
 
 [ash_judgments usage rules](deps/ash_judgments/usage-rules.md)
 <!-- ash_judgments-end -->
 <!-- ash_mdm-start -->
 ## ash_mdm usage
-_Master data management machinery for Ash: versioned schema mappings as
-data, deterministic entity resolution with rules-as-data, survivorship
-and non-destructive merge over golden records. Resource macros in the
-ash_discrete_business_events style — the host instantiates them on its
-own platform base and keeps its own policies._
+_Master data management on Ash: map customer data onto golden records, match and merge duplicates with rules kept
+as data, and improve the rules from what people decide._
 
 [ash_mdm usage rules](deps/ash_mdm/usage-rules.md)
 <!-- ash_mdm-end -->
 <!-- ash_platform-start -->
 ## ash_platform usage
-_The platform base resource and its grant model for Ash: ownership, provenance,
-lifecycle, tenancy, audit and soft delete inherited by every resource, and an
-additive union of grants whose checks never query. The package ships the base
-builder, the checks and the actor context machinery; the host declares its base,
-its context and its concrete resources._
+_Give every Ash resource in your app ownership, tenancy, audit, soft delete and
+authorization from one base. Access is the sum of role grants, and policy checks never query._
 
 [ash_platform usage rules](deps/ash_platform/usage-rules.md)
 <!-- ash_platform-end -->
 <!-- ash_provenance-start -->
 ## ash_provenance usage
-_Plain-data contract for explaining where a value came from: addresses, PROV-DM steps, typed gaps and a PROV-O JSON-LD export._
+_Describe where a value came from as plain data: the steps that produced it, the gaps where the answer stops, and a PROV-O JSON-LD export._
 
 [ash_provenance usage rules](deps/ash_provenance/usage-rules.md)
 <!-- ash_provenance-end -->
 <!-- ash_rules-start -->
 ## ash_rules usage
-_Predicates over sets (ADR 0048): a Spark DSL compiling declared questions to a
-serializable, content-hashed rule IR, evaluated per subject (directly or
-through an optional Rete engine) and over a set (compiled to Ash queries over
-facts: in / out / unknown, which also backs standing queries) — one
-vocabulary, proven-equivalent evaluators, and an outcome lattice where
-missing data is never a pass._
+_Rules as data for Ash: declare predicates once, then ask them of one record or of a
+whole set. Missing data is always unknown, never a pass._
 
 [ash_rules usage rules](deps/ash_rules/usage-rules.md)
 <!-- ash_rules-end -->
@@ -2927,7 +2904,7 @@ _The ontology overlay: a generated, byte-stable description of one build's Ash r
 <!-- ash_ontology-end -->
 <!-- ash_versions-start -->
 ## ash_versions usage
-_Versions of Ash records: a registry of versioned artifacts with semantic diffs, and every version of a temporal record through as-of reads._
+_List, compare and check the versions of your Ash records as the person viewing them, including every past version of a temporal record._
 
 [ash_versions usage rules](deps/ash_versions/usage-rules.md)
 <!-- ash_versions-end -->
@@ -2939,7 +2916,7 @@ _Generic tooling for building DSLs_
 <!-- spark-end -->
 <!-- ash_induction-start -->
 ## ash_induction usage
-_ash_induction_
+_Searches for candidate rules or tables that fit recorded cases, for a person to review. Seeded and budgeted, with no runtime dependencies._
 
 [ash_induction usage rules](deps/ash_induction/usage-rules.md)
 <!-- ash_induction-end -->

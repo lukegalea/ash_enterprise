@@ -5,24 +5,37 @@ ERP, workflow management, line-of-business systems — with an opinionated answe
 for every cross-cutting concern, and a repeatable process for growing the domain
 model over time.
 
-**The argument is in [`docs/manifesto/`](docs/manifesto/00-index.md). The code is
-the evidence.** Several things here look unusual on purpose; the reasoning is
-written down.
-
-**The capstone is published:** a vet-clinic demo carved from this tree, showing
-agents reading an Ash codebase instead of grepping it —
-[`lukegalea/clinic-demo`](https://github.com/lukegalea/clinic-demo), with its
-story and evidence index in [`docs/capstone/storyline.md`](docs/capstone/storyline.md).
+**Start with [the domain map](docs/DOMAIN-MAP.md).** It shows the bounded contexts, what each one is for, the words it
+uses, and which `ash_*` package carries it. The argument is in [the manifesto](docs/manifesto/00-index.md), and this
+code is the evidence for it. Several things here look unusual on purpose; the reasoning is written down.
 
 ## The thesis
 
 > The cross-cutting concerns of enterprise software are declarable. Declare them
 > once, derive them everywhere, and what is left over is the actual business.
 
-Enterprise software is not hard because any one feature is hard. It is hard
-because ownership, hierarchical access control, audit, versioning, multitenancy,
-lifecycle and integration surfaces cross-cut *every* entity. Written per feature,
-they decay. Declared once, they cannot.
+Ownership, access control, audit, versioning, tenancy and integration cut across *every* entity. Written per feature,
+they decay. Declared once, they arrive by inheritance.
+
+Six ideas follow from that. Each has one page that argues it:
+
+| Idea | In one sentence | Argued in |
+|---|---|---|
+| Model the domain first | Name the things and their rules in the business's own words, and derive the screens, the APIs and the tools from that. | [Thesis 1](docs/manifesto/01-model-your-domain.md) |
+| One source of truth | Every fact has one owner; everything else is generated from it, or checked against it in CI. | [Thesis 1, One fact, one owner](docs/manifesto/01-model-your-domain.md#one-fact-one-owner) |
+| Zero, one, many | Solve a problem once where you stand; the second time it appears, move the answer to where both can use it. | [ADR 0070](docs/adr/0070-upstream-first-placement.md) |
+| A spectrum from model to rule | A model observes, a declaration decides, and a person settles what is uncertain. | [Thesis 8, The spectrum](docs/manifesto/08-models-observe-declarations-decide.md#the-spectrum) |
+| Shift left | When a model or a person keeps giving the same answer, turn that answer into a rule, a table or a constraint. | [Thesis 8, Learning is a proposal](docs/manifesto/08-models-observe-declarations-decide.md#learning-is-a-proposal) |
+| Automation or mission | If you can draw the path, declare a process; if you can only state the goal, give an agent a contract and check the result. | [Thesis 9](docs/manifesto/09-automation-and-missions.md) |
+
+### If you already have a system
+
+Nothing here asks for a rewrite. An old database can be read through compatibility views and moved one table at a time
+([`ash_strangler`](https://github.com/lukegalea/ash_strangler)). A provider's API becomes declared operations. People
+approve, and agents work, through the same actions and the same grants, whichever side the data lives on
+([thesis 9](docs/manifesto/09-automation-and-missions.md#starting-inside-an-enterprise-that-already-has-software)). Each package
+has its own README saying what it does, what it works with and what it does not do; [the domain
+map](docs/DOMAIN-MAP.md#substrate-packages) lists them.
 
 ## Every enterprise application answers the same questions
 
@@ -354,6 +367,11 @@ below was hand-written.
 
 ![The GraphQL playground with the schema explorer open](docs/screenshots/graphql-playground.png)
 
+### Journeys
+
+A journey is a task a person does, declared once and walked in a real browser by CI. The guides below are written from
+the run that passed, pictures included: [in English](docs/journeys/en), [in French](docs/journeys/fr).
+
 ## What is here
 
 **A platform layer.** `AshEnterprise.Platform.Resource` is the base resource
@@ -491,7 +509,8 @@ The reasoning, the sequencing and what stays deliberately open is [`docs/ROADMAP
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Where the gaps go, in what order, and what each choice beat |
 | [`docs/DOMAIN-MAP.md`](docs/DOMAIN-MAP.md) | **The domain map** — bounded contexts, capability planes, and the edges between them, generated from `docs/domain-map.json` |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | **Start here in a new session** — current state, and findings that cost time to discover |
-| [`docs/manifesto/`](docs/manifesto/00-index.md) | The eight theses, including [what we do not have](docs/manifesto/07-what-we-do-not-have.md) |
+| [`docs/journeys/`](docs/journeys/en) | How-to guides, each written from a passing browser run |
+| [`docs/manifesto/`](docs/manifesto/00-index.md) | The nine theses, including [what we do not have](docs/manifesto/07-what-we-do-not-have.md) |
 | [`docs/adr/`](docs/adr/README.md) | Decision records, with the reversal path for each |
 | [`docs/BLEEDING-EDGE.md`](docs/BLEEDING-EDGE.md) | **Forks and unreleased packages** — what is not a Hex release, and the path back for each |
 | [`docs/plans/`](docs/plans/) | Specifications: strangler-fig migrations, process modelling, API versioning |
@@ -501,16 +520,14 @@ The reasoning, the sequencing and what stays deliberately open is [`docs/ROADMAP
 
 ## Honest limits
 
-Read [thesis 7](docs/manifesto/07-what-we-do-not-have.md) before committing to
-this stack. The ⚪ rows above are the short version: no WebAuthn or SAML, no
-column-level security actually declared, no retention or erasure story for an
-append-only audit log inherited by every resource, no content i18n, and no
-Dialyzer certainty against Spark-generated code. Each is named rather than
-glossed, and the last two paragraphs of thesis 7 explain why naming them is the
-only commitment worth making about gaps.
+The 🟡, 🔵 and ⚪ rows above are the limits, and they are generated from one file, so they are not repeated here. Read
+[thesis 7](docs/manifesto/07-what-we-do-not-have.md) before committing to this stack: it is the long version, including
+what was decided against. Three things to know first:
 
-**Thesis 4 currently claims field policies that `lib/` does not
-contain.** The claim is being corrected rather than quietly implemented.
+- Most of the `ash_*` packages are early and are git dependencies, not Hex releases.
+  [BLEEDING-EDGE.md](docs/BLEEDING-EDGE.md) lists each one with its way back.
+- Dialyzer runs in CI but does not block a merge, because it cannot fully check code that Spark generates.
+- This is a template and a proof, not a product. The journeys, demo data and screens show what the declarations can do.
 
 ## Licence
 

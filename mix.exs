@@ -399,7 +399,7 @@ defmodule AshEnterprise.MixProject do
       # bump.
       {:ash_operations,
        github: "lukegalea/ash_operations",
-       ref: "11e18d701e64cb4c91fa0f51625ffbadad4dba52",
+       ref: "eb173c5781bec1e5a4bfb206db542d521ae275b1",
        override: true},
       # GitHub's declared operations pack: the REST API's OpenAPI document vendored and
       # pinned by sha-256, the provider's transport and the `AshOperationsGithub.Api`
@@ -407,13 +407,13 @@ defmodule AshEnterprise.MixProject do
       # Hex, then bump.
       {:ash_operations_github,
        github: "lukegalea/ash_operations_github",
-       ref: "8f9430ac12f485c0b7ede6ca543da7a6ff007adf",
+       ref: "5c4491870bdd21a412d8a25dcbcd0eaaec8cd73d",
        override: true},
       # The version pages' framework (`AshEnterprise.Artifacts` is the host's registry over
       # `AshVersions.Registry`) and temporal history through as-of reads. mix.lock pins the SHA.
       {:ash_versions,
        github: "lukegalea/ash_versions",
-       ref: "1534277676619c684de31675c28afbf4e7d5fa6f",
+       ref: "19f6d963e133bf066fd5a8f842e8774b61664f2e",
        override: true},
       # ADR 0032: the greenmask config is generated from the `greenmask` blocks
       # the platform base enables on every resource. Metadata only, no runtime;
@@ -438,7 +438,7 @@ defmodule AshEnterprise.MixProject do
       # (additive releases only — BIZEV's run_id/3 API is unchanged).
       {:ash_open_lineage,
        github: "lukegalea/ash_open_lineage",
-       ref: "d96ea73e7114d330a0744bde2c6b01c657c123e0",
+       ref: "94b9712722b68718a445c234915894c13ca0e30c",
        override: true},
       # ADR 0051: the business-event ledger (BIZEV). Its `:ledger` resource
       # macro is instantiated on the platform base as
@@ -598,13 +598,15 @@ defmodule AshEnterprise.MixProject do
       # Configuration reads a test can override for its own process tree, so a
       # test that switches a setting can run async (`ScopedEnv.get_env/3` in lib,
       # `ScopedEnv.Test.put_env/3` in the test). Pinned by tag until a Hex release.
-      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.1.0"},
+      # `override: true`: the ash_* commits locked here still declare an older tag; v0.2.0 and
+      # v0.3.0 only add and widen the guard modules (ScopedEnv.Guard.Case). Drop it when their
+      # pins reach a main that declares v0.3.0.
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.3.1", override: true},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
-      # the endpoint, with each test asserting the trace it produced. The
-      # sibling package, by path as the telemetry one is — this repository is
-      # its home, and a path dependency is the one arrangement where the
-      # package and its first host cannot drift apart.
-      {:ash_browser_tests, path: "ash_browser_tests", only: :test},
+      # the endpoint, with each test asserting the trace it produced.
+      # The package has one home, its own repository: change it there and bump the pin
+      # here. A copy lived in this tree until 2026-12-23 and the two drifted apart.
+      {:ash_browser_tests, github: "lukegalea/ash_browser_tests", only: :test},
 
       # --- Static analysis -----------------------------------------------------
       # Dialyzer runs NON-BLOCKING in CI: there is no official guidance for

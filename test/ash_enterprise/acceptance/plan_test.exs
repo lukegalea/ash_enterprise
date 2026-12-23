@@ -10,8 +10,9 @@ defmodule AshEnterprise.Acceptance.PlanTest do
   journeys, so the criteria are unreachable without the acceptance one.
   """
 
-  # Swaps `config :ash_journeys, journeys:` for the task's run.
-  use ExUnit.Case, async: false
+  # The task's journeys and its Mix shell are this test's own (`ScopedEnv.Test`,
+  # `ScopedEnv.MixShell`).
+  use ExUnit.Case, async: true
 
   alias AshAcceptance.Plan
   alias AshEnterprise.Journeys.{Offboarding, OffboardingAcceptance, Teams}
@@ -30,13 +31,13 @@ defmodule AshEnterprise.Acceptance.PlanTest do
   defp entry(report, id), do: Enum.find(report["criteria"], &(&1["id"] == id))
 
   defp with_journeys(modules, fun) do
-    before = Application.fetch_env!(:ash_journeys, :journeys)
-    Application.put_env(:ash_journeys, :journeys, modules)
+    before = ScopedEnv.get_env(:ash_journeys, :journeys)
+    ScopedEnv.Test.put_env(:ash_journeys, :journeys, modules)
 
     try do
       fun.()
     after
-      Application.put_env(:ash_journeys, :journeys, before)
+      ScopedEnv.Test.put_env(:ash_journeys, :journeys, before)
     end
   end
 
@@ -84,15 +85,10 @@ defmodule AshEnterprise.Acceptance.PlanTest do
   end
 
   test "the plan check passes on the configured journeys" do
-    Mix.shell(Mix.Shell.Process)
-
-    try do
-      plan_check()
-      assert_received {:mix_shell, :info, [summary]}
-      assert summary =~ "8 reachable, 0 partial, 0 unreachable"
-    after
-      Mix.shell(Mix.Shell.IO)
-    end
+    ScopedEnv.MixShell.capture()
+    plan_check()
+    assert_received {:mix_shell, :info, [summary]}
+    assert summary =~ "8 reachable, 0 partial, 0 unreachable"
   end
 
   test "with the deactivate step deleted, the criterion that needs it is unreachable and the check fails" do
@@ -112,17 +108,13 @@ defmodule AshEnterprise.Acceptance.PlanTest do
              "OFF-1/AC-1"
            ]
 
-    Mix.shell(Mix.Shell.Process)
+    ScopedEnv.MixShell.capture()
 
-    try do
-      with_journeys([Offboarding, Teams, JourneyWithoutDeactivate], fn ->
-        error = assert_raise Mix.Error, &plan_check/0
-        assert error.message =~ "OFF-1/AC-1 (unreachable)"
-        refute error.message =~ "OFF-1/AC-2"
-      end)
-    after
-      Mix.shell(Mix.Shell.IO)
-    end
+    with_journeys([Offboarding, Teams, JourneyWithoutDeactivate], fn ->
+      error = assert_raise Mix.Error, &plan_check/0
+      assert error.message =~ "OFF-1/AC-1 (unreachable)"
+      refute error.message =~ "OFF-1/AC-2"
+    end)
   end
 
   test "the documentation journeys alone evidence no criterion: their purpose is docs only" do
@@ -134,14 +126,10 @@ defmodule AshEnterprise.Acceptance.PlanTest do
       assert %{"status" => "unreachable", "missing" => [%{"dimension" => "purpose"}]} = entry
     end
 
-    with_journeys([Offboarding, Teams], fn ->
-      Mix.shell(Mix.Shell.Process)
+    ScopedEnv.MixShell.capture()
 
-      try do
-        assert_raise Mix.Error, ~r/8 criteria/, &plan_check/0
-      after
-        Mix.shell(Mix.Shell.IO)
-      end
+    with_journeys([Offboarding, Teams], fn ->
+      assert_raise Mix.Error, ~r/8 criteria/, &plan_check/0
     end)
   end
 

@@ -1,8 +1,8 @@
 # ADR 0086 — A journey is one declaration, and every projection shows only what a passing run of it recorded
 
 - **Status:** accepted (2026-11-26; proposed 2026-11-21), built in part: the declaration, the runner, lock and
-  approve, the docs pages and the in-app guide exist; the evidence sinks, the agent tools and the Cucumber Messages
-  export do not
+  approve, the docs pages, the in-app guide and the evidence and figure sinks exist; the agent tools and the Cucumber
+  Messages export do not
 - **Date:** 2026-11-21
 - **Related:** [ADR 0020](0020-tamper-evident-audit-log.md) (the tamper-evident audit log),
   [ADR 0021](0021-control-mapping-is-generated.md) (a control may claim only what the ledger proves),
