@@ -1432,7 +1432,7 @@ What needs someone, and what waits for a decision, read as them from the records
 
 <!-- domain-map:context:explore:start -->
 
-Plane: **Surfaces** · Domain: `AshEnterprise.Explore` · ADRs: [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted), [ADR 81](adr/0081-the-ontology-view-is-derived.md) (proposed)
+Plane: **Surfaces** · Domain: `AshEnterprise.Explore` · ADRs: [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted), [ADR 81](adr/0081-the-ontology-view-is-derived.md) (accepted)
 
 Finding records of any type a person may read, asking only about the fields they may see.
 
