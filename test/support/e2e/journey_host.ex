@@ -11,6 +11,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       the labels the reader sees.
     * `:as_of` is the page header's "As of" time, the one request-time label on a
       surface page. It cannot be pinned by a seed, so a figure masks it.
+    * `:attention_read` is the time the context bar's attention badge was read.
     * `:yes_no` is the teams table's default column, which the catalog writes in
       English in every locale (see `mask/1`).
     * What the pseudo-locale run does not count as untranslated: the product's
@@ -52,6 +53,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   alias AshEnterpriseWeb.E2E.Login
 
   @impl true
+  def path(:mission, %{mission: mission}), do: "#{Surfaces.path(:missions)}/#{mission.id}"
   def path(surface, _bindings), do: Surfaces.path(surface)
 
   @impl true
@@ -62,6 +64,9 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
   @impl true
   def mask(:as_of), do: ~s([id$="-as-of"])
+
+  # When the context bar's attention badge was read: a request-time label, like `:as_of`.
+  def mask(:attention_read), do: ~s(#context-attention > dd > span:last-child)
 
   # GAP: server-translated boolean labels in the admin catalog (lukegalea/ash_a2ui#160).
   # The catalog formats a boolean cell as "Yes" or "No" in every locale
@@ -112,6 +117,23 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
     fields
     |> Enum.flat_map(&pair_value(candidate, &1))
+  end
+
+  # A mission shows when a person approved it and when its newest run started, as the
+  # surface formats them.
+  defp record_data({_binding, %AshEnterprise.Execution.Mission{} = mission}) do
+    mission = Ash.reload!(mission, authorize?: false)
+
+    runs =
+      AshEnterprise.Execution.list_agent_runs!(
+        authorize?: false,
+        tenant: mission.organization_id,
+        query: [filter: [mission_id: mission.id]]
+      )
+
+    for at <- [mission.approved_at | Enum.map(runs, & &1.created_on)],
+        at != nil,
+        do: Calendar.strftime(at, "%b %-d, %Y, %H:%M")
   end
 
   defp record_data(_other), do: []
