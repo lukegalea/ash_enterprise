@@ -2000,6 +2000,15 @@
       "role": "Deterministic PDF documents from Ash data (early; the API may change)."
     },
     {
+      "package": "ash_browser_tests",
+      "repo": "lukegalea/ash_browser_tests",
+      "kind": "first-party",
+      "context": [
+        "surfaces"
+      ],
+      "role": "The browser tier: a real-browser test per declared surface, and the runner that walks the journeys."
+    },
+    {
       "package": "ash_journeys",
       "repo": "lukegalea/ash_journeys",
       "kind": "first-party",
