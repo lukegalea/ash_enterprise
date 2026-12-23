@@ -601,7 +601,7 @@ defmodule AshEnterprise.MixProject do
       # `override: true`: the ash_* commits locked here still declare an older tag; v0.2.0 and
       # v0.3.0 only add and widen the guard modules (ScopedEnv.Guard.Case). Drop it when their
       # pins reach a main that declares v0.3.0.
-      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.3.0", override: true},
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.3.1", override: true},
       # The browser tier (`mix test.browser`, test/e2e): real Chromium against
       # the endpoint, with each test asserting the trace it produced.
       # The package has one home, its own repository: change it there and bump the pin
