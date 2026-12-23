@@ -118,9 +118,15 @@ defmodule AshEnterprise.SurfacesTest do
       assert ~w(today compose calendar inbox slack people todo done approvals approve reject accounts
                 sync erasure lineage) ++
                [
+                 "guide acknowledge_a_policy",
+                 "guide approve_a_waiting_task",
+                 "guide check_an_agents_mission",
                  "guide create_and_rename_a_team",
                  "guide decide_a_match_candidate",
-                 "guide revoke_a_leavers_access"
+                 "guide read_an_uncertain_judgment",
+                 "guide revoke_a_leavers_access",
+                 "guide see_why_a_control_is_breached",
+                 "guide work_with_the_old_systems_people"
                ] ++
                ~w(open help) ==
                names
