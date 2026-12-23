@@ -61,6 +61,7 @@ defmodule AshEnterprise.Journeys.World do
   # The records a journey may bind besides people, each seeded by a module of its own
   # (`AshEnterprise.Journeys.World.Record`), one line per kind.
   @records %{
+    decision: AshEnterprise.Journeys.World.Decision,
     match_candidate: AshEnterprise.Journeys.World.MatchCandidate
   }
 
