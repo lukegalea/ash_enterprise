@@ -1307,12 +1307,6 @@ jobs:
     # - Telemetry: telemetry/ is a package with its own mix project and lock,
     #   consumed by the application by path and published through a sparse git
     #   dep. Its suite needs no platform and the main job never runs it.
-    # - Browser tests: ash_browser_tests/ is a test-only package with its own
-    #   mix project and lock, consumed through a sparse git dep or by path. Its
-    #   suite drives a real Chromium against a tiny fixture application, so
-    #   nothing else in this workflow exercises it. The browser comes from the
-    #   runner image (locally it comes from devenv), never from Playwright's own
-    #   download.
     # - Battery: battery/ is a mix project of its own (README there): the flows
     #   that span two or more substrates, run against its own reference
     #   instantiation and its own database. The suite never compiles it, so
@@ -1326,7 +1320,7 @@ jobs:
     #   requests) the scan says so and passes; the build still runs.
     #
     # The packages and the battery share one database server; each uses a
-    # database of its own (ash_enterprise_telemetry_test, ash_browser_tests_test,
+    # database of its own (ash_enterprise_telemetry_test,
     # platform_battery_test).
 
     # pgvector on pg18, for the reasons given on the main job's service: the
@@ -1373,7 +1367,6 @@ jobs:
           cache: npm
           cache-dependency-path: |
             site/package-lock.json
-            ash_browser_tests/test/playwright/package-lock.json
 
       # ---- Cold clone ------------------------------------------------------
 
@@ -1442,92 +1435,8 @@ jobs:
       # its CI covers format/compile/test there.
 
       # ---- Browser tests package ---------------------------------------------
-
-      - name: "Browser tests: restore dependency and build cache"
-        if: ${{ !cancelled() }}
-        uses: actions/cache@v6
-        with:
-          path: |
-            ash_browser_tests/deps
-            ash_browser_tests/_build
-            ash_browser_tests/test/playwright/node_modules
-          key: ${{ runner.os }}-browser-tests-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('ash_browser_tests/mix.lock', 'ash_browser_tests/test/playwright/package-lock.json') }}
-          restore-keys: ${{ runner.os }}-browser-tests-${{ steps.beam.outputs.elixir-version }}-
-
-      - name: "Browser tests: fetch dependencies"
-        id: browser-tests-deps
-        if: ${{ !cancelled() }}
-        working-directory: ash_browser_tests
-        run: mix deps.get
-
-      # Its lock is its own, so the main job's check does not read it.
-      # A warning on a pull request, unless it brings the flagged version in;
-      # a failure on a push.
-      - name: "Browser tests: retired and insecure Hex packages"
-        if: ${{ !cancelled() && steps.browser-tests-deps.outcome == 'success' }}
-        uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
-        with:
-          working-directory: ash_browser_tests
-          comment: "false"
-
-      # Dependencies first, so a dependency's warning never fails the gate below.
-      - name: "Browser tests: compile dependencies"
-        id: browser-tests-setup
-        if: ${{ !cancelled() && steps.browser-tests-deps.outcome == 'success' }}
-        working-directory: ash_browser_tests
-        run: mix deps.compile
-
-      - name: "Browser tests: check formatting"
-        if: ${{ !cancelled() && steps.browser-tests-setup.outcome == 'success' }}
-        working-directory: ash_browser_tests
-        run: mix format --check-formatted
-
-      - name: "Browser tests: compile with warnings as errors"
-        if: ${{ !cancelled() && steps.browser-tests-setup.outcome == 'success' }}
-        working-directory: ash_browser_tests
-        run: mix compile --warnings-as-errors
-
-      - name: "Browser tests: install the Playwright driver"
-        id: browser-tests-driver
-        if: ${{ !cancelled() && steps.browser-tests-setup.outcome == 'success' }}
-        working-directory: ash_browser_tests
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-        run: npm ci --prefix test/playwright
-
-      - name: "Browser tests: locate Chromium"
-        id: browser-tests-chromium
-        if: ${{ !cancelled() && steps.browser-tests-driver.outcome == 'success' }}
-        run: echo "E2E_CHROMIUM=$(command -v chromium || command -v chromium-browser || command -v google-chrome)" >> "$GITHUB_ENV"
-
-      - name: "Browser tests: test"
-        id: browser-tests-test
-        if: ${{ !cancelled() && steps.browser-tests-chromium.outcome == 'success' }}
-        working-directory: ash_browser_tests
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-        run: mix test
-
-      # The anchor-manifest tool is plain Node with three small dependencies: no
-      # Elixir, no browser, so it runs on its own and takes a few seconds.
-      - name: "Browser tests: anchor-manifest tool install"
-        id: anchor-manifest-deps
-        if: ${{ !cancelled() }}
-        working-directory: ash_browser_tests/tools/anchor-manifest
-        run: npm ci --ignore-scripts
-
-      - name: "Browser tests: anchor-manifest tool tests"
-        if: ${{ !cancelled() && steps.anchor-manifest-deps.outcome == 'success' }}
-        working-directory: ash_browser_tests/tools/anchor-manifest
-        run: npm test
-
-      - name: "Browser tests: upload screenshots from a failure"
-        if: ${{ !cancelled() && steps.browser-tests-test.outcome == 'failure' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: browser-tests-screenshots
-          path: ash_browser_tests/screenshots/
-          retention-days: 7
+      # ash_browser_tests has its own repository (lukegalea/ash_browser_tests); its CI
+      # runs its suite, trace assertions included. The browser tier here uses it.
 
       # ---- Cross-substrate integration battery -------------------------------
 
