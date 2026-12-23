@@ -12,6 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:95
+#: lib/ash_enterprise/journeys/world/mission.ex:113
 #, elixir-autogen, elixir-format
 msgid "A coordinator can follow its answer"
 msgstr ""
@@ -22,11 +23,13 @@ msgid "Check a licence in a single look"
 msgstr ""
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:110
+#: lib/ash_enterprise/journeys/world/mission.ex:91
 #, elixir-autogen, elixir-format
 msgid "Compare two register extracts"
 msgstr ""
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:81
+#: lib/ash_enterprise/journeys/world/mission.ex:106
 #, elixir-autogen, elixir-format
 msgid "It asks for no activation"
 msgstr ""
@@ -42,6 +45,7 @@ msgid "It takes at most 4 steps"
 msgstr ""
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:98
+#: lib/ash_enterprise/journeys/world/mission.ex:87
 #, elixir-autogen, elixir-format
 msgid "Read a licence without changing anything"
 msgstr ""
@@ -62,11 +66,13 @@ msgid "Sum up a licence for the committee"
 msgstr ""
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:102
+#: lib/ash_enterprise/journeys/world/mission.ex:82
 #, elixir-autogen, elixir-format
 msgid "Sum up a licence for the coordinator"
 msgstr ""
 
 #: lib/ash_enterprise/execution/missions/demo_data.ex:73
+#: lib/ash_enterprise/journeys/world/mission.ex:97
 #, elixir-autogen, elixir-format
 msgid "The agent reads the documents"
 msgstr ""

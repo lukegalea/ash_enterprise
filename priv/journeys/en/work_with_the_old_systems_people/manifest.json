@@ -1,0 +1,674 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "f8d367f0ca4e5290886bd0aebfcbe363b18baf2e1f3c4ae6d1dd64a764827465",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "work_with_the_old_systems_people",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 106,
+        "to": 175
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Legacy users\" [level=1]\n  - paragraph: The old system's people, read live through a compatibility view.\n  - text: Live\n  - heading \"Legacy users\" [level=1]\n  - text: Search\n  - textbox \"Search\"\n  - button \"Apply\":\n    - paragraph: Apply\n  - table \"legacy user\":\n    - rowgroup:\n      - row \"Full name Status Login Email Legacy state Legacy id\":\n        - columnheader \"Full name\"\n        - columnheader \"Status\"\n        - columnheader \"Login\":\n          - button \"Login\"\n        - columnheader \"Email\"\n        - columnheader \"Legacy state\"\n        - columnheader \"Legacy id\":\n          - button \"Legacy id\"\n    - rowgroup:\n      - row \"Li Feng Inactive lfeng l.feng@corp.example suspended 9\":\n        - rowheader \"Li Feng\"\n        - cell \"Inactive\"\n        - cell \"lfeng\"\n        - cell \"l.feng@corp.example\"\n        - cell \"suspended\"\n        - cell \"9\"\n      - row \"Pat Nguyen Inactive pending.contractor contractor@vendor.example passive 8\":\n        - rowheader \"Pat Nguyen\"\n        - cell \"Inactive\"\n        - cell \"pending.contractor\"\n        - cell \"contractor@vendor.example\"\n        - cell \"passive\"\n        - cell \"8\"\n      - row \"Josefa de la Cruz Active jdelacruz j.delacruz@corp.example active 6\":\n        - rowheader \"Josefa de la Cruz\"\n        - cell \"Active\"\n        - cell \"jdelacruz\"\n        - cell \"j.delacruz@corp.example\"\n        - cell \"active\"\n        - cell \"6\"\n      - row \"Rosa McAllister Active rmcallister r.mcallister@corp.example active 5\":\n        - rowheader \"Rosa McAllister\"\n        - cell \"Active\"\n        - cell \"rmcallister\"\n        - cell \"r.mcallister@corp.example\"\n        - cell \"active\"\n        - cell \"5\"\n      - row \"Shipping Terminal Active shipping.terminal — active 4\":\n        - rowheader \"Shipping Terminal\"\n        - cell \"Active\"\n        - cell \"shipping.terminal\"\n        - cell \"—\"\n        - cell \"active\"\n        - cell \"4\"\n      - row \"Dana Kowalczyk Active dkowalczyk dana@corp.example active 3\":\n        - rowheader \"Dana Kowalczyk\"\n        - cell \"Active\"\n        - cell \"dkowalczyk\"\n        - cell \"dana@corp.example\"\n        - cell \"active\"\n        - cell \"3\"\n      - row \"Dana Kowalczyk Active dana.k Dana@corp.example active 2\":\n        - rowheader \"Dana Kowalczyk\"\n        - cell \"Active\"\n        - cell \"dana.k\"\n        - cell \"Dana@corp.example\"\n        - cell \"active\"\n        - cell \"2\"\n      - row \"Alan Whitfield Active awhitfield a.whitfield@corp.example active 1\":\n        - rowheader \"Alan Whitfield\"\n        - cell \"Active\"\n        - cell \"awhitfield\"\n        - cell \"a.whitfield@corp.example\"\n        - cell \"active\"\n        - cell \"1\""
+          },
+          "file": "open_the_old_systems_people.people.png",
+          "file_sha256": "82be1f2d1a320d7150d2ccfcf445bece8fa2ed3a6accb4aeea9cbb6d63ab6095",
+          "height": 800,
+          "highlight": null,
+          "name": "people",
+          "raster_sha256": "ffcbbd24dd17586c8ae04be92ad453344530282d3e29bef5ca0b2e2f624aafb8",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "legacy_users",
+          "type": "open"
+        }
+      ],
+      "label": "01-open_the_old_systems_people",
+      "name": "open_the_old_systems_people",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Legacy users\" [level=1]\n- text: Search\n- textbox \"Search\"\n- button \"Apply\":\n  - paragraph: Apply\n- table \"legacy user\":\n  - rowgroup:\n    - row \"Full name Status Login Email Legacy state Legacy id\":\n      - columnheader \"Full name\"\n      - columnheader \"Status\"\n      - columnheader \"Login\":\n        - button \"Login\"\n      - columnheader \"Email\"\n      - columnheader \"Legacy state\"\n      - columnheader \"Legacy id\":\n        - button \"Legacy id\"\n  - rowgroup:\n    - row \"Li Feng Inactive lfeng l.feng@corp.example suspended 9\":\n      - rowheader \"Li Feng\"\n      - cell \"Inactive\"\n      - cell \"lfeng\"\n      - cell \"l.feng@corp.example\"\n      - cell \"suspended\"\n      - cell \"9\"\n    - row \"Pat Nguyen Inactive pending.contractor contractor@vendor.example passive 8\":\n      - rowheader \"Pat Nguyen\"\n      - cell \"Inactive\"\n      - cell \"pending.contractor\"\n      - cell \"contractor@vendor.example\"\n      - cell \"passive\"\n      - cell \"8\"\n    - row \"Josefa de la Cruz Active jdelacruz j.delacruz@corp.example active 6\":\n      - rowheader \"Josefa de la Cruz\"\n      - cell \"Active\"\n      - cell \"jdelacruz\"\n      - cell \"j.delacruz@corp.example\"\n      - cell \"active\"\n      - cell \"6\"\n    - row \"Rosa McAllister Active rmcallister r.mcallister@corp.example active 5\":\n      - rowheader \"Rosa McAllister\"\n      - cell \"Active\"\n      - cell \"rmcallister\"\n      - cell \"r.mcallister@corp.example\"\n      - cell \"active\"\n      - cell \"5\"\n    - row \"Shipping Terminal Active shipping.terminal — active 4\":\n      - rowheader \"Shipping Terminal\"\n      - cell \"Active\"\n      - cell \"shipping.terminal\"\n      - cell \"—\"\n      - cell \"active\"\n      - cell \"4\"\n    - row \"Dana Kowalczyk Active dkowalczyk dana@corp.example active 3\":\n      - rowheader \"Dana Kowalczyk\"\n      - cell \"Active\"\n      - cell \"dkowalczyk\"\n      - cell \"dana@corp.example\"\n      - cell \"active\"\n      - cell \"3\"\n    - row \"Dana Kowalczyk Active dana.k Dana@corp.example active 2\":\n      - rowheader \"Dana Kowalczyk\"\n      - cell \"Active\"\n      - cell \"dana.k\"\n      - cell \"Dana@corp.example\"\n      - cell \"active\"\n      - cell \"2\"\n    - row \"Alan Whitfield Active awhitfield a.whitfield@corp.example active 1\":\n      - rowheader \"Alan Whitfield\"\n      - cell \"Active\"\n      - cell \"awhitfield\"\n      - cell \"a.whitfield@corp.example\"\n      - cell \"active\"\n      - cell \"1\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "legacy_users",
+          "value": {
+            "_empty_message": "No legacy user records yet.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–8 of 8",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "desc",
+                "field": "legacy_id"
+              },
+              "totalCount": 8
+            },
+            "records": [
+              {
+                "_badge_lifecycle_status": "Inactive",
+                "_values": {
+                  "lifecycle_status": "inactive"
+                },
+                "email": "l.feng@corp.example",
+                "full_name": "Li Feng",
+                "id": "23b93cff-bfd3-56e8-bd52-4ace047bfece",
+                "legacy_id": 9,
+                "legacy_state": "suspended",
+                "lifecycle_status": "Inactive",
+                "login": "lfeng"
+              },
+              {
+                "_badge_lifecycle_status": "Inactive",
+                "_values": {
+                  "lifecycle_status": "inactive"
+                },
+                "email": "contractor@vendor.example",
+                "full_name": "Pat Nguyen",
+                "id": "f4b0b335-8869-5931-a3d8-d9578f5f6e02",
+                "legacy_id": 8,
+                "legacy_state": "passive",
+                "lifecycle_status": "Inactive",
+                "login": "pending.contractor"
+              },
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": "j.delacruz@corp.example",
+                "full_name": "Josefa de la Cruz",
+                "id": "ad5a7c04-916b-51fb-997e-d7edf5913a1f",
+                "legacy_id": 6,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "jdelacruz"
+              },
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": "r.mcallister@corp.example",
+                "full_name": "Rosa McAllister",
+                "id": "f7edf564-290d-5502-a6a1-3efd481f26d9",
+                "legacy_id": 5,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "rmcallister"
+              },
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": null,
+                "full_name": "Shipping Terminal",
+                "id": "81b2ba49-9a56-578d-bc03-93ac63d74839",
+                "legacy_id": 4,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "shipping.terminal"
+              },
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": "dana@corp.example",
+                "full_name": "Dana Kowalczyk",
+                "id": "aa5b129d-f40b-5a76-a50e-3062b54da06b",
+                "legacy_id": 3,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "dkowalczyk"
+              },
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": "Dana@corp.example",
+                "full_name": "Dana Kowalczyk",
+                "id": "53d9c4e2-c3ba-5c89-837e-62c8103556fd",
+                "legacy_id": 2,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "dana.k"
+              },
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": "a.whitfield@corp.example",
+                "full_name": "Alan Whitfield",
+                "id": "c5437469-57b2-5fe9-90d6-92d14d00bfec",
+                "legacy_id": 1,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "awhitfield"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/legacy-users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 175,
+        "to": 203
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "legacy_users",
+          "table": "table",
+          "type": "search"
+        }
+      ],
+      "label": "02-find_one_person",
+      "name": "find_one_person",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Legacy users\" [level=1]\n- text: Search\n- textbox \"Search\": Feng\n- button \"Apply\":\n  - paragraph: Apply\n- table \"legacy user\":\n  - rowgroup:\n    - row \"Full name Status Login Email Legacy state Legacy id\":\n      - columnheader \"Full name\"\n      - columnheader \"Status\"\n      - columnheader \"Login\":\n        - button \"Login\"\n      - columnheader \"Email\"\n      - columnheader \"Legacy state\"\n      - columnheader \"Legacy id\":\n        - button \"Legacy id\"\n  - rowgroup:\n    - row \"Li Feng Inactive lfeng l.feng@corp.example suspended 9\":\n      - rowheader \"Li Feng\"\n      - cell \"Inactive\"\n      - cell \"lfeng\"\n      - cell \"l.feng@corp.example\"\n      - cell \"suspended\"\n      - cell \"9\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "legacy_users",
+          "value": {
+            "_empty_message": "No legacy user records yet.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 of 1",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "Feng",
+              "sort": {
+                "dir": "desc",
+                "field": "legacy_id"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "_badge_lifecycle_status": "Inactive",
+                "_values": {
+                  "lifecycle_status": "inactive"
+                },
+                "email": "l.feng@corp.example",
+                "full_name": "Li Feng",
+                "id": "23b93cff-bfd3-56e8-bd52-4ace047bfece",
+                "legacy_id": 9,
+                "legacy_state": "suspended",
+                "lifecycle_status": "Inactive",
+                "login": "lfeng"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "loading": false,
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/legacy-users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "ba279a86cc1c017e",
+        "7d6c488ef0aa2c2d"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 203,
+        "to": 205
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 0,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"legacy user\":\n  - rowgroup:\n    - row \"Full name Status Login Email Legacy state Legacy id\":\n      - columnheader \"Full name\"\n      - columnheader \"Status\"\n      - columnheader \"Login\":\n        - button \"Login\"\n      - columnheader \"Email\"\n      - columnheader \"Legacy state\"\n      - columnheader \"Legacy id\":\n        - button \"Legacy id\"\n  - rowgroup:\n    - row \"Li Feng Inactive lfeng l.feng@corp.example suspended 9\":\n      - rowheader \"Li Feng\"\n      - cell \"Inactive\"\n      - cell \"lfeng\"\n      - cell \"l.feng@corp.example\"\n      - cell \"suspended\"\n      - cell \"9\""
+          },
+          "file": "read_the_record.one_person.png",
+          "file_sha256": "75144a072366cdebd2afa95a6d1109b5164680683f67639a4d6066de5714b491",
+          "height": 68,
+          "highlight": null,
+          "name": "one_person",
+          "raster_sha256": "bcd879067da345df9f19893dc0ba7d954e38a3bdb4bfd80de427e15e5f2f4f6b",
+          "settled": true,
+          "width": 1216
+        }
+      ],
+      "interactions": [],
+      "label": "03-read_the_record",
+      "name": "read_the_record",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Legacy users\" [level=1]\n- text: Search\n- textbox \"Search\": Feng\n- button \"Apply\":\n  - paragraph: Apply\n- table \"legacy user\":\n  - rowgroup:\n    - row \"Full name Status Login Email Legacy state Legacy id\":\n      - columnheader \"Full name\"\n      - columnheader \"Status\"\n      - columnheader \"Login\":\n        - button \"Login\"\n      - columnheader \"Email\"\n      - columnheader \"Legacy state\"\n      - columnheader \"Legacy id\":\n        - button \"Legacy id\"\n  - rowgroup:\n    - row \"Li Feng Inactive lfeng l.feng@corp.example suspended 9\":\n      - rowheader \"Li Feng\"\n      - cell \"Inactive\"\n      - cell \"lfeng\"\n      - cell \"l.feng@corp.example\"\n      - cell \"suspended\"\n      - cell \"9\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "legacy_users",
+          "value": {
+            "_empty_message": "No legacy user records yet.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 of 1",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "Feng",
+              "sort": {
+                "dir": "desc",
+                "field": "legacy_id"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "_badge_lifecycle_status": "Inactive",
+                "_values": {
+                  "lifecycle_status": "inactive"
+                },
+                "email": "l.feng@corp.example",
+                "full_name": "Li Feng",
+                "id": "23b93cff-bfd3-56e8-bd52-4ace047bfece",
+                "legacy_id": 9,
+                "legacy_state": "suspended",
+                "lifecycle_status": "Inactive",
+                "login": "lfeng"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "loading": false,
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/legacy-users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "admin",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 205,
+        "to": 235
+      },
+      "error": null,
+      "expectations": [
+        {
+          "node": 1,
+          "status": "passed",
+          "type": "expect"
+        },
+        {
+          "node": 2,
+          "status": "passed",
+          "type": "expect"
+        }
+      ],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- table \"legacy user\":\n  - rowgroup:\n    - row \"Full name Status Login Email Legacy state Legacy id\":\n      - columnheader \"Full name\"\n      - columnheader \"Status\"\n      - columnheader \"Login\":\n        - button \"Login\"\n      - columnheader \"Email\"\n      - columnheader \"Legacy state\"\n      - columnheader \"Legacy id\":\n        - button \"Legacy id\"\n  - rowgroup:\n    - row \"Dana Kowalczyk Active dkowalczyk dana@corp.example active 3\":\n      - rowheader \"Dana Kowalczyk\"\n      - cell \"Active\"\n      - cell \"dkowalczyk\"\n      - cell \"dana@corp.example\"\n      - cell \"active\"\n      - cell \"3\"\n    - row \"Dana Kowalczyk Active dana.k Dana@corp.example active 2\":\n      - rowheader \"Dana Kowalczyk\"\n      - cell \"Active\"\n      - cell \"dana.k\"\n      - cell \"Dana@corp.example\"\n      - cell \"active\"\n      - cell \"2\""
+          },
+          "file": "see_the_old_data_as_it_is.two_accounts.png",
+          "file_sha256": "47b85db2cc21ad24ec0bc623c1489beff62bdd257b77b6c3012ff9d4c64c44dc",
+          "height": 100,
+          "highlight": null,
+          "name": "two_accounts",
+          "raster_sha256": "9e3d4323a8a8b89454dd7c81b6ed47695f792b760db8eff2bf19519b1405888e",
+          "settled": true,
+          "width": 1216
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "legacy_users",
+          "table": "table",
+          "type": "search"
+        }
+      ],
+      "label": "04-see_the_old_data_as_it_is",
+      "name": "see_the_old_data_as_it_is",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Legacy users\" [level=1]\n- text: Search\n- textbox \"Search\": Kowalczyk\n- button \"Apply\":\n  - paragraph: Apply\n- table \"legacy user\":\n  - rowgroup:\n    - row \"Full name Status Login Email Legacy state Legacy id\":\n      - columnheader \"Full name\"\n      - columnheader \"Status\"\n      - columnheader \"Login\":\n        - button \"Login\"\n      - columnheader \"Email\"\n      - columnheader \"Legacy state\"\n      - columnheader \"Legacy id\":\n        - button \"Legacy id\"\n  - rowgroup:\n    - row \"Dana Kowalczyk Active dkowalczyk dana@corp.example active 3\":\n      - rowheader \"Dana Kowalczyk\"\n      - cell \"Active\"\n      - cell \"dkowalczyk\"\n      - cell \"dana@corp.example\"\n      - cell \"active\"\n      - cell \"3\"\n    - row \"Dana Kowalczyk Active dana.k Dana@corp.example active 2\":\n      - rowheader \"Dana Kowalczyk\"\n      - cell \"Active\"\n      - cell \"dana.k\"\n      - cell \"Dana@corp.example\"\n      - cell \"active\"\n      - cell \"2\""
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "legacy_users",
+          "value": {
+            "_empty_message": "No legacy user records yet.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–2 of 2",
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "Kowalczyk",
+              "sort": {
+                "dir": "desc",
+                "field": "legacy_id"
+              },
+              "totalCount": 2
+            },
+            "records": [
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": "dana@corp.example",
+                "full_name": "Dana Kowalczyk",
+                "id": "aa5b129d-f40b-5a76-a50e-3062b54da06b",
+                "legacy_id": 3,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "dkowalczyk"
+              },
+              {
+                "_badge_lifecycle_status": "Active",
+                "_values": {
+                  "lifecycle_status": "active"
+                },
+                "email": "Dana@corp.example",
+                "full_name": "Dana Kowalczyk",
+                "id": "53d9c4e2-c3ba-5c89-837e-62c8103556fd",
+                "legacy_id": 2,
+                "legacy_state": "active",
+                "lifecycle_status": "Active",
+                "login": "dana.k"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "loading": false,
+              "loading_visible": [],
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/legacy-users",
+          "status": "measured"
+        }
+      },
+      "span_ids": [
+        "9d3a05b149aa35ed",
+        "10f9407a93ff3cd0"
+      ],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "find_one_person.narration.1": "Type a name, a login or an email address in the search box. The old rows are searched like any other list here.",
+    "goal": "The people of the old system are found and read inside the new application.",
+    "open_the_old_systems_people.narration.1": "Open Legacy users. These people are still in the old system's database. This application reads them there, through a database view, and lists them like records of its own.",
+    "open_the_old_systems_people.ui.surface": "Legacy users",
+    "outcome": "A person of the old system is on screen as a record, with nothing moved.",
+    "read_the_record.narration.1": "The row shows both readings side by side: the old system says suspended, and this application counts that as inactive. This page only reads, so a change is made in the old system.",
+    "see_the_old_data_as_it_is.narration.1": "Now search for Kowalczyk. Two accounts answer, with email addresses that differ only in a capital letter. The old system allowed it, and you can see it before moving any data.",
+    "title": "Work with the old system's people"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}

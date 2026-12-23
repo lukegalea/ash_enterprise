@@ -3,8 +3,9 @@ defmodule AshEnterprise.Journeys.Surfaces do
   The surfaces a journey's steps name (`open`, `lands_on`, `ui/1`), for
   `AshJourneys.SurfaceRegistry`.
 
-  Every surface of `AshEnterprise.Surfaces` that has a path, by its registry key,
-  plus the two pages a person passes through that are not registry surfaces: the
+  Every surface of `AshEnterprise.Surfaces` that has a path, by its registry key;
+  `:mission`, one mission's own page (`/app/missions/:id`), which `open` gives the
+  `mission:` binding to; plus the two pages a person passes through that are not registry surfaces: the
   launcher (`/app`) and the sign-in page. Neither is an A2UI surface, so a journey
   can open or land on them but name no table or row action there.
   """
@@ -15,6 +16,7 @@ defmodule AshEnterprise.Journeys.Surfaces do
 
   @impl true
   def surface(id) when is_map_key(@pages, id), do: %{ui: nil}
+  def surface(:mission), do: %{ui: AshEnterpriseWeb.A2ui.MissionUI}
 
   def surface(id) when is_atom(id) do
     case AshEnterprise.Surfaces.fetch(id) do

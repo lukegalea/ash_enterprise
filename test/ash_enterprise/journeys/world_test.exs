@@ -76,6 +76,21 @@ defmodule AshEnterprise.Journeys.WorldTest do
              World.seed(world(packs: [:no_such_pack]), [])
   end
 
+  @tag evidence: true
+  test "the two acknowledgement bindings name one sent request, whichever is seeded first" do
+    asked = {:asked, {:acknowledgement, "dana"}}
+    request = {:request, {:acknowledgement_request, "dana"}}
+    admin = {:admin, {:tenant_admin, "admin"}}
+
+    assert {:ok, bound} =
+             World.seed(world(bind: [admin, request, asked, {:dana, {:member, "dana"}}]), [])
+
+    assert bound.asked.request_id == bound.request.id
+    assert bound.asked.user_id == bound.dana.id
+    assert bound.asked.status == :notified
+    assert Ash.reload!(bound.request, authorize?: false).status == :sent
+  end
+
   describe "a world with the offboarding pack" do
     setup do
       journey = Info.journey!(Offboarding, :revoke_a_leavers_access)
@@ -191,5 +206,41 @@ defmodule AshEnterprise.Journeys.WorldTest do
     assert %{ui: nil} = Surfaces.surface(:sign_in)
     assert Surfaces.path(:sign_in) == "/sign-in"
     assert Surfaces.surface(:no_such_surface) == nil
+  end
+
+  test "a review judgment waits for a verdict, and the reviewer's verdict admits the fact" do
+    bind = [reviewer: {:tenant_admin, "reviewer"}, judgment: {:review_judgment, "launch-update"}]
+
+    assert {:ok, %{reviewer: reviewer, judgment: banding}} = World.seed(world(bind: bind), [])
+
+    tenant = banding.organization_id
+
+    opts = [
+      actor: ActorContext.attach(reviewer, ActorContext.build(reviewer, tenant: tenant)),
+      tenant: tenant
+    ]
+
+    awaiting = fn ->
+      AshEnterprise.SystemOne.Banding
+      |> Ash.Query.for_read(:awaiting_verdict, %{}, opts)
+      |> Ash.read!()
+    end
+
+    assert [row] = awaiting.()
+    assert row.id == banding.id
+    assert banding.band == :review
+
+    AshEnterprise.SystemOne.Banding
+    |> Ash.ActionInput.for_action(
+      :record_verdict,
+      %{record_id: banding.id, answer: :no, why: "Nobody agreed to that date."},
+      opts
+    )
+    |> Ash.run_action!()
+
+    assert awaiting.() == []
+
+    assert [%{value: false, admission_grade: :person}] =
+             Ash.read!(AshEnterprise.SystemOne.Fact, authorize?: false, tenant: tenant)
   end
 end

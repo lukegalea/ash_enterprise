@@ -1,0 +1,357 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "55556896789e8610ec7f54831a89acc98ed87c262851722ca823027825989333",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "read_an_uncertain_judgment",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 148,
+        "to": 231
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Verdicts\" [level=1]\n  - paragraph: Judgments the band table sent to review, awaiting your verdict.\n  - text: As of 04:29\n  - heading \"Verdicts\" [level=1]\n  - table \"judgment\":\n    - rowgroup:\n      - row \"Question Subject What the model judged The model Question id Family Waiting since Actions\":\n        - columnheader \"Question\"\n        - columnheader \"Subject\"\n        - columnheader \"What the model judged\"\n        - columnheader \"The model\"\n        - columnheader \"Question id\"\n        - columnheader \"Family\"\n        - columnheader \"Waiting since\":\n          - button \"Waiting since\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard. agent_reply:example-run/launch-update/1 The launch will ship next week with every feature. leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review hs5_promise_only_agreed_to agent_reply_style Mar 2, 2026, 9:30 AM Select judgment Record verdict\":\n        - rowheader \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard.\"\n        - cell \"agent_reply:example-run/launch-update/1\"\n        - cell \"The launch will ship next week with every feature.\"\n        - cell \"leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review\"\n        - cell \"hs5_promise_only_agreed_to\"\n        - cell \"agent_reply_style\"\n        - cell \"Mar 2, 2026, 9:30 AM\"\n        - cell \"Select judgment Record verdict\":\n          - button \"Select judgment\"\n          - button \"Record verdict\"\n  - heading \"Judgment detail\" [level=3]\n  - status: Choose a judgment to see it here."
+          },
+          "file": "open_the_queue.queue.png",
+          "file_sha256": "474f86519514167ce14af186d4ad7dca5833562244385685c6969f1082945277",
+          "height": 800,
+          "highlight": null,
+          "name": "queue",
+          "raster_sha256": "980ca5ddb32d5b9d69fe1cb6ddc4b5bfd6ed3dff1e7f2566c61ec7fb19a9d20a",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "judgment_verdicts",
+          "type": "open"
+        }
+      ],
+      "label": "01-open_the_queue",
+      "name": "open_the_queue",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Verdicts\" [level=1]\n- table \"judgment\":\n  - rowgroup:\n    - row \"Question Subject What the model judged The model Question id Family Waiting since Actions\":\n      - columnheader \"Question\"\n      - columnheader \"Subject\"\n      - columnheader \"What the model judged\"\n      - columnheader \"The model\"\n      - columnheader \"Question id\"\n      - columnheader \"Family\"\n      - columnheader \"Waiting since\":\n        - button \"Waiting since\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard. agent_reply:example-run/launch-update/1 The launch will ship next week with every feature. leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review hs5_promise_only_agreed_to agent_reply_style Mar 2, 2026, 9:30 AM Select judgment Record verdict\":\n      - rowheader \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard.\"\n      - cell \"agent_reply:example-run/launch-update/1\"\n      - cell \"The launch will ship next week with every feature.\"\n      - cell \"leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review\"\n      - cell \"hs5_promise_only_agreed_to\"\n      - cell \"agent_reply_style\"\n      - cell \"Mar 2, 2026, 9:30 AM\"\n      - cell \"Select judgment Record verdict\":\n        - button \"Select judgment\"\n        - button \"Record verdict\"\n- heading \"Judgment detail\" [level=3]\n- status: Choose a judgment to see it here."
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "judgment_verdicts",
+          "value": {
+            "_empty_message": "No judgment records yet.",
+            "_empty_visible": [],
+            "context": {
+              "judgment": {
+                "label": "",
+                "search": "",
+                "value": ""
+              }
+            },
+            "detail": {
+              "judgment": {}
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "record_verdict": {
+                  "answer": "",
+                  "why": ""
+                }
+              }
+            },
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 of 1",
+              "emptyState": {
+                "clear": false,
+                "icon": "",
+                "message": "Judgments the band table sends to review appear here. Each verdict is recorded as a calibration label for its family.",
+                "title": "Nothing awaits a verdict"
+              },
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "banded_at"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "banded_at": "2026-03-02T09:30:00.000000Z",
+                "family": "agent_reply_style",
+                "id": "df86b24c-988c-4523-b1b3-e5ad8809953b",
+                "judged_excerpt": "The launch will ship next week with every feature.",
+                "lean": "leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review",
+                "question": "hs5_promise_only_agreed_to",
+                "question_text": "Check if the reply adheres to the 'Promise only what someone has agreed to' standard.",
+                "subject": "agent_reply:example-run/launch-update/1"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/judgments",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 231,
+        "to": 279
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Verdicts\" [level=1]\n  - paragraph: Judgments the band table sent to review, awaiting your verdict.\n  - text: As of 04:29\n  - heading \"Verdicts\" [level=1]\n  - table \"judgment\":\n    - rowgroup:\n      - row \"Question Subject What the model judged The model Question id Family Waiting since Actions\":\n        - columnheader \"Question\"\n        - columnheader \"Subject\"\n        - columnheader \"What the model judged\"\n        - columnheader \"The model\"\n        - columnheader \"Question id\"\n        - columnheader \"Family\"\n        - columnheader \"Waiting since\":\n          - button \"Waiting since\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - row \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard. agent_reply:example-run/launch-update/1 The launch will ship next week with every feature. leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review hs5_promise_only_agreed_to agent_reply_style Mar 2, 2026, 9:30 AM Select judgment Record verdict\" [current]:\n        - rowheader \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard.\"\n        - cell \"agent_reply:example-run/launch-update/1\"\n        - cell \"The launch will ship next week with every feature.\"\n        - cell \"leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review\"\n        - cell \"hs5_promise_only_agreed_to\"\n        - cell \"agent_reply_style\"\n        - cell \"Mar 2, 2026, 9:30 AM\"\n        - cell \"Select judgment Record verdict\":\n          - button \"Select judgment\"\n          - button \"Record verdict\"\n  - heading \"Judgment detail\" [level=3]\n  - status: What is chosen is shown.\n  - term: Question\n  - definition: Check if the reply adheres to the 'Promise only what someone has agreed to' standard.\n  - term: Subject\n  - definition: agent_reply:example-run/launch-update/1\n  - term: The model\n  - definition: leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review\n  - term: What the model judged\n  - definition: The launch will ship next week with every feature."
+          },
+          "file": "read_the_question_and_the_evidence.question_and_evidence.png",
+          "file_sha256": "c6d215defcaf22b863acd91f9c89614a4af485f400f98ea28f8ffbfb1bc0c1b2",
+          "height": 800,
+          "highlight": null,
+          "name": "question_and_evidence",
+          "raster_sha256": "424d2cbed5beabe7d522a58412a95a49408ce3454b3735f2fb014235408e6948",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "record": "df86b24c-988c-4523-b1b3-e5ad8809953b",
+          "status": "performed",
+          "surface": "judgment_verdicts",
+          "table": "table",
+          "type": "open_row"
+        }
+      ],
+      "label": "02-read_the_question_and_the_evidence",
+      "name": "read_the_question_and_the_evidence",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- heading \"Verdicts\" [level=1]\n- table \"judgment\":\n  - rowgroup:\n    - row \"Question Subject What the model judged The model Question id Family Waiting since Actions\":\n      - columnheader \"Question\"\n      - columnheader \"Subject\"\n      - columnheader \"What the model judged\"\n      - columnheader \"The model\"\n      - columnheader \"Question id\"\n      - columnheader \"Family\"\n      - columnheader \"Waiting since\":\n        - button \"Waiting since\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - row \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard. agent_reply:example-run/launch-update/1 The launch will ship next week with every feature. leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review hs5_promise_only_agreed_to agent_reply_style Mar 2, 2026, 9:30 AM Select judgment Record verdict\" [current]:\n      - rowheader \"Check if the reply adheres to the 'Promise only what someone has agreed to' standard.\"\n      - cell \"agent_reply:example-run/launch-update/1\"\n      - cell \"The launch will ship next week with every feature.\"\n      - cell \"leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review\"\n      - cell \"hs5_promise_only_agreed_to\"\n      - cell \"agent_reply_style\"\n      - cell \"Mar 2, 2026, 9:30 AM\"\n      - cell \"Select judgment Record verdict\":\n        - button \"Select judgment\"\n        - button \"Record verdict\"\n- heading \"Judgment detail\" [level=3]\n- status: What is chosen is shown.\n- term: Question\n- definition: Check if the reply adheres to the 'Promise only what someone has agreed to' standard.\n- term: Subject\n- definition: agent_reply:example-run/launch-update/1\n- term: The model\n- definition: leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review\n- term: What the model judged\n- definition: The launch will ship next week with every feature."
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "judgment_verdicts",
+          "value": {
+            "_empty_message": "No judgment records yet.",
+            "_empty_visible": [],
+            "context": {
+              "judgment": {
+                "label": "df86b24c-988c-4523-b1b3-e5ad8809953b",
+                "search": "",
+                "value": "df86b24c-988c-4523-b1b3-e5ad8809953b"
+              }
+            },
+            "detail": {
+              "judgment": {
+                "_record_name": "",
+                "id": "df86b24c-988c-4523-b1b3-e5ad8809953b",
+                "judged_text": "The launch will ship next week with every feature.",
+                "lean": "leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review",
+                "question_text": "Check if the reply adheres to the 'Promise only what someone has agreed to' standard.",
+                "subject": "agent_reply:example-run/launch-update/1"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "prompt": {
+              "values": {
+                "record_verdict": {
+                  "answer": "",
+                  "why": ""
+                }
+              }
+            },
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "1–1 of 1",
+              "emptyState": {
+                "clear": false,
+                "icon": "",
+                "message": "Judgments the band table sends to review appear here. Each verdict is recorded as a calibration label for its family.",
+                "title": "Nothing awaits a verdict"
+              },
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 25,
+              "paginationVisible": false,
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "banded_at"
+              },
+              "totalCount": 1
+            },
+            "records": [
+              {
+                "banded_at": "2026-03-02T09:30:00.000000Z",
+                "family": "agent_reply_style",
+                "id": "df86b24c-988c-4523-b1b3-e5ad8809953b",
+                "judged_excerpt": "The launch will ship next week with every feature.",
+                "lean": "leans yes, 0.70; 0.95 admits yes and 0.05 admits no without review",
+                "question": "hs5_promise_only_agreed_to",
+                "question_text": "Check if the reply adheres to the 'Promise only what someone has agreed to' standard.",
+                "subject": "agent_reply:example-run/launch-update/1"
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "channelResult": "applied",
+                "code": "",
+                "functionCallId": "121d15b0-c5d5-4dde-87bd-c03b96e3f51c",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              },
+              "pending": {}
+            }
+          }
+        },
+        "url": {
+          "path": "/app/judgments?ctx[judgment]=df86b24c-988c-4523-b1b3-e5ad8809953b",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "goal": "Know what a model was asked, what it read, and why its answer is not enough.",
+    "open_the_queue.narration.1": "Open Verdicts. A model has answered a question about a piece of work, but not surely enough to count, so it waits here for a person.",
+    "open_the_queue.ui.surface": "Verdicts",
+    "outcome": "The reviewer has what they need to answer for themselves.",
+    "read_the_question_and_the_evidence.narration.1": "Choose a judgment to read the question, the text the model judged, and how strongly it leaned. Record verdict is where your own answer goes.",
+    "read_the_question_and_the_evidence.ui.action": "Record verdict",
+    "title": "Read an uncertain judgment"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}

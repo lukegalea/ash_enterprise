@@ -238,7 +238,9 @@ defmodule AshEnterprise.JourneyLedgerTest do
     # so the number is never short for a naming mismatch.
     registry_ids = MapSet.new(registry(), & &1.id)
     walked = for {:journey, _id, {:surface, surface}} <- documented, uniq: true, do: surface
-    pages = ["launcher", "sign_in"]
+    # `mission` is one mission's own page, which only a journey names: it is no
+    # registry surface (`AshEnterprise.Journeys.Surfaces`), so the count leaves it out.
+    pages = ["launcher", "sign_in", "mission"]
 
     assert Enum.reject(walked, &(&1 in pages)) |> Enum.all?(&MapSet.member?(registry_ids, &1))
     assert coverage.surfaces.documented == length(Enum.reject(walked, &(&1 in pages)))

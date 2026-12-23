@@ -17,6 +17,7 @@ defmodule AshEnterprise.Signatures.Calculations.PolicyDocuments do
   use Ash.Resource.Calculation
   use Gettext, backend: AshEnterpriseWeb.Gettext
 
+  alias AshEnterprise.Explore.Labels
   alias AshEnterprise.Signatures.Documents
 
   @impl true
@@ -38,9 +39,12 @@ defmodule AshEnterprise.Signatures.Calculations.PolicyDocuments do
       |> Enum.map(& &1.request_id)
       |> Documents.for_requests(context.tenant, text?: kind == :documents)
 
-    Enum.map(records, fn signer ->
-      entries = Map.get(by_request, signer.request_id, [])
-      render(kind, signer, entries)
+    # A surface is read in a task, which has no locale of its own: the reader carries it.
+    Gettext.with_locale(AshEnterpriseWeb.Gettext, Labels.locale(context.actor), fn ->
+      Enum.map(records, fn signer ->
+        entries = Map.get(by_request, signer.request_id, [])
+        render(kind, signer, entries)
+      end)
     end)
   end
 

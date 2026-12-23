@@ -11,6 +11,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       the labels the reader sees.
     * `:as_of` is the page header's "As of" time, the one request-time label on a
       surface page. It cannot be pinned by a seed, so a figure masks it.
+    * `:read_at` is when the shell read the attention badge, another of the same.
     * `:yes_no` is the teams table's default column, which the catalog writes in
       English in every locale (see `mask/1`).
     * What the pseudo-locale run does not count as untranslated: the product's
@@ -52,6 +53,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   alias AshEnterpriseWeb.E2E.Login
 
   @impl true
+  def path(:mission, %{mission: mission}), do: "#{Surfaces.path(:missions)}/#{mission.id}"
   def path(surface, _bindings), do: Surfaces.path(surface)
 
   @impl true
@@ -63,6 +65,13 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   @impl true
   def mask(:as_of), do: ~s([id$="-as-of"])
 
+  # The shell's "read at" time beside the attention badge, a request-time label too.
+  def mask(:read_at), do: ~S{#context-attention dd > span.opacity-70:not([id])}
+
+  # The time a person acted, written by their own action during the run, so no
+  # seed can pin it.
+  def mask(:acted_at), do: ~s(td[data-a2ui-column="signed_at"])
+
   # GAP: server-translated boolean labels in the admin catalog (lukegalea/ash_a2ui#160).
   # The catalog formats a boolean cell as "Yes" or "No" in every locale
   # (`formatDisplayValue/2`), so a French figure of a table with a boolean
@@ -70,10 +79,60 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   # server's translations.
   def mask(:yes_no), do: ~s(td[data-a2ui-column="is_default"])
 
+  # When a task opened, on the wall clock and as an age ("just now"): the engine
+  # writes it, so no seed can pin it. A card's meta field carries no
+  # column attribute, so it is found by the component id of its value.
+  def mask(:waiting_since), do: ~s([data-a2ui-id$="_meta_value_waiting_since"])
+
   @impl true
   def visible_data(bindings) do
     [AshEnterprise.Brand.product_name(), World.organization_name(), "ctrl p"] ++
       Enum.flat_map(bindings, &record_data/1)
+  end
+
+  # A person of the old system is one of the rows the page lists, and the page lists
+  # them all, in the legacy estate's organization.
+  defp record_data({_binding, %AshEnterprise.Legacy.User{organization_id: tenant}}) do
+    organization =
+      Ash.get!(AshEnterprise.Accounts.Organization, tenant, authorize?: false).name
+
+    rows =
+      AshEnterprise.Legacy.User
+      |> Ash.read!(authorize?: false, tenant: tenant)
+      |> Enum.flat_map(fn row ->
+        for value <- [row.full_name, row.login, row.email, row.legacy_state, row.legacy_id],
+            value not in [nil, ""],
+            do: to_string(value)
+      end)
+
+    [organization | rows]
+  end
+
+  # What a signer row shows as data: the policy's title and words, the
+  # fingerprint and address of the document version, and when it was asked and
+  # acted on. The sentences around them are the application's, and must be
+  # translated.
+  defp record_data({_binding, %AshEnterprise.Signatures.Signer{} = signer}) do
+    signer = Ash.reload!(signer, authorize?: false)
+
+    [entry] =
+      AshEnterprise.Signatures.Documents.for_requests(
+        [signer.request_id],
+        signer.organization_id
+      )[signer.request_id]
+
+    times =
+      [signer.notified_at, signer.viewed_at, signer.consented_at, signer.signed_at]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(&Calendar.strftime(&1, "%b %-d, %Y, %H:%M"))
+
+    times ++
+      [
+        entry.title,
+        entry.sha256,
+        AshEnterprise.Signatures.Documents.path(entry.version_id)
+      ] ++
+      String.split(AshEnterprise.Journeys.World.Acknowledgement.text(), "\n", trim: true)
   end
 
   # A person is their email, and the instant their row was created, as the
@@ -112,6 +171,80 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
 
     fields
     |> Enum.flat_map(&pair_value(candidate, &1))
+  end
+
+  # A morning brief and its approval task show what the records hold: the day, the
+  # outline, the draft and its meetings, and the task's and process's step names.
+  # The subject's label and outline are composed by the server in English in every
+  # locale, so they are counted as the record's text.
+  defp record_data({_binding, %AshEnterprise.Agents.MorningBrief{} = brief}) do
+    brief =
+      Ash.load!(brief, [:headline, :summary, :draft_text, events: [:title, :location]],
+        authorize?: false
+      )
+
+    [brief.headline, brief.summary, brief.draft_text]
+    |> Enum.concat(Enum.flat_map(brief.events, &[&1.title, &1.location]))
+    |> Enum.reject(&is_nil/1)
+    |> Enum.flat_map(&String.split(&1, "\n", trim: true))
+  end
+
+  defp record_data({_binding, %AshEnterprise.Bpmn.HumanTask{} = task}) do
+    task =
+      Ash.load!(task, [:subject_label, :subject_outline, :name, :subject_detail],
+        authorize?: false
+      )
+
+    [task.name, task.subject_label, task.subject_outline, task.subject_detail]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.flat_map(&String.split(&1, "\n", trim: true))
+  end
+
+  # A finding is a row of the ledger, and the ledger shows every control's row for
+  # the tenant: their ids, subject and the engine's explanation are data.
+  defp record_data({_binding, %AshCompliance.Resources.Finding{organization_id: tenant}}) do
+    AshCompliance.Resources.Finding
+    |> Ash.read!(authorize?: false, tenant: tenant)
+    |> Enum.filter(&(&1.organization_id == tenant))
+    |> Enum.flat_map(&[&1.control_id, &1.subject_id, &1.explanation])
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # A mission shows when a person approved it and when its newest run started, as the
+  # surface formats them.
+  defp record_data({_binding, %AshEnterprise.Execution.Mission{} = mission}) do
+    mission = Ash.reload!(mission, authorize?: false)
+
+    runs =
+      AshEnterprise.Execution.list_agent_runs!(
+        authorize?: false,
+        tenant: mission.organization_id,
+        query: [filter: [mission_id: mission.id]]
+      )
+
+    for at <- [mission.approved_at | Enum.map(runs, & &1.created_on)],
+        at != nil,
+        do: Calendar.strftime(at, "%b %-d, %Y, %H:%M")
+  end
+
+  # A judgment waiting for a verdict is its wording, subject, the judged text, the
+  # ids it is filed under, and the instant it started waiting.
+  # GAP: the lean sentence is written in English by ash_judgments
+  # (`AshJudgments.Banding.Review.describe_lean/2`), so a French reader sees it in
+  # English (lukegalea/ash_judgments#78).
+  defp record_data({_binding, %AshEnterprise.SystemOne.Banding{} = banding}) do
+    fields = [:question_text, :subject, :judged_excerpt, :judged_text, :lean, :question, :family]
+
+    loaded =
+      Ash.load!(banding, fields,
+        actor: AshEnterprise.Platform.SystemActor.process(),
+        tenant: banding.organization_id
+      )
+
+    waiting = Ash.reload!(banding, authorize?: false, tenant: banding.organization_id).banded_at
+
+    [Calendar.strftime(waiting, "%b %-d, %Y, %H:%M")] ++
+      for field <- fields, value = Map.get(loaded, field), do: to_string(value)
   end
 
   defp record_data(_other), do: []

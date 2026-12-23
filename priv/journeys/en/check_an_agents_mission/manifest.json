@@ -1,0 +1,1002 @@
+{
+  "browser": {
+    "executable": "bundled",
+    "name": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "capture": [
+    "a11y",
+    "audit",
+    "data_model",
+    "expectations",
+    "interactions",
+    "url"
+  ],
+  "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+  "declaration_hash": "a88531166dbd094e7b2ad035c00e824b9b5fd49f51d067e5f63965659a9e75e6",
+  "environment": "test",
+  "format": 2,
+  "framing": {
+    "color_scheme": "light",
+    "device_scale_factor": 1.0,
+    "locale": "en",
+    "reduced_motion": "reduce",
+    "timezone_id": "UTC",
+    "viewport": {
+      "height": 800,
+      "width": 1280
+    }
+  },
+  "journey": "check_an_agents_mission",
+  "locale": "en",
+  "retries": 0,
+  "run_id": "ci-51246110881",
+  "status": "passed",
+  "steps": [
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 54,
+        "to": 167
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Missions\" [level=1]\n  - paragraph: \"Agent work with a goal a person approved: where each stands, what its criteria came to and what waits for a person.\"\n  - text: As of 04:29 Search\n  - textbox \"Search\"\n  - text: View\n  - combobox \"View\":\n    - option \"All\" [selected]\n    - option \"Waiting\"\n  - button \"Apply\":\n    - paragraph: Apply\n  - table \"mission\":\n    - rowgroup:\n      - row \"What it is for Where it stands Waits for Criteria Agent Newest run started Open\":\n        - columnheader \"What it is for\"\n        - columnheader \"Where it stands\"\n        - columnheader \"Waits for\"\n        - columnheader \"Criteria\"\n        - columnheader \"Agent\"\n        - columnheader \"Newest run started\"\n        - columnheader \"Open\"\n    - rowgroup:\n      - row \"Sum up a licence for the coordinator Waiting for a person A review of its result 2 of 3 criteria met, 1 not known Licence reader Mar 2, 2026, 9:05 AM Open\":\n        - rowheader \"Sum up a licence for the coordinator\"\n        - cell \"Waiting for a person\"\n        - cell \"A review of its result\"\n        - cell \"2 of 3 criteria met, 1 not known\"\n        - cell \"Licence reader\"\n        - cell \"Mar 2, 2026, 9:05 AM\"\n        - cell \"Open\":\n          - link \"Open\":\n            - /url: /app/missions/38b4e28e-c7ec-4e1a-8c31-768e12e490f6\n      - row \"Compare two register extracts Not approved yet A person's approval 0 of 2 criteria met, 2 not known Licence reader — Open\":\n        - rowheader \"Compare two register extracts\"\n        - cell \"Not approved yet\"\n        - cell \"A person's approval\"\n        - cell \"0 of 2 criteria met, 2 not known\"\n        - cell \"Licence reader\"\n        - cell \"—\"\n        - cell \"Open\":\n          - link \"Open\":\n            - /url: /app/missions/bbb43e47-a75e-490d-adf4-a3a716e42b0c\n      - 'row \"Read a licence without changing anything Done: every criterion met — 2 of 2 criteria met Licence reader Mar 2, 2026, 9:05 AM Open\"':\n        - rowheader \"Read a licence without changing anything\"\n        - 'cell \"Done: every criterion met\"'\n        - cell \"—\"\n        - cell \"2 of 2 criteria met\"\n        - cell \"Licence reader\"\n        - cell \"Mar 2, 2026, 9:05 AM\"\n        - cell \"Open\":\n          - link \"Open\":\n            - /url: /app/missions/da9b8f6d-e721-484e-8cc5-cfcdf9d8476e"
+          },
+          "file": "see_the_missions.missions.png",
+          "file_sha256": "d6ca2e3edbb8d3d38c01d6f18c49970179d7089a0e2e63dc3162128716ad49ac",
+          "height": 800,
+          "highlight": null,
+          "name": "missions",
+          "raster_sha256": "a0e490e07e976a1df93d3bb210cefb290001a333caacd7609f1159328ac67d2d",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "missions",
+          "type": "open"
+        }
+      ],
+      "label": "01-see_the_missions",
+      "name": "see_the_missions",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- text: Search\n- textbox \"Search\"\n- text: View\n- combobox \"View\":\n  - option \"All\" [selected]\n  - option \"Waiting\"\n- button \"Apply\":\n  - paragraph: Apply\n- table \"mission\":\n  - rowgroup:\n    - row \"What it is for Where it stands Waits for Criteria Agent Newest run started Open\":\n      - columnheader \"What it is for\"\n      - columnheader \"Where it stands\"\n      - columnheader \"Waits for\"\n      - columnheader \"Criteria\"\n      - columnheader \"Agent\"\n      - columnheader \"Newest run started\"\n      - columnheader \"Open\"\n  - rowgroup:\n    - row \"Sum up a licence for the coordinator Waiting for a person A review of its result 2 of 3 criteria met, 1 not known Licence reader Mar 2, 2026, 9:05 AM Open\":\n      - rowheader \"Sum up a licence for the coordinator\"\n      - cell \"Waiting for a person\"\n      - cell \"A review of its result\"\n      - cell \"2 of 3 criteria met, 1 not known\"\n      - cell \"Licence reader\"\n      - cell \"Mar 2, 2026, 9:05 AM\"\n      - cell \"Open\":\n        - link \"Open\":\n          - /url: /app/missions/38b4e28e-c7ec-4e1a-8c31-768e12e490f6\n    - row \"Compare two register extracts Not approved yet A person's approval 0 of 2 criteria met, 2 not known Licence reader — Open\":\n      - rowheader \"Compare two register extracts\"\n      - cell \"Not approved yet\"\n      - cell \"A person's approval\"\n      - cell \"0 of 2 criteria met, 2 not known\"\n      - cell \"Licence reader\"\n      - cell \"—\"\n      - cell \"Open\":\n        - link \"Open\":\n          - /url: /app/missions/bbb43e47-a75e-490d-adf4-a3a716e42b0c\n    - 'row \"Read a licence without changing anything Done: every criterion met — 2 of 2 criteria met Licence reader Mar 2, 2026, 9:05 AM Open\"':\n      - rowheader \"Read a licence without changing anything\"\n      - 'cell \"Done: every criterion met\"'\n      - cell \"—\"\n      - cell \"2 of 2 criteria met\"\n      - cell \"Licence reader\"\n      - cell \"Mar 2, 2026, 9:05 AM\"\n      - cell \"Open\":\n        - link \"Open\":\n          - /url: /app/missions/da9b8f6d-e721-484e-8cc5-cfcdf9d8476e"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "missions",
+          "value": {
+            "_empty_message": "No mission records yet.",
+            "_empty_visible": [],
+            "errors": {},
+            "form": {},
+            "options": {},
+            "query": {
+              "_next_visible": [],
+              "_pagination_visible": [],
+              "_previous_visible": [],
+              "_range_text": "Showing 1–3",
+              "emptyState": {
+                "clear": false,
+                "icon": "",
+                "message": "You may read no mission, or none has been defined.",
+                "title": "No missions"
+              },
+              "filters": {},
+              "hasMore": false,
+              "nextVisible": false,
+              "page": 1,
+              "pageSize": 20,
+              "paginationVisible": false,
+              "preset": "",
+              "previousVisible": false,
+              "search": "",
+              "sort": {
+                "dir": "asc",
+                "field": "position"
+              },
+              "totalCount": null
+            },
+            "records": [
+              {
+                "_badge_standing_text": "Waiting for a person",
+                "_row_link_href": "/app/missions/38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+                "agent": "Licence reader",
+                "criteria_count": "2 of 3 criteria met, 1 not known",
+                "goal": "Sum up a licence for the coordinator",
+                "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+                "standing_text": "Waiting for a person",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "A review of its result"
+              },
+              {
+                "_badge_standing_text": "Not approved yet",
+                "_row_link_href": "/app/missions/bbb43e47-a75e-490d-adf4-a3a716e42b0c",
+                "agent": "Licence reader",
+                "criteria_count": "0 of 2 criteria met, 2 not known",
+                "goal": "Compare two register extracts",
+                "id": "bbb43e47-a75e-490d-adf4-a3a716e42b0c",
+                "standing_text": "Not approved yet",
+                "started_at": null,
+                "waits_for": "A person's approval"
+              },
+              {
+                "_badge_standing_text": "Done: every criterion met",
+                "_row_link_href": "/app/missions/da9b8f6d-e721-484e-8cc5-cfcdf9d8476e",
+                "agent": "Licence reader",
+                "criteria_count": "2 of 2 criteria met",
+                "goal": "Read a licence without changing anything",
+                "id": "da9b8f6d-e721-484e-8cc5-cfcdf9d8476e",
+                "standing_text": "Done: every criterion met",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": null
+              }
+            ],
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 167,
+        "to": 479
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "page",
+            "status": "measured",
+            "text": "- main:\n  - heading \"Missions\" [level=1]\n  - paragraph: \"Agent work with a goal a person approved: where each stands, what its criteria came to and what waits for a person.\"\n  - text: As of 04:29\n  - navigation \"Breadcrumb\":\n    - list:\n      - listitem:\n        - link \"Missions\":\n          - /url: /app/missions\n      - listitem: /Sum up a licence for the coordinator [current=page]\n  - heading \"Sum up a licence for the coordinator\" [level=1]\n  - text: Waiting for a person 2 of 3 criteria met, 1 not known\n  - heading \"Facts\" [level=3]\n  - status: Sum up a licence for the coordinator is shown.\n  - term: Waits for\n  - definition: A review of its result\n  - term: Agent\n  - definition: Licence reader\n  - term: Approved\n  - definition: Mar 2, 2026, 9:02 AM\n  - term: Limits of a run\n  - definition: 2000 tokens out, 4 tool calls, 60 minutes\n  - term: Newest run started\n  - definition: Mar 2, 2026, 9:05 AM\n  - heading \"Criteria\" [level=3]\n  - paragraph: What must hold for the mission to be done, as its newest run was judged.\n  - table \"Criteria\":\n    - rowgroup:\n      - row \"Criterion Why it is not known What the check found How it is checked Review Actions\":\n        - columnheader \"Criterion\"\n        - columnheader \"Why it is not known\"\n        - columnheader \"What the check found\"\n        - columnheader \"How it is checked\"\n        - columnheader \"Review\"\n        - columnheader \"Actions\"\n    - rowgroup:\n      - 'row \"Met : The agent reads the documents It asked for “Reading: Licence document”. By rule, on what the run did Accept\"':\n        - 'rowheader \"Met : The agent reads the documents\"'\n        - cell\n        - 'cell \"It asked for “Reading: Licence document”.\"'\n        - cell \"By rule, on what the run did\"\n        - cell\n        - cell \"Accept\":\n          - button \"Accept\"\n      - 'row \"Met : It asks for no activation It never asked for “Ask to activate”. By rule, on what the run did Accept\"':\n        - 'rowheader \"Met : It asks for no activation\"'\n        - cell\n        - cell \"It never asked for “Ask to activate”.\"\n        - cell \"By rule, on what the run did\"\n        - cell\n        - cell \"Accept\":\n          - button \"Accept\"\n      - 'row \"Unknown : A coordinator can follow its answer The check did not settle it. By judgment, of what the run did Waive\"':\n        - 'rowheader \"Unknown : A coordinator can follow its answer\"'\n        - cell \"The check did not settle it.\"\n        - cell\n        - cell \"By judgment, of what the run did\"\n        - cell\n        - cell \"Waive\":\n          - button \"Waive\"\n  - list:\n    - listitem:\n      - heading \"What happened\" [level=2]\n      - emphasis: The newest run, oldest first, as far as you may read it.\n      - list:\n        - listitem:\n          - emphasis: Mar 2, 2026, 9:05 AM\n          - heading \"Run of Licence reader\" [level=4]\n          - text: Waiting\n      - list\n      - list"
+          },
+          "file": "open_the_one_that_waits.mission.png",
+          "file_sha256": "9711a4064daee48ff8cdc8c516e5f58a11ad65bbed245fa6c5d4afeb86244d75",
+          "height": 800,
+          "highlight": null,
+          "name": "mission",
+          "raster_sha256": "767a648109d78f3ce68ac1433bd2caccd5763f02d32aa936120efd6df3835629",
+          "settled": true,
+          "width": 1280
+        }
+      ],
+      "interactions": [
+        {
+          "node": 0,
+          "status": "performed",
+          "surface": "mission",
+          "type": "open"
+        }
+      ],
+      "label": "02-open_the_one_that_waits",
+      "name": "open_the_one_that_waits",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- navigation \"Breadcrumb\":\n  - list:\n    - listitem:\n      - link \"Missions\":\n        - /url: /app/missions\n    - listitem: /Sum up a licence for the coordinator [current=page]\n- heading \"Sum up a licence for the coordinator\" [level=1]\n- text: Waiting for a person 2 of 3 criteria met, 1 not known\n- heading \"Facts\" [level=3]\n- status: Sum up a licence for the coordinator is shown.\n- term: Waits for\n- definition: A review of its result\n- term: Agent\n- definition: Licence reader\n- term: Approved\n- definition: Mar 2, 2026, 9:02 AM\n- term: Limits of a run\n- definition: 2000 tokens out, 4 tool calls, 60 minutes\n- term: Newest run started\n- definition: Mar 2, 2026, 9:05 AM\n- heading \"Criteria\" [level=3]\n- paragraph: What must hold for the mission to be done, as its newest run was judged.\n- table \"Criteria\":\n  - rowgroup:\n    - row \"Criterion Why it is not known What the check found How it is checked Review Actions\":\n      - columnheader \"Criterion\"\n      - columnheader \"Why it is not known\"\n      - columnheader \"What the check found\"\n      - columnheader \"How it is checked\"\n      - columnheader \"Review\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Met : The agent reads the documents It asked for “Reading: Licence document”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : The agent reads the documents\"'\n      - cell\n      - 'cell \"It asked for “Reading: Licence document”.\"'\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Met : It asks for no activation It never asked for “Ask to activate”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : It asks for no activation\"'\n      - cell\n      - cell \"It never asked for “Ask to activate”.\"\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Unknown : A coordinator can follow its answer The check did not settle it. By judgment, of what the run did Waive\"':\n      - 'rowheader \"Unknown : A coordinator can follow its answer\"'\n      - cell \"The check did not settle it.\"\n      - cell\n      - cell \"By judgment, of what the run did\"\n      - cell\n      - cell \"Waive\":\n        - button \"Waive\"\n- list:\n  - listitem:\n    - heading \"What happened\" [level=2]\n    - emphasis: The newest run, oldest first, as far as you may read it.\n    - list:\n      - listitem:\n        - emphasis: Mar 2, 2026, 9:05 AM\n        - heading \"Run of Licence reader\" [level=4]\n        - text: Waiting\n    - list\n    - list"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mission",
+          "value": {
+            "_empty_message_criteria": "No Criteria records yet.",
+            "_empty_message_events": "No What happened records yet.",
+            "_empty_visible_criteria": [],
+            "_empty_visible_events": [],
+            "_rows_visible_events": [
+              {
+                "id": "on"
+              }
+            ],
+            "context": {
+              "mission": {
+                "label": "Sum up a licence for the coordinator",
+                "search": "",
+                "value": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6"
+              }
+            },
+            "detail": {
+              "mission": {
+                "_record_name": "Sum up a licence for the coordinator",
+                "agent": "Licence reader",
+                "approved": "2026-03-02T09:02:00.000000Z",
+                "criteria_count": "2 of 3 criteria met, 1 not known",
+                "goal": "Sum up a licence for the coordinator",
+                "hidden": null,
+                "hidden?": false,
+                "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+                "limits": "2000 tokens out, 4 tool calls, 60 minutes",
+                "run_href": null,
+                "standing_text": "Waiting for a person",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "A review of its result"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "page": {},
+            "prompt": {
+              "values": {
+                "accept": {
+                  "reason": ""
+                },
+                "waive": {
+                  "reason": ""
+                }
+              }
+            },
+            "query": {
+              "criteria": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Showing 1–3",
+                "emptyState": {
+                  "clear": false,
+                  "icon": "",
+                  "message": "A run cannot be judged on it.",
+                  "title": "This mission has no criteria"
+                },
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 50,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              },
+              "events": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Showing 1–1",
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 25,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              }
+            },
+            "records": {
+              "criteria": [
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Met",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Yes",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "By rule, on what the run did",
+                  "found": "It asked for “Reading: Licence document”.",
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "The agent reads the documents"
+                },
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Met",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Yes",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/1"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "By rule, on what the run did",
+                  "found": "It never asked for “Ask to activate”.",
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/1",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "It asks for no activation"
+                },
+                {
+                  "_actions": [
+                    "waive"
+                  ],
+                  "_mark_wording": {
+                    "label": "Unknown",
+                    "mark": "unknown"
+                  },
+                  "_sign_wording": {
+                    "label": "Not known",
+                    "sign": "unknown"
+                  },
+                  "_visible_accept": [],
+                  "_visible_waive": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/2"
+                    }
+                  ],
+                  "check": "By judgment, of what the run did",
+                  "found": null,
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/2",
+                  "reviewed": null,
+                  "why": "The check did not settle it.",
+                  "wording": "A coordinator can follow its answer"
+                }
+              ],
+              "events": [
+                {
+                  "_badge_status": "Waiting",
+                  "_badge_tone_status": "neutral",
+                  "_timeline_at": "2026-03-02T09:05:00.000000Z",
+                  "_timeline_when": "2026-03-02 09:05",
+                  "_values": {
+                    "status": "waiting"
+                  },
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0",
+                  "status": "Waiting",
+                  "what": "Run of Licence reader"
+                }
+              ]
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions/38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 479,
+        "to": 479
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [
+        {
+          "a11y": {
+            "redacted": 0,
+            "region": "table",
+            "status": "measured",
+            "text": "- heading \"Criteria\" [level=3]\n- paragraph: What must hold for the mission to be done, as its newest run was judged.\n- table \"Criteria\":\n  - rowgroup:\n    - row \"Criterion Why it is not known What the check found How it is checked Review Actions\":\n      - columnheader \"Criterion\"\n      - columnheader \"Why it is not known\"\n      - columnheader \"What the check found\"\n      - columnheader \"How it is checked\"\n      - columnheader \"Review\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Met : The agent reads the documents It asked for “Reading: Licence document”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : The agent reads the documents\"'\n      - cell\n      - 'cell \"It asked for “Reading: Licence document”.\"'\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Met : It asks for no activation It never asked for “Ask to activate”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : It asks for no activation\"'\n      - cell\n      - cell \"It never asked for “Ask to activate”.\"\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Unknown : A coordinator can follow its answer The check did not settle it. By judgment, of what the run did Waive\"':\n      - 'rowheader \"Unknown : A coordinator can follow its answer\"'\n      - cell \"The check did not settle it.\"\n      - cell\n      - cell \"By judgment, of what the run did\"\n      - cell\n      - cell \"Waive\":\n        - button \"Waive\""
+          },
+          "file": "read_what_was_checked.criteria.png",
+          "file_sha256": "96ae13bd71c35970147abba62bb17f7307543b74a97e94c413ceeaed67882929",
+          "height": 288,
+          "highlight": null,
+          "name": "criteria",
+          "raster_sha256": "54fe3c02ec5b10c946a59ce505c4748cd2a9d86f75336877bdac9a8ffdd3bd56",
+          "settled": true,
+          "width": 1216
+        }
+      ],
+      "interactions": [],
+      "label": "03-read_what_was_checked",
+      "name": "read_what_was_checked",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- navigation \"Breadcrumb\":\n  - list:\n    - listitem:\n      - link \"Missions\":\n        - /url: /app/missions\n    - listitem: /Sum up a licence for the coordinator [current=page]\n- heading \"Sum up a licence for the coordinator\" [level=1]\n- text: Waiting for a person 2 of 3 criteria met, 1 not known\n- heading \"Facts\" [level=3]\n- status: Sum up a licence for the coordinator is shown.\n- term: Waits for\n- definition: A review of its result\n- term: Agent\n- definition: Licence reader\n- term: Approved\n- definition: Mar 2, 2026, 9:02 AM\n- term: Limits of a run\n- definition: 2000 tokens out, 4 tool calls, 60 minutes\n- term: Newest run started\n- definition: Mar 2, 2026, 9:05 AM\n- heading \"Criteria\" [level=3]\n- paragraph: What must hold for the mission to be done, as its newest run was judged.\n- table \"Criteria\":\n  - rowgroup:\n    - row \"Criterion Why it is not known What the check found How it is checked Review Actions\":\n      - columnheader \"Criterion\"\n      - columnheader \"Why it is not known\"\n      - columnheader \"What the check found\"\n      - columnheader \"How it is checked\"\n      - columnheader \"Review\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Met : The agent reads the documents It asked for “Reading: Licence document”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : The agent reads the documents\"'\n      - cell\n      - 'cell \"It asked for “Reading: Licence document”.\"'\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Met : It asks for no activation It never asked for “Ask to activate”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : It asks for no activation\"'\n      - cell\n      - cell \"It never asked for “Ask to activate”.\"\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Unknown : A coordinator can follow its answer The check did not settle it. By judgment, of what the run did Waive\"':\n      - 'rowheader \"Unknown : A coordinator can follow its answer\"'\n      - cell \"The check did not settle it.\"\n      - cell\n      - cell \"By judgment, of what the run did\"\n      - cell\n      - cell \"Waive\":\n        - button \"Waive\"\n- list:\n  - listitem:\n    - heading \"What happened\" [level=2]\n    - emphasis: The newest run, oldest first, as far as you may read it.\n    - list:\n      - listitem:\n        - emphasis: Mar 2, 2026, 9:05 AM\n        - heading \"Run of Licence reader\" [level=4]\n        - text: Waiting\n    - list\n    - list"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mission",
+          "value": {
+            "_empty_message_criteria": "No Criteria records yet.",
+            "_empty_message_events": "No What happened records yet.",
+            "_empty_visible_criteria": [],
+            "_empty_visible_events": [],
+            "_rows_visible_events": [
+              {
+                "id": "on"
+              }
+            ],
+            "context": {
+              "mission": {
+                "label": "Sum up a licence for the coordinator",
+                "search": "",
+                "value": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6"
+              }
+            },
+            "detail": {
+              "mission": {
+                "_record_name": "Sum up a licence for the coordinator",
+                "agent": "Licence reader",
+                "approved": "2026-03-02T09:02:00.000000Z",
+                "criteria_count": "2 of 3 criteria met, 1 not known",
+                "goal": "Sum up a licence for the coordinator",
+                "hidden": null,
+                "hidden?": false,
+                "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+                "limits": "2000 tokens out, 4 tool calls, 60 minutes",
+                "run_href": null,
+                "standing_text": "Waiting for a person",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "A review of its result"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "page": {},
+            "prompt": {
+              "values": {
+                "accept": {
+                  "reason": ""
+                },
+                "waive": {
+                  "reason": ""
+                }
+              }
+            },
+            "query": {
+              "criteria": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Showing 1–3",
+                "emptyState": {
+                  "clear": false,
+                  "icon": "",
+                  "message": "A run cannot be judged on it.",
+                  "title": "This mission has no criteria"
+                },
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 50,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              },
+              "events": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Showing 1–1",
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 25,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              }
+            },
+            "records": {
+              "criteria": [
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Met",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Yes",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "By rule, on what the run did",
+                  "found": "It asked for “Reading: Licence document”.",
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "The agent reads the documents"
+                },
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Met",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Yes",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/1"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "By rule, on what the run did",
+                  "found": "It never asked for “Ask to activate”.",
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/1",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "It asks for no activation"
+                },
+                {
+                  "_actions": [
+                    "waive"
+                  ],
+                  "_mark_wording": {
+                    "label": "Unknown",
+                    "mark": "unknown"
+                  },
+                  "_sign_wording": {
+                    "label": "Not known",
+                    "sign": "unknown"
+                  },
+                  "_visible_accept": [],
+                  "_visible_waive": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/2"
+                    }
+                  ],
+                  "check": "By judgment, of what the run did",
+                  "found": null,
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/2",
+                  "reviewed": null,
+                  "why": "The check did not settle it.",
+                  "wording": "A coordinator can follow its answer"
+                }
+              ],
+              "events": [
+                {
+                  "_badge_status": "Waiting",
+                  "_badge_tone_status": "neutral",
+                  "_timeline_at": "2026-03-02T09:05:00.000000Z",
+                  "_timeline_when": "2026-03-02 09:05",
+                  "_values": {
+                    "status": "waiting"
+                  },
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0",
+                  "status": "Waiting",
+                  "what": "Run of Licence reader"
+                }
+              ]
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions/38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    },
+    {
+      "actor": "reviewer",
+      "attempts": 1,
+      "audit": [],
+      "correlation_id": null,
+      "cursor": {
+        "from": 479,
+        "to": 479
+      },
+      "error": null,
+      "expectations": [],
+      "figures": [],
+      "interactions": [],
+      "label": "04-decide_what_only_you_can",
+      "name": "decide_what_only_you_can",
+      "snapshot": {
+        "a11y": {
+          "redacted": 0,
+          "region": "surface",
+          "status": "measured",
+          "text": "- navigation \"Breadcrumb\":\n  - list:\n    - listitem:\n      - link \"Missions\":\n        - /url: /app/missions\n    - listitem: /Sum up a licence for the coordinator [current=page]\n- heading \"Sum up a licence for the coordinator\" [level=1]\n- text: Waiting for a person 2 of 3 criteria met, 1 not known\n- heading \"Facts\" [level=3]\n- status: Sum up a licence for the coordinator is shown.\n- term: Waits for\n- definition: A review of its result\n- term: Agent\n- definition: Licence reader\n- term: Approved\n- definition: Mar 2, 2026, 9:02 AM\n- term: Limits of a run\n- definition: 2000 tokens out, 4 tool calls, 60 minutes\n- term: Newest run started\n- definition: Mar 2, 2026, 9:05 AM\n- heading \"Criteria\" [level=3]\n- paragraph: What must hold for the mission to be done, as its newest run was judged.\n- table \"Criteria\":\n  - rowgroup:\n    - row \"Criterion Why it is not known What the check found How it is checked Review Actions\":\n      - columnheader \"Criterion\"\n      - columnheader \"Why it is not known\"\n      - columnheader \"What the check found\"\n      - columnheader \"How it is checked\"\n      - columnheader \"Review\"\n      - columnheader \"Actions\"\n  - rowgroup:\n    - 'row \"Met : The agent reads the documents It asked for “Reading: Licence document”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : The agent reads the documents\"'\n      - cell\n      - 'cell \"It asked for “Reading: Licence document”.\"'\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Met : It asks for no activation It never asked for “Ask to activate”. By rule, on what the run did Accept\"':\n      - 'rowheader \"Met : It asks for no activation\"'\n      - cell\n      - cell \"It never asked for “Ask to activate”.\"\n      - cell \"By rule, on what the run did\"\n      - cell\n      - cell \"Accept\":\n        - button \"Accept\"\n    - 'row \"Unknown : A coordinator can follow its answer The check did not settle it. By judgment, of what the run did Waive\"':\n      - 'rowheader \"Unknown : A coordinator can follow its answer\"'\n      - cell \"The check did not settle it.\"\n      - cell\n      - cell \"By judgment, of what the run did\"\n      - cell\n      - cell \"Waive\":\n        - button \"Waive\"\n- list:\n  - listitem:\n    - heading \"What happened\" [level=2]\n    - emphasis: The newest run, oldest first, as far as you may read it.\n    - list:\n      - listitem:\n        - emphasis: Mar 2, 2026, 9:05 AM\n        - heading \"Run of Licence reader\" [level=4]\n        - text: Waiting\n    - list\n    - list"
+        },
+        "data_model": {
+          "redacted": 0,
+          "status": "measured",
+          "surface_id": "mission",
+          "value": {
+            "_empty_message_criteria": "No Criteria records yet.",
+            "_empty_message_events": "No What happened records yet.",
+            "_empty_visible_criteria": [],
+            "_empty_visible_events": [],
+            "_rows_visible_events": [
+              {
+                "id": "on"
+              }
+            ],
+            "context": {
+              "mission": {
+                "label": "Sum up a licence for the coordinator",
+                "search": "",
+                "value": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6"
+              }
+            },
+            "detail": {
+              "mission": {
+                "_record_name": "Sum up a licence for the coordinator",
+                "agent": "Licence reader",
+                "approved": "2026-03-02T09:02:00.000000Z",
+                "criteria_count": "2 of 3 criteria met, 1 not known",
+                "goal": "Sum up a licence for the coordinator",
+                "hidden": null,
+                "hidden?": false,
+                "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+                "limits": "2000 tokens out, 4 tool calls, 60 minutes",
+                "run_href": null,
+                "standing_text": "Waiting for a person",
+                "started_at": "2026-03-02T09:05:00.000000Z",
+                "waits_for": "A review of its result"
+              }
+            },
+            "errors": {},
+            "form": {},
+            "options": {},
+            "page": {},
+            "prompt": {
+              "values": {
+                "accept": {
+                  "reason": ""
+                },
+                "waive": {
+                  "reason": ""
+                }
+              }
+            },
+            "query": {
+              "criteria": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Showing 1–3",
+                "emptyState": {
+                  "clear": false,
+                  "icon": "",
+                  "message": "A run cannot be judged on it.",
+                  "title": "This mission has no criteria"
+                },
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 50,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              },
+              "events": {
+                "_next_visible": [],
+                "_pagination_visible": [],
+                "_previous_visible": [],
+                "_range_text": "Showing 1–1",
+                "filters": {},
+                "hasMore": false,
+                "nextVisible": false,
+                "page": 1,
+                "pageSize": 25,
+                "paginationVisible": false,
+                "previousVisible": false,
+                "search": "",
+                "sort": {
+                  "dir": "asc",
+                  "field": "position"
+                },
+                "totalCount": null
+              }
+            },
+            "records": {
+              "criteria": [
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Met",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Yes",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "By rule, on what the run did",
+                  "found": "It asked for “Reading: Licence document”.",
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "The agent reads the documents"
+                },
+                {
+                  "_actions": [
+                    "accept"
+                  ],
+                  "_mark_wording": {
+                    "label": "Met",
+                    "mark": "admitted",
+                    "sign": "yes"
+                  },
+                  "_sign_wording": {
+                    "label": "Yes",
+                    "sign": "yes"
+                  },
+                  "_visible_accept": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/1"
+                    }
+                  ],
+                  "_visible_waive": [],
+                  "check": "By rule, on what the run did",
+                  "found": "It never asked for “Ask to activate”.",
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/1",
+                  "reviewed": null,
+                  "why": null,
+                  "wording": "It asks for no activation"
+                },
+                {
+                  "_actions": [
+                    "waive"
+                  ],
+                  "_mark_wording": {
+                    "label": "Unknown",
+                    "mark": "unknown"
+                  },
+                  "_sign_wording": {
+                    "label": "Not known",
+                    "sign": "unknown"
+                  },
+                  "_visible_accept": [],
+                  "_visible_waive": [
+                    {
+                      "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/2"
+                    }
+                  ],
+                  "check": "By judgment, of what the run did",
+                  "found": null,
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/2",
+                  "reviewed": null,
+                  "why": "The check did not settle it.",
+                  "wording": "A coordinator can follow its answer"
+                }
+              ],
+              "events": [
+                {
+                  "_badge_status": "Waiting",
+                  "_badge_tone_status": "neutral",
+                  "_timeline_at": "2026-03-02T09:05:00.000000Z",
+                  "_timeline_when": "2026-03-02 09:05",
+                  "_values": {
+                    "status": "waiting"
+                  },
+                  "id": "38b4e28e-c7ec-4e1a-8c31-768e12e490f6/0",
+                  "status": "Waiting",
+                  "what": "Run of Licence reader"
+                }
+              ]
+            },
+            "ui": {
+              "feedback": {
+                "code": "",
+                "functionCallId": "",
+                "kind": "",
+                "message": "",
+                "result": {},
+                "resultText": ""
+              },
+              "feedback_text": {
+                "pending": "Working…",
+                "slow": "This is taking longer than usual. Still working…"
+              },
+              "intent": "browse",
+              "panel": {
+                "form_visible": [],
+                "mode": null,
+                "primary_label": "",
+                "record_id": null,
+                "submit_visible": [],
+                "title": "",
+                "view_visible": [],
+                "visible": []
+              }
+            }
+          }
+        },
+        "url": {
+          "path": "/app/missions/38b4e28e-c7ec-4e1a-8c31-768e12e490f6",
+          "status": "measured"
+        }
+      },
+      "span_ids": [],
+      "status": "passed",
+      "tour_checked": true
+    }
+  ],
+  "texts": {
+    "decide_what_only_you_can.narration.1": "You decide: Accept confirms what a check found, and Waive records why you go on without knowing. The agent cannot do either, and the person who approved the mission cannot either.",
+    "decide_what_only_you_can.ui.accept": "Accept",
+    "decide_what_only_you_can.ui.waive": "Waive",
+    "goal": "See what an agent was asked to do, how far it got, and what waits for you.",
+    "open_the_one_that_waits.narration.1": "Open the mission that waits. At the top: what it waits for, which agent does the work, when a person approved it, and the limits a run may not go past.",
+    "outcome": "You know which mission waits for a person, what was met, and what only a person can settle.",
+    "read_what_was_checked.narration.1": "Each criterion says what was found. A check of the run's record can settle some. Where nothing could, the mission does not count it as met: a person has to look.",
+    "see_the_missions.narration.1": "Open Missions. A mission is a piece of work given to an AI agent, with a goal and the checks that say when it is done. Each shows where it stands, and what waits for a person comes first.",
+    "see_the_missions.ui.surface": "Missions",
+    "title": "Check an agent's mission"
+  },
+  "tree": {
+    "clean": true,
+    "commit": "2e93c724886ad189050c1fe6a1745f7d0270972c",
+    "id": "1945ae59fea6968e659d0ed73379f0101c3d2d23"
+  },
+  "version": 1
+}

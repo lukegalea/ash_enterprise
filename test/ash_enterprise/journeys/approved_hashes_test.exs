@@ -38,7 +38,21 @@ defmodule AshEnterprise.Journeys.ApprovedHashesTest do
     # First approved from CI run 47883855654 (2026-12-07), en and fr: the steward
     # review surface and its three row actions.
     {"decide_a_match_candidate", 1} =>
-      "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f"
+      "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f",
+    # First approved from CI run 51246110881 (2026-12-23), en and fr: six journeys
+    # over approvals, findings, judgments, missions, the old system and policies.
+    {"acknowledge_a_policy", 1} =>
+      "dcb7ebc968bb5754f5acfec7a3bcb11b69a2ba6d5611902bae5fecf25be48e98",
+    {"approve_a_waiting_task", 1} =>
+      "1e3bb1c98789baa887043c323788786c88631810e943b13755a74a275f4a529f",
+    {"check_an_agents_mission", 1} =>
+      "a88531166dbd094e7b2ad035c00e824b9b5fd49f51d067e5f63965659a9e75e6",
+    {"read_an_uncertain_judgment", 1} =>
+      "55556896789e8610ec7f54831a89acc98ed87c262851722ca823027825989333",
+    {"see_why_a_control_is_breached", 1} =>
+      "a81b277c32ba3c14513ab803a29bd306f1ab572b9fb4e00c664231e307711603",
+    {"work_with_the_old_systems_people", 1} =>
+      "f8d367f0ca4e5290886bd0aebfcbe363b18baf2e1f3c4ae6d1dd64a764827465"
   }
 
   setup_all do

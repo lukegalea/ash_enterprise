@@ -42,7 +42,9 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     today calendar inbox slack people action_items approvals accounts erasure
     lineage audit flight brief_flight steward_flight directory mdm_golden legacy_users
     guide_revoke_a_leavers_access guide_create_and_rename_a_team
-    guide_decide_a_match_candidate explore missions
+    guide_decide_a_match_candidate guide_acknowledge_a_policy guide_approve_a_waiting_task
+    guide_check_an_agents_mission guide_read_an_uncertain_judgment
+    guide_see_why_a_control_is_breached guide_work_with_the_old_systems_people explore missions
   )a
 
   # A page about one record has no address to list: it is reached through `/app/r` only.

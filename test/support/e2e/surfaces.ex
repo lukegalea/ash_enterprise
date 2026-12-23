@@ -149,10 +149,6 @@ defmodule AshEnterpriseWeb.E2E.Surfaces do
   @impl true
   def waivers do
     [
-      {:undocumented, :surface, "today",
-       "Today is the person's morning brief and agenda, both built from their " <>
-         "calendar events. The journey world seeds an organization and its people " <>
-         "but no events, so a journey here could only show an empty day."},
       {:undocumented, :surface, "calendar",
        "The calendar shows events projected from a calendar feed (the fixture tap " <>
          "in development, a linked calendar account in ADR 0011). The journey world " <>

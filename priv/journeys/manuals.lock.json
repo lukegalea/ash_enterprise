@@ -3,9 +3,37 @@
   "manuals": {
     "administrators": {
       "en": {
-        "document_id": "ec956ca227f1f1190c9f9e659bad2096",
+        "document_id": "78fce5b10c386392e15e690f3368e1ab",
         "file": "manuals/administrators/en.pdf",
         "journeys": {
+          "acknowledge_a_policy": {
+            "figures": {
+              "find_the_request.asked": "b4355b65afbd12e83ecbc35ceb86831f5576773716c0d6a3a323bb8b4ef821bc",
+              "look_at_what_was_recorded.acknowledged": "8cf1a592db16650aa645311cc8d674c6465f2c5aeb2a437a3ab38ffd13322cda",
+              "open_the_documents.reading": "3e19d95111bd398308c7d39477ebe16ad64b5942fcf386590223efc7d5eae4a0"
+            },
+            "hash": "dcb7ebc968bb5754f5acfec7a3bcb11b69a2ba6d5611902bae5fecf25be48e98",
+            "manifest_sha256": "dcf0eaac7aab8564459ca1aca0c8d245cb1844c1104ee8039cd293631eda214b"
+          },
+          "approve_a_waiting_task": {
+            "figures": {
+              "approve_it.approved": "9bf38280d07c36810757707e2efa840a4bb688e723c8e6835a60886d3dce81aa",
+              "nothing_left_waiting.emptied": "2dbcddcd7fb66d444dfc84fd429d73d026c755d1d7ca06de59b43e3f1071255b",
+              "read_what_it_is_about.brief": "09eb64b7a4a7e66f9d8b2e3fa4a2a3acb4ea8bac19203f14413cbc90277c90a7",
+              "see_what_is_waiting.waiting": "1ad182b0153b1a6d4d5736a5cf4bc180818f7a1128b8f2dbde4d4f4785cce09c"
+            },
+            "hash": "1e3bb1c98789baa887043c323788786c88631810e943b13755a74a275f4a529f",
+            "manifest_sha256": "90cf8c004760e455e6671d143056639b43aa66fb4c2f7afc467a576a459be002"
+          },
+          "check_an_agents_mission": {
+            "figures": {
+              "open_the_one_that_waits.mission": "e8176f33273bb5e100b5014a9eaa5dc5361b2c45b8007f701dfb92970e32b42f",
+              "read_what_was_checked.criteria": "96ae13bd71c35970147abba62bb17f7307543b74a97e94c413ceeaed67882929",
+              "see_the_missions.missions": "a740325b9c5a0f78fb5f73076a092a2074791a4a890b473943a54270f4fbc459"
+            },
+            "hash": "a88531166dbd094e7b2ad035c00e824b9b5fd49f51d067e5f63965659a9e75e6",
+            "manifest_sha256": "804451bdf1b0d506c71320cd220cf31af3d02d85d54b2f1322f4dc1277ae7eb4"
+          },
           "create_and_rename_a_team": {
             "figures": {
               "create_the_team.created": "8beba1049a63d3ebb55bc47c0cb4a177f1889c3af6cc5d5843de78576390f0b7",
@@ -25,6 +53,14 @@
             "hash": "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f",
             "manifest_sha256": "97450f269d972ea55db23e6cfe51bf1c28bfe763a75ebd2f197ee6cda5423248"
           },
+          "read_an_uncertain_judgment": {
+            "figures": {
+              "open_the_queue.queue": "bf950a2536708c2804221eac2d78b6f3b53355545fc72c8baf5769f403d0bcac",
+              "read_the_question_and_the_evidence.question_and_evidence": "3d826c16f713326ade62c013d6c15effe049da8c947953f171a3951f20705ccc"
+            },
+            "hash": "55556896789e8610ec7f54831a89acc98ed87c262851722ca823027825989333",
+            "manifest_sha256": "f2b230c0c2b308c2a41526d822b758ca7c8a31232a01c260538d1659e8b07417"
+          },
           "revoke_a_leavers_access": {
             "figures": {
               "deactivate.confirm": "d0c7a33e56a1d858c101ac06f120bd05b5b342e72bd515c941536ef4dc76ed07",
@@ -34,6 +70,24 @@
             },
             "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
             "manifest_sha256": "97b230d4afebc2baca0714f6d08dc0e4a975b4f412d1ec06860f406e1874e7b7"
+          },
+          "see_why_a_control_is_breached": {
+            "figures": {
+              "list_them_by_control.ledger": "f2f72bdc3fcb8f97e3717258422673de714d9f711e493bb08947fcc132614f4e",
+              "read_the_breach.breach": "8e8842cab6864bb151cfe53075cf34ca82e7331ae9809e57810b70dd0ebd8a31",
+              "read_the_missing_evidence.cannot_evaluate": "b5c7032b5161c9b44b04d2b4bbe82ec6ff7ba7d6c3ba708294f645779b18a226"
+            },
+            "hash": "a81b277c32ba3c14513ab803a29bd306f1ab572b9fb4e00c664231e307711603",
+            "manifest_sha256": "13c96c62410e6f87e4dc84e1ce55a99db2e2b2b45a099790e1270f42a37cd4b0"
+          },
+          "work_with_the_old_systems_people": {
+            "figures": {
+              "open_the_old_systems_people.people": "c3048354e6a02430fc4886b00d4b48811094448814804158f7b324d62c6b3acd",
+              "read_the_record.one_person": "75144a072366cdebd2afa95a6d1109b5164680683f67639a4d6066de5714b491",
+              "see_the_old_data_as_it_is.two_accounts": "47b85db2cc21ad24ec0bc623c1489beff62bdd257b77b6c3012ff9d4c64c44dc"
+            },
+            "hash": "f8d367f0ca4e5290886bd0aebfcbe363b18baf2e1f3c4ae6d1dd64a764827465",
+            "manifest_sha256": "1696682f7bf75287097a2e11ae9482af624fb6c8c55a5c88523cabbf57217d92"
           }
         },
         "layout": {
@@ -41,9 +95,9 @@
           "key": "ash_journeys_manual",
           "version": 2
         },
-        "manual_hash": "c59972c5c8322ac0f66478af9f2249895959af55175b22e6316cf9110c4ce1de",
-        "pages": 5,
-        "pdf_sha256": "7648b3cf8ca9099782cc6e17a06ddae49f8807dc93b9b03788c4124066bda35b",
+        "manual_hash": "5f653376e76ab3cf4e539cab96e8f3901d6ac9be7dede476e991a9eccde122f0",
+        "pages": 15,
+        "pdf_sha256": "406c7fc62d00073ff26de6042ba294b0b8429296bad4f27a5d217be8343b35b2",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",
@@ -65,9 +119,37 @@
         }
       },
       "fr": {
-        "document_id": "0d71e8fd79a91d005a26a3330e98f564",
+        "document_id": "5c88aa660ce63b0243d14bf747569751",
         "file": "manuals/administrators/fr.pdf",
         "journeys": {
+          "acknowledge_a_policy": {
+            "figures": {
+              "find_the_request.asked": "7833a8b5180930b033c4cb95313d966ab8a56d3f57494ad789353374be4e1636",
+              "look_at_what_was_recorded.acknowledged": "f9d7ec70f7561a2ebf9cf9c15fd56488a045d81c75c5b57c7f6d7ee8e7d4718e",
+              "open_the_documents.reading": "a9e3a68bc340fc0fa85fd424ee31187a6d4129ddfbe83dd42e077354dbaf4a43"
+            },
+            "hash": "dcb7ebc968bb5754f5acfec7a3bcb11b69a2ba6d5611902bae5fecf25be48e98",
+            "manifest_sha256": "c9748e9af0de1ffbde48151d946595498a4db1e970618e6ec7ec4e25d525bcc7"
+          },
+          "approve_a_waiting_task": {
+            "figures": {
+              "approve_it.approved": "3bfb5a7f7f9bf4a75b465b1fb7c0990b637f2d971fd05ef3d3f7d7d5f9553570",
+              "nothing_left_waiting.emptied": "f8c7275f9e7a8987b9b756491c5f2e80e390c07461d384441401d50339c32fb1",
+              "read_what_it_is_about.brief": "b3a2c8060cae8be0912aa7a2d0dc3e981a52796adf1821a7eb686fb439ae0afb",
+              "see_what_is_waiting.waiting": "981ec34b95d6348f15dfee894d4771fdb99d151fb671de4a8051ff427ecbf1f2"
+            },
+            "hash": "1e3bb1c98789baa887043c323788786c88631810e943b13755a74a275f4a529f",
+            "manifest_sha256": "86be1ecf4d0119a3246a9a97f638d6e910d42866fdf4d2ced127b97e32862ca4"
+          },
+          "check_an_agents_mission": {
+            "figures": {
+              "open_the_one_that_waits.mission": "39f0cc06263792cc3ee9dd0ff43aa803321dfbb3eeb653844a48ee6f09c42b3e",
+              "read_what_was_checked.criteria": "95a73da4dd540d39b591ea05418d7d8f6ace10a7c6991cd9c54ffa0cc979760c",
+              "see_the_missions.missions": "9cafba881691a907bf3cc065adc33632a23bb165d35fa76396a2b62bef62cb90"
+            },
+            "hash": "a88531166dbd094e7b2ad035c00e824b9b5fd49f51d067e5f63965659a9e75e6",
+            "manifest_sha256": "75db6b6ebd083b1ac87cdcdb443d7ed6a1619c9c198981afc1ee139d8cf7f6fe"
+          },
           "create_and_rename_a_team": {
             "figures": {
               "create_the_team.created": "c00e1daf8267ecc651d954a3c80778a2321ca62cec5d1733a6bb641df632b898",
@@ -87,6 +169,14 @@
             "hash": "017e60b293807e1282487a9c656d963136fdb319dda70bd6a637b541d838911f",
             "manifest_sha256": "f4dfa4d88d76038ed17b5bad00ee14973c076f25f7b7f21eb77d04ef1d76fe74"
           },
+          "read_an_uncertain_judgment": {
+            "figures": {
+              "open_the_queue.queue": "b1bc76307d7d4a373ece793351b99b247e26ebdb61d3ed46699ff68b8bf413b9",
+              "read_the_question_and_the_evidence.question_and_evidence": "1bc648d020c3b23b430a1181b21df316f386bab693831fd57bb0fc67f45e3bd7"
+            },
+            "hash": "55556896789e8610ec7f54831a89acc98ed87c262851722ca823027825989333",
+            "manifest_sha256": "b51e441d29e4190333d92f9b4789d11835fad742a26c881ae4e23ab464f0551d"
+          },
           "revoke_a_leavers_access": {
             "figures": {
               "deactivate.confirm": "3a39e3e173d3f5aa3bb68fdadb419c53b655120e89fde7985e2614cfb567ea2e",
@@ -96,6 +186,24 @@
             },
             "hash": "c8320f94ba9a90495070afc0497a4ec494a8d156f2303d85e32c258ac2e30fcd",
             "manifest_sha256": "89ba3799f2da20d89aaf41982762d5c74e8bec3fdf006a4378c9a541d23f2ac2"
+          },
+          "see_why_a_control_is_breached": {
+            "figures": {
+              "list_them_by_control.ledger": "42ffa731a3cda2b63ca56193b4fc4f85d5a778bed2bdaeaba874823c4677c027",
+              "read_the_breach.breach": "f945d72b12cf40e294de35b72f105203554fcb06b0dd67a0d7ab6127bfdbf04f",
+              "read_the_missing_evidence.cannot_evaluate": "07040711b2fbbdc51b1908ef7680b65b1ad0e5f029753fd9878b4cc4d23ee6e3"
+            },
+            "hash": "a81b277c32ba3c14513ab803a29bd306f1ab572b9fb4e00c664231e307711603",
+            "manifest_sha256": "1e443eb7bd1702a84fecc6795b96d509bf5054140494fcbba86c131b291f215c"
+          },
+          "work_with_the_old_systems_people": {
+            "figures": {
+              "open_the_old_systems_people.people": "402a2dc4273574a55862c39410a68953a7d3452c836610d67dd6b00d5aa36eb8",
+              "read_the_record.one_person": "c9eabd25597ca9b381ccbb556e3e011838005f536bd3eefe6db2e8ec1f662a3f",
+              "see_the_old_data_as_it_is.two_accounts": "b8358aa330bdfad7b1172838c43d881709161eaf8ec24f431451f20cf8caadb8"
+            },
+            "hash": "f8d367f0ca4e5290886bd0aebfcbe363b18baf2e1f3c4ae6d1dd64a764827465",
+            "manifest_sha256": "6a161d0d405217a27a2a5789b03a7e8391342e29f1df2b2d0306fa79b2cb2907"
           }
         },
         "layout": {
@@ -103,9 +211,9 @@
           "key": "ash_journeys_manual",
           "version": 2
         },
-        "manual_hash": "c59972c5c8322ac0f66478af9f2249895959af55175b22e6316cf9110c4ce1de",
-        "pages": 5,
-        "pdf_sha256": "b775f7496cf37c24edad8b766e0db6145b2493ee23eeadd269a6fd6c9f656877",
+        "manual_hash": "5f653376e76ab3cf4e539cab96e8f3901d6ac9be7dede476e991a9eccde122f0",
+        "pages": 16,
+        "pdf_sha256": "2ddc429b8583f6f29c98d3395d8471e9ba34e2b378ea3b17325b6630a7211897",
         "pins": {
           "ash_typst": "0.6.1",
           "fonts": "8fbbbf780600860cd5a953f4cb1efce1c6f97ccffb54c95b77b3fe7392aac89e",

@@ -1,8 +1,8 @@
 defmodule AshEnterprise.Journeys.Manuals do
   @moduledoc """
-  The administrators' manual: every journey this application declares, in the
+  The application's manual: every journey this application declares, in the
   order `config :ash_journeys, journeys: [...]` lists them, as one PDF per locale
-  for the people who administer an organization (`AshJourneys.Manual`).
+  for the people who use and administer it (`AshJourneys.Manual`).
 
   It is derived, never approved (ADR 0086, amendment of 2026-12-01). It says only
   what the journeys' approved runs recorded, `mix ash_journeys.manual` renders it
@@ -21,11 +21,26 @@ defmodule AshEnterprise.Journeys.Manuals do
   use AshJourneys.Manual
 
   manual :administrators do
-    title "Administering people and teams"
-    journeys [:revoke_a_leavers_access, :create_and_rename_a_team, :decide_a_match_candidate]
+    title "Working with the application"
+
+    journeys [
+      :revoke_a_leavers_access,
+      :create_and_rename_a_team,
+      :decide_a_match_candidate,
+      :approve_a_waiting_task,
+      :see_why_a_control_is_breached,
+      :check_an_agents_mission,
+      :work_with_the_old_systems_people,
+      :read_an_uncertain_judgment,
+      :acknowledge_a_policy
+    ]
+
     locales [:en, :fr]
     persona :admin, "Administrator"
     persona :steward, "Steward"
     persona :leaver, "The person leaving"
+    persona :reviewer, "Reviewer"
+    persona :owner, "The person asked"
+    persona :dana, "The person signing"
   end
 end

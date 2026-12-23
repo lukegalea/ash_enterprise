@@ -89,22 +89,40 @@ defmodule AshEnterprise.Journeys.AudienceTest do
     {:ok, declared} = Lock.declared()
 
     # The world seeds a :tenant_admin and a :member (AshEnterprise.Journeys.Personas).
-    # Every approved journey's main persona acts on a surface, so the fallback to the
-    # surfaces it opens never decides an approved guide.
+    # A guide whose main persona acts on a surface is decided by that. A reading
+    # journey acts on none, and falls back to the surfaces it opens.
     audiences =
       for id <- lock.journeys |> Map.keys() |> Enum.sort(), into: %{} do
-        assert {:ok, [_ | _] = acts_on} = Audience.acts_on(declared[id])
-        assert Audience.surfaces(declared[id]) == {:ok, acts_on}
+        assert {:ok, acts_on} = Audience.acts_on(declared[id])
+        assert {:ok, [_ | _] = surfaces} = Audience.surfaces(declared[id])
+        assert acts_on in [[], surfaces]
 
         {id,
          %{
-           surfaces: acts_on,
+           surfaces: surfaces,
            tenant_admin: Audience.admits?(id, admin.actor),
            member: Audience.admits?(id, reader.actor)
          }}
       end
 
+    # Missions is behind the `ont_missions` flag, off in this tenant: its guide is
+    # hidden wherever the page is.
     assert audiences == %{
+             "acknowledge_a_policy" => %{
+               surfaces: ["acknowledgements"],
+               tenant_admin: true,
+               member: true
+             },
+             "approve_a_waiting_task" => %{
+               surfaces: ["today"],
+               tenant_admin: true,
+               member: true
+             },
+             "check_an_agents_mission" => %{
+               surfaces: ["mission", "missions"],
+               tenant_admin: false,
+               member: false
+             },
              "create_and_rename_a_team" => %{
                surfaces: ["teams"],
                tenant_admin: true,
@@ -115,7 +133,26 @@ defmodule AshEnterprise.Journeys.AudienceTest do
                tenant_admin: true,
                member: true
              },
-             "revoke_a_leavers_access" => %{surfaces: ["users"], tenant_admin: true, member: true}
+             "read_an_uncertain_judgment" => %{
+               surfaces: ["judgment_verdicts"],
+               tenant_admin: true,
+               member: true
+             },
+             "revoke_a_leavers_access" => %{
+               surfaces: ["users"],
+               tenant_admin: true,
+               member: true
+             },
+             "see_why_a_control_is_breached" => %{
+               surfaces: ["findings"],
+               tenant_admin: true,
+               member: false
+             },
+             "work_with_the_old_systems_people" => %{
+               surfaces: ["legacy_users"],
+               tenant_admin: true,
+               member: true
+             }
            }
   end
 end

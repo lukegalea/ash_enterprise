@@ -19,8 +19,16 @@ msgstr ""
 msgid "A new team is set up, under the name it should have."
 msgstr ""
 
-#: lib/ash_enterprise/journeys/manuals.ex
-msgid "Administering people and teams"
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "A person of the old system is on screen as a record, with nothing moved."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "A process drafted your morning brief, then stopped to ask you. Open %{surface}: each task waiting on your decision is listed here."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Acknowledge a policy"
 msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
@@ -31,8 +39,33 @@ msgstr ""
 msgid "An administrator then reviews what they held."
 msgstr ""
 
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Approve a waiting task"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Back in %{surface}, the task has left your list: it is done."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Check an agent's mission"
+msgstr ""
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Choose %{action} on their row, and confirm."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Choose %{action}. It decides the same waiting task, and the process records your decision on the brief."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+#, fuzzy
+msgid "Choose a judgment to read the question, the text the model judged, and how strongly it leaned. %{action} is where your own answer goes."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Come back to %{surface} at any time and choose the request: it reads signed, with the date and the text you acknowledged."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/teams.ex
@@ -51,8 +84,24 @@ msgstr ""
 msgid "Each candidate in the steward queue gets a person's verdict."
 msgstr ""
 
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Each criterion says what was found. A check of the run's record can settle some. Where nothing could, the mission does not count it as met: a person has to look."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Every step passed on its first attempt in run %{run}, at commit %{commit}."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "Know what a model was asked, what it read, and why its answer is not enough."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Know which control a customer breaches or cannot be judged on, and why."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Nobody recorded whether this customer's identity was confirmed. The rules do not count that as a pass: the control reads as unknown and names the missing fact."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/steward_review.ex
@@ -63,24 +112,88 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Now search for Kowalczyk. Two accounts answer, with email addresses that differ only in a capital letter. The old system allowed it, and you can see it before moving any data."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Open %{surface} and find the person who is leaving."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "Open %{surface} to see what you are asked about, and choose the brief. It waits for your approval, and its outline counts the meetings it covers and the hours they span."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "Open %{surface}, start a new team, and give it a %{name}, a %{description} and a %{type}."
 msgstr ""
 
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Open %{surface}. A mission is a piece of work given to an AI agent, with a goal and the checks that say when it is done. Each shows where it stands, and what waits for a person comes first."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "Open %{surface}. A model has answered a question about a piece of work, but not surely enough to count, so it waits here for a person."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Open %{surface}. A set of written rules has judged one customer's review, and each row is the answer for one control."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Open %{surface}. It lists only what you yourself have been asked to read, and here one policy is waiting."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/steward_review.ex
 msgid "Open %{surface}. The queue lists every candidate waiting for a verdict; choose one to read the pair beside it."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Open %{surface}. These people are still in the old system's database. This application reads them there, through a database view, and lists them like records of its own."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "Open the mission that waits. At the top: what it waits for, which agent does the work, when a person approved it, and the limits a run may not go past."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/teams.ex
 msgid "Open the team's row, change its %{name}, and save."
 msgstr ""
 
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Press %{action}, then choose the request. The application notes that you opened it, and shows the policy beside the list with a fingerprint of its exact text."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Press %{action}. Your acknowledgement is recorded with the fingerprint of what you were shown, and the request closes with a completion record."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "Read an uncertain judgment"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "Read it, then press %{action} to agree to acknowledge electronically. You cannot acknowledge before you have agreed."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Reviewer"
+msgstr ""
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "Revoke a leaver's access"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "See what an agent was asked to do, how far it got, and what waits for you."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "See why a control is breached"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "Sort by the control's id to go through them one by one. Most controls are met and say that no violation was observed."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
@@ -91,6 +204,18 @@ msgstr ""
 msgid "Steward"
 msgstr ""
 
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "The breach and the missing evidence are each named, with the control they fall under."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "The draft a process is holding for you gets your decision."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/waiting_approval.ex
+msgid "The morning brief is approved and its task is done."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The next thing they do in the app sends them to sign in."
 msgstr ""
@@ -99,8 +224,26 @@ msgstr ""
 msgid "The next time they open the app, they are sent to sign in."
 msgstr ""
 
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "The people of the old system are found and read inside the new application."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+#, fuzzy
+msgid "The person asked"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "The person asked has read the policy and put on record that they did."
+msgstr ""
+
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "The person leaving"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+#, fuzzy
+msgid "The person signing"
 msgstr ""
 
 #: lib/ash_enterprise/journeys/offboarding.ex
@@ -110,6 +253,22 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/offboarding.ex
 msgid "The person who is leaving is still signed in, with the app open."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/policy_acknowledgement.ex
+msgid "The request is completed, and the application keeps a record of what the person was shown and when they acknowledged it."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/uncertain_judgment.ex
+msgid "The reviewer has what they need to answer for themselves."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "The row shows both readings side by side: the old system says suspended, and this application counts that as inactive. This page only reads, so a change is made in the old system."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/breach_review.ex
+msgid "The sanctions control is breached. Its row gives the severity and the reason: the sanctions screening has not cleared."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/steward_review.ex
@@ -127,6 +286,10 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Tip"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Type a name, a login or an email address in the search box. The old rows are searched like any other list here."
 msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
@@ -147,4 +310,20 @@ msgstr ""
 
 #: lib/ash_enterprise/journeys/manuals.ex
 msgid "Who"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/old_system_people.ex
+msgid "Work with the old system's people"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/manuals.ex
+msgid "Working with the application"
+msgstr ""
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "You decide: %{accept} confirms what a check found, and %{waive} records why you go on without knowing. The agent cannot do either, and the person who approved the mission cannot either."
+msgstr ""
+
+#: lib/ash_enterprise/journeys/check_mission.ex
+msgid "You know which mission waits for a person, what was met, and what only a person can settle."
 msgstr ""
