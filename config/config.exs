@@ -943,7 +943,8 @@ config :ash_journeys,
     AshEnterprise.Journeys.StewardReview,
     AshEnterprise.Journeys.WaitingApproval,
     AshEnterprise.Journeys.BreachReview,
-    AshEnterprise.Journeys.CheckMission
+    AshEnterprise.Journeys.CheckMission,
+    AshEnterprise.Journeys.OldSystemPeople
   ]
 
 # This application's own acceptance criteria (`ash_acceptance`), in the journeys'

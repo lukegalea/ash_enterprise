@@ -61,7 +61,7 @@ defmodule AshEnterprise.Journeys.BreachReview do
 
       figure(:ledger,
         frame: :page,
-        mask: [{:as_of, width: "6rem"}, {:attention_read_at, width: "6rem"}]
+        mask: [{:as_of, width: "6rem"}, {:read_at, width: "6rem"}]
       )
 
       say(

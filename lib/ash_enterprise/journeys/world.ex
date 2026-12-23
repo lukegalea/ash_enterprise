@@ -65,7 +65,8 @@ defmodule AshEnterprise.Journeys.World do
     morning_brief: AshEnterprise.Journeys.World.MorningBrief,
     brief_approval: AshEnterprise.Journeys.World.BriefApproval,
     finding: AshEnterprise.Journeys.World.Finding,
-    mission: AshEnterprise.Journeys.World.Mission
+    mission: AshEnterprise.Journeys.World.Mission,
+    legacy_person: AshEnterprise.Journeys.World.LegacyPerson
   }
 
   @kinds [:tenant_admin, :member | Map.keys(@records)]
@@ -125,13 +126,7 @@ defmodule AshEnterprise.Journeys.World do
          :ok <- check_packs(packs),
          [{admin, {:tenant_admin, admin_name}}] <-
            Enum.filter(bind, &match?({_binding, {:tenant_admin, _name}}, &1)) do
-      seeded =
-        Seeder.seed_tenant(
-          name: @organization,
-          unique_name: "example",
-          email: email(admin_name),
-          password: password()
-        )
+      seeded = seed_organization(bind, email(admin_name))
 
       tenant = seeded.organization.id
       root = DemoData.root_business_unit!(tenant, SystemActor.seed())
@@ -172,6 +167,31 @@ defmodule AshEnterprise.Journeys.World do
 
       Ash.Seed.update!(Map.fetch!(bindings, binding), values)
     end)
+  end
+
+  # A kind whose records live in one organization only seeds that one
+  # (`c:AshEnterprise.Journeys.World.Record.seed_organization/2`).
+  defp seed_organization(bind, email) do
+    own =
+      for {_binding, {kind, _name}} <- bind,
+          module = @records[kind],
+          module && Code.ensure_loaded?(module),
+          function_exported?(module, :seed_organization, 2),
+          uniq: true,
+          do: module
+
+    case own do
+      [] ->
+        Seeder.seed_tenant(
+          name: @organization,
+          unique_name: "example",
+          email: email,
+          password: password()
+        )
+
+      [module] ->
+        module.seed_organization(email, password())
+    end
   end
 
   defp check_kinds(bind) do

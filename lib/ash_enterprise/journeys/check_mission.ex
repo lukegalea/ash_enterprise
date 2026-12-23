@@ -53,7 +53,7 @@ defmodule AshEnterprise.Journeys.CheckMission do
 
       figure(:missions,
         frame: :page,
-        mask: [{:as_of, width: "6rem"}, {:attention_read_at, width: "6rem"}]
+        mask: [{:as_of, width: "6rem"}, {:read_at, width: "6rem"}]
       )
 
       say(
@@ -67,7 +67,7 @@ defmodule AshEnterprise.Journeys.CheckMission do
 
       figure(:mission,
         frame: :page,
-        mask: [{:as_of, width: "6rem"}, {:attention_read_at, width: "6rem"}]
+        mask: [{:as_of, width: "6rem"}, {:read_at, width: "6rem"}]
       )
 
       say(

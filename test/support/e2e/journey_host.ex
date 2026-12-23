@@ -11,8 +11,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
       the labels the reader sees.
     * `:as_of` is the page header's "As of" time, the one request-time label on a
       surface page. It cannot be pinned by a seed, so a figure masks it.
-    * `:attention_read_at` is the time the context band's attention badge was read
-      ("read at"), request-time like `:as_of`.
+    * `:read_at` is when the shell read the attention badge, another of the same.
     * `:yes_no` is the teams table's default column, which the catalog writes in
       English in every locale (see `mask/1`).
     * What the pseudo-locale run does not count as untranslated: the product's
@@ -66,7 +65,8 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   @impl true
   def mask(:as_of), do: ~s([id$="-as-of"])
 
-  def mask(:attention_read_at), do: "#context-attention dd > span.opacity-70"
+  # The shell's "read at" time beside the attention badge, a request-time label too.
+  def mask(:read_at), do: ~S{#context-attention dd > span.opacity-70:not([id])}
 
   # GAP: server-translated boolean labels in the admin catalog (lukegalea/ash_a2ui#160).
   # The catalog formats a boolean cell as "Yes" or "No" in every locale
@@ -80,13 +80,28 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   # column attribute, so it is found by the component id of its value.
   def mask(:waiting_since), do: ~s([data-a2ui-id$="_meta_value_waiting_since"])
 
-  # When the top bar last read what needs the reader: request time.
-  def mask(:read_at), do: "#context-attention dd > span:last-child"
-
   @impl true
   def visible_data(bindings) do
     [AshEnterprise.Brand.product_name(), World.organization_name(), "ctrl p"] ++
       Enum.flat_map(bindings, &record_data/1)
+  end
+
+  # A person of the old system is one of the rows the page lists, and the page lists
+  # them all, in the legacy estate's organization.
+  defp record_data({_binding, %AshEnterprise.Legacy.User{organization_id: tenant}}) do
+    organization =
+      Ash.get!(AshEnterprise.Accounts.Organization, tenant, authorize?: false).name
+
+    rows =
+      AshEnterprise.Legacy.User
+      |> Ash.read!(authorize?: false, tenant: tenant)
+      |> Enum.flat_map(fn row ->
+        for value <- [row.full_name, row.login, row.email, row.legacy_state, row.legacy_id],
+            value not in [nil, ""],
+            do: to_string(value)
+      end)
+
+    [organization | rows]
   end
 
   # A person is their email, and the instant their row was created, as the
