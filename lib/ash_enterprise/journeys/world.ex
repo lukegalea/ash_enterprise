@@ -64,7 +64,8 @@ defmodule AshEnterprise.Journeys.World do
     match_candidate: AshEnterprise.Journeys.World.MatchCandidate,
     morning_brief: AshEnterprise.Journeys.World.MorningBrief,
     brief_approval: AshEnterprise.Journeys.World.BriefApproval,
-    finding: AshEnterprise.Journeys.World.Finding
+    finding: AshEnterprise.Journeys.World.Finding,
+    mission: AshEnterprise.Journeys.World.Mission
   }
 
   @kinds [:tenant_admin, :member | Map.keys(@records)]
@@ -93,7 +94,11 @@ defmodule AshEnterprise.Journeys.World do
     {:morning_brief, "Monday"},
     {:brief_approval, "Monday"},
     {:finding, "kyc.sanctions"},
-    {:finding, "kyc.identity"}
+    {:finding, "kyc.identity"},
+    {:tenant_admin, "reviewer"},
+    {:mission, "waiting"},
+    {:mission, "done"},
+    {:mission, "draft"}
   ]
 
   @doc "The name of the organization every journey's world seeds."

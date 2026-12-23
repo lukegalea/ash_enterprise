@@ -27,12 +27,14 @@ defmodule AshEnterprise.Journeys.Manuals do
       :revoke_a_leavers_access,
       :create_and_rename_a_team,
       :decide_a_match_candidate,
-      :approve_a_waiting_task
+      :approve_a_waiting_task,
+      :check_an_agents_mission
     ]
 
     locales [:en, :fr]
     persona :admin, "Administrator"
     persona :steward, "Steward"
+    persona :reviewer, "Reviewer"
     persona :leaver, "The person leaving"
     persona :owner, "The person asked"
   end

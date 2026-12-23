@@ -54,6 +54,7 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
   alias AshEnterpriseWeb.E2E.Login
 
   @impl true
+  def path(:mission, %{mission: mission}), do: "#{Surfaces.path(:missions)}/#{mission.id}"
   def path(surface, _bindings), do: Surfaces.path(surface)
 
   @impl true
@@ -161,6 +162,23 @@ defmodule AshEnterpriseWeb.E2E.JourneyHost do
     |> Enum.filter(&(&1.organization_id == tenant))
     |> Enum.flat_map(&[&1.control_id, &1.subject_id, &1.explanation])
     |> Enum.reject(&is_nil/1)
+  end
+
+  # A mission shows when a person approved it and when its newest run started, as the
+  # surface formats them.
+  defp record_data({_binding, %AshEnterprise.Execution.Mission{} = mission}) do
+    mission = Ash.reload!(mission, authorize?: false)
+
+    runs =
+      AshEnterprise.Execution.list_agent_runs!(
+        authorize?: false,
+        tenant: mission.organization_id,
+        query: [filter: [mission_id: mission.id]]
+      )
+
+    for at <- [mission.approved_at | Enum.map(runs, & &1.created_on)],
+        at != nil,
+        do: Calendar.strftime(at, "%b %-d, %Y, %H:%M")
   end
 
   defp record_data(_other), do: []
