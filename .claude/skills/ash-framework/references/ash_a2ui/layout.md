@@ -557,8 +557,9 @@ topics for the full contracts.
   ```
 
 - A review: `state`, one of `pending` (filled in automatically, nobody has
-  checked it yet), `reviewed` (a person checked it) or `missing` (looked for
-  and not found), and an optional citation: `page` (a positive integer),
+  checked it yet), `reviewed` (a person checked it), `missing` (looked for
+  and not found) or `placed` (admin catalog 3.95: the application wrote it
+  into the document, so there is nothing to review), and an optional citation: `page` (a positive integer),
   `href` (an address that opens the source there) and `quote` (the words
   the value was read from). Keys and the state may be atoms or strings.
 - Bad values never fail the page: `nil`, a value that is not a map, or a
@@ -567,13 +568,20 @@ topics for the full contracts.
   non-text `href` or `quote`, are left out.
 - The detail data carries the normalized review at `_review_<field>`:
   `{state, stateLabel, page?, pageLabel?, href?, quote?}`, where
-  `stateLabel` is the state in words ("Not reviewed", "Reviewed", "Not found
-  in the document") and `pageLabel` the page tag ("p. 3"), both library
-  strings, translated. `nil` when the field has none.
+  `stateLabel` is the state in words ("Not reviewed", "Reviewed", "Not
+  found in the document", "Placed in the document") and `pageLabel` the
+  page tag ("p. 3"), both library strings, translated. `nil` when the field
+  has none.
 - Admin catalog 3.1: the `fieldDisplay` binds it as `review`; the stock
   renderer highlights a pending value and writes the state out as a badge
   beside the page tag, a link when there is an `href`, with the quote as
   its tooltip. The basic catalog draws the value alone.
+- Admin catalog 3.95: a `placed` value (a generated document filled from
+  the record) draws its state as a neutral badge beside its page tag, with
+  no highlight; with `boxes` it links to its document-pane region both
+  ways. There is no review to do: do not declare a review `field_action`
+  for it (or hide it with `field_action_visible`, or `action: false` on a
+  pairs item), and nothing counts it.
 - Admin catalog 3.3: a table drawing a review field carries each row's
   review at the same `_review_<field>` key (`nil` for a row with none), and
   the `dataGrid` column binds it as `review` (`{path: "_review_<field>"}`,
@@ -949,7 +957,9 @@ end
   until Save. A refresh of the whole data model keeps the changes.
 - The bar shows while a change waits. It counts the fields under review
   (`review` fields of the bar's context) still pending or missing, leaving
-  out edited ones with `edit_reviews`. Discard drops every change. Save
+  out edited ones with `edit_reviews`. A `placed` field (3.95) never counts,
+  in `status` or in `status_reviewed`, and neither does a placed table row
+  in `_review_rows` or a `review_summary`. Discard drops every change. Save
   sends `save_changes`; with a `confirm` and fields still waiting it asks
   first (Cancel / `save_label` / `then_label`). `then_when_clear` runs the
   `then_action` without asking once nothing waits.
@@ -962,6 +972,48 @@ end
   opens the `confirm`; its `save_label` then sends nothing (there is
   nothing to write) and its `then_label` runs the `then_action` alone. The
   bar goes once nothing waits and nothing changed.
+- `show_always` (admin catalog 3.93) keeps the bar on a record a person is
+  still drafting, so it does not come and go as they type and clear. With
+  nothing changed it reads `message_saved` (default: the library's "All
+  changes saved"), Save is disabled and Discard is not drawn; a change
+  turns it into the usual bar (`message`, Discard and Save), and Discard or
+  a successful save turns it back. `true` keeps it on every record; a field
+  of the bar's record (`show_always :drafting`) keeps it where that is
+  `true`, and elsewhere it shows only while a change waits. Where
+  `show_while_waiting` holds too, fields under review waiting take
+  precedence over the saved state: the bar reads `message_waiting` and Save
+  opens the `confirm`. A swap reads `saveBarState(props).saved`.
+
+  ```elixir
+  save_bar do
+    context :agreement
+    message "You have unsaved changes"
+    message_saved "All changes saved"
+    show_always :drafting
+
+    leave_guard do
+      title "Leave without saving?"
+      body "Your changes to this agreement will be lost."
+      keep_label "Keep editing"         # default: the library's
+      discard_label "Discard and leave" # default: the library's
+    end
+  end
+  ```
+
+- `leave_guard` on a `save_bar` (admin catalog 3.93) asks before the
+  person leaves the page with changes waiting under the bar, with the same
+  options and behaviour as an `editable_document`'s (3.31, see the
+  documents rules): any link off the page (LiveView `patch`/`navigate`
+  links, live links, plain links) and back and forward with LiveView 1.2.8
+  or later open a dialog whose keep choice stays and whose discard choice
+  drops the changes and goes on; closing or reloading the tab shows the
+  browser's own prompt. A successful save or Discard stands it down. A
+  navigation your server starts (`push_navigate` from an event) is not
+  asked about. A swap of the bar draws the dialog from `dialog() ===
+  "leave"` and `dialogTexts()` and calls `discardAndLeave()` or
+  `closeDialog()`, the document's hooks.
+- ❌ A host `beforeunload` or click handler of your own for the bar's
+  changes: declare `leave_guard` on the `save_bar`.
 - The rows of the context's tables count with its fields (admin catalog
   3.16), the ones a `review_summary` counts: a table filtered by the
   context alone, each row waiting once. The server carries them on the
@@ -1033,6 +1085,52 @@ end
   ```
 
   The related record's errors land at the field's input too.
+- A value that names another record is picked from a list (admin catalog
+  3.96): a `record_choice` inside `editable` names an editable field whose
+  `edit` (or the field itself) is a `belongs_to` source attribute or an
+  argument of the update action (one named after a `belongs_to` starts
+  from the related record's key). It takes the same options as an
+  `editable_document`'s `record_choice`:
+
+  ```elixir
+  component :detail, :facts do
+    context :bill
+    fields [:title, :payee_name]
+
+    editable do
+      fields [:title, :payee_name]
+      update_action :correct
+
+      record_choice :payee_name do
+        resource MyApp.Payee
+        read_action :active          # default: the primary read
+        option_label :name           # default: name, title, label, username, email
+        option_search [:name, :city] # public string attributes; omit: no search
+      end
+    end
+  end
+
+  field :payee_name do
+    label "Payee"
+    edit :payee_id                   # the id is saved here
+  end
+  ```
+
+  The options are a read of `resource` through `read_action`, as the actor
+  with the surface's tenant, at `/options/<card>.<field>`. Without
+  `option_search` the first `option_limit` are offered and the input
+  narrows them by label; with it, typing sends `option_search` (`"field"`:
+  `"<card>.<field>"`) and the server writes the options there. A pick
+  keeps the chosen id at `/ui/edits/<card>/values/<field>` (and its label
+  at `/ui/edits/<card>/labels/<field>`, for the value to show) until Save,
+  and sends `option_select` (context `"component"`, `"field"`, `"value"`):
+  the server reads the record again as the actor and writes a refusal to
+  the field's input. Save reads every picked record again before the
+  update action runs: one the actor cannot read is refused at the field's
+  input and nothing is saved. Never trust an id because it was offered:
+  who may pick what belongs in the resource's policies or the read action.
+  A `record_choice` is a `:detail` card's, on a field of its own record
+  (not `edit [:rel, :attr]`), and never a list.
 - A value worked out from editable ones follows the unsaved changes with
   `recalculate true` on its field (admin catalog 3.15): a notice date from
   an end date and a notice period, a yearly amount from a monthly one.
@@ -1257,7 +1355,8 @@ end
   ```
 
 - A header field, a nav entry that does not start a section, a `run` that is
-  not an update action, a button with both or neither of `run` and `href`,
+  neither an update action nor a generic action that takes `record_id`, a
+  button with both or neither of `run` and `href`,
   a lead component with a `section`, or a `message_link` without a message
   text naming `%{link}` exactly once (or such a text without one) does not
   compile.
@@ -1902,7 +2001,8 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
   end
   ```
 
-  An `act` takes what a `header_action` takes: `run` (an update action) or `href` (a field), with `visible`, `label`,
+  An `act` takes what a `header_action` takes: `run` (an update action, or a generic action that takes the record's id
+  as `record_id`) or `href` (a field), with `visible`, `label`,
   `variant`, `title` and `inputs`. Put an act in the header or in the bar, not in both. Do not build a bar of your own over the
   page: this one covers neither the last row nor the control that has the focus.
 
@@ -1910,6 +2010,10 @@ cell_receipt {:calc, :outcome_receipt}    # needs a :receipt component
   prompt opens, filled from the record of its context (admin catalog 3.91). Confirm runs it on that record with the
   values; a record chosen while the dialog is open does not change which one. The prompt is the act's confirmation, so
   its action has no `effects`. Only an act on a context of the surface's resource asks. The basic catalog draws no bar.
+
+  An act may run a generic action of the record's resource that takes the record's id as `record_id`, as a row action's
+  generic action does: a verdict that is not an update of the record. Its policies are asked with that id, to offer the
+  act and to run it, and the id is always the record the act is on, whatever the prompt's values say.
 
   ```elixir
   pinned_acts do

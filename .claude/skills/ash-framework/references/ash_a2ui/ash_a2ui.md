@@ -204,6 +204,10 @@ end
   the failing row's `_error_<field>` key, and the outcome is the surface's
   `/ui/feedback` like any other write. The editable
   `fields` list is a client-reachable allowlist — keep it minimal.
+  On a `:detail` card the edits wait for a `save_bar`; a field that names
+  another record is a `record_choice` inside `editable` (picked from a
+  searchable list read as the actor, re-read on pick and on save; rules in
+  `ash_a2ui:layout`).
 - Selection-driven screens (pick a record → scope everything else) use
   `context` entities: server-validated pickers, dependent option lists
   (`depends_on`), context-scoped tables (`context_filter` /
