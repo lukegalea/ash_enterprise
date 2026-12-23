@@ -60,7 +60,14 @@ defmodule AshEnterprise.Acceptance.PlanTest do
     report = plan(Application.fetch_env!(:ash_journeys, :journeys))
 
     assert Plan.failing(report) == []
-    assert report["journeys"] == %{"declared" => 4, "eligible" => 2}
+
+    # Eleven configured journeys; all but the two documentation ones (Offboarding,
+    # Teams) declare `:acceptance`, so nine are eligible. The seven platform journeys
+    # (approval, breach, judgment, decision, mission, old system, acknowledgement) are
+    # declared for acceptance on purpose, though no criterion here needs their steps
+    # yet: the candidates below still come from the offboarding acceptance and steward
+    # journeys only.
+    assert report["journeys"] == %{"declared" => 11, "eligible" => 9}
 
     for entry <- report["criteria"] do
       assert entry["status"] == "reachable", inspect(entry)
