@@ -1646,6 +1646,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_signatures` | first-party | git @ 5b36977f | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ 15342776 | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
+| `ash_browser_tests` | first-party | git @ 3b438ccc | [Surfaces](#surfaces) | The browser tier: a real-browser test per declared surface, and the runner that walks the journeys. |
 | `ash_journeys` | first-party | git @ 4a82769e | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
 | `ash_acceptance` | first-party | git @ 723f7fbe | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
