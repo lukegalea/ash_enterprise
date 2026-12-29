@@ -31,21 +31,8 @@ defmodule AshEnterprise.Mdm.CsImportFlowTest do
         unique_name: "cs-flow-#{System.unique_integer([:positive])}"
       )
 
-    # The destination zone for the export leg (same declaration the export
-    # tests use; restored after — absent config is deleted, not re-put).
-    previous = Application.get_env(:ash_enterprise, AshEnterprise.Zones)
-
-    Application.put_env(:ash_enterprise, AshEnterprise.Zones,
-      declarations: [{:priv, "zones/examples/ontario.json"}]
-    )
-
-    on_exit(fn ->
-      if previous do
-        Application.put_env(:ash_enterprise, AshEnterprise.Zones, previous)
-      else
-        Application.delete_env(:ash_enterprise, AshEnterprise.Zones)
-      end
-    end)
+    # The destination zone for the export leg.
+    declare_test_zone!()
 
     %{conn: sign_in(conn, admin), org: organization.id, admin: admin}
   end
@@ -207,7 +194,7 @@ defmodule AshEnterprise.Mdm.CsImportFlowTest do
 
     # Both goldens export, in the customer's shape, CA-admitted.
     assert {:ok, rows} =
-             AshEnterprise.Mdm.Egress.export("example-ontario",
+             AshEnterprise.Mdm.Egress.export("test-ontario",
                tenant: org,
                actor: admin
              )

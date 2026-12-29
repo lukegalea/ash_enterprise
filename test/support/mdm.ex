@@ -11,6 +11,43 @@ defmodule AshEnterprise.Mdm.TestSupport do
 
   defdelegate person_actor!(opts \\ []), to: AshEnterprise.SystemOne.Support, as: :person
 
+  @doc """
+  Declares `test-ontario` as the test's only zone and restores the configuration on exit:
+  CA-ON, ceiling `customer_confidential`, US-restricted data inadmissible.
+
+  Its dates are relative to today, so no test lapses with a date somebody attested to in a
+  declaration file. `review_by:` sets another date, such as one that has passed.
+  """
+  def declare_test_zone!(opts \\ []) do
+    today = Date.utc_today()
+    path = Path.join(System.tmp_dir!(), "test-ontario-#{System.unique_integer([:positive])}.json")
+
+    File.write!(
+      path,
+      Jason.encode!(%{
+        "id" => "test-ontario",
+        "jurisdiction" => "CA-ON",
+        "classification_ceiling" => "customer_confidential",
+        "inadmissible_restrictions" => ["US"],
+        "declared_by" => "Test Operator",
+        "declared_at" => Date.to_iso8601(Date.add(today, -100)),
+        "review_by" => Date.to_iso8601(Keyword.get(opts, :review_by, Date.add(today, 30)))
+      })
+    )
+
+    previous = Application.fetch_env(:ash_enterprise, AshEnterprise.Zones)
+    Application.put_env(:ash_enterprise, AshEnterprise.Zones, declarations: [path])
+
+    ExUnit.Callbacks.on_exit(fn ->
+      File.rm(path)
+
+      case previous do
+        {:ok, zones} -> Application.put_env(:ash_enterprise, AshEnterprise.Zones, zones)
+        :error -> Application.delete_env(:ash_enterprise, AshEnterprise.Zones)
+      end
+    end)
+  end
+
   def person_rules do
     [
       %{"path" => "Email", "target" => "email", "op" => "trim", "args" => %{}},
