@@ -19,23 +19,7 @@ defmodule AshEnterprise.Mdm.ExportTest do
   require Ash.Query
 
   setup do
-    # The example declaration is the test's destination zone: CA-ON, ceiling
-    # customer_confidential, US-restricted data inadmissible.
-    previous = Application.get_env(:ash_enterprise, AshEnterprise.Zones)
-
-    Application.put_env(:ash_enterprise, AshEnterprise.Zones,
-      declarations: [{:priv, "zones/examples/ontario.json"}]
-    )
-
-    on_exit(fn ->
-      # When there was no previous declaration (the default), the leak fix
-      # is DELETION, not re-putting the absent value as a present one.
-      if previous do
-        Application.put_env(:ash_enterprise, AshEnterprise.Zones, previous)
-      else
-        Application.delete_env(:ash_enterprise, AshEnterprise.Zones)
-      end
-    end)
+    declare_test_zone!()
 
     %{organization: organization, user: admin, role: role, business_unit: business_unit} =
       Seeder.seed_tenant(
@@ -141,7 +125,7 @@ defmodule AshEnterprise.Mdm.ExportTest do
     {_golden, _staged} = golden_via_land!(org, admin, "Ann Exported", "ann@x.io", :ca)
 
     assert {:ok, [%{"Email Address" => "ann@x.io", "Customer Name" => "Ann Exported"}]} =
-             Egress.export("example-ontario", tenant: org, actor: admin)
+             Egress.export("test-ontario", tenant: org, actor: admin)
   end
 
   test "US-landed data cannot leave to the Ontario zone, whoever asks", %{org: org, admin: admin} do
@@ -150,9 +134,25 @@ defmodule AshEnterprise.Mdm.ExportTest do
     id = golden.id
 
     assert {:error, %Ash.Error.Forbidden{errors: [forbidden]}} =
-             Egress.export("example-ontario", tenant: org, actor: admin)
+             Egress.export("test-ontario", tenant: org, actor: admin)
 
     assert forbidden.custom_message =~ id
+    assert forbidden.custom_message =~ "inadmissible_restriction"
+  end
+
+  test "a zone past its review date admits nothing, not even data it admitted before",
+       %{org: org, admin: admin} do
+    egress_mapping!(org, admin)
+    golden_via_land!(org, admin, "Ann Exported", "ann@x.io", :ca)
+
+    assert {:ok, [_row]} = Egress.export("test-ontario", tenant: org, actor: admin)
+
+    declare_test_zone!(review_by: Date.add(Date.utc_today(), -1))
+
+    assert {:error, %Ash.Error.Forbidden{errors: [forbidden]}} =
+             Egress.export("test-ontario", tenant: org, actor: admin)
+
+    assert forbidden.custom_message =~ "declaration_lapsed"
   end
 
   test "a merged loser is not exported", %{org: org, admin: admin} do
@@ -177,7 +177,7 @@ defmodule AshEnterprise.Mdm.ExportTest do
         |> Ash.update!(tenant: org, authorize?: false)
       end)
 
-    assert {:ok, rows} = Egress.export("example-ontario", tenant: org, actor: admin)
+    assert {:ok, rows} = Egress.export("test-ontario", tenant: org, actor: admin)
 
     # The survivor is there; the absorbed loser is not.
     assert length(rows) == 1
@@ -193,9 +193,9 @@ defmodule AshEnterprise.Mdm.ExportTest do
     # would leak the presence of the rows it withheld. The mixed-residency
     # golden takes the union tag, which no single-region admission matches.
     assert {:error, %Ash.Error.Forbidden{errors: [forbidden]}} =
-             Egress.export("example-ontario", tenant: org, actor: admin)
+             Egress.export("test-ontario", tenant: org, actor: admin)
 
-    assert forbidden.custom_message =~ "cannot leave"
+    assert forbidden.custom_message =~ "inadmissible_restriction"
   end
 
   test "one golden fed by CA and US identities is refused on the US tag", %{
@@ -250,8 +250,10 @@ defmodule AshEnterprise.Mdm.ExportTest do
 
     # The US identity alone forbids the departure — the CA one cannot
     # outvote it.
-    assert {:error, %Ash.Error.Forbidden{}} =
-             Egress.export("example-ontario", tenant: org, actor: admin)
+    assert {:error, %Ash.Error.Forbidden{errors: [forbidden]}} =
+             Egress.export("test-ontario", tenant: org, actor: admin)
+
+    assert forbidden.custom_message =~ "inadmissible_restriction"
   end
 
   test "an actor without grants is refused before any data moves", %{org: org, admin: admin} do
@@ -261,7 +263,7 @@ defmodule AshEnterprise.Mdm.ExportTest do
     # No actor at all: the grant union has nothing to answer with, and the
     # RoleGrant filter check refuses by narrowing to zero rows.
     assert {:error, %Ash.Error.Forbidden{}} =
-             Egress.export("example-ontario", tenant: org)
+             Egress.export("test-ontario", tenant: org)
   end
 
   describe "the egress grant (ADR 0054, addendum 2026-10-16)" do
@@ -277,7 +279,7 @@ defmodule AshEnterprise.Mdm.ExportTest do
       refute Ash.can?({Egress, :export}, actor(bob, ctx.org), tenant: ctx.org)
 
       assert {:error, %Ash.Error.Forbidden{}} =
-               Egress.export("example-ontario", tenant: ctx.org, actor: actor(bob, ctx.org))
+               Egress.export("test-ontario", tenant: ctx.org, actor: actor(bob, ctx.org))
     end
 
     test "the egress grant exports the goldens and still reads no Person row", ctx do
@@ -288,7 +290,7 @@ defmodule AshEnterprise.Mdm.ExportTest do
       steward = actor(carol, ctx.org)
 
       assert {:ok, [%{"Email Address" => "ann@x.io", "Customer Name" => "Ann Exported"}]} =
-               Egress.export("example-ontario", tenant: ctx.org, actor: steward)
+               Egress.export("test-ontario", tenant: ctx.org, actor: steward)
 
       # Person stays owner-only: the golden is the admin's row, and the
       # steward who exported it cannot read it.
@@ -311,7 +313,7 @@ defmodule AshEnterprise.Mdm.ExportTest do
         )
 
       assert {:error, %Ash.Error.Forbidden{errors: [forbidden]}} =
-               Egress.export("example-ontario", tenant: ctx.org, actor: other_admin)
+               Egress.export("test-ontario", tenant: ctx.org, actor: other_admin)
 
       assert forbidden.custom_message =~ "its own tenant only"
     end
