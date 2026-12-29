@@ -1559,7 +1559,7 @@ Tracer → OpenTelemetry → OTLP wiring.
 
 <!-- domain-map:context:artifacts:start -->
 
-Plane: **Surfaces** · Packages: `ash_versions`
+Plane: **Surfaces** · Packages: `ash_versions` · ADRs: [ADR 100](adr/0100-the-library-offers-exact-versions-and-grants-nothing.md) (proposed)
 
 The artifact registry: every versioned thing a person authors, reviews or releases, declared once.
 
