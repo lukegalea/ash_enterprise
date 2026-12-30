@@ -502,3 +502,23 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "you wrote these rules or worked on them: another person with the right to do it must put them into force"
 msgstr ""
+
+#: lib/ash_enterprise/library/versions.ex:56
+#, elixir-autogen, elixir-format
+msgid "%{type} is not a type of version kept here"
+msgstr ""
+
+#: lib/ash_enterprise/library/versions.ex:47
+#, elixir-autogen, elixir-format
+msgid "a saved surface cannot be offered: it has no version, and it can be deleted"
+msgstr ""
+
+#: lib/ash_enterprise/library/versions.ex:40
+#, elixir-autogen, elixir-format
+msgid "an agent version cannot be offered yet: the tools and the model profile it uses have no version to pin"
+msgstr ""
+
+#: lib/ash_enterprise/library/versions.ex:59
+#, elixir-autogen, elixir-format
+msgid "only decisions can be offered so far, not a version of type %{type}"
+msgstr ""

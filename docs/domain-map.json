@@ -1617,9 +1617,7 @@
       "packages": [
         "ash_versions"
       ],
-      "adrs": [
-        100
-      ],
+      "adrs": [],
       "terms": [
         {
           "term": "artifact",
@@ -1639,6 +1637,45 @@
         }
       ],
       "edges": []
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "domain": "AshEnterprise.Library",
+      "plane": "experience",
+      "mission": "Exact versions one person puts forward and another checks, offered for others to use until withdrawn. An offer grants nothing.",
+      "packages": [
+        "ash_platform",
+        "ash_versions"
+      ],
+      "adrs": [
+        100
+      ],
+      "terms": [
+        {
+          "term": "nomination",
+          "definition": "One exact version put forward, by type, key, version and content hash, with when to use it and when not."
+        },
+        {
+          "term": "review",
+          "definition": "A second person's written answer to a nomination: accepted or declined, final either way."
+        },
+        {
+          "term": "offer",
+          "definition": "An accepted nomination's version, recommended to the tenant. It gives nobody a right to the version."
+        },
+        {
+          "term": "withdrawal",
+          "definition": "The end of an offer, with its reason. Work that already uses the version is not touched."
+        }
+      ],
+      "edges": [
+        {
+          "to": "artifacts",
+          "pattern": "customer\u2013supplier",
+          "note": "Looks up each version named, as the person acting."
+        }
+      ]
     },
     {
       "id": "documents",

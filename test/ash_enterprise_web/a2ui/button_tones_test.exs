@@ -18,6 +18,7 @@ defmodule AshEnterpriseWeb.A2ui.ButtonTonesTest do
     {A2ui.CertificationReviewUI, :reject},
     {A2ui.ErasureUI, :shred},
     {A2ui.Judgments.CertificationsUI, :revoke_now},
+    {A2ui.LibraryUI, :withdraw},
     {A2ui.MdmMatchRuleProposalUI, :reject},
     {A2ui.MdmStewardUI, :reject},
     {A2ui.PlanningUI, :reject},

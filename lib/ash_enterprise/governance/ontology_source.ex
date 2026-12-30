@@ -69,7 +69,12 @@ defmodule AshEnterprise.Governance.OntologySource do
       "AshEnterprise.Integration.Nango.Operations.nango" =>
         "not projected: outbound HTTP operations, described by ash_operations' own manifest",
       "AshEnterprise.SystemOne.JudgedFields.judged_fields" =>
-        "not projected: judgment wiring over attributes, not backing"
+        "not projected: judgment wiring over attributes, not backing",
+      # GAP: a package's sections belong in the package's own map (lukegalea/ash_ontology#11).
+      "AshPlatform.Library.Nomination.Dsl.library_nomination" =>
+        "not projected: the module that looks a version up, not backing",
+      "AshPlatform.Library.Offer.Dsl.library_offer" =>
+        "not projected: the nominations an offer is made from, not backing"
     }
   end
 end

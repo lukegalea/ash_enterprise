@@ -24,6 +24,16 @@
 - Prefer deterministic observations (`rows`, `cell`, `text`, `untranslated`,
   `lands_on`, `record`). Use `judged` only for what is genuinely visual or
   semantic, always with a `question`. A judged answer is never a pass on its own.
+- `untranslated :none, except: ["Coverage", "Notice"]` is only for text a user
+  wrote that happens to equal a catalog msgid, never for interface text that is
+  really untranslated: fix the catalog instead. List the exact strings, one
+  observation at a time. Matching is by text: every occurrence of a listed string
+  on the screen (and on the surface's other steps the contradiction search reads)
+  is exempt, interface text with the same wording included, so a regression of
+  such a label is hidden too. The packet shows what was exempted, and a string
+  that exempted nothing (never shown, not an untranslated msgid) is a stale
+  exemption that makes the criterion `insufficient`: remove it. Adding or changing
+  `except:` changes the criterion's hash, so bump `version`.
 - Use `check suite: :unit | :integration | :static | :script | :manual | :ci` for
   evidence from a host verification job rather than a journey. Set `test:` to an
   exact `file::test name` when applicable. Missing or skipped results are
@@ -79,6 +89,19 @@
 - Treat `AshAcceptance.Judge.Stop` as final. Do not catch it to retry with
   another model, lexical-only recall or a partial candidate. Fix the
   configuration or the endpoint and compile again.
+- Do not retry a malformed verdict in your verdicter or around the compile:
+  the cascade asks it again (`verdict_attempts`, `verdict_min_reason` in
+  `config :ash_acceptance, :judge`) and records `attempts` and every ask
+  (`asks`) on the ledger entry and the candidate's result. An `insufficient`
+  with a real reason is an answer, not a flake, and is never asked again. A
+  result never improves across asks, and a contradiction the model asserts in
+  any ask is never dropped: citing shortlisted atoms it stays `contradicts`
+  (`review`, never admitted). Citing nothing usable, it is `insufficient`:
+  in a contradiction search it is still a review item that makes the
+  criterion `review`; on a judged observation it makes the criterion
+  `insufficient` (no review item: it blocks certification until waived or
+  given evidence, and never passes). So raising `verdict_attempts` cannot ask
+  a contradiction away.
 - Configure the judge per host in `config/runtime.exs`, naming environment
   variables, never values. Send a host's evidence only to the endpoints that
   host may use. Voyage needs `zero_day_retention: true`, and only once the
@@ -91,6 +114,12 @@
   without them: `certified_by` is what the signed candidate says admitted
   its judged results. `--family` is the model id the judge's decider and
   verdicter report; certify refuses a table certified for another family.
+  `--min-confidence` is the least verdict confidence the certification measured
+  as safe to admit: ask the person for it, never supply one. A verdict below it,
+  or with no confidence, goes to a person.
+- A verdicter of your own answers `confidence:` only when its instrument measures
+  one (a number from 0 to 1). Without it no certified table admits its verdicts;
+  never fill in a made-up number.
 - `AshAcceptance.Gate.check/2` reads a candidate only. Waive an `insufficient`
   criterion only with a written reason. `review`, `not_met` and `unreachable`
   cannot be waived.
@@ -118,6 +147,11 @@
   claims there were none. Run code checks (`compile`, `test`, `probe`) outside
   the agent's tools and record their results on the run; never let the agent
   report its own check results.
+- To evidence what an agent's step did to records, record the `state` before
+  and after it on the run, keyed by the records' source keys, and observe it
+  with `state_unchanged`, `state_count_delta` or `state_transition`. Leave a
+  snapshot you could not read `nil`: it is `unknown`. Select records by key,
+  never by a resource name.
 - Agent-run criteria are data checked by `AgentRun.Criterion.problems/1`. Pass
   the runs that count to `AgentRun.Criterion.verdict/2` (a mission's final
   attempt, not its repairs). `insufficient` is never a pass.

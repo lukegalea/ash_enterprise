@@ -113,7 +113,12 @@ defmodule AshEnterprise.Surfaces.Layers do
           "default",
           "What is written and shown here: document wording, artifacts and their versions, and the types themselves."
         ),
-      domains: [AshEnterprise.Attention, AshEnterprise.Explore, AshEnterprise.Documents]
+      domains: [
+        AshEnterprise.Attention,
+        AshEnterprise.Explore,
+        AshEnterprise.Documents,
+        AshEnterprise.Library
+      ]
     },
     %{
       key: :platform,

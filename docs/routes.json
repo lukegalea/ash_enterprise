@@ -455,6 +455,27 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Library",
+      "path": "/app/library",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.LibraryNominate",
+      "path": "/app/library/nominate",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.LibraryNominations",
+      "path": "/app/library/nominations",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.LineageLive",
       "path": "/app/lineage",
       "verb": "GET"

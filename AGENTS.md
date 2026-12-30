@@ -2893,7 +2893,7 @@ _Declarative user journeys for Ash: one declaration, proven by runs, published a
 <!-- ash_journeys-end -->
 <!-- ash_acceptance-start -->
 ## ash_acceptance usage
-_Acceptance criteria for Ash applications, declared in the vocabulary their journeys use._
+_Write acceptance criteria for an Ash application in the words its user journeys use, and see which the recorded runs meet. People review and sign the result._
 
 [ash_acceptance usage rules](deps/ash_acceptance/usage-rules.md)
 <!-- ash_acceptance-end -->

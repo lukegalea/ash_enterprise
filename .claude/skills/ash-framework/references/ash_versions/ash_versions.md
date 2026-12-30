@@ -43,6 +43,29 @@ through as-of reads. Read the module docs before declaring anything.
 - `get/3` and `used_by/4` return `:unreadable` for anything the viewer cannot read, a malformed
   id included. Never show that as "not found".
 
+## Exact references
+
+- Store an `AshVersions.Ref` (`Ref.to_string/1` or `Ref.to_map/1`), never a row id and a name, when
+  something must keep pointing at one version. Make it from the record with `MyApp.Versions.ref/2`,
+  and handle its `{:error, reason}`: a version with no stamped content hash has no exact ref.
+- Read stored refs with `Ref.parse/1` or `Ref.from_map/1`. Never turn a ref's `type` into an atom.
+  `MyApp.Versions.fetch/1` accepts the string.
+- Only `{:ok, record}` from `resolve/2` is the pinned version. `{:unverified, record}`,
+  `:content_mismatch`, `:ambiguous`, `:unreadable`, `:missing` and `:unknown_type` are each a refusal
+  with its own words. Never show `:unreadable` as missing.
+- A ref holds no tenant and resolves in the viewer's. With `scope: {:attribute, name}`, a tenant's
+  own row and a row for every tenant can share a key and version: without a content hash that is
+  `:ambiguous`.
+- A temporal type's version is the instant its version starts. A type with no version attribute is
+  named by its content hash, and has no exact ref without one.
+- Without a content hash, a ref cannot tell that a row was edited in place. Pin such a type only if
+  its published rows never change.
+- In `references`, return an exact ref when the record stores the version it uses (`Ref.new/4`), and
+  `{kind, name}` when it does not. Return one of them for each thing, not both, and do not query.
+- To require pinned dependencies, accept only `{:ok, dependencies}` from `dependencies/3` with every
+  `status` `:pinned`. `:undeclared` and `{:failed, _}` are refusals. `reason: :unknown_type` marks a
+  kind the registry does not hold, such as a code module: decide in the host whether to allow it.
+
 ## Temporal history
 
 - `TemporalHistory.versions(resource, seeds, actor: actor, tenant: tenant)` walks from the
