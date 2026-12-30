@@ -2468,6 +2468,8 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 msgid "List"
 msgstr ""
 
@@ -5256,6 +5258,10 @@ msgstr ""
 msgid "What waits for a decision, wherever it is kept. Each is decided on its own page."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "What was checked"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
 msgid "What would change"
 msgstr ""
@@ -5270,10 +5276,6 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "What you asked for that still waits on a decision, and whom it waits on."
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
-msgid "What you checked"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1

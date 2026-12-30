@@ -54,7 +54,8 @@ defmodule AshEnterpriseWeb.A2ui.LibraryNominationsUI do
 
     component :table do
       display :compact
-      fields [:key, :state, :version, :purpose, :nominated_by, :created_on]
+      # Few columns, so that Review and Offer are in view beside the record: the rest is there.
+      fields [:key, :state, :version, :created_on]
       read_action :read
       query :nominations
       select_context :nomination
@@ -65,7 +66,7 @@ defmodule AshEnterpriseWeb.A2ui.LibraryNominationsUI do
         badge :state
         badge_text nominated: "Waiting for review", accepted: "Accepted", declined: "Declined"
         badge_tones nominated: :info, accepted: :success, declined: :warning
-        meta [:version, :purpose, :nominated_by, :created_on]
+        meta [:version, :created_on]
         columns 2
       end
     end
@@ -93,7 +94,7 @@ defmodule AshEnterpriseWeb.A2ui.LibraryNominationsUI do
     end
 
     layout :directory do
-      column :list, weight: 5, components: [:table], contexts: [:nomination]
+      column :list, weight: 5, components: [:table], contexts: [:nomination], label: "List"
 
       column :record,
         weight: 3,
@@ -149,7 +150,8 @@ defmodule AshEnterpriseWeb.A2ui.LibraryNominationsUI do
     end
 
     field :review_note do
-      label "What you checked"
+      # Asked of the reviewer and read by everybody after, under the one label.
+      label "What was checked"
     end
 
     field :reviewed_by do

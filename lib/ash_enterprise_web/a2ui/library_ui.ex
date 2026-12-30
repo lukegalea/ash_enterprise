@@ -70,6 +70,7 @@ defmodule AshEnterpriseWeb.A2ui.LibraryUI do
     component :detail, :access do
       context :offer
       lead true
+      visible :access_known
 
       alert do
         variant :info
@@ -107,13 +108,13 @@ defmodule AshEnterpriseWeb.A2ui.LibraryUI do
     end
 
     layout :directory do
-      column :list, weight: 5, components: [:table], contexts: [:offer]
+      column :list, weight: 5, components: [:table], contexts: [:offer], label: "List"
 
       column :record,
         weight: 3,
         min: 320,
         expanded: true,
-        components: [:access, :offer_detail],
+        components: [:offer_detail],
         label: "This offer"
     end
 

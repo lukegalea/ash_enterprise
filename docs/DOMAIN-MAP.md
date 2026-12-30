@@ -1601,7 +1601,7 @@ Exact versions one person puts forward and another checks, offered for others to
 |---|---|---|---|
 | `AshEnterprise.Library.Candidate` | — | 0 | 0 |
 | `AshEnterprise.Library.Nomination` | — | 0 | 4 |
-| `AshEnterprise.Library.Offer` | — | 0 | 16 |
+| `AshEnterprise.Library.Offer` | — | 0 | 17 |
 
 
 <!-- domain-map:context:library:end -->

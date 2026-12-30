@@ -203,6 +203,19 @@ defmodule AshEnterpriseWeb.LibraryLiveTest do
       assert actions.(ctx.cat) == []
     end
 
+    # The acts sit at the end of the row, and a wide row puts them out of view.
+    test "the list is narrow, and the note's label suits everybody who reads it", ctx do
+      nominated!(ctx)
+      surface = ctx.ben |> open(@nominations) |> surface("library_nominations")
+      [row] = surface["dataModel"]["records"]
+      refute Map.has_key?(row, "purpose")
+      refute Map.has_key?(row, "nominated_by")
+
+      words = inspect(surface["components"], limit: :infinity)
+      assert words =~ "What was checked"
+      refute words =~ "What you checked"
+    end
+
     test "a review is recorded with its note, and the nominator's own is refused", ctx do
       %{id: id} = nominated!(ctx)
       said = %{"outcome" => "accepted", "review_note" => "SYNTHETIC: checked"}
@@ -300,6 +313,32 @@ defmodule AshEnterpriseWeb.LibraryLiveTest do
         |> get_in(["dataModel", "records", "not_offered"])
 
       assert Enum.find(records, &(&1["id"] == "agent"))["why_not"] =~ "version d’agent"
+      # A type by the name a person reads, never its key.
+      refute inspect(records, limit: :infinity) =~ "rule_set."
+      assert Enum.find(records, &(&1["id"] == "rule_set"))["why_not"] =~ "Ensemble de règles"
+
+      # The phone's tab over the list.
+      for {path, id} <- [{@library, "library"}, {@nominations, "library_nominations"}] do
+        surface = ctx.ann |> open(path, french) |> surface(id)
+        assert inspect(surface["components"], limit: :infinity) =~ ~s("Liste")
+      end
+    end
+
+    test "the notice about using a version is drawn once, and only for an open offer", ctx do
+      offer = offered!(ctx)
+      surface = ctx.cat |> open("#{@library}?ctx[offer]=#{offer.id}") |> surface("library")
+
+      assert [notice] =
+               Enum.filter(surface["components"], &(&1["component"] == "alertBanner"))
+
+      # Everything that names it, by the id it is drawn from.
+      others = Enum.reject(surface["components"], &(&1["id"] == notice["id"]))
+
+      assert [_once] =
+               Enum.filter(others, &(inspect(&1, limit: :infinity) =~ inspect(notice["id"])))
+
+      assert surface["dataModel"]["detail"]["offer"]["access_known"] == true
+      refute page(ctx.cat, @library, "library")["detail"]["offer"]["access_known"]
     end
 
     test "another tenant sees none of it", ctx do

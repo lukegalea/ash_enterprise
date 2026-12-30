@@ -92,6 +92,11 @@ defmodule AshEnterprise.Library.Offer do
     calculate :version_link_label, :string, {VersionLink, say: :label}, public?: true
     calculate :access_note, :string, {VersionLink, say: :note}, public?: true
 
+    calculate :access_known, :boolean, expr(true) do
+      public? true
+      description "True of every offer: a page draws the note once an offer is open, not before."
+    end
+
     calculate :withdrawable, :boolean, {MayAct, act: :withdraw} do
       public? true
       description "Whether the reader may be offered to withdraw it. The act checks for itself."
