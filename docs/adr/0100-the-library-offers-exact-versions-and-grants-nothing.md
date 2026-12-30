@@ -1,6 +1,6 @@
 # ADR 0100 — The Library offers exact versions, and an offer grants nothing
 
-- **Status:** proposed
+- **Status:** accepted, not built (2026-12-30)
 - **Date:** 2026-12-29
 - **Related:** [ADR 0003](0003-attribute-multitenancy.md) (tenancy), [ADR 0043](0043-automation-authority-is-a-grant.md)
   (automation authority is a grant), [ADR 0059](0059-version-number-is-an-optimistic-lock.md) (human-only actions),
@@ -112,7 +112,9 @@ A saved surface is further off: it has no version and can be deleted.
 Yes, through the inherited policies: each act is an ordinary grant in the context built once per request. The rules that
 need a row (who nominated, what the version is now) are in the actions, so no check queries.
 
-## Open questions for the owner
+## Questions the owner settled
+
+The owner accepted every recommendation below with the record, on 2026-12-30.
 
 | Question | Recommendation |
 |---|---|
@@ -129,8 +131,8 @@ need a row (who nominated, what the version is now) are in the actions, so no ch
 - An offer cannot drift: a changed version needs a new nomination.
 - One person working alone cannot offer anything. That is the point, and a small tenant will feel it.
 - A dependency that keeps no versions cannot be offered, nor can anything that uses it, until it gains them.
-- Not built yet: the package fragments (open as [ash_platform#56](https://github.com/lukegalea/ash_platform/pull/56),
-  which waits for this record), the `ash_versions` pin bump, the lookup module, and the resources and pages here.
+- The package fragments are merged ([ash_platform#56](https://github.com/lukegalea/ash_platform/pull/56)). Not built
+  yet: this application's pins for `ash_platform` and `ash_versions`, the lookup module, and the resources and pages here.
 
 ## Reversal
 
