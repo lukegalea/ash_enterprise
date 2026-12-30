@@ -20,6 +20,11 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   tree, the locale, and the state digest and runs of each atom the entry judged (every
   decisioned atom is carried).
 
+  A verdict carries the confidence the instrument gave it, or none, and the asks it took,
+  when the result has them: a candidate compiled before `ash_acceptance` recorded these has
+  neither, and is verified as it was. A confidence that is not a number from 0 to 1 is
+  refused.
+
   ## A file ledger: `plan/3` verifies every line before anything is written
 
   The whole file is refused, and nothing is written, unless every line is an entry the
@@ -72,11 +77,14 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   @file_ledger inspect(FileLedger)
   @judgment_ledger inspect(Ledger)
 
-  # The fields of an entry (`AshAcceptance.Cascade`): every line has exactly these.
+  # The fields of an entry (`AshAcceptance.Cascade`): every line has these, and a verdict's
+  # has the ask fields too when the candidate's result has them.
   @fields ~w(question_id question_hash question_version family subject_type subject_id
              predicate_id answer_kind value probabilities confidence reason cited_ids
              atom_ids state_digest model_version model_digest runtime_version profile
              prompt_version band band_table_version locale run_ids tree)
+
+  @ask_fields ~w(attempts asks)
 
   @tenant_fields ~w(organization_id tenant)
 
@@ -205,6 +213,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   defp shape(n, entry) do
     keys = entry |> Map.keys() |> MapSet.new()
     fields = MapSet.new(@fields)
+    known = MapSet.new(@fields ++ @ask_fields)
 
     cond do
       Enum.any?(@tenant_fields, &Map.has_key?(entry, &1)) ->
@@ -212,8 +221,8 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
          "ledger line #{n} names a tenant: a file ledger is recorded in the tenant that ingests it, " <>
            "so a line naming one is another tenant's"}
 
-      keys != fields ->
-        unknown = keys |> MapSet.difference(fields) |> Enum.sort()
+      not MapSet.subset?(fields, keys) or not MapSet.subset?(keys, known) ->
+        unknown = keys |> MapSet.difference(known) |> Enum.sort()
         missing = fields |> MapSet.difference(keys) |> Enum.sort()
 
         {:error,
@@ -234,7 +243,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
          "ledger line #{n} is not one of this candidate's judge entries (#{describe(entry)})"}
 
       [want | rest] ->
-        case Enum.find(@fields, &(not same?(want[&1], entry[&1]))) do
+        case Enum.find(@fields ++ @ask_fields, &(not same_field?(want, entry, &1))) do
           nil ->
             {:ok, Map.put(pending, k, rest)}
 
@@ -255,6 +264,11 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   defp describe(entry),
     do:
       "#{entry["answer_kind"]} of #{entry["question_id"]} (#{entry["locale"]}) on #{inspect(entry["atom_ids"])}"
+
+  defp same_field?(want, entry, field),
+    do:
+      Map.has_key?(want, field) == Map.has_key?(entry, field) and
+        same?(want[field], entry[field])
 
   defp same?(want, value) when is_number(want) and is_number(value), do: want == value
 
@@ -397,32 +411,54 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
     identity = ctx.identities["verdicter"] || %{}
     atoms = r["shortlist"] || []
 
-    case carried(atoms, ctx) do
-      {:ok, carried} ->
-        {:ok,
-         Map.merge(base, %{
-           "answer_kind" => "verdict",
-           "value" => r["verdict"],
-           "probabilities" => nil,
-           "confidence" => nil,
-           "reason" => r["reason"],
-           "cited_ids" => r["cited"] || [],
-           "atom_ids" => atoms,
-           "state_digest" => state_digest(carried),
-           "model_version" => identity["model"],
-           "model_digest" => identity["digest"],
-           "runtime_version" => identity["runtime"],
-           "profile" => "generative",
-           "prompt_version" => ctx.prompts["verdict"],
-           "band" => r["band"],
-           "band_table_version" => r["band_table_version"],
-           "run_ids" => run_ids(carried)
-         })}
+    with {:ok, confidence} <- confidence(r),
+         {:ok, carried} <- carried(atoms, ctx) do
+      {:ok,
+       base
+       |> Map.merge(Map.take(r, @ask_fields))
+       |> Map.merge(%{
+         "answer_kind" => "verdict",
+         "value" => r["verdict"],
+         "probabilities" => nil,
+         "confidence" => confidence,
+         "reason" => r["reason"],
+         "cited_ids" => r["cited"] || [],
+         "atom_ids" => atoms,
+         "state_digest" => state_digest(carried),
+         "model_version" => identity["model"],
+         "model_digest" => identity["digest"],
+         "runtime_version" => identity["runtime"],
+         "profile" => "generative",
+         "prompt_version" => ctx.prompts["verdict"],
+         "band" => r["band"],
+         "band_table_version" => r["band_table_version"],
+         "run_ids" => run_ids(carried)
+       })}
+    else
+      {:error, _} = error ->
+        error
 
       :not_carried ->
         {:error,
          "the candidate does not carry an atom of the verdict on #{r["criterion"]}: " <>
            "its ledger row cannot be verified, so the ingest is refused"}
+    end
+  end
+
+  # The confidence the instrument gave with the verdict: none on a candidate compiled before
+  # one was recorded, or when it gave none.
+  defp confidence(r) do
+    case r["confidence"] do
+      nil ->
+        {:ok, nil}
+
+      value when is_number(value) and value >= 0 and value <= 1 ->
+        {:ok, value}
+
+      other ->
+        {:error,
+         "the confidence of the verdict on #{r["criterion"]} is not a number from 0 to 1: " <>
+           "#{inspect(other, limit: 3, printable_limit: 40)}, so the ingest is refused"}
     end
   end
 
@@ -448,14 +484,14 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
     have =
       MapSet.new(rows, fn row ->
         {row.question_id, kind(row.answer_kind), row.atom_ids, row.state_ref["locale"],
-         row.state_ref["tree"], row.value, row.state_ref["band"]}
+         row.state_ref["tree"], row.value, row.state_ref["band"], decimal(row.confidence)}
       end)
 
     case Enum.reject(expected, fn e ->
            MapSet.member?(
              have,
              {e["question_id"], e["answer_kind"], e["atom_ids"], e["locale"], tree, e["value"],
-              e["band"]}
+              e["band"], decimal(e["confidence"])}
            )
          end) do
       [] ->
@@ -467,6 +503,14 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
            "#{length(missing)} of its judge entries are not in this tenant's, the first #{describe(first)}"}
     end
   end
+
+  # A confidence in one form, however it was written: 1, 1.0 and a stored 1.0 are the same.
+  defp decimal(nil), do: nil
+  defp decimal(%Decimal{} = value), do: Decimal.normalize(value)
+  defp decimal(value) when is_integer(value), do: Decimal.new(value)
+
+  defp decimal(value) when is_float(value),
+    do: value |> Decimal.from_float() |> Decimal.normalize()
 
   defp kind(:choice), do: "decision"
   defp kind(:evidence), do: "verdict"
@@ -544,6 +588,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
       atom_ids: row.atom_ids,
       state_digest: row.state_digest,
       value: row.value,
+      confidence: row.confidence,
       model_version: row.model_version,
       model_digest: row.model_digest,
       runtime_version: row.runtime_version,
@@ -562,6 +607,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
       :atom_ids,
       :state_digest,
       :value,
+      :confidence,
       :model_version,
       :model_digest,
       :runtime_version,
@@ -569,6 +615,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
       :state_ref
     ])
     |> Map.update(:answer_kind, nil, &to_string/1)
+    |> Map.update(:confidence, nil, &decimal/1)
     |> Map.update(:state_ref, %{}, &(&1 |> Jason.encode!() |> Jason.decode!()))
   end
 end
