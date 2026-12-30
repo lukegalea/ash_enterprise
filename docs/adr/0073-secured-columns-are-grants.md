@@ -61,6 +61,11 @@ policy passes, and a filter a client supplied (`Ash.Query.filter_input/2`) rewri
    > Consequences scans only the calculations and aggregates the application declares; one built by the code that reads
    > returned the value to a reader without the grant. `SecuredFieldRefs` walks a load as it walks a sort, and the
    > refusal names the column.
+
+   > **2026-12-30.** Keyset cursors are encrypted as well as signed. With a `:keyset_signing_secret` set, Ash encodes
+   > each cursor with AES-256-GCM, under a key derived from that secret, so a client can neither read nor change the
+   > sort values it carries, and a cursor that does not decrypt is refused. One issued before, which was only signed,
+   > is still accepted while its signature holds. The decision and the configuration are unchanged.
 7. `AshPlatform.Verifiers.SecuredFields` refuses a name that is not an attribute, the primary key (Ash shows
    it to everyone), an ownership or tenant column (authorization reads them), a column that is not `sensitive?` (the
    audit log keeps every other changed value, and is read through a row grant), and a resource that also declares
