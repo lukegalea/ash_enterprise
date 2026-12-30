@@ -23,6 +23,15 @@ defmodule AshEnterpriseWeb.LauncherLiveTest do
     |> Plug.Conn.put_session("user_token", token)
   end
 
+  # Proving a guide measures its approved run's figures, and a figure is decoded once per
+  # VM (`AshJourneys.Raster.measure/1`): several seconds for all of them, then nothing. The
+  # launcher reads the guides on connect, so whichever test opened it first in a VM paid
+  # that inside its wait. It is paid here, before any test's clock starts.
+  setup_all do
+    assert [_ | _] = AshEnterprise.Assistant.list_journeys!("en", authorize?: false)
+    :ok
+  end
+
   setup %{conn: conn} do
     ctx = tenant!()
     %{conn: sign_in(conn, ctx.user), ctx: ctx}
