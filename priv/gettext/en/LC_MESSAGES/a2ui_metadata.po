@@ -28,6 +28,14 @@ msgstr ""
 msgid "A run cannot be judged on it."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "A version is offered after a second person has reviewed it."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "A version somebody puts forward is listed here."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -42,6 +50,23 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Accept: it holds, as its check found or proposes"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgid "Accepted"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgctxt "one_of:outcome"
+msgid "Accepted"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgctxt "one_of:state"
+msgid "Accepted"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
@@ -242,6 +267,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "An input is missing"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "An offer somebody withdraws is listed here."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
@@ -494,6 +523,10 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Automation role"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Available"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -859,6 +892,11 @@ msgstr ""
 msgid "Choose a mission from the list to see it here."
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgid "Choose a nomination to see it here."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 msgid "Choose a person to see them here."
@@ -928,6 +966,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Choose an event to see it here."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Choose an offer to see it here."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
@@ -1094,6 +1137,9 @@ msgstr ""
 msgid "Consume"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgid "Content hash"
@@ -1286,6 +1332,8 @@ msgid "Decided by the order of the rule sets"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Decision"
@@ -1307,6 +1355,23 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "Decline: why you are not acknowledging"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgid "Declined"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgctxt "one_of:outcome"
+msgid "Declined"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgctxt "one_of:state"
+msgid "Declined"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
@@ -2356,6 +2421,14 @@ msgstr ""
 msgid "Legacy users"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Library"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Library nominations"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 msgctxt "one_of:kind"
 msgid "Licence"
@@ -2395,6 +2468,8 @@ msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 msgid "List"
 msgstr ""
 
@@ -2619,6 +2694,7 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
@@ -2698,6 +2774,10 @@ msgstr ""
 msgid "No model file on this server"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "No nomination waits"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:standing"
 msgid "No plan"
@@ -2733,8 +2813,46 @@ msgctxt "one_of:result"
 msgid "No table"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "No version can be nominated"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
 msgid "Nobody is waiting"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Nominate"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Nominate a version"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Nominate this version"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Nominated"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgctxt "one_of:state"
+msgid "Nominated"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Nominated by"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Nomination"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Nomination detail"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
@@ -2790,6 +2908,10 @@ msgstr ""
 msgid "Not met"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Not offered"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #, fuzzy
 msgid "Not solved"
@@ -2816,6 +2938,16 @@ msgstr ""
 msgid "Nothing awaits a verdict"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Nothing else"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Nothing is on offer"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing is set aside"
 msgstr ""
@@ -2826,6 +2958,11 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing waits here"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Nothing was withdrawn"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
@@ -2860,6 +2997,31 @@ msgstr ""
 msgid "Offboarding"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Offer"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Offer detail"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Offered"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgctxt "one_of:state"
+msgid "Offered"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Offered by"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "Office group"
 msgstr ""
@@ -2890,6 +3052,10 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgctxt "one_of:standing"
 msgid "On decision"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "On offer"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
@@ -3345,6 +3511,11 @@ msgstr ""
 msgid "Publish granted"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#, fuzzy
+msgid "Published"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgctxt "one_of:status"
 msgid "Published"
@@ -3735,6 +3906,7 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Review"
@@ -3748,6 +3920,21 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 msgctxt "one_of:status"
 msgid "Review"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Review: is it right for what it says it is for?"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgid "Reviewed"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Reviewed by"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
@@ -4053,6 +4240,18 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 msgctxt "select_context"
 msgid "Select mapping"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgctxt "select_context"
+msgid "Select nomination"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgctxt "select_context"
+msgid "Select offer"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
@@ -4363,6 +4562,8 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/legacy_user_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
@@ -4591,6 +4792,16 @@ msgctxt "one_of:status"
 msgid "Tentative"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Test that shows it working"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "The committed test, by file or name."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "The documents"
 msgstr ""
@@ -4599,12 +4810,20 @@ msgstr ""
 msgid "The model"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "The newest published decisions you may read. Somebody else reviews what you nominate."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "The newest run, oldest first, as far as you may read it."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "The pair"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "The published decisions you may read are listed here."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
@@ -4638,6 +4857,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "This mission has no criteria"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "This offer"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -4714,6 +4937,7 @@ msgid "Twins"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
 msgid "Type"
 msgstr ""
 
@@ -4829,6 +5053,10 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Using this version"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 #, fuzzy
 msgctxt "one_of:signature_verdict"
@@ -4857,11 +5085,23 @@ msgid "Verdicts"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgid "Version"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#, fuzzy
+msgid "Versions"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Versions you can put forward"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
@@ -4872,6 +5112,7 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "Waiting"
@@ -4887,6 +5128,11 @@ msgstr ""
 #, fuzzy
 msgctxt "one_of:status"
 msgid "Waiting"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#, fuzzy
+msgid "Waiting for review"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -4961,6 +5207,10 @@ msgstr ""
 msgid "What"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "What cannot be offered yet"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "What happened"
 msgstr ""
@@ -4976,6 +5226,11 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 #, fuzzy
 msgid "What it is for"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "What it uses"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
@@ -4995,8 +5250,16 @@ msgstr ""
 msgid "What the model judged"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "What the reviewer said"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "What waits for a decision, wherever it is kept. Each is decided on its own page."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "What was checked"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
@@ -5023,6 +5286,21 @@ msgstr ""
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "When"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "When it must not be used"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "When not to use it"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "When to use it"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
@@ -5096,6 +5374,15 @@ msgstr ""
 msgid "Why it was asked"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Why it was withdrawn"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#, fuzzy
+msgid "Why not"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Window"
 msgstr ""
@@ -5104,11 +5391,41 @@ msgstr ""
 msgid "With"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Withdraw"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Withdraw: new use stops, and work that already uses the version goes on"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Withdrawn"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgctxt "one_of:state"
+msgid "Withdrawn"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 #, fuzzy
 msgctxt "one_of:status"
 msgid "Withdrawn"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Withdrawn by"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+#, fuzzy
+msgid "Withdrawn on"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -5151,6 +5468,10 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "You may read no mission, or none has been defined."
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Your answer"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -5259,6 +5580,14 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgid "n"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "nomination"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "offer"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/placement_ui.ex:1

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:a035f4a4286c4791f7ec6bf5cfe87c7c4b8350f856b9572e440e7696271728f4",
-  "digest": "sha256:0f2ee77e55cd6c7249e5b0305bfa29b400d26a1e983243be368be69d5141ed2d",
+  "manifest_digest": "sha256:8f7f0b2dca1fa0ab6b60cbaff272be0f95527fd022cdf49c239d9e4adbcc437a",
+  "digest": "sha256:11d8b67cb77895bce0b98fbc5d790eee464058f098d6383e7b61e847ff113c55",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -8716,6 +8716,34 @@
       "relationships": []
     },
     {
+      "module": "AshEnterprise.Library.Candidate",
+      "domain": "AshEnterprise.Library",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "nominate",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "not_offered",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
       "module": "AshEnterprise.Library.Nomination",
       "domain": "AshEnterprise.Library",
       "kind": "owned",
@@ -8727,6 +8755,11 @@
       },
       "hops": [],
       "actions": [
+        {
+          "name": "make_offer",
+          "action_type": "action",
+          "primary": false
+        },
         {
           "name": "nominate",
           "action_type": "create",
@@ -8752,7 +8785,13 @@
           ]
         }
       ],
-      "relationships": []
+      "relationships": [
+        {
+          "name": "offer",
+          "type": "has_one",
+          "destination": "AshEnterprise.Library.Offer"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Library.Offer",

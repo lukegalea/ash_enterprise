@@ -9,6 +9,9 @@ defmodule AshEnterprise.Library do
       registry (`AshEnterprise.Artifacts`), as the person acting. It says which types may be
       offered: decisions only, so far.
 
+    * `AshEnterprise.Library.Candidate`: the versions the reader may put forward, worked out for
+      the nominate page and never stored.
+
   The records, their states and their checks are `AshPlatform.Library`'s. This domain supplies
   the tables, tenancy, grants and the lookup.
 
@@ -29,6 +32,7 @@ defmodule AshEnterprise.Library do
       define :review_nomination, action: :review, args: [:outcome]
       define :get_nomination, action: :read, get_by: [:id]
       define :list_nominations, action: :read
+      define :offer_nominated, action: :make_offer, args: [:record_id]
     end
 
     resource AshEnterprise.Library.Offer do
@@ -36,6 +40,12 @@ defmodule AshEnterprise.Library do
       define :withdraw_offer, action: :withdraw, args: [:withdrawal_reason]
       define :get_offer, action: :read, get_by: [:id]
       define :list_available_offers, action: :available
+    end
+
+    resource AshEnterprise.Library.Candidate do
+      define :list_candidates, action: :read
+      define :list_not_offered, action: :not_offered
+      define :nominate_candidate, action: :nominate, args: [:record_id]
     end
   end
 end

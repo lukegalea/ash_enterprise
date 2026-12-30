@@ -51,12 +51,14 @@ defmodule AshEnterprise.Library.Versions do
   end
 
   def refusal(type) do
-    if Artifacts.fetch(type) do
-      dgettext("errors", "only decisions can be offered so far, not a version of type %{type}",
-        type: type
-      )
-    else
-      dgettext("errors", "%{type} is not a type of version kept here", type: type)
+    case Artifacts.fetch(type) do
+      nil ->
+        dgettext("errors", "%{type} is not a type of version kept here", type: type)
+
+      entry ->
+        dgettext("errors", "only decisions can be offered so far, not a version of type %{type}",
+          type: Artifacts.translate(entry.label)
+        )
     end
   end
 

@@ -29,12 +29,6 @@ msgctxt "one_of:response_status"
 msgid "Accepted"
 msgstr ""
 
-#: AshEnterprise.Library.Nomination
-#, fuzzy
-msgctxt "one_of:state"
-msgid "Accepted"
-msgstr ""
-
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:purpose"
 msgid "Acknowledge"
@@ -1099,12 +1093,6 @@ msgstr ""
 
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
-msgid "Declined"
-msgstr ""
-
-#: AshEnterprise.Library.Nomination
-#, fuzzy
-msgctxt "one_of:state"
 msgid "Declined"
 msgstr ""
 
@@ -2330,11 +2318,6 @@ msgstr ""
 msgid "Ledger"
 msgstr ""
 
-#: AshEnterprise.Library.Nomination
-#: AshEnterprise.Library.Offer
-msgid "Library"
-msgstr ""
-
 #: AshEnterprise.Credentialing.LicenceDocument
 msgid "Licence document"
 msgstr ""
@@ -2758,16 +2741,6 @@ msgctxt "one_of:kind"
 msgid "Node entered"
 msgstr ""
 
-#: AshEnterprise.Library.Nomination
-msgctxt "one_of:state"
-msgid "Nominated"
-msgstr ""
-
-#: AshEnterprise.Library.Nomination
-#: AshEnterprise.Library.Offer
-msgid "Nomination"
-msgstr ""
-
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:after"
 msgid "Noncompliant"
@@ -2855,17 +2828,6 @@ msgstr ""
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
 msgid "Off"
-msgstr ""
-
-#: AshEnterprise.Library.Offer
-#, fuzzy
-msgid "Offer"
-msgstr ""
-
-#: AshEnterprise.Library.Offer
-#, fuzzy
-msgctxt "one_of:state"
-msgid "Offered"
 msgstr ""
 
 #: AshEnterprise.Library.Offer
@@ -4584,12 +4546,6 @@ msgstr ""
 #: AshEnterprise.Library.Offer
 #, fuzzy
 msgid "Withdrawal reason"
-msgstr ""
-
-#: AshEnterprise.Library.Offer
-#, fuzzy
-msgctxt "one_of:state"
-msgid "Withdrawn"
 msgstr ""
 
 #: AshEnterprise.Signatures.SignerEvent

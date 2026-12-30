@@ -33,12 +33,6 @@ msgctxt "one_of:response_status"
 msgid "Accepted"
 msgstr "Acceptée"
 
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Nomination
-msgctxt "one_of:state"
-msgid "Accepted"
-msgstr "Acceptée"
-
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:purpose"
@@ -1286,12 +1280,6 @@ msgstr "Motif de la décision"
 msgctxt "one_of:response_status"
 msgid "Declined"
 msgstr "Refusé"
-
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Nomination
-msgctxt "one_of:state"
-msgid "Declined"
-msgstr "Refusée"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent
@@ -2748,12 +2736,6 @@ msgstr "État du départ"
 msgid "Ledger"
 msgstr "Grand livre"
 
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Nomination
-#: AshEnterprise.Library.Offer
-msgid "Library"
-msgstr "Bibliothèque"
-
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Credentialing.LicenceDocument
 msgid "Licence document"
@@ -3227,18 +3209,6 @@ msgctxt "one_of:kind"
 msgid "Node entered"
 msgstr "Étape commencée"
 
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Nomination
-msgctxt "one_of:state"
-msgid "Nominated"
-msgstr "Proposée"
-
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Nomination
-#: AshEnterprise.Library.Offer
-msgid "Nomination"
-msgstr "Proposition"
-
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:after"
@@ -3344,17 +3314,6 @@ msgstr "Occurrence"
 msgctxt "one_of:state"
 msgid "Off"
 msgstr "Désactivé"
-
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Offer
-msgid "Offer"
-msgstr "Offre"
-
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Offer
-msgctxt "one_of:state"
-msgid "Offered"
-msgstr "Offerte"
 
 # review: machine claude-opus-5-6 2026-12-30
 #: AshEnterprise.Library.Offer
@@ -5390,12 +5349,6 @@ msgstr "Fin de la fenêtre"
 #: AshEnterprise.Library.Offer
 msgid "Withdrawal reason"
 msgstr "Motif du retrait"
-
-# review: machine claude-opus-5-6 2026-12-30
-#: AshEnterprise.Library.Offer
-msgctxt "one_of:state"
-msgid "Withdrawn"
-msgstr "Retirée"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent

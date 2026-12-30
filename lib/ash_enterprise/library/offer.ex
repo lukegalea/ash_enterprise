@@ -20,6 +20,14 @@ defmodule AshEnterprise.Library.Offer do
     human_only: [:offer, :withdraw],
     fragments: [AshPlatform.Library.Offer]
 
+  alias AshEnterprise.Library.Calculations.{
+    MayAct,
+    OfferedDependencies,
+    Person,
+    Uses,
+    VersionLink
+  }
+
   postgres do
     table "library_offers"
     repo AshEnterprise.Repo
@@ -49,13 +57,49 @@ defmodule AshEnterprise.Library.Offer do
   calculations do
     calculate :offered_dependencies,
               {:array, :map},
-              AshEnterprise.Library.Calculations.OfferedDependencies do
+              OfferedDependencies do
       public? true
 
       description """
       The dependencies that are themselves on offer, as the reader may see. A version may be
       offered when what it uses is not.
       """
+    end
+
+    # For the Library page. What the nomination says is read under the nomination's own policies.
+    calculate :purpose, :string, expr(nomination.purpose), public?: true
+    calculate :positive_case, :string, expr(nomination.positive_case), public?: true
+    calculate :negative_case, :string, expr(nomination.negative_case), public?: true
+    calculate :review_note, :string, expr(nomination.review_note), public?: true
+    calculate :nominated_by_id, :uuid, expr(nomination.nominated_by_id)
+    calculate :reviewed_by_id, :uuid, expr(nomination.reviewed_by_id)
+
+    calculate :nominated_by, :string, {Person, by: :nominated_by_id}, public?: true
+    calculate :reviewed_by, :string, {Person, by: :reviewed_by_id}, public?: true
+    calculate :offered_by, :string, {Person, by: :offered_by_id}, public?: true
+    calculate :withdrawn_by, :string, {Person, by: :withdrawn_by_id}, public?: true
+
+    calculate :uses, :string, Uses do
+      public? true
+      description "What the version uses, a line each, and which of it is on offer too."
+    end
+
+    calculate :version_href, :string, {VersionLink, say: :href} do
+      public? true
+      description "The version's own page, when the reader may read the version."
+    end
+
+    calculate :version_link_label, :string, {VersionLink, say: :label}, public?: true
+    calculate :access_note, :string, {VersionLink, say: :note}, public?: true
+
+    calculate :access_known, :boolean, expr(true) do
+      public? true
+      description "True of every offer: a page draws the note once an offer is open, not before."
+    end
+
+    calculate :withdrawable, :boolean, {MayAct, act: :withdraw} do
+      public? true
+      description "Whether the reader may be offered to withdraw it. The act checks for itself."
     end
   end
 
