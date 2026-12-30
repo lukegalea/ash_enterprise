@@ -17,8 +17,8 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       a line of another candidate, a changed line (an answer, a hash), a line naming a
       tenant, no ledger at all, and a candidate whose entries are in another tenant's
       judgment ledger;
-    * a verdict that carries its confidence and its asks, as later versions of
-      ash_acceptance record them, is ingested with them checked, and one without as before;
+    * a verdict is ingested with its confidence and its asks checked, and one of a candidate
+      compiled before they were recorded is ingested without them;
       a confidence that is not a number from 0 to 1 is refused;
     * the candidate is ingested with its runs on the deployment, the release gate refuses
       the tree, two people who hold the QA role decide the review items and sign, and the
@@ -691,10 +691,9 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       assert length(ledger_rows(ctx)) == length(original)
     end
 
-    # The output as a compile writes it once a verdict carries more than it does at the
-    # locked ash_acceptance: the asks it took and, when `fields` has one, the instrument's
-    # confidence, on the candidate's result and on its ledger line alike.
-    defp newer!(out, fields) do
+    # The output with every verdict changed by `change`, on the candidate's result and on
+    # its ledger line alike, and the candidate's digest made right again.
+    defp rewrite!(out, change) do
       path = Path.join(out, "candidate.json")
 
       json =
@@ -702,35 +701,25 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
         |> File.read!()
         |> Jason.decode!()
         |> Map.delete("digest")
-        |> Map.update!("criteria", fn criteria -> Enum.map(criteria, &newer(&1, fields)) end)
+        |> Map.update!("criteria", fn criteria -> Enum.map(criteria, &results(&1, change)) end)
 
       digest = json |> AshJourneys.Ir.canonical_json() |> AshAcceptance.Evidence.Atom.sha256()
       File.write!(path, json |> Map.put("digest", digest) |> Jason.encode!())
-      write_lines!(out, Enum.map(lines(out), &newer(&1, fields)))
+      write_lines!(out, Enum.map(lines(out), &if(verdict?(&1), do: change.(&1), else: &1)))
     end
 
-    # A ledger line, a judged result, and a criterion with its results.
-    defp newer(%{"answer_kind" => "verdict"} = line, fields),
-      do: Map.merge(line, asked(line["value"], line["cited_ids"], line["reason"], fields))
-
-    defp newer(%{"answer_kind" => _} = line, _fields), do: line
-
-    defp newer(%{"model_verdict" => verdict} = result, fields) when is_binary(verdict),
-      do: Map.merge(result, asked(verdict, result["cited"], result["reason"], fields))
-
-    defp newer(criterion, fields) do
-      results =
-        for key <- ["judged", "contradictions"], list = criterion[key], into: %{} do
-          {key, Enum.map(list, &newer(&1, fields))}
-        end
-
-      Map.merge(criterion, results)
+    # A criterion with its judged results changed (a result no model answered is left).
+    defp results(criterion, change) do
+      for key <- ["judged", "contradictions"], list = criterion[key], into: criterion do
+        {key, Enum.map(list, &if(is_binary(&1["model_verdict"]), do: change.(&1), else: &1))}
+      end
     end
 
-    defp asked(verdict, cited, reason, fields) do
-      ask = %{"verdict" => verdict, "cited_ids" => cited, "reason" => reason, "malformed" => []}
-      Map.merge(%{"attempts" => 1, "asks" => [Map.merge(ask, fields)]}, fields)
-    end
+    # As a compile wrote it before a verdict recorded its asks and its confidence.
+    defp old!(out), do: rewrite!(out, &Map.drop(&1, ["attempts", "asks"]))
+
+    defp confident(confidence),
+      do: [judge: StubJudge.config(pid: self(), confidence: confidence)]
 
     defp verdict_rows(ctx), do: Enum.filter(ledger_rows(ctx), &(&1.answer_kind == :evidence))
 
@@ -739,18 +728,26 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       runs = Path.join(tmp, "runs")
       runs!(runs)
 
-      for {fields, recorded} <- [
-            {nil, nil},
-            {%{}, nil},
-            {%{"confidence" => 0.41}, "0.41"},
-            {%{"confidence" => 1}, "1"},
-            {%{"confidence" => 0.0}, "0"}
+      for {compiled, confidence, recorded} <- [
+            {:old, nil, nil},
+            {:now, nil, nil},
+            {:now, 0.41, "0.41"},
+            {:now, 1, "1"},
+            {:now, 0.0, "0"}
           ] do
         ctx = Map.merge(tenant!(), %{author: ctx.author})
         out = Path.join(tmp, "out-#{System.unique_integer([:positive])}")
-        assert {:ok, _} = compile(runs, out)
-        if fields, do: newer!(out, fields)
+        assert {:ok, _} = compile(runs, out, confident(confidence))
+        if compiled == :old, do: old!(out)
         entries = lines(out)
+
+        for line <- Enum.filter(entries, &verdict?/1) do
+          assert line["confidence"] == confidence
+
+          if compiled == :old,
+            do: refute(Map.has_key?(line, "asks")),
+            else: assert(%{"attempts" => 1, "asks" => [%{"verdict" => _}]} = line)
+        end
 
         assert {:ok, candidate} = ingest(out, ctx)
         assert candidate.__metadata__.ledger == %{imported: length(entries), held: 0}
@@ -778,7 +775,7 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       for bad <- ["0.95", 1.5, -0.1, true, %{"value" => 0.9}, [0.9]] do
         out = Path.join(tmp, "out-#{System.unique_integer([:positive])}")
         assert {:ok, _} = compile(runs, out)
-        newer!(out, %{"confidence" => bad})
+        rewrite!(out, &Map.put(&1, "confidence", bad))
 
         assert {:error, message} = ingest(out, ctx)
         assert message =~ "is not a number from 0 to 1"
@@ -792,9 +789,9 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       runs!(runs)
       old = Path.join(tmp, "old")
       assert {:ok, _} = compile(runs, old)
+      old!(old)
       new = Path.join(tmp, "new")
-      assert {:ok, _} = compile(runs, new)
-      newer!(new, %{"confidence" => 0.41})
+      assert {:ok, _} = compile(runs, new, confident(0.41))
 
       for {out, field, change} <- [
             {new, "confidence", &Map.put(&1, "confidence", 0.95)},
@@ -833,13 +830,15 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       runs = Path.join(tmp, "runs")
       runs!(runs)
       out = Path.join(tmp, "out")
-      assert {:ok, _} = compile(runs, out, tenant: ctx.org)
+      assert {:ok, _} = compile(runs, out, [tenant: ctx.org] ++ confident(0.41))
+      assert [_ | _] = rows = verdict_rows(ctx)
+      assert Enum.all?(rows, &Decimal.equal?(&1.confidence, Decimal.new("0.41")))
       json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
       assert {:ok, :held} = LedgerImport.plan(out, json, ctx.org)
 
-      # The tenant's rows were recorded with no confidence; the candidate says 0.9.
+      # The tenant's rows were recorded with 0.41; the candidate says 0.9.
       write_lines!(out, [])
-      newer!(out, %{"confidence" => 0.9})
+      rewrite!(out, &Map.put(&1, "confidence", 0.9))
       File.rm!(Path.join(out, "ledger.jsonl"))
       json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
 

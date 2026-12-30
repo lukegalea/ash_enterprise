@@ -9,7 +9,7 @@ defmodule AshEnterprise.Test.Acceptance.StubJudge do
     * `wrong_canary: true` makes the verdicter answer `contradicts` to everything, the
       canary included;
     * otherwise every decision is `supports` at 0.9, and every verdict `supports`, citing
-      the first atom of its shortlist.
+      the first atom of its shortlist, with the `confidence:` given (none when it is not).
 
   It sends nothing anywhere. `config/1` builds a whole judge configuration of it.
   """
@@ -80,7 +80,11 @@ defmodule AshEnterprise.Test.Acceptance.StubJudge do
       if conf[:wrong_canary],
         do: {:ok, %{verdict: "contradicts", reason: "it says otherwise", cited_ids: [first.id]}},
         else:
-          {:ok, %{verdict: "supports", reason: "the shortlist shows it", cited_ids: [first.id]}}
+          {:ok,
+           Map.merge(
+             %{verdict: "supports", reason: "the shortlist shows it", cited_ids: [first.id]},
+             Map.take(conf, [:confidence])
+           )}
     end
   end
 
