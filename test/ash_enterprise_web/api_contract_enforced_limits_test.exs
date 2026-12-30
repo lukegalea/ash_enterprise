@@ -4,7 +4,7 @@ defmodule AshEnterpriseWeb.ApiContractEnforcedLimitsTest do
   each entry says it refuses, over the wire. An entry with no case here fails.
   """
 
-  use AshEnterpriseWeb.ConnCase, async: false
+  use AshEnterpriseWeb.ConnCase, async: true
 
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterpriseWeb.ApiContract.EnforcedLimits
