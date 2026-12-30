@@ -116,6 +116,8 @@
 #   - AshEnterprise.Signatures.SignerEvent: :encrypted_signed_title — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.SignerEvent: :encrypted_user_agent — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Signatures.Completion: :record — the completion record names the request, its documents and signers by id and holds hashes, roles, statuses and times; no personal field is in it (ash_signatures rule 6), and its record_hash must still verify
+#   - AshEnterprise.Library.Nomination: :dependencies — references to versions: each one's type, key, version and content hash, no person's data
+#   - AshEnterprise.Library.Offer: :dependencies — references to versions: each one's type, key, version and content hash, no person's data
 # Large objects are not copied: this config sets `no-blobs`, so their content
 # stays out of the dump and only their metadata (oid, owner) is restored.
 # greenmask's transformers target table data and could not transform them.
@@ -488,3 +490,29 @@ dump:
     - name: "signature_completions"
       schema: "public"
       transformers: []
+    - name: "library_nominations"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "purpose"
+            value: "SYNTHETIC: when to use it"
+        - name: "Replace"
+          params:
+            column: "positive_case"
+            value: "SYNTHETIC: a case that shows it working"
+        - name: "Replace"
+          params:
+            column: "negative_case"
+            value: "SYNTHETIC: a case where it must not be used"
+        - name: "Replace"
+          params:
+            column: "review_note"
+            value: "SYNTHETIC: a review note"
+    - name: "library_offers"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "withdrawal_reason"
+            value: "SYNTHETIC: why it was withdrawn"
