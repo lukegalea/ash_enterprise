@@ -523,6 +523,14 @@ Design notes:
 - **Domains own code-interface ids.** The generated function lives on the domain module, so its id
   is rooted at the domain, with a `target_action` relation pointing back at the resource's action.
 
+- **Plain functions have ids, and the manifest lists none of them.** A function that is not a DSL
+  declaration is named `ash:v0:<module>#function:<name>/<arity>`, for example
+  `ash:v0:MyApp.Accounts#function:register/2`. The `:` after `function` keeps this form apart from
+  every DSL path, a section named `function` included. The arity is the one the function is defined
+  with, so `def f(a, b \\ 1)` is `f/2`. Macros, operators and quoted names have no id. Tools that
+  record which functions an edit touched use this form; `AshAgentTools.FunctionSelector`
+  (`new/3`, `parse/1`, `resolve/1`) writes and reads it.
+
 The content-addressed part of identity lives in `hashes`, not the id — see next.
 
 ### 4.4 Hashes, and the rename question
