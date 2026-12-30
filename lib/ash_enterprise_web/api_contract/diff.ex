@@ -28,6 +28,7 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
       *named* `description` is an element like any other.
     * **`null` dropped from a response property.** The server promises more than it did.
       In a request the same change refuses a value a caller may send, and is breaking.
+    * **A limit newly documented on a response property.** The server promises more.
     * **A limit newly documented on a request property**, when it is in
       `AshEnterpriseWeb.ApiContract.EnforcedLimits`: a reviewed list of limits the server
       enforced before the document said so. No other limit passes.
@@ -42,6 +43,9 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
 
   # Schema keywords that describe a value and constrain nothing.
   @annotations ~w(description title example examples deprecated)
+  # Keywords that bound a value.
+  @limits ~w(minLength maxLength pattern minimum maximum exclusiveMinimum exclusiveMaximum
+             minItems maxItems)
   # Compared as elements of their own, not as part of the schema that holds them.
   @own_elements ~w(properties required)
   # Keywords whose value is a schema, a list of schemas, or a map of name to schema. Any
@@ -126,7 +130,8 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
   defp allowed?(%{shape: old} = old_el, %{shape: new} = new_el)
        when is_map(old) and is_map(new) do
     values_added?(old, new) or
-      (old_el[:request?] == false and new_el[:request?] == false and without_null(old) == new) or
+      (old_el[:request?] == false and new_el[:request?] == false and
+         (limits_added?(old, new) or limits_added?(without_null(old), new))) or
       (new_el[:request?] == true and EnforcedLimits.documents?(new_el.id, old, new))
   end
 
@@ -138,6 +143,27 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
        do: old -- new == [] and Map.delete(a, "enum") == Map.delete(b, "enum")
 
   defp values_added?(_old, _new), do: false
+
+  # `new` is `old`, with nothing changed but limits stated that `old` did not state.
+  defp limits_added?(old, new) when is_map(old) and is_map(new) do
+    Map.keys(old) -- Map.keys(new) == [] and
+      Enum.all?(new, fn {keyword, value} ->
+        case old do
+          %{^keyword => ^value} -> true
+          %{"items" => items} when keyword == "items" -> limits_added?(items, value)
+          %{"anyOf" => options} when keyword == "anyOf" -> each_limits_added?(options, value)
+          %{^keyword => _other} -> false
+          _ -> keyword in @limits
+        end
+      end)
+  end
+
+  defp limits_added?(_old, _new), do: false
+
+  defp each_limits_added?(old, new) when length(old) == length(new),
+    do: old |> Enum.zip(new) |> Enum.all?(fn {a, b} -> limits_added?(a, b) end)
+
+  defp each_limits_added?(_old, _new), do: false
 
   # The schema without `null` among its values, in either way the document writes it. A
   # choice left with one option is that option.

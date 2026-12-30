@@ -413,7 +413,7 @@ defmodule AshEnterprise.MixProject do
       # `AshVersions.Registry`) and temporal history through as-of reads. mix.lock pins the SHA.
       {:ash_versions,
        github: "lukegalea/ash_versions",
-       ref: "19f6d963e133bf066fd5a8f842e8774b61664f2e",
+       ref: "c44c5e0f53bc6e277005aeaff9ab2027d9a6aa20",
        override: true},
       # ADR 0032: the greenmask config is generated from the `greenmask` blocks
       # the platform base enables on every resource. Metadata only, no runtime;

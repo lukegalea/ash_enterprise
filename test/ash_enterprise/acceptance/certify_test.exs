@@ -17,6 +17,9 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       a line of another candidate, a changed line (an answer, a hash), a line naming a
       tenant, no ledger at all, and a candidate whose entries are in another tenant's
       judgment ledger;
+    * a verdict is ingested with its confidence and its asks checked, and one of a candidate
+      compiled before they were recorded is ingested without them;
+      a confidence that is not a number from 0 to 1 is refused;
     * the candidate is ingested with its runs on the deployment, the release gate refuses
       the tree, two people who hold the QA role decide the review items and sign, and the
       gate admits the tree;
@@ -686,6 +689,161 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       write_lines!(out, original)
       assert {:ok, _} = ingest(out, ctx)
       assert length(ledger_rows(ctx)) == length(original)
+    end
+
+    # The output with every verdict changed by `change`, on the candidate's result and on
+    # its ledger line alike, and the candidate's digest made right again.
+    defp rewrite!(out, change) do
+      path = Path.join(out, "candidate.json")
+
+      json =
+        path
+        |> File.read!()
+        |> Jason.decode!()
+        |> Map.delete("digest")
+        |> Map.update!("criteria", fn criteria -> Enum.map(criteria, &results(&1, change)) end)
+
+      digest = json |> AshJourneys.Ir.canonical_json() |> AshAcceptance.Evidence.Atom.sha256()
+      File.write!(path, json |> Map.put("digest", digest) |> Jason.encode!())
+      write_lines!(out, Enum.map(lines(out), &if(verdict?(&1), do: change.(&1), else: &1)))
+    end
+
+    # A criterion with its judged results changed (a result no model answered is left).
+    defp results(criterion, change) do
+      for key <- ["judged", "contradictions"], list = criterion[key], into: criterion do
+        {key, Enum.map(list, &if(is_binary(&1["model_verdict"]), do: change.(&1), else: &1))}
+      end
+    end
+
+    # As a compile wrote it before a verdict recorded its asks and its confidence.
+    defp old!(out), do: rewrite!(out, &Map.drop(&1, ["attempts", "asks"]))
+
+    defp confident(confidence),
+      do: [judge: StubJudge.config(pid: self(), confidence: confidence)]
+
+    defp verdict_rows(ctx), do: Enum.filter(ledger_rows(ctx), &(&1.answer_kind == :evidence))
+
+    test "a verdict that carries its confidence is ingested with it, and one without as before",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+
+      for {compiled, confidence, recorded} <- [
+            {:old, nil, nil},
+            {:now, nil, nil},
+            {:now, 0.41, "0.41"},
+            {:now, 1, "1"},
+            {:now, 0.0, "0"}
+          ] do
+        ctx = Map.merge(tenant!(), %{author: ctx.author})
+        out = Path.join(tmp, "out-#{System.unique_integer([:positive])}")
+        assert {:ok, _} = compile(runs, out, confident(confidence))
+        if compiled == :old, do: old!(out)
+        entries = lines(out)
+
+        for line <- Enum.filter(entries, &verdict?/1) do
+          assert line["confidence"] == confidence
+
+          if compiled == :old,
+            do: refute(Map.has_key?(line, "asks")),
+            else: assert(%{"attempts" => 1, "asks" => [%{"verdict" => _}]} = line)
+        end
+
+        assert {:ok, candidate} = ingest(out, ctx)
+        assert candidate.__metadata__.ledger == %{imported: length(entries), held: 0}
+
+        assert [_ | _] = rows = verdict_rows(ctx)
+
+        for row <- rows do
+          if recorded,
+            do: assert(Decimal.equal?(row.confidence, Decimal.new(recorded))),
+            else: assert(row.confidence == nil)
+        end
+
+        # The same entries are held now: recording them again adds nothing.
+        json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
+        assert {:ok, plan} = LedgerImport.plan(out, json, ctx.org)
+        assert LedgerImport.record(plan, ctx.org) == {:ok, %{imported: 0, held: length(entries)}}
+      end
+    end
+
+    test "a verdict's confidence that is not a number from 0 to 1 refuses the ingest",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+
+      for bad <- ["0.95", 1.5, -0.1, true, %{"value" => 0.9}, [0.9]] do
+        out = Path.join(tmp, "out-#{System.unique_integer([:positive])}")
+        assert {:ok, _} = compile(runs, out)
+        rewrite!(out, &Map.put(&1, "confidence", bad))
+
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ "is not a number from 0 to 1"
+        nothing_ingested!(ctx)
+      end
+    end
+
+    test "a ledger line whose confidence or asks are not the candidate's refuses the ingest",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      old = Path.join(tmp, "old")
+      assert {:ok, _} = compile(runs, old)
+      old!(old)
+      new = Path.join(tmp, "new")
+      assert {:ok, _} = compile(runs, new, confident(0.41))
+
+      for {out, field, change} <- [
+            {new, "confidence", &Map.put(&1, "confidence", 0.95)},
+            {new, "confidence", &Map.put(&1, "confidence", "0.41")},
+            {new, "confidence", &Map.put(&1, "confidence", nil)},
+            {new, "attempts", &Map.put(&1, "attempts", 2)},
+            {new, "asks", &Map.put(&1, "asks", [])},
+            {new, "asks", &Map.delete(&1, "asks")},
+            {old, "confidence", &Map.put(&1, "confidence", 0.95)},
+            {old, "asks", &Map.put(&1, "asks", nil)}
+          ] do
+        original = lines(out)
+        tamper!(out, &verdict?/1, change)
+
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ "differs from the candidate in #{field}"
+        nothing_ingested!(ctx)
+        write_lines!(out, original)
+      end
+
+      # A decision has no asks, and a line still needs its confidence field.
+      original = lines(new)
+      tamper!(new, &(not verdict?(&1)), &Map.put(&1, "asks", []))
+      assert {:error, message} = ingest(new, ctx)
+      assert message =~ "differs from the candidate in asks"
+
+      write_lines!(new, original)
+      tamper!(new, &verdict?/1, &Map.delete(&1, "confidence"))
+      assert {:error, message} = ingest(new, ctx)
+      assert message =~ ~s(missing fields ["confidence"])
+      nothing_ingested!(ctx)
+    end
+
+    test "a candidate compiled into a judgment ledger needs its verdicts' confidence in the tenant's rows",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, _} = compile(runs, out, [tenant: ctx.org] ++ confident(0.41))
+      assert [_ | _] = rows = verdict_rows(ctx)
+      assert Enum.all?(rows, &Decimal.equal?(&1.confidence, Decimal.new("0.41")))
+      json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
+      assert {:ok, :held} = LedgerImport.plan(out, json, ctx.org)
+
+      # The tenant's rows were recorded with 0.41; the candidate says 0.9.
+      write_lines!(out, [])
+      rewrite!(out, &Map.put(&1, "confidence", 0.9))
+      File.rm!(Path.join(out, "ledger.jsonl"))
+      json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
+
+      assert {:error, message} = LedgerImport.plan(out, json, ctx.org)
+      assert message =~ "are not in this tenant's"
     end
 
     test "a write that fails leaves no entry imported, and the ingest does not report success",

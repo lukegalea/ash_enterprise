@@ -30,11 +30,12 @@ Breaking means a caller that worked can stop working: a removed route, property,
 argument or enum value; a changed type; a property, query parameter or argument newly required of a
 caller; an argument or input field newly non-null. A property's or parameter's schema counts whole, limits
 such as `maxLength` and `enum` values included, so a limit moved in either direction is a changed type.
-Three changes to one are not breaking:
+Four changes to one are not breaking:
 
 - its annotation text (`description`, `title`, `example`, `examples`, `deprecated`). A property that is
   *named* `description` is not text: removing it is breaking;
 - `null` no longer among the values of a **response** property. In a request or a filter it is breaking;
+- a limit newly stated on a **response** property;
 - a limit newly stated on a **request** property that the server enforced already. Nothing infers this: the
   element and the limit are in `AshEnterpriseWeb.ApiContract.EnforcedLimits`, a reviewed list, and
   `test/ash_enterprise_web/api_contract_enforced_limits_test.exs` sends a value past each one.

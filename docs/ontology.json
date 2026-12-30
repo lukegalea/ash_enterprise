@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:453f21acd02880802961116929b5b4e125fa5219cf5345cc77385125b6ef968f",
-  "digest": "sha256:e510e633eafe3bf826b5aba3be591da33c8e6d3333fa44e73218b73f9edceead",
+  "manifest_digest": "sha256:8f7f0b2dca1fa0ab6b60cbaff272be0f95527fd022cdf49c239d9e4adbcc437a",
+  "digest": "sha256:11d8b67cb77895bce0b98fbc5d790eee464058f098d6383e7b61e847ff113c55",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -8714,6 +8714,135 @@
         }
       ],
       "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Library.Candidate",
+      "domain": "AshEnterprise.Library",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "nominate",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "not_offered",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Library.Nomination",
+      "domain": "AshEnterprise.Library",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "library_nominations"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "make_offer",
+          "action_type": "action",
+          "primary": false
+        },
+        {
+          "name": "nominate",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation",
+          "emits": [
+            "AshPlatform.Library.Signals.nominated"
+          ]
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "review",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "emits": [
+            "AshPlatform.Library.Signals.reviewed"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "name": "offer",
+          "type": "has_one",
+          "destination": "AshEnterprise.Library.Offer"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Library.Offer",
+      "domain": "AshEnterprise.Library",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "library_offers"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "available",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "offer",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation",
+          "emits": [
+            "AshPlatform.Library.Signals.offered"
+          ]
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "withdraw",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "emits": [
+            "AshPlatform.Library.Signals.withdrawn"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "name": "nomination",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Library.Nomination"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Licences.Dependency",

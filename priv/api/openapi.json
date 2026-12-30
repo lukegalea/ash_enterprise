@@ -5,7 +5,18 @@
         "content": {
           "application/vnd.api+json": {
             "schema": {
-              "$ref": "#/components/schemas/errors"
+              "properties": {
+                "errors": {
+                  "$ref": "#/components/schemas/errors"
+                },
+                "jsonapi": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "errors"
+              ],
+              "type": "object"
             }
           }
         },
@@ -234,6 +245,10 @@
           "id": {
             "type": "string"
           },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object"
+          },
           "relationships": {
             "additionalProperties": false,
             "description": "A relationships object for a both",
@@ -259,17 +274,11 @@
             "description": "An attributes object for a business_unit",
             "properties": {
               "ancestor_names": {
-                "anyOf": [
-                  {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "items": {
+                  "maxLength": 160,
+                  "type": "string"
+                },
+                "type": "array"
               },
               "breadcrumb": {
                 "anyOf": [
@@ -286,6 +295,7 @@
               "cost_center": {
                 "anyOf": [
                   {
+                    "maxLength": 100,
                     "nullable": true,
                     "type": "string"
                   },
@@ -331,6 +341,7 @@
               "division_name": {
                 "anyOf": [
                   {
+                    "maxLength": 100,
                     "nullable": true,
                     "type": "string"
                   },
@@ -394,6 +405,7 @@
               },
               "name": {
                 "description": "Field included by default.",
+                "maxLength": 160,
                 "type": "string"
               },
               "organization_id": {
@@ -496,6 +508,10 @@
           },
           "id": {
             "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "relationships": {
             "additionalProperties": false,
@@ -1883,6 +1899,7 @@
               },
               "name": {
                 "description": "Display name of the tenant. Field included by default.",
+                "maxLength": 160,
                 "type": "string"
               },
               "overridden_created_on": {
@@ -1920,6 +1937,7 @@
               },
               "unique_name": {
                 "description": "Stable, URL-safe identifier. Used in subdomains and tenant routing, so it\nis immutable once set -- renaming would break every existing link.\n. Field included by default.",
+                "maxLength": 80,
                 "type": "string"
               },
               "version_number": {
@@ -1940,6 +1958,10 @@
           },
           "id": {
             "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "relationships": {
             "additionalProperties": false,
@@ -1997,6 +2019,7 @@
               "description": {
                 "anyOf": [
                   {
+                    "maxLength": 100,
                     "nullable": true,
                     "type": "string"
                   },
@@ -2045,6 +2068,7 @@
               },
               "name": {
                 "description": "Field included by default.",
+                "maxLength": 100,
                 "type": "string"
               },
               "organization_id": {
@@ -2115,6 +2139,10 @@
           },
           "id": {
             "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "relationships": {
             "additionalProperties": false,
@@ -2956,6 +2984,7 @@
               "description": {
                 "anyOf": [
                   {
+                    "maxLength": 2000,
                     "nullable": true,
                     "type": "string"
                   },
@@ -3021,6 +3050,7 @@
               },
               "name": {
                 "description": "Field included by default.",
+                "maxLength": 160,
                 "type": "string"
               },
               "organization_id": {
@@ -3108,6 +3138,10 @@
           },
           "id": {
             "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object"
           },
           "relationships": {
             "additionalProperties": false,
@@ -4315,6 +4349,16 @@
                       "type": "array",
                       "uniqueItems": true
                     },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
                     "meta": {
                       "additionalProperties": true,
                       "type": "object"
@@ -4388,6 +4432,7 @@
                           "cost_center": {
                             "anyOf": [
                               {
+                                "maxLength": 100,
                                 "type": "string"
                               },
                               {
@@ -4398,6 +4443,7 @@
                           "division_name": {
                             "anyOf": [
                               {
+                                "maxLength": 100,
                                 "type": "string"
                               },
                               {
@@ -4406,6 +4452,7 @@
                             ]
                           },
                           "name": {
+                            "maxLength": 160,
                             "type": "string"
                           },
                           "parent_business_unit_id": {
@@ -4465,6 +4512,16 @@
                       },
                       "type": "array",
                       "uniqueItems": true
+                    },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
                     },
                     "meta": {
                       "additionalProperties": true,
@@ -4550,6 +4607,16 @@
                       },
                       "type": "array",
                       "uniqueItems": true
+                    },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
                     },
                     "meta": {
                       "additionalProperties": true,
@@ -4687,6 +4754,16 @@
                       "type": "array",
                       "uniqueItems": true
                     },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
                     "meta": {
                       "additionalProperties": true,
                       "type": "object"
@@ -4772,6 +4849,16 @@
                       },
                       "type": "array",
                       "uniqueItems": true
+                    },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
                     },
                     "meta": {
                       "additionalProperties": true,
@@ -4909,6 +4996,16 @@
                       "type": "array",
                       "uniqueItems": true
                     },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
                     "meta": {
                       "additionalProperties": true,
                       "type": "object"
@@ -4993,6 +5090,7 @@
                           "description": {
                             "anyOf": [
                               {
+                                "maxLength": 2000,
                                 "type": "string"
                               },
                               {
@@ -5001,6 +5099,7 @@
                             ]
                           },
                           "name": {
+                            "maxLength": 160,
                             "type": "string"
                           },
                           "owning_business_unit_id": {
@@ -5078,6 +5177,16 @@
                       },
                       "type": "array",
                       "uniqueItems": true
+                    },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
                     },
                     "meta": {
                       "additionalProperties": true,
@@ -5163,6 +5272,16 @@
                       },
                       "type": "array",
                       "uniqueItems": true
+                    },
+                    "jsonapi": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "type": "object"
                     },
                     "meta": {
                       "additionalProperties": true,

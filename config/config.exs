@@ -707,7 +707,8 @@ config :ash_enterprise,
     AshEnterprise.Documents,
     AshEnterprise.Flags,
     AshEnterprise.Exports,
-    AshEnterprise.Signatures
+    AshEnterprise.Signatures,
+    AshEnterprise.Library
   ],
   base_resources: [AshEnterprise.Platform.Resource]
 

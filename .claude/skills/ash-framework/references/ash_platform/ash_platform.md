@@ -27,6 +27,21 @@
 - Work done for someone else is attributed with `AshPlatform.Attribution.acting_as/2`;
   provenance then records both the subject and the operator.
 
+## The Library
+
+- Include `AshPlatform.Library.Nomination` and `AshPlatform.Library.Offer` on resources built on
+  the host's base, with `lifecycle?: false`: the fragments bring their own states. List
+  `:review`, `:offer` and `:withdraw` in `human_only:`.
+- Four acts, four grants: `create` and `write` on the nomination are nominate and review;
+  `create` and `write` on the offer are offer and withdraw. Add no other update action to
+  either resource, because `write` would reach it.
+- The resolver reads as the caller it is given, never with `authorize?: false`. Leave
+  `:dependencies` out when they are not known. `[]` says there are none.
+- An offer is a recommendation. Never read one in a policy, and never run a version because it
+  is offered.
+- A listener on `AshPlatform.Library.Signals` reads the row again before it acts, and never
+  grants, runs or reviews anything. Queue slow work and keep a catch-up pass.
+
 ## Laws (proofs about this package's code)
 
 - `laws/` holds Lynx laws — Elixir functions whose `requires:`/`ensures:` statements are

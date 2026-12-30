@@ -132,7 +132,7 @@ defmodule AshEnterpriseWeb.ApiContractDiffTest do
             {%{"type" => "string"}, %{"type" => "integer"}},
             {%{"type" => "string", "format" => "uuid"}, %{"type" => "string"}},
             {nullable(%{"type" => "string"}), nullable(%{"type" => "integer"})},
-            {%{"type" => "string"}, %{"type" => "string", "pattern" => "^a"}}
+            {%{"type" => "string", "pattern" => "^b"}, %{"type" => "string", "pattern" => "^a"}}
           ] do
         assert [%{reason: "type changed"}] = field(part, "name", old, new)
       end
@@ -219,7 +219,9 @@ defmodule AshEnterpriseWeb.ApiContractDiffTest do
       string = %{"type" => "string"}
       assert [_] = field(:response, "note", string, nullable(string))
       assert [_] = field(:response, "note", nullable(string), %{"type" => "integer"})
-      assert [_] = field(:response, "note", nullable(string), Map.put(string, "maxLength", 5))
+
+      # A limit stated at the same time is the one other change allowed with it.
+      assert field(:response, "note", nullable(string), Map.put(string, "maxLength", 5)) == []
     end
   end
 
@@ -270,9 +272,23 @@ defmodule AshEnterpriseWeb.ApiContractDiffTest do
                )
     end
 
-    test "is not excused on a response by the request's entry" do
-      assert [%{reason: "type changed"}] =
-               field(:response, "description", @string, Map.put(@string, "maxLength", 2000))
+    test "on a response property is not breaking; moving or removing one is" do
+      limit = &Map.put(@string, "maxLength", &1)
+      assert field(:response, "description", @string, limit.(2000)) == []
+      assert field(:response, "description", nullable(@string), nullable(limit.(9))) == []
+      list = &%{"type" => "array", "items" => &1}
+      assert field(:response, "names", nullable(list.(@string)), list.(limit.(160))) == []
+
+      assert [_] = field(:response, "description", limit.(9), limit.(10))
+      assert [_] = field(:response, "description", limit.(9), @string)
+
+      assert [_] =
+               field(
+                 :response,
+                 "names",
+                 list.(@string),
+                 list.(%{"type" => "integer", "maxLength" => 9})
+               )
     end
   end
 end

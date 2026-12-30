@@ -938,6 +938,8 @@ msgstr ""
 #: AshEnterprise.Integration.Outbound.Endpoint
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.JobRun
@@ -2200,6 +2202,8 @@ msgstr ""
 #: AshEnterprise.Execution.ReleaseManifest
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastSpec
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Planning.ModelVersion
 #: AshEnterprise.Process.Binding
 #: AshEnterprise.Process.TaskNotice
@@ -2621,6 +2625,8 @@ msgstr ""
 #: AshEnterprise.Integration.Outbound.Endpoint
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.JobRun
@@ -2694,6 +2700,10 @@ msgstr ""
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
 msgid "Needs action"
+msgstr ""
+
+#: AshEnterprise.Library.Nomination
+msgid "Negative case"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
@@ -2818,6 +2828,11 @@ msgstr ""
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
 msgid "Off"
+msgstr ""
+
+#: AshEnterprise.Library.Offer
+#, fuzzy
+msgid "Offered at"
 msgstr ""
 
 #: AshEnterprise.Quality.SuiteRun
@@ -3063,6 +3078,10 @@ msgstr ""
 msgid "Policy version"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
+msgid "Positive case"
+msgstr ""
+
 #: AshEnterprise.Planning.Run
 msgid "Preparation status"
 msgstr ""
@@ -3207,6 +3226,7 @@ msgstr ""
 msgid "Published at"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
 #: AshEnterprise.Signatures.Request
 msgid "Purpose"
 msgstr ""
@@ -3577,6 +3597,11 @@ msgstr ""
 msgid "Review items"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
+#, fuzzy
+msgid "Review note"
+msgstr ""
+
 #: AshEnterprise.Mdm.MatchCandidate
 #, fuzzy
 msgid "Review run"
@@ -3588,6 +3613,7 @@ msgid "Review task"
 msgstr ""
 
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Library.Nomination
 msgid "Reviewed at"
 msgstr ""
 
@@ -4517,9 +4543,19 @@ msgstr ""
 msgid "Window end"
 msgstr ""
 
+#: AshEnterprise.Library.Offer
+#, fuzzy
+msgid "Withdrawal reason"
+msgstr ""
+
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Withdrawn"
+msgstr ""
+
+#: AshEnterprise.Library.Offer
+#, fuzzy
+msgid "Withdrawn at"
 msgstr ""
 
 #: AshEnterprise.Execution.Checkpoint

@@ -1,6 +1,6 @@
 # ADR 0100 — The Library offers exact versions, and an offer grants nothing
 
-- **Status:** accepted, not built (2026-12-30)
+- **Status:** accepted, built for decisions (2026-12-30: the records, the lookup, the grants and the pages)
 - **Date:** 2026-12-29
 - **Related:** [ADR 0003](0003-attribute-multitenancy.md) (tenancy), [ADR 0043](0043-automation-authority-is-a-grant.md)
   (automation authority is a grant), [ADR 0059](0059-version-number-is-an-optimistic-lock.md) (human-only actions),
@@ -103,9 +103,9 @@ A saved surface is further off: it has no version and can be deleted.
 
 12. **Placement (ADR 0070).** The records, their states, the checks and the signals have no product noun and go in
     `ash_platform`, as `AshPlatform.Library` fragments. This application supplies the tables, base, tenancy, grants
-    and pages, and the module that looks a version up. That module will read `AshEnterprise.Artifacts` once
-    the pin has the exact lookup, and accepts only a version it found with its hash confirmed. An
-    unverified, ambiguous or unreadable one is refused. This application does not take `ash_studio` for this.
+    and pages, and the module that looks a version up. That module (`AshEnterprise.Library.Versions`)
+    reads `AshEnterprise.Artifacts` and accepts only a published version it found with its hash confirmed. An
+    unverified, ambiguous or unreadable one is refused, and so is a draft or a retired one. This application does not take `ash_studio` for this.
 
 ## Does it consume ActorContext?
 
@@ -131,8 +131,10 @@ The owner accepted every recommendation below with the record, on 2026-12-30.
 - An offer cannot drift: a changed version needs a new nomination.
 - One person working alone cannot offer anything. That is the point, and a small tenant will feel it.
 - A dependency that keeps no versions cannot be offered, nor can anything that uses it, until it gains them.
-- The package fragments are merged ([ash_platform#56](https://github.com/lukegalea/ash_platform/pull/56)). Not built
-  yet: this application's pins for `ash_platform` and `ash_versions`, the lookup module, and the resources and pages here.
+- The package fragments are merged ([ash_platform#56](https://github.com/lukegalea/ash_platform/pull/56)), and this
+  application's records are `AshEnterprise.Library.Nomination` and `AshEnterprise.Library.Offer`. The pages are
+  `/app/library`, `/app/library/nominations` and `/app/library/nominate`. Only decisions can be offered, and the
+  nominate page gives the reason for every other type. Nothing listens to the four signals yet.
 
 ## Reversal
 
