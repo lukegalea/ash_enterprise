@@ -1617,9 +1617,7 @@
       "packages": [
         "ash_versions"
       ],
-      "adrs": [
-        100
-      ],
+      "adrs": [],
       "terms": [
         {
           "term": "artifact",
@@ -1650,7 +1648,9 @@
         "ash_platform",
         "ash_versions"
       ],
-      "adrs": [],
+      "adrs": [
+        100
+      ],
       "terms": [
         {
           "term": "nomination",
