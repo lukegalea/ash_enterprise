@@ -247,7 +247,7 @@ jobs:
 
       - name: Dependency audit (a warning unless this pull request brings it in)
         if: ${{ always() && github.event_name == 'pull_request' }}
-        uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        uses: lukegalea/ci-kit/dep-audit@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         with:
           report-file: ${{ runner.temp }}/hex-audit.txt
           comment: "false"
@@ -293,7 +293,7 @@ jobs:
         env:
           REPORT: ${{ needs.static.outputs.audit-report }}
         run: if [ -n "$REPORT" ]; then printf '%s\n' "$REPORT" >"$RUNNER_TEMP/hex-audit.txt"; fi
-      - uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+      - uses: lukegalea/ci-kit/dep-audit@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         with:
           report-file: ${{ runner.temp }}/hex-audit.txt
 
@@ -1398,7 +1398,7 @@ jobs:
       # a failure on a push.
       - name: "Telemetry: retired and insecure Hex packages"
         if: ${{ !cancelled() && steps.telemetry-deps.outcome == 'success' }}
-        uses: lukegalea/ci-kit/dep-audit@79fff27b8517dec069817bb5c1d00a872b6535e2 # v1.1.0
+        uses: lukegalea/ci-kit/dep-audit@34fe787a23f2500ea408d6b33c6cb9ddd02a6a82 # v1.7.1
         with:
           working-directory: telemetry
           comment: "false"
