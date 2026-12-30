@@ -1012,6 +1012,55 @@ defmodule AshEnterprise.Surfaces do
       path: "/app/artifacts",
       live: AshEnterpriseWeb.ArtifactLive
     },
+    # The Library (ADR 0100): exact versions, offered after a second person's review.
+    %Surface{
+      key: :library,
+      audience: [:member],
+      label: dgettext_noop("default", "Library"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Exact versions somebody checked and recommends, when to use each and when not."
+        ),
+      group: :processes,
+      order: 42,
+      icon: "hero-building-library",
+      path: "/app/library",
+      ui: A2ui.LibraryUI,
+      resource: AshEnterprise.Library.Offer
+    },
+    %Surface{
+      key: :library_nominations,
+      audience: [:reviewer],
+      label: dgettext_noop("default", "Library nominations"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Versions put forward for the Library, for somebody other than the nominator to review."
+        ),
+      group: :processes,
+      order: 43,
+      icon: "hero-clipboard-document-check",
+      path: "/app/library/nominations",
+      ui: A2ui.LibraryNominationsUI,
+      resource: AshEnterprise.Library.Nomination
+    },
+    %Surface{
+      key: :library_nominate,
+      audience: [:builder],
+      label: dgettext_noop("default", "Nominate a version"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Put a published decision forward for the Library, with when to use it and when not."
+        ),
+      group: :processes,
+      order: 44,
+      icon: "hero-hand-raised",
+      path: "/app/library/nominate",
+      ui: A2ui.LibraryNominateUI,
+      resource: AshEnterprise.Library.Candidate
+    },
     %Surface{
       key: :paper_questions,
       audience: [:member],

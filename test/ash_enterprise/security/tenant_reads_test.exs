@@ -50,6 +50,7 @@ defmodule AshEnterprise.Security.TenantReadsTest do
        AshEnterprise.Documents.PaperQuestion,
        AshEnterprise.Execution.MissionReading,
        AshEnterprise.Explore.Type,
+       AshEnterprise.Library.Candidate,
        AshEnterprise.Lineage.Window,
        AshEnterprise.SystemOne.FactLineage
      ]},

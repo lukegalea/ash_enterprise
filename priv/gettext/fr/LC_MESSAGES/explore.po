@@ -1105,6 +1105,8 @@ msgstr "Créé par"
 #: AshEnterprise.Integration.Outbound.Endpoint
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.JobRun
@@ -2596,6 +2598,8 @@ msgstr "Justification"
 #: AshEnterprise.Execution.ReleaseManifest
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastSpec
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Planning.ModelVersion
 #: AshEnterprise.Process.Binding
 #: AshEnterprise.Process.TaskNotice
@@ -3079,6 +3083,8 @@ msgstr "Modifié"
 #: AshEnterprise.Integration.Outbound.Endpoint
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.JobRun
@@ -3155,6 +3161,11 @@ msgstr "Espace de noms"
 msgctxt "one_of:response_status"
 msgid "Needs action"
 msgstr "Action requise"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: AshEnterprise.Library.Nomination
+msgid "Negative case"
+msgstr "Cas contraire"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
@@ -3303,6 +3314,11 @@ msgstr "Occurrence"
 msgctxt "one_of:state"
 msgid "Off"
 msgstr "Désactivé"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: AshEnterprise.Library.Offer
+msgid "Offered at"
+msgstr "Offerte le"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Quality.SuiteRun
@@ -3592,6 +3608,11 @@ msgstr "Clé de la politique"
 msgid "Policy version"
 msgstr "Version des politiques"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: AshEnterprise.Library.Nomination
+msgid "Positive case"
+msgstr "Cas favorable"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
 msgid "Preparation status"
@@ -3761,6 +3782,7 @@ msgid "Published at"
 msgstr "Publié le"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Library.Nomination
 #: AshEnterprise.Signatures.Request
 msgid "Purpose"
 msgstr "Finalité"
@@ -4198,6 +4220,11 @@ msgstr "Revue"
 msgid "Review items"
 msgstr "Éléments de revue"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: AshEnterprise.Library.Nomination
+msgid "Review note"
+msgstr "Note d’examen"
+
 # review: machine claude-opus-5-5 2026-12-14
 #
 #: AshEnterprise.Mdm.MatchCandidate
@@ -4212,6 +4239,7 @@ msgstr "Tâche de revue"
 
 # review: machine claude-opus-5-5 2026-12-17
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Library.Nomination
 msgid "Reviewed at"
 msgstr "Revu le"
 
@@ -5317,11 +5345,21 @@ msgstr "Dispenser"
 msgid "Window end"
 msgstr "Fin de la fenêtre"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: AshEnterprise.Library.Offer
+msgid "Withdrawal reason"
+msgstr "Motif du retrait"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Withdrawn"
 msgstr "Retiré"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: AshEnterprise.Library.Offer
+msgid "Withdrawn at"
+msgstr "Retirée le"
 
 # review: machine claude-sonnet-5-5 2026-12-18
 #: AshEnterprise.Execution.Checkpoint
