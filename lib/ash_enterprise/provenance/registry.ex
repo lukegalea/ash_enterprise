@@ -295,6 +295,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Exports.Export,
        AshEnterprise.Forecast.CaseForecast,
        AshEnterprise.Forecast.TrackRecord,
+       AshEnterprise.Library.Candidate,
        AshEnterprise.Induction.CandidateOutcome,
        AshEnterprise.Induction.ReviewCase,
        AshEnterprise.Integration.Calendar.Sync,
