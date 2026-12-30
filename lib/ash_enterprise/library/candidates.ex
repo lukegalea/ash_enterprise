@@ -2,7 +2,7 @@ defmodule AshEnterprise.Library.Candidates do
   @moduledoc """
   Supplies the rows of the nominate page to the simple data layer, for the person asking and
   in their language: `of: :versions`, the published versions of the types that may be offered,
-  at most the newest #{200} of each; `of: :other_types`, the types that may not, with the reason.
+  from the newest 200 of each; `of: :other_types`, the types that may not, with the reason.
 
   Where the versions cannot be read the read fails. An empty list would say there are none.
   """
@@ -16,17 +16,20 @@ defmodule AshEnterprise.Library.Candidates do
   @newest 200
 
   @impl true
-  def prepare(query, opts, context) do
-    Ash.Query.before_action(query, fn query ->
-      locale = Labels.locale(context.actor)
+  def prepare(query, opts, %{actor: actor}),
+    do: Ash.Query.before_action(query, &supply(&1, opts[:of], actor))
 
-      case Gettext.with_locale(AshEnterpriseWeb.Gettext, locale, fn ->
-             rows(opts[:of], context.actor)
-           end) do
-        {:ok, rows} -> Ash.DataLayer.Simple.set_data(query, rows)
-        {:error, error} -> Ash.Query.add_error(query, error)
-      end
-    end)
+  defp supply(query, of, actor) do
+    # A surface is read in a task, which has no locale of its own: the reader carries it.
+    rows =
+      Gettext.with_locale(AshEnterpriseWeb.Gettext, Labels.locale(actor), fn ->
+        rows(of, actor)
+      end)
+
+    case rows do
+      {:ok, rows} -> Ash.DataLayer.Simple.set_data(query, rows)
+      {:error, error} -> Ash.Query.add_error(query, error)
+    end
   end
 
   defp rows(:versions, actor) do
