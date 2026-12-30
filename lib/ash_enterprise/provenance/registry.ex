@@ -121,6 +121,8 @@ defmodule AshEnterprise.Provenance.Registry do
     {"webhook_endpoint", AshEnterprise.Integration.Outbound.Endpoint},
     {"operated_run", AshEnterprise.Journeys.OperatedRun},
     {"legacy_user", AshEnterprise.Legacy.User},
+    {"library_nomination", AshEnterprise.Library.Nomination},
+    {"library_offer", AshEnterprise.Library.Offer},
     {"dependency", AshEnterprise.Licences.Dependency},
     {"lineage_job", AshEnterprise.Lineage.Job},
     {"lineage_job_run", AshEnterprise.Lineage.JobRun},

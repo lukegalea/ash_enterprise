@@ -1575,6 +1575,12 @@ The artifact registry: every versioned thing a person authors, reviews or releas
 
 <!-- domain-map:context:artifacts:end -->
 
+### Library
+
+<!-- domain-map:context:library:start -->
+
+<!-- domain-map:context:library:end -->
+
 ### Documents
 
 <a name="documents"></a>

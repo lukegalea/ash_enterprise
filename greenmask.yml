@@ -488,3 +488,29 @@ dump:
     - name: "signature_completions"
       schema: "public"
       transformers: []
+    - name: "library_nominations"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "purpose"
+            value: "SYNTHETIC: when to use it"
+        - name: "Replace"
+          params:
+            column: "positive_case"
+            value: "SYNTHETIC: a case that shows it working"
+        - name: "Replace"
+          params:
+            column: "negative_case"
+            value: "SYNTHETIC: a case where it must not be used"
+        - name: "Replace"
+          params:
+            column: "review_note"
+            value: "SYNTHETIC: a review note"
+    - name: "library_offers"
+      schema: "public"
+      transformers:
+        - name: "Replace"
+          params:
+            column: "withdrawal_reason"
+            value: "SYNTHETIC: why it was withdrawn"
