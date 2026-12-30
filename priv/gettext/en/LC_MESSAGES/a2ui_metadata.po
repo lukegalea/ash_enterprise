@@ -4857,6 +4857,10 @@ msgstr ""
 msgid "This mission has no criteria"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "This offer"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "This step's outcomes"
 msgstr ""

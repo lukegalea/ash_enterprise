@@ -5007,6 +5007,11 @@ msgstr "Le solveur était occupé"
 msgid "This mission has no criteria"
 msgstr "Cette mission n’a aucun critère"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "This offer"
+msgstr "Cette offre"
+
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgid "This step's outcomes"
 msgstr "Résultats de cette étape"

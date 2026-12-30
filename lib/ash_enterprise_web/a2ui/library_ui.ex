@@ -114,7 +114,7 @@ defmodule AshEnterpriseWeb.A2ui.LibraryUI do
         min: 320,
         expanded: true,
         components: [:access, :offer_detail],
-        label: "Offer"
+        label: "This offer"
     end
 
     action :withdraw do
