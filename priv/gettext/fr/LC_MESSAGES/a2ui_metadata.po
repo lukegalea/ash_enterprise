@@ -30,6 +30,16 @@ msgstr "Un plan apparaît ici une fois son exécution résolue et vérifiée. Le
 msgid "A run cannot be judged on it."
 msgstr "Aucune exécution ne peut être jugée sur elle."
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "A version is offered after a second person has reviewed it."
+msgstr "Une version est offerte une fois qu’une deuxième personne l’a examinée."
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "A version somebody puts forward is listed here."
+msgstr "Une version que quelqu’un propose apparaît ici."
+
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/stalled_reviews_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -46,6 +56,23 @@ msgstr "Accepter"
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Accept: it holds, as its check found or proposes"
 msgstr "Accepter : il tient, comme sa vérification l’a trouvé ou le propose"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Accepted"
+msgstr "Acceptée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgctxt "one_of:outcome"
+msgid "Accepted"
+msgstr "Acceptée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgctxt "one_of:state"
+msgid "Accepted"
+msgstr "Acceptée"
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "Access"
@@ -247,6 +274,11 @@ msgstr "Tout"
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "An input is missing"
 msgstr "Une donnée manque"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "An offer somebody withdraws is listed here."
+msgstr "Une offre que quelqu’un retire apparaît ici."
 
 #: lib/ash_enterprise_web/a2ui/business_unit_ui.ex:1
 msgid "Ancestry"
@@ -504,6 +536,11 @@ msgstr "Part automatisée"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Automation role"
 msgstr "Rôle d’automatisation"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Available"
+msgstr "Offertes"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Awaiting actor"
@@ -891,6 +928,11 @@ msgstr "Choisissez une correspondance pour la voir ici."
 msgid "Choose a mission from the list to see it here."
 msgstr "Choisissez une mission dans la liste pour la voir ici."
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Choose a nomination to see it here."
+msgstr "Choisissez une proposition pour la voir ici."
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
@@ -975,6 +1017,11 @@ msgstr "Choisissez une portée d’effacement pour la voir ici."
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 msgid "Choose an event to see it here."
 msgstr "Choisissez un événement pour le voir ici."
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Choose an offer to see it here."
+msgstr "Choisissez une offre pour la voir ici."
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 msgid "Cited evidence"
@@ -1139,6 +1186,9 @@ msgstr "Connexion"
 msgid "Consume"
 msgstr "Consommer"
 
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgid "Content hash"
@@ -1335,6 +1385,8 @@ msgid "Decided by the order of the rule sets"
 msgstr "Décidé par l’ordre des ensembles de règles"
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Decision"
@@ -1358,6 +1410,23 @@ msgstr "Refuser"
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "Decline: why you are not acknowledging"
 msgstr "Refuser : pourquoi vous ne prenez pas acte"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Declined"
+msgstr "Refusée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgctxt "one_of:outcome"
+msgid "Declined"
+msgstr "Refusée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgctxt "one_of:state"
+msgid "Declined"
+msgstr "Refusée"
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -2422,6 +2491,16 @@ msgstr "État dans l’ancien système"
 msgid "Legacy users"
 msgstr "Utilisateurs de l’ancien système"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Library"
+msgstr "Bibliothèque"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Library nominations"
+msgstr "Propositions pour la bibliothèque"
+
 #: lib/ash_enterprise_web/a2ui/credential_ui.ex:1
 msgctxt "one_of:kind"
 msgid "Licence"
@@ -2689,6 +2768,7 @@ msgstr "Mes tâches"
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/role_ui.ex:1
@@ -2773,6 +2853,11 @@ msgstr "Aucune mission"
 msgid "No model file on this server"
 msgstr "Aucun modèle sur ce serveur"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "No nomination waits"
+msgstr "Aucune proposition n’attend"
+
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:standing"
@@ -2813,10 +2898,57 @@ msgctxt "one_of:result"
 msgid "No table"
 msgstr "Aucune table"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "No version can be nominated"
+msgstr "Aucune version ne peut être proposée"
+
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/placement_ui.ex:1
 msgid "Nobody is waiting"
 msgstr "Personne n’attend"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Nominate"
+msgstr "Proposer"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Nominate a version"
+msgstr "Proposer une version"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Nominate this version"
+msgstr "Proposer cette version"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Nominated"
+msgstr "Proposée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgctxt "one_of:state"
+msgid "Nominated"
+msgstr "Proposée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Nominated by"
+msgstr "Proposée par"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Nomination"
+msgstr "Proposition"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Nomination detail"
+msgstr "Détail de la proposition"
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 msgctxt "one_of:outcome"
@@ -2873,6 +3005,11 @@ msgstr "Inconnu"
 msgid "Not met"
 msgstr "Non rempli"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Not offered"
+msgstr "Non offertes"
+
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "Not solved"
@@ -2899,6 +3036,16 @@ msgstr "Rien"
 msgid "Nothing awaits a verdict"
 msgstr "Aucun verdict en attente"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Nothing else"
+msgstr "Rien d’autre"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Nothing is on offer"
+msgstr "Rien n’est offert"
+
 # review: machine claude-opus-5-5 2026-12-12
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing is set aside"
@@ -2913,6 +3060,11 @@ msgstr "Rien à explorer"
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 msgid "Nothing waits here"
 msgstr "Rien n’attend ici"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Nothing was withdrawn"
+msgstr "Rien n’a été retiré"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
@@ -2944,6 +3096,33 @@ msgstr "Survenu le"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Offboarding"
 msgstr "Départ"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Offer"
+msgstr "Offrir"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Offer detail"
+msgstr "Détail de l’offre"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Offered"
+msgstr "Offerte"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgctxt "one_of:state"
+msgid "Offered"
+msgstr "Offerte"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Offered by"
+msgstr "Offerte par"
 
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
 msgid "Office group"
@@ -2977,6 +3156,11 @@ msgstr "Au nom de"
 msgctxt "one_of:standing"
 msgid "On decision"
 msgstr "Au moment de décider"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "On offer"
+msgstr "Offerte"
 
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 msgctxt "one_of:combining"
@@ -3440,6 +3624,11 @@ msgstr "Publier"
 msgid "Publish granted"
 msgstr "Publier sous délégation permanente"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Published"
+msgstr "Publiée"
+
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgctxt "one_of:status"
 msgid "Published"
@@ -3836,6 +4025,7 @@ msgstr "Nouvelle tentative"
 
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:121
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "Review"
@@ -3850,6 +4040,22 @@ msgstr "Revue"
 msgctxt "one_of:status"
 msgid "Review"
 msgstr "Revue"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Review: is it right for what it says it is for?"
+msgstr "Examen : convient-elle à l’usage annoncé ?"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Reviewed"
+msgstr "Examinée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Reviewed by"
+msgstr "Examinée par"
 
 #: lib/ash_enterprise_web/a2ui/certification_review_ui.ex:1
 msgid "Reviewer's reason"
@@ -4161,6 +4367,18 @@ msgstr "Sélectionner un jugement"
 msgctxt "select_context"
 msgid "Select mapping"
 msgstr "Sélectionner une correspondance"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgctxt "select_context"
+msgid "Select nomination"
+msgstr "Sélectionner une proposition"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgctxt "select_context"
+msgid "Select offer"
+msgstr "Sélectionner une offre"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
@@ -4478,6 +4696,8 @@ msgstr "État"
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/legacy_user_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_batch_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_golden_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
@@ -4711,6 +4931,18 @@ msgctxt "one_of:status"
 msgid "Tentative"
 msgstr "Provisoire"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Test that shows it working"
+msgstr "Test qui montre qu’elle fonctionne"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "The committed test, by file or name."
+msgstr "Le test enregistré dans le dépôt, par fichier ou par nom."
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "The documents"
 msgstr "Les documents"
@@ -4718,6 +4950,11 @@ msgstr "Les documents"
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "The model"
 msgstr "Le modèle"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "The newest published decisions you may read. Somebody else reviews what you nominate."
+msgstr "Les décisions publiées les plus récentes que vous pouvez lire. Quelqu’un d’autre examine ce que vous proposez."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -4727,6 +4964,11 @@ msgstr "La dernière exécution, du plus ancien au plus récent, dans la mesure 
 #: lib/ash_enterprise_web/a2ui/mdm_steward_ui.ex:1
 msgid "The pair"
 msgstr "La paire"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "The published decisions you may read are listed here."
+msgstr "Les décisions publiées que vous pouvez lire apparaissent ici."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
@@ -4840,6 +5082,7 @@ msgstr "Jumeaux"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
 msgid "Type"
 msgstr "Type"
 
@@ -4958,6 +5201,11 @@ msgstr "Rôle de l’utilisateur"
 msgid "Users"
 msgstr "Utilisateurs"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Using this version"
+msgstr "Utiliser cette version"
+
 # review: machine claude-sonnet-5-5 2026-12-03
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgctxt "one_of:signature_verdict"
@@ -4986,12 +5234,25 @@ msgid "Verdicts"
 msgstr "Verdicts"
 
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
 msgid "Version"
 msgstr "Version"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Versions"
+msgstr "Versions"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Versions you can put forward"
+msgstr "Versions que vous pouvez proposer"
 
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -5001,6 +5262,7 @@ msgstr "Ouvert"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "Waiting"
@@ -5017,6 +5279,11 @@ msgstr "En attente"
 msgctxt "one_of:status"
 msgid "Waiting"
 msgstr "En attente"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Waiting for review"
+msgstr "En attente d’examen"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
@@ -5097,6 +5364,11 @@ msgstr "Semaine"
 msgid "What"
 msgstr "Quoi"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "What cannot be offered yet"
+msgstr "Ce qui ne peut pas encore être offert"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
 msgid "What happened"
@@ -5114,6 +5386,11 @@ msgstr "Ce qu’il affirme"
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "What it is for"
 msgstr "Son but"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "What it uses"
+msgstr "Ce qu’elle utilise"
 
 # review: machine claude-sonnet-5-5 2026-12-19
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
@@ -5133,6 +5410,11 @@ msgstr "Ce que la vérification a trouvé"
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "What the model judged"
 msgstr "Ce que le modèle a jugé"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "What the reviewer said"
+msgstr "Ce qu’a dit la personne qui l’a examinée"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
@@ -5157,6 +5439,11 @@ msgstr "Ce que vous acceptez"
 msgid "What you asked for that still waits on a decision, and whom it waits on."
 msgstr "Ce que vous avez demandé et qui attend encore une décision, et de qui."
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "What you checked"
+msgstr "Ce que vous avez vérifié"
+
 #: lib/ash_enterprise_web/a2ui/audit_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
@@ -5166,6 +5453,24 @@ msgstr "Ce que vous avez demandé et qui attend encore une décision, et de qui.
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "When"
 msgstr "Quand"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "When it must not be used"
+msgstr "Quand il ne faut pas l’utiliser"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "When not to use it"
+msgstr "Quand ne pas l’utiliser"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "When to use it"
+msgstr "Quand l’utiliser"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:154
@@ -5241,6 +5546,16 @@ msgstr "Pourquoi cela correspond"
 msgid "Why it was asked"
 msgstr "Motif de la demande"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Why it was withdrawn"
+msgstr "Pourquoi elle a été retirée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+msgid "Why not"
+msgstr "Pourquoi pas"
+
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Window"
 msgstr "Fenêtre"
@@ -5249,11 +5564,42 @@ msgstr "Fenêtre"
 msgid "With"
 msgstr "Avec"
 
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Withdraw"
+msgstr "Retirer"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Withdraw: new use stops, and work that already uses the version goes on"
+msgstr "Retirer : aucun nouvel usage, et le travail qui utilise déjà la version continue"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Withdrawn"
+msgstr "Retirée"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgctxt "one_of:state"
+msgid "Withdrawn"
+msgstr "Retirée"
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:status"
 msgid "Withdrawn"
 msgstr "Retiré"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Withdrawn by"
+msgstr "Retirée par"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "Withdrawn on"
+msgstr "Retirée le"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgid "World"
@@ -5300,6 +5646,11 @@ msgstr "Vous"
 #: lib/ash_enterprise_web/a2ui/missions_ui.ex:1
 msgid "You may read no mission, or none has been defined."
 msgstr "Vous ne pouvez lire aucune mission, ou aucune n’a été définie."
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "Your answer"
+msgstr "Votre réponse"
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Your verdict, recorded as a calibration label"
@@ -5408,6 +5759,16 @@ msgstr "mission"
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgid "n"
 msgstr "n"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
+msgid "nomination"
+msgstr "proposition"
+
+# review: machine claude-opus-5-6 2026-12-30
+#: lib/ash_enterprise_web/a2ui/library_ui.ex:1
+msgid "offer"
+msgstr "offre"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/placement_ui.ex:1

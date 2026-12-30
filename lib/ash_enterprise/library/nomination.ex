@@ -25,6 +25,8 @@ defmodule AshEnterprise.Library.Nomination do
     human_only: [:review],
     fragments: [AshPlatform.Library.Nomination]
 
+  alias AshEnterprise.Library.Calculations.{MayAct, Person}
+
   postgres do
     table "library_nominations"
     repo AshEnterprise.Repo
@@ -40,6 +42,38 @@ defmodule AshEnterprise.Library.Nomination do
 
   validations do
     validate AshEnterprise.Library.Validations.OfferableType, on: [:create]
+  end
+
+  actions do
+    action :make_offer do
+      description "Offer the version an accepted nomination names, as the person asking."
+      argument :record_id, :uuid, allow_nil?: false
+      run AshEnterprise.Library.OfferNominated
+    end
+  end
+
+  relationships do
+    has_one :offer, AshEnterprise.Library.Offer do
+      public? true
+      description "The offer made from it, if there is one: a nomination is offered at most once."
+    end
+  end
+
+  calculations do
+    # For the queue page: what to show and which buttons to offer. The acts check for themselves.
+    calculate :reviewable, :boolean, {MayAct, act: :review} do
+      public? true
+
+      description "Whether the reader may be offered to review it: it waits, and is not their own."
+    end
+
+    calculate :offerable, :boolean, {MayAct, act: :offer} do
+      public? true
+      description "Whether the reader may be offered to offer it: accepted, and not offered yet."
+    end
+
+    calculate :nominated_by, :string, {Person, by: :nominated_by_id}, public?: true
+    calculate :reviewed_by, :string, {Person, by: :reviewed_by_id}, public?: true
   end
 
   # ADR 0032: how these columns may leave production in a copy (greenmask.yml).

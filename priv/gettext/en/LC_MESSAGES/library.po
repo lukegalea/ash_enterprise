@@ -1,0 +1,37 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/ash_enterprise/library/calculations/uses.ex:25
+#, elixir-autogen, elixir-format
+msgid "%{key}, version %{version}: also on offer"
+msgstr ""
+
+#: lib/ash_enterprise/library/calculations/uses.ex:26
+#, elixir-autogen, elixir-format
+msgid "%{key}, version %{version}: not on offer itself"
+msgstr ""
+
+#: lib/ash_enterprise/library/calculations/version_link.ex:33
+#, elixir-autogen, elixir-format
+msgid "Open the version"
+msgstr ""
+
+#: lib/ash_enterprise/library/calculations/version_link.ex:36
+#, elixir-autogen, elixir-format
+msgid "You may not read this version, or it is no longer what was offered. An offer gives no right to it: ask whoever runs this organization's roles."
+msgstr ""
+
+#: lib/ash_enterprise/library/calculations/version_link.ex:43
+#, elixir-autogen, elixir-format
+msgid "You may read this version. What else you may do with it is up to your roles: an offer gives no right to it."
+msgstr ""

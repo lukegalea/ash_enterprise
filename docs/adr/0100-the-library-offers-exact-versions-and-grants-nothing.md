@@ -1,6 +1,6 @@
 # ADR 0100 — The Library offers exact versions, and an offer grants nothing
 
-- **Status:** accepted, partly built (2026-12-30: the records, the lookup and the grants, for decisions; the pages are not)
+- **Status:** accepted, built for decisions (2026-12-30: the records, the lookup, the grants and the pages)
 - **Date:** 2026-12-29
 - **Related:** [ADR 0003](0003-attribute-multitenancy.md) (tenancy), [ADR 0043](0043-automation-authority-is-a-grant.md)
   (automation authority is a grant), [ADR 0059](0059-version-number-is-an-optimistic-lock.md) (human-only actions),
@@ -132,8 +132,9 @@ The owner accepted every recommendation below with the record, on 2026-12-30.
 - One person working alone cannot offer anything. That is the point, and a small tenant will feel it.
 - A dependency that keeps no versions cannot be offered, nor can anything that uses it, until it gains them.
 - The package fragments are merged ([ash_platform#56](https://github.com/lukegalea/ash_platform/pull/56)), and this
-  application's records are `AshEnterprise.Library.Nomination` and `AshEnterprise.Library.Offer`. Not built yet: the
-  pages. Nothing listens to the four signals yet.
+  application's records are `AshEnterprise.Library.Nomination` and `AshEnterprise.Library.Offer`. The pages are
+  `/app/library`, `/app/library/nominations` and `/app/library/nominate`. Only decisions can be offered, and the
+  nominate page gives the reason for every other type. Nothing listens to the four signals yet.
 
 ## Reversal
 

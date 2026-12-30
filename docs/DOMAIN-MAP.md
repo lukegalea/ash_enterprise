@@ -103,7 +103,7 @@ flowchart LR
     ctx_l10n["Localization"]
     ctx_telemetry["Telemetry"]
     ctx_artifacts["Artifacts"]
-    ctx_library["Library<br/>2 resources"]
+    ctx_library["Library<br/>3 resources"]
     ctx_documents["Documents<br/>6 resources"]
   end
 
@@ -1595,12 +1595,13 @@ Exact versions one person puts forward and another checks, offered for others to
 | **offer** | An accepted nomination's version, recommended to the tenant. It gives nobody a right to the version. |
 | **withdrawal** | The end of an offer, with its reason. Work that already uses the version is not touched. |
 
-**Resources** — 2 introspected
+**Resources** — 3 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
-| `AshEnterprise.Library.Nomination` | — | 0 | 0 |
-| `AshEnterprise.Library.Offer` | — | 0 | 1 |
+| `AshEnterprise.Library.Candidate` | — | 0 | 0 |
+| `AshEnterprise.Library.Nomination` | — | 0 | 4 |
+| `AshEnterprise.Library.Offer` | — | 0 | 16 |
 
 
 <!-- domain-map:context:library:end -->
