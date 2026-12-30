@@ -27,7 +27,7 @@ defmodule AshEnterprise.Site.CryptographyClaimTest do
     "lib/ash_enterprise/execution/digest_key.ex" => "invocation argument digests",
     "lib/ash_enterprise/integration/outbound/transport.ex" => "signing outbound webhooks",
     "lib/ash_enterprise/mdm/assertion_digest_key.ex" => "master-data assertion digests",
-    "lib/ash_enterprise/secrets.ex" => "signing keyset page cursors"
+    "lib/ash_enterprise/secrets.ex" => "the key that encrypts keyset page cursors"
   }
 
   test "every module that uses keyed or encrypting cryptography is one the pages name" do

@@ -199,6 +199,13 @@ jobs:
       - id: beam
         uses: ./.github/actions/setup-beam
       - run: mix deps.get
+      # The bump does not fetch the other projects, and in one that was never
+      # fetched `mix deps.update ash` stops with "Unknown dependency ash":
+      # only the git dependencies on disk say who needs it.
+      - run: mix deps.get
+        working-directory: battery
+      - run: mix deps.get
+        working-directory: telemetry
       - id: bump
         uses: lukegalea/ci-kit/dep-bump@0ff7858292b1d428466ac15a2d1bec90ba7a5142 # v1.6.0
         with:
