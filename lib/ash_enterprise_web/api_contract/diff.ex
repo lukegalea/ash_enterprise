@@ -18,15 +18,40 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
   or parameter newly required of a request, an argument or input field newly non-null.
   A new route or type brings its own required inputs, which no existing caller sends, so
   they are not breaking; a required input added to an existing route is. Anything else
-  (an element added, a description changed) is **additive** and needs
-  only a re-pin. Elements that vanish because their route or type vanished are not
+  (an element added) is **additive** and needs only a re-pin.
+
+  A property's or parameter's shape is its whole schema, limits (`maxLength`, `pattern`)
+  included, with three changes allowed:
+
+    * **Annotation text** (`description`, `title`, `example`, `examples`, `deprecated`) is
+      not shape. It is recognised by its position as a schema keyword: a property that is
+      *named* `description` is an element like any other.
+    * **`null` dropped from a response property.** The server promises more than it did.
+      In a request the same change refuses a value a caller may send, and is breaking.
+    * **A limit newly documented on a response property.** The server promises more.
+    * **A limit newly documented on a request property**, when it is in
+      `AshEnterpriseWeb.ApiContract.EnforcedLimits`: a reviewed list of limits the server
+      enforced before the document said so. No other limit passes.
+
+  Elements that vanish because their route or type vanished are not
   listed again: the removal of the parent is the one finding.
   """
 
-  alias AshEnterpriseWeb.ApiContract.Deprecations
+  alias AshEnterpriseWeb.ApiContract.{Deprecations, EnforcedLimits}
 
   @methods ~w(get post put patch delete head options)
-  @shape_keys ~w(type format $ref items anyOf oneOf allOf nullable)
+
+  # Schema keywords that describe a value and constrain nothing.
+  @annotations ~w(description title example examples deprecated)
+  # Keywords that bound a value.
+  @limits ~w(minLength maxLength pattern minimum maximum exclusiveMinimum exclusiveMaximum
+             minItems maxItems)
+  # Compared as elements of their own, not as part of the schema that holds them.
+  @own_elements ~w(properties required)
+  # Keywords whose value is a schema, a list of schemas, or a map of name to schema. Any
+  # other keyword's value (`enum`, `const`, `default`) is data, and is compared whole.
+  @schema_keywords ~w(items not additionalProperties)
+  @schema_list_keywords ~w(anyOf oneOf allOf)
 
   @type element :: %{
           required(:id) => String.t(),
@@ -90,7 +115,7 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
 
   defp change_reason(old, new) do
     cond do
-      old.shape != new.shape ->
+      old.shape != new.shape and not allowed?(old, new) ->
         "type changed"
 
       new[:required?] == true and old[:required?] != true and new[:request?] == true ->
@@ -100,6 +125,59 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
         nil
     end
   end
+
+  # GraphQL shapes are not maps: none of these allowances is about them.
+  defp allowed?(%{shape: old} = old_el, %{shape: new} = new_el)
+       when is_map(old) and is_map(new) do
+    values_added?(old, new) or
+      (old_el[:request?] == false and new_el[:request?] == false and
+         (limits_added?(old, new) or limits_added?(without_null(old), new))) or
+      (new_el[:request?] == true and EnforcedLimits.documents?(new_el.id, old, new))
+  end
+
+  defp allowed?(_old, _new), do: false
+
+  # An enum that kept every value it had: an addition, like a GraphQL enum's.
+  defp values_added?(%{"enum" => old} = a, %{"enum" => new} = b)
+       when is_list(old) and is_list(new),
+       do: old -- new == [] and Map.delete(a, "enum") == Map.delete(b, "enum")
+
+  defp values_added?(_old, _new), do: false
+
+  # `new` is `old`, with nothing changed but limits stated that `old` did not state.
+  defp limits_added?(old, new) when is_map(old) and is_map(new) do
+    Map.keys(old) -- Map.keys(new) == [] and
+      Enum.all?(new, fn {keyword, value} ->
+        case old do
+          %{^keyword => ^value} -> true
+          %{"items" => items} when keyword == "items" -> limits_added?(items, value)
+          %{"anyOf" => options} when keyword == "anyOf" -> each_limits_added?(options, value)
+          %{^keyword => _other} -> false
+          _ -> keyword in @limits
+        end
+      end)
+  end
+
+  defp limits_added?(_old, _new), do: false
+
+  defp each_limits_added?(old, new) when length(old) == length(new),
+    do: old |> Enum.zip(new) |> Enum.all?(fn {a, b} -> limits_added?(a, b) end)
+
+  defp each_limits_added?(_old, _new), do: false
+
+  # The schema without `null` among its values, in either way the document writes it. A
+  # choice left with one option is that option.
+  defp without_null(%{"nullable" => true} = shape),
+    do: shape |> Map.delete("nullable") |> without_null()
+
+  defp without_null(%{"anyOf" => options} = shape) when is_list(options) do
+    case Enum.reject(options, &(&1 == %{"type" => "null"})) do
+      [only] when is_map(only) -> shape |> Map.delete("anyOf") |> Map.merge(only)
+      rest -> %{shape | "anyOf" => rest}
+    end
+  end
+
+  defp without_null(shape), do: shape
 
   defp added_reason(%{request?: true}), do: "added as required"
   defp added_reason(%{request?: nil, id: "graphql:" <> _}), do: "added as non-null"
@@ -145,7 +223,7 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
       for %{"name" => name, "in" => where} = p <- op["parameters"] || [] do
         %{
           id: "param:#{method} #{shape(path)}:#{where}:#{name}",
-          shape: Map.take(p["schema"] || %{}, @shape_keys),
+          shape: shape_of(p["schema"] || %{}),
           required?: p["required"] == true,
           request?: true,
           parent: route
@@ -173,7 +251,34 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
     [%{id: route, shape: nil, parent: nil}] ++ params ++ body ++ responses
   end
 
-  # The component schemas a request body can carry: those it references, transitively.
+  # What a property's or a parameter's schema says about its values.
+  defp shape_of(schema) when is_map(schema),
+    do: schema |> Map.drop(@own_elements) |> without_annotations()
+
+  defp shape_of(schema), do: schema
+
+  defp without_annotations(schema) when is_map(schema) do
+    for {keyword, value} <- schema, keyword not in @annotations, into: %{} do
+      cond do
+        keyword in @schema_keywords ->
+          {keyword, without_annotations(value)}
+
+        keyword in @schema_list_keywords and is_list(value) ->
+          {keyword, Enum.map(value, &without_annotations/1)}
+
+        keyword == "properties" and is_map(value) ->
+          {keyword, Map.new(value, fn {name, child} -> {name, without_annotations(child)} end)}
+
+        true ->
+          {keyword, value}
+      end
+    end
+  end
+
+  defp without_annotations(schema), do: schema
+
+  # The component schemas a request can carry, in its body or its parameters: those it
+  # references, transitively.
   defp request_schema_names(doc) do
     schemas = get_in(doc, ["components", "schemas"]) || %{}
 
@@ -183,8 +288,7 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
           {m, op} <- item,
           m in @methods,
           is_map(op),
-          rb = op["requestBody"],
-          name <- refs(rb),
+          name <- refs([op["requestBody"], op["parameters"]]),
           do: name
 
     expand(MapSet.new(seeds), schemas)
@@ -219,7 +323,7 @@ defmodule AshEnterpriseWeb.ApiContract.Diff do
           for {name, child} <- props do
             %{
               id: "property:" <> Enum.join(path ++ [name], "."),
-              shape: Map.take(child, @shape_keys),
+              shape: shape_of(child),
               required?: name in required,
               request?: opts[:request?],
               parent: opts[:parent]
