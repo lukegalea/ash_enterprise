@@ -20,7 +20,7 @@ defmodule AshEnterpriseWeb.OrganizationRefreshTest do
 
   alias AshEnterprise.Accounts.ProjectedUser
   alias AshEnterprise.Canonical.Task
-  alias AshEnterprise.{Flags, Repo, Surfaces}
+  alias AshEnterprise.{Flags, Guides, Repo, Surfaces}
   alias AshEnterprise.Ledger.UserAnnouncer
   alias AshEnterprise.Legacy.Estate
   alias AshEnterprise.Platform.{Seeder, SystemActor}
@@ -63,6 +63,10 @@ defmodule AshEnterpriseWeb.OrganizationRefreshTest do
     end
 
     test "the launcher", %{own: own, other: other, write: write} do
+      # The first guides read in a VM measures every journey screenshot (seconds; kept after
+      # that). Done here, it does not count against `open/3`'s wait for the page.
+      Guides.by_surface("en", own.actor)
+
       [own, other] = for person <- [own, other], do: open(person, "/app")
       write.()
       assert [_one] = heard(own)
