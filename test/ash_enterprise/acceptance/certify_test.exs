@@ -697,49 +697,39 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
     defp newer!(out, fields) do
       path = Path.join(out, "candidate.json")
 
-      asks = fn verdict, cited, reason ->
-        ask = %{
-          "verdict" => verdict,
-          "cited_ids" => cited,
-          "reason" => reason,
-          "malformed" => []
-        }
+      json =
+        path
+        |> File.read!()
+        |> Jason.decode!()
+        |> Map.delete("digest")
+        |> Map.update!("criteria", fn criteria -> Enum.map(criteria, &newer(&1, fields)) end)
 
-        Map.merge(%{"attempts" => 1, "asks" => [Map.merge(ask, fields)]}, fields)
-      end
-
-      result = fn
-        %{"model_verdict" => verdict} = r when is_binary(verdict) ->
-          Map.merge(r, asks.(verdict, r["cited"], r["reason"]))
-
-        r ->
-          r
-      end
-
-      json = path |> File.read!() |> Jason.decode!() |> Map.delete("digest")
-
-      criteria =
-        for c <- json["criteria"],
-            do:
-              Enum.reduce(["judged", "contradictions"], c, fn key, c ->
-                if c[key], do: Map.update!(c, key, &Enum.map(&1, result)), else: c
-              end)
-
-      json = Map.put(json, "criteria", criteria)
-
-      digest =
-        json |> AshJourneys.Ir.canonical_json() |> AshAcceptance.Evidence.Atom.sha256()
-
+      digest = json |> AshJourneys.Ir.canonical_json() |> AshAcceptance.Evidence.Atom.sha256()
       File.write!(path, json |> Map.put("digest", digest) |> Jason.encode!())
+      write_lines!(out, Enum.map(lines(out), &newer(&1, fields)))
+    end
 
-      write_lines!(
-        out,
-        Enum.map(lines(out), fn line ->
-          if verdict?(line),
-            do: Map.merge(line, asks.(line["value"], line["cited_ids"], line["reason"])),
-            else: line
-        end)
-      )
+    # A ledger line, a judged result, and a criterion with its results.
+    defp newer(%{"answer_kind" => "verdict"} = line, fields),
+      do: Map.merge(line, asked(line["value"], line["cited_ids"], line["reason"], fields))
+
+    defp newer(%{"answer_kind" => _} = line, _fields), do: line
+
+    defp newer(%{"model_verdict" => verdict} = result, fields) when is_binary(verdict),
+      do: Map.merge(result, asked(verdict, result["cited"], result["reason"], fields))
+
+    defp newer(criterion, fields) do
+      results =
+        for key <- ["judged", "contradictions"], list = criterion[key], into: %{} do
+          {key, Enum.map(list, &newer(&1, fields))}
+        end
+
+      Map.merge(criterion, results)
+    end
+
+    defp asked(verdict, cited, reason, fields) do
+      ask = %{"verdict" => verdict, "cited_ids" => cited, "reason" => reason, "malformed" => []}
+      Map.merge(%{"attempts" => 1, "asks" => [Map.merge(ask, fields)]}, fields)
     end
 
     defp verdict_rows(ctx), do: Enum.filter(ledger_rows(ctx), &(&1.answer_kind == :evidence))
