@@ -29,6 +29,11 @@ msgctxt "one_of:response_status"
 msgid "Accepted"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
+msgctxt "one_of:state"
+msgid "Accepted"
+msgstr ""
+
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:purpose"
 msgid "Acknowledge"
@@ -923,6 +928,8 @@ msgstr ""
 #: AshEnterprise.Integration.Outbound.Endpoint
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.JobRun
@@ -1073,6 +1080,11 @@ msgstr ""
 
 #: AshEnterprise.Canonical.EventAttendee
 msgctxt "one_of:response_status"
+msgid "Declined"
+msgstr ""
+
+#: AshEnterprise.Library.Nomination
+msgctxt "one_of:state"
 msgid "Declined"
 msgstr ""
 
@@ -2167,6 +2179,8 @@ msgstr ""
 #: AshEnterprise.Execution.ReleaseManifest
 #: AshEnterprise.Flags.Flag
 #: AshEnterprise.Forecast.ForecastSpec
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Planning.ModelVersion
 #: AshEnterprise.Process.Binding
 #: AshEnterprise.Process.TaskNotice
@@ -2279,6 +2293,11 @@ msgstr ""
 
 #: AshEnterprise.BusinessEvents.Ledger
 msgid "Ledger"
+msgstr ""
+
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
+msgid "Library"
 msgstr ""
 
 #: AshEnterprise.Credentialing.LicenceDocument
@@ -2580,6 +2599,8 @@ msgstr ""
 #: AshEnterprise.Integration.Outbound.Endpoint
 #: AshEnterprise.Journeys.OperatedRun
 #: AshEnterprise.Legacy.User
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
 #: AshEnterprise.Licences.Dependency
 #: AshEnterprise.Lineage.Job
 #: AshEnterprise.Lineage.JobRun
@@ -2655,6 +2676,10 @@ msgctxt "one_of:response_status"
 msgid "Needs action"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
+msgid "Negative case"
+msgstr ""
+
 #: AshEnterprise.Execution.Invocation
 #: AshEnterprise.Integration.Outbound.Delivery
 msgid "Next attempt at"
@@ -2688,6 +2713,16 @@ msgstr ""
 #: AshEnterprise.Bpmn.ProcessEvent
 msgctxt "one_of:kind"
 msgid "Node entered"
+msgstr ""
+
+#: AshEnterprise.Library.Nomination
+msgctxt "one_of:state"
+msgid "Nominated"
+msgstr ""
+
+#: AshEnterprise.Library.Nomination
+#: AshEnterprise.Library.Offer
+msgid "Nomination"
 msgstr ""
 
 #: AshEnterprise.Compliance.RuleTrialFlip
@@ -2776,6 +2811,19 @@ msgstr ""
 #: AshEnterprise.Flags.Flag
 msgctxt "one_of:state"
 msgid "Off"
+msgstr ""
+
+#: AshEnterprise.Library.Offer
+msgid "Offer"
+msgstr ""
+
+#: AshEnterprise.Library.Offer
+msgctxt "one_of:state"
+msgid "Offered"
+msgstr ""
+
+#: AshEnterprise.Library.Offer
+msgid "Offered at"
 msgstr ""
 
 #: AshEnterprise.Quality.SuiteRun
@@ -3017,6 +3065,10 @@ msgstr ""
 msgid "Policy version"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
+msgid "Positive case"
+msgstr ""
+
 #: AshEnterprise.Planning.Run
 msgid "Preparation status"
 msgstr ""
@@ -3155,6 +3207,7 @@ msgstr ""
 msgid "Published at"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
 #: AshEnterprise.Signatures.Request
 msgid "Purpose"
 msgstr ""
@@ -3513,6 +3566,10 @@ msgstr ""
 msgid "Review items"
 msgstr ""
 
+#: AshEnterprise.Library.Nomination
+msgid "Review note"
+msgstr ""
+
 #: AshEnterprise.Mdm.MatchCandidate
 msgid "Review run"
 msgstr ""
@@ -3523,6 +3580,7 @@ msgid "Review task"
 msgstr ""
 
 #: AshEnterprise.Execution.CriterionReview
+#: AshEnterprise.Library.Nomination
 msgid "Reviewed at"
 msgstr ""
 
@@ -4433,9 +4491,22 @@ msgstr ""
 msgid "Window end"
 msgstr ""
 
+#: AshEnterprise.Library.Offer
+msgid "Withdrawal reason"
+msgstr ""
+
+#: AshEnterprise.Library.Offer
+msgctxt "one_of:state"
+msgid "Withdrawn"
+msgstr ""
+
 #: AshEnterprise.Signatures.SignerEvent
 msgctxt "one_of:type"
 msgid "Withdrawn"
+msgstr ""
+
+#: AshEnterprise.Library.Offer
+msgid "Withdrawn at"
 msgstr ""
 
 #: AshEnterprise.Execution.Checkpoint

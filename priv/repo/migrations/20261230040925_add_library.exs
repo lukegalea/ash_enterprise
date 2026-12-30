@@ -79,7 +79,7 @@ defmodule AshEnterprise.Repo.Migrations.AddLibrary do
                column: :id,
                name: "library_offers_nomination_id_fkey",
                type: :uuid,
-               prefix: "public",
+               prefix: prefix(),
                on_delete: :restrict
              )
     end
