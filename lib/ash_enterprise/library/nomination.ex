@@ -49,5 +49,10 @@ defmodule AshEnterprise.Library.Nomination do
     transform(:positive_case, :replace, value: "SYNTHETIC: a case that shows it working")
     transform(:negative_case, :replace, value: "SYNTHETIC: a case where it must not be used")
     transform(:review_note, :replace, value: "SYNTHETIC: a review note")
+
+    keep(:dependencies,
+      because:
+        "references to versions: each one's type, key, version and content hash, no person's data"
+    )
   end
 end

@@ -63,5 +63,10 @@ defmodule AshEnterprise.Library.Offer do
   greenmask do
     # Written by a person, who may name one.
     transform(:withdrawal_reason, :replace, value: "SYNTHETIC: why it was withdrawn")
+
+    keep(:dependencies,
+      because:
+        "references to versions: each one's type, key, version and content hash, no person's data"
+    )
   end
 end
