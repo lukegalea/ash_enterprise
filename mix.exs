@@ -208,6 +208,9 @@ defmodule AshEnterprise.MixProject do
         {:ash_acceptance, link: :markdown},
         {:ash_ontology, link: :markdown},
         {:ash_versions, link: :markdown},
+        # The promotion lifecycle (ADR 0102). Linked: its rules matter when
+        # opening a slot or wiring one of its behaviours, not day to day.
+        {:ash_promotion, link: :markdown},
         # The DSL framework under ash, pinned to the fork carrying the
         # compile-time race fix (BLEEDING-EDGE section 1). Linked: its rules
         # matter when writing a Spark extension or debugging DSL state — as
@@ -578,6 +581,20 @@ defmodule AshEnterprise.MixProject do
       # provider behaviour and in-platform and upload providers. The host
       # instantiates them on its own platform base. mix.lock pins the SHA.
       {:ash_signatures, github: "lukegalea/ash_signatures"},
+
+      # --- Promotion (ADR 0102) -----------------------------------------------
+      # One promotion lifecycle for any versioned implementation: a slot is a
+      # named implementation point that serves one current candidate and
+      # changes only by promotion (observe, propose, verify, shadow, cutover,
+      # soft-purge, with rollback while the retired candidate is warm). The
+      # package owns the slot, candidate, shadow-run and seam-journal
+      # fragments and the Kind behaviour; a host instantiates the fragments
+      # on its own base and wires the behaviours. Pinned by ref to a commit
+      # of its main with green upstream CI, and moved only to such a commit
+      # (docs/BLEEDING-EDGE.md section 2). Its optional `ash_rules` and
+      # `ash_judgments` resolve to the commits this lock already pins.
+      {:ash_promotion,
+       github: "lukegalea/ash_promotion", ref: "2ce8163ce8454c8c8b3b2ce42a6f4da6eb98e019"},
 
       # --- Observability -------------------------------------------------------
       # Ash.Tracer -> OpenTelemetry -> OTLP. opentelemetry_ash is thin (0.1.x);

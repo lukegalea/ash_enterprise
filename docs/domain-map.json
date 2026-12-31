@@ -1195,6 +1195,63 @@
       "edges": []
     },
     {
+      "id": "promotions",
+      "name": "Promotions",
+      "domain": null,
+      "plane": "process",
+      "mission": "A slot is a named implementation point that serves one current implementation and changes only by promotion. Every change moves through the same recorded acts, whatever the kind: observe, propose, verify, shadow, cutover, soft-purge, with rollback while the retired candidate is unreleased.",
+      "packages": [
+        "ash_promotion"
+      ],
+      "adrs": [
+        47,
+        55,
+        58,
+        77,
+        79,
+        80,
+        96,
+        100
+      ],
+      "terms": [
+        {
+          "term": "slot",
+          "definition": "A named implementation point that serves one current implementation and changes only by promotion; it holds at most three candidates, one shadow, one current and one retired, the retired one staying warm until purged."
+        },
+        {
+          "term": "candidate",
+          "definition": "One versioned implementation of a slot, named by type, key, version and content hash plus a locator, with the claim it makes and the acceptance gate written when it is proposed. Its slot position says what is serving; whether a person wants it stays on the linked proposal."
+        },
+        {
+          "term": "shadow run",
+          "definition": "One comparison of a candidate against the recorded seam traffic, by replay or live beside the current candidate, keyed to the candidate's hash and the contract digest; only a complete run with a passing gate earns a promote."
+        },
+        {
+          "term": "seam journal",
+          "definition": "Every real ask at a slot (request, result, epoch, sequence, latency) with the shadow's answer in its own lane; a shadow evaluation never serves a caller and never applies an effect."
+        },
+        {
+          "term": "residual route",
+          "definition": "Where an adapter's unknown goes: a question, a human verdict, attention, or none. Unknown is never coerced into an answer."
+        },
+        {
+          "term": "epoch",
+          "definition": "A slot's count of swaps. Every result names the epoch and the artifact digest that produced it, so lineage reconstructs why a value counted without calling anything again."
+        },
+        {
+          "term": "soft purge",
+          "definition": "Releasing a retired candidate only at zero in-flight references, never a brutal purge; a refusal names the count and the sweep tries again."
+        }
+      ],
+      "edges": [
+        {
+          "to": "execution",
+          "pattern": "conformist",
+          "note": "Promote and rollback are consequential acts: a person's act, or a governed invocation a person approved. Machinery may propose, verify, shadow and purge."
+        }
+      ]
+    },
+    {
       "id": "agents",
       "name": "Agents",
       "domain": "AshEnterprise.Agents",
@@ -2096,6 +2153,15 @@
         "system-one"
       ],
       "role": "The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096)."
+    },
+    {
+      "package": "ash_promotion",
+      "repo": "lukegalea/ash_promotion",
+      "kind": "first-party",
+      "context": [
+        "promotions"
+      ],
+      "role": "One promotion lifecycle for any versioned implementation: the slot, its candidates, shadow runs and the seam journal."
     }
   ],
   "adopted": [

@@ -2909,6 +2909,12 @@ _List, compare and check the versions of your Ash records as the person viewing 
 
 [ash_versions usage rules](deps/ash_versions/usage-rules.md)
 <!-- ash_versions-end -->
+<!-- ash_promotion-start -->
+## ash_promotion usage
+_One promotion lifecycle for any versioned implementation: a slot serves one current candidate and changes only by promotion._
+
+[ash_promotion usage rules](deps/ash_promotion/usage-rules.md)
+<!-- ash_promotion-end -->
 <!-- spark-start -->
 ## spark usage
 _Generic tooling for building DSLs_
