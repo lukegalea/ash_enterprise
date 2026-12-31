@@ -29,6 +29,37 @@ defmodule AshEnterprise.Execution.RolesTest do
     assert Roles.role("execution.role.nobody") == nil
   end
 
+  test "each role's agent declares its role's toolset" do
+    reads = [
+      {AshEnterprise.Execution.WorkspaceTools, :list_files},
+      {AshEnterprise.Execution.WorkspaceTools, :read_file}
+    ]
+
+    assert Roles.agent(:planner).__agent__().tools ==
+             reads ++ [{AshEnterprise.Execution.Run, :delegate}]
+
+    assert Roles.agent(:coder).__agent__().tools ==
+             reads ++ [{AshEnterprise.Execution.WorkspaceTools, :edit_file}]
+
+    assert Roles.agent(:reviewer).__agent__().tools == reads
+    assert Roles.agent(:verifier).__agent__().tools == reads
+  end
+
+  test "each role's registered version carries its toolset targets" do
+    %{actor: actor, tenant: tenant} = tenant!()
+
+    for agent <- Roles.agents() do
+      version = Execution.register_agent_from_code!(agent, actor: actor, tenant: tenant)
+
+      expected =
+        Enum.map(agent.__agent__().tools, fn {resource, action} ->
+          "#{inspect(resource)}.#{action}"
+        end)
+
+      assert Enum.map(version.toolset, & &1["target"]) == expected
+    end
+  end
+
   test "each role registers as a version whose instructions keep their variables" do
     %{actor: actor, tenant: tenant} = tenant!()
 

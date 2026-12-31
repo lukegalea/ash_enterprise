@@ -4,12 +4,18 @@ defmodule AshEnterprise.Execution.Roles.Planner do
   `AshAgent.Roles.instructions(:planner)`, with their `{{variable}}` placeholders, so a run (or a
   child started with `delegate`) supplies the values in its `variables`.
 
-  It holds no tools yet. A tool is added where a caller needs it, and a child may use only what
-  its parent has (ADR 0056).
+  Its toolset is the workspace's reads and `delegate`: it reads what is there and hands parts
+  of the work to the coder, the reviewer and the verifier, and changes nothing. A child may use
+  only what its parent has (ADR 0056).
   """
 
   use AshAgent.Roles.Agent,
     role: :planner,
     key: "execution.role.planner",
-    model_profile: "in_zone_generative"
+    model_profile: "in_zone_generative",
+    tools: [
+      {AshEnterprise.Execution.WorkspaceTools, :list_files},
+      {AshEnterprise.Execution.WorkspaceTools, :read_file},
+      {AshEnterprise.Execution.Run, :delegate}
+    ]
 end

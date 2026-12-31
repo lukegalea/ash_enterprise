@@ -18,7 +18,9 @@ defmodule AshEnterprise.Execution.WorkspaceTools do
   changed when it completes, and it is kept as the run's patch set
   (`AshEnterprise.Execution.RecordFilePatches`).
 
-  The role agents hold none of these yet; an agent that needs them lists them in its `tools`.
+  The role agents hold these (`AshEnterprise.Execution.Roles`): the coder lists all three, and
+  the planner, the reviewer and the verifier list the two reads. An agent that needs them lists
+  them in its `tools`.
   """
 
   use AshEnterprise.Platform.Resource,
