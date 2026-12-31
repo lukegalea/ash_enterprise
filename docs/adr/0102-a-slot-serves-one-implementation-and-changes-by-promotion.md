@@ -69,8 +69,11 @@ retired candidate is unreleased. Kinds differ only in an adapter implementing th
      `{:not_approved, disposition}`.
    - **I3** evidence is keyed to hashes — candidate artifact hash, contract digest, journal digest, manifest
      digest; any change is stale → `{:stale, :candidate_changed | :contract_changed | :manifest_changed}`.
-   - **I4** the swap is one transaction under a per-slot advisory lock with an in-lock status recheck; `epoch`
-     increments; a concurrent promote loses → `{:unexpected_status, _, _}`.
+   - **I4** the swap is one transaction: every row the act touches is written by a conditional update
+     (the slot row guarded on the `epoch` it read, each candidate on the status it expects), with the
+     expected statuses re-checked in the act; `epoch` increments; a concurrent promote loses →
+     `{:unexpected_status, _, _}`. A host may add a per-slot advisory lock for parity with
+     `AshEvents.Projections.Promotion`; the package itself needs no repository access to serialize.
    - **I5** `rollback` is the symmetric swap and only while the retired candidate is unreleased →
      `{:retired_released, id}`.
    - **I6** `purge` only a `:retired` candidate and only at zero in-flight references → `{:in_flight, n}`;
