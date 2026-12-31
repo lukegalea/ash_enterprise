@@ -1661,7 +1661,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_open_lineage` | first-party | git @ 94b97127 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 48e86314 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
-| `ash_provenance` | first-party | git @ 451c68a5 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
+| `ash_provenance` | first-party | git @ c6bb3ae8 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ c34b1d54 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
 | `ash_compliance` | first-party | git @ b8a19e9f | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
 | `ash_decisions` | first-party | git @ 0d71b7d3 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
