@@ -1167,7 +1167,8 @@
       "mission": "Provenance sources for executions.",
       "packages": [],
       "adrs": [
-        55
+        55,
+        101
       ],
       "terms": [
         {
@@ -1181,6 +1182,14 @@
         {
           "term": "effects declaration",
           "definition": "An action declares the effects it may have; a governed act runs only through a target that carries one."
+        },
+        {
+          "term": "needs",
+          "definition": "The outside resources an action touches, declared on its effects declaration from the closed set clock, random, http, llm, fs, tasks; an action that needs none of them and names its inputs can have its verdict reused."
+        },
+        {
+          "term": "fails",
+          "definition": "The exception modules an action may raise, declared on its effects declaration; what a not-live run refuses with and what a reconciliation can expect."
         }
       ],
       "edges": []

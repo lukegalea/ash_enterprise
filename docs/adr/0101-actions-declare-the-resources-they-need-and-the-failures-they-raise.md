@@ -1,6 +1,6 @@
 # ADR 0101 — Every effects declaration names the outside resources the action needs and the failures it raises
 
-- **Status:** proposed (2026-12-29)
+- **Status:** accepted (2026-12-31; drafted proposed 2026-12-29)
 - **Date:** 2026-12-29
 - **Related:** [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation),
   [ADR 0057](0057-actions-declare-their-effects.md) (the effects declaration this extends),
@@ -58,8 +58,11 @@ and failures.
    outside the declared set is recorded when it happens (the invocation's typed failure), never refused.
 3. **Compile diagnostics**, reported the way the declaration's other rules are: a `needs` entry outside the
    closed set is rejected by the option's schema type before any verifier runs; a verifier refuses
-   `read_only?: true` with `needs` containing `:fs` or `:tasks`; a `fails` entry whose module does not define
-   `exception/1` is refused by a verifier.
+   `read_only?: true` with `needs` containing `:tasks` (enqueuing or spawning writes the world, whatever the
+   action's type); a `fails` entry whose module does not define `exception/1` is refused by a verifier.
+   `:fs` is legal on a `read_only?` action — reading a file does not modify its environment, and refusing
+   the honest declaration would leave the world unrecorded exactly where it is most useful (accepted with
+   this narrowing, 2026-12-31: the host's file-reading reads declare `:fs`).
 
 4. **Digest stability.** `to_map/1` writes `needs` and `fails` only when non-empty, the way `posture_floor`
    and `edits` are already written only when set, so every approval and digest bound today stays bound.
