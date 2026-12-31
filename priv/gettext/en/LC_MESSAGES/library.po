@@ -11,12 +11,12 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/ash_enterprise/library/calculations/uses.ex:30
+#: lib/ash_enterprise/library/calculations/uses.ex:38
 #, elixir-autogen, elixir-format
 msgid "%{key}, version %{version}: also on offer"
 msgstr ""
 
-#: lib/ash_enterprise/library/calculations/uses.ex:31
+#: lib/ash_enterprise/library/calculations/uses.ex:39
 #, elixir-autogen, elixir-format
 msgid "%{key}, version %{version}: not on offer itself"
 msgstr ""
@@ -34,4 +34,9 @@ msgstr ""
 #: lib/ash_enterprise/library/calculations/version_link.ex:50
 #, elixir-autogen, elixir-format
 msgid "You may read this version. What else you may do with it is up to your roles: an offer gives no right to it."
+msgstr ""
+
+#: lib/ash_enterprise/library/calculations/uses.ex:28
+#, elixir-autogen, elixir-format
+msgid "%{key}, fingerprint %{start}"
 msgstr ""

@@ -73,6 +73,16 @@ A saved surface is further off: it has no version and can be deleted.
    version and a content hash, and so are theirs. A dependency with no version or no hash refuses the nomination. So
    does one that cannot be read, or an artifact that cannot say what it depends on: not known is not none.
 
+   **For a tool and a model profile the fingerprint is the version** (amended 2026-12-31). Both are declared in code or
+   by the deployment and keep no numbered versions, so the reference has the same value as version and as hash. A
+   tool's is the digest of its declaration that the agent version was written with. A model profile's is the digest a
+   release manifest pins ([ADR 0058](0058-agent-quality-and-releases.md)): its name, the model behind it and the zone.
+   Both are worked out again at each step (decision 7), so a changed tool, or a deployment that serves another model,
+   refuses the act. An agent version whose profile this deployment does not serve is refused, and so is one whose
+   answer is a type of this application's own, which has no fingerprint. Neither a tool nor a profile can be nominated
+   by itself. A fingerprint covers what is declared: a tool whose code changes behind the same inputs and effects
+   keeps it.
+
 7. **The version is looked up again at each step.** Nominating, reviewing and offering each resolve the version as the
    person acting. If its hash or its dependencies differ from the nomination's, the act is refused. A person who
    cannot read the version cannot nominate, review or offer it. The lookup compares the hash stored with the version and
@@ -120,7 +130,7 @@ The owner accepted every recommendation below with the record, on 2026-12-30.
 |---|---|
 | May an agent nominate? | Yes, acting for a person, who then cannot review it |
 | May the nominator make the offer after someone else's review? | Yes; two people were involved |
-| Tools and model profiles are outside the registry, so no agent version can be offered. Start with decisions alone, or let this application's lookup vouch for them? | Start with decisions alone. Pin tools and model profiles next, then offer agent versions |
+| Tools and model profiles are outside the registry, so no agent version can be offered. Start with decisions alone, or let this application's lookup vouch for them? | Start with decisions alone. Pin tools and model profiles next, then offer agent versions. On 2026-12-31 the owner accepted a fingerprint as the version of both, and agent versions are offered |
 | Must a dependency be offered itself? | Not in the first version; show which are |
 | Does a withdrawal stop work already pinned to the version? | No; `retire` does that |
 | Offers across tenants | Not until a second tenant asks |
@@ -133,7 +143,7 @@ The owner accepted every recommendation below with the record, on 2026-12-30.
 - A dependency that keeps no versions cannot be offered, nor can anything that uses it, until it gains them.
 - The package fragments are merged ([ash_platform#56](https://github.com/lukegalea/ash_platform/pull/56)), and this
   application's records are `AshEnterprise.Library.Nomination` and `AshEnterprise.Library.Offer`. The pages are
-  `/app/library`, `/app/library/nominations` and `/app/library/nominate`. Only decisions can be offered, and the
+  `/app/library`, `/app/library/nominations` and `/app/library/nominate`. Decisions and agent versions can be offered, and the
   nominate page gives the reason for every other type. Nothing listens to the four signals yet.
 
 ## Reversal

@@ -414,17 +414,25 @@ defmodule AshEnterprise.LibraryTest do
 
   describe "which types" do
     test "every other type the registry keeps is refused by name, with its reason", ctx do
-      others = for %{type: type} <- Artifacts.all(), type != :decision, do: to_string(type)
-      assert "agent" in others and "surface" in others
+      others = for %{type: type} <- Artifacts.all(), do: to_string(type)
+      others = others -- Versions.offerable_types()
+      assert "process" in others and "surface" in others
 
       for type <- others do
         assert refusal(nominate(ctx.ann, ctx.decision, %{type: type})) =~ Versions.refusal(type)
         assert {:error, :not_offered} = Versions.resolve(ref(ctx.decision, type), as(ctx.ann))
       end
 
-      assert Versions.refusal("agent") =~ "no version to pin"
       assert Versions.refusal("surface") =~ "it has no version"
       assert Versions.refusal("decision") == nil
+      assert Versions.refusal("agent") == nil
+    end
+
+    test "a tool or a model profile is not nominated by itself", ctx do
+      for type <- ["tool", "model_profile"] do
+        assert refusal(nominate(ctx.ann, ctx.decision, %{type: type})) =~
+                 "#{type} is not a type of version kept here"
+      end
     end
 
     test "a type nobody keeps is refused as that", ctx do

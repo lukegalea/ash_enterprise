@@ -26,13 +26,14 @@ defmodule AshEnterpriseWeb.A2ui.LibraryNominateUI do
       page_size 25
 
       empty_state title: "No version can be nominated",
-                  message: "The published decisions you may read are listed here."
+                  message:
+                    "The published decisions and agent versions you may read are listed here."
     end
 
     component :table, :versions do
       heading "Versions you can put forward"
 
-      description "The newest published decisions you may read. Somebody else reviews what you nominate."
+      description "The newest published decisions and agent versions you may read. Somebody else reviews what you nominate."
 
       fields [:key, :type_label, :version, :published_at, :content_hash]
       read_action :read

@@ -142,12 +142,14 @@ defmodule AshEnterpriseWeb.LibraryLiveTest do
       assert row["_actions"] == ["nominate"]
 
       # Nothing the registry keeps is left out without a word.
-      types = Enum.map(AshEnterprise.Artifacts.all(), &to_string(&1.type)) -- ["decision"]
+      types =
+        Enum.map(AshEnterprise.Artifacts.all(), &to_string(&1.type)) -- ["decision", "agent"]
+
       assert Enum.sort(Enum.map(records["not_offered"], & &1["id"])) == Enum.sort(types)
       assert Enum.all?(records["not_offered"], &(&1["why_not"] != ""))
 
-      assert Enum.find(records["not_offered"], &(&1["id"] == "agent"))["why_not"] =~
-               "no version to pin"
+      assert Enum.find(records["not_offered"], &(&1["id"] == "process"))["why_not"] =~
+               "only decisions and agent versions"
     end
 
     test "Nominate takes the exact version from the row, as the person clicking", ctx do
@@ -312,7 +314,7 @@ defmodule AshEnterpriseWeb.LibraryLiveTest do
         |> surface("library_nominate")
         |> get_in(["dataModel", "records", "not_offered"])
 
-      assert Enum.find(records, &(&1["id"] == "agent"))["why_not"] =~ "version d’agent"
+      assert Enum.find(records, &(&1["id"] == "process"))["why_not"] =~ "versions d’agent"
       # A type by the name a person reads, never its key.
       refute inspect(records, limit: :infinity) =~ "rule_set."
       assert Enum.find(records, &(&1["id"] == "rule_set"))["why_not"] =~ "Ensemble de règles"

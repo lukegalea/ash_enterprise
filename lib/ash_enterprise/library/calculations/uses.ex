@@ -23,6 +23,14 @@ defmodule AshEnterprise.Library.Calculations.Uses do
     end)
   end
 
+  # A tool or a model profile has its fingerprint for a version, and is never offered itself.
+  defp line(%{"version" => same, "content_hash" => same, "key" => key}, _offered) do
+    dgettext("library", "%{key}, fingerprint %{start}",
+      key: key,
+      start: String.slice(same, 0, 12)
+    )
+  end
+
   defp line(dependency, offered) do
     said = [key: dependency["key"], version: dependency["version"]]
 

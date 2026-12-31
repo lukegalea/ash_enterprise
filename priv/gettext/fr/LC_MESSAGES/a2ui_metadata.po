@@ -4953,10 +4953,10 @@ msgstr "Les documents"
 msgid "The model"
 msgstr "Le modèle"
 
-# review: machine claude-opus-5-6 2026-12-30
+# review: machine claude-opus-5-6 2026-12-31
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
-msgid "The newest published decisions you may read. Somebody else reviews what you nominate."
-msgstr "Les décisions publiées les plus récentes que vous pouvez lire. Quelqu’un d’autre examine ce que vous proposez."
+msgid "The newest published decisions and agent versions you may read. Somebody else reviews what you nominate."
+msgstr "Les décisions et versions d’agent publiées les plus récentes que vous pouvez lire. Une autre personne examine ce que vous proposez."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -4967,10 +4967,10 @@ msgstr "La dernière exécution, du plus ancien au plus récent, dans la mesure 
 msgid "The pair"
 msgstr "La paire"
 
-# review: machine claude-opus-5-6 2026-12-30
+# review: machine claude-opus-5-6 2026-12-31
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
-msgid "The published decisions you may read are listed here."
-msgstr "Les décisions publiées que vous pouvez lire apparaissent ici."
+msgid "The published decisions and agent versions you may read are listed here."
+msgstr "Les décisions et versions d’agent publiées que vous pouvez lire sont listées ici."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
