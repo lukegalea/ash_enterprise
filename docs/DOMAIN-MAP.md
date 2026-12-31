@@ -1186,7 +1186,7 @@ Identity resolution and the governed-invocation lease/job handoff every conseque
 
 <!-- domain-map:context:execution-sources:start -->
 
-Plane: **Orchestration** · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted)
+Plane: **Orchestration** · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 101](adr/0101-actions-declare-the-resources-they-need-and-the-failures-they-raise.md) (accepted)
 
 Provenance sources for executions.
 
@@ -1197,6 +1197,8 @@ Provenance sources for executions.
 | **source** | The provenance a governed invocation names for what it read or acted on. |
 | **target** | A target names <resource module>.<action> and must carry an effects declaration. |
 | **effects declaration** | An action declares the effects it may have; a governed act runs only through a target that carries one. |
+| **needs** | The outside resources an action touches, declared on its effects declaration from the closed set clock, random, http, llm, fs, tasks; an action that needs none of them and names its inputs can have its verdict reused. |
+| **fails** | The exception modules an action may raise, declared on its effects declaration; what a not-live run refuses with and what a reconciliation can expect. |
 
 
 <!-- domain-map:context:execution-sources:end -->
