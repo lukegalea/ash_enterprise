@@ -1,6 +1,6 @@
 # ADR 0102 — A slot serves one implementation and changes by promotion
 
-- **Status:** proposed
+- **Status:** accepted, built in part (2026-12-31: the ash_promotion package, public, CI green; host adoption in the coding harness open, the business host pending)
 - **Date:** 2026-12-30
 - **Related:** [ADR 0047](0047-learning-produces-proposals.md) (learning produces proposals),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (every consequential act is one governed
