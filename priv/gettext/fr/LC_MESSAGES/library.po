@@ -12,13 +12,13 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
 # review: machine claude-opus-5-6 2026-12-30
-#: lib/ash_enterprise/library/calculations/uses.ex:30
+#: lib/ash_enterprise/library/calculations/uses.ex:38
 #, elixir-autogen, elixir-format
 msgid "%{key}, version %{version}: also on offer"
 msgstr "%{key}, version %{version} : offerte aussi"
 
 # review: machine claude-opus-5-6 2026-12-30
-#: lib/ash_enterprise/library/calculations/uses.ex:31
+#: lib/ash_enterprise/library/calculations/uses.ex:39
 #, elixir-autogen, elixir-format
 msgid "%{key}, version %{version}: not on offer itself"
 msgstr "%{key}, version %{version} : pas offerte elle-même"
@@ -40,3 +40,9 @@ msgstr "Vous ne pouvez pas lire cette version, ou elle n’est plus celle qui a 
 #, elixir-autogen, elixir-format
 msgid "You may read this version. What else you may do with it is up to your roles: an offer gives no right to it."
 msgstr "Vous pouvez lire cette version. Ce que vous pouvez en faire d’autre dépend de vos rôles : une offre n’y donne aucun droit."
+
+# review: machine claude-opus-5-6 2026-12-31
+#: lib/ash_enterprise/library/calculations/uses.ex:28
+#, elixir-autogen, elixir-format
+msgid "%{key}, fingerprint %{start}"
+msgstr "%{key}, empreinte %{start}"

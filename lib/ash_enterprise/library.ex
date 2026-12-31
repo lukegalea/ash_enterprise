@@ -7,7 +7,7 @@ defmodule AshEnterprise.Library do
     * `AshEnterprise.Library.Offer`: a reviewed version, recommended until withdrawn.
     * `AshEnterprise.Library.Versions`: looks up the version a reference names, in the artifact
       registry (`AshEnterprise.Artifacts`), as the person acting. It says which types may be
-      offered: decisions only, so far.
+      offered: decisions and agent versions, so far.
 
     * `AshEnterprise.Library.Candidate`: the versions the reader may put forward, worked out for
       the nominate page and never stored.

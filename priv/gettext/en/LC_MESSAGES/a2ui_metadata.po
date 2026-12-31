@@ -4811,7 +4811,7 @@ msgid "The model"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
-msgid "The newest published decisions you may read. Somebody else reviews what you nominate."
+msgid "The newest published decisions and agent versions you may read. Somebody else reviews what you nominate."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -4823,7 +4823,7 @@ msgid "The pair"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
-msgid "The published decisions you may read are listed here."
+msgid "The published decisions and agent versions you may read are listed here."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/explore_ui.ex:1
