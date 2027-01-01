@@ -316,23 +316,24 @@ defmodule AshEnterprise.Bpmn.Subscription do
       |> Ash.Query.for_read(:read)
       |> Ash.Query.filter(status == :published and enabled == false and kind == :message)
 
-    failed =
-      __MODULE__
-      |> Ash.Query.for_read(:read)
-      |> Ash.Query.filter(
-        status == :retired and enabled == true and kind == :message and
-          exists(
+    [enabled_again: disabled, redriven: retired_with_failures()]
+  end
+
+  defp retired_with_failures do
+    __MODULE__
+    |> Ash.Query.for_read(:read)
+    |> Ash.Query.filter(status == :retired and enabled == true and kind == :message)
+    |> Ash.Query.filter(
+      exists(
+        AshEnterprise.Bpmn.Dispatch,
+        subscription_id == parent(id) and status == :failed and
+          not exists(
             AshEnterprise.Bpmn.Dispatch,
-            subscription_id == parent(id) and status == :failed and
-              not exists(
-                AshEnterprise.Bpmn.Dispatch,
-                subscription_id == parent(subscription_id) and event_id == parent(event_id) and
-                  status != :failed
-              )
+            subscription_id == parent(subscription_id) and event_id == parent(event_id) and
+              status != :failed
           )
       )
-
-    [enabled_again: disabled, redriven: failed]
+    )
   end
 
   defmodule Validations.NotSelfTriggering do
