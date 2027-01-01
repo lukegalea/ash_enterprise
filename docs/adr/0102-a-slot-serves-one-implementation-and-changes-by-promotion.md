@@ -1,6 +1,6 @@
 # ADR 0102 — A slot serves one implementation and changes by promotion
 
-- **Status:** accepted, built in part (2026-12-31: the ash_promotion package, public, CI green; host adoption in the coding harness open, the business host pending; corrected 2027-01-01: I7, I10 and decision 5 agree with the package, and the limits on rollback and guards are stated)
+- **Status:** accepted, built in part (2026-12-31: the ash_promotion package, public, CI green; host adoption in the coding harness open, the business host pending; corrected 2027-01-01: I5, I7, I10 and decision 5, with what the package does not do yet listed under Consequences)
 - **Date:** 2026-12-30
 - **Related:** [ADR 0047](0047-learning-produces-proposals.md) (learning produces proposals),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (every consequential act is one governed
@@ -75,7 +75,7 @@ retired candidate is unreleased. Kinds differ only in an adapter implementing th
      `{:unexpected_status, _, _}`. A host may add a per-slot advisory lock for parity with
      `AshEvents.Projections.Promotion`; the package itself needs no repository access to serialize.
    - **I5** `rollback` is the symmetric swap and only while the retired candidate is unreleased →
-     `{:retired_released, id}`.
+     `{:retired_released, id}`, or `{:unexpected_status, :slot, :no_retired}` once the purge has cleared it.
    - **I6** `purge` only a `:retired` candidate and only at zero in-flight references → `{:in_flight, n}`;
      never a brutal purge.
    - **I7** every kind: a second `promote` is refused while a retired candidate is unreleased, because a slot
@@ -99,14 +99,15 @@ retired candidate is unreleased. Kinds differ only in an adapter implementing th
    author of record; [ADR 0099](0099-a-person-reviews-a-criterion-and-never-their-own-approval.md): the
    approver does not review their own work).
 5. **A breached guard demotes; drift reopens a proposal; neither promotes.** A guard is a rule a person may set
-   when promoting: the largest share of `unknown` answers allowed over a window of recent requests. It is
+   when promoting: the largest share of `unknown` answers allowed over a window of recorded requests. It is
    optional, and without one nothing demotes by itself. When it is breached, machinery makes the same swap as a
-   rollback (`demote_by_guard`), marked as made by the guard and by no person. That is safe to do without asking
-   because it returns to the candidate that served before, which a person had approved. It is possible only while
-   that candidate is unreleased; after that the breach is recorded on the reading and nothing is swapped. A guard
-   is spent by the swap it makes: it must never return the candidate it just rejected to service. Drift,
-   a rising disagreement with the shadow or with human verdicts, writes an `incomplete` check (`reopened:drift`)
-   on the linked proposal and swaps nothing. Both must reach a person's attention, which the host wires. What
+   rollback (`demote_by_guard`), and the restored candidate records no person as its promoter. It may do so
+   without asking because it returns to the candidate that served before, which a person had approved. It is
+   possible only while that candidate is unreleased; after that the breach is only noted on the reading. A guard
+   must be spent by the first swap back, whoever makes it, so that it never returns a rejected candidate to
+   service. Drift, the share of shadow answers that disagree with the current ones, writes an `incomplete` check
+   (`reopened:drift`) on the linked proposal and swaps nothing; the slot needs a `drift_max` for that. Both must
+   reach a person's attention, which the host wires. What
    proposes next is existing machinery (induction search, a mission, a calibration run) filing a new candidate.
 6. **For the BEAM kind the slot enforces the runtime's two-version rule**: at most one unreleased retired
    candidate, soft purge only (`{:error, :in_flight}` while a process holds the module), stateful
@@ -126,13 +127,20 @@ host adopts a slot for them; two ways to retire a thing (their actions and slot 
 The pointer lives in the host's tables plus a refreshed cache; readers must accept a just-promoted value may
 be a full cache refresh behind on a busy slot.
 
-Limit: a rollback, by a person or by the guard, is possible only until the retired candidate is purged, and the
-package sets no minimum time before that. Its purge sweep runs every ten minutes and succeeds once nothing holds
-the candidate. For a kind that is never held, such as a rule read from a table, that can be minutes after the
-promotion. Until the package has a minimum time, a host must not count on a longer window.
+Limits of the package at the pinned commit:
 
-Open in the package at the pinned commit: a guard is not yet spent. It stays on the slot after its swap, and a
-second breach returns the rejected candidate to service. Until that is fixed, a host sets no guard.
+- **Rollback has no guaranteed time.** A rollback, by a person or by the guard, is possible only until the
+  retired candidate is purged. The purge sweep runs every ten minutes and succeeds once nothing is using the
+  candidate, so the time can be very short.
+- **A guard is not spent** (lukegalea/ash_promotion#12). It stays on the slot after a swap back. After the
+  guard's own swap a second breach returns the rejected candidate to service; after a person's rollback the first
+  breach does.
+- **A guard has no minimum number of requests.** One `unknown` answer just after a promotion is a share of 1.0.
+  It reads only the requests the slot records, in the current epoch.
+- **The marks do not last.** The next sweep, five minutes later, overwrites the reading that says a guard swapped
+  or was breached, and the package sends no event for either.
+
+Until the last three are fixed, a host sets no guard.
 
 Foreclosed: auto-promotion on metrics; a fifth proposal state machine; serving shadow evaluations to callers;
 brutal purges of BEAM modules; promoting with evidence keyed to a different hash than the candidate.
