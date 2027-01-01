@@ -361,6 +361,13 @@ config :ash_enterprise, AshEnterprise.Lineage.Store,
 
 config :ash_enterprise, AshEnterprise.Lineage.Retention, days: 14
 
+# Where a lineage run's trace and its issues are, outside the application
+# (ADR 0065): URL templates taking %{trace_id} and %{correlation_id}, read by
+# AshEnterprise.Lineage.Links for the run's trace_url and issue_url. Unset, a run
+# has no such links. config/runtime.exs sets them from SIGNOZ_TRACE_URL and
+# GLITCHTIP_ISSUE_URL.
+config :ash_enterprise, :observability_links, signoz_trace_url: nil, glitchtip_issue_url: nil
+
 # The agent runs' OpenLineage events (`AshAgent.OpenLineage`, off by default there
 # too): on, every agent run — delegated child runs included — reaches the lineage
 # store, the Mermaid view and the Cytoscape DAG through

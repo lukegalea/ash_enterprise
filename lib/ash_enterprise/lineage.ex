@@ -24,6 +24,13 @@ defmodule AshEnterprise.Lineage do
     * **Graph.** `AshEnterprise.Lineage.Graph` derives the job/dataset graph
       for a time window; `AshEnterprise.Lineage.Diagram` draws it for the
       surface's live diagram.
+    * **Walk.** `AshEnterprise.Lineage.Query` walks the graph from one run,
+      job or dataset (`AshEnterprise.Lineage.Focus`), bounded in depth and
+      nodes, and says where it was cut and what could not be resolved;
+      `AshEnterprise.Lineage.GraphSource` hands it to a `:graph` component.
+      A run keeps the trace it began under (`trace_id`), and links to it and
+      to its issue when the host configured where they are
+      (`AshEnterprise.Lineage.Links`).
     * **Correlation.** `AshEnterprise.Platform.Correlation` is the
       `AshOpenLineage.CorrelationProvider`. A `Run`'s id is the correlation
       id, which is also the audit log's `correlation_id`, so "the audit
@@ -70,6 +77,8 @@ defmodule AshEnterprise.Lineage do
     resource AshEnterprise.Lineage.Window do
       define :list_windows, action: :read
     end
+
+    resource AshEnterprise.Lineage.Focus
   end
 
   @doc """

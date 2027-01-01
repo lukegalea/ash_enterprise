@@ -1,6 +1,6 @@
 # ADR 0012 — OpenLineage as the schema, Marquez as the backend
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-31: lineage is kept in-app and walked from a focus; the Marquez backend stays optional)
 - **Date:** 2026-08-18
 
 ## Context
@@ -227,3 +227,30 @@ replaced it. The text above is unchanged; where it conflicts with this note, thi
 
 Reversal is unchanged in kind. Removing the forwarder is setting `:http_base_url` to nothing, which is already
 the default; removing the store is the deletion described in the 2026-10-21 note.
+
+## Dated note — 2026-12-31: the graph is walked from a focus, and a run keeps its trace id
+
+The in-app graph was a time window (`AshEnterprise.Lineage.Graph`): the window's jobs, one hop around a chosen job,
+nothing said about what it left out. A reader who starts from one operation needs the graph walked from there.
+
+- **A bounded walk from a focus.** `AshEnterprise.Lineage.Query.walk/1` starts from a run (by its correlation id), a
+  job or a dataset, and walks breadth first to the jobs that write what the walked jobs read and read what they
+  write, inside a window (the whole 14-day retention by default, ending at `as_of` when one is given). It stops at a
+  depth (4) and a node count (100) and says so: `cut?` and a `:cut` gap naming where it stopped.
+- **What could not be found out is said.** A run or a job that is not kept (never recorded, or past retention) is an
+  unresolved node with a `:not_recorded` gap, never an empty graph; so is a dataset a kept job reads that nothing
+  recorded in the window writes. A read that fails is an error, never an empty answer. `:archived` and `:erased` are
+  not produced: nothing in the store says a pruned run existed.
+- **Read as the reader.** Every read runs under the reader's grants in one tenant, as the window graph's do. A reader
+  without the grants finds the focus not kept and no name of the tenant's jobs or datasets.
+- **A run keeps its trace id.** The transport adds the current span's trace id to its host metadata, and the stored
+  run (`lineage_runs.trace_id`) keeps the first one its events carried. Like the tenant, it is never written into an
+  event and never posted to a backend.
+- **Links out are host configuration.** `config :ash_enterprise, :observability_links` holds URL templates
+  (`signoz_trace_url`, `glitchtip_issue_url`, taking `%{trace_id}` and `%{correlation_id}`, set from the environment
+  in `config/runtime.exs`, ADR 0065); a run's `trace_url` and `issue_url` are nil when a template is unset or lacks a
+  value. No backend is named in code beyond those keys.
+- `AshEnterprise.Lineage.GraphSource` hands the walk to a `:graph` component; the window graph and `/app/lineage`
+  are unchanged. Marquez stays an optional forwarded backend.
+
+The record is accepted: what it decided (OpenLineage events, kept and read in-app) is built and depended on.

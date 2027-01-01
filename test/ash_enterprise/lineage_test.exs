@@ -13,9 +13,13 @@ defmodule AshEnterprise.LineageTest do
 
   alias AshEnterprise.Lineage.{
     Diagram,
+    Focus,
     Graph,
+    GraphSource,
     Job,
     JobRun,
+    Links,
+    Query,
     Recorder,
     Retention,
     Run,
@@ -559,6 +563,313 @@ defmodule AshEnterprise.LineageTest do
       assert_receive {:posted, _event}, 1_000
       run = Ash.get!(Run, correlation, actor: admin.actor, tenant: admin.tenant)
       assert run.execution_context == nil
+    end
+  end
+
+  defp walk(admin, opts),
+    do: Query.walk([actor: admin.actor, tenant: admin.tenant] ++ opts)
+
+  defp job_id!(admin, name) do
+    [job] =
+      Job
+      |> Ash.Query.filter(name == ^name)
+      |> Ash.read!(actor: admin.actor, tenant: admin.tenant)
+
+    job.id
+  end
+
+  describe "the walk" do
+    test "a run gives its jobs and the datasets each read and wrote", %{admin: admin} do
+      {correlation, entries} = sync_batch(admin.tenant)
+      Recorder.write(entries)
+
+      {:ok, walk} = walk(admin, focus: {:run, correlation})
+      run = "run:" <> correlation
+      sync = "job:" <> job_id!(admin, "gmail.sync")
+      projection = "job:" <> job_id!(admin, "projection.gmail")
+      sources = "dataset:ingestion/ingestion_source_objects"
+      messages = "dataset:canonical/canonical_messages"
+
+      assert [%{id: ^run, kind: :run, state: :complete} | _rest] = walk.nodes
+      ids = Enum.map(walk.nodes, & &1.id)
+      assert sync in ids and projection in ids and sources in ids and messages in ids
+
+      edges = MapSet.new(walk.edges, &{&1.from, &1.to, &1.kind})
+      assert {run, sync, :step} in edges
+      assert {run, projection, :step} in edges
+      assert {sync, sources, :output} in edges
+      assert {sources, projection, :input} in edges
+      assert {projection, messages, :output} in edges
+      refute walk.cut?
+    end
+
+    test "a dataset that nothing recorded writes is unresolved, and said", %{admin: admin} do
+      {correlation, entries} = sync_batch(admin.tenant)
+      Recorder.write(entries)
+
+      {:ok, walk} = walk(admin, focus: {:run, correlation})
+
+      [gmail] = Enum.filter(walk.nodes, &(&1.kind == :dataset and &1.label =~ "gmail.source"))
+      assert %{unresolved: true, gap: :not_recorded} = gmail
+      assert [%{kind: :not_recorded, of: of, detail: detail}] = walk.gaps
+      assert of == gmail.id
+      assert detail == "Nothing recorded in this window writes #{gmail.label}."
+      assert walk.status == :incomplete
+
+      # What the walk's jobs write is resolved.
+      assert %{unresolved: false} =
+               Enum.find(walk.nodes, &(&1.id == "dataset:ingestion/ingestion_source_objects"))
+    end
+
+    test "a bound reached is a cut, and says where it stopped", %{admin: admin} do
+      {_correlation, entries} = sync_batch(admin.tenant)
+      Recorder.write(entries)
+      projection = job_id!(admin, "projection.gmail")
+
+      {:ok, walk} = walk(admin, focus: {:job, projection}, max_depth: 0)
+      assert walk.cut?
+      assert walk.status == :incomplete
+      assert [%{kind: :cut, detail: detail}] = Enum.filter(walk.gaps, &(&1.kind == :cut))
+      assert detail == "Stopped at depth 0 of 0 and #{walk.bounds.node_count} of 100 nodes."
+
+      assert Enum.map(Enum.filter(walk.nodes, &(&1.kind == :job)), & &1.id) == [
+               "job:" <> projection
+             ]
+
+      {:ok, deeper} = walk(admin, focus: {:job, projection})
+      refute deeper.cut?
+      assert length(Enum.filter(deeper.nodes, &(&1.kind == :job))) == 3
+      assert deeper.bounds.depth == 1
+
+      {:ok, small} = walk(admin, focus: {:job, projection}, max_nodes: 3)
+      assert small.cut?
+      assert small.bounds.node_count == 3
+      assert length(small.nodes) == 3
+      assert [%{detail: "Stopped at depth " <> _}] = Enum.filter(small.gaps, &(&1.kind == :cut))
+    end
+
+    test "a run or a job that is not kept is a node of its own, never an empty graph", %{
+      admin: admin
+    } do
+      missing = Ash.UUID.generate()
+
+      {:ok, walk} = walk(admin, focus: {:run, missing})
+
+      assert [%{id: id, kind: :gap, unresolved: true, gap: :not_recorded}] = walk.nodes
+      assert id == "run:" <> missing
+
+      assert [%{kind: :not_recorded, of: ^id, detail: "No run is kept for this operation" <> _}] =
+               walk.gaps
+
+      assert walk.status == :incomplete
+
+      {:ok, walk} = walk(admin, focus: {:job, missing})
+      assert [%{kind: :gap, label: "A job that is not kept"}] = walk.nodes
+    end
+
+    test "a job run that started after the instant read at is not walked", %{admin: admin} do
+      at = DateTime.add(DateTime.utc_now(), -3600, :second)
+      {correlation, entries} = sync_batch(admin.tenant, at: at)
+      Recorder.write(entries)
+
+      {:ok, walk} = walk(admin, focus: {:run, correlation}, as_of: at)
+      assert [%{label: "ingestion.gmail.sync"}] = Enum.filter(walk.nodes, &(&1.kind == :job))
+
+      {:ok, later} = walk(admin, focus: {:run, correlation})
+      assert length(Enum.filter(later.nodes, &(&1.kind == :job))) == 3
+    end
+
+    test "with no organization nothing is read, and that is said", %{admin: admin} do
+      {correlation, entries} = sync_batch(admin.tenant)
+      Recorder.write(entries)
+
+      {:ok, walk} = Query.walk(actor: nil, tenant: nil, focus: {:run, correlation})
+      assert walk.status == :incomplete
+      assert [%{kind: :gap, unresolved: true}] = walk.nodes
+
+      assert [%{kind: :not_recorded, detail: "No organization is set, so nothing can be read."}] =
+               walk.gaps
+
+      assert {:ok, %{nodes: [], gaps: [], status: :complete}} =
+               Query.walk(actor: nil, tenant: nil)
+    end
+
+    test "a reader without the grants finds nothing kept, and no name of the tenant's", %{
+      admin: admin
+    } do
+      {correlation, entries} = sync_batch(admin.tenant)
+      Recorder.write(entries)
+      nobody = quietly(fn -> member!(admin, "Nothing", []) end)
+
+      {:ok, walk} = walk(nobody, focus: {:run, correlation})
+      assert [%{kind: :gap, gap: :not_recorded}] = walk.nodes
+      refute inspect(walk) =~ "gmail"
+      refute inspect(walk) =~ "canonical"
+
+      {:ok, window} = walk(nobody, focus: nil)
+      assert window.nodes == []
+    end
+  end
+
+  describe "the graph source" do
+    defp source(admin, focus),
+      do:
+        GraphSource.graph(
+          %{name: :lineage, surface_id: "lineage", contexts: %{focus: focus}},
+          actor: admin.actor,
+          tenant: admin.tenant
+        )
+
+    test "a run, a job and a dataset key each walk from there", %{admin: admin} do
+      {correlation, entries} = sync_batch(admin.tenant, outcome: :fail)
+      Recorder.write(entries)
+      sync = job_id!(admin, "gmail.sync")
+
+      assert {:ok, %{nodes: [%{id: run, kind: :run, tone: :danger} | _], edges: [_ | _]}} =
+               source(admin, "run:" <> correlation)
+
+      assert run == "run:" <> correlation
+
+      assert {:ok, %{nodes: [job | _]}} = source(admin, "job:" <> sync)
+      assert %{id: "job:" <> ^sync, kind: :job, tone: :danger} = job
+      assert job.href == "/app/lineage?ctx%5Bjob%5D=" <> sync
+
+      assert {:ok, %{nodes: [%{id: "dataset:canonical/canonical_messages", kind: :dataset} | _]}} =
+               source(admin, "dataset:canonical/canonical_messages")
+
+      assert {:ok, %{edges: edges}} = source(admin, "run:" <> correlation)
+      assert Enum.all?(edges, &(&1.observed == true))
+    end
+
+    test "a key that names nothing walks the window's jobs", %{admin: admin} do
+      {_correlation, entries} = sync_batch(admin.tenant)
+      Recorder.write(entries)
+
+      for key <- [nil, "garbage", "run:not-a-uuid", "dataset:no-slash"] do
+        assert {:ok, %{nodes: nodes}} = source(admin, key)
+        assert Enum.count(nodes, &(&1.kind == :job)) == 3, inspect(key)
+      end
+    end
+
+    test "the keys the page selects by", %{admin: _admin} do
+      id = Ash.UUID.generate()
+      assert Focus.parse("run:" <> id) == {:run, id}
+      assert Focus.parse("job:" <> id) == {:job, id}
+
+      assert Focus.parse("dataset:canonical/canonical_messages") ==
+               {:dataset, "canonical", "canonical_messages"}
+
+      assert Focus.parse("run:" <> String.upcase(id)) == nil
+      assert Focus.parse("dataset:a/b c") == nil
+      assert Focus.parse(nil) == nil
+
+      assert {:ok, [%Focus{id: "run:" <> ^id}]} =
+               Focus |> Ash.Query.filter(id == ^("run:" <> id)) |> Ash.read()
+
+      assert {:ok, []} = Focus |> Ash.Query.filter(id == "nothing") |> Ash.read()
+    end
+
+    test "a read that fails is an error, never an empty graph", %{admin: admin} do
+      assert {:error, _reason} = walk(admin, focus: {:run, "not-a-uuid"})
+    end
+  end
+
+  describe "a run's trace" do
+    require OpenTelemetry.Tracer, as: Tracer
+
+    defp send_sync(admin, correlation, type, at) do
+      Transport.send(
+        event(type, "ingestion", "gmail.sync", run_id: correlation, at: at),
+        %{tenant: admin.tenant}
+      )
+    end
+
+    defp stored_trace(admin, correlation),
+      do: Ash.get!(Run, correlation, actor: admin.actor, tenant: admin.tenant).trace_id
+
+    test "is the trace its first event was sent under", %{admin: admin} do
+      correlation = Ash.UUID.generate()
+      at = DateTime.utc_now()
+
+      first =
+        Tracer.with_span "first request" do
+          send_sync(admin, correlation, :start, at)
+          OpenTelemetry.Span.hex_trace_id(Tracer.current_span_ctx())
+        end
+
+      trace = stored_trace(admin, correlation)
+      assert trace =~ ~r/\A[0-9a-f]{32}\z/
+      assert trace == first
+
+      Tracer.with_span "second request" do
+        send_sync(admin, correlation, :complete, DateTime.add(at, 1, :second))
+      end
+
+      assert stored_trace(admin, correlation) == first
+    end
+
+    test "is none without a span", %{admin: admin} do
+      correlation = Ash.UUID.generate()
+      send_sync(admin, correlation, :complete, DateTime.utc_now())
+      assert stored_trace(admin, correlation) == nil
+    end
+
+    test "is never written into the event or posted", %{admin: admin} do
+      counted_poster!()
+      correlation = Ash.UUID.generate()
+
+      trace =
+        Tracer.with_span "request" do
+          send_sync(admin, correlation, :complete, DateTime.utc_now())
+          OpenTelemetry.Span.hex_trace_id(Tracer.current_span_ctx())
+        end
+
+      assert_receive {:posted, posted}
+      refute Jason.encode!(posted) =~ trace
+      refute Jason.encode!(posted) =~ "trace_id"
+      assert stored_trace(admin, correlation) == trace
+    end
+  end
+
+  describe "a run's links out" do
+    @links [
+      signoz_trace_url: "https://traces.example/trace/%{trace_id}",
+      glitchtip_issue_url: "https://errors.example/issues?query=correlation_id:%{correlation_id}"
+    ]
+
+    test "follow the configured templates", %{admin: _admin} do
+      ScopedEnv.Test.put_env(:ash_enterprise, :observability_links, @links)
+      run = %{trace_id: "abc123", correlation_id: "c-1"}
+
+      assert Links.url(:signoz_trace_url, run) == "https://traces.example/trace/abc123"
+
+      assert Links.url(:glitchtip_issue_url, run) ==
+               "https://errors.example/issues?query=correlation_id:c-1"
+
+      # A template whose value the run lacks makes no link.
+      assert Links.url(:signoz_trace_url, %{run | trace_id: nil}) == nil
+    end
+
+    test "are none without a template", %{admin: _admin} do
+      ScopedEnv.Test.put_env(:ash_enterprise, :observability_links, signoz_trace_url: nil)
+      assert Links.url(:signoz_trace_url, %{trace_id: "abc123", correlation_id: "c-1"}) == nil
+      assert Links.url(:glitchtip_issue_url, %{trace_id: "abc123", correlation_id: "c-1"}) == nil
+    end
+
+    test "are a run's calculations", %{admin: admin} do
+      ScopedEnv.Test.put_env(:ash_enterprise, :observability_links, @links)
+      {correlation, entries} = sync_batch(admin.tenant)
+      Recorder.write(entries)
+
+      run =
+        Ash.get!(Run, correlation,
+          actor: admin.actor,
+          tenant: admin.tenant,
+          load: [:trace_url, :issue_url]
+        )
+
+      assert run.trace_url == nil
+      assert run.issue_url == "https://errors.example/issues?query=correlation_id:" <> correlation
     end
   end
 

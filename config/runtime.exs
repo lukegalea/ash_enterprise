@@ -850,6 +850,24 @@ if otlp_endpoint = System.get_env("OTEL_EXPORTER_OTLP_ENDPOINT") do
     service_name: System.get_env("OTEL_SERVICE_NAME", "ash_enterprise")
 end
 
+# Where a lineage run's trace and its issues open (AshEnterprise.Lineage.Links, ADR
+# 0065), as URL templates taking %{trace_id} and %{correlation_id}, e.g.
+#   SIGNOZ_TRACE_URL=https://signoz.example/trace/%{trace_id}
+#   GLITCHTIP_ISSUE_URL=https://glitchtip.example/org/issues?query=correlation_id:%{correlation_id}
+# Either may be set alone; an unset one leaves its link off.
+observability_links =
+  Enum.reject(
+    [
+      signoz_trace_url: System.get_env("SIGNOZ_TRACE_URL"),
+      glitchtip_issue_url: System.get_env("GLITCHTIP_ISSUE_URL")
+    ],
+    fn {_key, url} -> url in [nil, ""] end
+  )
+
+if observability_links != [] do
+  config :ash_enterprise, :observability_links, observability_links
+end
+
 # GitHub's transport, for CC8.1's repository-settings sweep: the one HTTP client for
 # GitHub (`AshOperationsGithub.Transport`, from the `ash_operations_github` pack) reads
 # this at call time. With no token, calls fail with `not_configured` before anything is

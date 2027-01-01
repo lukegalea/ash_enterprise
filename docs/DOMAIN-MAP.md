@@ -62,7 +62,7 @@ flowchart LR
     ctx_canonical["Canonical store<br/>10 resources"]
     ctx_business-events["Business events<br/>2 resources"]
     ctx_mdm["Master data<br/>12 resources"]
-    ctx_lineage["Lineage<br/>4 resources"]
+    ctx_lineage["Lineage<br/>5 resources"]
     ctx_exports["Exports<br/>1 resources"]
   end
   subgraph knowledge["Evidence & judgment"]
@@ -675,7 +675,7 @@ Versioned mappings, deterministic entity resolution, survivorship, non-destructi
 
 <!-- domain-map:context:lineage:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Lineage` · Packages: `ash_open_lineage` · ADRs: [ADR 12](adr/0012-openlineage-and-marquez.md) (proposed)
+Plane: **Canonical record** · Domain: `AshEnterprise.Lineage` · Packages: `ash_open_lineage` · ADRs: [ADR 12](adr/0012-openlineage-and-marquez.md) (accepted)
 
 Run-event lineage emitted from action notifications.
 
@@ -687,13 +687,14 @@ Run-event lineage emitted from action notifications.
 | **job** | One lineage job, per tenant, named structurally. |
 | **job run** | One lineage run: one job inside one operation, keyed by the event's run id. |
 
-**Resources** — 4 introspected
+**Resources** — 5 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
+| `AshEnterprise.Lineage.Focus` | — | 0 | 0 |
 | `AshEnterprise.Lineage.Job` | — | 0 | 0 |
 | `AshEnterprise.Lineage.JobRun` | — | 0 | 3 |
-| `AshEnterprise.Lineage.Run` | — | 5 | 2 |
+| `AshEnterprise.Lineage.Run` | — | 5 | 4 |
 | `AshEnterprise.Lineage.Window` | — | 0 | 0 |
 
 
