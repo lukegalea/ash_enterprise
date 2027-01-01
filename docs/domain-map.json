@@ -1197,7 +1197,7 @@
     {
       "id": "promotions",
       "name": "Promotions",
-      "domain": null,
+      "domain": "AshEnterprise.Promotion",
       "plane": "process",
       "mission": "A slot is a named implementation point that serves one current implementation and changes only by promotion. Every change moves through the same recorded acts, whatever the kind: observe, propose, verify, shadow, cutover, soft-purge, with rollback while the retired candidate is unreleased.",
       "packages": [

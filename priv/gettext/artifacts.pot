@@ -135,7 +135,7 @@ msgstr ""
 msgid "Evaluation"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts.ex:123
+#: lib/ash_enterprise/artifacts.ex:155
 #, elixir-autogen, elixir-format
 msgid "Evaluation suite"
 msgstr ""
@@ -341,7 +341,7 @@ msgstr ""
 msgid "References"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts.ex:138
+#: lib/ash_enterprise/artifacts.ex:170
 #, elixir-autogen, elixir-format
 msgid "Release manifest"
 msgstr ""
@@ -357,7 +357,7 @@ msgstr ""
 msgid "Routing"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts.ex:163
+#: lib/ash_enterprise/artifacts.ex:195
 #, elixir-autogen, elixir-format
 msgid "Rule set"
 msgstr ""
@@ -369,12 +369,12 @@ msgstr ""
 msgid "Rules"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts.ex:187
+#: lib/ash_enterprise/artifacts.ex:219
 #, elixir-autogen, elixir-format
 msgid "Saved surface"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts.ex:107
+#: lib/ash_enterprise/artifacts.ex:139
 #, elixir-autogen, elixir-format
 msgid "Schema mapping"
 msgstr ""
@@ -495,7 +495,7 @@ msgstr ""
 msgid "none recorded"
 msgstr ""
 
-#: lib/ash_enterprise/artifacts.ex:238
+#: lib/ash_enterprise/artifacts.ex:270
 #, elixir-autogen, elixir-format
 msgid "the system"
 msgstr ""
@@ -525,4 +525,9 @@ msgstr ""
 #: lib/ash_enterprise/artifacts/differs/surface_spec.ex:31
 #, elixir-autogen, elixir-format
 msgid "Layout"
+msgstr ""
+
+#: lib/ash_enterprise/artifacts.ex:113
+#, elixir-autogen, elixir-format
+msgid "Promotion candidate"
 msgstr ""

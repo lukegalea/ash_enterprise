@@ -86,6 +86,7 @@ defmodule AshEnterprise.Surfaces.Layers do
         AshEnterprise.Process,
         AshEnterprise.Automation,
         AshEnterprise.Execution,
+        AshEnterprise.Promotion,
         AshEnterprise.Forecast
       ]
     },

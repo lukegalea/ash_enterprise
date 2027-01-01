@@ -102,6 +102,38 @@ defmodule AshEnterprise.Artifacts do
       differ: Differs.Decision,
       door: :signed_in
     },
+    # The promotion loop's versioned implementations (ADR 0102). The slot is the
+    # lineage's identity: one slot's candidates are its versions, ordered by
+    # sequence. `published` reads the audit trail only — the promote that made a
+    # candidate current is a person's act, and the machinery transitions leave no
+    # user_id to name. The rows are in no tenant (the package's internals read
+    # them tenant-less), so the scope is the one a viewer's read carries either way.
+    %Artifact{
+      type: :promotion_candidate,
+      label: dgettext_noop("artifacts", "Promotion candidate"),
+      resource: AshEnterprise.Promotion.Candidate,
+      identity: :slot_id,
+      version: :sequence,
+      lineage: [key: :slot_id, order: :sequence],
+      lifecycle:
+        {:status,
+         %{
+           draft: :draft,
+           shadow: :draft,
+           active: :current,
+           retired: :past,
+           released: :past,
+           withdrawn: :past
+         }},
+      scope: :tenant,
+      content_hash: :content_hash,
+      parent: :parent_candidate_id,
+      published: [:promote],
+      references: &Facets.promotion_candidate_references/1,
+      runs: {AshEnterprise.Promotion.SeamRow, :candidate_id},
+      differ: AshEnterprise.Promotion.Differ,
+      door: :signed_in
+    },
     %Artifact{
       type: :mapping,
       label: dgettext_noop("artifacts", "Schema mapping"),

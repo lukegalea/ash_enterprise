@@ -108,6 +108,20 @@ defmodule AshEnterprise.Surfaces do
           "What the judgment loop leaves for a person: verdicts, band tables to certify, and what calibration earned."
         )
     },
+    # The promotion loop (ADR 0102): what each slot serves, what is proposed,
+    # in shadow and retired, and what the shadow runs measured. The cutover is
+    # a person's confirm-gated verb; the approval happens on the linked
+    # proposal's own page.
+    %{
+      key: :promotions,
+      label: dgettext_noop("default", "Promotions"),
+      menu: :work,
+      blurb:
+        dgettext_noop(
+          "default",
+          "The slots that serve one implementation each, their candidates, and what the shadow runs measured."
+        )
+    },
     # Agent quality (AGT-60).
     %{
       key: :quality,
@@ -1445,6 +1459,34 @@ defmodule AshEnterprise.Surfaces do
       ui: A2ui.Judgments.QuestionProposalsUI,
       resource: AshEnterprise.SystemOne.QuestionProposal,
       acp: %{command: "question proposals", aliases: ["proposed questions"]}
+    },
+    # The promotion loop (ADR 0102): the slots, what each serves, what is in
+    # shadow, and what the replays measured. Read-only: `promote`, `rollback`
+    # and `purge` are confirm-gated ACP verbs, and the approval a person
+    # records on the linked proposal's own page (the queue of what waits is
+    # `/app/approvals`).
+    %Surface{
+      key: :promotions,
+      audience: [:reviewer],
+      label: dgettext_noop("default", "Promotions"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "The slots that serve one implementation each, their candidates, and what the shadow runs measured."
+        ),
+      description:
+        "Promotions: the promotion slots with the candidate each currently serves, " <>
+          "what is proposed or in shadow, the epoch each act moved, and the shadow-run " <>
+          "replays' verdicts. Ask for this when the request is about which implementation " <>
+          "a slot serves, a candidate waiting to be promoted, or what a shadow replay measured.",
+      group: :promotions,
+      order: 0,
+      icon: "hero-arrow-path",
+      path: "/app/promotions",
+      ui: A2ui.PromotionsUI,
+      resource: AshEnterprise.Promotion.Slot,
+      context: :slot,
+      acp: %{command: "promotions", aliases: ["slots"]}
     },
     %Surface{
       key: :steward,

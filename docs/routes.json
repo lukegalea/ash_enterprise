@@ -602,6 +602,13 @@
     {
       "action": null,
       "kind": "live",
+      "module": "AshEnterpriseWeb.SurfaceLive.Promotions",
+      "path": "/app/promotions",
+      "verb": "GET"
+    },
+    {
+      "action": null,
+      "kind": "live",
       "module": "AshEnterpriseWeb.ComparisonLive",
       "path": "/app/quality/compare",
       "verb": "GET"

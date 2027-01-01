@@ -73,7 +73,16 @@ config :ash_enterprise, Oban,
     quality: 2,
     planning: 3,
     webhooks: 5,
-    induction: 2
+    induction: 2,
+    # `:ash_promotion_sweeps` runs the promotion slots' scheduled sweeps (ADR 0102):
+    # the reading recompute, the purge retry and the seam trim, one job per slot.
+    # Refusals are the sweep's own telemetry, never errors, so nothing here retries
+    # poison rows; a modest budget suffices.
+    # `:ash_promotion_shadow` replays a shadow candidate over the seam journal: one
+    # job per shadow run, each a full replay. Its own budget so a long replay cannot
+    # hold up token advances or invocations.
+    ash_promotion_sweeps: 2,
+    ash_promotion_shadow: 2
   ],
   repo: AshEnterprise.Repo,
   plugins: [
@@ -326,6 +335,20 @@ config :ash_events_projections,
   ],
   start_projectors?: true,
   start_probe?: true
+
+# The promotion substrate (ADR 0102): `ash_promotion`'s four fragment resources and
+# the two seams this host answers. The resources are named because the package's
+# internals read them back by config, tenant-less; `proposal` and `residual` are the
+# behaviour modules in `AshEnterprise.Promotion`. No `release_manifest` is bound: a
+# slot whose candidate records `manifest_digest` would re-check it at promote, and
+# nothing here names a release manifest yet.
+config :ash_promotion,
+  slot: AshEnterprise.Promotion.Slot,
+  candidate: AshEnterprise.Promotion.Candidate,
+  shadow_run: AshEnterprise.Promotion.ShadowRun,
+  seam_row: AshEnterprise.Promotion.SeamRow,
+  proposal: AshEnterprise.Promotion.Proposals,
+  residual: AshEnterprise.Promotion.Residual
 
 # The strangler ledger's wake. The `pg_notify` the ledger trigger emits is
 # routed here by `AshStrangler.Listener`; the worker's own cron entry in the
@@ -704,6 +727,7 @@ config :ash_enterprise,
     AshEnterprise.Integration,
     AshEnterprise.Agents,
     AshEnterprise.Execution,
+    AshEnterprise.Promotion,
     AshEnterprise.Provenance,
     AshEnterprise.AI,
     AshEnterprise.Assistant,

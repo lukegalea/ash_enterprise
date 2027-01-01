@@ -21,7 +21,7 @@ defmodule AshEnterprise.Surfaces.Extensions do
   # The first words of the ACP verbs (`AshEnterprise.Acp.Commands`), which are matched
   # after the surfaces' commands: a surface command that starts with one would take it.
   @verbs ~w(open help ? commands brief compose approve reject ask answer retry cancel
-            reconcile publish release grant sync todo done)
+            reconcile publish release grant sync promote rollback purge todo done)
 
   @themes ~w(light dark)
 
