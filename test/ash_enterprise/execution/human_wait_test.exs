@@ -55,7 +55,7 @@ defmodule AshEnterprise.Execution.HumanWaitTest do
           Invocation.ApplyResolutionScheduler,
           Invocation.CollectInputScheduler
         ],
-        do: Oban.insert!(scheduler.new(%{}))
+        do: insert_job!(scheduler.new(%{}))
 
     for queue <- [:execution, :agent_runs, :execution, :agent_runs],
         do: Oban.drain_queue(queue: queue, with_recursion: true)

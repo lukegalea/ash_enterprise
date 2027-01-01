@@ -581,8 +581,7 @@ defmodule AshEnterprise.Reference.ClinicianCredentialingDurabilityTest do
 
     # The lease runs out; the reconcile sweep settles the row by asking the registry.
     elapse!(row, :lease_expires_at)
-    sweep = Oban.insert!(ReconcileScheduler.new(%{}))
-    await_job(sweep.id, :success)
+    run_job!(ReconcileScheduler.new(%{}))
     [reconcile | _] = jobs(row.id, ReconcileWorker)
     await_job(reconcile.id, :success)
 

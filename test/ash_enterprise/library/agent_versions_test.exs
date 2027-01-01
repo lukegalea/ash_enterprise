@@ -59,6 +59,13 @@ defmodule AshEnterprise.Library.AgentVersionsTest do
     refute uses =~ profile["version"]
   end
 
+  test "is listed to be put forward, with when it was published", ctx do
+    rows = Library.list_candidates!(as(ctx.cat))
+    row = Enum.find(rows, &(&1.id == "agent/#{ctx.version.id}"))
+
+    assert row.published_at == ctx.version.published_at
+  end
+
   test "is refused when a tool is no longer what the version was written with", ctx do
     toolset = Enum.map(ctx.version.toolset, &%{&1 | "target_digest" => String.duplicate("0", 64)})
     rewrite_agent!(ctx.version, toolset: toolset)
