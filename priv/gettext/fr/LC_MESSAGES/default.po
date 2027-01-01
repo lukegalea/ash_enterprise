@@ -3838,13 +3838,13 @@ msgid "The release %{release} pins version %{version}: cases of the processes it
 msgstr "La mise en production %{release} fige la version %{version} : les dossiers des processus qu’elle couvre continuent d’utiliser celle-là, nouveaux dossiers compris, jusqu’à la promotion d’une autre mise en production."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/changes/use_version.ex:87
+#: lib/ash_enterprise/process/changes/use_version.ex:86
 #, elixir-autogen, elixir-format
 msgid "The version in use changed since you opened this page. Reload it, look at what is in use now, and choose again."
 msgstr "La version utilisée a changé depuis que vous avez ouvert cette page. Rechargez-la, regardez ce qui est utilisé maintenant et choisissez de nouveau."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/changes/use_version.ex:72
+#: lib/ash_enterprise/process/changes/use_version.ex:71
 #, elixir-autogen, elixir-format
 msgid "There is no such version here."
 msgstr "Cette version n’existe pas ici."
@@ -3862,7 +3862,7 @@ msgid "This replaces version %{version}, which the release %{release} put in use
 msgstr "Elle remplace la version %{version}, que la mise en production %{release} avait mise en service."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/changes/use_version.ex:97
+#: lib/ash_enterprise/process/changes/use_version.ex:96
 #, elixir-autogen, elixir-format
 msgid "Version %{version} is not published, so it cannot be used."
 msgstr "La version %{version} n’est pas publiée : elle ne peut pas être utilisée."
@@ -3917,7 +3917,7 @@ msgid "A later release can replace this choice. One that no longer names this pr
 msgstr "Une mise en production ultérieure peut remplacer ce choix. Si elle ne nomme plus ce processus, elle le supprime : les nouveaux dossiers utilisent alors la version la plus récente de la plateforme ou, si la plateforme n’en a pas, la plus récente de votre organisation."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/changes/use_version.ex:37
+#: lib/ash_enterprise/process/changes/use_version.ex:36
 #, elixir-autogen, elixir-format
 msgid "Choosing a version needs a tenant."
 msgstr "Choisir une version demande une organisation."

@@ -3541,12 +3541,12 @@ msgstr[1] ""
 msgid "The release %{release} pins version %{version}: cases of the processes it covers keep using that one, new cases included, until another release is promoted."
 msgstr ""
 
-#: lib/ash_enterprise/process/changes/use_version.ex:87
+#: lib/ash_enterprise/process/changes/use_version.ex:86
 #, elixir-autogen, elixir-format
 msgid "The version in use changed since you opened this page. Reload it, look at what is in use now, and choose again."
 msgstr ""
 
-#: lib/ash_enterprise/process/changes/use_version.ex:72
+#: lib/ash_enterprise/process/changes/use_version.ex:71
 #, elixir-autogen, elixir-format
 msgid "There is no such version here."
 msgstr ""
@@ -3561,7 +3561,7 @@ msgstr ""
 msgid "This replaces version %{version}, which the release %{release} put in use."
 msgstr ""
 
-#: lib/ash_enterprise/process/changes/use_version.ex:97
+#: lib/ash_enterprise/process/changes/use_version.ex:96
 #, elixir-autogen, elixir-format
 msgid "Version %{version} is not published, so it cannot be used."
 msgstr ""
@@ -3607,7 +3607,7 @@ msgstr ""
 msgid "A later release can replace this choice. One that no longer names this process removes it: new cases then use the platform's newest version or, if the platform has none, your organization's own newest."
 msgstr ""
 
-#: lib/ash_enterprise/process/changes/use_version.ex:37
+#: lib/ash_enterprise/process/changes/use_version.ex:36
 #, elixir-autogen, elixir-format
 msgid "Choosing a version needs a tenant."
 msgstr ""
