@@ -4,7 +4,9 @@ defmodule AshEnterprise.Process.Preparations.Versions do
 
   The organization's own definitions are read as the reader, the platform's through the
   resolver's named read. What is in use is asked of `AshEnterprise.Process.Resolver.runs/3` once
-  per key. A key whose version in use the reader may not read is left out.
+  per key. A key whose version in use the reader may not read is left out. Which platform version
+  an organization uses is that organization's: read in a tenant that is not the reader's own,
+  this answers nothing.
 
   A query that names one row, one key or one kind works out only that much.
 
@@ -22,6 +24,7 @@ defmodule AshEnterprise.Process.Preparations.Versions do
 
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Process.{Binding, Resolver, Version}
+  alias AshEnterprise.Security.ActorContext
 
   @resources %{
     process: AshEnterprise.Bpmn.Definition,
@@ -35,11 +38,11 @@ defmodule AshEnterprise.Process.Preparations.Versions do
   def prepare(query, _opts, _context) do
     Ash.Query.before_action(query, fn query ->
       context = query.context[:private] || %{}
-      Ash.DataLayer.Simple.set_data(query, rows(query, context[:actor]))
+      actor = context[:actor]
+      own? = not is_nil(query.tenant) and ActorContext.tenant(actor) == query.tenant
+      Ash.DataLayer.Simple.set_data(query, if(own?, do: rows(query, actor), else: []))
     end)
   end
-
-  defp rows(%{tenant: nil}, _actor), do: []
 
   defp rows(query, actor) do
     may? = Ash.can?({Binding, :use_version}, actor, tenant: query.tenant)

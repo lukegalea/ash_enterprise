@@ -145,6 +145,15 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert bindings(ctx.tenant) == []
     end
 
+    test "the rows of another organization, the platform's among them", ctx do
+      key = key()
+      process!(key, ctx.platform)
+      assert [_row] = rows(ctx.admin, key)
+
+      theirs = %{ctx.admin | tenant: clinic!().tenant}
+      assert rows(theirs, key) == []
+    end
+
     test "another organization's version, and a draft", ctx do
       other = DailyFixtures.tenant!()
       key = key()
