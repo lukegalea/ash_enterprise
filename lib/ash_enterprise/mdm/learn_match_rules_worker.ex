@@ -92,14 +92,15 @@ defmodule AshEnterprise.Mdm.LearnMatchRulesWorker do
 
   defp follow_up(rule_set, tenant) do
     with {:ok, _run} <- LearnedRules.record_evidence(rule_set, tenant) do
-      if rescore?(rule_set.content_hash, tenant) do
-        with {:ok, _job} <- Oban.insert(RescoreWorker.new_for(rule_set.id, tenant)), do: :ok
-      else
-        :ok
-      end
+      rescore(rule_set, tenant)
     end
   end
 
-  defp rescore?(hash, tenant),
-    do: LearnedRules.certified?(hash, tenant) or LearnedRules.learned?(hash, tenant)
+  defp rescore(%{content_hash: hash} = rule_set, tenant) do
+    if LearnedRules.certified?(hash, tenant) or LearnedRules.learned?(hash, tenant) do
+      with {:ok, _job} <- Oban.insert(RescoreWorker.new_for(rule_set.id, tenant)), do: :ok
+    else
+      :ok
+    end
+  end
 end

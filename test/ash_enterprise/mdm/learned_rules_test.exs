@@ -35,8 +35,8 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.SystemOne.Banding.Resolver
   alias AshEnterprise.SystemOne.{BandTableCertification, BandTablePublication, CalibrationRun}
-  alias AshEnterprise.SystemOne.ReviewQueue
   alias AshEnterprise.SystemOne.BandTablePublication.CertifyAndPublish
+  alias AshEnterprise.SystemOne.ReviewQueue
   alias AshJudgments.Calibration.{FamilyConfig, ProposalDmn}
   alias AshMdm.Tuning.Split
 
