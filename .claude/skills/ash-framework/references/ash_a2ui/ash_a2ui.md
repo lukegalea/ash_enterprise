@@ -7,6 +7,9 @@ messages, routes renderer messages (`callAgentFunction`, `action`) back into Ash
 enforces authorization. Read the docs before assuming prior knowledge — the
 DSL is small and these rules cover most decisions.
 
+`mix igniter.install ash_a2ui` adds the package and runs `mix ash_a2ui.install`, which sets up `mix format` for the
+`a2ui` DSL (`import_deps` and the `Spark.Formatter` plugin). It writes no surface and no hook.
+
 Sub-rules (addressable as `ash_a2ui:<name>`):
 
 - `ash_a2ui:actions` — routing renderer messages through
@@ -284,6 +287,39 @@ end
   every entry is client-reachable (`ash_a2ui:queries`).
 - Trust the type→widget mapping first (`AshA2ui.TypeMapper`); override with
   `widget` only when the default is wrong for the specific field.
+- A message or other long text is `widget :text_area`; give it
+  `max_length` (or let the attribute's `max_length` constraint be its
+  limit) and the admin catalog shows a counter and stops the typing there
+  (3.101, `AshA2ui.LongText`). A boolean that turns something on or off is
+  `widget :switch`, with `help` for the line its info mark shows. On a
+  `:detail` card a `:switch` with a `field_action` runs that action as soon
+  as it is turned, with the value, and is disabled for an actor
+  `Ash.can?/3` refuses (`AshA2ui.Switch`): use it for a single setting of
+  the record, and an editable card with a save bar for changes saved
+  together. Declare these instead of a host-drawn counter, switch or
+  tooltip.
+- A button that cannot be pressed yet, with a reason as its tooltip ("3
+  fields still need review."), is the action's own `AshA2ui.Refusal` rule:
+  a `header_action` that `run`s the action, or one that is a link to the
+  action's page with `leads_to` (3.102), is then drawn as not available
+  with the rule's reasons, and the action refuses on the server with the
+  same words. Policies still hide it from whoever may not run the action.
+  Never add a page-only "disabled when" condition. A column's detail line
+  takes a value from the row with `detail_value` and `{value}` in
+  `detail_text` ("{value} approved"), as `caption_text` does.
+- A form may name any argument of its create/update actions as a field,
+  not only a file one. Each input starts with a value (3.103,
+  `AshA2ui.StartValue`): `default_from` (a public field of the record an
+  edit form edits, e.g. a calculation suggesting the signer's email), a
+  declared `default`, or the action's own default when it is a value, so a
+  switch over `argument :reminders, :boolean, default: true` is drawn on
+  and an untouched submit sends `true`. Prefill from these, never from a
+  host assign or a hook that writes `/form`.
+- `required true` on a form's `field` or `argument` marks it required when
+  the action keeps it optional (asking again needs no signer, say): the
+  admin `TextField` marks its label, and with `submit_while_empty false`
+  the submit waits for it (3.103). It is the form's hold, not a rule: the
+  action still decides what it takes.
 - **Verifier errors are your friend.** Referenced fields and actions are
   checked at compile time; if compilation fails, fix the declaration — do
   not work around it with runtime indirection. A verifier failure means the
@@ -309,6 +345,25 @@ end
   and edit is the explicit `start_edit` transition onto the form buffer —
   rejected without a declared `update_action`. The feedback line sits right
   under the panel, above the tables.
+- A form's submit can go as an editable document's does (admin catalog
+  3.100, `AshA2ui.FormSubmit`): `confirm_submit` asks before it is sent
+  (its `title`/`body` may name any field of the form as `%{field}`, filled
+  in from `/form`), `submit_working` holds a blocking dialog while it runs,
+  `submit_failed` offers a retry when it fails for no field's error (the
+  failure's own words replace `body` when every field-less message was
+  written for the person), `cancel_link` (`href` and/or `page`, `live`) is
+  the way out, `pin_action_bar true` keeps the bar at the foot of the
+  window, and `submit_while_empty false` holds the submit while a field the
+  action refuses empty (`allow_nil? false` argument, required attribute) is
+  empty. Declare them instead of a host-drawn dialog or a custom submit
+  button. Only the admin `actionBar` draws them; the basic form submits at
+  once. Not on a form with `nested_forms` or `step`s (compile error).
+- A row's or a card's action can ask first in its record's words
+  (`confirmation` with `%{field}`s), say whom it reached (`success_message`)
+  and be drawn as a link (`style :link`), admin catalog 3.106; see
+  usage-rules/actions.md. A `:detail` card with `hide_when_empty` is drawn
+  only while its context has a record, and a section of such parts leaves
+  with them, nav entry included.
 - `config :ash_a2ui, :experience_version, ...` no longer exists; drop it
   from host config (it is ignored). The `select_row` action and the
   `/ui/status` path are gone: bind outcomes to `/ui/feedback`.

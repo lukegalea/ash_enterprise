@@ -275,6 +275,10 @@ end
   `value: {:claims, [%{value:, source:, at:} | :withheld]}`. The step is then
   `:conflicting`, and the receipt picks none. The list is the one of a field's
   `claims` (`AshA2ui.Claims`).
+- A step's `hrefs` names a page per fact (`hrefs: %{correlation_id: "/runs?ctx[run]=…"}`).
+  Only a non-empty text is drawn, as a link on the fact's words, and never on
+  `:at`. The link is followed inside the LiveView. It gives no right to read
+  anything: the page it opens asks for the thing again, as the reader.
 - Put the component in a `layout` column and it is a pane there; leave it out
   and the admin catalog opens it as a drawer on the right. The basic catalog
   writes the steps as nested lists.
