@@ -3507,6 +3507,11 @@ msgstr ""
 msgid "Promote routing"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
+msgctxt "one_of:source"
+msgid "Promotion"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Promotions"
 msgstr ""

@@ -32,9 +32,9 @@ defmodule AshEnterprise.Attention.Reading do
   require Logger
 
   alias AshEnterprise.Attention.{Item, Scale}
-  alias AshEnterprise.Attention.Sources.{Findings, Runs, Tasks}
+  alias AshEnterprise.Attention.Sources.{Findings, Promotions, Runs, Tasks}
 
-  @sources [Tasks, Runs, Findings]
+  @sources [Tasks, Runs, Findings, Promotions]
   @bound 100
 
   @doc "The most items one source gives."

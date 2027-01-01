@@ -18,11 +18,11 @@ defmodule AshEnterprise.Promotion.Residual do
       `{:unknown, ref}` with the ref naming the seam row — the unknown stays on the
       slot's reading (`unknown_share`) and in the seam journal, which is where the
       reviewer looks. The route never answers, and never guesses.
-    * **`attention`** — the same shape: attention items are computed from records
-      (ADR 0092) and a promotion ask is not one of their records yet, so the route
-      answers `{:unknown, ref}`. The slot wiring that makes a promotion unknown an
-      attention entry lands with the first real slot (PR C's `agent.gate`), where the
-      entry has a subject to name.
+    * **`attention`** — the ask stays unknown (I9) and the route raises an
+      `AshEnterprise.Promotion.AttentionEntry`, which `AshEnterprise.Attention` reads
+      as a `:promotion` item. The entry names the slot key, the request id and the
+      route's target (for `agent.gate`: `"gate review"`), so a person can look at the
+      call the slot could not settle.
     * **`none`**, an unknown kind or an unknown target — `{:unknown, ref}`.
 
   `ref` is what the seam journal records on the row's `result.residual`, so a reader
@@ -41,9 +41,25 @@ defmodule AshEnterprise.Promotion.Residual do
       {:ok, resource, question, action} ->
         ask_judge(resource, question, action, packet, ref)
 
+      {:attention, target} ->
+        raise_attention(packet, target, ref)
+
       _unroutable ->
         {:unknown, ref}
     end
+  end
+
+  # Attention is a read model (ADR 0092): the unknown's entry is a record with a
+  # state, raised here and left for the person. The ask stays unknown.
+  defp raise_attention(packet, target, ref) do
+    _ =
+      AshEnterprise.Promotion.AgentGate.raise_residual(
+        packet.slot_key,
+        packet.request_id,
+        target
+      )
+
+    {:unknown, ref}
   end
 
   # `"Resource#question_name"`: the resource declares the question, its generated
@@ -71,6 +87,10 @@ defmodule AshEnterprise.Promotion.Residual do
       _other ->
         :unknown_target
     end
+  end
+
+  defp route_kind(%{"kind" => kind} = route) when kind in ["attention", :attention] do
+    {:attention, route["target"]}
   end
 
   defp route_kind(_route), do: :other

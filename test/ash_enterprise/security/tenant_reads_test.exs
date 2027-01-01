@@ -36,9 +36,10 @@ defmodule AshEnterprise.Security.TenantReadsTest do
   # Every open read, by why it may be. An entry is a resource, or one read of it.
   @open [
     {"Tenant-less by declaration (tenant?: false): the package's own internals read
-      them without a tenant, and no row is about one — slots, candidates and shadow
-      runs are the host's shared facts (ADR 0102).",
+      them without a tenant, and no row is about one — slots, candidates, shadow
+      runs and the promotion attention entries are the host's shared facts (ADR 0102).",
      [
+       AshEnterprise.Promotion.AttentionEntry,
        AshEnterprise.Promotion.Candidate,
        AshEnterprise.Promotion.SeamRow,
        AshEnterprise.Promotion.ShadowRun,

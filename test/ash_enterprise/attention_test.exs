@@ -102,7 +102,7 @@ defmodule AshEnterprise.AttentionTest do
 
     test "a read with no tenant is unknown throughout", %{admin: admin} do
       assert {:ok, items} = Attention.items(:all, actor: admin.actor, authorize?: false)
-      assert ids(items) == ["unread:finding", "unread:run", "unread:task"]
+      assert ids(items) == ["unread:promotion", "unread:finding", "unread:run", "unread:task"]
       assert Enum.all?(items, & &1.unread?)
     end
 
