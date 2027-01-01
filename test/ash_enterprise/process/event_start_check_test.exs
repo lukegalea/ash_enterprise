@@ -13,6 +13,7 @@ defmodule AshEnterprise.Process.EventStartCheckTest do
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.Process.{Binding, EventStartCheck, EventStarts, Resolver}
   alias AshEnterprise.Test.Execution.{Releases, Runs}
+  alias ScopedEnv.Test, as: Env
 
   setup do
     platform = Seeder.seed_platform_organization()
@@ -37,20 +38,30 @@ defmodule AshEnterprise.Process.EventStartCheckTest do
     assert log =~ "organization #{ctx.tenant}: a.differs, b.differs"
     # The same content under another definition, which the platform's next version replaces.
     assert log =~ "organization #{other}: c.same"
-    assert log =~ "docs/runbooks/event-start-versions.md"
+    # First, so a long list of organizations cannot cut it off.
+    assert log =~ "[error] See docs/runbooks/event-start-versions.md: events start"
     assert File.exists?("docs/runbooks/event-start-versions.md")
   end
 
-  test "it is quiet once the step was applied, and when a later version is published", ctx do
+  test "a Binding nobody is recorded as choosing is a warning, and a later version no fault",
+       ctx do
     publish!("held", ctx.tenant)
     subscribe!(ctx.tenant, "held")
     assert {:ok, [_written]} = EventStarts.apply()
+    assert quiet?()
 
     publish!("held", ctx.platform, "Theirs")
     publish!("held", ctx.tenant, "Newer")
 
-    assert [%{class: :binding_differs}] = EventStarts.differences()
-    assert quiet?()
+    log =
+      capture_log([level: :warning], fn ->
+        assert {:ok, [%{class: :binding_differs}]} = EventStartCheck.run()
+      end)
+
+    assert log =~ "[warning] See docs/runbooks/event-start-versions.md: events start the version"
+    assert log =~ "no fault where the newest was published since"
+    assert log =~ "organization #{ctx.tenant}: held"
+    refute log =~ "[error]"
   end
 
   test "it is quiet for what a person or a release chose", ctx do
@@ -112,7 +123,13 @@ defmodule AshEnterprise.Process.EventStartCheckTest do
              EventStartCheck.child_spec([])
 
     assert is_function(run, 0)
-    refute Application.fetch_env!(:ash_enterprise, :event_start_check?)
+  end
+
+  test "the application starts it, unless it is turned off" do
+    refute EventStartCheck in AshEnterprise.Application.children()
+
+    Env.put_env(:ash_enterprise, :event_start_check?, true)
+    assert EventStartCheck in AshEnterprise.Application.children()
   end
 
   defp quiet? do

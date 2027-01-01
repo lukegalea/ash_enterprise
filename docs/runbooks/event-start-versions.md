@@ -54,9 +54,27 @@ when somebody publishes a later one: events start the later one only once a pers
 
 At every start the application makes the same comparison (`AshEnterprise.Process.EventStartCheck`) and logs one error
 when an organization published a process, holds no version of it, and its events start the platform's: "events start the
-platform's process where the organization published its own", with the organization ids and the keys. It says nothing
-about a key somebody chose a version for, a person or a release, and it never stops the start. When the comparison
-itself cannot run, on a database that is not migrated for example, it logs a warning instead.
+platform's process where the organization published its own", with the organization ids and the keys. It never stops the
+start. When the comparison itself cannot run, on a database that is not migrated for example, it logs a warning instead.
+
+A second message, a warning, names the keys where a Binding holds another version than the organization's newest and
+neither a person nor an active release is recorded as having chosen it. Setup code writes such a Binding, and so does
+`apply`. Where the newest version was published since, this is no fault: it waits to be chosen. Otherwise, look at which
+version is in use on `/app/versions` and choose the one that should be.
+
+The log leaves out:
+
+- a key a person or an active release chose a version for;
+- **a decision route whose processes cannot be read from its table**, because no key can be named. Its events may
+  start another process than before;
+- **a key the organization published nothing under.** If the platform published it, the organization's events started
+  nothing before the upgrade and start the platform's process now.
+
+`bind_event_starts()` is the full list, with these rows too. It writes nothing, and can be run while the application runs:
+
+```bash
+bin/ash_enterprise eval "AshEnterprise.Release.bind_event_starts()"
+```
 
 The error has two causes, and the log cannot tell them apart:
 
@@ -66,7 +84,9 @@ The error has two causes, and the log cannot tell them apart:
 
 Settle either one on `/app/versions`, as a person of that organization: "Use this version" on the version that should
 run. To stay on the platform's process and end the message, choose the organization's own version and then the
-platform's: from then on the choice is recorded, and a newer platform version waits to be chosen too.
+platform's: from then on the choice is recorded, and a newer platform version waits to be chosen too. That switches
+twice: an event that is handled between the two starts a case on the organization's own version, and that case stays on
+it. Do the two directly after each other, at a quiet moment.
 
 What doing it late can repair, and what it cannot:
 

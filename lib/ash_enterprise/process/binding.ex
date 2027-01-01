@@ -21,7 +21,8 @@ defmodule AshEnterprise.Process.Binding do
   A tenant's first fork is version 1 in its own scope even when the platform is on version 5,
   because `AssignVersion` numbers within the tenant. This says what it was forked *from*, which
   is what "you are two versions behind" is worked out from. Only a caller of `bind` that knows
-  it can say so: a draft does not record it, and `use_version` keeps what was there.
+  it can say so: a draft does not record it, `use_version` keeps what was there, and a `bind` that does
+  not say, as a release's, clears it.
 
   ## Who writes one
 
@@ -138,10 +139,11 @@ defmodule AshEnterprise.Process.Binding do
       upsert? true
       upsert_identity :one_per_key
 
-      # Over a row somebody else wrote, who and when are this caller's: an upsert keeps a value
-      # nobody set, and a release would go on carrying the name of the person it overrides.
+      # Over a row somebody else wrote, who, when and what it was forked from are this caller's:
+      # an upsert keeps a value nobody set, and a release would go on carrying the name of the
+      # person it overrides.
       change set_attribute(:bound_at, &DateTime.utc_now/0)
-      change AshEnterprise.Process.Changes.BoundBy
+      change AshEnterprise.Process.Changes.BindAfresh
     end
 
     # Holds a tenant at the process version its events start today, for

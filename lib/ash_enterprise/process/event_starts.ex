@@ -147,6 +147,14 @@ defmodule AshEnterprise.Process.EventStarts do
   def replaced(rows),
     do: Enum.filter(rows, &(&1.class in [:bind, :platform_differs] and differs?(&1)))
 
+  @doc """
+  The rows where a Binding names another definition than the organization's newest, and neither
+  a person nor an active release is known to have chosen it. The same check logs them, apart.
+  """
+  @spec held_by_nobody([row()]) :: [row()]
+  def held_by_nobody(rows),
+    do: Enum.filter(rows, &(&1.class == :binding_differs and differs?(&1)))
+
   defp differs?(row), do: row.class == :undetermined or id(row.runs) != id(row.would_run)
 
   @doc """

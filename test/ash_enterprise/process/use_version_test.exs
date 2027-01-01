@@ -150,6 +150,23 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert DateTime.after?(released.bound_at, chosen.bound_at)
     end
 
+    test "a release over a forked copy takes what it was forked from off it", ctx do
+      key = key()
+      baseline = process!(key, ctx.platform)
+      own = process!(key, ctx.tenant)
+      fork = %{kind: :process, key: key, source: :tenant, target_id: own.id, bound_version: 1}
+      Binding.bind!(Map.put(fork, :forked_from_version, 7), system(ctx.tenant))
+      assert [%{forked_from_version: 7}] = bindings(ctx.tenant)
+
+      entry = %{
+        "name" => key,
+        "annotations" => %{"kind" => "process", "id" => baseline.id, "version" => 1}
+      }
+
+      :ok = AshEnterprise.Execution.Release.Bindings.apply!([entry], [], ctx.tenant)
+      assert [%{source: :platform, forked_from_version: nil}] = bindings(ctx.tenant)
+    end
+
     test "a second click writes nothing more", ctx do
       key = key()
       v1 = process!(key, ctx.platform)
