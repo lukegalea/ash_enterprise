@@ -409,6 +409,65 @@ defmodule AshEnterprise.Mdm.PeopleTest do
     assert queue(ctx) == []
   end
 
+  describe "another source's sightings" do
+    setup do
+      previous = Application.get_env(:ash_enterprise, AshEnterprise.Mdm.People, [])
+
+      Application.put_env(
+        :ash_enterprise,
+        AshEnterprise.Mdm.People,
+        Keyword.put(previous, :sighting_sources, [AshEnterprise.Test.PeopleSightings])
+      )
+
+      on_exit(fn -> Application.put_env(:ash_enterprise, AshEnterprise.Mdm.People, previous) end)
+    end
+
+    test "a name-only contact on the owner's list is a question beside a correspondent of the same name",
+         ctx do
+      correspondent = person!(ctx, "robin@elsewhere.test", "Robin Vale")
+      conversation!(ctx, "gmail", ctx.gmail, [correspondent])
+      contact = person!(ctx, nil, "Robin Vale")
+      stranger = person!(ctx, nil, "Casey Moor")
+
+      AshEnterprise.Test.PeopleSightings.put!(ctx.tenant, [
+        %{person_id: contact.id, system: "contacts", account_id: nil, context: :circle}
+      ])
+
+      assert {:ok, %{observed: 2}} = Pipeline.run(ctx.tenant)
+
+      assert [candidate] = queue(ctx)
+      assert candidate.golden_id == correspondent.id
+      staged = Ash.get!(StagedRecord, candidate.staged_record_id, system(ctx))
+      assert staged.mapped["person_id"] == contact.id
+      assert staged.mapped["system"] == "contacts"
+
+      # Without a sighting, a person with no address is not observed at all.
+      refute MatchCandidate
+             |> Ash.Query.filter(golden_id == ^stranger.id)
+             |> Ash.exists?(system(ctx))
+
+      # Confirming folds the contact into the correspondent, as any people pair.
+      candidate
+      |> Ash.Changeset.for_update(:confirm, %{}, tenant: ctx.tenant, actor: ctx.actor)
+      |> Ash.update!(tenant: ctx.tenant, actor: ctx.actor)
+
+      assert reload(ctx, contact).merged
+      assert reload(ctx, contact).master_id == correspondent.id
+    end
+
+    test "the same name with no list and no shared context stays an omitted namesake", ctx do
+      correspondent = person!(ctx, "robin@elsewhere.test", "Robin Vale")
+      conversation!(ctx, "gmail", ctx.gmail, [correspondent])
+      namesake = person!(ctx, "robin@other.test", "Robin Vale")
+      conversation!(ctx, "slack", ctx.slack, [namesake])
+
+      AshEnterprise.Test.PeopleSightings.put!(ctx.tenant, [])
+
+      assert {:ok, _} = Pipeline.run(ctx.tenant)
+      assert queue(ctx) == []
+    end
+  end
+
   test "a namesake pair drawn for a random check waits for a steward, and stays apart on reject",
        ctx do
     previous = Application.get_env(:ash_enterprise, AshEnterprise.Mdm.Audit)
