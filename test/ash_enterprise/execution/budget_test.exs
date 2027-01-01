@@ -165,7 +165,7 @@ defmodule AshEnterprise.Execution.BudgetTest do
     assert length(model_calls(run)) == 1
 
     # Nothing wakes it but an extension: not a sweep, and not the nurse who started it.
-    Oban.insert!(StepScheduler.new(%{}))
+    insert_job!(StepScheduler.new(%{}))
     assert %{failure: 0} = Oban.drain_queue(queue: :agent_runs, with_recursion: true)
     assert run(run).status == :waiting
     assert step_jobs(run) == []

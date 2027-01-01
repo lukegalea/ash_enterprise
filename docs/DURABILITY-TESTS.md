@@ -72,6 +72,9 @@ The harness:
 - `subscribe_jobs/0` and `await_job/3` wait for a job to finish in a given state, from Oban's
   own telemetry, sent after Oban has recorded the outcome. A job killed outright finishes as
   `:failure` with `kind: :exit`.
+- `insert_job!/2` and `run_job!/2` insert a job (a sweep, say) and answer it with its id. Use them
+  instead of `Oban.insert!/1`, which writes nothing and answers a job without an id while another
+  transaction holds the job's unique lock, as the cron does for a moment at the turn of each minute.
 - `job!/1` reads a job's committed row.
 - `race/3` runs a function in many processes released at once, each on its own connection.
 - `AshEnterprise.Durability.Interleavings` generates the orders concurrent actors' steps can
