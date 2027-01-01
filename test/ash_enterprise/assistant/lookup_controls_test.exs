@@ -7,6 +7,7 @@ defmodule AshEnterprise.Assistant.LookupControlsTest do
   without the control reads.
   """
 
+  # async: false: `AssistantFixtures.in_zone!/1` writes the application environment.
   use AshEnterprise.DataCase, async: false
 
   alias AshAgent.Run.Toolset
