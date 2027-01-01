@@ -36,7 +36,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
     /app/deliveries /app/webhook-endpoints /app/webhook-deliveries
     /app/documents/paper-questions /app/documents/document-wording /app/documents/clause-tables
     /app/why /app/certification/review /app/ontology /app/attention /app/planning
-    /app/placement
+    /app/placement /app/promotions
   )
 
   @specialists ~w(
@@ -118,7 +118,7 @@ defmodule AshEnterpriseWeb.SurfaceLiveTest do
   describe "the generated pages" do
     test "each renders its entry's UI, named after its key, with deep links" do
       generated = own_generated()
-      assert length(generated) == 40
+      assert length(generated) == 41
 
       for surface <- generated do
         config = surface.live.__ash_a2ui_config__()

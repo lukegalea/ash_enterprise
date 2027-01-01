@@ -8,7 +8,7 @@ defmodule AshEnterprise.Promotion.GovernedPromoteTest do
   `promoted_by_id` is them, and the epoch moved. SYNTHETIC data only.
   """
 
-  use AshEnterprise.DataCase, async: false
+  use AshEnterprise.DataCase, async: true
 
   import AshEnterprise.Test.DailyFixtures
 

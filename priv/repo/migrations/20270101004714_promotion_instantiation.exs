@@ -74,7 +74,7 @@ defmodule AshEnterprise.Repo.Migrations.PromotionInstantiation do
                column: :id,
                name: "promotion_shadow_runs_candidate_id_fkey",
                type: :uuid,
-               prefix: "public",
+               prefix: prefix(),
                on_delete: :restrict
              )
     end
@@ -143,7 +143,7 @@ defmodule AshEnterprise.Repo.Migrations.PromotionInstantiation do
             column: :id,
             name: "promotion_seam_rows_candidate_id_fkey",
             type: :uuid,
-            prefix: "public",
+            prefix: prefix(),
             on_delete: :restrict
           ),
           null: false
@@ -183,7 +183,7 @@ defmodule AshEnterprise.Repo.Migrations.PromotionInstantiation do
                column: :id,
                name: "promotion_shadow_runs_slot_id_fkey",
                type: :uuid,
-               prefix: "public",
+               prefix: prefix(),
                on_delete: :restrict
              )
     end
@@ -194,7 +194,7 @@ defmodule AshEnterprise.Repo.Migrations.PromotionInstantiation do
                column: :id,
                name: "promotion_candidates_slot_id_fkey",
                type: :uuid,
-               prefix: "public",
+               prefix: prefix(),
                on_delete: :restrict
              )
     end
@@ -205,7 +205,7 @@ defmodule AshEnterprise.Repo.Migrations.PromotionInstantiation do
                column: :id,
                name: "promotion_seam_rows_slot_id_fkey",
                type: :uuid,
-               prefix: "public",
+               prefix: prefix(),
                on_delete: :restrict
              )
     end
