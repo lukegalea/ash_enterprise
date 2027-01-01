@@ -7,6 +7,8 @@ defmodule AshEnterprise.Durability.SeamJournalTest do
   SYNTHETIC data only.
   """
 
+  # Serial: the agent.gate slot is one row of the durability database, which is not sandboxed,
+  # and these tests truncate it.
   use AshEnterprise.DurabilityCase, async: false
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
