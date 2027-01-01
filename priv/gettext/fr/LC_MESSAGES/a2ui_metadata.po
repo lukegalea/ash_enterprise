@@ -13,7 +13,7 @@ msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "A candidate appears here when machinery proposes one to a slot: a versioned implementation with a claim and a pre-registered acceptance gate."
-msgstr ""
+msgstr "Un candidat apparaît ici quand la machinerie en propose un à un slot : une implémentation versionnée avec une prétention et une porte d'acceptation préenregistrée."
 
 #: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
 msgid "A line under “Decided by the order of the rule sets” names a rule, or a rule set, and the active rule sets that say different things about it. The first one named applies, but nobody chose it. Make the rule sets agree, or retire one."
@@ -36,11 +36,11 @@ msgstr "Aucune exécution ne peut être jugée sur elle."
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "A shadow run appears here when a candidate is built for shadow: one comparison of the candidate against the recorded seam traffic, keyed to its hash and the contract digest."
-msgstr ""
+msgstr "Un run d'ombre apparaît quand un candidat est construit pour l'ombre : une comparaison du candidat au trafic du seam enregistré, clé sur son hash et le digest du contrat."
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "A slot appears here once it is opened — a named implementation point that serves one current candidate and changes only by promotion."
-msgstr ""
+msgstr "Un slot apparaît dès qu'il est ouvert — un point d'implémentation nommé qui sert un candidat courant et ne change que par promotion."
 
 # review: machine claude-opus-5-6 2026-12-30
 #: lib/ash_enterprise_web/a2ui/library_ui.ex:1
@@ -602,10 +602,10 @@ msgid "Batches"
 msgstr "Lots"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:kind"
 msgid "Beam"
-msgstr "Équipe"
+msgstr "Beam"
 
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
@@ -781,14 +781,14 @@ msgid "Candidate detail"
 msgstr "Détail du candidat"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Candidate hash"
-msgstr "Candidats"
+msgstr "Hash du candidat"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Candidate id"
-msgstr "Candidat"
+msgstr "Id du candidat"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
@@ -993,9 +993,9 @@ msgstr "Choisissez une exécution pour la voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Choose a slot to see it here."
-msgstr "Choisissez une tâche pour la voir ici."
+msgstr "Choisissez un slot pour le voir ici."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
@@ -1249,7 +1249,7 @@ msgstr "Contexte"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Contract"
-msgstr ""
+msgstr "Contrat"
 
 #: lib/ash_enterprise_web/a2ui/compliance_evaluation_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/finding_ui.ex:1
@@ -1372,9 +1372,9 @@ msgid "Currency"
 msgstr "Devise"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Current"
-msgstr "Actuel"
+msgstr "Courant"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:freshness"
@@ -1683,7 +1683,7 @@ msgstr "Rédigé à partir de"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Drift max"
-msgstr ""
+msgstr "Dérive max"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Drop"
@@ -1782,12 +1782,12 @@ msgstr "Détail de l’entrée"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Epoch"
-msgstr ""
+msgstr "Époque"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgctxt "one_of:claim"
 msgid "Equivalent"
-msgstr ""
+msgstr "Équivalent"
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgid "Erasure scope"
@@ -1938,10 +1938,10 @@ msgid "Fail"
 msgstr "Signaler un échec"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:gate"
 msgid "Fail"
-msgstr "Signaler un échec"
+msgstr "Échec"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -2093,7 +2093,7 @@ msgstr "Trouvé dans ses documents"
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgctxt "one_of:kind"
 msgid "Fpga"
-msgstr ""
+msgstr "FPGA"
 
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 msgctxt "one_of:locale"
@@ -2135,7 +2135,7 @@ msgstr "Lacune"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Gate"
-msgstr ""
+msgstr "Porte"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
@@ -2182,7 +2182,7 @@ msgstr "Octroyer pour une recette"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Guard"
-msgstr ""
+msgstr "Garde"
 
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
 msgctxt "one_of:outcome"
@@ -2277,7 +2277,7 @@ msgstr "Lots d’importation"
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgctxt "one_of:claim"
 msgid "Improves"
-msgstr ""
+msgstr "Améliore"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:283
 msgid "In"
@@ -2317,7 +2317,7 @@ msgstr "Incomplet"
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgctxt "one_of:gate"
 msgid "Inconclusive"
-msgstr ""
+msgstr "Sans verdict"
 
 #: lib/ash_enterprise_web/a2ui/planning_ui.ex:1
 msgctxt "one_of:check_status"
@@ -2443,7 +2443,7 @@ msgstr "Les tâches planifiées et les jeux de données qu’elles lisent et éc
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Journal"
-msgstr ""
+msgstr "Journal"
 
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
 msgid "Judgment"
@@ -2649,7 +2649,7 @@ msgid "Live"
 msgstr "En direct"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:mode"
 msgid "Live"
 msgstr "En direct"
@@ -2831,9 +2831,9 @@ msgid "Missions"
 msgstr "Missions"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Mode"
-msgstr "Modèle"
+msgstr "Mode"
 
 #: lib/ash_enterprise_web/a2ui/judgments/band_tables_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
@@ -2841,10 +2841,10 @@ msgid "Model"
 msgstr "Modèle"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:kind"
 msgid "Model"
-msgstr "Modèle"
+msgstr "Mode"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Model call"
@@ -2952,9 +2952,9 @@ msgstr "Aucun plan candidat"
 
 # review: machine claude-opus-5-5 2026-12-13
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "No candidates"
-msgstr "Aucun plan candidat"
+msgstr "Aucun candidat"
 
 #: lib/ash_enterprise_web/a2ui/deliveries_ui.ex:1
 msgid "No deliveries"
@@ -3017,11 +3017,11 @@ msgstr "Aucun ensemble enregistré de ce type"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "No shadow runs"
-msgstr ""
+msgstr "Aucun run d'ombre"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "No slots"
-msgstr ""
+msgstr "Aucun slot"
 
 #: lib/ash_enterprise_web/a2ui/judgments/calibration_ui.ex:1
 msgctxt "one_of:result"
@@ -3499,7 +3499,7 @@ msgstr "Une partie de cette mission vous est masquée"
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgctxt "one_of:gate"
 msgid "Pass"
-msgstr ""
+msgstr "Réussite"
 
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
 msgid "Paused"
@@ -3679,15 +3679,15 @@ msgid "Projected user"
 msgstr "Utilisateur projeté"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:kind"
 msgid "Projection"
-msgstr "Projeter"
+msgstr "Projection"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Promote"
-msgstr "Promouvoir l’acheminement"
+msgstr "Promouvoir"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Promote routing"
@@ -3695,7 +3695,7 @@ msgstr "Promouvoir l’acheminement"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Promotions"
-msgstr ""
+msgstr "Promotions"
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/mdm_match_rule_proposal_ui.ex:1
@@ -3795,7 +3795,7 @@ msgstr "Graphique d'impulsion"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Purge now"
-msgstr ""
+msgstr "Purger maintenant"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1
@@ -3859,9 +3859,9 @@ msgid "Read with"
 msgstr "Lire avec"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Reading"
-msgstr "Lire"
+msgstr "Lecture"
 
 #: lib/ash_enterprise_web/a2ui/lineage_ui.ex:1
 msgid "Reads"
@@ -4057,10 +4057,10 @@ msgid "Release review"
 msgstr "Revue de version"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:status"
 msgid "Released"
-msgstr "Libérer"
+msgstr "Libéré"
 
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Reopen"
@@ -4071,10 +4071,10 @@ msgid "Replay"
 msgstr "Rejouer"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:mode"
 msgid "Replay"
-msgstr "Rejouer"
+msgstr "Rejeu"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
@@ -4125,7 +4125,7 @@ msgstr "Résidence"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Residual route"
-msgstr ""
+msgstr "Route résiduelle"
 
 # review: machine claude-opus-5-5 2026-12-12
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
@@ -4185,7 +4185,7 @@ msgid "Retire"
 msgstr "Retirer"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Retired"
 msgstr "Retiré"
 
@@ -4300,7 +4300,7 @@ msgstr "Rôles"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Rollback"
-msgstr ""
+msgstr "Retour arrière"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Routing"
@@ -4312,10 +4312,10 @@ msgstr "Ligne"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:kind"
 msgid "Rule"
-msgstr "Règles"
+msgstr "Règle"
 
 # review: machine openrouter:anthropic/claude-haiku-4.5 2026-12-16
 #: lib/ash_enterprise_web/a2ui/mdm_active_rules_ui.ex:1
@@ -4609,10 +4609,10 @@ msgid "Select scope"
 msgstr "Sélectionner une portée"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "select_context"
 msgid "Select slot"
-msgstr "Sélectionner une portée"
+msgstr "Choisir un slot"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/task_board_ui.ex:1
@@ -4643,7 +4643,7 @@ msgstr "Envoyé"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Sequence"
-msgstr ""
+msgstr "Séquence"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Set approval posture"
@@ -4669,7 +4669,7 @@ msgid "Severity"
 msgstr "Gravité"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Shadow"
 msgstr "Ombre"
 
@@ -4679,13 +4679,13 @@ msgid "Shadow"
 msgstr "Ombre"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgctxt "one_of:status"
 msgid "Shadow"
 msgstr "Ombre"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Shadow runs"
 msgstr "Ombre"
 
@@ -4773,20 +4773,20 @@ msgstr "Slack"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Slot"
-msgstr ""
+msgstr "Slot"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-#, fuzzy
+
 msgid "Slot detail"
-msgstr "Détail du compte"
+msgstr "Détail du slot"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Slot id"
-msgstr ""
+msgstr "Id du slot"
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Slots"
-msgstr ""
+msgstr "Slot"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1

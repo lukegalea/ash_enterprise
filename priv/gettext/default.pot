@@ -2482,12 +2482,12 @@ msgstr ""
 msgid "Enter on a licence number, a person's email or a run id opens that record, here and in ctrl k."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/layers.ex:94
+#: lib/ash_enterprise/surfaces/layers.ex:95
 #, elixir-autogen, elixir-format
 msgid "Agents and models"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/layers.ex:110
+#: lib/ash_enterprise/surfaces/layers.ex:111
 #, elixir-autogen, elixir-format
 msgid "Documents and definitions"
 msgstr ""
@@ -2497,7 +2497,7 @@ msgstr ""
 msgid "Evidence and judgments"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/layers.ex:125
+#: lib/ash_enterprise/surfaces/layers.ex:126
 #, elixir-autogen, elixir-format
 msgid "Platform"
 msgstr ""
@@ -2512,7 +2512,7 @@ msgstr ""
 msgid "Rules and decisions"
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/layers.ex:96
+#: lib/ash_enterprise/surfaces/layers.ex:97
 #, elixir-autogen, elixir-format
 msgid "The models agents run on, how agent versions did, and their releases."
 msgstr ""
@@ -2527,7 +2527,7 @@ msgstr ""
 msgid "What is under way: tasks, process runs, what starts them, and the requests they make."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/layers.ex:112
+#: lib/ash_enterprise/surfaces/layers.ex:113
 #, elixir-autogen, elixir-format
 msgid "What is written and shown here: document wording, artifacts and their versions, and the types themselves."
 msgstr ""
@@ -2542,7 +2542,7 @@ msgstr ""
 msgid "What was observed about a record, how sure that is, and what a person said of it."
 msgstr ""
 
-#: lib/ash_enterprise/surfaces/layers.ex:127
+#: lib/ash_enterprise/surfaces/layers.ex:128
 #, elixir-autogen, elixir-format
 msgid "Who may do what, and the record of what was done: people, teams, roles, the audit trail, erasure."
 msgstr ""
