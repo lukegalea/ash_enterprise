@@ -75,8 +75,8 @@ defmodule AshEnterprise.Assistant.Ask do
   alias AshEnterprise.Assistant.{Agent, History, Prompt, Requests, Turn, ZoneGate}
   alias AshEnterprise.Canonical.{CalendarEvent, Conversation}
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.{AgentRuntime, AgentVersion}
   alias AshEnterprise.Execution.Actions.EnableFromCode
+  alias AshEnterprise.Execution.{AgentRuntime, AgentVersion}
   alias AshEnterprise.Platform.SystemActor
 
   @caller "assistant"
