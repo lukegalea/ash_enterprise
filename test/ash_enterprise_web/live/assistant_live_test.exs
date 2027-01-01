@@ -224,6 +224,29 @@ defmodule AshEnterpriseWeb.AssistantLiveTest do
     refute_received {:model_request, _, _, _}
   end
 
+  test "a version this build no longer matches says so and links the new version's approval",
+       %{conn: conn, ctx: ctx} do
+    {:ok, version} =
+      Execution.latest_published_agent_version(AshEnterprise.Assistant.Agent.key(),
+        authorize?: false,
+        tenant: ctx.tenant
+      )
+
+    F.drifted!(version)
+
+    assert {:requested, "requested"} =
+             Execution.AgentDriftCheck.check(AshEnterprise.Assistant.Agent, ctx.tenant)
+
+    ScriptedModel.script!([{:text, "SYNTHETIC: must never be produced"}])
+
+    {:ok, view, _html} = live(conn, "/app/agent")
+    view |> form("#ask-form", ask: %{question: "SYNTHETIC: still there?"}) |> render_submit()
+
+    assert eventually(fn -> render(view) =~ "waiting for an administrator to approve" end)
+    assert has_element?(view, "#turns a[id^=approval-link-][href*='/app/r/approvals/']")
+    refute_received {:model_request, _, _, _}
+  end
+
   test "with no in-zone model the page says so and asks nothing", %{conn: conn} do
     Application.put_env(:ash_enterprise, :ai, [])
 

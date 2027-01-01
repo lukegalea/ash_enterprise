@@ -78,7 +78,7 @@ defmodule AshEnterprise.Application do
       ] ++
         orphans_sweep() ++
         planning_orphans_sweep() ++
-        trigger_index() ++ legacy_listener() ++ privilege_sync()
+        trigger_index() ++ legacy_listener() ++ privilege_sync() ++ agent_drift_check()
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options
@@ -148,6 +148,18 @@ defmodule AshEnterprise.Application do
   defp privilege_sync do
     if Application.get_env(:ash_enterprise, :privilege_sync?, true) do
       [AshEnterprise.Platform.PrivilegeSync]
+    else
+      []
+    end
+  end
+
+  # Asks for a new version of each code-declared agent whose published version this
+  # build's tools no longer match, once per boot, off the boot path. See
+  # AshEnterprise.Execution.AgentDriftCheck. Off in :test for the same reason as the
+  # privilege sync.
+  defp agent_drift_check do
+    if Application.get_env(:ash_enterprise, :agent_drift_check?, true) do
+      [AshEnterprise.Execution.AgentDriftCheck]
     else
       []
     end

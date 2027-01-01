@@ -44,6 +44,14 @@ defmodule AshEnterprise.Assistant.Ask do
   with the reason, and a refused model call is recorded. The tools check it again on
   every read. There is no hosted fallback.
 
+  ## A version this build no longer matches
+
+  A tenant's published version pins the definitions of the tools it was approved with.
+  When a deploy changes one, no run starts on it (`AshAgent.AgentVersion.DefinitionDrift`)
+  and the answer fails with `:needs_republish`. The boot check
+  (`AshEnterprise.Execution.AgentDriftCheck`) asks for a new version to be published, and
+  `republish_url/1` is where that request waits for an administrator.
+
   ## Stopping
 
   Stop is the person cancelling their own answer: the run is read as them, then
@@ -60,13 +68,15 @@ defmodule AshEnterprise.Assistant.Ask do
   require Ash.Query
   require Logger
 
+  alias AshAgent.AgentVersion.DefinitionDrift
   alias AshAi.Transcript
   alias AshEnterprise.AI.Models
   alias AshEnterprise.AI.SecretShape
   alias AshEnterprise.Assistant.{Agent, History, Prompt, Requests, Turn, ZoneGate}
   alias AshEnterprise.Canonical.{CalendarEvent, Conversation}
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.AgentRuntime
+  alias AshEnterprise.Execution.Actions.EnableFromCode
+  alias AshEnterprise.Execution.{AgentRuntime, AgentVersion}
   alias AshEnterprise.Platform.SystemActor
 
   @caller "assistant"
@@ -80,6 +90,7 @@ defmodule AshEnterprise.Assistant.Ask do
           | :outside_zone
           | :zone_mismatch
           | :not_published
+          | :needs_republish
           | :not_permitted
           | :step_cap
           | :budget
@@ -225,14 +236,33 @@ defmodule AshEnterprise.Assistant.Ask do
   end
 
   # No published version in the tenant is the agent argument's error; no start grant
-  # (or no person to run as) is forbidden.
+  # (or no person to run as) is forbidden. A published version whose pinned tools this
+  # build changed (`AshAgent.AgentVersion.DefinitionDrift`) waits for a new version to
+  # be approved.
   defp start_refusal(%Ash.Error.Forbidden{}), do: :not_permitted
 
   defp start_refusal(%Ash.Error.Invalid{errors: errors}) do
-    if Enum.any?(errors, &match?(%{field: :agent}, &1)), do: :not_published, else: :internal
+    cond do
+      Enum.any?(errors, &match?(%DefinitionDrift{}, &1)) -> :needs_republish
+      Enum.any?(errors, &match?(%{field: :agent}, &1)) -> :not_published
+      true -> :internal
+    end
   end
 
   defp start_refusal(_error), do: :internal
+
+  @doc """
+  Where the new assistant version waits for approval in the caller's tenant, after an
+  answer was refused with `:needs_republish`: the approval page's URL, or nil when no
+  request to publish one waits (`AshEnterprise.Execution.Actions.EnableFromCode.waiting_for_key/3`).
+  """
+  @spec republish_url(keyword()) :: String.t() | nil
+  def republish_url(opts) do
+    case EnableFromCode.waiting_for_key(AgentVersion, Agent.key(), opts[:tenant]) do
+      %{approval_url: url} -> url
+      nil -> nil
+    end
+  end
 
   # The thread before this question, as text turns.
   defp prior(thread, question, opts) do

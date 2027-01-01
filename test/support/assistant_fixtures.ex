@@ -8,6 +8,8 @@ defmodule AshEnterprise.Test.AssistantFixtures do
   `example.test`.
   """
 
+  require Ecto.Query
+
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Assistant.{Ask, Thread}
   alias AshEnterprise.Canonical.Projections.ZoneAdmission
@@ -189,6 +191,37 @@ defmodule AshEnterprise.Test.AssistantFixtures do
 
     for member <- members || [ctx],
         do: AshEnterprise.Test.Execution.Authority.start_grant!(ctx, member, "assistant")
+
+    version
+  end
+
+  @doc """
+  Makes `version`, a published version, one this build no longer matches, as a deploy
+  that changed one of its tools does: its first pinned tool's digest, and with it its
+  content hash, are no longer the code's. Written past the actions, since a published
+  version is never revised. Returns `version`.
+  """
+  def drifted!(version) do
+    [first | rest] =
+      Enum.map(version.toolset, fn entry ->
+        Map.new(entry, fn {key, value} -> {to_string(key), value} end)
+      end)
+
+    toolset = [Map.put(first, "target_digest", "SYNTHETIC-stale-digest") | rest]
+
+    {1, _} =
+      AshEnterprise.Repo.update_all(
+        Ecto.Query.from(v in "exec_agent_versions",
+          where: v.id == type(^version.id, Ecto.UUID),
+          update: [
+            set: [
+              toolset: type(^toolset, {:array, :map}),
+              content_hash: "SYNTHETIC-stale-content"
+            ]
+          ]
+        ),
+        []
+      )
 
     version
   end
