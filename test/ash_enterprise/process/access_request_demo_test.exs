@@ -20,6 +20,7 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
 
   use AshEnterprise.DataCase, async: false
 
+  import ExUnit.CaptureLog, only: [capture_log: 1]
   import Swoosh.TestAssertions
 
   require Ash.Query
@@ -39,7 +40,16 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
   alias AshEnterprise.Bpmn.Changes.RecordUnassignableFinding
   alias AshEnterprise.Decisions
   alias AshEnterprise.Platform.{Seeder, SystemActor}
-  alias AshEnterprise.Process.{Binding, EventStarts, Resolver, TaskNotice, Version}
+
+  alias AshEnterprise.Process.{
+    Binding,
+    EventStartCheck,
+    EventStarts,
+    Resolver,
+    TaskNotice,
+    Version
+  }
+
   alias AshEnterprise.Security.{AccessRequest, Role, UserRole}
   alias AshEnterprise.Test.AssistantFixtures
   alias AshEnterprise.Test.Process.FlakyMailer
@@ -232,6 +242,27 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       submit!(%{}, ctx)
       sweep!(ctx.tenant)
       assert started.() == MapSet.new([own.id, newer.id])
+    end
+
+    # A deploy that skipped the step: the start is recorded like any other, so the boot check
+    # is all that says the organization's own process no longer runs.
+    test "without the step an event starts the platform's process, and the boot check says so",
+         ctx do
+      key = "access_request.grant"
+      own = fork_and_publish!(key, actor: SystemActor.process(), tenant: ctx.tenant)
+
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+
+      assert [%{status: :started, reason: nil}] = dispatches(ctx.tenant)
+      assert [instance] = instances(ctx.tenant)
+      assert instance.definition_id != own.id
+
+      log = capture_log(fn -> EventStartCheck.run() end)
+      assert log =~ "organization #{ctx.tenant}: #{key}"
+
+      use_version!(own, ctx)
+      refute capture_log(fn -> EventStartCheck.run() end) =~ ctx.tenant
     end
 
     # The engine's semantics, visible through the app's wiring: a plain guard

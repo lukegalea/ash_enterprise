@@ -138,6 +138,15 @@ defmodule AshEnterprise.Process.EventStarts do
   @spec unexplained([row()]) :: [row()]
   def unexplained(rows), do: Enum.reject(rows, &(&1.class == :chosen))
 
+  @doc """
+  The rows where the organization published the process itself, has no Binding, and its events
+  would start another definition: once the engine asks the loader, the platform's. What
+  `AshEnterprise.Process.EventStartCheck` logs at every boot after the upgrade.
+  """
+  @spec replaced([row()]) :: [row()]
+  def replaced(rows),
+    do: Enum.filter(rows, &(&1.class in [:bind, :platform_differs] and differs?(&1)))
+
   defp differs?(row), do: row.class == :undetermined or id(row.runs) != id(row.would_run)
 
   @doc """

@@ -78,7 +78,8 @@ defmodule AshEnterprise.Application do
       ] ++
         orphans_sweep() ++
         planning_orphans_sweep() ++
-        trigger_index() ++ legacy_listener() ++ privilege_sync() ++ agent_drift_check()
+        trigger_index() ++
+        legacy_listener() ++ privilege_sync() ++ agent_drift_check() ++ event_start_check()
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options
@@ -160,6 +161,17 @@ defmodule AshEnterprise.Application do
   defp agent_drift_check do
     if Application.get_env(:ash_enterprise, :agent_drift_check?, true) do
       [AshEnterprise.Execution.AgentDriftCheck]
+    else
+      []
+    end
+  end
+
+  # Logs the organizations whose events start the platform's process with nobody having
+  # chosen it, once per boot, off the boot path. See AshEnterprise.Process.EventStartCheck.
+  # Off in :test for the same reason as the privilege sync.
+  defp event_start_check do
+    if Application.get_env(:ash_enterprise, :event_start_check?, true) do
+      [AshEnterprise.Process.EventStartCheck]
     else
       []
     end
