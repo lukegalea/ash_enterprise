@@ -150,8 +150,11 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
       |> Ash.read!(tenant: tenant, authorize?: false)
       |> MapSet.new(&{&1.source_record_id, &1.mapped})
 
+    # Rule by rule, as the golden side is mapped: an observation with no address (a
+    # name-only contact another source sighted) still stages its name. With every rule
+    # succeeding this is the evaluator's own result, so nothing staged before restages.
     for record <- records,
-        {:ok, mapped} = AshMdm.Mapping.Evaluator.run(mapping.field_rules, record.raw_payload),
+        mapped = map_each(record.raw_payload, mapping.field_rules),
         not MapSet.member?(staged, {record.id, mapped}),
         do: {record, mapped}
   end
@@ -459,8 +462,8 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
     {candidate, band_of(banded)}
   end
 
-  # Each rule on its own, so a golden with no address still yields its
-  # name (the evaluator stops at the first failing rule).
+  # Each rule on its own, so a row with no address still yields its name (the
+  # evaluator stops at the first failing rule).
   defp map_each(payload, rules) do
     Enum.reduce(rules, %{}, fn rule, acc ->
       case AshMdm.Mapping.Evaluator.run([rule], payload) do
@@ -472,16 +475,19 @@ defmodule AshEnterprise.Mdm.People.Pipeline do
 
   @doc """
   The shared-context pair feature: the two people are in one event or
-  conversation, or share someone they meet or write with. A person shares
-  context with themselves.
+  conversation, or share someone they meet or write with, or one of them is on
+  a list their owner keeps (a `:circle` sighting, `AshEnterprise.Mdm.People.SightingSource`;
+  pairs are only ever the same owner's). A person shares context with themselves.
   """
   def shared_context?(id, id, _evidence), do: true
 
-  def shared_context?(a, b, %{contexts: contexts, members: members}) do
+  def shared_context?(a, b, %{contexts: contexts, members: members} = evidence) do
     a_contexts = Map.get(contexts, a, MapSet.new())
     b_contexts = Map.get(contexts, b, MapSet.new())
+    circle = Map.get(evidence, :circle, MapSet.new())
 
-    not MapSet.disjoint?(a_contexts, b_contexts) or
+    MapSet.member?(circle, a) or MapSet.member?(circle, b) or
+      not MapSet.disjoint?(a_contexts, b_contexts) or
       not MapSet.disjoint?(
         neighbours(a_contexts, members, [a, b]),
         neighbours(b_contexts, members, [a, b])

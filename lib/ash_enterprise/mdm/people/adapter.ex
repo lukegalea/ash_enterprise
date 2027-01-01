@@ -43,6 +43,7 @@ defmodule AshEnterprise.Mdm.People.Adapter do
   }
 
   alias AshEnterprise.Mdm.People
+  alias AshEnterprise.Mdm.People.SightingSource
 
   @impl true
   def cursor_field(_stream), do: "fetched_at"
@@ -54,10 +55,15 @@ defmodule AshEnterprise.Mdm.People.Adapter do
   @impl true
   def api_calls_per_batch, do: 1
 
-  @typedoc "Which events and conversations each person is in, by context key."
+  @typedoc """
+  Which events and conversations each person is in, by context key, and which people
+  their owner keeps on a list of their own (`circle`, from a
+  `AshEnterprise.Mdm.People.SightingSource`).
+  """
   @type evidence :: %{
           contexts: %{Ash.UUID.t() => MapSet.t()},
-          members: %{term() => MapSet.t()}
+          members: %{term() => MapSet.t()},
+          circle: MapSet.t()
         }
 
   @doc """
@@ -66,9 +72,13 @@ defmodule AshEnterprise.Mdm.People.Adapter do
   """
   @spec observe(term()) :: {[map()], evidence()}
   def observe(tenant) do
+    # Another source's sightings bring their people in even without an address.
+    sourced = SightingSource.sightings(tenant)
+    sourced_ids = sourced |> Enum.map(& &1.person_id) |> Enum.uniq()
+
     people =
       Person
-      |> Ash.Query.filter(merged == false and not is_nil(email_bidx))
+      |> Ash.Query.filter(merged == false and (not is_nil(email_bidx) or id in ^sourced_ids))
       |> Ash.Query.select([:id, :name])
       |> Ash.read!(tenant: tenant, authorize?: false)
 
@@ -76,6 +86,7 @@ defmodule AshEnterprise.Mdm.People.Adapter do
 
     sightings = event_sightings(tenant, ids) ++ conversation_sightings(tenant, ids)
     accounts = accounts(sightings)
+    sightings = sightings ++ sourced
 
     by_person = Enum.group_by(sightings, & &1.person_id)
 
@@ -84,7 +95,7 @@ defmodule AshEnterprise.Mdm.People.Adapter do
       |> Enum.flat_map(fn person ->
         by_person
         |> Map.get(person.id, [])
-        |> Enum.map(&{&1.system, accounts[&1.scope_id]})
+        |> Enum.map(&{&1.system, account_of(&1, accounts)})
         |> Enum.uniq()
         |> Enum.map(fn {system, account_id} ->
           %{
@@ -232,8 +243,17 @@ defmodule AshEnterprise.Mdm.People.Adapter do
     end
   end
 
+  # A source's sighting names its account; a projected one names its scope.
+  defp account_of(%{account_id: account_id}, _accounts), do: account_id
+  defp account_of(%{scope_id: scope_id}, accounts), do: accounts[scope_id]
+
+  # A circle sighting is evidence about the person, not a context others are in with
+  # them: it stays out of `contexts` and `members`, so it makes nobody a neighbour.
   defp evidence(sightings) do
+    {circle, sightings} = Enum.split_with(sightings, &(&1.context == :circle))
+
     %{
+      circle: MapSet.new(circle, & &1.person_id),
       contexts:
         sightings
         |> Enum.group_by(& &1.person_id, & &1.context)
