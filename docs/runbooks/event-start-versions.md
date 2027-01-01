@@ -44,6 +44,12 @@ ones, would start another version if a person acts on them after the upgrade.
 
 5. **Start** the new build, after its migrations: [deploy-and-rollback.md](deploy-and-rollback.md).
 
+## Afterwards
+
+Publishing and putting in use are two acts. An organization that holds a version, by this step or by choice, keeps it
+when somebody publishes a later one: events start the later one only once a person presses "Use this version" on
+`/app/versions`. The process catalogue marks each such row. Tell the people who publish recipes before the deploy.
+
 ## When something is wrong
 
 - `apply` refused: nothing was written. Settle the rows and run it again, or start the old build.

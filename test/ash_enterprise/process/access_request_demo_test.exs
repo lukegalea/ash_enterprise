@@ -220,6 +220,7 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       own = fork_and_publish!(key, opts)
       {:ok, written} = EventStarts.apply()
       assert [%{key: ^key}] = Enum.filter(written, &(&1.tenant == ctx.tenant))
+      assert Enum.join(EventStarts.apply_lines({:ok, written})) =~ "on /app/versions"
       newer = fork_and_publish!(key, opts)
       assert newer.version == own.version + 1
 

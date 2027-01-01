@@ -1210,7 +1210,7 @@ msgstr ""
 msgid "Run status"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:348
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:361
 #: lib/ash_enterprise_web/live/explorer_live.ex:940
 #, elixir-autogen, elixir-format
 msgid "Running"
@@ -1546,12 +1546,12 @@ msgstr ""
 msgid "Every decision"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:436
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:447
 #, elixir-autogen, elixir-format
 msgid "Try it"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:313
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:326
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr ""
@@ -1561,7 +1561,7 @@ msgstr ""
 msgid "Disabled %{key} v%{version}."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:324
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:337
 #, elixir-autogen, elixir-format
 msgid "Enable"
 msgstr ""
@@ -1571,12 +1571,12 @@ msgstr ""
 msgid "Enabled %{key} v%{version}."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:291
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Publish"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:302
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "Publish with my authority"
 msgstr ""
@@ -1591,7 +1591,7 @@ msgstr ""
 msgid "Published %{key} v%{version}: its steps run within your own authority."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:335
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:348
 #, elixir-autogen, elixir-format
 msgid "Retire"
 msgstr ""
@@ -3376,7 +3376,7 @@ msgstr ""
 msgid "Waived by %{who}: %{reason}"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:419
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:430
 #, elixir-autogen, elixir-format
 msgid "Customize"
 msgstr ""
@@ -3386,63 +3386,63 @@ msgstr ""
 msgid "Draft created from the baseline."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:409
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:420
 #, elixir-autogen, elixir-format
 msgid "In flight"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:347
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:360
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:427
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:438
 #, elixir-autogen, elixir-format
 msgid "Open designer"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:444
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:455
 #, elixir-autogen, elixir-format
 msgid "Open editor"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:349
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:362
 #, elixir-autogen, elixir-format
 msgid "Source"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:464
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:472
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:475
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:483
 #, elixir-autogen, elixir-format
 msgid "View"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:372
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:383
 #, elixir-autogen, elixir-format
 msgid "customized"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:553
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:564
 #, elixir-autogen, elixir-format
 msgid "draft"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:384
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:395
 #, elixir-autogen, elixir-format
 msgid "forked from platform v%{from} · platform is now v%{now}"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:373
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "platform baseline"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:554
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:565
 #, elixir-autogen, elixir-format
 msgid "published"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:555
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:566
 #, elixir-autogen, elixir-format
 msgid "retired"
 msgstr ""
@@ -3576,7 +3576,7 @@ msgstr ""
 msgid "Version %{version} is not published, so it cannot be used."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:453
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:464
 #, elixir-autogen, elixir-format
 msgid "Versions"
 msgstr ""
@@ -3592,12 +3592,17 @@ msgstr ""
 msgid "Which version of each process and decision new cases use, and choosing another."
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:361
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:374
 #, elixir-autogen, elixir-format
 msgid "nothing in use"
 msgstr ""
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:364
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:230
 #, elixir-autogen, elixir-format
-msgid "v%{version} is newer and not in use"
+msgid "the platform's v%{version} was published since and is not in use"
+msgstr ""
+
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:224
+#, elixir-autogen, elixir-format
+msgid "your v%{version} was published since and is not in use"
 msgstr ""

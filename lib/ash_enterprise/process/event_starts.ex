@@ -508,7 +508,14 @@ defmodule AshEnterprise.Process.EventStarts do
   @doc "How `apply/1` ended, as lines. What it wrote is `written_lines/1`."
   @spec apply_lines(tuple()) :: [String.t()]
   def apply_lines({:ok, []}), do: ["Nothing to write."]
-  def apply_lines({:ok, written}), do: ["#{length(written)} written."]
+
+  def apply_lines({:ok, written}) do
+    [
+      "#{length(written)} written. From here on these keep the version written: one published " <>
+        "later starts nothing until a person puts it in use on /app/versions."
+    ]
+  end
+
   def apply_lines({:refused, rows}), do: ["Refused. Nothing was written." | lines(rows)]
 
   def apply_lines({:stopped, written, tenant, reason}) do
