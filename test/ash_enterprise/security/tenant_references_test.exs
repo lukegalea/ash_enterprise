@@ -480,6 +480,7 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
       {AshEnterprise.Mdm.Mapping, [:from_mapping_id]},
       {AshEnterprise.Mdm.MatchRuleSet, [:from_rule_set_id]},
       {AshEnterprise.Planning.Run, [:binding_id]},
+      {AshEnterprise.Process.Binding, [:definition_id]},
       {AshEnterprise.Quality.Suite, [:result_id]},
       {AshEnterprise.Promotion.Slot, [:candidate_id]},
       {AshEnterprise.Quality.SuiteRun, [:agent_version_id, :release_manifest_id]},

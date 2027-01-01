@@ -2154,6 +2154,10 @@ msgstr ""
 msgid "History"
 msgstr ""
 
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "Hold running"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Holds"
 msgstr ""

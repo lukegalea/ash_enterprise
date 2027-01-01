@@ -1,0 +1,519 @@
+defmodule AshEnterprise.Process.EventStartsTest do
+  @moduledoc """
+  The one-time step that holds every tenant at the process versions its events start
+  (`AshEnterprise.Process.EventStarts`), before the engine asks the definition loader. What
+  matters most is what it must not do: write over an open question, replace a choice, or
+  delete a row somebody has touched. SYNTHETIC data only.
+  """
+
+  # One test makes a table refuse a write, which locks it.
+  use AshEnterprise.DataCase, async: false
+
+  import ExUnit.CaptureIO
+
+  require Ash.Query
+
+  alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Bpmn.{Definition, Subscription}
+  alias AshEnterprise.Decisions.Definition, as: Decision
+  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Process.{Binding, EventStarts, Resolver}
+  alias AshEnterprise.{Release, Repo}
+  alias AshEnterprise.Test.DailyFixtures
+
+  setup do
+    platform = Seeder.seed_platform_organization()
+    Resolver.forget_platform_tenant()
+    on_exit(&Resolver.forget_platform_tenant/0)
+    %{platform: platform.id, tenant: organization!()}
+  end
+
+  describe "the classes" do
+    test "own copy and no platform copy: bound to exactly that version", %{tenant: tenant} do
+      _v1 = publish!("only.ours", tenant)
+      v2 = publish!("only.ours", tenant)
+      subscribe!(tenant, "only.ours")
+
+      assert [%{class: :bind, key: "only.ours"}] = EventStarts.report()
+      assert bindings(tenant) == [], "a report writes nothing"
+
+      assert {:ok, [written]} = EventStarts.apply()
+      assert %{tenant: ^tenant, key: "only.ours", version: 2} = written
+
+      assert [binding] = bindings(tenant)
+      assert binding.id == written.id
+      assert %{kind: :process, source: :tenant, bound_version: 2} = binding
+      assert binding.target_id == v2.id
+      assert EventStarts.differences() == []
+    end
+
+    test "a platform copy with the same content: bound to the tenant's own, though the versions differ",
+         %{platform: platform, tenant: tenant} do
+      publish!("same.content", platform, "Old")
+      baseline = publish!("same.content", platform)
+      own = publish!("same.content", tenant)
+      assert baseline.version != own.version
+      subscribe!(tenant, "same.content")
+
+      assert [%{class: :bind}] = EventStarts.report()
+      assert [%{key: "same.content"}] = EventStarts.differences()
+
+      assert {:ok, [_written]} = EventStarts.apply()
+      assert [%{source: :tenant, target_id: target}] = bindings(tenant)
+      assert target == own.id
+      assert EventStarts.differences() == []
+    end
+
+    test "a platform copy with other content refuses the whole apply, before any write",
+         %{platform: platform, tenant: tenant} do
+      publish!("diverged", platform, "Theirs")
+      publish!("diverged", tenant, "Ours")
+      subscribe!(tenant, "diverged")
+      ready = organization!()
+      publish!("ready", ready)
+      subscribe!(ready, "ready")
+
+      assert {:refused, [%{class: :platform_differs, tenant: ^tenant}]} = EventStarts.apply()
+      assert bindings(tenant) == []
+      assert bindings(ready) == [], "one open question stops every tenant's write"
+    end
+
+    test "no own copy refuses, with a platform copy and without one",
+         %{platform: platform, tenant: tenant} do
+      publish!("baseline.only", platform)
+      for key <- ["baseline.only", "nowhere"], do: subscribe!(tenant, key)
+
+      assert {:refused, [with_baseline, without]} = EventStarts.apply()
+      assert %{class: :no_own_copy, key: "baseline.only", would_run: %{}} = with_baseline
+      assert %{class: :no_own_copy, key: "nowhere", would_run: nil} = without
+      assert bindings(tenant) == []
+      # Nothing would start either way under the second, so only the first is a change.
+      assert [%{key: "baseline.only"}] = EventStarts.differences()
+    end
+
+    test "a Binding that differs is reported and never overwritten",
+         %{platform: platform, tenant: tenant} do
+      held = publish!("held", platform)
+      publish!("held", tenant)
+      subscribe!(tenant, "held")
+      binding = bind!("held", :platform, held, tenant)
+
+      assert [%{class: :binding_differs}] = EventStarts.report()
+      assert {:ok, []} = EventStarts.apply()
+
+      assert [kept] = bindings(tenant)
+      assert {kept.id, kept.target_id} == {binding.id, held.id}
+      assert [%{class: :binding_differs}] = EventStarts.differences()
+    end
+
+    test "a Binding to the version events run, and the platform's own recipes, need nothing",
+         %{platform: platform, tenant: tenant} do
+      bind!("settled", :tenant, publish!("settled", tenant), tenant)
+      subscribe!(tenant, "settled")
+      publish!("baseline", platform)
+      subscribe!(platform, "baseline")
+
+      assert [%{class: :same}, %{class: :same}] = EventStarts.report()
+      assert {:ok, []} = EventStarts.apply()
+      assert bindings(platform) == [], "a Binding would stop the baseline moving on"
+      assert EventStarts.differences() == []
+    end
+
+    test "a key no event starts, or only a disabled subscription does, is left alone",
+         %{platform: platform, tenant: tenant} do
+      for key <- ["by.key", "disabled"] do
+        publish!(key, platform, "Theirs")
+        publish!(key, tenant, "Ours")
+      end
+
+      tenant |> subscribe!("disabled") |> Subscription.disable!(opts(tenant))
+
+      assert EventStarts.report() == []
+      assert {:ok, []} = EventStarts.apply()
+      assert bindings(tenant) == []
+    end
+  end
+
+  describe "a decision route" do
+    test "every process its table names is looked at, and the subscription's own", %{
+      tenant: tenant
+    } do
+      for key <- ["route.a", "route.b", "route.fallback"], do: publish!(key, tenant)
+      route!(tenant, [~s("route.a"), ~s("route.b"), "null"], process_key: "route.fallback")
+
+      assert {:ok, written} = EventStarts.apply()
+      assert Enum.map(written, & &1.key) == ["route.a", "route.b", "route.fallback"]
+    end
+
+    test "one whose processes cannot be read refuses, and is a difference to the check", %{
+      tenant: tenant
+    } do
+      publish!("route.a", tenant)
+      decision = route!(tenant, [~s("route.a"), "tier"])
+
+      assert {:refused, [%{class: :undetermined, decision: ^decision, key: nil} = row]} =
+               EventStarts.apply()
+
+      assert bindings(tenant) == []
+      assert [%{class: :undetermined}] = EventStarts.differences()
+      assert Enum.join(EventStarts.lines([row]), "\n") =~ "disable it, or publish its decision"
+    end
+  end
+
+  describe "apply" do
+    test "twice writes once", %{tenant: tenant} do
+      publish!("twice", tenant)
+      subscribe!(tenant, "twice")
+
+      assert {:ok, [_one]} = EventStarts.apply()
+      before = bindings(tenant)
+      assert {:ok, []} = EventStarts.apply()
+      assert bindings(tenant) == before
+    end
+
+    test "binds the version published after the report", %{tenant: tenant} do
+      publish!("moving", tenant)
+      subscribe!(tenant, "moving")
+      assert [%{runs: %{version: 1}}] = EventStarts.report()
+
+      v2 = publish!("moving", tenant, "Edited")
+
+      assert {:ok, [%{version: 2}]} = EventStarts.apply()
+      assert [%{target_id: target}] = bindings(tenant)
+      assert target == v2.id
+    end
+
+    test "a version published after it is what the check finds, and a second run leaves it", %{
+      tenant: tenant
+    } do
+      publish!("late", tenant)
+      subscribe!(tenant, "late")
+      assert {:ok, [_written]} = EventStarts.apply()
+
+      publish!("late", tenant, "Edited")
+
+      assert [%{class: :binding_differs, runs: %{version: 2}, would_run: %{version: 1}}] =
+               EventStarts.differences()
+
+      assert {:ok, []} = EventStarts.apply()
+      assert [%{bound_version: 1}] = bindings(tenant)
+    end
+
+    test "a tenant that fails gets nothing, and what the others got is still listed" do
+      [first, second] = Enum.sort([organization!(), organization!()])
+
+      for tenant <- [first, second], key <- ["fail.a", "fail.b"] do
+        publish!(key, tenant)
+        subscribe!(tenant, key)
+      end
+
+      Repo.query!("""
+      ALTER TABLE process_bindings ADD CONSTRAINT refuse_one
+      CHECK (organization_id <> '#{second}' OR key <> 'fail.b')
+      """)
+
+      assert {:stopped, written, ^second, _reason} = result = EventStarts.apply()
+      assert Enum.map(written, &{&1.tenant, &1.key}) == [{first, "fail.a"}, {first, "fail.b"}]
+      assert bindings(second) == [], "one transaction per tenant"
+
+      lines = Enum.join(EventStarts.apply_lines(result), "\n")
+      for %{id: id} <- written, do: assert(lines =~ "written #{id}")
+      assert lines =~ "Stopped at tenant=#{second}"
+    end
+
+    test "a tenant whose answer opens up meanwhile gets nothing", %{platform: platform} do
+      [first, second] = Enum.sort([organization!(), organization!()])
+
+      for tenant <- [first, second] do
+        publish!("opens", tenant, "Ours")
+        subscribe!(tenant, "opens")
+      end
+
+      # The platform publishes other content once the first tenant's row is written.
+      me = self()
+      handler = "event-starts-#{unique()}"
+
+      :telemetry.attach(
+        handler,
+        [:ash_enterprise, :repo, :query],
+        fn _event, _measures, %{query: query}, _config ->
+          if self() == me and query =~ ~s(INSERT INTO "process_bindings") do
+            :telemetry.detach(handler)
+            publish!("opens", platform, "Theirs")
+          end
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      assert {:stopped, [%{tenant: ^first}], ^second, {:undecided, [row]}} =
+               result = EventStarts.apply()
+
+      assert row.class == :platform_differs
+      assert bindings(second) == []
+      assert Enum.join(EventStarts.apply_lines(result), "\n") =~ "it has changed since"
+    end
+
+    test "each row is audited, as the migration system actor", %{tenant: tenant} do
+      publish!("audited", tenant)
+      subscribe!(tenant, "audited")
+      assert {:ok, [%{id: id}]} = EventStarts.apply()
+
+      assert [event] =
+               EventLog
+               |> Ash.Query.for_read(:read, %{}, opts(tenant))
+               |> Ash.Query.filter(resource == ^Binding and record_id == ^id)
+               |> Ash.read!()
+
+      assert event.action == :hold_running
+      assert event.metadata["system_actor"] == "migration"
+    end
+  end
+
+  describe "rollback" do
+    test "deletes what apply wrote", %{tenant: tenant} do
+      publish!("undo", tenant)
+      subscribe!(tenant, "undo")
+      assert {:ok, [%{id: id}]} = EventStarts.apply()
+
+      assert EventStarts.rollback([id]) == %{deleted: [id], kept: []}
+      assert bindings(tenant) == []
+    end
+
+    test "keeps a row somebody has changed, or chosen again, since", %{tenant: tenant} do
+      v1 = publish!("changed", tenant)
+      subscribe!(tenant, "changed")
+      chosen = publish!("chosen", tenant)
+      subscribe!(tenant, "chosen")
+      assert {:ok, written} = EventStarts.apply()
+      ids = Enum.map(written, & &1.id)
+
+      v2 = publish!("changed", tenant, "Edited")
+      bind!("changed", :tenant, v2, tenant)
+      bind!("chosen", :tenant, chosen, tenant)
+
+      assert %{deleted: [], kept: kept} = EventStarts.rollback(ids)
+      assert Enum.map(kept, &elem(&1, 0)) == ids
+      assert length(bindings(tenant)) == 2
+      assert v1.id not in Enum.map(bindings(tenant), & &1.target_id)
+    end
+
+    test "keeps a Binding this step did not write, and says so of an id that is none", %{
+      tenant: tenant
+    } do
+      theirs = bind!("theirs", :tenant, publish!("theirs", tenant), tenant)
+      missing = Ecto.UUID.generate()
+
+      assert %{deleted: [], kept: [{id, reason}, {^missing, no_such}]} =
+               EventStarts.rollback([theirs.id, missing])
+
+      assert id == theirs.id
+      assert reason =~ "not written by this step"
+      assert no_such =~ "no such Binding"
+      assert [_still_there] = bindings(tenant)
+    end
+  end
+
+  describe "hold_running" do
+    test "reaches the people bind reaches, and nobody else" do
+      admin = DailyFixtures.tenant!()
+      tenant = admin.tenant
+      builder = DailyFixtures.member!(admin, "Held builder", [])
+      DailyFixtures.make_builder!(builder.user, tenant)
+      reader = DailyFixtures.member!(admin, "Held reader", [{Binding, :read, :global}])
+      writer = DailyFixtures.member!(admin, "Held writer", [{Binding, :write, :global}])
+      creator = DailyFixtures.member!(admin, "Held creator", [{Binding, :create, :global}])
+
+      people = [
+        admin: admin.actor,
+        builder: DailyFixtures.actor(builder.user),
+        reader: reader.actor,
+        writer: writer.actor,
+        creator: creator.actor,
+        nobody: nil
+      ]
+
+      allowed = fn action ->
+        for {name, actor} <- people,
+            Ash.can?({Binding, action}, actor, tenant: tenant),
+            do: name
+      end
+
+      assert allowed.(:bind) == [:admin, :creator]
+      assert allowed.(:hold_running) == allowed.(:bind)
+    end
+
+    test "never replaces a Binding, and refuses a version that is not the one running",
+         %{platform: platform, tenant: tenant} do
+      v1 = publish!("guarded", tenant)
+      v2 = publish!("guarded", tenant)
+      elsewhere = publish!("guarded", organization!())
+      baseline = publish!("guarded", platform)
+
+      for %{id: id} <- [v1, elsewhere, baseline] do
+        assert {:error, error} = Binding.hold_running(id, opts(tenant))
+        assert Exception.message(error) =~ "not the latest published version"
+      end
+
+      assert {:ok, %{id: id}} = Binding.hold_running(v2.id, opts(tenant))
+      assert {:error, %Ash.Error.Invalid{}} = Binding.hold_running(v2.id, opts(tenant))
+      assert [%{id: ^id}] = bindings(tenant)
+    end
+  end
+
+  describe "the commands" do
+    test "report, apply, check and rollback through the release", %{tenant: tenant} do
+      publish!("release", tenant)
+      subscribe!(tenant, "release")
+
+      assert capture_io(fn -> Release.bind_event_starts() end) =~ "bind tenant=#{tenant}"
+      assert bindings(tenant) == []
+
+      applied = capture_io(fn -> Release.bind_event_starts(apply: true) end)
+      assert [%{id: id}] = bindings(tenant)
+      assert applied =~ "written #{id}"
+      assert capture_io(fn -> Release.check_event_starts() end) =~ "keeps its version"
+      assert capture_io(fn -> Release.rollback_event_starts([id]) end) =~ "deleted #{id}"
+    end
+
+    test "the task exits non-zero on a refusal, a difference and a kept row",
+         %{platform: platform, tenant: tenant} do
+      publish!("task", platform)
+      subscribe!(tenant, "task")
+
+      for argv <- [["--apply"], ["--check"], ["--rollback", Ecto.UUID.generate()]] do
+        capture_io(fn -> assert catch_exit(task(argv)) == {:shutdown, 1} end)
+      end
+
+      assert capture_io(fn -> task([]) end) =~ "no_own_copy"
+      assert_raise Mix.Error, fn -> task(["--apply", "--check"]) end
+      assert bindings(tenant) == []
+    end
+  end
+
+  defp task(argv), do: Mix.Tasks.AshEnterprise.Bpmn.EventStarts.run(argv)
+
+  defp opts(tenant), do: [actor: SystemActor.process(), tenant: tenant]
+  defp unique, do: System.unique_integer([:positive])
+
+  defp organization! do
+    Seeder.seed_tenant(
+      unique_name: "starts-#{unique()}",
+      email: "starts-#{unique()}@example.com"
+    ).organization.id
+  end
+
+  defp publish!(key, tenant, name \\ "Plain") do
+    %{key: key, name: key, xml: xml(name)}
+    |> Definition.create!(opts(tenant))
+    |> Definition.publish!(opts(tenant))
+  end
+
+  defp subscribe!(tenant, process_key, attrs \\ %{}) do
+    %{
+      key: "starts.#{unique()}",
+      match_resource: "AshEnterprise.Credentialing.Credential",
+      match_action: :record,
+      match_action_type: :create,
+      process_key: process_key
+    }
+    |> Map.merge(attrs)
+    |> Subscription.create!(opts(tenant))
+    |> Subscription.publish!(opts(tenant))
+  end
+
+  # A routing decision whose rules answer `entries` under `process_key`.
+  defp route!(tenant, entries, attrs \\ []) do
+    key = "starts.route.#{unique()}"
+
+    %{key: key, name: key, xml: routing(entries)}
+    |> Decision.create!(opts(tenant))
+    |> Decision.publish!(opts(tenant))
+
+    bind_decision!(key, tenant)
+
+    subscribe!(tenant, attrs[:process_key], %{route_kind: :decision, decision_key: key})
+    key
+  end
+
+  defp bind_decision!(key, tenant) do
+    [decision] = Decision.latest_published!(key, opts(tenant))
+
+    Binding.bind!(
+      %{kind: :decision, key: key, source: :tenant, target_id: decision.id, bound_version: 1},
+      opts(tenant)
+    )
+  end
+
+  defp bind!(key, source, target, tenant) do
+    Binding.bind!(
+      %{
+        kind: :process,
+        key: key,
+        source: source,
+        target_id: target.id,
+        bound_version: target.version
+      },
+      opts(tenant)
+    )
+  end
+
+  defp bindings(tenant) do
+    Binding
+    |> Ash.Query.for_read(:for_kind, %{kind: :process}, opts(tenant))
+    |> Ash.Query.sort(:key)
+    |> Ash.read!()
+  end
+
+  defp xml(name) do
+    """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                       xmlns:ash="https://github.com/lukegalea/ash_bpmn/ns">
+      <bpmn2:process id="P" name="#{name}" isExecutable="true">
+        <bpmn2:startEvent id="S"><bpmn2:outgoing>F</bpmn2:outgoing></bpmn2:startEvent>
+        <bpmn2:endEvent id="E"><bpmn2:incoming>F</bpmn2:incoming></bpmn2:endEvent>
+        <bpmn2:sequenceFlow id="F" sourceRef="S" targetRef="E"/>
+      </bpmn2:process>
+    </bpmn2:definitions>
+    """
+  end
+
+  defp routing(entries) do
+    rules =
+      entries
+      |> Enum.with_index(1)
+      |> Enum.map_join("\n", fn {entry, n} ->
+        """
+        <rule id="rule_#{n}">
+          <inputEntry id="in_#{n}"><text>"#{n}"</text></inputEntry>
+          <outputEntry id="process_#{n}"><text>#{entry}</text></outputEntry>
+          <outputEntry id="why_#{n}"><text>"rule #{n}"</text></outputEntry>
+        </rule>
+        """
+      end)
+
+    """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+                 id="routing" name="Routing" namespace="https://example.com/dmn/routing">
+      <inputData id="input_tier" name="tier">
+        <variable id="var_tier" name="tier" typeRef="string"/>
+      </inputData>
+      <decision id="route" name="Route">
+        <variable id="var_route" name="Route"/>
+        <informationRequirement id="req_tier"><requiredInput href="#input_tier"/></informationRequirement>
+        <decisionTable id="table" hitPolicy="FIRST">
+          <input id="clause_tier" label="Tier">
+            <inputExpression id="expr_tier" typeRef="string"><text>tier</text></inputExpression>
+          </input>
+          <output id="out_process" name="process_key" typeRef="string"/>
+          <output id="out_why" name="why" typeRef="string"/>
+          #{rules}
+        </decisionTable>
+      </decision>
+    </definitions>
+    """
+  end
+end
