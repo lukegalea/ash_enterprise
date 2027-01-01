@@ -306,6 +306,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Integration.Slack,
        AshEnterprise.Integration.Slack.Sync,
        AshEnterprise.Journeys.JourneyGuide,
+       AshEnterprise.Lineage.Focus,
        AshEnterprise.Lineage.Window,
        AshEnterprise.Mdm.Egress,
        AshEnterprise.Provenance.Explanation,

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:8f7f0b2dca1fa0ab6b60cbaff272be0f95527fd022cdf49c239d9e4adbcc437a",
-  "digest": "sha256:11d8b67cb77895bce0b98fbc5d790eee464058f098d6383e7b61e847ff113c55",
+  "manifest_digest": "sha256:f2ccbb4196263b51ef3ce08ec10a3e65f81e51c74dff75068d00d7529e855d28",
+  "digest": "sha256:4f0685c0480a1bd88fa7714532dd0061b9bf1eb4c0160d5677416fdce01a15a2",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -8963,6 +8963,23 @@
           "action_type": "create",
           "primary": true,
           "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Lineage.Focus",
+      "domain": "AshEnterprise.Lineage",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
         }
       ],
       "relationships": []

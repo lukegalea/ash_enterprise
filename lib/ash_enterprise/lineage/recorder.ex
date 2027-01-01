@@ -145,7 +145,8 @@ defmodule AshEnterprise.Lineage.Recorder do
       error: error_message(event),
       tenant: meta[:tenant],
       linked_account_id: meta[:linked_account_id],
-      execution_context: meta[:execution_context]
+      execution_context: meta[:execution_context],
+      trace_id: meta[:trace_id]
     }
   end
 
@@ -317,6 +318,7 @@ defmodule AshEnterprise.Lineage.Recorder do
       linked_account_id:
         old[:linked_account_id] || Enum.find_value(group, & &1.linked_account_id),
       execution_context: execution_context(group, old),
+      trace_id: first_trace(group, old),
       first_event_at: earliest([old[:first_event_at], hd(group).at]),
       last_event_at: latest([old[:last_event_at], List.last(group).at])
     }
@@ -332,6 +334,10 @@ defmodule AshEnterprise.Lineage.Recorder do
 
     Enum.find(contexts, &(&1 != :live)) || List.first(contexts)
   end
+
+  # The trace the operation began under: the one its earliest event carried,
+  # kept once stored, so a later event under another span does not move it.
+  defp first_trace(group, old), do: old[:trace_id] || Enum.find_value(group, & &1.trace_id)
 
   defp sorted(group), do: Enum.sort_by(group, & &1.at, DateTime)
 

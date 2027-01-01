@@ -36,6 +36,12 @@ defmodule AshEnterprise.Lineage.Transport do
   linked account) decides which tenant's run the event belongs to. It is
   never written into the event and never sent to the backend.
 
+  The trace the event was sent under is host metadata too: `send/2` adds the
+  current span's trace id (`:trace_id`, 32 lowercase hex characters) when a
+  span is active and the emitter stated none, and the stored run keeps the
+  first one its events carried, so a run can link to its trace. Like the
+  tenant it is stored, never written into the event, never posted.
+
   Never raises: a lineage failure must not take a write down with it.
   """
 
@@ -54,6 +60,7 @@ defmodule AshEnterprise.Lineage.Transport do
 
   @impl true
   def send(event, meta) do
+    meta = if is_map(meta), do: Map.put_new_lazy(meta, :trace_id, &trace_id/0), else: meta
     context = context(event, meta)
     event = put_facet(event, context)
 
@@ -108,6 +115,19 @@ defmodule AshEnterprise.Lineage.Transport do
   end
 
   defp facet_context(event), do: get_in(event, ["run", "facets", @facet, "context"])
+
+  # The current span's trace id, or nil when there is no span.
+  defp trace_id do
+    case OpenTelemetry.Tracer.current_span_ctx() do
+      :undefined -> nil
+      span_ctx -> hex(OpenTelemetry.Span.trace_id(span_ctx))
+    end
+  end
+
+  defp hex(id) when is_integer(id) and id > 0,
+    do: id |> Integer.to_string(16) |> String.downcase() |> String.pad_leading(32, "0")
+
+  defp hex(_none), do: nil
 
   defp put_facet(event, {:ok, context}) do
     put_in(event, ["run", "facets", @facet], %{

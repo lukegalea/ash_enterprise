@@ -80,6 +80,12 @@ defmodule AshEnterprise.Lineage.Run do
       """
     end
 
+    attribute :trace_id, :string do
+      public? true
+
+      description "The trace the operation began under, when a span was active. Host metadata: never part of an event."
+    end
+
     attribute :first_event_at, :utc_datetime_usec, allow_nil?: false, public?: true
     attribute :last_event_at, :utc_datetime_usec, allow_nil?: false, public?: true
   end
@@ -150,6 +156,20 @@ defmodule AshEnterprise.Lineage.Run do
     calculate :label, :string, expr(job_label) do
       public? true
     end
+
+    calculate :trace_url,
+              :string,
+              {AshEnterprise.Lineage.Calculations.Link, template: :signoz_trace_url} do
+      public? true
+      description "The run's trace in the configured trace viewer, when both are known."
+    end
+
+    calculate :issue_url,
+              :string,
+              {AshEnterprise.Lineage.Calculations.Link, template: :glitchtip_issue_url} do
+      public? true
+      description "The run's issues in the configured error tracker, when it is configured."
+    end
   end
 
   actions do
@@ -165,6 +185,7 @@ defmodule AshEnterprise.Lineage.Run do
         :job_label,
         :linked_account_id,
         :execution_context,
+        :trace_id,
         :first_event_at,
         :last_event_at
       ]

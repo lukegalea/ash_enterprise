@@ -161,11 +161,12 @@ defmodule AshEnterprise.Lineage.Store do
     %{
       tenant: tenant_id(meta[:tenant]),
       linked_account_id: meta[:linked_account_id],
-      execution_context: meta[:execution_context]
+      execution_context: meta[:execution_context],
+      trace_id: meta[:trace_id]
     }
   end
 
-  defp normalize_meta(_meta), do: %{tenant: nil, linked_account_id: nil}
+  defp normalize_meta(_meta), do: %{tenant: nil, linked_account_id: nil, trace_id: nil}
 
   defp tenant_id(nil), do: nil
   defp tenant_id(tenant) when is_binary(tenant), do: tenant
