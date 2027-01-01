@@ -10,7 +10,7 @@ defmodule AshEnterprise.Assistant.AskTest do
   use AshEnterprise.DataCase, async: false
 
   alias AshEnterprise.AI.ModelCall
-  alias AshEnterprise.Assistant.{Ask, History, Requests, Thread, Turn}
+  alias AshEnterprise.Assistant.{Agent, Ask, History, Requests, Thread, Turn}
   alias AshEnterprise.Canonical.Task
   alias AshEnterprise.Execution
   alias AshEnterprise.Test.AssistantFixtures, as: F
@@ -320,6 +320,25 @@ defmodule AshEnterprise.Assistant.AskTest do
 
       assert {:error, :not_published, %Turn{error_class: "not_published"}} =
                F.ask!(other, F.thread!(other), "SYNTHETIC: anyone here?")
+    end
+  end
+
+  describe "a version this build no longer matches" do
+    test "is refused as needs_republish, and nothing is asked", ctx do
+      {:ok, version} =
+        Execution.latest_published_agent_version(Agent.key(),
+          authorize?: false,
+          tenant: ctx.tenant
+        )
+
+      F.drifted!(version)
+      ScriptedModel.script!([{:text, "SYNTHETIC: must never be produced"}])
+
+      assert {:error, :needs_republish, %Turn{error_class: "needs_republish"}} =
+               ask(ctx, "SYNTHETIC: still there?")
+
+      refute_received {:model_request, _, _, _}
+      assert runs(ctx) == []
     end
   end
 

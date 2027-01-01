@@ -61,6 +61,10 @@ defmodule AshEnterpriseWeb.AssistantLive do
 
   ## Turning it on
 
+  A version this deployment's tools no longer match gets `needs_republish`, with a link
+  to the approval of the new version the boot check asked for
+  (`AshEnterprise.Execution.AgentDriftCheck`).
+
   An organization with no published assistant gets `not_published`. An operator runs
   `mix ash_enterprise.assistant.enable --org <org> --as <administrator email>`, which
   requests the publish and prints the approval link; members then need its start grant.
@@ -709,11 +713,26 @@ defmodule AshEnterpriseWeb.AssistantLive do
   defp entry(%Turn{} = turn), do: %{turn: turn, withheld?: false, question_id: nil, shown: []}
 
   defp entry(socket, %Turn{} = turn, question_id),
-    do: %{turn: turn, withheld?: false, question_id: question_id, shown: shown_in(socket, turn)}
+    do: %{
+      turn: turn,
+      withheld?: false,
+      question_id: question_id,
+      shown: shown_in(socket, turn),
+      approval_url: if(republish?(turn), do: Ask.republish_url(actor_opts(socket)))
+    }
+
+  # A refusal that waits on a new version's approval links that approval.
+  defp republish?(%Turn{status: :failed, error_class: "needs_republish"}), do: true
+  defp republish?(_turn), do: false
 
   # Each answer carries the question it answered, for Retry, and what it put
-  # on the page.
+  # on the page, and a refusal waiting on a new version the approval it waits
+  # on (looked up once for the thread).
   defp with_questions(socket, entries) do
+    url =
+      if Enum.any?(entries, &republish?(&1.turn)),
+        do: Ask.republish_url(actor_opts(socket))
+
     {entries, _} =
       Enum.map_reduce(entries, nil, fn %{turn: turn} = entry, question ->
         case turn.role do
@@ -721,7 +740,11 @@ defmodule AshEnterpriseWeb.AssistantLive do
             {Map.merge(entry, %{question_id: nil, shown: []}), turn.id}
 
           :assistant ->
-            {Map.merge(entry, %{question_id: question, shown: shown_in(socket, turn)}), question}
+            {Map.merge(entry, %{
+               question_id: question,
+               shown: shown_in(socket, turn),
+               approval_url: if(republish?(turn), do: url)
+             }), question}
         end
       end)
 
@@ -1131,7 +1154,17 @@ defmodule AshEnterpriseWeb.AssistantLive do
       <.shown_items items={@entry.shown} />
       <.callout :if={@entry.turn.status == :failed} kind={:error} class="shadow-none">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <span>{reason_message(@entry.turn.error_class)}</span>
+          <span>
+            {reason_message(@entry.turn.error_class)}
+            <.link
+              :if={@entry[:approval_url]}
+              id={"approval-link-#{@entry.turn.id}"}
+              href={@entry.approval_url}
+              class="font-semibold underline"
+            >
+              {dgettext("assistant", "Open the approval")}
+            </.link>
+          </span>
           <.button
             :if={@entry.question_id && not @running?}
             type="button"
@@ -1717,6 +1750,15 @@ defmodule AshEnterpriseWeb.AssistantLive do
       "The assistant is not set up in this organization yet: an administrator requests " <>
         "its publish, another administrator approves it (or, where the organization " <>
         "allows it, its only administrator), and each member is given a start grant."
+
+  def reason_message("needs_republish"),
+    do:
+      dgettext(
+        "assistant",
+        "The assistant is waiting for an administrator to approve its new version: this " <>
+          "deployment changed what it can do, so it will not answer on the version " <>
+          "approved before. Nothing was asked."
+      )
 
   def reason_message("not_permitted"),
     do:

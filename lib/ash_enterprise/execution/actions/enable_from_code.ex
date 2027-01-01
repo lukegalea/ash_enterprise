@@ -95,22 +95,63 @@ defmodule AshEnterprise.Execution.Actions.EnableFromCode do
          "the tenant's copy of this agent is #{status}; revise it into a new draft before enabling"
        )}
 
+  @doc """
+  The waiting request to publish a draft of the agent keyed `key` in `tenant`, with
+  its approval link: `%{invocation: row, approval_url: url}`, or nil when nothing waits.
+  The newest one wins when there are several.
+
+  Read without authorization: it reveals only that a publish waits and where its
+  approval is, and the approval page decides who may see or decide it. The assistant's
+  page links it when an answer is refused because the version in force no longer
+  matches this build (`AshEnterprise.Assistant.Ask`).
+  """
+  @spec waiting_for_key(module(), String.t(), Ash.UUID.t()) ::
+          %{invocation: Ash.Resource.record(), approval_url: String.t() | nil} | nil
+  def waiting_for_key(resource, key, tenant) do
+    rows = awaiting(resource, tenant)
+    ids = rows |> Enum.flat_map(&identifiers/1) |> Enum.uniq()
+
+    drafts =
+      resource
+      |> Ash.Query.filter(id in ^ids and key == ^key)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(authorize?: false, tenant: tenant)
+      |> MapSet.new(&to_string(&1.id))
+
+    case Enum.find(rows, fn row -> Enum.any?(identifiers(row), &MapSet.member?(drafts, &1)) end) do
+      nil -> nil
+      row -> %{invocation: row, approval_url: approval_url(row)}
+    end
+  end
+
   # A request to publish this draft that is still waiting, by anyone. Read without
-  # authorization (action logic): another administrator's waiting request still means
+  # authorization: another administrator's waiting request still means
   # nothing new should be asked. The draft is the request's `identifier` in its
   # authorization details, since its arguments are sealed.
   defp waiting_request(resource, version, tenant) do
-    target = Target.name(resource, :apply_publish)
     id = to_string(version.id)
+    Enum.find(awaiting(resource, tenant), &(id in identifiers(&1)))
+  end
+
+  defp awaiting(resource, tenant) do
+    target = Target.name(resource, :apply_publish)
 
     Invocation
     |> Ash.Query.filter(target == ^target and status == :awaiting_approval)
     |> Ash.Query.sort(created_on: :desc)
     |> Ash.read!(authorize?: false, tenant: tenant)
-    |> Enum.find(fn row ->
-      Enum.any?(row.authorization_details || [], &(&1["identifier"] == id))
-    end)
   end
+
+  defp identifiers(row), do: Enum.map(row.authorization_details || [], & &1["identifier"])
+
+  defp approval_url(row) do
+    case approval_task(row) do
+      nil -> nil
+      task -> task_url(task)
+    end
+  end
+
+  defp task_url(task), do: url(~p"/app/r/approvals/#{task.id}")
 
   defp request_fields(version, row, opts, outcome) do
     requester_id = opts[:actor] && Map.get(opts[:actor], :id)
@@ -124,7 +165,7 @@ defmodule AshEnterprise.Execution.Actions.EnableFromCode do
       "invocation_id" => row.id,
       "status" => Atom.to_string(row.status),
       "error_code" => row.error_code,
-      "approval_url" => task && url(~p"/app/r/approvals/#{task.id}"),
+      "approval_url" => task && task_url(task),
       "self_approval" => match?(%{decide?: true}, standing),
       "no_approver" => match?(%{nobody?: true}, standing),
       "approver_role" => standing && standing.role,

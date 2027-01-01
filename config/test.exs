@@ -291,6 +291,10 @@ config :ash_enterprise, :system_one_subject_resources, [
 # outside any test's sandbox; each test seeds the privileges it needs instead.
 config :ash_enterprise, privilege_sync?: false
 
+# The boot-time agent drift check (AshEnterprise.Execution.AgentDriftCheck) writes
+# outside any test's sandbox too; its tests call it directly.
+config :ash_enterprise, agent_drift_check?: false
+
 # SYNTHETIC feature flags for the flag tests (ADR 0072); no code path checks them.
 config :ash_enterprise, AshEnterprise.Flags.Catalogue,
   flags: %{
