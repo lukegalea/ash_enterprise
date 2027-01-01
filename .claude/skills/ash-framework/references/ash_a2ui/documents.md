@@ -146,6 +146,7 @@ of an action's inputs edited where they sit, submitted through that action
     pending_status_one "1 pending review"
     pending_argument :pending       # optional: the values still waiting
     submit_while_pending false      # optional: needs pending_argument
+    pending_as_one [:lines]         # optional: the table counts as one (3.107)
 
     rows :lines do                  # an {:array, _} input of the action
       columns [:site, :service, :price]
@@ -328,6 +329,32 @@ of an action's inputs edited where they sit, submitted through that action
   proof that anyone looked at a value.
 - Not with `submit_while_pending false`: the dialog could never open.
 
+## Counting a table as one value (`pending_as_one`)
+
+- The pending status and `confirm_pending`'s `%{count}` count every value
+  waiting, each rows cell included. When the person reviews a table as one
+  value (every line of a price, reviewed as the total), name the rows
+  entity in `pending_as_one` (admin catalog 3.107):
+
+  ```elixir
+  editable_document :agreement do
+    pending_as_one [:lines]
+
+    rows :lines do
+      columns [:site, :service, :price]
+    end
+  end
+  ```
+
+- The table counts one while any of its cells waits, none when none does.
+  Only the count changes: each cell still waits and is confirmed on its
+  own, and `pending_argument` still names each cell.
+- Use it to make the document's number match the one the next page shows,
+  not to hide a value from the review. A value nobody should review is one
+  the source leaves out of `filled`.
+- Each entry is a `rows` entity: a field already counts once, and the
+  verifier refuses it.
+
 ## While the submit runs, and when it fails
 
 - Declare the host's words for the submit's states (admin catalog 3.30):
@@ -354,7 +381,10 @@ of an action's inputs edited where they sit, submitted through that action
   `submit_failed` opens when the outcome is not the values' errors (not
   coded `VALIDATION_FAILED`: an error with no field, a refusal, an
   unavailable source); retry sends the same submit again, back keeps
-  every value.
+  every value. When every message of the failure was written for the person
+  to read (an error with no field: a refusal's, an invalid change's; not a
+  Forbidden, not an internal error), the dialog says that instead of `body`,
+  which stays the text for every other failure.
 - `validation_message` applies only when every error lands on a value;
   otherwise the feedback names what did not. `false` shows nothing then.
 

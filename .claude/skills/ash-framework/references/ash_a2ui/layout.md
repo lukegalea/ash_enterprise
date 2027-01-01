@@ -332,6 +332,12 @@ topics for the full contracts.
   the admin grid draws it as the pill's tooltip. Translated as display
   metadata; rows carry it at `_badge_help_<field>` (`""` unmatched) and the
   badge column binds it as `helpPath` (catalog 1.11).
+- A help may hold the row's values (3.106): `badge_help signed: "Signed by
+  {who} on {when}"` with `badge_help_values who: :signed_by, when:
+  :signed_on_text` (on the `row_layout`, or on a card field beside its
+  `badge_help`). Filled by the server; a help with a value missing is `""`.
+  Every `{name}` needs a value and every value a `{name}`, or it does not
+  compile.
 - Without a `row_layout`, rows stay flat cell Rows — both layouts are
   byte-identical to the pre-layout encoder when undeclared, so adding one
   never breaks existing renderers.
@@ -896,9 +902,23 @@ end
   end
   ```
 
+- `field_action_when` (admin catalog 3.105) runs another update action on
+  some records, as `update_action_when` saves some records through another
+  action: `field_action_when filled_confirmable: :confirm_field` pairs a
+  boolean field of the record with an update action. On a record where a
+  pair's field is `true` (the first that is wins) the button is offered
+  whatever `field_action_visible` says, and choosing it runs that pair's
+  action, with the field's name as its `:field` (and a `pairs` item as its
+  `:item`) when it declares one, under its own validations and policies.
+  The button stays the one `field_action`'s `action` entity draws; the
+  chosen action's own `action` entity, when declared, gives what it
+  `refreshes` and the words of its outcome. Use it when one value is
+  reviewed by different writes on different records (a value an AI read
+  on some, one a template filled on others). Not on a `:switch`.
 - A `field_action` that is not an update action of the record of every
-  card or table drawing the field, or a `field_action_visible` that is not
-  a public field of that record, does not compile.
+  card or table drawing the field, a `field_action_visible` that is not
+  a public field of that record, or a `field_action_when` pair that names
+  no public field or no update action of it, does not compile.
 
 
 ## Editing a record in place (`editable` on a `:detail`, `save_bar`)
@@ -963,6 +983,20 @@ end
   sends `save_changes`; with a `confirm` and fields still waiting it asks
   first (Cancel / `save_label` / `then_label`). `then_when_clear` runs the
   `then_action` without asking once nothing waits.
+- `then_action_when` (admin catalog 3.105) runs another update action as
+  the `then` choice on some records: `then_action_when filled_open:
+  :finish_filled` pairs a boolean field of the bar's record with an update
+  action. On a record where a pair's field is `true` (the first that is
+  wins) the choice is offered whatever `then_visible` says and runs that
+  action, with no input, in the same transaction; elsewhere it is the
+  `then_action`, gated by `then_visible`. The choice is made on the record
+  as it was offered, before the cards save, so a save that changes a gate
+  (marking the last value reviewed closes a review) does not change the
+  action the person chose. It needs a `then_action`. A pair's field is a
+  public boolean, as `saved_message_when`'s. The
+  record carries `_then_offered`, whether the choice is offered there, and
+  the confirm names it as its `thenVisible`, so a renderer needs nothing
+  new.
 - `show_while_waiting` (admin catalog 3.14) keeps the bar up for the whole
   review: it also shows while fields under review wait, before anything
   changed, with `message_waiting`, the `status` tag and Save (Discard only
@@ -1000,6 +1034,29 @@ end
   end
   ```
 
+- `saved_message_when` (admin catalog 3.98) chooses the message after a
+  save by the bar's record as saved: `field: "message"` pairs over public
+  boolean attributes, calculations or aggregates of the bar's record. After
+  the commit the record is read again as the actor (in the read that
+  refreshes `/detail/<context>`, so no extra query when a saved card is of
+  the bar's context) and the first pair whose field is `true` gives the
+  message; otherwise `saved_message`. A `then` choice whose `confirm`
+  declares `then_saved_message` still says that. A record the actor can no
+  longer read, or whose read fails, says `saved_message`: the save has
+  committed. The fields reach the client with the bar's record, so the
+  verifier takes public boolean ones only.
+
+  ```elixir
+  save_bar do
+    context :agreement
+    message "You have unsaved changes"
+    saved_message "Changes saved."
+    saved_message_when repricing: "Changes saved. The totals are being worked out again."
+  end
+  ```
+
+- ❌ A host handler that rewrites `/ui/feedback` after `save_changes` to
+  say what the save started: declare `saved_message_when`.
 - `leave_guard` on a `save_bar` (admin catalog 3.93) asks before the
   person leaves the page with changes waiting under the bar, with the same
   options and behaviour as an `editable_document`'s (3.31, see the
@@ -1228,6 +1285,25 @@ end
   `/detail/<context>`. A host that reloads its page afterwards catches that
   message in its own `handle_event("a2ui:message", ...)`. A pinned (`as_of`)
   surface offers none.
+- A `header_action` that is a link (`href`) to the page where an action is
+  done can say which (`leads_to :send_for_approval`, admin catalog 3.102).
+  It is then offered as a button that `run`s that action would be (its
+  `visible`, the action's `visible_when` and `Ash.can?/3`, at
+  `_header_action_<name>`), and while the action's `AshA2ui.Refusal` rule
+  gives a reason the link is drawn as a button that is not available, with
+  the reasons as its tooltip, and is not followed. Its words and tone default
+  to the action's. Not with `run`. A pinned (`as_of`) surface leaves it out,
+  as it does a button that runs an action. The same on an `act` of
+  `pinned_acts`.
+
+  ```elixir
+  header_action :send do
+    href :send_url
+    leads_to :send_for_approval
+    variant :primary
+  end
+  ```
+
 - A `header_action` whose `run` action needs input asks for it first
   (admin catalog 3.91): declare `prompt_fields` on that action's `action`
   entity, as for a row action. The button opens the grid's prompt dialog,
@@ -1428,9 +1504,17 @@ end
   (`[{"id": "on"}]` while there are rows, `[]` while there are none),
   written with every records rewrite beside `_empty_visible`. Only basic
   components, so every catalog and swap draws it; no catalog change.
-- Tables only, and not with `display :board` or `:calendar`, a `sections`
-  block, or a `query` with search, filters or presets: a search with no
-  results would hide its own box. Those do not compile.
+- Not with `display :board` or `:calendar`, a `sections` block, or a
+  `query` with search, filters or presets: a search with no results would
+  hide its own box. Those do not compile.
+- A `:detail` card takes it too (3.106): it is drawn only while its context
+  has a record, in a zero-or-one `List` (`detail_gate_<name>`) over
+  `/detail/<context>/_record_shown`. Not with `lead true`, `no_record_text`
+  or `world :live`.
+- A section whose components all declare it, one of them a card, leaves with them, heading
+  included, and so does its `section_nav` entry: the admin `entityPage`
+  gets `sectionGates` and the nav item `gates` (3.106). The basic catalog
+  keeps the heading.
 
 ## Table columns
 
@@ -1440,8 +1524,9 @@ end
   `icon_labels`), `tag` (a status tag after the value, 3.38, below), `more`
   (a count field; 2 or more adds "+N more") and
   `detail` (a line under the value, its text per value in `detail_text`,
-  `{date}` filled from `detail_date`, after an optional icon per value in
-  `detail_icon_names` / `detail_icon_tones`):
+  `{date}` filled from `detail_date` and `{value}` from `detail_value`
+  (3.102, the value as it is, as `caption_text` takes its caption's), after
+  an optional icon per value in `detail_icon_names` / `detail_icon_tones`):
 
   ```elixir
   column :title do
@@ -1458,7 +1543,16 @@ end
     detail_icon_names overdue: :alert
     detail_icon_tones overdue: :danger
   end
+
+  column :state do
+    detail :stage
+    detail_value :approvals       # "1 of 2", computed in the reader's words
+    detail_text circulating: "{value} approved"
+  end
   ```
+
+- A `{value}` in `detail_text` needs a `detail_value`, and a `detail_value`
+  needs a `{value}`. A row whose value is empty draws no detail line.
 
 - Every field a column reads from must be a table field: rows carry it, and
   the grid draws it inside the column instead of as a column of its own. A

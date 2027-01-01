@@ -379,7 +379,11 @@ defmodule AshEnterprise.Assistant.Composer do
       %{
         "field_action" => "it has a button on a field",
         "field_action_visible" => "it has a button on a field",
-        "widget" => "it has a form"
+        "widget" => "it has a form",
+        "required" => "it has a form",
+        "max_length" => "it has a form",
+        "default_from" => "it has a form",
+        "help" => nil
       }
       |> Map.merge(
         Map.new(

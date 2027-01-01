@@ -32,6 +32,14 @@ defmodule AshEnterprise.Provenance.ReceiptSource do
 
   A `:failed` gap makes the whole answer an `{:error, receipt}`: something that
   should have been read was not, and the page says that it could not be read in full.
+
+  ## What a fact opens
+
+  A step's facts link to their pages (`hrefs`): its correlation to the lineage page
+  on that run (`config :ash_enterprise, :lineage_page_url`, with `{run}` for the
+  correlation id; `/app/lineage?ctx[run]={run}` by default), and an audit event's
+  activity to its entry in the audit trail. A link is never authorization: the page
+  it opens asks for the thing again, as the reader. A gap and a refusal link nothing.
   """
 
   @behaviour AshA2ui.Receipt.Source
@@ -41,6 +49,7 @@ defmodule AshEnterprise.Provenance.ReceiptSource do
   alias AshEnterprise.Provenance
   alias AshEnterprise.Provenance.Explainers.Audit
   alias AshEnterprise.Provenance.{Registry, Why}
+  alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.Doors
   alias AshProvenance.{Address, Gap, Integrity, Step}
 
@@ -139,7 +148,8 @@ defmodule AshEnterprise.Provenance.ReceiptSource do
       context: row[:context],
       integrity: row[:integrity],
       activity: row[:activity],
-      correlation_id: row[:correlation_id]
+      correlation_id: row[:correlation_id],
+      hrefs: hrefs(row)
     }
   end
 
@@ -152,6 +162,25 @@ defmodule AshEnterprise.Provenance.ReceiptSource do
       activity: row[:activity]
     }
   end
+
+  # The pages a step's facts open: its run, and the audit entry it is.
+  defp hrefs(row) do
+    %{activity: audit_href(row[:activity]), correlation_id: run_href(row[:correlation_id])}
+    |> Map.reject(fn {_fact, href} -> is_nil(href) end)
+  end
+
+  defp audit_href("audit_event:" <> id),
+    do: Surfaces.fetch!(:audit).path <> "?ctx%5Bentry%5D=" <> URI.encode_www_form(id)
+
+  defp audit_href(_other), do: nil
+
+  defp run_href(id) when is_binary(id) and id != "" do
+    :ash_enterprise
+    |> ScopedEnv.get_env(:lineage_page_url, "/app/lineage?ctx[run]={run}")
+    |> String.replace("{run}", URI.encode_www_form(id))
+  end
+
+  defp run_href(_none), do: nil
 
   defp mark(%Step{integrity: %Integrity{status: status}}) when status in [:altered, :broken_link],
     do: :unknown

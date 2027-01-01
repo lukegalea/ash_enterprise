@@ -120,31 +120,31 @@ msgid "Where this fact came from could not be read."
 msgstr "L’origine de ce fait n’a pas pu être lue."
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/provenance/receipt_source.ex:169
+#: lib/ash_enterprise/provenance/receipt_source.ex:198
 #, elixir-autogen, elixir-format
 msgid "About the record, not this value alone"
 msgstr "Porte sur l’enregistrement, pas seulement sur cette valeur"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/provenance/receipt_source.ex:173
+#: lib/ash_enterprise/provenance/receipt_source.ex:202
 #, elixir-autogen, elixir-format
 msgid "From: %{from}"
 msgstr "De : %{from}"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/provenance/receipt_source.ex:122
+#: lib/ash_enterprise/provenance/receipt_source.ex:131
 #, elixir-autogen, elixir-format
 msgid "It names no value, or the value is not yours to read."
 msgstr "Elle ne désigne aucune valeur, ou vous n’avez pas le droit de lire cette valeur."
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/provenance/receipt_source.ex:117
+#: lib/ash_enterprise/provenance/receipt_source.ex:126
 #, elixir-autogen, elixir-format
 msgid "Nothing to show for this address"
 msgstr "Rien à montrer pour cette adresse"
 
 # review: machine anthropic:claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/provenance/receipt_source.ex:167
+#: lib/ash_enterprise/provenance/receipt_source.ex:196
 #, elixir-autogen, elixir-format
 msgid "Plan: %{plan}"
 msgstr "Plan : %{plan}"
