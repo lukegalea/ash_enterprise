@@ -7,6 +7,8 @@ defmodule AshEnterprise.Execution.AgentDriftCheckTest do
   tenants only.
   """
 
+  # Serial: `AssistantFixtures.in_zone!/1` writes the in-zone model into the application
+  # environment (`:ai`, `ZoneAdmission`, `AgentRuntime`), which is global to the node.
   use AshEnterprise.DataCase, async: false
 
   require Ash.Query
