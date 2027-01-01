@@ -113,7 +113,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLiveTest do
       {:error, {:live_redirect, %{to: to}}} =
         view |> element(~s([id="versions-#{key}"])) |> render_click()
 
-      assert %{"q" => %{"filters" => %{"key" => ^key, "kind" => ^kind}}} =
+      assert %{"q" => %{"search" => ^key, "filters" => %{"kind" => ^kind}}} =
                to |> URI.parse() |> Map.fetch!(:query) |> Plug.Conn.Query.decode()
 
       {:ok, view, _html} = live(ctx.conn, editor)

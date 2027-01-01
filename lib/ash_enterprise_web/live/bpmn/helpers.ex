@@ -35,10 +35,13 @@ defmodule AshEnterpriseWeb.Bpmn.Helpers do
     end
   end
 
-  @doc "The page where a version of this process or decision is put in use."
+  @doc """
+  The page where a version of this process or decision is put in use, searched for its name: a
+  search is shown on the page and can be emptied there, which a filter set by a link is not.
+  """
   @spec versions_path(:process | :decision, String.t()) :: String.t()
   def versions_path(kind, key),
-    do: ~p"/app/versions?#{%{"q" => %{"filters" => %{"kind" => kind, "key" => key}}}}"
+    do: ~p"/app/versions?#{%{"q" => %{"search" => key, "filters" => %{"kind" => kind}}}}"
 
   # GAP: an editor's place for a host's own line beside Publish (lukegalea/ash_bpmn#110)
   attr :kind, :atom, required: true, values: [:process, :decision]

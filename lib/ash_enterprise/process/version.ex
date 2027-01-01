@@ -101,6 +101,11 @@ defmodule AshEnterprise.Process.Version do
       public? true
     end
 
+    calculate :whose_version, :string, Calculations.WhoseVersion do
+      public? true
+      description "The version and whose it is, in the reader's words."
+    end
+
     calculate :what_it_does, :string, Calculations.WhatUsingItDoes do
       public? true
 

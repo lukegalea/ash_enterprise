@@ -44,7 +44,7 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert row(ctx.admin, v1).state == :not_in_use
       assert rows(ctx.admin, key) |> Enum.map(& &1.state) == [:in_use, :not_in_use]
       assert {:ok, messages} = press(ctx.admin, v1)
-      assert feedback(messages) =~ "New cases of #{key} use version 1."
+      assert feedback(messages) =~ "New cases of #{key} use the platform's version 1."
 
       assert [binding] = bindings(ctx.tenant)
 
@@ -87,6 +87,67 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert start!(key, ctx).definition_id == v2.id
       assert row(ctx.admin, v2).state == :in_use
       assert row(ctx.admin, v1).state == :not_in_use
+    end
+
+    test "names whose version it is when both have one of that number", ctx do
+      key = key()
+      own = process!(key, ctx.tenant)
+      theirs = process!(key, ctx.platform)
+      assert {own.version, theirs.version} == {1, 1}
+
+      assert asked(ctx.admin, own)["title"] == "Use your organization's version 1 for #{key}?"
+      assert {:ok, messages} = press(ctx.admin, own)
+      assert feedback(messages) =~ "New cases of #{key} use your organization's version 1."
+
+      assert asked(ctx.admin, theirs)["title"] == "Use the platform's version 1 for #{key}?"
+      assert {:ok, messages} = press(ctx.admin, theirs)
+      assert feedback(messages) =~ "New cases of #{key} use the platform's version 1."
+    end
+
+    test "keeps what the organization's copy was forked from, until the platform's is used",
+         ctx do
+      key = key()
+      baseline = process!(key, ctx.platform)
+      v1 = process!(key, ctx.tenant)
+      v2 = process!(key, ctx.tenant)
+
+      Binding.bind!(
+        %{
+          kind: :process,
+          key: key,
+          source: :tenant,
+          target_id: v1.id,
+          bound_version: 1,
+          forked_from_version: 7
+        },
+        system(ctx.tenant)
+      )
+
+      assert {:ok, _messages} = press(ctx.admin, v2)
+      assert [%{source: :tenant, forked_from_version: 7}] = bindings(ctx.tenant)
+
+      assert {:ok, _messages} = press(ctx.admin, baseline)
+      assert [%{source: :platform, forked_from_version: nil}] = bindings(ctx.tenant)
+    end
+
+    test "a release that overrides a person's choice takes their name and time off it", ctx do
+      key = key()
+      v1 = process!(key, ctx.platform)
+      v2 = process!(key, ctx.platform)
+      assert {:ok, _messages} = press(ctx.admin, v1)
+      assert [%{bound_by_id: person} = chosen] = bindings(ctx.tenant)
+      assert person == ctx.admin.user.id
+
+      entry = %{
+        "name" => key,
+        "annotations" => %{"kind" => "process", "id" => v2.id, "version" => 2}
+      }
+
+      :ok = AshEnterprise.Execution.Release.Bindings.apply!([entry], [], ctx.tenant)
+
+      assert [%{bound_by_id: nil} = released] = bindings(ctx.tenant)
+      assert {released.id, released.target_id} == {chosen.id, v2.id}
+      assert DateTime.after?(released.bound_at, chosen.bound_at)
     end
 
     test "a second click writes nothing more", ctx do
@@ -176,6 +237,40 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert bindings(ctx.tenant) == []
     end
 
+    test "a choice without a tenant", ctx do
+      key = key()
+      v1 = process!(key, ctx.platform)
+      test = self()
+      handler = "no-tenant-#{key}"
+
+      :telemetry.attach(
+        handler,
+        [:ash_enterprise, :repo, :query],
+        fn _event, _measurements, %{query: query}, _config ->
+          if self() == test, do: send(test, {:query, query})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      assert {:error, error} =
+               Binding.use_version(:process, v1.id, "none",
+                 actor: SystemActor.process(),
+                 tenant: nil
+               )
+
+      assert Exception.message(error) =~ "Choosing a version needs a tenant"
+      refute_received {:query, "SELECT" <> _lookup}
+      refute_received {:query, "INSERT" <> _write}
+
+      assert {:error, _refused} =
+               Binding.use_version(:process, v1.id, "none",
+                 actor: ctx.admin.actor,
+                 tenant: nil
+               )
+    end
+
     test "an id nobody was given", ctx do
       for id <- ["", "process", "table.#{Ecto.UUID.generate()}.none", "process.x.none"],
           do: assert({:error, _messages} = invoke(ctx.admin, id))
@@ -260,10 +355,15 @@ defmodule AshEnterprise.Process.UseVersionTest do
 
       assert process =~
                "New cases use version 1. Running cases keep their version, but a sub-process " <>
-                 "they have not reached starts on the chosen version."
+                 "they have not reached starts on the chosen version, unless the diagram names " <>
+                 "another for it."
 
       assert process =~ "This is the platform's version"
-      assert process =~ "a newer version is used only when somebody chooses it"
+
+      assert process =~
+               "a newer version is used only when somebody chooses it here or a release puts it"
+
+      refute process =~ "A later release"
 
       decision = row(ctx.admin, table, :decision).what_it_does
 
@@ -289,7 +389,7 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert row(ctx.admin, table, :decision).what_it_does =~ "sauf si une mise en production"
 
       assert %{"title" => title} = asked(ctx.admin, v1)
-      assert title == "Utiliser la version 1 de #{key} ?"
+      assert title == "Utiliser la version 1 de la plateforme pour #{key} ?"
 
       %{id: seen} = row(ctx.admin, v1)
       _v3 = process!(key, ctx.platform)
@@ -333,6 +433,23 @@ defmodule AshEnterprise.Process.UseVersionTest do
       refute back.what_it_does =~ "recipe"
     end
 
+    test "a recipe that leaves every act to a person, where the version has steps that act",
+         ctx do
+      key = key()
+      _v1 = process!(key, ctx.platform)
+
+      recipe = key |> draft_recipe!(ctx.tenant) |> Subscription.publish!(system(ctx.tenant))
+      assert recipe.authority == :human_tasks_only
+
+      own = process!(key, ctx.tenant, acting())
+      plain = process!(key, ctx.tenant)
+
+      assert row(ctx.admin, own).what_it_does =~
+               "The recipe #{recipe.key} was not published for this version"
+
+      refute row(ctx.admin, plain).what_it_does =~ "recipe"
+    end
+
     test "which release it replaces, and which cases keep the decision a release pinned", ctx do
       {process, decision} = {key(), key()}
       process!(process, ctx.platform)
@@ -353,6 +470,13 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert row(ctx.admin, table_v2, :decision).what_it_does =~
                "The release versions.release pins version 1: cases of the processes it covers " <>
                  "keep using that one, new cases included"
+
+      assert row(ctx.admin, process_v2).what_it_does =~
+               "One that no longer names this process removes it: new cases then use the " <>
+                 "platform's newest version"
+
+      assert row(ctx.admin, table_v2, :decision).what_it_does =~
+               "One that no longer names this decision removes it"
 
       assert {:ok, _messages} = press(ctx.admin, process_v2)
       assert {:ok, _messages} = press(ctx.admin, table_v2, :decision)
@@ -433,7 +557,7 @@ defmodule AshEnterprise.Process.UseVersionTest do
   # What the page's dialog asks about a version.
   defp asked(person, %{id: id, key: key}) do
     options =
-      opts(person) ++ locale() ++ [query_state: %{"filters" => %{"key" => key}, "page" => 1}]
+      opts(person) ++ locale() ++ [query_state: %{"search" => key, "page" => 1}]
 
     %{"updateDataModel" => %{"value" => %{"records" => records}}} =
       AshA2ui.Info.build_data_model(VersionsUI, options)

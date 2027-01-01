@@ -6,14 +6,17 @@ defmodule AshEnterprise.Process.Calculations.WhatUsingItDoes do
     * What new and running cases do. The two kinds differ: a process instance keeps the version
       it started on, and a decision is resolved when a step runs.
     * That the version is the platform's, when it is.
-    * That newer versions stop arriving by themselves, for a key that had no Binding.
+    * That newer versions stop arriving by themselves, for a key that had no Binding, and what
+      still switches it: a person, or a release.
     * The recipes that will run less until a person publishes them again: a standing grant
       covers the definitions its publisher saw and no others, and a human-tasks-only recipe
       runs no step that acts on its own (`AshEnterprise.Process.RecipeAuthority`). Worked out
       with the walk that stamps a grant (`Validations.StandingGrantSteps.definitions/3`).
     * The active releases that name the key. For a process, the choice replaces the release's,
       unless somebody already chose another.
-      For a decision, the cases of what the release covers keep the version it pinned.
+      For a decision, the cases of what the release covers keep the version it pinned. For both,
+      a later release replaces the choice, and one that no longer names the key removes the
+      Binding (`AshEnterprise.Execution.Release.Bindings`).
 
   A recipe or a release is named whether or not the reader may open it: they are about to
   change what it does.
@@ -56,7 +59,8 @@ defmodule AshEnterprise.Process.Calculations.WhatUsingItDoes do
 
   defp sentences(%{kind: kind} = version, definition, known) do
     ([cases(kind, definition), whose(version), held(version)] ++
-       recipe_words(kind, definition, known) ++ release_words(version, definition, known))
+       recipe_words(kind, definition, known) ++
+       release_words(version, definition, known) ++ later_release(kind, definition, known))
     |> Enum.reject(&is_nil/1)
   end
 
@@ -71,7 +75,7 @@ defmodule AshEnterprise.Process.Calculations.WhatUsingItDoes do
   defp cases(:process, %{version: version}) do
     dgettext(
       "default",
-      "New cases use version %{version}. Running cases keep their version, but a sub-process they have not reached starts on the chosen version.",
+      "New cases use version %{version}. Running cases keep their version, but a sub-process they have not reached starts on the chosen version, unless the diagram names another for it.",
       version: version
     )
   end
@@ -87,7 +91,7 @@ defmodule AshEnterprise.Process.Calculations.WhatUsingItDoes do
       do:
         dgettext(
           "default",
-          "From now on a newer version is used only when somebody chooses it here."
+          "From now on a newer version is used only when somebody chooses it here or a release puts it in use."
         )
   end
 
@@ -165,6 +169,27 @@ defmodule AshEnterprise.Process.Calculations.WhatUsingItDoes do
       "The release %{release} pins version %{version}: cases of the processes it covers keep using that one, new cases included, until another release is promoted.",
       version: version,
       release: release.key
+    )
+  end
+
+  # Only where an active release names the key: what a later one does not name, it leaves alone.
+  defp later_release(kind, %{key: key}, %{releases: releases}) do
+    if Enum.any?(releases, &Entries.find(&1.entries, kind, key)),
+      do: [later_release_word(kind)],
+      else: []
+  end
+
+  defp later_release_word(:process) do
+    dgettext(
+      "default",
+      "A later release can replace this choice. One that no longer names this process removes it: new cases then use the platform's newest version or, if the platform has none, your organization's own newest."
+    )
+  end
+
+  defp later_release_word(:decision) do
+    dgettext(
+      "default",
+      "A later release can replace this choice. One that no longer names this decision removes it: new cases then use the platform's newest version, if it has one."
     )
   end
 

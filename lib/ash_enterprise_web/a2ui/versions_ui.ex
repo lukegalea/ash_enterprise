@@ -9,7 +9,8 @@ defmodule AshEnterpriseWeb.A2ui.VersionsUI do
   publisher saw, and for a release that named another version.
 
   The button is offered to those `AshEnterprise.Process.Binding` lets switch. Opened from a row
-  of the process or decision catalogue, or from an editor, the page shows that one's versions.
+  of the process or decision catalogue, or from an editor, the page searches for that one's name:
+  the search box shows what narrows the list, and emptying it shows the rest.
 
   Served at `/app/versions`.
   """
@@ -24,8 +25,7 @@ defmodule AshEnterpriseWeb.A2ui.VersionsUI do
 
     query :versions do
       search_fields [:key]
-      filters [:kind, :key, :state]
-      hidden_filters [:key]
+      filters [:kind, :state]
       # The read's own order: by kind and key, the newest first.
       sortable [:position]
       default_sort position: :asc
@@ -39,6 +39,9 @@ defmodule AshEnterpriseWeb.A2ui.VersionsUI do
     component :table do
       fields [:key, :kind, :version, :source, :state, :published_on]
       query :versions
+
+      # GAP: the version in use has nothing to offer, and its row says "No actions available for
+      # this record." (lukegalea/ash_a2ui#385)
       row_actions [:use_version]
 
       # A newer version that waits to be chosen stands out: publishing it did not switch.
@@ -54,11 +57,11 @@ defmodule AshEnterpriseWeb.A2ui.VersionsUI do
     action :use_version do
       label "Use this version"
       visible_when offered?: true
-      success_message "New cases of %{key} use version %{version}."
+      success_message "New cases of %{key} use %{whose_version}."
 
       # GAP: effects under a title of the act's own (lukegalea/ash_a2ui#447)
       confirmation do
-        title "Use version %{version} of %{key}?"
+        title "Use %{whose_version} for %{key}?"
         body "%{what_it_does}"
       end
     end

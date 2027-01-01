@@ -2878,7 +2878,7 @@ msgid "New cases"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
-msgid "New cases of %{key} use version %{version}."
+msgid "New cases of %{key} use %{whose_version}."
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -5337,15 +5337,15 @@ msgid "Upsert"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "Use %{whose_version} for %{key}?"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
 msgid "Use this version"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Use version"
-msgstr ""
-
-#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
-msgid "Use version %{version} of %{key}?"
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2

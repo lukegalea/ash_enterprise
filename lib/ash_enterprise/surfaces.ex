@@ -1025,6 +1025,7 @@ defmodule AshEnterprise.Surfaces do
       ui: A2ui.VersionsUI,
       resource: AshEnterprise.Process.Version,
       query_in_url: true,
+      own_heading: false,
       acp: %{command: "versions"}
     },
 

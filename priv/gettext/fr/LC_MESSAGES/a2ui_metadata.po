@@ -2955,8 +2955,8 @@ msgstr "Nouveaux dossiers"
 
 # review: machine claude-opus-5-6 2027-01-01
 #: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
-msgid "New cases of %{key} use version %{version}."
-msgstr "Les nouveaux dossiers de %{key} utilisent la version %{version}."
+msgid "New cases of %{key} use %{whose_version}."
+msgstr "Les nouveaux dossiers de %{key} utilisent %{whose_version}."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -5489,6 +5489,11 @@ msgstr "Insérer ou mettre à jour"
 
 # review: machine claude-opus-5-6 2027-01-01
 #: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "Use %{whose_version} for %{key}?"
+msgstr "Utiliser %{whose_version} pour %{key} ?"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
 msgid "Use this version"
 msgstr "Utiliser cette version"
 
@@ -5496,11 +5501,6 @@ msgstr "Utiliser cette version"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Use version"
 msgstr "Utiliser une version"
-
-# review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
-msgid "Use version %{version} of %{key}?"
-msgstr "Utiliser la version %{version} de %{key} ?"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1

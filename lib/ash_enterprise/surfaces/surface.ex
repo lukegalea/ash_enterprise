@@ -26,6 +26,7 @@ defmodule AshEnterprise.Surfaces.Surface do
   | `layer` | The layer the launcher lists the surface in (`AshEnterprise.Surfaces.Layers`), when it is not the one its resource's domain is in. `nil` for nearly every surface |
   | `acp` | `nil` or the ACP command spec, see below |
   | `query_in_url` | For a `:generated` page, whether its address keeps its table's query state (`AshA2ui.LiveRenderer`'s `query_in_url`): the URL's `q` params follow the preset, filters, search, sort and page, so going back to the page restores them. Defaults to `false` |
+  | `own_heading` | For a `:generated` page, whether the surface draws its own title under the page's (`AshA2ui.LiveRenderer`'s `header`). `false` where the two would say the same. Defaults to `true` |
   | `worlds` | For a `:generated` page, whether it can be read in a scenario (`?world=<ref>`, `AshEnterprise.Worlds`). Every resource it shows must be in `:world_resources`. Defaults to `false`: the page shows no records when it is given one |
   | `journey` | For a guide, `{module, id}`: the journey (`AshJourneys.Journeys`) whose approved run the page shows. The registry gives it its page, see `renderer` |
 
@@ -90,6 +91,7 @@ defmodule AshEnterprise.Surfaces.Surface do
     audience: [],
     searchable: [],
     query_in_url: false,
+    own_heading: true,
     worlds: false,
     icon: "hero-squares-2x2",
     door: :signed_in,
@@ -146,6 +148,7 @@ defmodule AshEnterprise.Surfaces.Surface do
           audience: [audience(), ...],
           searchable: [atom()],
           query_in_url: boolean(),
+          own_heading: boolean(),
           worlds: boolean(),
           acp: map() | nil,
           renderer: renderer(),

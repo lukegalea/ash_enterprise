@@ -1069,7 +1069,7 @@ Host process instances and the dispatched-cursor event triggers.
 |---|---|---|---|
 | `AshEnterprise.Process.Binding` | — | 0 | 0 |
 | `AshEnterprise.Process.TaskNotice` | — | 0 | 0 |
-| `AshEnterprise.Process.Version` | — | 0 | 2 |
+| `AshEnterprise.Process.Version` | — | 0 | 3 |
 
 
 <!-- domain-map:context:process:end -->
