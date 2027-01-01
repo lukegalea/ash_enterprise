@@ -8,6 +8,7 @@ defmodule AshEnterprise.Durability.UseVersionRaceTest do
   either had written, and the second silently replaced the first.
   """
 
+  # Serial: `in_turn/3` counts the waiters on advisory locks in the whole database.
   use AshEnterprise.DurabilityCase, async: false
 
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, member!: 3]
