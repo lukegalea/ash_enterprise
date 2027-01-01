@@ -30,6 +30,8 @@ defmodule AshEnterprise.Release do
   operational cost of that strategy and part of why ADR 0003 did not choose it.
   """
 
+  alias AshEnterprise.Process.EventStarts
+
   @app :ash_enterprise
 
   @doc """
@@ -149,6 +151,66 @@ defmodule AshEnterprise.Release do
     end
 
     result
+  end
+
+  @doc """
+  Reports which process version each tenant's events start, and with `apply: true` holds every
+  tenant at it (`AshEnterprise.Process.EventStarts`), as
+  `mix ash_enterprise.bpmn.event_starts` does where Mix exists:
+
+      bin/ash_enterprise eval "AshEnterprise.Release.bind_event_starts()"
+      bin/ash_enterprise eval "AshEnterprise.Release.bind_event_starts(apply: true)"
+
+  Keep the `written` lines: they name what `rollback_event_starts/2` takes. An `apply` that
+  refuses or stops ends the VM with status 1, unless `halt?: false`.
+  """
+  def bind_event_starts(opts \\ []) do
+    boot_event_starts()
+
+    if opts[:apply] do
+      result = EventStarts.apply()
+      say(EventStarts.apply_lines(result), elem(result, 0) != :ok, opts)
+      result
+    else
+      rows = EventStarts.report()
+      say(EventStarts.lines(rows), false, opts)
+      rows
+    end
+  end
+
+  @doc """
+  Compares what each tenant's events start with what they would start once the engine asks the
+  definition loader. Writes nothing. Any difference ends the VM with status 1, unless
+  `halt?: false`.
+  """
+  def check_event_starts(opts \\ []) do
+    boot_event_starts()
+    differences = EventStarts.differences()
+    say(EventStarts.difference_lines(differences), differences != [], opts)
+    differences
+  end
+
+  @doc """
+  Deletes the Bindings `bind_event_starts(apply: true)` wrote, by the ids it printed, where
+  nobody has changed them since. A kept one ends the VM with status 1, unless `halt?: false`.
+  """
+  def rollback_event_starts(ids, opts \\ []) when is_list(ids) do
+    boot_event_starts()
+    result = EventStarts.rollback(ids)
+    say(EventStarts.rollback_lines(result), result.kept != [], opts)
+    result
+  end
+
+  # The repo and Ash, not the supervision tree: nothing may sweep or publish meanwhile.
+  defp boot_event_starts do
+    load_app()
+    :ok = AshEnterprise.Mix.Helpers.boot_repo()
+    AshEnterprise.Mix.Helpers.load_domain_resources()
+  end
+
+  defp say(lines, failed?, opts) do
+    Enum.each(lines, &IO.puts/1)
+    if failed? and Keyword.get(opts, :halt?, true), do: System.halt(1)
   end
 
   defp repos do

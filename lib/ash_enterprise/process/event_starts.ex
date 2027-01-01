@@ -1,0 +1,437 @@
+defmodule AshEnterprise.Process.EventStarts do
+  @moduledoc """
+  Holds every tenant at the process versions its events start, before the engine begins to ask
+  `AshEnterprise.Process.DefinitionLoader` which version that is.
+
+  Today an event starts the latest version the tenant itself published, and nothing else is
+  asked. An engine that asks the loader gets the tenant's `Process.Binding`, or without one the
+  platform's baseline. A tenant that published its own copy and has no Binding would change
+  process at that upgrade, with nobody having chosen it. This is the one-time step before it:
+
+      bin/ash_enterprise eval "AshEnterprise.Release.bind_event_starts()"                # report, writes nothing
+      bin/ash_enterprise eval "AshEnterprise.Release.bind_event_starts(apply: true)"     # write the Bindings
+      bin/ash_enterprise eval "AshEnterprise.Release.check_event_starts()"               # compare, exits 1 on a difference
+      bin/ash_enterprise eval 'AshEnterprise.Release.rollback_event_starts(["<id>"])'    # delete what apply wrote
+
+  or `mix ash_enterprise.bpmn.event_starts` where Mix exists. Stop the application before
+  `apply` and start the new version after `check`, so no tenant publishes in between.
+
+  ## What is looked at
+
+  Every process key an enabled message subscription starts (`Subscription.starting/0`), in the
+  tenant that holds it. A decision route's keys are read from the table it would evaluate now.
+  A key no event starts is left out: a Binding would change what its starts by key run.
+
+  | Class | Meaning | `apply` |
+  |---|---|---|
+  | `:bind` | own copy, no Binding, and no platform copy or one with the same content | writes the Binding |
+  | `:same` | events would run the same definition | nothing |
+  | `:binding_differs` | a Binding names another definition | reports it, never overwrites |
+  | `:platform_differs` | own copy, no Binding, a platform copy with other content | refuses |
+  | `:no_own_copy` | the tenant published nothing under the key | refuses |
+  | `:undetermined` | a decision route whose processes cannot be read from its table | refuses |
+
+  One row of the last three refuses the whole `apply` before anything is written: each is a
+  choice between two behaviours, and a person makes it.
+
+  ## What makes a second run and a rollback safe
+
+  `apply` works each tenant out again inside its own transaction, under the lock every audited
+  write in that tenant takes, and creates only (`Binding.hold_running`): a second run finds
+  `:same`. `rollback/1` takes the same lock and deletes a Binding only when its whole audit
+  history is the one event `apply` wrote, so a row anybody has touched since is kept.
+  """
+
+  require Ash.Query
+
+  alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Bpmn.{Definition, Subscription}
+  alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Process.{Binding, Resolver}
+  alias AshEnterprise.Repo.AdvisoryLock
+
+  @undecided [:platform_differs, :no_own_copy, :undetermined]
+
+  @type row :: %{
+          tenant: Ash.UUID.t(),
+          key: String.t() | nil,
+          subscriptions: [String.t()],
+          class: atom(),
+          runs: struct() | nil,
+          would_run: struct() | nil
+        }
+
+  @type written :: %{id: Ash.UUID.t(), tenant: Ash.UUID.t(), key: String.t(), version: integer()}
+
+  @doc "What events start now and would start once the loader is asked. Reads only."
+  @spec report() :: [row()]
+  def report do
+    by_tenant = Enum.group_by(starting(nil), & &1.organization_id)
+
+    by_tenant
+    |> Enum.sort()
+    |> Enum.flat_map(fn {tenant, subscriptions} -> rows(tenant, subscriptions) end)
+  end
+
+  @doc """
+  Writes a Binding for every `:bind` row, one transaction per tenant.
+
+  `{:refused, rows}` when a row is undecided, with nothing written. A tenant that fails or has
+  changed since stops the run: `{:stopped, written, tenant, reason}` still lists what the
+  tenants before it got, which is what a rollback needs.
+  """
+  @spec apply() ::
+          {:ok, [written()]}
+          | {:refused, [row()]}
+          | {:stopped, [written()], Ash.UUID.t(), term()}
+  def apply do
+    rows = report()
+
+    case undecided(rows) do
+      [] -> rows |> to_bind() |> Enum.map(& &1.tenant) |> Enum.uniq() |> apply_each([])
+      undecided -> {:refused, undecided}
+    end
+  end
+
+  @doc """
+  The rows where an event would start something other than it does now. Reads only, and is
+  separate from `apply/0` so it says what is true rather than what was intended.
+
+  A route that cannot be determined is a difference: nothing shows it is none.
+  """
+  @spec differences() :: [row()]
+  def differences do
+    Enum.filter(report(), fn row ->
+      row.class == :undetermined or id(row.runs) != id(row.would_run)
+    end)
+  end
+
+  @doc """
+  Deletes the Bindings with these ids that `apply/0` wrote and nobody has changed since, each
+  in its own transaction. The rest are kept, with the reason.
+  """
+  @spec rollback([Ash.UUID.t()]) :: %{
+          deleted: [Ash.UUID.t()],
+          kept: [{Ash.UUID.t(), String.t()}]
+        }
+  def rollback(ids) do
+    results = Enum.map(Enum.uniq(ids), &{&1, delete(&1)})
+
+    %{
+      deleted: for({id, :ok} <- results, do: id),
+      kept: for({id, {:error, reason}} <- results, do: {id, reason})
+    }
+  end
+
+  @doc "The rows `apply/0` refuses over."
+  @spec undecided([row()]) :: [row()]
+  def undecided(rows), do: Enum.filter(rows, &(&1.class in @undecided))
+
+  @doc "The rows `apply/0` writes."
+  @spec to_bind([row()]) :: [row()]
+  def to_bind(rows), do: Enum.filter(rows, &(&1.class == :bind))
+
+  ## Writing
+
+  defp apply_each([], written), do: {:ok, written}
+
+  defp apply_each([tenant | rest], written) do
+    case apply_tenant(tenant) do
+      {:ok, {:written, new}} -> apply_each(rest, written ++ new)
+      {:ok, {:undecided, _rows} = reason} -> {:stopped, written, tenant, reason}
+      {:error, reason} -> {:stopped, written, tenant, reason}
+    end
+  end
+
+  # Worked out again under the lock: a version published since the report is the one that runs.
+  defp apply_tenant(tenant) do
+    Ash.transact(Binding, fn ->
+      AdvisoryLock.xact_lock_audit_log!(Binding, tenant)
+      rows = rows(tenant, starting(tenant))
+
+      case undecided(rows) do
+        [] -> {:written, rows |> to_bind() |> Enum.map(&hold!/1)}
+        changed -> {:undecided, changed}
+      end
+    end)
+  rescue
+    e -> {:error, e}
+  end
+
+  defp hold!(row) do
+    binding =
+      Binding.hold_running!(row.runs.id, actor: SystemActor.migration(), tenant: row.tenant)
+
+    %{id: binding.id, tenant: row.tenant, key: binding.key, version: binding.bound_version}
+  end
+
+  defp delete(id) do
+    with {:ok, tenant} <- tenant_of(id) do
+      opts = [actor: SystemActor.migration(), tenant: tenant]
+
+      # The answer is wrapped, so a reason to keep the row stays the text it is.
+      {:ok, {:answer, answer}} =
+        Ash.transact(Binding, fn ->
+          AdvisoryLock.xact_lock_audit_log!(Binding, tenant)
+
+          {:answer, unbind_untouched(id, opts)}
+        end)
+
+      answer
+    end
+  rescue
+    e -> {:error, Exception.message(e)}
+  end
+
+  defp unbind_untouched(id, opts) do
+    with {:ok, binding} <- fetch(id, opts),
+         :ok <- untouched(id, opts),
+         do: Binding.unbind!(binding, opts)
+  end
+
+  defp tenant_of(id) do
+    with {:ok, binding} <- fetch(id, actor: SystemActor.migration(), tenant: nil),
+         do: {:ok, binding.organization_id}
+  end
+
+  defp fetch(id, opts) do
+    Binding
+    |> Ash.Query.for_read(:read, %{}, opts)
+    |> Ash.Query.filter(id == ^id)
+    |> Ash.read_one()
+    |> case do
+      {:ok, nil} -> {:error, "there is no such Binding"}
+      {:ok, binding} -> {:ok, binding}
+      {:error, error} -> {:error, Exception.message(error)}
+    end
+  end
+
+  # An upsert over the row is an event on it, even one that changes no value: somebody chose
+  # it again. A row with no readable history cannot be shown to be untouched either.
+  defp untouched(id, opts) do
+    EventLog
+    |> Ash.Query.for_read(:read, %{}, opts)
+    |> Ash.Query.filter(resource == ^Binding and record_id == ^id)
+    |> Ash.Query.select([:action])
+    |> Ash.read!()
+    |> Enum.map(& &1.action)
+    |> case do
+      [:hold_running] -> :ok
+      _other -> {:error, "it was not written by this step, or has been changed since"}
+    end
+  end
+
+  ## Classifying
+
+  defp starting(tenant) do
+    Enum.flat_map(
+      Subscription.starting(),
+      &Ash.read!(&1, actor: SystemActor.migration(), tenant: tenant)
+    )
+  end
+
+  defp rows(tenant, subscriptions) do
+    subscriptions
+    |> Enum.flat_map(fn subscription -> Enum.map(keys(subscription), &{&1, subscription.key}) end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Enum.sort()
+    |> Enum.map(fn {key, names} ->
+      key |> classify(tenant) |> Map.merge(%{tenant: tenant, subscriptions: Enum.uniq(names)})
+    end)
+  end
+
+  defp classify({:undetermined, decision}, _tenant),
+    do: %{key: nil, decision: decision, class: :undetermined, runs: nil, would_run: nil}
+
+  defp classify(key, tenant) do
+    runs = latest(key, tenant)
+    would_run = would_run(key, tenant, runs)
+    class = class(binding(key, tenant), runs, would_run)
+
+    %{key: key, class: class, runs: runs, would_run: would_run}
+  end
+
+  defp class(nil, nil, _would_run), do: :no_own_copy
+  defp class(%Binding{}, %{id: id}, %{id: id}), do: :same
+  defp class(%Binding{}, _runs, _would_run), do: :binding_differs
+  defp class(nil, %{id: id} = runs, %{id: id}), do: unbound(runs)
+
+  defp class(nil, %{content_hash: hash}, %{content_hash: hash}) when is_binary(hash), do: :bind
+  defp class(nil, _runs, _would_run), do: :platform_differs
+
+  # The platform organization's own copy is the baseline: a Binding would stop it following
+  # its own next version. Anyone else's own copy is held even where nothing differs yet, so a
+  # baseline published later does not take it over.
+  defp unbound(%{organization_id: owner}),
+    do: if(owner == Resolver.platform_tenant(), do: :same, else: :bind)
+
+  defp latest(key, tenant) do
+    case Definition.latest_published!(key, actor: SystemActor.process(), tenant: tenant) do
+      [] -> nil
+      [definition | _] -> definition
+    end
+  end
+
+  # What `DefinitionLoader.resolve/3` answers, and what the engine does with `:default`.
+  defp would_run(key, tenant, runs) do
+    case AshEnterprise.Process.DefinitionLoader.resolve(Definition, key, %{tenant: tenant}) do
+      {:ok, definition} -> definition
+      :default -> runs
+      {:error, _reason} -> nil
+    end
+  end
+
+  defp binding(key, tenant) do
+    Binding.by_key!(:process, key,
+      actor: SystemActor.process(),
+      tenant: tenant,
+      not_found_error?: false
+    )
+  end
+
+  defp id(nil), do: nil
+  defp id(%{id: id}), do: id
+
+  ## The keys a subscription may start
+
+  defp keys(%{route_kind: :decision} = subscription) do
+    with {:ok, definition} <-
+           Resolver.resolve(:decision, subscription.decision_key, subscription.organization_id),
+         {:ok, named} <- named_processes(definition.graph) do
+      # The engine falls back to the subscription's own key when the table names no process,
+      # which any table does for an event no rule matches.
+      Enum.uniq(named ++ List.wrap(subscription.process_key))
+    else
+      _unreadable -> [{:undetermined, subscription.decision_key}]
+    end
+  end
+
+  defp keys(%{process_key: key}) when is_binary(key), do: [key]
+  defp keys(_subscription), do: []
+
+  # The engine reads the output called `process_key`. Only a document that is one decision
+  # table can be read without an event; its entries must be plain strings, since an expression
+  # can answer any key.
+  defp named_processes(%{"decisions" => decisions}) when map_size(decisions) == 1 do
+    [decision] = Map.values(decisions)
+    table_processes(decision)
+  end
+
+  defp named_processes(_graph), do: :error
+
+  defp table_processes(%{"logic" => "decisionTable"} = decision) do
+    outputs = decision["outputs"]
+
+    case Enum.find_index(outputs, &names_process?(&1, decision, outputs)) do
+      nil ->
+        {:ok, []}
+
+      index ->
+        default = Enum.at(outputs, index)["default_output_entry"]
+        entries = Enum.map(decision["rules"], &Enum.at(&1["output_entries"], index))
+        literals(List.wrap(default) ++ entries)
+    end
+  end
+
+  defp table_processes(_expression), do: :error
+
+  # A table with one output answers a bare value, which takes the decision's name.
+  defp names_process?(%{"name" => "process_key"}, _decision, _outputs), do: true
+  defp names_process?(_output, %{"name" => "process_key"}, [_only]), do: true
+  defp names_process?(_output, _decision, _outputs), do: false
+
+  defp literals(entries) do
+    Enum.reduce_while(entries, {:ok, []}, fn entry, {:ok, keys} ->
+      case literal(entry) do
+        {:ok, key} -> {:cont, {:ok, keys ++ List.wrap(key)}}
+        :error -> {:halt, :error}
+      end
+    end)
+  end
+
+  defp literal("null"), do: {:ok, nil}
+
+  defp literal(entry) when is_binary(entry) do
+    case Regex.run(~r/\A"([^"\\]+)"\z/, String.trim(entry)) do
+      [_all, key] -> {:ok, key}
+      nil -> :error
+    end
+  end
+
+  defp literal(_missing), do: :error
+
+  ## Words
+
+  @doc "The report as lines for an operator: one per row, then what to do about the undecided."
+  @spec lines([row()]) :: [String.t()]
+  def lines([]), do: ["No enabled subscription starts a process."]
+
+  def lines(rows) do
+    Enum.map(rows, &line/1) ++
+      [summary(rows)] ++ if(undecided(rows) == [], do: [], else: [settle()])
+  end
+
+  defp summary(rows) do
+    "#{length(rows)} looked at, #{length(to_bind(rows))} to bind, " <>
+      "#{length(undecided(rows))} to be settled by a person"
+  end
+
+  defp settle do
+    """
+    Nothing is written while a row is to be settled. For each one, a person either
+      - records a Binding for the tenant and key, naming the published version it should run
+        (for :platform_differs, the tenant's own or the platform's); or
+      - disables the subscription, where the process should not start.
+    An undetermined route has no key to bind: disable it, or publish its decision as one table
+    whose process_key entries are plain strings.\
+    """
+  end
+
+  defp line(%{class: :undetermined} = row) do
+    "undetermined tenant=#{row.tenant} decision=#{row.decision} " <>
+      "subscriptions=#{Enum.join(row.subscriptions, ",")}"
+  end
+
+  defp line(row) do
+    "#{row.class} tenant=#{row.tenant} process=#{row.key} " <>
+      "subscriptions=#{Enum.join(row.subscriptions, ",")} " <>
+      "runs=#{version(row.runs)} would_run=#{version(row.would_run)}"
+  end
+
+  defp version(nil), do: "nothing"
+  defp version(definition), do: "v#{definition.version}(#{definition.id})"
+
+  @doc "What `apply/0` did, as lines. `written` lines carry the ids a rollback takes."
+  @spec apply_lines(tuple()) :: [String.t()]
+  def apply_lines({:ok, []}), do: ["Nothing to write."]
+  def apply_lines({:ok, written}), do: written_lines(written)
+  def apply_lines({:refused, rows}), do: ["Refused. Nothing was written." | lines(rows)]
+
+  def apply_lines({:stopped, written, tenant, reason}) do
+    written_lines(written) ++
+      ["Stopped at tenant=#{tenant}, which got nothing: #{describe(reason)}"]
+  end
+
+  defp written_lines(written) do
+    Enum.map(
+      written,
+      &"written #{&1.id} tenant=#{&1.tenant} process=#{&1.key} version=#{&1.version}"
+    )
+  end
+
+  defp describe({:undecided, rows}), do: Enum.join(["it has changed since" | lines(rows)], "\n")
+  defp describe(%{__exception__: true} = e), do: Exception.message(e)
+  defp describe(reason), do: inspect(reason)
+
+  @doc "The differences as lines; one line saying there are none when there are none."
+  @spec difference_lines([row()]) :: [String.t()]
+  def difference_lines([]), do: ["Every event start keeps its version."]
+  def difference_lines(rows), do: ["These event starts would change:" | Enum.map(rows, &line/1)]
+
+  @doc "What `rollback/1` did, as lines."
+  @spec rollback_lines(map()) :: [String.t()]
+  def rollback_lines(%{deleted: deleted, kept: kept}) do
+    Enum.map(deleted, &"deleted #{&1}") ++
+      Enum.map(kept, fn {id, reason} -> "kept #{id}: #{reason}" end)
+  end
+end
