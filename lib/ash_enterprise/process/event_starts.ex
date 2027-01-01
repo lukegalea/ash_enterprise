@@ -27,9 +27,11 @@ defmodule AshEnterprise.Process.EventStarts do
   |---|---|---|
   | `:bind` | own copy, no Binding, and no platform copy or one with the same content | writes the Binding |
   | `:same` | events would run the same definition | nothing |
-  | `:binding_differs` | a Binding names another definition | reports it, never overwrites |
+  | `:chosen` | a person or an active release chose another definition: events will change to it | reports it, never overwrites |
+  | `:binding_differs` | a Binding names another definition and nothing says who chose it | reports it, never overwrites |
+  | `:nothing_published` | nobody published the key, so nothing starts before or after | reports it |
   | `:platform_differs` | own copy, no Binding, a platform copy with other content | refuses |
-  | `:no_own_copy` | the tenant published nothing under the key | refuses |
+  | `:no_own_copy` | the tenant published nothing under the key, and the platform did | refuses |
   | `:undetermined` | a decision route whose processes cannot be read from its table | refuses |
 
   One row of the last three refuses the whole `apply` before anything is written: each is a
@@ -57,6 +59,8 @@ defmodule AshEnterprise.Process.EventStarts do
 
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Bpmn.{Definition, Subscription}
+  alias AshEnterprise.Execution
+  alias AshEnterprise.Execution.Release.Entries
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Process.{Binding, Resolver}
   alias AshEnterprise.Repo.AdvisoryLock
@@ -69,7 +73,8 @@ defmodule AshEnterprise.Process.EventStarts do
           subscriptions: [String.t()],
           class: atom(),
           runs: struct() | nil,
-          would_run: struct() | nil
+          would_run: struct() | nil,
+          chosen_by: String.t() | nil
         }
 
   @type written :: %{id: Ash.UUID.t(), tenant: Ash.UUID.t(), key: String.t(), version: integer()}
@@ -285,16 +290,53 @@ defmodule AshEnterprise.Process.EventStarts do
   end
 
   defp classify({:undetermined, decision}, _tenant),
-    do: %{key: nil, decision: decision, class: :undetermined, runs: nil, would_run: nil}
+    do: %{
+      key: nil,
+      decision: decision,
+      class: :undetermined,
+      runs: nil,
+      would_run: nil,
+      chosen_by: nil
+    }
 
   defp classify(key, tenant) do
     runs = latest(key, tenant)
     would_run = would_run(key, tenant, runs)
-    class = class(binding(key, tenant), runs, would_run)
+    binding = binding(key, tenant)
+    row = %{key: key, runs: runs, would_run: would_run, chosen_by: nil}
 
-    %{key: key, class: class, runs: runs, would_run: would_run}
+    case class(binding, runs, would_run) do
+      :binding_differs when is_struct(would_run) -> differing(row, binding, tenant)
+      class -> Map.put(row, :class, class)
+    end
   end
 
+  defp differing(row, binding, tenant) do
+    case chosen_by(binding, tenant) do
+      nil -> Map.put(row, :class, :binding_differs)
+      who -> Map.merge(row, %{class: :chosen, chosen_by: who})
+    end
+  end
+
+  # A Binding carries the person who made it. One a release wrote carries nobody, and the
+  # release that is active says which definition it put in use.
+  defp chosen_by(%Binding{bound_by_id: id}, _tenant) when is_binary(id), do: "person:#{id}"
+
+  defp chosen_by(%Binding{target_id: target, key: key}, tenant) do
+    manifests = Execution.active_release_manifests!(authorize?: false, tenant: tenant)
+
+    Enum.find_value(manifests, fn manifest ->
+      case Entries.find(manifest.entries, :process, key) do
+        %{"annotations" => %{"id" => ^target}} -> "release:#{manifest.key}"
+        _other -> nil
+      end
+    end)
+  end
+
+  # Neither engine starts anything for a key with no published definition: the one before
+  # records the event as `no_definition`, and the loader answers `:default`, which is the
+  # tenant's own latest and so the same.
+  defp class(nil, nil, nil), do: :nothing_published
   defp class(nil, nil, _would_run), do: :no_own_copy
   defp class(%Binding{}, %{id: id}, %{id: id}), do: :same
   defp class(%Binding{}, _runs, _would_run), do: :binding_differs
@@ -424,7 +466,7 @@ defmodule AshEnterprise.Process.EventStarts do
     """
     Nothing is written while a row is to be settled. For each one, a person either
       - records a Binding for the tenant and key, naming the published version it should run
-        (for :platform_differs, the tenant's own or the platform's); or
+        (the tenant's own or the platform's) and who chose it (`bound_by_id`); or
       - disables the subscription, where the process should not start.
     An undetermined route has no key to bind: disable it, or publish its decision as one table
     whose process_key entries are plain strings.\
@@ -439,7 +481,8 @@ defmodule AshEnterprise.Process.EventStarts do
   defp line(row) do
     "#{row.class} tenant=#{row.tenant} process=#{row.key} " <>
       "subscriptions=#{Enum.join(row.subscriptions, ",")} " <>
-      "runs=#{version(row.runs)} would_run=#{version(row.would_run)}"
+      "runs=#{version(row.runs)} would_run=#{version(row.would_run)}" <>
+      if(row.chosen_by, do: " chosen_by=#{row.chosen_by}", else: "")
   end
 
   defp version(nil), do: "nothing"

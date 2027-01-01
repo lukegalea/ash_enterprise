@@ -20,6 +20,7 @@ defmodule AshEnterprise.Process.EventStartsTest do
   alias AshEnterprise.Process.{Binding, DecisionResolver, EventStarts, Resolver}
   alias AshEnterprise.{Release, Repo}
   alias AshEnterprise.Test.DailyFixtures
+  alias AshEnterprise.Test.Execution.{Releases, Runs}
 
   setup do
     platform = Seeder.seed_platform_organization()
@@ -78,17 +79,58 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert bindings(ready) == [], "one open question stops every tenant's write"
     end
 
-    test "no own copy refuses, with a platform copy and without one",
-         %{platform: platform, tenant: tenant} do
+    test "no own copy refuses where the platform has one", %{platform: platform, tenant: tenant} do
       publish!("baseline.only", platform)
-      for key <- ["baseline.only", "nowhere"], do: subscribe!(tenant, key)
+      subscribe!(tenant, "baseline.only")
 
-      assert {:refused, [with_baseline, without]} = EventStarts.apply()
-      assert %{class: :no_own_copy, key: "baseline.only", would_run: %{}} = with_baseline
-      assert %{class: :no_own_copy, key: "nowhere", would_run: nil} = without
+      assert {:refused, [%{class: :no_own_copy, would_run: %{}}]} = EventStarts.apply()
       assert bindings(tenant) == []
-      # Nothing would start either way under the second, so only the first is a change.
       assert [%{key: "baseline.only"}] = EventStarts.differences()
+    end
+
+    test "a key published nowhere is reported, blocks nothing and is no difference", %{
+      tenant: tenant
+    } do
+      subscribe!(tenant, "nowhere")
+      publish!("ready", tenant)
+      subscribe!(tenant, "ready")
+
+      assert [%{class: :nothing_published, key: "nowhere"} = row, _ready] = EventStarts.report()
+      assert Enum.join(EventStarts.lines([row]), "\n") =~ "nothing_published"
+      assert {:ok, [%{key: "ready"}]} = EventStarts.apply()
+      assert EventStarts.differences() == []
+    end
+
+    test "a version a person or an active release chose will change, and the check says so and ends clean",
+         %{platform: platform} do
+      Runs.pause_queues!()
+      clinic = Runs.clinic!()
+      tenant = clinic.tenant
+
+      for key <- ["person", "release"] do
+        held = publish!(key, platform)
+        if key == "person", do: bind!(key, :platform, held, tenant, clinic.admin.user.id)
+      end
+
+      Releases.release!(clinic, "starts.release", [%{kind: "process", key: "release"}])
+
+      for key <- ["person", "release"] do
+        publish!(key, tenant, "Ours")
+        subscribe!(tenant, key)
+      end
+
+      person = "person:#{clinic.admin.user.id}"
+      ours = &Enum.filter(&1, fn row -> row.tenant == tenant end)
+
+      assert [
+               %{class: :chosen, chosen_by: ^person, key: "person"},
+               %{class: :chosen, chosen_by: "release:starts.release", key: "release"}
+             ] = ours.(EventStarts.differences())
+
+      said = capture_io(fn -> assert ours.(Release.check_event_starts(halt?: false)) == [] end)
+      assert said =~ "Chosen by a person or a release, will change:"
+      assert said =~ "chosen_by=#{person}"
+      assert said =~ "chosen_by=release:starts.release"
     end
 
     test "a Binding that differs is reported and never overwritten",
@@ -587,14 +629,15 @@ defmodule AshEnterprise.Process.EventStartsTest do
     )
   end
 
-  defp bind!(key, source, target, tenant) do
+  defp bind!(key, source, target, tenant, person \\ nil) do
     Binding.bind!(
       %{
         kind: :process,
         key: key,
         source: source,
         target_id: target.id,
-        bound_version: target.version
+        bound_version: target.version,
+        bound_by_id: person
       },
       opts(tenant)
     )

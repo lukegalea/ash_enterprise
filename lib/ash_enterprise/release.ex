@@ -182,8 +182,9 @@ defmodule AshEnterprise.Release do
 
   @doc """
   Compares what each tenant's events start with what they would start once the engine asks the
-  definition loader. Writes nothing. Any difference ends the VM with status 1, unless
-  `halt?: false`.
+  definition loader. Writes nothing. A difference nobody is known to have chosen ends the VM
+  with status 1, unless `halt?: false`, and is what this returns. One a person or a release
+  chose is printed apart, as is what only a person can start.
   """
   def check_event_starts(opts \\ []) do
     boot_event_starts()
