@@ -168,26 +168,31 @@ defmodule AshEnterprise.Release do
     boot_event_starts()
 
     if opts[:apply] do
-      result = EventStarts.apply()
+      # Said as each tenant commits: a run that dies later leaves rows, and a rollback needs
+      # their ids.
+      result = EventStarts.apply(&say(EventStarts.written_lines(&1), false, opts))
       say(EventStarts.apply_lines(result), elem(result, 0) != :ok, opts)
       result
     else
       rows = EventStarts.report()
-      say(EventStarts.lines(rows), false, opts)
+      say(EventStarts.lines(rows) ++ by_hand_lines(), false, opts)
       rows
     end
   end
 
   @doc """
   Compares what each tenant's events start with what they would start once the engine asks the
-  definition loader. Writes nothing. Any difference ends the VM with status 1, unless
-  `halt?: false`.
+  definition loader. Writes nothing. A difference nobody is known to have chosen ends the VM
+  with status 1, unless `halt?: false`, and is what this returns. One a person or a release
+  chose is printed apart, as is what only a person can start.
   """
   def check_event_starts(opts \\ []) do
     boot_event_starts()
     differences = EventStarts.differences()
-    say(EventStarts.difference_lines(differences), differences != [], opts)
-    differences
+    unexplained = EventStarts.unexplained(differences)
+    lines = EventStarts.difference_lines(differences) ++ by_hand_lines()
+    say(lines, unexplained != [], opts)
+    unexplained
   end
 
   @doc """
@@ -207,6 +212,8 @@ defmodule AshEnterprise.Release do
     :ok = AshEnterprise.Mix.Helpers.boot_repo()
     AshEnterprise.Mix.Helpers.load_domain_resources()
   end
+
+  defp by_hand_lines, do: EventStarts.by_hand_lines(EventStarts.by_hand())
 
   defp say(lines, failed?, opts) do
     Enum.each(lines, &IO.puts/1)

@@ -14,12 +14,13 @@ defmodule AshEnterprise.Process.EventStartsTest do
   require Ash.Query
 
   alias AshEnterprise.Audit.EventLog
-  alias AshEnterprise.Bpmn.{Definition, Subscription}
+  alias AshEnterprise.Bpmn.{Cursor, Definition, Dispatch, Subscription}
   alias AshEnterprise.Decisions.Definition, as: Decision
   alias AshEnterprise.Platform.{Seeder, SystemActor}
-  alias AshEnterprise.Process.{Binding, EventStarts, Resolver}
+  alias AshEnterprise.Process.{Binding, DecisionResolver, EventStarts, Resolver}
   alias AshEnterprise.{Release, Repo}
   alias AshEnterprise.Test.DailyFixtures
+  alias AshEnterprise.Test.Execution.{Releases, Runs}
 
   setup do
     platform = Seeder.seed_platform_organization()
@@ -78,17 +79,58 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert bindings(ready) == [], "one open question stops every tenant's write"
     end
 
-    test "no own copy refuses, with a platform copy and without one",
-         %{platform: platform, tenant: tenant} do
+    test "no own copy refuses where the platform has one", %{platform: platform, tenant: tenant} do
       publish!("baseline.only", platform)
-      for key <- ["baseline.only", "nowhere"], do: subscribe!(tenant, key)
+      subscribe!(tenant, "baseline.only")
 
-      assert {:refused, [with_baseline, without]} = EventStarts.apply()
-      assert %{class: :no_own_copy, key: "baseline.only", would_run: %{}} = with_baseline
-      assert %{class: :no_own_copy, key: "nowhere", would_run: nil} = without
+      assert {:refused, [%{class: :no_own_copy, would_run: %{}}]} = EventStarts.apply()
       assert bindings(tenant) == []
-      # Nothing would start either way under the second, so only the first is a change.
       assert [%{key: "baseline.only"}] = EventStarts.differences()
+    end
+
+    test "a key published nowhere is reported, blocks nothing and is no difference", %{
+      tenant: tenant
+    } do
+      subscribe!(tenant, "nowhere")
+      publish!("ready", tenant)
+      subscribe!(tenant, "ready")
+
+      assert [%{class: :nothing_published, key: "nowhere"} = row, _ready] = EventStarts.report()
+      assert Enum.join(EventStarts.lines([row]), "\n") =~ "nothing_published"
+      assert {:ok, [%{key: "ready"}]} = EventStarts.apply()
+      assert EventStarts.differences() == []
+    end
+
+    test "a version a person or an active release chose will change, and the check says so and ends clean",
+         %{platform: platform} do
+      Runs.pause_queues!()
+      clinic = Runs.clinic!()
+      tenant = clinic.tenant
+
+      for key <- ["person", "release"] do
+        held = publish!(key, platform)
+        if key == "person", do: bind!(key, :platform, held, tenant, clinic.admin.user.id)
+      end
+
+      Releases.release!(clinic, "starts.release", [%{kind: "process", key: "release"}])
+
+      for key <- ["person", "release"] do
+        publish!(key, tenant, "Ours")
+        subscribe!(tenant, key)
+      end
+
+      person = "person:#{clinic.admin.user.id}"
+      ours = &Enum.filter(&1, fn row -> row.tenant == tenant end)
+
+      assert [
+               %{class: :chosen, chosen_by: ^person, key: "person"},
+               %{class: :chosen, chosen_by: "release:starts.release", key: "release"}
+             ] = ours.(EventStarts.differences())
+
+      said = capture_io(fn -> assert ours.(Release.check_event_starts(halt?: false)) == [] end)
+      assert said =~ "Chosen by a person or a release, will change:"
+      assert said =~ "chosen_by=#{person}"
+      assert said =~ "chosen_by=release:starts.release"
     end
 
     test "a Binding that differs is reported and never overwritten",
@@ -132,6 +174,71 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert {:ok, []} = EventStarts.apply()
       assert bindings(tenant) == []
     end
+
+    test "a retired version whose window is not finished is still looked at", %{tenant: tenant} do
+      for key <- ["before", "after"], do: publish!(key, tenant)
+      subscribe!(tenant, "before", %{key: "succeeded"})
+      subscribe!(tenant, "after", %{key: "succeeded"})
+
+      assert ["after", "before"] = Enum.map(EventStarts.report(), & &1.key)
+      assert {:ok, [_after, _before]} = EventStarts.apply()
+    end
+  end
+
+  describe "what only a person can start" do
+    test "a disabled subscription is information, until its key is settled", %{
+      platform: platform,
+      tenant: tenant
+    } do
+      publish!("switched.off", platform, "Theirs")
+      own = publish!("switched.off", tenant, "Ours")
+      subscription = subscribe!(tenant, "switched.off")
+      Subscription.disable!(subscription, opts(tenant))
+
+      # One that would start the same version either way is not listed.
+      publish!("same.off", tenant)
+      tenant |> subscribe!("same.off") |> Subscription.disable!(opts(tenant))
+
+      assert [%{when: :enabled_again, key: "switched.off", runs: runs}] = EventStarts.by_hand()
+      assert runs.id == own.id
+
+      for command <- [&Release.bind_event_starts/1, &Release.check_event_starts/1] do
+        said = capture_io(fn -> assert command.(halt?: false) == [] end)
+        assert said =~ "if its subscription is enabled again: platform_differs tenant=#{tenant}"
+      end
+
+      # Enabled, it is a row like any other, and is listed once.
+      Subscription
+      |> Ash.get!(subscription.id, opts(tenant))
+      |> Subscription.enable!(opts(tenant))
+
+      assert [%{class: :platform_differs}] = EventStarts.report()
+      assert EventStarts.by_hand() == []
+    end
+
+    test "a retired version's failed events are information once its window is finished", %{
+      platform: platform,
+      tenant: tenant
+    } do
+      for owner <- [platform, tenant], do: publish!("failed.once", owner, "Of #{owner}")
+      publish!("next", tenant)
+      old = subscribe!(tenant, "failed.once", %{key: "failed.recipe"})
+      event = an_event!(tenant)
+      subscribe!(tenant, "next", %{key: "failed.recipe"})
+      finish_window!(tenant)
+      assert ["next"] = Enum.map(EventStarts.report(), & &1.key)
+      assert EventStarts.by_hand() == [], "nothing failed under it"
+
+      record!(old, event, :failed, tenant)
+      assert [%{when: :redriven, key: "failed.once"}] = rows = EventStarts.by_hand()
+      assert [_why, line] = EventStarts.by_hand_lines(rows)
+      assert line =~ "if its failed events are driven again: platform_differs"
+      assert {:ok, [%{key: "next"}]} = EventStarts.apply()
+
+      # Driven again and started: nothing is left to drive.
+      record!(old, event, :skipped, tenant)
+      assert EventStarts.by_hand() == []
+    end
   end
 
   describe "a decision route" do
@@ -158,6 +265,40 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert [%{class: :undetermined}] = EventStarts.differences()
       assert Enum.join(EventStarts.lines([row]), "\n") =~ "disable it, or publish its decision"
     end
+
+    test "the output's default entry is one of its processes", %{tenant: tenant} do
+      for key <- ["route.a", "route.default"], do: publish!(key, tenant)
+      route!(tenant, [~s("route.a")], default: ~s("route.default"))
+
+      assert {:ok, written} = EventStarts.apply()
+      assert Enum.map(written, & &1.key) == ["route.a", "route.default"]
+    end
+
+    # The engine reads what `DecisionResolver` answers, so each case first asks it.
+    test "one output answers under the decision's name, not under its own", %{tenant: tenant} do
+      for key <- ["route.a", "route.fallback"], do: publish!(key, tenant)
+
+      for {decision, output, answered, looked_at} <- [
+            {"process_key", "target", "route.a", ["route.a", "route.fallback"]},
+            {"Route", "process_key", nil, ["route.fallback"]}
+          ] do
+        owner = organization!()
+        for key <- ["route.a", "route.fallback"], do: publish!(key, owner)
+
+        key =
+          route!(owner, [~s("route.a")],
+            process_key: "route.fallback",
+            xml: one_output(decision, output)
+          )
+
+        assert {:ok, %{outputs: outputs}} =
+                 DecisionResolver.decide(key, %{"tier" => "1"}, %{tenant: owner})
+
+        assert outputs["process_key"] == answered
+        rows = Enum.filter(EventStarts.report(), &(&1.tenant == owner))
+        assert Enum.map(rows, & &1.key) == looked_at
+      end
+    end
   end
 
   describe "apply" do
@@ -181,6 +322,41 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert {:ok, [%{version: 2}]} = EventStarts.apply()
       assert [%{target_id: target}] = bindings(tenant)
       assert target == v2.id
+    end
+
+    # The second working out is only worth doing under the lock: a version published between it
+    # and the write would not be the one bound.
+    test "takes the tenant's audit lock before it works the tenant out again", %{tenant: tenant} do
+      publish!("locked", tenant)
+      subscribe!(tenant, "locked")
+      me = self()
+      handler = "event-starts-#{unique()}"
+
+      :telemetry.attach(
+        handler,
+        [:ash_enterprise, :repo, :query],
+        fn _event, _measures, %{query: query}, _config ->
+          if self() == me, do: send(me, {:query, query})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+      assert {:ok, [_written]} = EventStarts.apply()
+      :telemetry.detach(handler)
+
+      steps =
+        Enum.flat_map(queries(), fn query ->
+          cond do
+            query =~ "pg_advisory_xact_lock" -> [:lock]
+            query =~ ~s(FROM "bpmn_subscriptions") -> [:read]
+            query =~ ~s(INSERT INTO "process_bindings") -> [:write]
+            true -> []
+          end
+        end)
+
+      # The write takes the lock again, for its own audit event.
+      assert [:read, :lock, :read | _write] = Enum.dedup(steps)
     end
 
     test "a version published after it is what the check finds, and a second run leaves it", %{
@@ -212,13 +388,18 @@ defmodule AshEnterprise.Process.EventStartsTest do
       CHECK (organization_id <> '#{second}' OR key <> 'fail.b')
       """)
 
-      assert {:stopped, written, ^second, _reason} = result = EventStarts.apply()
+      me = self()
+      said = &send(me, {:written, &1, bindings(first)})
+      assert {:stopped, written, ^second, _reason} = result = EventStarts.apply(said)
+      # Told once, when the first tenant was done and the second not begun.
+      assert_received {:written, ^written, [_, _]}
+      refute_received {:written, _written, _bindings}
       assert Enum.map(written, &{&1.tenant, &1.key}) == [{first, "fail.a"}, {first, "fail.b"}]
       assert bindings(second) == [], "one transaction per tenant"
 
-      lines = Enum.join(EventStarts.apply_lines(result), "\n")
-      for %{id: id} <- written, do: assert(lines =~ "written #{id}")
-      assert lines =~ "Stopped at tenant=#{second}"
+      assert [stopped, kept] = EventStarts.apply_lines(result)
+      assert stopped =~ "Stopped at tenant=#{second}"
+      assert kept =~ "2 written before it"
     end
 
     test "a tenant whose answer opens up meanwhile gets nothing", %{platform: platform} do
@@ -305,8 +486,10 @@ defmodule AshEnterprise.Process.EventStartsTest do
       theirs = bind!("theirs", :tenant, publish!("theirs", tenant), tenant)
       missing = Ecto.UUID.generate()
 
-      assert %{deleted: [], kept: [{id, reason}, {^missing, no_such}]} =
-               EventStarts.rollback([theirs.id, missing])
+      assert %{deleted: [], kept: [{id, reason}, {^missing, no_such}, {"typo", no_id}]} =
+               EventStarts.rollback([theirs.id, missing, "typo"])
+
+      assert no_id == "it is not an id as `apply` prints them"
 
       assert id == theirs.id
       assert reason =~ "not written by this step"
@@ -427,7 +610,7 @@ defmodule AshEnterprise.Process.EventStartsTest do
   defp route!(tenant, entries, attrs \\ []) do
     key = "starts.route.#{unique()}"
 
-    %{key: key, name: key, xml: routing(entries)}
+    %{key: key, name: key, xml: attrs[:xml] || routing(entries, attrs[:default])}
     |> Decision.create!(opts(tenant))
     |> Decision.publish!(opts(tenant))
 
@@ -446,14 +629,15 @@ defmodule AshEnterprise.Process.EventStartsTest do
     )
   end
 
-  defp bind!(key, source, target, tenant) do
+  defp bind!(key, source, target, tenant, person \\ nil) do
     Binding.bind!(
       %{
         kind: :process,
         key: key,
         source: source,
         target_id: target.id,
-        bound_version: target.version
+        bound_version: target.version,
+        bound_by_id: person
       },
       opts(tenant)
     )
@@ -480,7 +664,68 @@ defmodule AshEnterprise.Process.EventStartsTest do
     """
   end
 
-  defp routing(entries) do
+  defp queries do
+    receive do
+      {:query, query} -> [query | queries()]
+    after
+      0 -> []
+    end
+  end
+
+  # Something in the tenant's log for a dispatch to be about.
+  defp an_event!(tenant) do
+    publish!("noise.#{unique()}", tenant)
+
+    EventLog
+    |> Ash.Query.for_read(:read, %{}, opts(tenant))
+    |> Ash.Query.sort(sequence: :desc)
+    |> Ash.Query.limit(1)
+    |> Ash.read_one!()
+  end
+
+  # The sweep has passed everything the tenant's log holds.
+  defp finish_window!(tenant) do
+    %{sequence: sequence} = an_event!(tenant)
+
+    Cursor
+    |> Ash.Query.for_read(:read, %{}, opts(tenant))
+    |> Ash.read_one!()
+    |> Ash.Changeset.for_update(:advance, %{last_sequence: sequence}, opts(tenant))
+    |> Ash.update!()
+  end
+
+  defp record!(subscription, event, status, tenant) do
+    Dispatch
+    |> Ash.Changeset.for_create(
+      :create,
+      %{
+        subscription_id: subscription.id,
+        event_id: event.id,
+        event_sequence: event.sequence,
+        event_occurred_at: event.occurred_at,
+        kind: :start,
+        status: status,
+        reason: :no_definition
+      },
+      opts(tenant) ++ [authorize?: false]
+    )
+    |> Ash.create!()
+  end
+
+  # A table with one output: a decision called `decision` whose output is called `output`.
+  defp one_output(decision, output) do
+    [~s("route.a")]
+    |> routing(nil)
+    |> String.replace(~s(name="process_key"), ~s(name="#{output}"))
+    |> String.replace(~s(name="Route"), ~s(name="#{decision}"))
+    |> String.replace(~r/<output id="out_why".*\n/, "")
+    |> String.replace(~r/<outputEntry id="why_.*\n/, "")
+  end
+
+  defp default_entry(nil), do: ""
+  defp default_entry(text), do: "<defaultOutputEntry><text>#{text}</text></defaultOutputEntry>"
+
+  defp routing(entries, default) do
     rules =
       entries
       |> Enum.with_index(1)
@@ -508,7 +753,7 @@ defmodule AshEnterprise.Process.EventStartsTest do
           <input id="clause_tier" label="Tier">
             <inputExpression id="expr_tier" typeRef="string"><text>tier</text></inputExpression>
           </input>
-          <output id="out_process" name="process_key" typeRef="string"/>
+          <output id="out_process" name="process_key" typeRef="string">#{default_entry(default)}</output>
           <output id="out_why" name="why" typeRef="string"/>
           #{rules}
         </decisionTable>

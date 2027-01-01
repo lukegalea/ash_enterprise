@@ -10,7 +10,8 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.EventStarts do
       mix ash_enterprise.bpmn.event_starts --check                 # compare, writes nothing
       mix ash_enterprise.bpmn.event_starts --rollback ID --rollback ID
 
-  Exits non-zero when `--apply` refuses or stops, `--check` finds a difference, or
+  Exits non-zero when `--apply` refuses or stops, `--check` finds a difference nobody
+  chose, or
   `--rollback` keeps a row. A release runs the same through `AshEnterprise.Release`.
   """
 
