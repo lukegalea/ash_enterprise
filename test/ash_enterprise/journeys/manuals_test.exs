@@ -84,7 +84,9 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     assert File.read!(Lock.path(File.cwd!())) == journeys_lock
   end
 
+  # Renders the manual in both locales, which takes about a minute on a busy runner.
   @tag :tmp_dir
+  @tag timeout: 300_000
   test "an edited PDF fails the check", %{
     tmp_dir: tmp,
     declared: declared,
