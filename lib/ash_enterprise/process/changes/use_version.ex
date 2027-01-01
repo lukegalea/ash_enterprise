@@ -30,6 +30,13 @@ defmodule AshEnterprise.Process.Changes.UseVersion do
   def change(changeset, _opts, context),
     do: Ash.Changeset.before_action(changeset, &choose(&1, context.actor))
 
+  defp choose(%{tenant: nil} = changeset, _actor) do
+    Ash.Changeset.add_error(changeset,
+      field: :definition_id,
+      message: dgettext("default", "Choosing a version needs a tenant.")
+    )
+  end
+
   defp choose(%{tenant: tenant} = changeset, actor) do
     :ok = LockOrder.audit_lock!(tenant)
 
