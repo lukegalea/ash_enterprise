@@ -1210,7 +1210,7 @@ msgstr "Rôle"
 msgid "Run status"
 msgstr "Statut d’exécution"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:340
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:348
 #: lib/ash_enterprise_web/live/explorer_live.ex:940
 #, elixir-autogen, elixir-format
 msgid "Running"
@@ -1546,12 +1546,12 @@ msgstr "Expéditeur"
 msgid "Every decision"
 msgstr "Toutes les décisions"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:423
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:436
 #, elixir-autogen, elixir-format
 msgid "Try it"
 msgstr "Essayer"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:305
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:313
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr "Désactiver"
@@ -1561,7 +1561,7 @@ msgstr "Désactiver"
 msgid "Disabled %{key} v%{version}."
 msgstr "Recette %{key} v%{version} désactivée."
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:316
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Enable"
 msgstr "Activer"
@@ -1571,12 +1571,12 @@ msgstr "Activer"
 msgid "Enabled %{key} v%{version}."
 msgstr "Recette %{key} v%{version} activée."
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:283
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:291
 #, elixir-autogen, elixir-format
 msgid "Publish"
 msgstr "Publier"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:294
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "Publish with my authority"
 msgstr "Publier sous mon autorité"
@@ -1591,7 +1591,7 @@ msgstr "Recette %{key} v%{version} publiée."
 msgid "Published %{key} v%{version}: its steps run within your own authority."
 msgstr "Recette %{key} v%{version} publiée : ses étapes s’exécutent dans les limites de votre propre autorité."
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:327
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:335
 #, elixir-autogen, elixir-format
 msgid "Retire"
 msgstr "Retirer"
@@ -3655,7 +3655,7 @@ msgstr "Périmé : dispensé par %{who} avant que les critères ou l’exécutio
 msgid "Waived by %{who}: %{reason}"
 msgstr "Dispensé par %{who} : %{reason}"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:406
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:419
 #, elixir-autogen, elixir-format
 msgid "Customize"
 msgstr "Personnaliser"
@@ -3665,64 +3665,64 @@ msgstr "Personnaliser"
 msgid "Draft created from the baseline."
 msgstr "Brouillon créé à partir de la version de la plateforme."
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:396
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:409
 #, elixir-autogen, elixir-format
 msgid "In flight"
 msgstr "En cours"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:339
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:347
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr "Clé"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:414
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:427
 #, elixir-autogen, elixir-format
 msgid "Open designer"
 msgstr "Ouvrir le concepteur"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:431
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:444
 #, elixir-autogen, elixir-format
 msgid "Open editor"
 msgstr "Ouvrir l’éditeur"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:341
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:349
 #, elixir-autogen, elixir-format
 msgid "Source"
 msgstr "Source"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:451
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:459
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:464
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:472
 #, elixir-autogen, elixir-format
 msgid "View"
 msgstr "Voir"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:359
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:372
 #, elixir-autogen, elixir-format
 msgid "customized"
 msgstr "personnalisée"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:540
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:553
 #, elixir-autogen, elixir-format
 msgid "draft"
 msgstr "brouillon"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:371
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "forked from platform v%{from} · platform is now v%{now}"
 msgstr "dérivée de la plateforme v%{from} · la plateforme est maintenant à v%{now}"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:360
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:373
 #, elixir-autogen, elixir-format
 msgid "platform baseline"
 msgstr "version de la plateforme"
 
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:541
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:554
 #, elixir-autogen, elixir-format
 msgid "published"
 msgstr "publiée"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:542
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:555
 #, elixir-autogen, elixir-format
 msgid "retired"
 msgstr "retirée"
@@ -3812,31 +3812,31 @@ msgid "Reopen the previous gate table %{digest} by landing PR at %{path}"
 msgstr "Rouvrez la table de gate précédente %{digest} par PR d'intégration dans %{path}"
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:87
+#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:88
 #, elixir-autogen, elixir-format
 msgid "From now on a newer version is used only when somebody chooses it here."
 msgstr "À partir de maintenant, une version plus récente n’est utilisée que lorsque quelqu’un la choisit ici."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:63
+#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:64
 #, elixir-autogen, elixir-format
 msgid "New cases use version %{version}. Running cases also use it at steps they have not reached, unless a release pinned their version."
 msgstr "Les nouveaux dossiers utilisent la version %{version}. Les dossiers en cours l’utilisent aussi aux étapes qu’ils n’ont pas atteintes, sauf si une mise en production a figé leur version."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:71
+#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:72
 #, elixir-autogen, elixir-format
 msgid "New cases use version %{version}. Running cases keep their version, but a sub-process they have not reached starts on the chosen version."
 msgstr "Les nouveaux dossiers utilisent la version %{version}. Les dossiers en cours gardent leur version, mais un sous-processus qu’ils n’ont pas atteint démarre sur la version choisie."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise_web/live/bpmn/helpers.ex:53
+#: lib/ash_enterprise_web/live/bpmn/helpers.ex:54
 #, elixir-autogen, elixir-format
 msgid "Publishing keeps a version. Which one new cases use is chosen under"
 msgstr "Publier conserve une version. Celle que les nouveaux dossiers utilisent se choisit sous"
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:107
+#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:108
 #, elixir-autogen, elixir-format
 msgid "The recipe %{recipes} was not published for this version: its automatic steps there do not run until a person publishes the recipe again."
 msgid_plural "The recipes %{recipes} were not published for this version: their automatic steps there do not run until a person publishes each of them again."
@@ -3844,50 +3844,50 @@ msgstr[0] "La recette %{recipes} n’a pas été publiée pour cette version : s
 msgstr[1] "Les recettes %{recipes} n’ont pas été publiées pour cette version : leurs étapes automatiques n’y sont pas exécutées tant qu’une personne n’a pas republié chacune d’elles."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:161
+#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:163
 #, elixir-autogen, elixir-format
 msgid "The release %{release} pins version %{version}: cases of the processes it covers keep using that one, new cases included, until another release is promoted."
 msgstr "La mise en production %{release} fige la version %{version} : les dossiers des processus qu’elle couvre continuent d’utiliser celle-là, nouveaux dossiers compris, jusqu’à la promotion d’une autre mise en production."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/changes/use_version.ex:75
+#: lib/ash_enterprise/process/changes/use_version.ex:79
 #, elixir-autogen, elixir-format
 msgid "The version in use changed since you opened this page. Reload it, look at what is in use now, and choose again."
 msgstr "La version utilisée a changé depuis que vous avez ouvert cette page. Rechargez-la, regardez ce qui est utilisé maintenant et choisissez de nouveau."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/changes/use_version.ex:61
+#: lib/ash_enterprise/process/changes/use_version.ex:64
 #, elixir-autogen, elixir-format
 msgid "There is no such version here."
 msgstr "Cette version n’existe pas ici."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:79
+#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:80
 #, elixir-autogen, elixir-format
 msgid "This is the platform's version, not your organization's own."
 msgstr "C’est la version de la plateforme, pas celle de votre organisation."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:152
+#: lib/ash_enterprise/process/calculations/what_using_it_does.ex:154
 #, elixir-autogen, elixir-format
 msgid "This replaces version %{version}, which the release %{release} put in use."
 msgstr "Elle remplace la version %{version}, que la mise en production %{release} avait mise en service."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise/process/changes/use_version.ex:85
+#: lib/ash_enterprise/process/changes/use_version.ex:89
 #, elixir-autogen, elixir-format
 msgid "Version %{version} is not published, so it cannot be used."
 msgstr "La version %{version} n’est pas publiée : elle ne peut pas être utilisée."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:440
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:453
 #, elixir-autogen, elixir-format
 msgid "Versions"
 msgstr "Versions"
 
 # review: machine claude-opus-5-6 2027-01-01
 #: lib/ash_enterprise/surfaces.ex:1015
-#: lib/ash_enterprise_web/live/bpmn/helpers.ex:55
+#: lib/ash_enterprise_web/live/bpmn/helpers.ex:56
 #, elixir-autogen, elixir-format
 msgid "Versions in use"
 msgstr "Versions utilisées"
@@ -3899,7 +3899,13 @@ msgid "Which version of each process and decision new cases use, and choosing an
 msgstr "La version de chaque processus et de chaque décision que les nouveaux dossiers utilisent, et le choix d’une autre."
 
 # review: machine claude-opus-5-6 2027-01-01
-#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:353
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:361
 #, elixir-autogen, elixir-format
 msgid "nothing in use"
 msgstr "rien d’utilisé"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/live/bpmn/catalog_live.ex:364
+#, elixir-autogen, elixir-format
+msgid "v%{version} is newer and not in use"
+msgstr "v%{version} est plus récente et n’est pas utilisée"

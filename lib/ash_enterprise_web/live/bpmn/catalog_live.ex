@@ -157,6 +157,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
           version: runs && runs.version,
           source: source(runs, tenant),
           status: runs && runs.status,
+          newer: newer(definitions, runs),
           own?: MapSet.member?(own_keys, key),
           published?: Enum.any?(definitions, &(&1.status == :published))
         }
@@ -209,6 +210,26 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
       %{instance: instance, key: key}
     end)
   end
+
+  # Publishing does not switch, so the row says when something newer waits to be chosen.
+  defp newer(definitions, runs) do
+    definitions
+    |> Enum.filter(&Resolver.newer?(&1, runs))
+    |> Enum.max_by(& &1.updated_at, DateTime, fn -> nil end)
+  end
+
+  # The two owners count apart, so "v1" alone beside "v2" in use would read as an older one.
+  defp newer_label(%{organization_id: tenant, version: version}, tenant),
+    do:
+      dgettext("default", "your v%{version} was published since and is not in use",
+        version: version
+      )
+
+  defp newer_label(%{version: version}, _tenant),
+    do:
+      dgettext("default", "the platform's v%{version} was published since and is not in use",
+        version: version
+      )
 
   # A key with nothing running is the tenant's own: a baseline without a Binding runs.
   defp source(%{organization_id: owner}, tenant) when owner != tenant, do: :platform
@@ -352,6 +373,9 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                         do: status_label(row.status),
                         else: dgettext("default", "nothing in use")}
                     </span>
+                    <.badge :if={row.newer} tone="yellow" id={"newer-#{row.key}"}>
+                      {newer_label(row.newer, @current_tenant)}
+                    </.badge>
                   </td>
                   <td>
                     <.badge tone={if(row.source == :tenant, do: "yellow")}>

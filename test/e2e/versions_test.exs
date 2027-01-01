@@ -59,6 +59,7 @@ defmodule AshEnterpriseWeb.E2E.VersionsTest do
         |> PhoenixTest.assert_path("/app/versions", timeout: 15_000)
         |> Browser.assert_connected()
         |> Browser.assert_deep("[data-a2ui-row-id]", text: "Not in use", timeout: 15_000)
+        |> shot("#{unquote(kind)}-list")
         |> ask(v1)
         |> Browser.assert_deep("[role=dialog]", text: "Use version 1 of #{key}?")
         |> Browser.assert_deep("[role=dialog]", text: unquote(words))
@@ -75,7 +76,9 @@ defmodule AshEnterpriseWeb.E2E.VersionsTest do
       |> shot("#{unquote(kind)}-done")
       |> PhoenixTest.visit(unquote(path))
       |> Browser.assert_connected()
-      |> Browser.assert_deep(~s([id="catalog-#{key}"]), text: "v1")
+      |> Browser.assert_deep(~s([id="catalog-#{key}"]),
+        text: "v2 was published since and is not in use"
+      )
       |> shot("#{unquote(kind)}-catalogue")
       |> Browser.assert_no_browser_failures()
 

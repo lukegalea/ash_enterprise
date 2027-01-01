@@ -69,7 +69,10 @@ defmodule AshEnterprise.Process.Version do
     attribute :state, :atom do
       allow_nil? false
       public? true
-      constraints one_of: [:in_use, :not_in_use]
+      constraints one_of: [:in_use, :not_in_use_but_newer, :not_in_use]
+
+      description "Whether new cases use it. A newer one not in use was published after the " <>
+                    "one that is, and waits for a person to choose it."
     end
 
     attribute :published_at, :utc_datetime_usec do

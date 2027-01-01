@@ -42,6 +42,7 @@ defmodule AshEnterprise.Process.UseVersionTest do
       before = DateTime.utc_now()
 
       assert row(ctx.admin, v1).state == :not_in_use
+      assert rows(ctx.admin, key) |> Enum.map(& &1.state) == [:in_use, :not_in_use]
       assert {:ok, messages} = press(ctx.admin, v1)
       assert feedback(messages) =~ "New cases of #{key} use version 1."
 
@@ -80,9 +81,12 @@ defmodule AshEnterprise.Process.UseVersionTest do
 
       v2 = process!(key, ctx.tenant)
       assert start!(key, ctx).definition_id == v1.id
+      assert row(ctx.admin, v2).state == :not_in_use_but_newer
 
       assert {:ok, _messages} = press(ctx.admin, v2)
       assert start!(key, ctx).definition_id == v2.id
+      assert row(ctx.admin, v2).state == :in_use
+      assert row(ctx.admin, v1).state == :not_in_use
     end
 
     test "a second click writes nothing more", ctx do

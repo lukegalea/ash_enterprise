@@ -69,6 +69,7 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLiveTest do
       row = shown(ctx, unquote(path), key)
       assert row =~ ~r/v1\s+published/
       assert row =~ "platform baseline"
+      assert row =~ "s v2 was published since and is not in use"
     end
 
     test "a #{kind}: the organization's own copy is shown once it is in use, not once it is published",
@@ -78,9 +79,14 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLiveTest do
       publish!(unquote(kind), key, ctx.platform)
       own = publish!(unquote(kind), key, ctx.tenant)
 
-      assert shown(ctx, unquote(path), key) =~ ~r/v2\s+published\s+platform baseline/
+      row = shown(ctx, unquote(path), key)
+      assert row =~ ~r/v2\s+published/
+      assert row =~ "platform baseline"
+      assert row =~ "your v1 was published since and is not in use"
       use!(unquote(kind), own, ctx)
-      assert shown(ctx, unquote(path), key) =~ ~r/v1\s+published\s+customized/
+      row = shown(ctx, unquote(path), key)
+      assert row =~ ~r/v1\s+published\s+customized/
+      refute row =~ "not in use"
     end
   end
 

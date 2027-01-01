@@ -115,18 +115,22 @@ defmodule AshEnterprise.Process.Preparations.Versions do
     (own ++ platform)
     |> Enum.group_by(& &1.key)
     |> Enum.flat_map(fn {key, definitions} ->
-      runs = Resolver.runs(kind, key, tenant)
-
-      if is_nil(runs) or Enum.any?(definitions, &(&1.id == runs.id)) do
-        mark = Version.mark(bindings[key], runs)
-
-        for definition <- definitions,
-            listed?(definition, runs, asked),
-            do: row(kind, definition, runs, {seen(asked, definition, mark), mark}, tenant)
-      else
-        []
-      end
+      rows_of_key(kind, definitions, bindings[key], asked, tenant)
     end)
+  end
+
+  defp rows_of_key(kind, [%{key: key} | _] = definitions, binding, asked, tenant) do
+    runs = Resolver.runs(kind, key, tenant)
+
+    if is_nil(runs) or Enum.any?(definitions, &(&1.id == runs.id)) do
+      mark = Version.mark(binding, runs)
+
+      for definition <- definitions,
+          listed?(definition, runs, asked),
+          do: row(kind, definition, runs, {seen(asked, definition, mark), mark}, tenant)
+    else
+      []
+    end
   end
 
   defp listed?(%{status: :published}, _runs, _asked), do: true
@@ -148,12 +152,17 @@ defmodule AshEnterprise.Process.Preparations.Versions do
       key: definition.key,
       version: definition.version,
       source: if(definition.organization_id == tenant, do: :organization, else: :platform),
-      state: if(in_use?, do: :in_use, else: :not_in_use),
+      state: state(definition, runs),
       published_at: if(definition.status == :published, do: definition.updated_at),
       # A row read before something changed keeps its button, so the write can say why not.
       offered?: not in_use? or seen != mark
     }
   end
+
+  defp state(%{id: id}, %{id: id}), do: :in_use
+
+  defp state(definition, runs),
+    do: if(Resolver.newer?(definition, runs), do: :not_in_use_but_newer, else: :not_in_use)
 
   defp own(kind, key, actor, tenant) do
     @resources

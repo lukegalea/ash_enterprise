@@ -126,6 +126,20 @@ defmodule AshEnterprise.Process.Resolver do
   end
 
   @doc """
+  Whether `definition` was published after the version that runs, `runs`, and is not it. Within
+  one owner the version says so; the tenant and the platform count apart, so between them the
+  time does. False where nothing runs.
+  """
+  @spec newer?(struct(), struct() | nil) :: boolean()
+  def newer?(_definition, nil), do: false
+  def newer?(%{status: status}, _runs) when status != :published, do: false
+
+  def newer?(%{organization_id: owner} = definition, %{organization_id: owner} = runs),
+    do: definition.version > runs.version
+
+  def newer?(definition, runs), do: DateTime.after?(definition.updated_at, runs.updated_at)
+
+  @doc """
   The platform's versions of `kind` that have been published, of every key or of one, without
   their documents. What a tenant may choose beside its own, for `AshEnterprise.Process.Version`.
   """

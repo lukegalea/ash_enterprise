@@ -40,6 +40,15 @@ defmodule AshEnterpriseWeb.A2ui.VersionsUI do
       fields [:key, :kind, :version, :source, :state, :published_on]
       query :versions
       row_actions [:use_version]
+
+      # A newer version that waits to be chosen stands out: publishing it did not switch.
+      row_layout do
+        title :key
+        badge :state
+        badge_tones in_use: :success, not_in_use_but_newer: :warning, not_in_use: :neutral
+        meta [:kind, :version, :source, :published_on]
+        columns 4
+      end
     end
 
     action :use_version do

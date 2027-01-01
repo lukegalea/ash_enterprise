@@ -39,7 +39,7 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
   alias AshEnterprise.Bpmn.Changes.RecordUnassignableFinding
   alias AshEnterprise.Decisions
   alias AshEnterprise.Platform.{Seeder, SystemActor}
-  alias AshEnterprise.Process.{Binding, Resolver, TaskNotice, Version}
+  alias AshEnterprise.Process.{Binding, EventStarts, Resolver, TaskNotice, Version}
   alias AshEnterprise.Security.{AccessRequest, Role, UserRole}
   alias AshEnterprise.Test.AssistantFixtures
   alias AshEnterprise.Test.Process.FlakyMailer
@@ -216,8 +216,10 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       opts = [actor: SystemActor.process(), tenant: ctx.tenant]
       started = fn -> ctx.tenant |> instances() |> MapSet.new(& &1.definition_id) end
 
+      # As a deployment that upgrades has it: the step before the upgrade holds the own copy.
       own = fork_and_publish!(key, opts)
-      use_version!(own, ctx)
+      {:ok, written} = EventStarts.apply()
+      assert [%{key: ^key}] = Enum.filter(written, &(&1.tenant == ctx.tenant))
       newer = fork_and_publish!(key, opts)
       assert newer.version == own.version + 1
 
