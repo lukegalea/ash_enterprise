@@ -124,6 +124,23 @@ defmodule AshEnterprise.Process.Binding do
       upsert_identity :one_per_key
     end
 
+    # Holds a tenant at the process version its events start today, for
+    # `AshEnterprise.Process.EventStarts`. Not an upsert, so it never replaces a choice
+    # somebody made, and the row is read from the named definition rather than accepted. The
+    # same grant as `bind` reaches it, and it can write nothing `bind` could not.
+    create :hold_running do
+      accept []
+
+      argument :definition_id, :uuid do
+        allow_nil? false
+        description "The tenant's latest published version of the process."
+      end
+
+      change set_attribute(:kind, :process)
+      change set_attribute(:source, :tenant)
+      change AshEnterprise.Process.Changes.HoldRunningVersion
+    end
+
     # Reverting a customization. Deliberately a destroy rather than a flag: the absence of a
     # row is what "follow the baseline" means, so anything else would be a second way to say it.
     destroy :unbind do
@@ -143,6 +160,7 @@ defmodule AshEnterprise.Process.Binding do
 
   code_interface do
     define :bind
+    define :hold_running, args: [:definition_id]
     define :unbind
     define :for_kind, args: [:kind]
     define :by_key, args: [:kind, :key], get?: true
