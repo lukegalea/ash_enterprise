@@ -1721,7 +1721,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
 | `scoped_env` | first-party | git @ b3428637 |  | Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests). |
 | `ash_induction` | first-party | git @ d4f570a9 | [System One](#system-one) | The symbolic-induction kernel: Space/Proposer/Scorer/Search/Posterior/Bongard, and Contest, the held-out comparison both forecasting hosts share (ADR 0096). |
-| `ash_promotion` | first-party | git @ 2ce8163c | [Promotions](#promotions) | One promotion lifecycle for any versioned implementation: the slot, its candidates, shadow runs and the seam journal. |
+| `ash_promotion` | first-party | git @ b4911027 | [Promotions](#promotions) | One promotion lifecycle for any versioned implementation: the slot, its candidates, shadow runs and the seam journal. |
 
 <!-- domain-map:substrates:end -->
 
