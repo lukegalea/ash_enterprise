@@ -5,8 +5,8 @@ defmodule AshEnterprise.Promotion.PostureTest do
   own grants admit them; `build_shadow`, `purge`, `record_reading`,
   `demote_by_guard`, the candidate's transitions and the seam journal's writes are
   machinery's — the `oban` system actor reaches them and no person does. The
-  scheduled sweeps are named neither, and no test turns on them: they run with no
-  actor at all, through `ash_oban`'s own interaction check.
+  scheduled sweeps are named neither: they run with no actor at all, through
+  `AshEnterprise.Security.Checks.ScheduledTrigger` (`SlotSweepsTest`).
   SYNTHETIC data only.
   """
   use AshEnterprise.DataCase, async: true

@@ -30,7 +30,8 @@ defmodule AshEnterprise.Promotion.Candidate do
       :demote,
       :rollback,
       :purge,
-      :withdraw
+      :withdraw,
+      :keep_document
     ],
     extra_extensions: [AshAgent.Effects],
     fragments: [AshPromotion.Candidate]
@@ -69,6 +70,26 @@ defmodule AshEnterprise.Promotion.Candidate do
 
   changes do
     change AshEnterprise.Promotion.Changes.StampContentHash, on: [:create]
+  end
+
+  actions do
+    update :keep_document do
+      description """
+      Machinery: put the exact text behind `content_hash` on a candidate whose artifact
+      names only a repository path, so that it still prepares once the file changes. Any
+      other text is refused.
+      """
+
+      accept []
+      require_atomic? false
+
+      argument :xml, :string do
+        allow_nil? false
+        constraints trim?: false
+      end
+
+      change AshEnterprise.Promotion.Changes.KeepDocument
+    end
   end
 
   effects do

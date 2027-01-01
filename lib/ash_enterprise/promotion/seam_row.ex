@@ -6,8 +6,9 @@ defmodule AshEnterprise.Promotion.SeamRow do
   The journal is machinery end to end: the ask path writes each row with
   authorization off inside its own transaction, the shadow lane is attached by the
   replay (`attach_shadow`), and the trim sweep deletes the oldest rows beyond the
-  journal cap (`trim`). The rows carry requests, results, epochs and latencies —
-  case-shaped facts, never a metric label.
+  journal cap (`trim`). A row's `seq` comes from the rows already stored, whoever
+  writes it (`AshEnterprise.Promotion.Changes.NumberSeamRow`). The rows carry requests,
+  results, epochs and latencies — case-shaped facts, never a metric label.
 
   Provenance: a row answers "why did this value count" through
   `AshEnterprise.Provenance.Explainers.PromotionAsk`, which wraps the package's
@@ -28,6 +29,10 @@ defmodule AshEnterprise.Promotion.SeamRow do
   attributes do
     create_timestamp :inserted_at, public?: true
     update_timestamp :updated_at, public?: true
+  end
+
+  changes do
+    change AshEnterprise.Promotion.Changes.NumberSeamRow, on: [:create]
   end
 
   postgres do
