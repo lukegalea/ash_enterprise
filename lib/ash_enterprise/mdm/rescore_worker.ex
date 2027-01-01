@@ -6,8 +6,9 @@ defmodule AshEnterprise.Mdm.RescoreWorker do
 
   `AshEnterprise.Mdm.MatchRuleProposal.activate` enqueues it, in the activation's
   own transaction, and `AshEnterprise.Mdm.LearnMatchRulesWorker` again at night
-  while the rules in force are learned ones, so that a band table certified for
-  them since reaches the queue too.
+  while the rules in force are learned ones or a band table is certified for
+  them, so that a table certified since reaches the queue too. Under rules
+  nobody learned a score comes out as it was; only its band can change.
 
   A pair is scored again from what was recorded when it was judged
   (`AshMdm.Match.rescore/3`), never from its records, and banded under
