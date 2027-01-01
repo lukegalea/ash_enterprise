@@ -35,6 +35,16 @@ defmodule AshEnterprise.Process.EventStarts do
   One row of the last three refuses the whole `apply` before anything is written: each is a
   choice between two behaviours, and a person makes it.
 
+  The check fails on a row that would change unless it is `:chosen`, which it lists apart.
+
+  ## What a person can still start
+
+  Two more kinds of subscription start nothing by themselves: a disabled one, which a person may
+  enable again, and a retired one whose window is finished, whose failed events a person may
+  drive again (`Subscription.startable_by_a_person/0`). Where that would start another version
+  than it does today, `by_hand/0` lists it. It is information: nothing is written for it, and
+  neither `apply` nor the check waits on it.
+
   ## What makes a second run and a rollback safe
 
   `apply` works each tenant out again inside its own transaction, under the lock every audited
@@ -66,12 +76,22 @@ defmodule AshEnterprise.Process.EventStarts do
 
   @doc "What events start now and would start once the loader is asked. Reads only."
   @spec report() :: [row()]
-  def report do
-    by_tenant = Enum.group_by(starting(nil), & &1.organization_id)
+  def report, do: nil |> starting() |> by_tenant()
 
-    by_tenant
-    |> Enum.sort()
-    |> Enum.flat_map(fn {tenant, subscriptions} -> rows(tenant, subscriptions) end)
+  @doc """
+  What starts only when a person acts, where it would start something other than it does today:
+  each row with `:when` the act, `:enabled_again` or `:redriven`. A key `report/0` lists is
+  left out, because that row settles it. Reads only.
+  """
+  @spec by_hand() :: [map()]
+  def by_hand do
+    listed = MapSet.new(report(), &{&1.tenant, &1.key})
+
+    for {act, query} <- Subscription.startable_by_a_person(),
+        row <- [query] |> read(nil) |> by_tenant(),
+        differs?(row),
+        is_nil(row.key) or {row.tenant, row.key} not in listed,
+        do: Map.put(row, :when, act)
   end
 
   @doc """
@@ -105,11 +125,13 @@ defmodule AshEnterprise.Process.EventStarts do
   A route that cannot be determined is a difference: nothing shows it is none.
   """
   @spec differences() :: [row()]
-  def differences do
-    Enum.filter(report(), fn row ->
-      row.class == :undetermined or id(row.runs) != id(row.would_run)
-    end)
-  end
+  def differences, do: Enum.filter(report(), &differs?/1)
+
+  @doc "The differences nobody is known to have chosen: what the check fails on."
+  @spec unexplained([row()]) :: [row()]
+  def unexplained(rows), do: Enum.reject(rows, &(&1.class == :chosen))
+
+  defp differs?(row), do: row.class == :undetermined or id(row.runs) != id(row.would_run)
 
   @doc """
   Deletes the Bindings with these ids that `apply/1` wrote and nobody has changed since, each
@@ -240,11 +262,16 @@ defmodule AshEnterprise.Process.EventStarts do
 
   ## Classifying
 
-  defp starting(tenant) do
-    Enum.flat_map(
-      Subscription.starting(),
-      &Ash.read!(&1, actor: SystemActor.migration(), tenant: tenant)
-    )
+  defp starting(tenant), do: read(Subscription.starting(), tenant)
+
+  defp read(queries, tenant),
+    do: Enum.flat_map(queries, &Ash.read!(&1, actor: SystemActor.migration(), tenant: tenant))
+
+  defp by_tenant(subscriptions) do
+    subscriptions
+    |> Enum.group_by(& &1.organization_id)
+    |> Enum.sort()
+    |> Enum.flat_map(fn {tenant, subscriptions} -> rows(tenant, subscriptions) end)
   end
 
   defp rows(tenant, subscriptions) do
@@ -461,8 +488,26 @@ defmodule AshEnterprise.Process.EventStarts do
 
   @doc "The differences as lines; one line saying there are none when there are none."
   @spec difference_lines([row()]) :: [String.t()]
-  def difference_lines([]), do: ["Every event start keeps its version."]
-  def difference_lines(rows), do: ["These event starts would change:" | Enum.map(rows, &line/1)]
+  def difference_lines(rows) do
+    unexplained = unexplained(rows)
+
+    case {unexplained, rows -- unexplained} do
+      {[], []} ->
+        ["Every event start keeps its version."]
+
+      {[], chosen} ->
+        ["Every event start keeps its version but the chosen ones." | chosen_lines(chosen)]
+
+      {unexplained, chosen} ->
+        ["These event starts would change:" | Enum.map(unexplained, &line/1)] ++
+          chosen_lines(chosen)
+    end
+  end
+
+  defp chosen_lines([]), do: []
+
+  defp chosen_lines(chosen),
+    do: ["Chosen by a person or a release, will change:" | Enum.map(chosen, &line/1)]
 
   @doc "What `rollback/1` did, as lines."
   @spec rollback_lines(map()) :: [String.t()]

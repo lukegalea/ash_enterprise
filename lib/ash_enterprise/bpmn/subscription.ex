@@ -303,6 +303,38 @@ defmodule AshEnterprise.Bpmn.Subscription do
     [subscribed, finishing]
   end
 
+  @doc """
+  The queries that find the subscriptions whose events start nothing until a person acts:
+  `:enabled_again`, published and disabled, and `:redriven`, retired with events that failed
+  and never started (`AshEnterprise.Bpmn.Redrive` drives them under the version on the row,
+  unless it is disabled).
+  """
+  @spec startable_by_a_person() :: [{:enabled_again | :redriven, Ash.Query.t()}]
+  def startable_by_a_person do
+    disabled =
+      __MODULE__
+      |> Ash.Query.for_read(:read)
+      |> Ash.Query.filter(status == :published and enabled == false and kind == :message)
+
+    failed =
+      __MODULE__
+      |> Ash.Query.for_read(:read)
+      |> Ash.Query.filter(
+        status == :retired and enabled == true and kind == :message and
+          exists(
+            AshEnterprise.Bpmn.Dispatch,
+            subscription_id == parent(id) and status == :failed and
+              not exists(
+                AshEnterprise.Bpmn.Dispatch,
+                subscription_id == parent(subscription_id) and event_id == parent(event_id) and
+                  status != :failed
+              )
+          )
+      )
+
+    [enabled_again: disabled, redriven: failed]
+  end
+
   defmodule Validations.NotSelfTriggering do
     @moduledoc """
     Refuses a subscription that matches a resource in this application's bpmn,

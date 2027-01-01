@@ -175,7 +175,7 @@ defmodule AshEnterprise.Release do
       result
     else
       rows = EventStarts.report()
-      say(EventStarts.lines(rows), false, opts)
+      say(EventStarts.lines(rows) ++ by_hand_lines(), false, opts)
       rows
     end
   end
@@ -188,8 +188,10 @@ defmodule AshEnterprise.Release do
   def check_event_starts(opts \\ []) do
     boot_event_starts()
     differences = EventStarts.differences()
-    say(EventStarts.difference_lines(differences), differences != [], opts)
-    differences
+    unexplained = EventStarts.unexplained(differences)
+    lines = EventStarts.difference_lines(differences) ++ by_hand_lines()
+    say(lines, unexplained != [], opts)
+    unexplained
   end
 
   @doc """
@@ -209,6 +211,8 @@ defmodule AshEnterprise.Release do
     :ok = AshEnterprise.Mix.Helpers.boot_repo()
     AshEnterprise.Mix.Helpers.load_domain_resources()
   end
+
+  defp by_hand_lines, do: EventStarts.by_hand_lines(EventStarts.by_hand())
 
   defp say(lines, failed?, opts) do
     Enum.each(lines, &IO.puts/1)

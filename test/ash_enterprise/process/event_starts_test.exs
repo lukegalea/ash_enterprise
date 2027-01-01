@@ -132,6 +132,71 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert {:ok, []} = EventStarts.apply()
       assert bindings(tenant) == []
     end
+
+    test "a retired version whose window is not finished is still looked at", %{tenant: tenant} do
+      for key <- ["before", "after"], do: publish!(key, tenant)
+      subscribe!(tenant, "before", %{key: "succeeded"})
+      subscribe!(tenant, "after", %{key: "succeeded"})
+
+      assert ["after", "before"] = Enum.map(EventStarts.report(), & &1.key)
+      assert {:ok, [_after, _before]} = EventStarts.apply()
+    end
+  end
+
+  describe "what only a person can start" do
+    test "a disabled subscription is information, until its key is settled", %{
+      platform: platform,
+      tenant: tenant
+    } do
+      publish!("switched.off", platform, "Theirs")
+      own = publish!("switched.off", tenant, "Ours")
+      subscription = subscribe!(tenant, "switched.off")
+      Subscription.disable!(subscription, opts(tenant))
+
+      # One that would start the same version either way is not listed.
+      publish!("same.off", tenant)
+      tenant |> subscribe!("same.off") |> Subscription.disable!(opts(tenant))
+
+      assert [%{when: :enabled_again, key: "switched.off", runs: runs}] = EventStarts.by_hand()
+      assert runs.id == own.id
+
+      for command <- [&Release.bind_event_starts/1, &Release.check_event_starts/1] do
+        said = capture_io(fn -> assert command.(halt?: false) == [] end)
+        assert said =~ "if its subscription is enabled again: platform_differs tenant=#{tenant}"
+      end
+
+      # Enabled, it is a row like any other, and is listed once.
+      Subscription
+      |> Ash.get!(subscription.id, opts(tenant))
+      |> Subscription.enable!(opts(tenant))
+
+      assert [%{class: :platform_differs}] = EventStarts.report()
+      assert EventStarts.by_hand() == []
+    end
+
+    test "a retired version's failed events are information once its window is finished", %{
+      platform: platform,
+      tenant: tenant
+    } do
+      for owner <- [platform, tenant], do: publish!("failed.once", owner, "Of #{owner}")
+      publish!("next", tenant)
+      old = subscribe!(tenant, "failed.once", %{key: "failed.recipe"})
+      event = an_event!(tenant)
+      subscribe!(tenant, "next", %{key: "failed.recipe"})
+      finish_window!(tenant)
+      assert ["next"] = Enum.map(EventStarts.report(), & &1.key)
+      assert EventStarts.by_hand() == [], "nothing failed under it"
+
+      record!(old, event, :failed, tenant)
+      assert [%{when: :redriven, key: "failed.once"}] = rows = EventStarts.by_hand()
+      assert [_why, line] = EventStarts.by_hand_lines(rows)
+      assert line =~ "if its failed events are driven again: platform_differs"
+      assert {:ok, [%{key: "next"}]} = EventStarts.apply()
+
+      # Driven again and started: nothing is left to drive.
+      record!(old, event, :skipped, tenant)
+      assert EventStarts.by_hand() == []
+    end
   end
 
   describe "a decision route" do
