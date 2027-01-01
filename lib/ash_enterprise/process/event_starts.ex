@@ -3,8 +3,10 @@ defmodule AshEnterprise.Process.EventStarts do
   Holds every tenant at the process versions its events start, before the engine begins to ask
   `AshEnterprise.Process.DefinitionLoader` which version that is.
 
-  Today an event starts the latest version the tenant itself published, and nothing else is
-  asked. An engine that asks the loader gets the tenant's `Process.Binding`, or without one the
+  Written against `ash_bpmn` before `b674aff`, where an event started the latest version the
+  tenant itself published and nothing else was asked. Run it before deploying a build that pins
+  that commit or a later one: "now" and "today" below mean the engine before it. An engine that
+  asks the loader gets the tenant's `Process.Binding`, or without one the
   platform's baseline. A tenant that published its own copy and has no Binding would change
   process at that upgrade, with nobody having chosen it. This is the one-time step before it:
 

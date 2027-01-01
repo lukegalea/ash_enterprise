@@ -11,19 +11,14 @@ defmodule AshEnterprise.Process do
   forever. Resolution is `Resolver`; the engine reads pinned definitions through
   `DefinitionLoader`.
 
-  ## Baseline resolution from the trigger lane — the Phase 2 gap, stated
+  ## What starts, and who chooses it
 
-  The library's correlator resolves a subscription's `process_key` with the definition
-  resource's own `latest_published` **in the event's tenant**; as built it offers no
-  loader seam at start time. This application's baselines live in the platform
-  organization, so a tenant that runs only baselines has nothing for a subscription to
-  resolve: the dispatch records `:failed` with reason `:no_definition`. The cross-tenant
-  half of the story is served — by `DefinitionLoader.resolve/3` (over `Resolver`) for a start by key, and by
-  `DefinitionLoader.load/4` for pinned definitions at execution time — but **subscription starts
-  resolve in-tenant only, and cross-tenant baseline divergence there is a documented gap
-  pending a loader seam in the engine**. A tenant that wants an event-triggered process
-  today publishes its own copy (fork the baseline, publish the draft); no speculative
-  machinery was built to hide this.
+  A start by key, an event's start and a call activity's child all ask
+  `DefinitionLoader.resolve/3` (over `Resolver`): the tenant's `Binding`, else the platform's
+  baseline, else the tenant's own latest published version. So a tenant that runs only
+  baselines starts them for its events, and publishing a version does not switch a tenant that
+  follows a baseline or has chosen one. A person chooses on the versions page (`Version`,
+  `Binding.use_version`), which says what the choice does before they confirm it.
 
   Also the three host callbacks the process engine requires — `AssignmentResolver`,
   `ActionInvoker` and `DecisionResolver` — which are the seams that keep business logic out of
@@ -45,6 +40,8 @@ defmodule AshEnterprise.Process do
 
   resources do
     resource AshEnterprise.Process.Binding
+    # The versions there are to choose from, worked out when they are read. No table.
+    resource AshEnterprise.Process.Version
     # The people a task's timer told, one row per firing and person (`TaskNotices`).
     resource AshEnterprise.Process.TaskNotice
   end

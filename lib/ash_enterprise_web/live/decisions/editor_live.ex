@@ -28,4 +28,18 @@ defmodule AshEnterpriseWeb.Decisions.EditorLive do
     baseline: {AshEnterpriseWeb.Bpmn.Baselines, :decision_baseline, []},
     customize: {AshEnterpriseWeb.Bpmn.Baselines, :customize_decision, []},
     gettext: AshEnterpriseWeb.Gettext
+
+  alias AshEnterpriseWeb.Bpmn.Helpers
+
+  # The package draws the editor; the link to where a version is put in use is this
+  # application's, as the Binding behind it is.
+  defoverridable render: 1
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <Helpers.versions_link kind={:decision} key={@definition_key} />
+    {super(assigns)}
+    """
+  end
 end

@@ -11,6 +11,11 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "%{what_it_does}"
+msgstr "%{what_it_does}"
+
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "A candidate appears here when machinery proposes one to a slot: a versioned implementation with a claim and a pre-registered acceptance gate."
 msgstr "Un candidat apparaît ici quand la machinerie en propose un à un slot : une implémentation versionnée avec une prétention et une porte d'acceptation préenregistrée."
@@ -41,6 +46,11 @@ msgstr "Un run d'ombre apparaît quand un candidat est construit pour l'ombre : 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "A slot appears here once it is opened — a named implementation point that serves one current candidate and changes only by promotion."
 msgstr "Un slot apparaît dès qu'il est ouvert — un point d'implémentation nommé qui sert un candidat courant et ne change que par promotion."
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "A version is listed here once it is published."
+msgstr "Une version est listée ici une fois publiée."
 
 # review: machine claude-opus-5-6 2026-12-30
 #: lib/ash_enterprise_web/a2ui/library_ui.ex:1
@@ -450,6 +460,11 @@ msgstr "Relecture des événements Ash : mise à jour de partage"
 #: lib/ash_enterprise/canvas/registry.ex:2
 msgid "Ash events replay upsert update"
 msgstr "Relecture des événements Ash : mise à jour par insertion ou mise à jour"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "Ash events replay use version update"
+msgstr "Relecture des événements Ash : mise à jour par le choix d’une version"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 msgid "Ask for more information"
@@ -1436,6 +1451,12 @@ msgstr "Décidé par l’ordre des ensembles de règles"
 msgid "Decision"
 msgstr "Décision"
 
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgctxt "one_of:kind"
+msgid "Decision"
+msgstr "Décision"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgctxt "one_of:kind"
@@ -2104,6 +2125,7 @@ msgstr "Fraîcheur"
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:476
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:581
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/why_ui.ex:1
 msgid "From"
 msgstr "De"
@@ -2289,6 +2311,12 @@ msgstr "En cours"
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "In their words"
 msgstr "Dans leurs mots"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgctxt "one_of:state"
+msgid "In use"
+msgstr "Utilisée"
 
 #: lib/ash_enterprise_web/a2ui/legacy_user_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:1
@@ -2483,6 +2511,7 @@ msgstr "Arrêter"
 #: lib/ash_enterprise_web/a2ui/operator_ui.ex:287
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
 msgid "Kind"
 msgstr "Type"
 
@@ -2887,6 +2916,7 @@ msgstr "Mes tâches"
 #: lib/ash_enterprise_web/a2ui/rule_set_revision_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/save_set_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/team_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
 msgid "Name"
 msgstr "Nom"
 
@@ -2917,6 +2947,16 @@ msgstr "Nécessite une saisie"
 msgctxt "one_of:standing"
 msgid "Needs input"
 msgstr "Donnée manquante"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "New cases"
+msgstr "Nouveaux dossiers"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "New cases of %{key} use version %{version}."
+msgstr "Les nouveaux dossiers de %{key} utilisent la version %{version}."
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -2995,6 +3035,11 @@ msgstr "Pas de prlimit sur ce serveur"
 #: lib/ash_enterprise_web/a2ui/proposals_ui.ex:1
 msgid "No proposals wait"
 msgstr "Aucune proposition en attente"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "No published versions"
+msgstr "Aucune version publiée"
 
 #: lib/ash_enterprise_web/a2ui/judgments/question_proposals_ui.ex:1
 msgid "No questions await confirmation"
@@ -3118,6 +3163,12 @@ msgstr "Non classées en bande"
 msgctxt "one_of:outcome"
 msgid "Not completed"
 msgstr "Non terminé"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgctxt "one_of:state"
+msgid "Not in use"
+msgstr "Non utilisée"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise_web/a2ui/mission_ui.ex:1
@@ -3381,6 +3432,12 @@ msgstr "Optimalité"
 msgid "Organization"
 msgstr "Organisation"
 
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgctxt "one_of:source"
+msgid "Organization"
+msgstr "Votre organisation"
+
 #: lib/ash_enterprise_web/a2ui/catalog_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/policy_bundle_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/profile_ui.ex:1
@@ -3596,6 +3653,12 @@ msgstr "Planifier un scénario à partir d'ici"
 msgid "Planning review"
 msgstr "Revue de planification"
 
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgctxt "one_of:source"
+msgid "Platform"
+msgstr "Plateforme"
+
 #: lib/ash_enterprise_web/a2ui/acknowledgement_ui.ex:1
 msgid "Policies"
 msgstr "Politiques"
@@ -3649,6 +3712,12 @@ msgstr "Privilège"
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/flight_ui.ex:1
+msgid "Process"
+msgstr "Processus"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgctxt "one_of:kind"
 msgid "Process"
 msgstr "Processus"
 
@@ -3776,6 +3845,7 @@ msgstr "Publier sous délégation permanente"
 
 # review: machine claude-opus-5-6 2026-12-30
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
 msgid "Published"
 msgstr "Publiée"
 
@@ -5411,6 +5481,21 @@ msgstr "Mettre à jour"
 msgid "Upsert"
 msgstr "Insérer ou mettre à jour"
 
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "Use this version"
+msgstr "Utiliser cette version"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "Use version"
+msgstr "Utiliser une version"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "Use version %{version} of %{key}?"
+msgstr "Utiliser la version %{version} de %{key} ?"
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1
 msgid "User"
@@ -5465,6 +5550,7 @@ msgstr "Valeur"
 msgid "Verdicts"
 msgstr "Verdicts"
 
+#: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/judgments/certifications_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/library_nominations_ui.ex:1
@@ -5473,6 +5559,7 @@ msgstr "Verdicts"
 #: lib/ash_enterprise_web/a2ui/mdm_mapping_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_clause_review_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/paper_table_review_ui.ex:1
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
 msgid "Version"
 msgstr "Version"
 
@@ -5480,6 +5567,11 @@ msgstr "Version"
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
 msgid "Versions"
 msgstr "Versions"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "Versions in use"
+msgstr "Versions utilisées"
 
 # review: machine claude-opus-5-6 2026-12-30
 #: lib/ash_enterprise_web/a2ui/library_nominate_ui.ex:1
@@ -6063,3 +6155,8 @@ msgstr "équipe"
 #: lib/ash_enterprise_web/a2ui/user_ui.ex:1
 msgid "user"
 msgstr "utilisateur"
+
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise_web/a2ui/versions_ui.ex:1
+msgid "version"
+msgstr "version"

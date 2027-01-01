@@ -11,14 +11,11 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
   instance — not the engine's internals, which `ash_bpmn`'s own `triggers_runtime_test`
   covers.
 
-  ## The tenant publishes its own copy, and that is the gap being demonstrated
+  ## The tenant follows the platform's baseline
 
-  The correlator resolves a subscription's `process_key` with `latest_published` **in the
-  event's tenant**; the engine offers no loader seam at start time. This tenant therefore
-  forks the platform baseline and publishes the draft before the subscription can dispatch —
-  exactly the documented Phase-2 gap (see `AshEnterprise.Process`'s moduledoc). The decision
-  side needs no such copy: decision evaluation resolves through `Resolver`, which reads the
-  platform baseline cross-tenant by design.
+  The tenant publishes nothing. An event starts what `AshEnterprise.Process.Resolver` answers,
+  which is the platform's baseline until somebody chooses another version, and the decision
+  resolves the same way.
   """
 
   use AshEnterprise.DataCase, async: false
@@ -42,7 +39,7 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
   alias AshEnterprise.Bpmn.Changes.RecordUnassignableFinding
   alias AshEnterprise.Decisions
   alias AshEnterprise.Platform.{Seeder, SystemActor}
-  alias AshEnterprise.Process.{Resolver, TaskNotice}
+  alias AshEnterprise.Process.{Binding, Resolver, TaskNotice, Version}
   alias AshEnterprise.Security.{AccessRequest, Role, UserRole}
   alias AshEnterprise.Test.AssistantFixtures
   alias AshEnterprise.Test.Process.FlakyMailer
@@ -60,10 +57,6 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
     on_exit(&Resolver.forget_platform_tenant/0)
 
     opts = [actor: SystemActor.process(), tenant: organization.id]
-
-    # The Phase-2 gap, exercised rather than hidden: the tenant's own published
-    # copy of the process is what the subscription's `process_key` resolves to.
-    tenant_definition = fork_and_publish!("access_request.grant", opts)
 
     subscription =
       Subscription.create!(
@@ -103,8 +96,7 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       unit: unit,
       role: role,
       platform: platform.id,
-      subscription: subscription,
-      tenant_definition: tenant_definition
+      subscription: subscription
     }
   end
 
@@ -209,9 +201,34 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       # itself acted as a non-human actor.
       assert instance.started_by_id == ctx.admin.id
 
-      # The instance runs the tenant's own copy — the in-tenant resolution that
-      # is today's documented Phase-2 gap, not a silent platform fallback.
-      assert instance.definition_id == ctx.tenant_definition.id
+      # The instance is the tenant's and runs the platform's baseline: the tenant published
+      # nothing and has no Binding.
+      {:ok, baseline} = Resolver.resolve(:process, "access_request.grant", ctx.tenant)
+      assert baseline.organization_id == ctx.platform
+      assert instance.definition_id == baseline.id
+    end
+
+    # Through the trigger engine itself, because it is the part that used to start the latest
+    # published version whatever anybody had chosen.
+    test "an event starts the version in use: publishing another does not switch it, choosing it does",
+         ctx do
+      key = "access_request.grant"
+      opts = [actor: SystemActor.process(), tenant: ctx.tenant]
+      started = fn -> ctx.tenant |> instances() |> MapSet.new(& &1.definition_id) end
+
+      own = fork_and_publish!(key, opts)
+      use_version!(own, ctx)
+      newer = fork_and_publish!(key, opts)
+      assert newer.version == own.version + 1
+
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+      assert started.() == MapSet.new([own.id])
+
+      use_version!(newer, ctx)
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+      assert started.() == MapSet.new([own.id, newer.id])
     end
 
     # The engine's semantics, visible through the app's wiring: a plain guard
@@ -885,6 +902,20 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
     %{key: "access_request.grant", name: "access_request.grant", xml: xml}
     |> AshEnterprise.Bpmn.Definition.create!(opts)
     |> AshEnterprise.Bpmn.Definition.publish!(opts)
+    |> use_version!(ctx)
+  end
+
+  # Publishing a copy does not switch a tenant that follows a baseline: a person does.
+  defp use_version!(%{key: key} = definition, ctx) do
+    opts = [actor: SystemActor.process(), tenant: ctx.tenant, not_found_error?: false]
+
+    seen =
+      Version.mark(Binding.by_key!(:process, key, opts), Resolver.runs(:process, key, ctx.tenant))
+
+    Binding.use_version!(:process, definition.id, seen,
+      actor: AssistantFixtures.actor(ctx.admin, ctx.tenant),
+      tenant: ctx.tenant
+    )
   end
 
   defp stored_job!(kind, task_id) do

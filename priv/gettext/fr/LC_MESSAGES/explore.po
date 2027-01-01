@@ -1234,12 +1234,6 @@ msgid "Decided at"
 msgstr "Décidé le"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Process.Binding
-msgctxt "one_of:kind"
-msgid "Decision"
-msgstr "Décision"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Subscription
 msgctxt "one_of:route_kind"
 msgid "Decision"
@@ -3565,12 +3559,6 @@ msgid "Planning"
 msgstr "Planification"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Process.Binding
-msgctxt "one_of:source"
-msgid "Platform"
-msgstr "Plateforme"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.Policy
 msgid "Policy"
 msgstr "Politique"
@@ -3634,12 +3622,6 @@ msgstr "Privilégié"
 #: AshEnterprise.Security.Role
 msgid "Privileges"
 msgstr "Privilèges"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Process.Binding
-msgctxt "one_of:kind"
-msgid "Process"
-msgstr "Processus"
 
 # review: machine claude-opus-5-5 2026-12-14
 #
