@@ -8,6 +8,8 @@ defmodule AshEnterprise.Promotion.AgentGateTest do
   unknown ask routes to attention without being coerced. SYNTHETIC data only.
   """
 
+  # Serial: the agent.gate slot is a global tenant-less row keyed to one
+  # key, and AshPromotion.Pointer caches its pointer in :persistent_term.
   use AshEnterprise.DataCase, async: false
 
   import AshEnterprise.Test.DailyFixtures
