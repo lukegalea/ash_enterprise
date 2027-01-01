@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:f2ccbb4196263b51ef3ce08ec10a3e65f81e51c74dff75068d00d7529e855d28",
-  "digest": "sha256:4f0685c0480a1bd88fa7714532dd0061b9bf1eb4c0160d5677416fdce01a15a2",
+  "manifest_digest": "sha256:76281a7795d5c529f77e9c6893cd4d77b053fe792cf5ef113875fc29bba3a7fe",
+  "digest": "sha256:06a06ec9d5f86d1c0bd7ae3e28ca1f71dc27b50439b25efac41d48027aa53b65",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -10127,6 +10127,323 @@
             }
           ],
           "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Promotion.Candidate",
+      "domain": "AshEnterprise.Promotion",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "promotion_candidates"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "build_shadow",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "demote",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "promote",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "propose",
+          "action_type": "create",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "purge",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "rollback",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "verify",
+          "action_type": "update",
+          "primary": false,
+          "posture": {
+            "approval": "none"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "withdraw",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "slot",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Promotion.Slot"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Promotion.SeamRow",
+      "domain": "AshEnterprise.Promotion",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "promotion_seam_rows"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "attach_shadow",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "range",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record",
+          "action_type": "create",
+          "primary": true,
+          "consequence": "mutation"
+        },
+        {
+          "name": "trim",
+          "action_type": "destroy",
+          "primary": false,
+          "consequence": "destructive"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "candidate",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Promotion.Candidate"
+        },
+        {
+          "name": "slot",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Promotion.Slot"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Promotion.ShadowRun",
+      "domain": "AshEnterprise.Promotion",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "promotion_shadow_runs"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "complete",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "fail",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "run_shadow",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "oban": [
+            {
+              "kind": "trigger",
+              "name": "run_shadow",
+              "queue": "ash_promotion_shadow"
+            }
+          ]
+        },
+        {
+          "name": "start",
+          "action_type": "create",
+          "primary": true,
+          "consequence": "mutation"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "candidate",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Promotion.Candidate"
+        },
+        {
+          "name": "slot",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Promotion.Slot"
+        }
+      ]
+    },
+    {
+      "module": "AshEnterprise.Promotion.Slot",
+      "domain": "AshEnterprise.Promotion",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "promotion_slots"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "build_shadow",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "demote_by_guard",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "open",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "promote",
+          "action_type": "update",
+          "primary": false,
+          "posture": {
+            "approval": "confirm"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "purge",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "purge_now",
+          "action_type": "update",
+          "primary": false,
+          "posture": {
+            "approval": "confirm"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "record_reading",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "rollback",
+          "action_type": "update",
+          "primary": false,
+          "posture": {
+            "approval": "confirm"
+          },
+          "consequence": "mutation"
+        },
+        {
+          "name": "sweep_purge",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "oban": [
+            {
+              "kind": "trigger",
+              "name": "sweep_purge",
+              "queue": "ash_promotion_sweeps"
+            }
+          ]
+        },
+        {
+          "name": "sweep_reading",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "oban": [
+            {
+              "kind": "trigger",
+              "name": "sweep_reading",
+              "queue": "ash_promotion_sweeps"
+            }
+          ]
+        },
+        {
+          "name": "sweep_trim",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "oban": [
+            {
+              "kind": "trigger",
+              "name": "sweep_trim",
+              "queue": "ash_promotion_sweeps"
+            }
+          ]
         }
       ],
       "relationships": []
