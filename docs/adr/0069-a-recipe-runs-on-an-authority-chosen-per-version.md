@@ -78,11 +78,13 @@ them, on the intersection of the two, rebuilt at every claim.**
    - `AgentStartGrant`'s `grant` refuses a `recipe:` key, and `publish_granted` writes the grant through
      `grant_recipe`, which is `machinery_only`. An administrator cannot revive a revoked grant, extend one past its
      review date or give one to a team, and a recipe's grant held through a team counts for nothing at the step.
-9. **The grant covers the diagrams its publisher saw** (amended 2026-11-12). `publish_granted` stamps
-   `granted_definition_ids`: the latest published version of the process and of every call activity's child, the set
-   it validated. At the step, the instance and every ancestor must run one of them, or the step records
-   `{:no_authority, :definition_not_granted}`. A later version under the key runs nothing until a person publishes the
-   recipe again. A decision route chooses its process when the event arrives, so a standing grant refuses one, and a
+9. **The grant covers the diagrams its publisher saw** (amended 2026-11-12 and 2027-01-01). `publish_granted` stamps
+   `granted_definition_ids`: the version of the process an event would start at that moment and, for every call
+   activity, the version it names or the one that would start, the set it validated. That is the version
+   `Process.Resolver.runs/3` answers, which is not the latest published one where the organization follows a baseline
+   or holds a version ([ADR 0029](0029-process-configuration-is-tenant-data.md)). At the step, the instance and every
+   ancestor must run one of them, or the step records `{:no_authority, :definition_not_granted}`. Another version put
+   in use under the key runs nothing until a person publishes the recipe again. A decision route chooses its process when the event arrives, so a standing grant refuses one, and a
    process not yet published is refused because there is nothing to see.
 
 `human_only` and `changes_authority` actions stay closed to every automation principal, so a recipe runner cannot
