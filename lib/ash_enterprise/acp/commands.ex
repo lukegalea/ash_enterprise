@@ -25,6 +25,9 @@ defmodule AshEnterprise.Acp.Commands do
   | `reconcile <invocation id> succeeded\|failed\|retry <reason>` | `Intervention.resolve` | none |
   | `publish <agent version id>` | `AgentVersion.request_publish` | none |
   | `release <manifest id>` — ask to promote it | `ReleaseManifest.request_release` | none |
+  | `promote <slot> <sequence>` — cutover (ADR 0102) | `Promotion.Slot.promote` | none |
+  | `rollback <slot>` — demote while retired is warm | `Promotion.Slot.rollback` | none |
+  | `purge <slot>` — one more machinery purge attempt now | `Promotion.Slot.purge_now` | none |
   | `grant <role name> to <email>` — ask for a role assignment | `UserRole.request_assignment` | none |
   | `accounts` | `Console.accounts` | `AccountsUI` |
   | `sync calendar\\|gmail\\|slack` | `LinkedAccount.sync_now` | `AccountsUI` |
@@ -41,7 +44,8 @@ defmodule AshEnterprise.Acp.Commands do
   first (longest command or alias wins), and a surface whose door is closed
   for the actor is refused — the same door the web checks. What is left are
   the verbs: `brief`, `approve`, `reject`, `ask`, `answer`, `retry`, `cancel`,
-  `reconcile`, `publish`, `release`, `sync`, `done`, `help`. `verbs/0` lists each
+  `reconcile`, `publish`, `release`, `promote`, `rollback`, `purge`, `sync`, `done`,
+  `help`. `verbs/0` lists each
   with the action it runs, so a channel-parity check reads them from here.
 
   The verbs that carry a person's words (`ask`, `answer`, `retry`, `cancel`,
@@ -78,6 +82,7 @@ defmodule AshEnterprise.Acp.Commands do
   alias AshEnterprise.Execution.{AgentVersion, Intervention, Invocation, ReleaseManifest}
   alias AshEnterprise.Integration.LinkedAccount
   alias AshEnterprise.Platform.LocalTime
+  alias AshEnterprise.Promotion.{Candidate, Slot}
   alias AshEnterprise.Security.ActorContext
   alias AshEnterprise.Surfaces
   alias AshEnterprise.Surfaces.{Doors, Records}
@@ -121,7 +126,10 @@ defmodule AshEnterprise.Acp.Commands do
     %{verb: "brief", resource: MorningBrief, action: :compose_today},
     %{verb: "sync calendar|gmail|slack", resource: LinkedAccount, action: :sync_now},
     %{verb: "todo <text>", resource: Console, action: :todo},
-    %{verb: "done N", resource: Console, action: :done}
+    %{verb: "done N", resource: Console, action: :done},
+    %{verb: "promote <slot> <sequence>", resource: Slot, action: :promote},
+    %{verb: "rollback <slot>", resource: Slot, action: :rollback},
+    %{verb: "purge <slot>", resource: Slot, action: :purge_now}
   ]
 
   @doc """
@@ -443,8 +451,86 @@ defmodule AshEnterprise.Acp.Commands do
      }}
   end
 
+  # `promote <slot> <sequence>` / `rollback <slot>` / `purge <slot>`: the cutover
+  # acts (ADR 0102). The slot is named by its key and read as the actor — the same
+  # read the promotions page shows, so the sequence is one they saw. Each verb's
+  # effects declare `approval: :confirm`, so it routes as a governed invocation the
+  # person confirms and, on the allow, runs as them (their grants authorize the
+  # human-only act; `promoted_by_id` is them). `purge <slot>` goes to `purge_now`,
+  # whose change runs the machinery sweep act as the `oban` system actor: the
+  # machinery-only `purge` itself is reachable by no person.
+  defp do_route("promote " <> rest, actor, tenant), do: promote(rest, actor, tenant)
+
+  defp do_route("rollback " <> rest, actor, tenant),
+    do: slot_act(:rollback, String.trim(rest), actor, tenant)
+
+  defp do_route("purge " <> rest, actor, tenant),
+    do: slot_act(:purge_now, String.trim(rest), actor, tenant)
+
   defp do_route(_command, _actor, _tenant),
     do: {:error, "unknown command — say `help` for the list"}
+
+  defp promote(rest, actor, tenant) do
+    case String.split(String.trim(rest), ~r/\s+/, parts: 2) do
+      [key, sequence] ->
+        with {:ok, slot, label} <- slot(key, actor, tenant),
+             {:ok, sequence} <- sequence(sequence),
+             {:ok, candidate} <- candidate(slot, sequence, actor, tenant) do
+          ask(
+            Slot,
+            :promote,
+            %{id: slot.id, candidate_id: candidate.id, promoted_by_id: actor.id},
+            "Promote #{label} #{sequence}",
+            {actor, tenant},
+            nil
+          )
+        end
+
+      _one_part ->
+        {:error, "promote takes a slot and a sequence — `promote <slot> <sequence>`"}
+    end
+  end
+
+  defp slot_act(action, key, actor, tenant) do
+    with {:ok, slot, label} <- slot(key, actor, tenant) do
+      ask(
+        Slot,
+        action,
+        %{id: slot.id},
+        "#{Atom.to_string(action) |> String.capitalize()} #{label}",
+        {actor, tenant},
+        nil
+      )
+    end
+  end
+
+  defp slot(key, actor, tenant) do
+    case Slot |> Ash.Query.filter(key == ^key) |> Ash.read_one(actor: actor, tenant: tenant) do
+      {:ok, %Slot{} = slot} -> {:ok, slot, slot.key}
+      {:ok, nil} -> {:error, "no slot named #{key}"}
+      {:error, _refused} -> {:error, "no slot named #{key}"}
+    end
+  end
+
+  # The candidate row is machinery's bookkeeping (propose and verify are
+  # machinery-only acts): naming the act's target reads it with authorization off,
+  # the way every internal read of a machinery row reads. The act itself — the
+  # slot's promote — is still the actor's, authorized on the slot.
+  defp candidate(slot, sequence, _actor, tenant) do
+    case Candidate
+         |> Ash.Query.filter(slot_id == ^slot.id and sequence == ^sequence)
+         |> Ash.read_one(authorize?: false, tenant: tenant) do
+      {:ok, %Candidate{} = candidate} -> {:ok, candidate}
+      _missing -> {:error, "no candidate #{sequence} on slot #{slot.key}"}
+    end
+  end
+
+  defp sequence(raw) do
+    case Integer.parse(String.trim(raw)) do
+      {n, ""} when n >= 0 -> {:ok, n}
+      _bad -> {:error, "the sequence is a number — `promote <slot> <sequence>`"}
+    end
+  end
 
   # A write (it opens a brief and starts its process), so it declares
   # `approval: :confirm` and asks first; a day that already has one answers

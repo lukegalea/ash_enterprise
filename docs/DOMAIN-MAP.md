@@ -83,7 +83,7 @@ flowchart LR
     ctx_automation["Automation<br/>2 resources"]
     ctx_execution["Execution<br/>22 resources"]
     ctx_execution-sources["Execution sources"]
-    ctx_promotions["Promotions"]
+    ctx_promotions["Promotions<br/>4 resources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
   subgraph agency["Agents & models"]
@@ -168,7 +168,7 @@ flowchart LR
 | [Automation](#automation) | Orchestration | `AshEnterprise.Automation` | What a tenant's recipes react to when the thing that happened is not an audited tenant write. |
 | [Execution](#execution) | Orchestration | `AshEnterprise.Execution` | Identity resolution and the governed-invocation lease/job handoff every consequential act runs through. |
 | [Execution sources](#execution-sources) | Orchestration | — | Provenance sources for executions. |
-| [Promotions](#promotions) | Orchestration | — | A slot is a named implementation point that serves one current implementation and changes only by promotion. Every change moves through the same recorded acts, whatever the kind: observe, propose, verify, shadow, cutover, soft-purge, with rollback while the retired candidate is unreleased. |
+| [Promotions](#promotions) | Orchestration | `AshEnterprise.Promotion` | A slot is a named implementation point that serves one current implementation and changes only by promotion. Every change moves through the same recorded acts, whatever the kind: observe, propose, verify, shadow, cutover, soft-purge, with rollback while the retired candidate is unreleased. |
 | [Agents](#agents) | Agents & models | `AshEnterprise.Agents` | Governed invocations, durable runs, the coding-agent bridge; effects declared per action. |
 | [AI](#ai) | Agents & models | `AshEnterprise.AI` | Model wiring and residency: in-zone inference; leaving the zone is a disclosure. |
 | [Residency zones](#zones) | Agents & models | — | The residency policy deciding which zones instruments may run in; configuration, never code. |
@@ -1211,7 +1211,7 @@ Provenance sources for executions.
 
 <!-- domain-map:context:promotions:start -->
 
-Plane: **Orchestration** · Packages: `ash_promotion` · ADRs: [ADR 47](adr/0047-learning-produces-proposals.md) (accepted), [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 58](adr/0058-agent-quality-and-releases.md) (accepted), [ADR 77](adr/0077-a-candidate-is-judged-against-recorded-history.md) (accepted), [ADR 79](adr/0079-a-proposal-is-fenced-checked-and-remembered.md) (proposed), [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted), [ADR 100](adr/0100-the-library-offers-exact-versions-and-grants-nothing.md) (accepted)
+Plane: **Orchestration** · Domain: `AshEnterprise.Promotion` · Packages: `ash_promotion` · ADRs: [ADR 47](adr/0047-learning-produces-proposals.md) (accepted), [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 58](adr/0058-agent-quality-and-releases.md) (accepted), [ADR 77](adr/0077-a-candidate-is-judged-against-recorded-history.md) (accepted), [ADR 79](adr/0079-a-proposal-is-fenced-checked-and-remembered.md) (proposed), [ADR 80](adr/0080-what-if-is-a-scenario-on-the-simulation-twin.md) (accepted), [ADR 96](adr/0096-symbolic-induction-produces-proposals.md) (accepted), [ADR 100](adr/0100-the-library-offers-exact-versions-and-grants-nothing.md) (accepted)
 
 A slot is a named implementation point that serves one current implementation and changes only by promotion. Every change moves through the same recorded acts, whatever the kind: observe, propose, verify, shadow, cutover, soft-purge, with rollback while the retired candidate is unreleased.
 
@@ -1226,6 +1226,15 @@ A slot is a named implementation point that serves one current implementation an
 | **residual route** | Where an adapter's unknown goes: a question, a human verdict, attention, or none. Unknown is never coerced into an answer. |
 | **epoch** | A slot's count of swaps. Every result names the epoch and the artifact digest that produced it, so lineage reconstructs why a value counted without calling anything again. |
 | **soft purge** | Releasing a retired candidate only at zero in-flight references, never a brutal purge; a refusal names the count and the sweep tries again. |
+
+**Resources** — 4 introspected
+
+| Resource | Description | Aggregates | Calculations |
+|---|---|---|---|
+| `AshEnterprise.Promotion.Candidate` | — | 0 | 0 |
+| `AshEnterprise.Promotion.SeamRow` | — | 0 | 0 |
+| `AshEnterprise.Promotion.ShadowRun` | — | 0 | 0 |
+| `AshEnterprise.Promotion.Slot` | — | 0 | 0 |
 
 
 <!-- domain-map:context:promotions:end -->

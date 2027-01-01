@@ -24,6 +24,7 @@ defmodule AshEnterprise.Artifacts.RegistryTest do
     AshEnterprise.Quality.Suite,
     AshEnterprise.Execution.ReleaseManifest,
     AshCompliance.Resources.RuleSetRevision,
+    AshEnterprise.Promotion.Candidate,
     AshEnterprise.Assistant.PinnedApp
   ]
 
@@ -95,6 +96,26 @@ defmodule AshEnterprise.Artifacts.RegistryTest do
        version: 2,
        graph: graph.("\"low\"")
      )}
+  end
+
+  defp pair(:promotion_candidate) do
+    candidate = fn version, digest ->
+      struct(AshEnterprise.Promotion.Candidate,
+        kind: :rule,
+        claim: :equivalent,
+        artifact: %{
+          "type" => "rule_set",
+          "key" => "agent.gate",
+          "version" => version,
+          "content_hash" => digest,
+          "locator" => %{"bundle_json" => "SYNTHETIC: rules v#{version}"}
+        },
+        acceptance: %{"diverge_max" => 0, "min_cases" => 5}
+      )
+    end
+
+    {candidate.(1, "SYNTHETIC: candidate digest one"),
+     candidate.(2, "SYNTHETIC: candidate digest two")}
   end
 
   defp pair(:mapping) do

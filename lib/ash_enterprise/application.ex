@@ -277,6 +277,9 @@ defmodule AshEnterprise.Application do
 
     # Agent steps, tool executions and model calls, as GenAI spans.
     AshEnterprise.Telemetry.GenAI.attach()
+
+    # The promotion loop's asks, slot acts and shadow divergences (ADR 0102).
+    AshEnterprise.Telemetry.Promotion.attach()
   end
 
   @impl true
