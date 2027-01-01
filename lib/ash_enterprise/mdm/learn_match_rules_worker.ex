@@ -13,9 +13,17 @@ defmodule AshEnterprise.Mdm.LearnMatchRulesWorker do
   (`AshMdm.Changes.ProposeMatchRules`). Most nights there is none, and that is a
   success.
 
-  Where the rules in force are learned ones it also enqueues
-  `AshEnterprise.Mdm.RescoreWorker`, so that a band table certified for them since
-  yesterday reaches the pairs still waiting.
+  For every rule set in force it then records the evidence to certify a band
+  table for those rules, when none is certified yet and enough new pairs were
+  decided (`AshEnterprise.Mdm.LearnedRules.record_evidence/2`). Seed rules get
+  this too: their admit threshold was set before anyone decided a pair, and a
+  run is the only way a person can replace it with one the decisions support.
+  Below the family's minimum the run proposes no table.
+
+  Where a table is certified for the rules in force, or the rules are learned
+  ones, it also enqueues `AshEnterprise.Mdm.RescoreWorker`, so that a table
+  certified since yesterday reaches the pairs still waiting. Their scores stand
+  under rules nobody learned, but the band a score falls in is the new table's.
   """
 
   use Oban.Worker,
@@ -83,10 +91,15 @@ defmodule AshEnterprise.Mdm.LearnMatchRulesWorker do
   defp no_band_table?(_error), do: false
 
   defp follow_up(rule_set, tenant) do
-    if LearnedRules.learned?(rule_set.content_hash, tenant) do
-      with {:ok, _job} <- Oban.insert(RescoreWorker.new_for(rule_set.id, tenant)), do: :ok
-    else
-      :ok
+    with {:ok, _run} <- LearnedRules.record_evidence(rule_set, tenant) do
+      if rescore?(rule_set.content_hash, tenant) do
+        with {:ok, _job} <- Oban.insert(RescoreWorker.new_for(rule_set.id, tenant)), do: :ok
+      else
+        :ok
+      end
     end
   end
+
+  defp rescore?(hash, tenant),
+    do: LearnedRules.certified?(hash, tenant) or LearnedRules.learned?(hash, tenant)
 end
