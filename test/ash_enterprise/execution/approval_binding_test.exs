@@ -352,8 +352,7 @@ defmodule AshEnterprise.Execution.ApprovalBindingTest do
 
     # The next sweep finds the decided task and applies it; the row then runs.
     Oban.resume_queue(queue: :execution)
-    sweep = Oban.insert!(ApplyDecisionScheduler.new(%{}))
-    await_job(sweep.id, :success)
+    run_job!(ApplyDecisionScheduler.new(%{}))
 
     [applied] = jobs(row.id, ApplyDecisionWorker)
     await_job(applied.id, :success)

@@ -91,8 +91,7 @@ defmodule AshEnterprise.Execution.HandoffTest do
              |> Ash.read!(oban(nurse.tenant))
 
     Oban.resume_queue(queue: :execution)
-    sweep = Oban.insert!(ExecuteScheduler.new(%{}))
-    await_job(sweep.id, :success)
+    run_job!(ExecuteScheduler.new(%{}))
 
     assert [_lost, picked_up] = jobs(row.id)
     assert picked_up.worker == inspect(ExecuteWorker)

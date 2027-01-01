@@ -380,7 +380,7 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
              )
              |> Ash.run_action()
 
-    Oban.insert!(Execution.Invocation.CollectInputScheduler.new(%{}))
+    insert_job!(Execution.Invocation.CollectInputScheduler.new(%{}))
     Oban.drain_queue(queue: :execution, with_recursion: true)
     assert %{status: :succeeded} = Ash.reload!(asked, authorize?: false, tenant: tenant)
   end
@@ -451,7 +451,7 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
     # The lease runs out, the run is queued again and its next step finishes it: one
     # announcement, named for the run and the epoch it finished under, as CloudEvents 1.0 says.
     elapse_lease!(run)
-    Oban.insert!(Run.RecoverScheduler.new(%{}))
+    insert_job!(Run.RecoverScheduler.new(%{}))
     Oban.drain_queue(queue: :agent_runs, with_recursion: true)
     assert %{status: :completed, lease_epoch: finished_epoch} = run(run)
     assert finished_epoch == epoch + 1
@@ -585,13 +585,13 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
     assert %{status: :waiting} = run(run)
 
     # Nothing happens to the run until the instance is cancelled.
-    Oban.insert!(Run.CancelWithInstanceScheduler.new(%{}))
+    insert_job!(Run.CancelWithInstanceScheduler.new(%{}))
     Oban.drain_queue(queue: :agent_runs, with_recursion: true)
     assert %{status: :waiting} = run(run)
 
     AshBpmn.cancel_instance!(instance, tenant: clinic.tenant, actor: SystemActor.process())
 
-    Oban.insert!(Run.CancelWithInstanceScheduler.new(%{}))
+    insert_job!(Run.CancelWithInstanceScheduler.new(%{}))
     Oban.drain_queue(queue: :agent_runs, with_recursion: true)
 
     assert %{status: :cancelled} = run(run)
@@ -629,7 +629,7 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
         set: [process_instance_id: Ecto.UUID.dump!(child_id)]
       )
 
-    Oban.insert!(Run.CancelWithInstanceScheduler.new(%{}))
+    insert_job!(Run.CancelWithInstanceScheduler.new(%{}))
     Oban.drain_queue(queue: :agent_runs, with_recursion: true)
     assert %{status: :waiting} = run(run)
 
@@ -656,7 +656,7 @@ defmodule AshEnterprise.Bridge.WorkflowWaitsForAgentWaitingForHumanTest do
              "cascaded_from_instance_id" => parent_instance.id
            }
 
-    Oban.insert!(Run.CancelWithInstanceScheduler.new(%{}))
+    insert_job!(Run.CancelWithInstanceScheduler.new(%{}))
     Oban.drain_queue(queue: :agent_runs, with_recursion: true)
     assert %{status: :cancelled} = run(run)
   end

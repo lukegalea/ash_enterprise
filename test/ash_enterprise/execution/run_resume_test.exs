@@ -88,7 +88,7 @@ defmodule AshEnterprise.Execution.RunResumeTest do
     # incomplete job per run and trigger): it runs now, as its retry backoff would.
     assert :skipped = step!(run)
     elapse_lease!(run)
-    Oban.insert!(RecoverScheduler.new(%{}))
+    insert_job!(RecoverScheduler.new(%{}))
     assert %{failure: 0} = drain(:agent_runs, with_recursion: true)
     assert %{status: :queued} = run(run)
 
