@@ -823,6 +823,32 @@
       "hex_name": "free",
       "hex_path": "Not publishable yet: ash_journeys and ash_a2ui, its optional dependencies, are git only.",
       "carry": "Test-only: never a runtime dependency and never compiled into a release. Its own suite runs in its own repository, so a change there reaches this application through a pin bump."
+    },
+    {
+      "name": "ash_promotion",
+      "module": "AshPromotion",
+      "repo": "https://github.com/lukegalea/ash_promotion",
+      "purpose": "One promotion lifecycle for any versioned implementation: a slot serves one current candidate and changes only by promotion.",
+      "used_for": "The promotion lifecycle (ADR 0102): the slot, candidate, shadow-run and seam-journal fragments, which a host instantiates on its own base, and the Kind behaviour its adapters implement. Declared here; no resource in this application instantiates the fragments yet.",
+      "adr": "0102",
+      "declared": "direct",
+      "only": null,
+      "ref": "2ce8163ce8454c8c8b3b2ce42a6f4da6eb98e019",
+      "version": "0.1.0",
+      "stated_status": null,
+      "maturity": "declared-not-used-here",
+      "battery": false,
+      "distribution": "git only",
+      "builds_on": [
+        "ash",
+        "spark",
+        "ash_state_machine",
+        "ash_oban",
+        "jcs"
+      ],
+      "hex_name": "free (checked on hex.pm 2026-12-31).",
+      "hex_path": "After ash_rules and ash_judgments, its optional dependencies, reach Hex.",
+      "carry": "Pinned by ref to a commit of its main with green upstream CI, and moved only to such a commit. A host instantiates the four fragments on its own base, so a fragment change upstream is a host migration here; the three sweeps ship on the slot fragment and run only where it is instantiated."
     }
   ],
   "forks": [
