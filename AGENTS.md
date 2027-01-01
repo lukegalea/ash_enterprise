@@ -2887,7 +2887,7 @@ whole set. Missing data is always unknown, never a pass._
 <!-- ash_rules-end -->
 <!-- ash_journeys-start -->
 ## ash_journeys usage
-_Declarative user journeys for Ash: one declaration, proven by runs, published as docs._
+_Declare a user journey once, checked against your Ash application when it compiles. Approved browser runs of it become how-to pages, in-app help and PDF manuals._
 
 [ash_journeys usage rules](deps/ash_journeys/usage-rules.md)
 <!-- ash_journeys-end -->

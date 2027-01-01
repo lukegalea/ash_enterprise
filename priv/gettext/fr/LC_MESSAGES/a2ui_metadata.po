@@ -2211,6 +2211,11 @@ msgstr "Élevé"
 msgid "History"
 msgstr "Historique"
 
+# review: machine claude-opus-5-6 2027-01-01
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "Hold running"
+msgstr "Maintenir la version en cours"
+
 #: lib/ash_enterprise_web/a2ui/judgments/facts_ui.ex:1
 msgid "Holds"
 msgstr "Retenues"

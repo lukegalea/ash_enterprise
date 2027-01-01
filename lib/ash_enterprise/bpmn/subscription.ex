@@ -258,6 +258,26 @@ defmodule AshEnterprise.Bpmn.Subscription do
   """
   @spec trigger_tenants() :: [Ash.UUID.t()]
   def trigger_tenants do
+    waiting =
+      AshEnterprise.Bpmn.Token
+      |> Ash.Query.for_read(:read)
+      |> Ash.Query.filter(status == :waiting and contains(subscription_signature, "message:"))
+
+    Enum.flat_map(starting() ++ [waiting], fn query ->
+      query
+      |> Ash.Query.select(:organization_id)
+      |> Ash.read!(actor: AshEnterprise.Platform.SystemActor.process(), tenant: nil)
+      |> Enum.map(& &1.organization_id)
+    end)
+    |> Enum.uniq()
+  end
+
+  @doc """
+  The queries that find every subscription whose events may still start a process: the published,
+  enabled ones, and a retired version whose window the sweep has not finished.
+  """
+  @spec starting() :: [Ash.Query.t()]
+  def starting do
     subscribed =
       __MODULE__
       |> Ash.Query.for_read(:read)
@@ -280,18 +300,7 @@ defmodule AshEnterprise.Bpmn.Subscription do
           )
       )
 
-    waiting =
-      AshEnterprise.Bpmn.Token
-      |> Ash.Query.for_read(:read)
-      |> Ash.Query.filter(status == :waiting and contains(subscription_signature, "message:"))
-
-    Enum.flat_map([subscribed, finishing, waiting], fn query ->
-      query
-      |> Ash.Query.select(:organization_id)
-      |> Ash.read!(actor: AshEnterprise.Platform.SystemActor.process(), tenant: nil)
-      |> Enum.map(& &1.organization_id)
-    end)
-    |> Enum.uniq()
+    [subscribed, finishing]
   end
 
   defmodule Validations.NotSelfTriggering do

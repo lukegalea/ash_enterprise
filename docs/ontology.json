@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:8074ad75302f6fc3995217e4a70f7d9e1e3f109569d0015c010c41de5dc8ce79",
-  "digest": "sha256:dbc1b442f68d028a9b853faf53a78516e3557d20ce7f4070eea7e77df8a57424",
+  "manifest_digest": "sha256:66f99ab4b0000d63d76018554925b71dc6f2e715178abb2cba2dcb955855b4f7",
+  "digest": "sha256:ea1fc916ac7302ceef2bb1fbfa33b4aa0972af39ce7471f41410b726d2f6e810",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -10056,6 +10056,12 @@
           "consequence": "read"
         },
         {
+          "name": "hold_running",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "read",
           "action_type": "read",
           "primary": true,
@@ -10189,6 +10195,12 @@
         },
         {
           "name": "demote",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "keep_document",
           "action_type": "update",
           "primary": false,
           "consequence": "mutation"

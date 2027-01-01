@@ -78,13 +78,20 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     File.write!(path, String.replace(File.read!(path), committed, edited))
 
     assert {:error, problems} = Paper.check(root, declared, manuals, opts)
-    assert Enum.any?(problems, &(&1 =~ "administrators" and &1 =~ "fr")), inspect(problems)
+    # Not only a problem that names the manual: "did not render" does too.
+    assert Enum.any?(
+             problems,
+             &(&1 =~ ~s|manual administrators (fr): pdf_sha256 is "#{edited}"|)
+           ),
+           inspect(problems)
 
     assert File.read!(Lock.path(root)) == journeys_lock
     assert File.read!(Lock.path(File.cwd!())) == journeys_lock
   end
 
+  # Renders the manual in both locales, which takes about a minute on a busy runner.
   @tag :tmp_dir
+  @tag timeout: 300_000
   test "an edited PDF fails the check", %{
     tmp_dir: tmp,
     declared: declared,
@@ -96,7 +103,10 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     File.write!(pdf, File.read!(pdf) <> "\n")
 
     assert {:error, problems} = Paper.check(root, declared, manuals, opts)
-    assert Enum.any?(problems, &(&1 =~ "administrators" and &1 =~ "en")), inspect(problems)
+
+    # Not only a problem that names the manual: "did not render" does too.
+    assert Enum.any?(problems, &(&1 =~ "administrators" and &1 =~ "en.pdf is not the PDF")),
+           inspect(problems)
   end
 
   test "scripts/pre-ci runs the manual check beside the journeys lock check, and check and CI run it" do

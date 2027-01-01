@@ -59,9 +59,14 @@ function recordOf(path: string): string | null {
   return null
 }
 
-/** Waits until the page is connected and drawn. */
+/**
+ * Waits until the page is connected and drawn. A surface reads its rows after the page has
+ * connected and says it is busy (`aria-busy`) until they are there: measured or searched for
+ * links before that, it is an empty page.
+ */
 async function drawn(page: Page) {
   await page.locator("[data-phx-main].phx-connected").first().waitFor({timeout: 30_000})
+  await expect(page.locator('[aria-busy="true"]'), `${page.url()} is still busy`).toHaveCount(0, {timeout: 30_000})
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
 }
 

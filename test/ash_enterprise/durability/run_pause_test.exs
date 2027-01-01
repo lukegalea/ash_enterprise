@@ -52,7 +52,7 @@ defmodule AshEnterprise.Durability.RunPauseTest do
           Invocation.ApplyDecisionScheduler,
           Invocation.ReconcileScheduler
         ],
-        do: Oban.insert!(scheduler.new(%{}))
+        do: insert_job!(scheduler.new(%{}))
 
     for _ <- 1..2, queue <- [:execution, :agent_runs], do: drain(queue)
     :ok

@@ -16,8 +16,14 @@ defmodule AshEnterprise.Mdm.LearnedRules do
   The instrument a certification names is the rule set
   (`AshEnterprise.Mdm.MatchObservation.instrument/1`), so the evidence for one
   set of rules certifies no other. `record_evidence/2` gathers that evidence
-  from pairs people already decided, scored again under the new rules, so a
+  from pairs people already decided, scored again under the rules, so a
   reviewer may have a run to certify as soon as the rules are in force.
+
+  It does so for **any** rule set in force that no table is certified for, a
+  seed as much as learned rules. The seed table is a guess made before anyone
+  decided a pair: rules that separate what stewards confirmed from what they
+  rejected below its admit threshold would otherwise send every pair to a
+  steward for ever, with nothing for a person to certify instead.
   """
 
   require Ash.Query
@@ -75,20 +81,23 @@ defmodule AshEnterprise.Mdm.LearnedRules do
   end
 
   @doc """
-  Records a calibration run for learned rules that no table is certified for yet,
-  from the pairs people decided, and returns `{:ok, run}`, or `{:ok, nil}` when
-  there is nothing new to record.
+  Records a calibration run for rules that no table is certified for yet, from
+  the pairs people decided, and returns `{:ok, run}`, or `{:ok, nil}` when there
+  is nothing new to record: a table is certified for these rules, or fewer than
+  ten more pairs were decided since the last run.
 
-  Only pairs the rules were not learned from count: the held-out side of the
-  split, and pairs decided after these rules scored them. A pair nobody picked at
-  random (an undone merge) is left out, as everywhere. Too few pairs is a run
-  that proposes no table (`AshEnterprise.SystemOne.Calibration.record_run/2`).
-  A person certifies a run, or nobody does.
+  Only pairs the rules were not fit on count. For learned rules that is the
+  held-out side of the split, and pairs decided after these rules scored them.
+  Rules nobody learned (a seed, a version a person wrote) were fit on no pair,
+  so every decided pair counts. A pair nobody picked at random (an undone merge)
+  is left out, as everywhere. Too few pairs is a run that proposes no table
+  (`AshEnterprise.SystemOne.Calibration.record_run/2`). A person certifies a
+  run, or nobody does.
   """
   @spec record_evidence(Ash.Resource.record(), term()) :: {:ok, struct() | nil} | {:error, term()}
   def record_evidence(%MatchRuleSet{content_hash: hash} = rule_set, tenant) do
-    with true <- learned?(hash, tenant) and not certified?(hash, tenant),
-         [_ | _] = pairs <- evidence(rule_set, tenant),
+    with false <- certified?(hash, tenant),
+         [_ | _] = pairs <- evidence(rule_set, learned?(hash, tenant), tenant),
          true <- length(pairs) >= recorded(hash, tenant) + @new_evidence do
       record(rule_set, pairs, tenant)
     else
@@ -96,10 +105,10 @@ defmodule AshEnterprise.Mdm.LearnedRules do
     end
   end
 
-  defp evidence(rule_set, tenant) do
+  defp evidence(rule_set, learned?, tenant) do
     for verdict <- MatchLearning.verdicts(rule_set.golden_resource, "", tenant),
         verdict.measure?,
-        verdict.rule_set_hash == rule_set.content_hash or
+        not learned? or verdict.rule_set_hash == rule_set.content_hash or
           Split.side(verdict.id, MatchLearning.split_options()) == :held_out,
         {:ok, {score, _explanation}} <- [
           AshMdm.Match.rescore(rule_set, verdict.explanation,

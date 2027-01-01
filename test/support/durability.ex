@@ -109,13 +109,65 @@ defmodule AshEnterprise.Durability do
   end
 
   @doc """
+  Inserts the job `changeset` describes and returns it as it is in the table, with its id.
+
+  `Oban.insert!/1` alone can return a job with no id. A unique insert only *tries* for a
+  transaction-level advisory lock, and while another transaction holds it (here, usually the
+  cron inserting the same scheduler at the turn of a minute) it writes nothing and answers
+  `conflict?: true`. This inserts again until the answer has an id: the job written here, or
+  the one the other transaction committed.
+  """
+  @spec insert_job!(Oban.Job.changeset(), pos_integer()) :: Oban.Job.t()
+  def insert_job!(changeset, timeout \\ 10_000),
+    do: insert_job_until(changeset, System.monotonic_time(:millisecond) + timeout)
+
+  @doc "`insert_job!/2`, then waits for that job to succeed, both within one `timeout`."
+  @spec run_job!(Oban.Job.changeset(), pos_integer()) :: Oban.Job.t()
+  def run_job!(changeset, timeout \\ 10_000) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+    job = insert_job_until(changeset, deadline)
+    await_job_until(job.id, :success, deadline)
+    job
+  end
+
+  # No pause between attempts: each one is a round trip to the database, and there is
+  # nothing to be told when another transaction lets go of the lock.
+  defp insert_job_until(changeset, deadline) do
+    job = Oban.insert!(changeset)
+
+    cond do
+      job.id ->
+        job
+
+      System.monotonic_time(:millisecond) < deadline ->
+        insert_job_until(changeset, deadline)
+
+      true ->
+        flunk(
+          "#{job.worker} was never inserted: another transaction held its unique lock all " <>
+            "the while"
+        )
+    end
+  end
+
+  @doc """
   Waits for the job `job_id` to finish in `state`, and returns the event's metadata.
 
   Outcomes of the same job in other states are skipped, so a test can wait for a job's eventual
   success straight through its failed attempts. Fails after `timeout` milliseconds.
   """
-  @spec await_job(integer(), atom(), timeout()) :: map()
-  def await_job(job_id, state, timeout \\ 10_000) do
+  @spec await_job(integer() | nil, atom(), timeout()) :: map()
+  def await_job(job_id, state, timeout \\ 10_000)
+
+  def await_job(nil, _state, _timeout) do
+    flunk(
+      "there is no job to wait for: it has no id, so it was never inserted. Oban answers " <>
+        "a unique insert like this while another transaction holds its lock; insert with " <>
+        "insert_job!/2"
+    )
+  end
+
+  def await_job(job_id, state, timeout) do
     deadline = System.monotonic_time(:millisecond) + timeout
     await_job_until(job_id, state, deadline)
   end

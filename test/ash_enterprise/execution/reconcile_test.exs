@@ -57,8 +57,7 @@ defmodule AshEnterprise.Execution.ReconcileTest do
 
   # The reconcile sweep, as its cron would run it, and the job it enqueues for `row`.
   defp sweep_reconcile!(row) do
-    sweep = Oban.insert!(ReconcileScheduler.new(%{}))
-    await_job(sweep.id, :success)
+    run_job!(ReconcileScheduler.new(%{}))
     assert [job | _] = jobs(row.id, ReconcileWorker)
     await_job(job.id, :success)
   end

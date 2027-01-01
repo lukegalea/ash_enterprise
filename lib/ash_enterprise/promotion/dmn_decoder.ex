@@ -27,11 +27,21 @@ defmodule AshEnterprise.Promotion.DmnDecoder do
 
   ## The document
 
-  `locator["xml"]` when present — a confirmed `GateProposal`'s exact bytes —
-  else the repository file at `locator["path"]` under the project root (the
-  gate file in force). The bytes' digest is `"sha256:" <> lower-hex`, the
-  same spelling `GateProposal.content_hash` writes, and `prepared_hash` is
-  that digest.
+  `locator["xml"]`: the candidate's exact text, kept on its row. A confirmed
+  `GateProposal`'s candidate has always carried it, and the seated gate table has since
+  2027-01-01. The text has to be on the row because a promotion ends in a pull request
+  that changes the file, and the retired candidate must still prepare after it: a
+  rollback, a purge and the next promotion all prepare it.
+
+  A candidate from before that names only the file, `locator["path"]` under the project
+  root. It prepares while the file still has the recorded digest, and
+  `AshEnterprise.Promotion.AgentGate.ensure!/0` keeps the text on it then. Once the file
+  has changed, the text is no longer here to run, and `prepare/2` says so:
+  `{:error, {:document_not_kept, path, recorded, found}}`. Another version of the table is
+  never run in its place.
+
+  The bytes' digest is `"sha256:" <> lower-hex`, the same spelling
+  `GateProposal.content_hash` writes, and `prepared_hash` is that digest.
 
   ## Activation, references, release
 
@@ -77,7 +87,7 @@ defmodule AshEnterprise.Promotion.DmnDecoder do
 
         {:ok, %{xml: xml, definition: definition, hash: hash}}
       else
-        {:error, {:prepared_hash_mismatch, expected, hash}}
+        {:error, mismatch(locator, expected, hash)}
       end
     end
   end
@@ -133,8 +143,15 @@ defmodule AshEnterprise.Promotion.DmnDecoder do
     "sha256:" <> Base.encode16(:crypto.hash(:sha256, xml), case: :lower)
   end
 
-  # The artifact's exact bytes: the confirmed proposal's XML when the locator
-  # carries it, else the repository file the locator names.
+  # Text kept on the row that is not what the row recorded is a damaged row. A file that
+  # is not is a later version of the table, and the candidate's own text was never kept.
+  defp mismatch(%{"xml" => xml}, expected, found) when is_binary(xml),
+    do: {:prepared_hash_mismatch, expected, found}
+
+  defp mismatch(%{"path" => path}, expected, found),
+    do: {:document_not_kept, path, expected, found}
+
+  # The candidate's exact text, or the repository file an older candidate names.
   defp load_xml(%{"xml" => xml}) when is_binary(xml), do: {:ok, xml}
 
   defp load_xml(%{"path" => path}) when is_binary(path) do

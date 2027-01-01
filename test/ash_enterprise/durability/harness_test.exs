@@ -103,6 +103,56 @@ defmodule AshEnterprise.Durability.HarnessTest do
     end
   end
 
+  describe "a unique insert while another transaction holds its lock" do
+    test "is refused without an id, and insert_job!/2 answers the job that was written" do
+      # A queue nothing runs: only the insert is under test.
+      changeset =
+        Oban.Job.new(%{"n" => System.unique_integer([:positive])},
+          worker: "AshEnterprise.Durability.NoSuchWorker",
+          queue: "harness_held_lock",
+          unique: [period: :infinity]
+        )
+
+      test = self()
+
+      # A second connection inserts the same job and keeps its transaction open.
+      holder =
+        Task.async(fn ->
+          Repo.transaction(fn ->
+            job = Oban.insert!(changeset)
+            send(test, :held)
+
+            receive do
+              :release -> job
+            end
+          end)
+        end)
+
+      assert_receive :held, 10_000
+
+      assert %Oban.Job{id: nil, conflict?: true} = Oban.insert!(changeset)
+      assert_raise ExUnit.AssertionError, ~r/has no id/, fn -> await_job(nil, :success) end
+
+      assert_raise ExUnit.AssertionError, ~r/was never inserted/, fn ->
+        insert_job!(changeset, 100)
+      end
+
+      # The holder commits only once an insert of ours has been refused again.
+      handler = {__MODULE__, make_ref()}
+      event = [:oban, :engine, :insert_job, :stop]
+      :telemetry.attach(handler, event, &__MODULE__.release_when_refused/4, {test, holder.pid})
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      assert %Oban.Job{id: id} = insert_job!(changeset)
+      assert {:ok, %Oban.Job{id: ^id}} = Task.await(holder)
+    end
+  end
+
+  @doc false
+  def release_when_refused(_event, _measurements, %{job: job}, {test, holder}) do
+    if self() == test and is_nil(job.id), do: send(holder, :release)
+  end
+
   describe "the harness" do
     test "commits are visible to other connections, and races really overlap", %{tenant: tenant} do
       # Twenty processes, each on its own pooled connection, opening the same currency at
