@@ -1,6 +1,6 @@
 # ADR 0102 — A slot serves one implementation and changes by promotion
 
-- **Status:** accepted, built in part (2026-12-31: the ash_promotion package, public, CI green; host adoption in the coding harness open, the business host pending)
+- **Status:** accepted, built in part (2026-12-31: the ash_promotion package, public, CI green; host adoption in the coding harness open, the business host pending; corrected 2027-01-01: I7, I10 and decision 5 agree with the package, and the limits on rollback and guards are stated)
 - **Date:** 2026-12-30
 - **Related:** [ADR 0047](0047-learning-produces-proposals.md) (learning produces proposals),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (every consequential act is one governed
@@ -78,16 +78,18 @@ retired candidate is unreleased. Kinds differ only in an adapter implementing th
      `{:retired_released, id}`.
    - **I6** `purge` only a `:retired` candidate and only at zero in-flight references → `{:in_flight, n}`;
      never a brutal purge.
-   - **I7** BEAM kind: a second `promote` is refused while a retired candidate is unreleased — the runtime
-     holds two versions of a module and a third load kills the old one while callers may still hold it →
-     `{:old_unreleased, id}`.
+   - **I7** every kind: a second `promote` is refused while a retired candidate is unreleased, because a slot
+     holds one retired candidate and it is what a rollback returns to → `{:old_unreleased, id}`. For the BEAM
+     kind it is also the runtime's rule: it holds two versions of a module, and a third load kills the old one
+     while callers may still hold it.
    - **I8** a shadow evaluation never serves a caller and never applies an effect; its responses go only to
      the seam journal's shadow lane and its diff telemetry.
    - **I9** `unknown` is never coerced: the adapter's `:unknown` routes to the slot's residual route
      (question, human verdict, attention, or none).
    - **I10** only a person — or a governed invocation a person approved, per
      [ADR 0055](0055-consequential-acts-are-governed-invocations.md) — calls `promote`/`rollback`. Machinery
-     may propose, verify, shadow and purge.
+     may propose, verify, shadow and purge. It may put a new candidate in service in no case, and the previous
+     one back in service in one case: a guard the person set when promoting is breached (decision 5).
 3. **Candidate artifacts are named by [ADR 0100](0100-the-library-offers-exact-versions-and-grants-nothing.md):
    type + key + version + content hash**, plus a decoder-specific locator. Evidence recorded about a
    candidate (shadow runs, checks) is keyed to those hashes; a changed hash is different evidence, never an
@@ -96,9 +98,16 @@ retired candidate is unreleased. Kinds differ only in an adapter implementing th
    [ADR 0096](0096-symbolic-induction-produces-proposals.md): learners propose; a person activates and is
    author of record; [ADR 0099](0099-a-person-reviews-a-criterion-and-never-their-own-approval.md): the
    approver does not review their own work).
-5. **Drift reopens a proposal, never promotes.** A guard breach or rising disagreement with human verdicts
-   writes an `incomplete` check (`reopened:drift`) on the linked proposal and raises attention; what proposes
-   next is existing machinery (induction search, a mission, a calibration run) filing a new candidate.
+5. **A breached guard demotes; drift reopens a proposal; neither promotes.** A guard is a rule a person may set
+   when promoting: the largest share of `unknown` answers allowed over a window of recent requests. It is
+   optional, and without one nothing demotes by itself. When it is breached, machinery makes the same swap as a
+   rollback (`demote_by_guard`), marked as made by the guard and by no person. That is safe to do without asking
+   because it returns to the candidate that served before, which a person had approved. It is possible only while
+   that candidate is unreleased; after that the breach is recorded on the reading and nothing is swapped. A guard
+   is spent by the swap it makes: it must never return the candidate it just rejected to service. Drift,
+   a rising disagreement with the shadow or with human verdicts, writes an `incomplete` check (`reopened:drift`)
+   on the linked proposal and swaps nothing. Both must reach a person's attention, which the host wires. What
+   proposes next is existing machinery (induction search, a mission, a calibration run) filing a new candidate.
 6. **For the BEAM kind the slot enforces the runtime's two-version rule**: at most one unreleased retired
    candidate, soft purge only (`{:error, :in_flight}` while a process holds the module), stateful
    `code_change/3` upgrades are out of scope for the adapter and refused at prepare.
@@ -116,6 +125,14 @@ Hard: the three duplicate chains above are not migrated by this decision — the
 host adopts a slot for them; two ways to retire a thing (their actions and slot retirement) will coexist.
 The pointer lives in the host's tables plus a refreshed cache; readers must accept a just-promoted value may
 be a full cache refresh behind on a busy slot.
+
+Limit: a rollback, by a person or by the guard, is possible only until the retired candidate is purged, and the
+package sets no minimum time before that. Its purge sweep runs every ten minutes and succeeds once nothing holds
+the candidate. For a kind that is never held, such as a rule read from a table, that can be minutes after the
+promotion. Until the package has a minimum time, a host must not count on a longer window.
+
+Open in the package at the pinned commit: a guard is not yet spent. It stays on the slot after its swap, and a
+second breach returns the rejected candidate to service. Until that is fixed, a host sets no guard.
 
 Foreclosed: auto-promotion on metrics; a fifth proposal state machine; serving shadow evaluations to callers;
 brutal purges of BEAM modules; promoting with evidence keyed to a different hash than the candidate.
