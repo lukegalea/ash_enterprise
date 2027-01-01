@@ -11,6 +11,8 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
   use AshEnterprise.DataCase, async: false
   use Oban.Testing, repo: AshEnterprise.Repo
 
+  require Ash.Query
+
   import AshEnterprise.Mdm.TestSupport
   import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
 
@@ -29,10 +31,12 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
     RescoreWorker
   }
 
+  alias AshEnterprise.Mdm.People.Seed
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.SystemOne.Banding.Resolver
   alias AshEnterprise.SystemOne.{BandTableCertification, BandTablePublication, CalibrationRun}
   alias AshEnterprise.SystemOne.BandTablePublication.CertifyAndPublish
+  alias AshEnterprise.SystemOne.ReviewQueue
   alias AshJudgments.Calibration.{FamilyConfig, ProposalDmn}
   alias AshMdm.Tuning.Split
 
@@ -228,8 +232,8 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
       assert reload(same, admin).status == :pending
 
       # The evidence is there to certify, from decisions the rules never saw.
-      assert [%{result: :proposed_table} = run] =
-               Ash.read!(CalibrationRun, tenant: admin.tenant, authorize?: false)
+      # (The rules they replaced have a run of their own, from every pair.)
+      assert [%{result: :proposed_table} = run] = runs_for(rules, admin)
 
       assert run.model_digest == "sha256:" <> rules.content_hash
       assert run.n == 33
@@ -255,6 +259,123 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
       activate!(admin)
       assert :ok = rescore!(base, admin)
       assert reload(waiting, admin).rule_set_hash == nil
+    end
+  end
+
+  # Pairs stewards decided under the people seed rules, on what the seed
+  # scored them by. An exact name with shared context scores 0.55, with the
+  # same email domain 0.65: below the seed table's admit threshold, so each
+  # went to a steward. The rejected ones are names that only look alike.
+  defp decide_seeded!(admin, rule_set, confirmed, rejected) do
+    pairs =
+      List.duplicate(
+        {:confirmed, %{"name_similar" => "1", "shared_context" => "1"}},
+        div(confirmed, 2)
+      ) ++
+        List.duplicate(
+          {:confirmed,
+           %{"name_similar" => "1", "name_and_domain" => "1", "shared_context" => "1"}},
+          confirmed - div(confirmed, 2)
+        ) ++
+        List.duplicate({:rejected, %{"name_similar" => "0.9", "shared_context" => "1"}}, rejected)
+
+    for {status, agreed} <- pairs do
+      explanation =
+        Map.new(Seed.rules(), fn rule ->
+          {rule["name"],
+           %{"w" => to_string(rule["weight"]), "c" => Map.get(agreed, rule["name"], "0")}}
+        end)
+
+      {:ok, {score, _}} = AshMdm.Match.rescore(rule_set, explanation, scored_by: rule_set.rules)
+
+      Ash.Seed.seed!(
+        MatchCandidate,
+        %{
+          organization_id: admin.tenant,
+          staged_record_id: Ash.UUID.generate(),
+          golden_resource: @golden,
+          golden_id: Ash.UUID.generate(),
+          score: score,
+          band: :review,
+          status: status,
+          explanation: explanation,
+          rule_set_hash: rule_set.content_hash
+        },
+        tenant: admin.tenant
+      )
+    end
+  end
+
+  defp runs_for(rule_set, admin) do
+    digest = MatchObservation.instrument(rule_set.content_hash).model_digest
+
+    CalibrationRun
+    |> Ash.Query.filter(model_digest == ^digest)
+    |> Ash.read!(tenant: admin.tenant, authorize?: false)
+  end
+
+  defp proposed_tables(admin) do
+    {:ok, %{items: items}} =
+      ReviewQueue.pending(tenant: admin.tenant, kinds: [:band_table_proposal])
+
+    Enum.map(items, & &1.id)
+  end
+
+  describe "rules nobody learned (the people seed)" do
+    setup %{admin: admin} do
+      %{seed: Seed.seed!(admin.tenant, admin.actor).rule_set}
+    end
+
+    test "with enough decided pairs the nightly job records a run that proposes a table",
+         %{admin: admin, seed: seed} do
+      refute LearnedRules.learned?(seed.content_hash, admin.tenant)
+      %{min_n: min_n} = FamilyConfig.fetch(MatchObservation.family())
+      decide_seeded!(admin, seed, min_n, 12)
+
+      assert :ok = learn!(admin)
+
+      # Every decided pair counts: the seed was fit on none of them.
+      assert [%{result: :proposed_table} = run] = runs_for(seed, admin)
+      assert run.n == min_n + 12
+      assert run.family == MatchObservation.family()
+
+      # A steward sees the table to certify.
+      assert run.id in proposed_tables(admin)
+
+      # Nothing merges on its own, and the next night records nothing new.
+      refute_enqueued(worker: RescoreWorker, args: %{"rule_set_id" => seed.id})
+      assert :ok = learn!(admin)
+      assert [_one] = runs_for(seed, admin)
+    end
+
+    test "below the family's minimum the run proposes no table", %{admin: admin, seed: seed} do
+      decide_seeded!(admin, seed, 8, 4)
+
+      assert :ok = learn!(admin)
+      assert [%{result: :no_table, proposed_band_table: nil}] = runs_for(seed, admin)
+      assert proposed_tables(admin) == []
+    end
+
+    test "fewer than ten decided pairs records nothing", %{admin: admin, seed: seed} do
+      decide_seeded!(admin, seed, 6, 3)
+
+      assert :ok = learn!(admin)
+      assert runs_for(seed, admin) == []
+    end
+
+    test "once a table is certified for them it records nothing and rebands the waiting pairs",
+         %{admin: admin, platform: platform, seed: seed} do
+      %{min_n: min_n} = FamilyConfig.fetch(MatchObservation.family())
+      decide_seeded!(admin, seed, min_n, 12)
+      assert :ok = learn!(admin)
+      [run] = runs_for(seed, admin)
+
+      certify!(run, admin, platform)
+      assert LearnedRules.certified?(seed.content_hash, admin.tenant)
+
+      assert {:ok, nil} = LearnedRules.record_evidence(seed, admin.tenant)
+      assert :ok = learn!(admin)
+      assert_enqueued(worker: RescoreWorker, args: %{"rule_set_id" => seed.id})
     end
   end
 
