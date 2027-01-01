@@ -66,9 +66,14 @@ defmodule AshEnterprise.Library.Candidates do
         key: ref.key,
         version: ref.version,
         content_hash: ref.content_hash,
-        published_at: record.updated_at,
+        published_at: published_at(record),
         nominatable: may?
       }
     end
   end
+
+  # An agent version says when it was published and keeps no `updated_at`; a decision, once
+  # published, is not updated again.
+  defp published_at(%{published_at: at}), do: at
+  defp published_at(%{updated_at: at}), do: at
 end
