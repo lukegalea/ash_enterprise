@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:76281a7795d5c529f77e9c6893cd4d77b053fe792cf5ef113875fc29bba3a7fe",
-  "digest": "sha256:06a06ec9d5f86d1c0bd7ae3e28ca1f71dc27b50439b25efac41d48027aa53b65",
+  "manifest_digest": "sha256:8074ad75302f6fc3995217e4a70f7d9e1e3f109569d0015c010c41de5dc8ce79",
+  "digest": "sha256:dbc1b442f68d028a9b853faf53a78516e3557d20ce7f4070eea7e77df8a57424",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -10130,6 +10130,44 @@
         }
       ],
       "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Promotion.AttentionEntry",
+      "domain": "AshEnterprise.Promotion",
+      "kind": "owned",
+      "phase": null,
+      "relation": {
+        "repo": "AshEnterprise.Repo",
+        "schema": "public",
+        "table": "promotion_attention_entries"
+      },
+      "hops": [],
+      "actions": [
+        {
+          "name": "raise",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        }
+      ],
+      "relationships": [
+        {
+          "name": "candidate",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Promotion.Candidate"
+        },
+        {
+          "name": "slot",
+          "type": "belongs_to",
+          "destination": "AshEnterprise.Promotion.Slot"
+        }
+      ]
     },
     {
       "module": "AshEnterprise.Promotion.Candidate",
