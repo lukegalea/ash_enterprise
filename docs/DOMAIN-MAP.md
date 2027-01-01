@@ -1691,7 +1691,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_provenance` | first-party | git @ c6bb3ae8 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ c34b1d54 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
 | `ash_compliance` | first-party | git @ b8a19e9f | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
-| `ash_decisions` | first-party | git @ 0d71b7d3 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
+| `ash_decisions` | first-party | git @ 7ecd137d | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ c66e99a6 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
@@ -1701,13 +1701,13 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_a2ui` | first-party | git @ c3f6866b | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ 8e4d9f0b | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
-| `ash_events_chain` | first-party | git @ 00d33755 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
+| `ash_events_chain` | first-party | git @ 2b2d0e6c | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ ae9f9c64 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
 | `ash_signatures` | first-party | git @ c5828c36 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ c44c5e0f | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
-| `ash_browser_tests` | first-party | git @ 3b438ccc | [Surfaces](#surfaces) | The browser tier: a real-browser test per declared surface, and the runner that walks the journeys. |
-| `ash_journeys` | first-party | git @ 4a82769e | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
+| `ash_browser_tests` | first-party | git @ 083834ff | [Surfaces](#surfaces) | The browser tier: a real-browser test per declared surface, and the runner that walks the journeys. |
+| `ash_journeys` | first-party | git @ 2e852c2e | [Surfaces](#surfaces) | User journeys declared once: walked by the browser tier, published from approved runs (early; the API may change). |
 | `ash_acceptance` | first-party | git @ 5b82dcc8 | [Quality](#quality) | Acceptance criteria compiled over journey runs into a certification candidate, and the rules for certifying it: review decisions, waivers, two signatures, the statement and the release gate (early; the API may change). |
 | `ash_ontology` | first-party | git @ 4691ce2b |  | The ontology overlay: the generator over this application's AshOntology.Source, and the model map that reads docs/ontology.json as rows (ADR 0081). |
 | `scoped_env` | first-party | git @ b3428637 |  | Configuration reads a test can override for its own process tree, so a test that switches a setting runs async (ScopedEnv.get_env/3 in lib, ScopedEnv.Test in tests). |
