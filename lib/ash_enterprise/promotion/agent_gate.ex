@@ -16,7 +16,8 @@ defmodule AshEnterprise.Promotion.AgentGate do
       `%{"type" => "decision", "key" => "agent_gate_rules", "version" =>
       "sha256:<file>", "content_hash" => "sha256:<file>", "locator" =>
       %{"path" => "priv/decisions/agent_gate_rules.dmn", "repo" =>
-      "ash_enterprise"}}`, decoder `AshEnterprise.Promotion.DmnDecoder` with
+      "ash_enterprise", "xml" => "<the file's exact text>"}}`, decoder
+      `AshEnterprise.Promotion.DmnDecoder` with
       `decoder_opts: %{"library" => "ash_decisions", "compare" =>
       "matched_rules"}`, `claim: :equivalent`, seeded `:active` at sequence 1
       and epoch 0. The package has no action that opens a slot already
@@ -30,6 +31,17 @@ defmodule AshEnterprise.Promotion.AgentGate do
     * **journal** — record every ask (`record: true`, `sample: 1.0`,
       `max_rows: 5000`, the package default).
 
+  ## A slot seated before the text was kept
+
+  Until 2027-01-01 the seated candidate named the file and not its text. `ensure!/0`
+  repairs such a slot: when the file still has the digest the candidate recorded, its text
+  is put on the candidate (`Candidate`'s `:keep_document`, audited). When the file has
+  changed since, the text the candidate stands for is not here any more. `ensure!/0` leaves
+  the row as it is and the journal goes on, and every act that prepares the candidate (a
+  rollback to it and its purge, without which no later promotion is allowed) is refused
+  with `{:document_not_kept, path, recorded, found}` until someone runs `:keep_document`
+  with the file's text at the recorded digest, which git history has.
+
   ## The seam
 
   `record_outcome/1` copies each `GateCallOutcome` into a `SeamRow` of this
@@ -40,6 +52,11 @@ defmodule AshEnterprise.Promotion.AgentGate do
   inputs (`tool`, `command`, `path`, `repo_kind` as the DMN declares them),
   the result is its verdict: `answered` with `%{"decision", "rule_id"}`, or
   `unknown` for a `:defer`/unconsulted call.
+
+  The row is written in the outcome's transaction behind a savepoint
+  (`AshEnterprise.Repo.Savepoint`): a row that fails, for whatever reason, is undone and
+  logged, and the outcome stands. Its position comes from the stored rows
+  (`AshEnterprise.Promotion.Changes.NumberSeamRow`), so a restart repeats none.
 
   ## Propose, promote, rollback, purge
 
@@ -67,7 +84,8 @@ defmodule AshEnterprise.Promotion.AgentGate do
   require Ash.Query
   require Logger
 
-  alias AshEnterprise.Promotion.{AttentionEntry, Candidate, SeamRow, Slot}
+  alias AshEnterprise.Promotion.{AttentionEntry, Candidate, DmnDecoder, SeamRow, Slot}
+  alias AshEnterprise.Repo.Savepoint
   alias AshEnterprise.SystemOne.{GateCallOutcome, GateProposal}
 
   @slot_key "agent.gate"
@@ -108,13 +126,61 @@ defmodule AshEnterprise.Promotion.AgentGate do
   @spec decoder_opts() :: map()
   def decoder_opts, do: @decoder_opts
 
-  @doc "The idempotent admission: the `agent.gate` slot with its in-force candidate seated."
+  @doc """
+  The idempotent admission: the `agent.gate` slot with its in-force candidate seated, and
+  the exact text of every candidate it may still run kept on its row where that is possible.
+  """
   @spec ensure!() :: Slot.t()
   def ensure! do
     case get_slot() do
-      %Slot{current_candidate_id: nil} = slot -> seat_current!(slot)
-      %Slot{} = slot -> slot
-      nil -> open_slot!()
+      %Slot{current_candidate_id: id} = slot when not is_nil(id) ->
+        keep_documents(slot)
+        slot
+
+      _not_serving ->
+        admit!()
+    end
+  end
+
+  # Two first callers may both find no slot. The second waits for the first to commit, is
+  # refused by the slot's key, and then finds the slot the first one seated.
+  defp admit! do
+    case Savepoint.run(fn -> seat_current!(get_slot() || open_slot!()) end) do
+      {:ok, slot} -> slot
+      {:error, reason} -> seated_meanwhile!(get_slot(), reason)
+    end
+  end
+
+  defp seated_meanwhile!(%Slot{current_candidate_id: id} = slot, _reason) when not is_nil(id),
+    do: slot
+
+  defp seated_meanwhile!(_slot, reason),
+    do: raise("the #{@slot_key} slot could not be opened: #{describe(reason)}")
+
+  # The current and the retired candidate are the ones an act prepares. A failure here is not
+  # the caller's: the candidate is as it was, and the act that needs it says what is missing.
+  defp keep_documents(slot) do
+    ids = Enum.reject([slot.current_candidate_id, slot.retired_candidate_id], &is_nil/1)
+
+    Candidate
+    |> Ash.Query.filter(id in ^ids and decoder == ^@decoder)
+    |> Ash.Query.filter(is_nil(get_path(artifact, ["locator", "xml"])))
+    |> Ash.read!(authorize?: false)
+    |> Enum.each(&keep_document/1)
+  end
+
+  defp keep_document(candidate) do
+    xml = read_gate_file!()
+
+    if DmnDecoder.digest(xml) == candidate.artifact["content_hash"] do
+      kept =
+        Savepoint.run(fn ->
+          Ash.update!(candidate, %{xml: xml}, action: :keep_document, authorize?: false)
+        end)
+
+      with {:error, reason} <- kept do
+        Logger.warning("agent.gate document not kept: #{describe(reason)}")
+      end
     end
   end
 
@@ -134,24 +200,26 @@ defmodule AshEnterprise.Promotion.AgentGate do
   @doc """
   The gate file in force, as the artifact the slot's current candidate names:
   type `decision`, key `agent_gate_rules`, version and content hash both the
-  file's `sha256:` digest, and a locator naming the repository path.
+  file's `sha256:` digest, and a locator naming the repository path and carrying the
+  file's exact text, which the candidate still needs once the file has changed.
   """
   @spec in_force_artifact() :: map()
   def in_force_artifact do
-    hash = in_force_hash()
+    xml = read_gate_file!()
+    hash = DmnDecoder.digest(xml)
 
     %{
       "type" => "decision",
       "key" => @gate_key,
       "version" => hash,
       "content_hash" => hash,
-      "locator" => %{"path" => @gate_path, "repo" => "ash_enterprise"}
+      "locator" => %{"path" => @gate_path, "repo" => "ash_enterprise", "xml" => xml}
     }
   end
 
   @doc "The `sha256:` digest of the gate file in force."
   @spec in_force_hash() :: String.t()
-  def in_force_hash, do: AshEnterprise.Promotion.DmnDecoder.digest(read_gate_file!())
+  def in_force_hash, do: DmnDecoder.digest(read_gate_file!())
 
   @sobelow_skip ["Traversal.FileModule"]
   defp read_gate_file! do
@@ -175,39 +243,36 @@ defmodule AshEnterprise.Promotion.AgentGate do
   outcome's id is the seam row's `request_id`, its four gate inputs are the
   request, its `table_decision`/`rule_id` are the verdict (`unknown` for
   `:defer` or an unconsulted call). Returns `{:ok, row}` or `:error`; every
-  failure is logged and never undoes the outcome.
+  failure is logged, undone by itself, and never undoes the outcome.
   """
   @spec record_outcome(GateCallOutcome.t()) :: {:ok, SeamRow.t()} | :error
   def record_outcome(%GateCallOutcome{} = outcome) do
+    with {:error, reason} <- Savepoint.run(fn -> journal!(outcome) end) do
+      Logger.warning("agent.gate seam row refused: #{describe(reason)}")
+      :error
+    end
+  end
+
+  defp journal!(outcome) do
     slot = ensure!()
 
-    if is_nil(slot.current_candidate_id) do
-      :error
-    else
-      attrs = %{
+    Ash.create!(
+      SeamRow,
+      %{
         slot_id: slot.id,
         epoch: slot.epoch,
-        seq: AshPromotion.Counters.next_seq(slot.id, slot.epoch),
         request_id: outcome.id,
         request: request_from_outcome(outcome),
         result: result_from_outcome(outcome),
         candidate_id: slot.current_candidate_id
-      }
-
-      case Ash.create(SeamRow, attrs, action: :record, authorize?: false) do
-        {:ok, row} ->
-          {:ok, row}
-
-        {:error, reason} ->
-          Logger.warning("agent.gate seam row refused: #{inspect(reason)}")
-          :error
-      end
-    end
-  rescue
-    error ->
-      Logger.warning("agent.gate seam row failed: #{Exception.message(error)}")
-      :error
+      },
+      action: :record,
+      authorize?: false
+    )
   end
+
+  defp describe(reason) when is_exception(reason), do: Exception.message(reason)
+  defp describe(reason), do: inspect(reason)
 
   @doc false
   @spec request_from_outcome(GateCallOutcome.t()) :: map()
@@ -401,28 +466,21 @@ defmodule AshEnterprise.Promotion.AgentGate do
   # -- internals --------------------------------------------------------------
 
   defp open_slot! do
-    slot =
-      Ash.create!(
-        Slot,
-        %{
-          key: @slot_key,
-          title: "Agent pre-flight gate",
-          contract: @contract,
-          residual_route: @residual_route,
-          journal: @journal
-        },
-        action: :open,
-        authorize?: false
-      )
-
-    seat_current!(slot)
-  rescue
-    error ->
-      case get_slot() do
-        %Slot{} = slot -> slot
-        nil -> reraise error, __STACKTRACE__
-      end
+    Ash.create!(
+      Slot,
+      %{
+        key: @slot_key,
+        title: "Agent pre-flight gate",
+        contract: @contract,
+        residual_route: @residual_route,
+        journal: @journal
+      },
+      action: :open,
+      authorize?: false
+    )
   end
+
+  defp seat_current!(%Slot{current_candidate_id: id} = slot) when not is_nil(id), do: slot
 
   defp seat_current!(slot) do
     artifact = in_force_artifact()

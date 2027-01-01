@@ -6,10 +6,11 @@ defmodule AshEnterprise.Promotion.Changes.RecordGateOutcome do
   It is an after-action hook on the outcome's `:record` create, not an
   `AshOban` trigger. In this host an AshOban trigger is a cron-driven sweep
   over rows matching `where`; the copy belongs in the outcome's own
-  transaction so a recorded outcome and its seam row land together or not at
-  all, and the test suite's SQL sandbox never executes Oban jobs. The hook
-  logs and swallows a seam failure: losing a journal row must never undo the
-  outcome it describes (the slot's own ask path makes the same choice).
+  transaction so that neither commits without the other having been tried, and
+  the test suite's SQL sandbox never executes Oban jobs. A seam row that fails
+  is undone by itself and logged (`AgentGate.record_outcome/1`): losing a
+  journal row must never undo the outcome it describes (the slot's own ask path
+  makes the same choice).
   """
 
   use Ash.Resource.Change
