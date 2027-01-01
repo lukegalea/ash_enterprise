@@ -368,6 +368,11 @@ config :ash_enterprise, AshEnterprise.Lineage.Retention, days: 14
 # GLITCHTIP_ISSUE_URL.
 config :ash_enterprise, :observability_links, signoz_trace_url: nil, glitchtip_issue_url: nil
 
+# Where a receipt's Correlation fact opens: the lineage page on that run, with
+# {run} for the correlation id (AshEnterprise.Provenance.ReceiptSource). A host
+# with a composed lineage page sets its own address.
+config :ash_enterprise, :lineage_page_url, "/app/lineage?ctx[run]={run}"
+
 # The agent runs' OpenLineage events (`AshAgent.OpenLineage`, off by default there
 # too): on, every agent run — delegated child runs included — reaches the lineage
 # store, the Mermaid view and the Cytoscape DAG through

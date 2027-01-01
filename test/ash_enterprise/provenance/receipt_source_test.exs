@@ -223,6 +223,41 @@ defmodule AshEnterprise.Provenance.ReceiptSourceTest do
     end
   end
 
+  describe "what a fact opens" do
+    test "a step's correlation opens its run, and an audit event its entry" do
+      {:ok, %{steps: [step]}} = build(steps: [step()], correlations: %{"audit_event:1" => "c-1"})
+
+      assert step.hrefs == %{
+               activity: "/app/audit?ctx%5Bentry%5D=1",
+               correlation_id: "/app/lineage?ctx[run]=c-1"
+             }
+    end
+
+    test "another activity opens nothing; its run still opens" do
+      {:ok, %{steps: [step]}} =
+        build(steps: [step(activity: "dispatch:3")], correlations: %{"dispatch:3" => "c-3"})
+
+      assert step.hrefs == %{correlation_id: "/app/lineage?ctx[run]=c-3"}
+
+      {:ok, %{steps: [step]}} = build(steps: [step(activity: "dispatch:3")])
+      assert step.hrefs == %{}
+    end
+
+    test "the run opens where the host says its lineage page is" do
+      ScopedEnv.Test.put_env(:ash_enterprise, :lineage_page_url, "/studio/lineage?ctx[run]={run}")
+      {:ok, %{steps: [step]}} = build(steps: [step()], correlations: %{"audit_event:1" => "c 1"})
+      assert step.hrefs.correlation_id == "/studio/lineage?ctx[run]=c+1"
+    end
+
+    test "a gap and a refusal open nothing", %{admin: admin} do
+      {:ok, %{steps: [gap]}} = build(gaps: [Gap.new!(kind: :not_recorded, of: subject())])
+      refute Map.has_key?(gap, :hrefs)
+
+      {:error, refused} = ask("not an address", admin)
+      refute Enum.any?(refused.steps, &Map.has_key?(&1, :hrefs))
+    end
+  end
+
   test "every registered type is refused alike for an id that names nothing", %{admin: admin} do
     nothing = refusal(ask("not an address", admin))
 
@@ -274,6 +309,6 @@ defmodule AshEnterprise.Provenance.ReceiptSourceTest do
         }
       )
 
-    ReceiptSource.receipt(Address.to_iri(subject()), explanation, %{})
+    ReceiptSource.receipt(Address.to_iri(subject()), explanation, opts[:correlations] || %{})
   end
 end
