@@ -98,7 +98,10 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     File.write!(pdf, File.read!(pdf) <> "\n")
 
     assert {:error, problems} = Paper.check(root, declared, manuals, opts)
-    assert Enum.any?(problems, &(&1 =~ "administrators" and &1 =~ "en")), inspect(problems)
+
+    # Not only a problem that names the manual: "did not render" does too.
+    assert Enum.any?(problems, &(&1 =~ "administrators" and &1 =~ "en.pdf is not the PDF")),
+           inspect(problems)
   end
 
   test "scripts/pre-ci runs the manual check beside the journeys lock check, and check and CI run it" do
