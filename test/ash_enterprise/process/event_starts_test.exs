@@ -14,10 +14,10 @@ defmodule AshEnterprise.Process.EventStartsTest do
   require Ash.Query
 
   alias AshEnterprise.Audit.EventLog
-  alias AshEnterprise.Bpmn.{Definition, Subscription}
+  alias AshEnterprise.Bpmn.{Cursor, Definition, Dispatch, Subscription}
   alias AshEnterprise.Decisions.Definition, as: Decision
   alias AshEnterprise.Platform.{Seeder, SystemActor}
-  alias AshEnterprise.Process.{Binding, EventStarts, Resolver}
+  alias AshEnterprise.Process.{Binding, DecisionResolver, EventStarts, Resolver}
   alias AshEnterprise.{Release, Repo}
   alias AshEnterprise.Test.DailyFixtures
 
@@ -158,6 +158,40 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert [%{class: :undetermined}] = EventStarts.differences()
       assert Enum.join(EventStarts.lines([row]), "\n") =~ "disable it, or publish its decision"
     end
+
+    test "the output's default entry is one of its processes", %{tenant: tenant} do
+      for key <- ["route.a", "route.default"], do: publish!(key, tenant)
+      route!(tenant, [~s("route.a")], default: ~s("route.default"))
+
+      assert {:ok, written} = EventStarts.apply()
+      assert Enum.map(written, & &1.key) == ["route.a", "route.default"]
+    end
+
+    # The engine reads what `DecisionResolver` answers, so each case first asks it.
+    test "one output answers under the decision's name, not under its own", %{tenant: tenant} do
+      for key <- ["route.a", "route.fallback"], do: publish!(key, tenant)
+
+      for {decision, output, answered, looked_at} <- [
+            {"process_key", "target", "route.a", ["route.a", "route.fallback"]},
+            {"Route", "process_key", nil, ["route.fallback"]}
+          ] do
+        owner = organization!()
+        for key <- ["route.a", "route.fallback"], do: publish!(key, owner)
+
+        key =
+          route!(owner, [~s("route.a")],
+            process_key: "route.fallback",
+            xml: one_output(decision, output)
+          )
+
+        assert {:ok, %{outputs: outputs}} =
+                 DecisionResolver.decide(key, %{"tier" => "1"}, %{tenant: owner})
+
+        assert outputs["process_key"] == answered
+        rows = Enum.filter(EventStarts.report(), &(&1.tenant == owner))
+        assert Enum.map(rows, & &1.key) == looked_at
+      end
+    end
   end
 
   describe "apply" do
@@ -181,6 +215,41 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert {:ok, [%{version: 2}]} = EventStarts.apply()
       assert [%{target_id: target}] = bindings(tenant)
       assert target == v2.id
+    end
+
+    # The second working out is only worth doing under the lock: a version published between it
+    # and the write would not be the one bound.
+    test "takes the tenant's audit lock before it works the tenant out again", %{tenant: tenant} do
+      publish!("locked", tenant)
+      subscribe!(tenant, "locked")
+      me = self()
+      handler = "event-starts-#{unique()}"
+
+      :telemetry.attach(
+        handler,
+        [:ash_enterprise, :repo, :query],
+        fn _event, _measures, %{query: query}, _config ->
+          if self() == me, do: send(me, {:query, query})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+      assert {:ok, [_written]} = EventStarts.apply()
+      :telemetry.detach(handler)
+
+      steps =
+        Enum.flat_map(queries(), fn query ->
+          cond do
+            query =~ "pg_advisory_xact_lock" -> [:lock]
+            query =~ ~s(FROM "bpmn_subscriptions") -> [:read]
+            query =~ ~s(INSERT INTO "process_bindings") -> [:write]
+            true -> []
+          end
+        end)
+
+      # The write takes the lock again, for its own audit event.
+      assert [:read, :lock, :read | _write] = Enum.dedup(steps)
     end
 
     test "a version published after it is what the check finds, and a second run leaves it", %{
@@ -427,7 +496,7 @@ defmodule AshEnterprise.Process.EventStartsTest do
   defp route!(tenant, entries, attrs \\ []) do
     key = "starts.route.#{unique()}"
 
-    %{key: key, name: key, xml: routing(entries)}
+    %{key: key, name: key, xml: attrs[:xml] || routing(entries, attrs[:default])}
     |> Decision.create!(opts(tenant))
     |> Decision.publish!(opts(tenant))
 
@@ -480,7 +549,68 @@ defmodule AshEnterprise.Process.EventStartsTest do
     """
   end
 
-  defp routing(entries) do
+  defp queries do
+    receive do
+      {:query, query} -> [query | queries()]
+    after
+      0 -> []
+    end
+  end
+
+  # Something in the tenant's log for a dispatch to be about.
+  defp an_event!(tenant) do
+    publish!("noise.#{unique()}", tenant)
+
+    EventLog
+    |> Ash.Query.for_read(:read, %{}, opts(tenant))
+    |> Ash.Query.sort(sequence: :desc)
+    |> Ash.Query.limit(1)
+    |> Ash.read_one!()
+  end
+
+  # The sweep has passed everything the tenant's log holds.
+  defp finish_window!(tenant) do
+    %{sequence: sequence} = an_event!(tenant)
+
+    Cursor
+    |> Ash.Query.for_read(:read, %{}, opts(tenant))
+    |> Ash.read_one!()
+    |> Ash.Changeset.for_update(:advance, %{last_sequence: sequence}, opts(tenant))
+    |> Ash.update!()
+  end
+
+  defp record!(subscription, event, status, tenant) do
+    Dispatch
+    |> Ash.Changeset.for_create(
+      :create,
+      %{
+        subscription_id: subscription.id,
+        event_id: event.id,
+        event_sequence: event.sequence,
+        event_occurred_at: event.occurred_at,
+        kind: :start,
+        status: status,
+        reason: :no_definition
+      },
+      opts(tenant) ++ [authorize?: false]
+    )
+    |> Ash.create!()
+  end
+
+  # A table with one output: a decision called `decision` whose output is called `output`.
+  defp one_output(decision, output) do
+    [~s("route.a")]
+    |> routing(nil)
+    |> String.replace(~s(name="process_key"), ~s(name="#{output}"))
+    |> String.replace(~s(name="Route"), ~s(name="#{decision}"))
+    |> String.replace(~r/<output id="out_why".*\n/, "")
+    |> String.replace(~r/<outputEntry id="why_.*\n/, "")
+  end
+
+  defp default_entry(nil), do: ""
+  defp default_entry(text), do: "<defaultOutputEntry><text>#{text}</text></defaultOutputEntry>"
+
+  defp routing(entries, default) do
     rules =
       entries
       |> Enum.with_index(1)
@@ -508,7 +638,7 @@ defmodule AshEnterprise.Process.EventStartsTest do
           <input id="clause_tier" label="Tier">
             <inputExpression id="expr_tier" typeRef="string"><text>tier</text></inputExpression>
           </input>
-          <output id="out_process" name="process_key" typeRef="string"/>
+          <output id="out_process" name="process_key" typeRef="string">#{default_entry(default)}</output>
           <output id="out_why" name="why" typeRef="string"/>
           #{rules}
         </decisionTable>

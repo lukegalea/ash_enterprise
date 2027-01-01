@@ -335,10 +335,10 @@ defmodule AshEnterprise.Process.EventStarts do
 
   defp table_processes(_expression), do: :error
 
-  # A table with one output answers a bare value, which takes the decision's name.
-  defp names_process?(%{"name" => "process_key"}, _decision, _outputs), do: true
-  defp names_process?(_output, %{"name" => "process_key"}, [_only]), do: true
-  defp names_process?(_output, _decision, _outputs), do: false
+  # A table with one output answers a bare value, which takes the decision's name whatever the
+  # output is called (`DecisionResolver`).
+  defp names_process?(_output, decision, [_only]), do: decision["name"] == "process_key"
+  defp names_process?(output, _decision, _outputs), do: output["name"] == "process_key"
 
   defp literals(entries) do
     Enum.reduce_while(entries, {:ok, []}, fn entry, {:ok, keys} ->
