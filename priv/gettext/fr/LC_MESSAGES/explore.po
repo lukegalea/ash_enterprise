@@ -2053,11 +2053,6 @@ msgctxt "one_of:reason"
 msgid "Funnel error"
 msgstr "Erreur d’entonnoir"
 
-# review: machine claude-sonnet-5-5 2026-12-18
-#: AshEnterprise.Execution.Objection
-msgid "Gate"
-msgstr "Garde-fou"
-
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Gate call outcome"
@@ -2780,15 +2775,6 @@ msgid "Listed"
 msgstr "Recensés"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Execution.Invocation
-#: AshEnterprise.Execution.Run
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.Judgment
-msgctxt "one_of:mode"
-msgid "Live"
-msgstr "En direct"
-
-# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Mdm.MappingProposal
 msgctxt "one_of:stage"
 msgid "Llm"
@@ -2950,15 +2936,6 @@ msgstr "Manqué"
 #: AshEnterprise.Execution.Mission
 msgid "Mission key"
 msgstr "Clé de la mission"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Execution.Invocation
-#: AshEnterprise.Execution.Run
-#: AshEnterprise.Quality.SuiteRun
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.Judgment
-msgid "Mode"
-msgstr "Mode"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.Judgment
@@ -4476,13 +4453,6 @@ msgstr "Messages envoyés"
 #: AshEnterprise.Execution.ToolCall
 msgid "Seq"
 msgstr "Numéro"
-
-# review: machine claude-opus-5-5 2026-12-14
-#
-#: AshEnterprise.BusinessEvents.Ledger
-#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
-msgid "Sequence"
-msgstr "Numéro de séquence"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Request

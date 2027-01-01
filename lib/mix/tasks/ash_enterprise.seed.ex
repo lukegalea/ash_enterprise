@@ -72,6 +72,9 @@ defmodule Mix.Tasks.AshEnterprise.Seed do
       "Seeded #{count} privileges across #{length(AshEnterprise.Platform.Seeder.platform_resources())} resources."
     )
 
+    slot = AshEnterprise.Promotion.AgentGate.ensure!()
+    Mix.shell().info("Admitted the #{slot.key} promotion slot (epoch #{slot.epoch}).")
+
     if opts[:privileges_only] do
       :ok
     else

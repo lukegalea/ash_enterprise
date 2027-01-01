@@ -198,6 +198,21 @@ defmodule AshEnterprise.Anonymization.GreenmaskConfigTest do
     AshEnterprise.Planning.Run.backend
     AshEnterprise.Planning.Run.stats
     AshEnterprise.Planning.Run.unresolved_inputs
+    AshEnterprise.Promotion.Candidate.acceptance
+    AshEnterprise.Promotion.Candidate.artifact
+    AshEnterprise.Promotion.Candidate.decoder_opts
+    AshEnterprise.Promotion.Candidate.proposal
+    AshEnterprise.Promotion.SeamRow.request
+    AshEnterprise.Promotion.SeamRow.result
+    AshEnterprise.Promotion.SeamRow.shadow
+    AshEnterprise.Promotion.ShadowRun.counts
+    AshEnterprise.Promotion.ShadowRun.examples
+    AshEnterprise.Promotion.ShadowRun.journal
+    AshEnterprise.Promotion.Slot.contract
+    AshEnterprise.Promotion.Slot.guard
+    AshEnterprise.Promotion.Slot.journal
+    AshEnterprise.Promotion.Slot.reading
+    AshEnterprise.Promotion.Slot.residual_route
     AshEnterprise.Quality.CaseResult.assertion_results
     AshEnterprise.Quality.CaseResult.scores
     AshEnterprise.Quality.Suite.cases

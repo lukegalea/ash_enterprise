@@ -145,7 +145,7 @@ defmodule AshEnterpriseWeb.AttentionLiveTest do
       for _ <- 1..30, do: finding!(ctx.admin.tenant, :noncompliant, :high)
       for _ <- 1..30, do: waiting_run!(ctx.admin, :budget)
 
-      assert queries(fn -> AshEnterprise.Attention.summary!(as(ctx.admin)) end) == 3
+      assert queries(fn -> AshEnterprise.Attention.summary!(as(ctx.admin)) end) == 4
       assert queries(fn -> AshEnterprise.Attention.summary!(as(ctx.member)) end) == 2
     end
   end

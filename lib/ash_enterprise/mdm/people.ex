@@ -14,7 +14,9 @@ defmodule AshEnterprise.Mdm.People do
        the projectors produced — one observation per person per source
        system and linked account — and lands each as a bizev SourceRecord on
        the declared `:canonical` / `:people` stream of
-       `AshEnterprise.Mdm.Landing`, beside the CSV upload stream.
+       `AshEnterprise.Mdm.Landing`, beside the CSV upload stream. A host can add
+       sightings of its own, such as a contact list whose people may have no address
+       (`AshEnterprise.Mdm.People.SightingSource`, configured as `sighting_sources`).
     2. **Staging.** An `ImportBatch` against the active `canonical`/`people`
        ingress mapping stages the new or changed observations
        (`AshEnterprise.Mdm.People.Pipeline`).

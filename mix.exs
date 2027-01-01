@@ -594,7 +594,7 @@ defmodule AshEnterprise.MixProject do
       # (docs/BLEEDING-EDGE.md section 2). Its optional `ash_rules` and
       # `ash_judgments` resolve to the commits this lock already pins.
       {:ash_promotion,
-       github: "lukegalea/ash_promotion", ref: "2ce8163ce8454c8c8b3b2ce42a6f4da6eb98e019"},
+       github: "lukegalea/ash_promotion", ref: "b4911027867695769cfbf67e27544bcfb2d6449a"},
 
       # --- Observability -------------------------------------------------------
       # Ash.Tracer -> OpenTelemetry -> OTLP. opentelemetry_ash is thin (0.1.x);

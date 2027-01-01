@@ -140,6 +140,11 @@ defmodule AshEnterprise.Provenance.Registry do
     {"planning_model_version", AshEnterprise.Planning.ModelVersion},
     {"process_binding", AshEnterprise.Process.Binding},
     {"task_notice", AshEnterprise.Process.TaskNotice},
+    {"promotion_slot", AshEnterprise.Promotion.Slot},
+    {"promotion_candidate", AshEnterprise.Promotion.Candidate},
+    {"promotion_shadow_run", AshEnterprise.Promotion.ShadowRun},
+    {"promotion_seam_row", AshEnterprise.Promotion.SeamRow},
+    {"promotion_attention_entry", AshEnterprise.Promotion.AttentionEntry},
     {"case_result", AshEnterprise.Quality.CaseResult},
     {"certification_candidate", AshEnterprise.Quality.CertificationCandidate},
     {"certification_review_item", AshEnterprise.Quality.CertificationReviewItem},
@@ -325,6 +330,14 @@ defmodule AshEnterprise.Provenance.Registry do
     AshEnterprise.Security.Privilege => :shared,
     AshEnterprise.Ingestion.SourceObject => :operator,
     AshEnterprise.Mdm.SourceRecord => :operator,
+    # The promotion loop's rows (ADR 0102): they describe the software this
+    # host serves, not any one tenant's world — the fragments are `tenant?:
+    # false` because the package's internals read them tenant-less.
+    AshEnterprise.Promotion.Slot => :shared,
+    AshEnterprise.Promotion.Candidate => :shared,
+    AshEnterprise.Promotion.ShadowRun => :shared,
+    AshEnterprise.Promotion.SeamRow => :shared,
+    AshEnterprise.Promotion.AttentionEntry => :shared,
     AshEnterprise.SystemOne.Fact => :proved
   }
 
@@ -348,6 +361,7 @@ defmodule AshEnterprise.Provenance.Registry do
      AshEnterprise.Provenance.Explainers.PlannedSchedule},
     {AshEnterprise.Canonical.Task, :scheduled_end_at,
      AshEnterprise.Provenance.Explainers.PlannedSchedule},
+    {AshEnterprise.Promotion.SeamRow, :result, AshEnterprise.Provenance.Explainers.PromotionAsk},
     {AshEnterprise.Credentialing.Credential, :registry_reference,
      AshEnterprise.Provenance.Explainers.ProviderWrite}
   ]

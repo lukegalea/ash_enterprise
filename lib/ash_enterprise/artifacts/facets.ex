@@ -104,6 +104,14 @@ defmodule AshEnterprise.Artifacts.Facets do
         do: {:input, input["name"]}
   end
 
+  @doc "What a promotion candidate names: its slot and its kind (ADR 0102)."
+  def promotion_candidate_references(candidate) do
+    [
+      {:slot, to_string(candidate.slot_id)},
+      {:kind, to_string(candidate.kind)}
+    ]
+  end
+
   @doc "The resource a mapping writes."
   def mapping_references(mapping), do: [{:resource, mapping.target_resource}]
 

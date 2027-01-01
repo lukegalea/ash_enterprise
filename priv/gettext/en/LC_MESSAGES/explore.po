@@ -1745,11 +1745,6 @@ msgctxt "one_of:reason"
 msgid "Funnel error"
 msgstr ""
 
-#: AshEnterprise.Execution.Objection
-#, fuzzy
-msgid "Gate"
-msgstr ""
-
 #: AshEnterprise.SystemOne.GateCallOutcome
 msgid "Gate call outcome"
 msgstr ""
@@ -2353,14 +2348,6 @@ msgstr ""
 msgid "Listed"
 msgstr ""
 
-#: AshEnterprise.Execution.Invocation
-#: AshEnterprise.Execution.Run
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.Judgment
-msgctxt "one_of:mode"
-msgid "Live"
-msgstr ""
-
 #: AshEnterprise.Mdm.MappingProposal
 msgctxt "one_of:stage"
 msgid "Llm"
@@ -2497,14 +2484,6 @@ msgstr ""
 
 #: AshEnterprise.Execution.Mission
 msgid "Mission key"
-msgstr ""
-
-#: AshEnterprise.Execution.Invocation
-#: AshEnterprise.Execution.Run
-#: AshEnterprise.Quality.SuiteRun
-#: AshEnterprise.SystemOne.Banding
-#: AshEnterprise.SystemOne.Judgment
-msgid "Mode"
 msgstr ""
 
 #: AshEnterprise.SystemOne.Judgment
@@ -3811,12 +3790,6 @@ msgstr ""
 #: AshEnterprise.Execution.Step
 #: AshEnterprise.Execution.ToolCall
 msgid "Seq"
-msgstr ""
-
-#: AshEnterprise.BusinessEvents.Ledger
-#: AshEnterprise.BusinessEvents.Ledger.SimulationEvent
-#, fuzzy
-msgid "Sequence"
 msgstr ""
 
 #: AshEnterprise.Signatures.Request

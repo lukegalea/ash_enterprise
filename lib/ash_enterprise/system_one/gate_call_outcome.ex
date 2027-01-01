@@ -73,7 +73,7 @@ defmodule AshEnterprise.SystemOne.GateCallOutcome do
     attribute :command_input, :string do
       allow_nil? false
       public? true
-      constraints trim?: false
+      constraints trim?: false, allow_empty?: true
 
       description ~S(The command as `Gate.Request.command_input/1` writes it — the text the table's rules match. Empty for non-bash tools.)
     end
@@ -172,6 +172,10 @@ defmodule AshEnterprise.SystemOne.GateCallOutcome do
         :run_digest,
         :recorded_by
       ]
+
+      # Every recorded outcome joins the agent.gate slot's seam journal in
+      # the same transaction (ADR 0102; see AgentGate).
+      change AshEnterprise.Promotion.Changes.RecordGateOutcome
     end
 
     destroy :destroy do

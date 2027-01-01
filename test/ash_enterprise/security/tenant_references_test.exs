@@ -481,6 +481,7 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
       {AshEnterprise.Mdm.MatchRuleSet, [:from_rule_set_id]},
       {AshEnterprise.Planning.Run, [:binding_id]},
       {AshEnterprise.Quality.Suite, [:result_id]},
+      {AshEnterprise.Promotion.Slot, [:candidate_id]},
       {AshEnterprise.Quality.SuiteRun, [:agent_version_id, :release_manifest_id]},
       {AshEnterprise.SystemOne.HumanVerdict, [:judgment_id]}
     ],
@@ -512,6 +513,7 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
       {AshEnterprise.Mdm.StagedRecord, [:batch_id]},
       {AshEnterprise.Planning.Candidate, [:applied_by_invocation_id]},
       {AshEnterprise.Process.Binding, [:bound_by_id, :target_id]},
+      {AshEnterprise.Promotion.Slot, [:promoted_by_id]},
       {AshEnterprise.Security.AccessRequest, [:granted_user_role_id]},
       {AshEnterprise.Signatures.Request, [:occurrence_id, :user_id]},
       {AshEnterprise.SystemOne.BandTableCertification, [:calibration_run_id]},
