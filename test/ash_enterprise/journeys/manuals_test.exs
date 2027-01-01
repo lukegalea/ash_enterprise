@@ -78,7 +78,12 @@ defmodule AshEnterprise.Journeys.ManualsTest do
     File.write!(path, String.replace(File.read!(path), committed, edited))
 
     assert {:error, problems} = Paper.check(root, declared, manuals, opts)
-    assert Enum.any?(problems, &(&1 =~ "administrators" and &1 =~ "fr")), inspect(problems)
+    # Not only a problem that names the manual: "did not render" does too.
+    assert Enum.any?(
+             problems,
+             &(&1 =~ ~s|manual administrators (fr): pdf_sha256 is "#{edited}"|)
+           ),
+           inspect(problems)
 
     assert File.read!(Lock.path(root)) == journeys_lock
     assert File.read!(Lock.path(File.cwd!())) == journeys_lock
