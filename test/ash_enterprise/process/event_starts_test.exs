@@ -281,13 +281,18 @@ defmodule AshEnterprise.Process.EventStartsTest do
       CHECK (organization_id <> '#{second}' OR key <> 'fail.b')
       """)
 
-      assert {:stopped, written, ^second, _reason} = result = EventStarts.apply()
+      me = self()
+      said = &send(me, {:written, &1, bindings(first)})
+      assert {:stopped, written, ^second, _reason} = result = EventStarts.apply(said)
+      # Told once, when the first tenant was done and the second not begun.
+      assert_received {:written, ^written, [_, _]}
+      refute_received {:written, _written, _bindings}
       assert Enum.map(written, &{&1.tenant, &1.key}) == [{first, "fail.a"}, {first, "fail.b"}]
       assert bindings(second) == [], "one transaction per tenant"
 
-      lines = Enum.join(EventStarts.apply_lines(result), "\n")
-      for %{id: id} <- written, do: assert(lines =~ "written #{id}")
-      assert lines =~ "Stopped at tenant=#{second}"
+      assert [stopped, kept] = EventStarts.apply_lines(result)
+      assert stopped =~ "Stopped at tenant=#{second}"
+      assert kept =~ "2 written before it"
     end
 
     test "a tenant whose answer opens up meanwhile gets nothing", %{platform: platform} do
@@ -374,8 +379,10 @@ defmodule AshEnterprise.Process.EventStartsTest do
       theirs = bind!("theirs", :tenant, publish!("theirs", tenant), tenant)
       missing = Ecto.UUID.generate()
 
-      assert %{deleted: [], kept: [{id, reason}, {^missing, no_such}]} =
-               EventStarts.rollback([theirs.id, missing])
+      assert %{deleted: [], kept: [{id, reason}, {^missing, no_such}, {"typo", no_id}]} =
+               EventStarts.rollback([theirs.id, missing, "typo"])
+
+      assert no_id == "it is not an id as `apply` prints them"
 
       assert id == theirs.id
       assert reason =~ "not written by this step"

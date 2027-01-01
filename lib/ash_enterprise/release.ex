@@ -168,7 +168,9 @@ defmodule AshEnterprise.Release do
     boot_event_starts()
 
     if opts[:apply] do
-      result = EventStarts.apply()
+      # Said as each tenant commits: a run that dies later leaves rows, and a rollback needs
+      # their ids.
+      result = EventStarts.apply(&say(EventStarts.written_lines(&1), false, opts))
       say(EventStarts.apply_lines(result), elem(result, 0) != :ok, opts)
       result
     else

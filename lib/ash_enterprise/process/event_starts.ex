@@ -13,7 +13,8 @@ defmodule AshEnterprise.Process.EventStarts do
       bin/ash_enterprise eval "AshEnterprise.Release.check_event_starts()"               # compare, exits 1 on a difference
       bin/ash_enterprise eval 'AshEnterprise.Release.rollback_event_starts(["<id>"])'    # delete what apply wrote
 
-  or `mix ash_enterprise.bpmn.event_starts` where Mix exists. Stop the application before
+  or `mix ash_enterprise.bpmn.event_starts` where Mix exists. The order of a deploy with it is in
+  `docs/runbooks/event-start-versions.md`. Stop the application before
   `apply` and start the new version after `check`, so no tenant publishes in between.
 
   ## What is looked at
@@ -74,28 +75,32 @@ defmodule AshEnterprise.Process.EventStarts do
   end
 
   @doc """
-  Writes a Binding for every `:bind` row, one transaction per tenant.
+  Writes a Binding for every `:bind` row, one transaction per tenant. `on_written` gets what a
+  tenant got as soon as it is committed, so an operator has the ids even if the run dies later.
 
   `{:refused, rows}` when a row is undecided, with nothing written. A tenant that fails or has
   changed since stops the run: `{:stopped, written, tenant, reason}` still lists what the
   tenants before it got, which is what a rollback needs.
   """
-  @spec apply() ::
+  @spec apply(([written()] -> any())) ::
           {:ok, [written()]}
           | {:refused, [row()]}
           | {:stopped, [written()], Ash.UUID.t(), term()}
-  def apply do
+  def apply(on_written \\ fn _written -> :ok end) do
     rows = report()
 
     case undecided(rows) do
-      [] -> rows |> to_bind() |> Enum.map(& &1.tenant) |> Enum.uniq() |> apply_each([])
-      undecided -> {:refused, undecided}
+      [] ->
+        rows |> to_bind() |> Enum.map(& &1.tenant) |> Enum.uniq() |> apply_each([], on_written)
+
+      undecided ->
+        {:refused, undecided}
     end
   end
 
   @doc """
   The rows where an event would start something other than it does now. Reads only, and is
-  separate from `apply/0` so it says what is true rather than what was intended.
+  separate from `apply/1` so it says what is true rather than what was intended.
 
   A route that cannot be determined is a difference: nothing shows it is none.
   """
@@ -107,7 +112,7 @@ defmodule AshEnterprise.Process.EventStarts do
   end
 
   @doc """
-  Deletes the Bindings with these ids that `apply/0` wrote and nobody has changed since, each
+  Deletes the Bindings with these ids that `apply/1` wrote and nobody has changed since, each
   in its own transaction. The rest are kept, with the reason.
   """
   @spec rollback([Ash.UUID.t()]) :: %{
@@ -123,23 +128,29 @@ defmodule AshEnterprise.Process.EventStarts do
     }
   end
 
-  @doc "The rows `apply/0` refuses over."
+  @doc "The rows `apply/1` refuses over."
   @spec undecided([row()]) :: [row()]
   def undecided(rows), do: Enum.filter(rows, &(&1.class in @undecided))
 
-  @doc "The rows `apply/0` writes."
+  @doc "The rows `apply/1` writes."
   @spec to_bind([row()]) :: [row()]
   def to_bind(rows), do: Enum.filter(rows, &(&1.class == :bind))
 
   ## Writing
 
-  defp apply_each([], written), do: {:ok, written}
+  defp apply_each([], written, _on_written), do: {:ok, written}
 
-  defp apply_each([tenant | rest], written) do
+  defp apply_each([tenant | rest], written, on_written) do
     case apply_tenant(tenant) do
-      {:ok, {:written, new}} -> apply_each(rest, written ++ new)
-      {:ok, {:undecided, _rows} = reason} -> {:stopped, written, tenant, reason}
-      {:error, reason} -> {:stopped, written, tenant, reason}
+      {:ok, {:written, new}} ->
+        on_written.(new)
+        apply_each(rest, written ++ new, on_written)
+
+      {:ok, {:undecided, _rows} = reason} ->
+        {:stopped, written, tenant, reason}
+
+      {:error, reason} ->
+        {:stopped, written, tenant, reason}
     end
   end
 
@@ -190,8 +201,14 @@ defmodule AshEnterprise.Process.EventStarts do
   end
 
   defp tenant_of(id) do
-    with {:ok, binding} <- fetch(id, actor: SystemActor.migration(), tenant: nil),
+    with {:ok, _uuid} <- uuid(id),
+         {:ok, binding} <- fetch(id, actor: SystemActor.migration(), tenant: nil),
          do: {:ok, binding.organization_id}
+  end
+
+  defp uuid(id) do
+    with :error <- Ecto.UUID.cast(id),
+         do: {:error, "it is not an id as `apply` prints them"}
   end
 
   defp fetch(id, opts) do
@@ -401,18 +418,37 @@ defmodule AshEnterprise.Process.EventStarts do
   defp version(nil), do: "nothing"
   defp version(definition), do: "v#{definition.version}(#{definition.id})"
 
-  @doc "What `apply/0` did, as lines. `written` lines carry the ids a rollback takes."
+  @doc "What starts only when a person acts, as lines. None when there is none."
+  @spec by_hand_lines([map()]) :: [String.t()]
+  def by_hand_lines([]), do: []
+
+  def by_hand_lines(rows) do
+    [
+      "For information, nothing waits on these. They start nothing by themselves, and would " <>
+        "start another version than today if a person acts:"
+      | Enum.map(rows, &"#{act(&1.when)}: #{line(&1)}")
+    ]
+  end
+
+  defp act(:enabled_again), do: "if its subscription is enabled again"
+  defp act(:redriven), do: "if its failed events are driven again"
+
+  @doc "How `apply/1` ended, as lines. What it wrote is `written_lines/1`."
   @spec apply_lines(tuple()) :: [String.t()]
   def apply_lines({:ok, []}), do: ["Nothing to write."]
-  def apply_lines({:ok, written}), do: written_lines(written)
+  def apply_lines({:ok, written}), do: ["#{length(written)} written."]
   def apply_lines({:refused, rows}), do: ["Refused. Nothing was written." | lines(rows)]
 
   def apply_lines({:stopped, written, tenant, reason}) do
-    written_lines(written) ++
-      ["Stopped at tenant=#{tenant}, which got nothing: #{describe(reason)}"]
+    [
+      "Stopped at tenant=#{tenant}, which got nothing: #{describe(reason)}",
+      "#{length(written)} written before it, and kept."
+    ]
   end
 
-  defp written_lines(written) do
+  @doc "What a tenant got, one line each. They carry the ids a rollback takes."
+  @spec written_lines([written()]) :: [String.t()]
+  def written_lines(written) do
     Enum.map(
       written,
       &"written #{&1.id} tenant=#{&1.tenant} process=#{&1.key} version=#{&1.version}"
