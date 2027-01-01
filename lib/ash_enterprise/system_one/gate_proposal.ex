@@ -206,6 +206,9 @@ defmodule AshEnterprise.SystemOne.GateProposal do
 
       change {AshEnterprise.SystemOne.DmnTableProposal.Changes.RecordPerson, to: :confirmed_by}
       change set_attribute(:status, :confirmed)
+      # The confirmed table enters the agent.gate slot as a candidate linked
+      # to this proposal (ADR 0102; see AgentGate).
+      change AshEnterprise.Promotion.Changes.ProposeGateCandidate
     end
 
     update :reject do

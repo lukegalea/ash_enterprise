@@ -61,6 +61,15 @@ defmodule AshEnterprise.Promotion.Slot do
     end
   end
 
+  changes do
+    # The DMN gate file lands only through its PR (ADR 0102, W5 PR C): the
+    # person""'s promote or rollback raises the Attention entry naming the
+    # table's digest and the file to change, never editing the file itself.
+    change AshEnterprise.Promotion.Changes.RaiseLandingEntry,
+      on: [:update],
+      where: action_is([:promote, :rollback])
+  end
+
   actions do
     update :purge_now do
       description """

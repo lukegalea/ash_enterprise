@@ -144,6 +144,7 @@ defmodule AshEnterprise.Provenance.Registry do
     {"promotion_candidate", AshEnterprise.Promotion.Candidate},
     {"promotion_shadow_run", AshEnterprise.Promotion.ShadowRun},
     {"promotion_seam_row", AshEnterprise.Promotion.SeamRow},
+    {"promotion_attention_entry", AshEnterprise.Promotion.AttentionEntry},
     {"case_result", AshEnterprise.Quality.CaseResult},
     {"certification_candidate", AshEnterprise.Quality.CertificationCandidate},
     {"certification_review_item", AshEnterprise.Quality.CertificationReviewItem},
@@ -336,6 +337,7 @@ defmodule AshEnterprise.Provenance.Registry do
     AshEnterprise.Promotion.Candidate => :shared,
     AshEnterprise.Promotion.ShadowRun => :shared,
     AshEnterprise.Promotion.SeamRow => :shared,
+    AshEnterprise.Promotion.AttentionEntry => :shared,
     AshEnterprise.SystemOne.Fact => :proved
   }
 

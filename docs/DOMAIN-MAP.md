@@ -83,7 +83,7 @@ flowchart LR
     ctx_automation["Automation<br/>2 resources"]
     ctx_execution["Execution<br/>22 resources"]
     ctx_execution-sources["Execution sources"]
-    ctx_promotions["Promotions<br/>4 resources"]
+    ctx_promotions["Promotions<br/>5 resources"]
     ctx_forecast["Forecast<br/>5 resources"]
   end
   subgraph agency["Agents & models"]
@@ -1227,10 +1227,11 @@ A slot is a named implementation point that serves one current implementation an
 | **epoch** | A slot's count of swaps. Every result names the epoch and the artifact digest that produced it, so lineage reconstructs why a value counted without calling anything again. |
 | **soft purge** | Releasing a retired candidate only at zero in-flight references, never a brutal purge; a refusal names the count and the sweep tries again. |
 
-**Resources** — 4 introspected
+**Resources** — 5 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
+| `AshEnterprise.Promotion.AttentionEntry` | — | 0 | 0 |
 | `AshEnterprise.Promotion.Candidate` | — | 0 | 0 |
 | `AshEnterprise.Promotion.SeamRow` | — | 0 | 0 |
 | `AshEnterprise.Promotion.ShadowRun` | — | 0 | 0 |

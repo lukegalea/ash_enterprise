@@ -52,6 +52,9 @@ defmodule AshEnterprise.Telemetry.Promotion do
   end
 
   @doc false
+  defp span_key(meta),
+    do: Map.get(meta, :telemetry_span_context) || Map.get(meta, :request_id)
+
   def on_event(event, measurements, meta, _config)
 
   def on_event([:ash_promotion, :ask, :start], _m, meta, _) do
@@ -62,12 +65,12 @@ defmodule AshEnterprise.Telemetry.Promotion do
       })
 
     token = OpenTelemetry.Tracer.set_current_span(span_ctx)
-    Process.put({__MODULE__, meta.telemetry_span_context}, {span_ctx, token})
+    Process.put({__MODULE__, span_key(meta)}, {span_ctx, token})
     :ok
   end
 
   def on_event([:ash_promotion, :ask, :stop], %{duration: duration}, meta, _) do
-    case Process.delete({__MODULE__, meta.telemetry_span_context}) do
+    case Process.delete({__MODULE__, span_key(meta)}) do
       {span_ctx, token} ->
         OpenTelemetry.Span.set_attributes(span_ctx, %{
           "promotion.outcome" => to_string(meta.outcome),
@@ -95,7 +98,7 @@ defmodule AshEnterprise.Telemetry.Promotion do
   end
 
   def on_event([:ash_promotion, :ask, :exception], _m, meta, _) do
-    case Process.delete({__MODULE__, meta.telemetry_span_context}) do
+    case Process.delete({__MODULE__, span_key(meta)}) do
       {span_ctx, token} ->
         OpenTelemetry.Span.set_status(span_ctx, OpenTelemetry.status(:error, error_type(meta)))
         OpenTelemetry.Span.end_span(span_ctx)

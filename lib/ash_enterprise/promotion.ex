@@ -36,5 +36,6 @@ defmodule AshEnterprise.Promotion do
     resource AshEnterprise.Promotion.Candidate
     resource AshEnterprise.Promotion.ShadowRun
     resource AshEnterprise.Promotion.SeamRow
+    resource AshEnterprise.Promotion.AttentionEntry
   end
 end

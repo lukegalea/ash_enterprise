@@ -15,6 +15,7 @@ defmodule AshEnterprise.Attention.Item do
   | `:task` | any other process task waiting on the reader | nobody has claimed it | claimed: acknowledged |
   | `:run` | an agent run that waits for a person, its budget or a limit | it waits | waiting for a review: blocked; paused by a person: shelved |
   | `:finding` | a compliance finding | noncompliant | not known: blocked; resolved in the last week: resolved |
+  | `:promotion` | a promotion slot's attention entry | open | acknowledged / resolved / shelved from the entry |
 
   A run that waits on its own tool calls is not listed: nobody has to do anything for it, and
   the approval or the question one of them waits on is an item itself.
@@ -61,7 +62,7 @@ defmodule AshEnterprise.Attention.Item do
     default_access_type :strict
   end
 
-  @sources [:approval, :info_request, :question, :resolution, :task, :run, :finding]
+  @sources [:approval, :info_request, :question, :resolution, :task, :run, :finding, :promotion]
 
   attributes do
     attribute :id, :string do

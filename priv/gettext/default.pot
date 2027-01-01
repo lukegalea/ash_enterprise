@@ -3488,3 +3488,33 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "The slots that serve one implementation each, their candidates, and what the shadow runs measured."
 msgstr ""
+
+#: lib/ash_enterprise/attention/sources/promotions.ex:106
+#, elixir-autogen, elixir-format
+msgid "A promotion slot needs a person (%{kind})"
+msgstr ""
+
+#: lib/ash_enterprise/attention/sources/promotions.ex:90
+#, elixir-autogen, elixir-format
+msgid "Cut the landing PR for the confirmed gate table %{digest} at %{path}"
+msgstr ""
+
+#: lib/ash_enterprise/attention/sources/promotions.ex:82
+#, elixir-autogen, elixir-format
+msgid "Gate review: an unknown call needs a person (%{target}, request %{request})"
+msgstr ""
+
+#: lib/ash_enterprise/attention/sources/promotions.ex:124
+#, elixir-autogen, elixir-format
+msgid "More promotion entries are open than the %{count} listed."
+msgstr ""
+
+#: lib/ash_enterprise/attention/sources/promotions.ex:118
+#, elixir-autogen, elixir-format
+msgid "Promotion attention entries could not be read. Whether a slot needs a person is not known."
+msgstr ""
+
+#: lib/ash_enterprise/attention/sources/promotions.ex:98
+#, elixir-autogen, elixir-format
+msgid "Reopen the previous gate table %{digest} by landing PR at %{path}"
+msgstr ""
