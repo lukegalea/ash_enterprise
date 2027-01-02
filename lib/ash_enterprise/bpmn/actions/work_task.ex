@@ -28,7 +28,11 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
 
   On an invocation's approval task, the person claiming, completing or receiving it must
   be able to approve it at that moment (`AshEnterprise.Execution.Approval.may_act?/2`).
-  Somebody who holds one and no longer can may still hand it to somebody who can.
+
+  The engine asks at each of these whether the person, and the person receiving a task, still
+  qualifies for it (`AshEnterprise.Process.CandidateStanding`). Somebody who holds a task and no
+  longer qualifies can neither complete it nor hand it on: another candidate frees it with
+  `HumanTask.release_claim`.
 
   What stays here is the host's part: naming the person picked (an id that
   is no one reads the same as one that is not a candidate), the
@@ -64,7 +68,7 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
   defp field(:claim), do: :record_id
 
   defp work(:claim, task, _arguments, actor, _opts) do
-    with :ok <- may_act(task, actor),
+    with :ok <- Approval.check_act(task, actor.id),
          {:ok, _claimed} <-
            AshBpmn.claim_task(task, actor: actor, tenant: task.organization_id) do
       {:ok, "Claimed — #{task.name}."}
@@ -78,17 +82,22 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
          :ok <- Resolution.check(task, :decide),
          :ok <- HumanInput.check(task, :decide),
          :ok <- Outcomes.check(task, outcome, opts),
-         :ok <- may_act(task, actor) do
+         :ok <- Approval.check_act(task, actor.id) do
       complete(task, outcome, arguments[:comment], actor, opts)
     end
   end
 
   defp work(:delegate, task, arguments, actor, opts) do
     with {:ok, to} <- delegatee(arguments.delegate_to_id, actor, opts),
-         true <- Approval.may_act?(task, to.id) || {:error, not_a_candidate()},
+         :ok <- may_receive(task, to),
          {:ok, _delegated} <- delegate(task, to, actor) do
       {:ok, "Delegated to #{to.email} — #{task.name}."}
     end
+  end
+
+  defp may_receive(task, to) do
+    with {:error, %ArgumentError{}} <- Approval.check_act(task, to.id),
+         do: {:error, not_a_candidate()}
   end
 
   defp delegate(task, to, actor) do
@@ -100,20 +109,17 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
     )
     |> case do
       # The engine refuses a delegate outside the candidate set (or excluded
-      # from it: maker-checker) with this sentence; it is about the person
-      # picked, so it is answered under the picker, not as Forbidden.
-      {:error, %ArgumentError{message: "the delegate " <> _}} ->
-        {:error, not_a_candidate()}
+      # from it: maker-checker), and one who no longer qualifies, with a
+      # sentence that names them; it is about the person picked, so it is
+      # answered under the picker, not as Forbidden.
+      {:error, %ArgumentError{message: message}} = refused ->
+        if String.starts_with?(message, ["the delegate ", "user #{to.id} "]),
+          do: {:error, not_a_candidate()},
+          else: refused
 
       other ->
         other
     end
-  end
-
-  defp may_act(task, actor) do
-    if Approval.may_act?(task, actor.id),
-      do: :ok,
-      else: {:error, %ArgumentError{message: "not an approver of this request now"}}
   end
 
   # The board's Complete is the holder's act: an open task is claimed first

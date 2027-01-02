@@ -527,6 +527,7 @@ defmodule AshEnterprise.Execution.TraceTest do
       assert S.HumanTask.status(%{status: :completed, outcome: "rejected"}) == {:cancelled, nil}
       assert S.ProcessEvent.status(:a_kind_added_later) == :uncertain
       assert S.ProcessEvent.status(:action_failed) == :failed
+      assert S.ProcessEvent.status(:task_released) == :succeeded
       assert S.CaseResult.status(:unmeasured) == :uncertain
       assert S.CaseResult.status(:errored) == :failed
       assert S.CaseResult.status(nil) == :uncertain

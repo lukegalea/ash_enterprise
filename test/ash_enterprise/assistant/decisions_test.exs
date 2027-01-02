@@ -34,7 +34,13 @@ defmodule AshEnterprise.Assistant.DecisionsTest do
     task =
       HumanTask.create!(%{node_id: "Review", name: name}, tenant: ctx.tenant, authorize?: false)
 
-    TaskCandidate.create!(%{task_id: task.id, principal_type: :user, principal_id: user.id},
+    TaskCandidate.create!(
+      %{
+        task_id: task.id,
+        principal_type: :user,
+        principal_id: user.id,
+        basis: [%{"kind" => "user"}]
+      },
       tenant: ctx.tenant,
       authorize?: false
     )

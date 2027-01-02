@@ -32,7 +32,8 @@ defmodule AshEnterprise.Security.TaskCandidacyTest do
   end
 
   defp candidate!(task, type, id) do
-    TaskCandidate.create!(%{task_id: task.id, principal_type: type, principal_id: id},
+    TaskCandidate.create!(
+      %{task_id: task.id, principal_type: type, principal_id: id, basis: [%{"kind" => "user"}]},
       tenant: task.organization_id,
       authorize?: false
     )

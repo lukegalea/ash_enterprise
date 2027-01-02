@@ -191,6 +191,10 @@ config :ash_enterprise, Oban,
          # `ash_compliance`'s freshness sweep, hourly, for every organization: stale or
          # missing evidence becomes an `:unknown` finding.
          {"15 * * * *", AshEnterprise.Compliance.FreshnessSweepWorker},
+         # A waiting task whose candidates have all left their role is given to the people who
+         # hold it now, and a finding says so when there are none
+         # (AshEnterprise.Process.CandidateRenewalWorker).
+         {"41 * * * *", AshEnterprise.Process.CandidateRenewalWorker},
          # A scheduled control's review falls due once a period: the worker records one
          # occurrence per organization with a published recipe, template and period, and the
          # soc2 pack's recipes open the review (AshEnterprise.Compliance.ScheduledReviewWorker).

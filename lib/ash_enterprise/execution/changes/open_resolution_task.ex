@@ -30,7 +30,7 @@ defmodule AshEnterprise.Execution.Changes.OpenResolutionTask do
         key: Resolution.key(),
         name: "Settle an invocation whose outcome is unknown",
         outcomes: [:succeeded, :failed, :retry],
-        candidates: [%{"kind" => "role", "of" => "Administrator"}],
+        candidates: Resolution.candidate_clauses(),
         due_in: [hours: 24],
         remind_in: [hours: 24],
         escalate_in: [hours: 72]

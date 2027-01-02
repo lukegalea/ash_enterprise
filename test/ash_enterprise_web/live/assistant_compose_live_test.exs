@@ -300,7 +300,12 @@ defmodule AshEnterpriseWeb.AssistantComposeLiveTest do
       )
 
     TaskCandidate.create!(
-      %{task_id: task.id, principal_type: :user, principal_id: ctx.user.id},
+      %{
+        task_id: task.id,
+        principal_type: :user,
+        principal_id: ctx.user.id,
+        basis: [%{"kind" => "user"}]
+      },
       tenant: ctx.tenant,
       authorize?: false
     )

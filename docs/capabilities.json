@@ -31,7 +31,7 @@
   "pins": [
     {
       "dep": "ash_bpmn",
-      "lock": "d030ceecee31ea3216c6086bd42ed86724502045"
+      "lock": "414c0d3cc41fad3272add05c4155519aec115005"
     },
     {
       "dep": "ash_oban",
@@ -438,9 +438,10 @@
       "area": "enterprise",
       "capability": "Human approvals and work queues",
       "status": "existing",
-      "summary": "Human tasks are claimed, completed, delegated, approved or rejected by their candidates; candidacy grants read access; maker-checker excludes the requester unless the organization's approval posture allows otherwise (small_team: the requester who holds the approver role approves their own, recorded as such; implementation: the requester confirms, until an end date; set by the sole administrator or the platform operator, and four eyes at the floor for the posture itself); exactly one of several concurrent claims wins; escalation timers fire.",
+      "summary": "Human tasks are claimed, completed, delegated, approved or rejected by their candidates; candidacy grants read access; maker-checker excludes the requester unless the organization's approval posture allows otherwise (small_team: the requester who holds the approver role approves their own, recorded as such; implementation: the requester confirms, until an end date; set by the sole administrator or the platform operator, and four eyes at the floor for the posture itself); every act asks whether the candidate still qualifies, and a claim whose holder no longer does can be freed by another; exactly one of several concurrent claims wins; escalation timers fire.",
       "deps": ["ash_bpmn"],
       "tests": [
+        {"file": "test/ash_enterprise/process/candidate_standing_test.exs", "test": "is freed by another candidate, who can then take it, and the reason is kept"},
         {"file": "test/ash_enterprise/security/task_candidacy_test.exs", "test": "a candidate with no task grant reads their task and no other"},
         {"file": "test/ash_enterprise/execution/approval_posture_test.exs", "test": "a lone administrator publishes an agent, approving it themselves"},
         {"file": "test/ash_enterprise/execution/approval_posture_test.exs", "test": "raised to :standard before the decision is applied, a self-approval is stale"},

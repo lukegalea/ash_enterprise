@@ -455,6 +455,30 @@ defmodule AshEnterprise.Mdm.StewardTaskTest do
     assert reload(ctx.task, ctx.org).status == :open
   end
 
+  for outcome <- ["confirm", "reject", "escalate"] do
+    test "a steward whose role has ended does not #{outcome} through the task", ctx do
+      assert {:ok, _} = board(ctx.steward, "claim_task", ctx.task)
+      steward_id = ctx.steward.user.id
+
+      Security.UserRole
+      |> Ash.Query.filter(user_id == ^steward_id)
+      |> Ash.read_one!(actor: SystemActor.seed(), tenant: ctx.org)
+      |> Ash.update!(%{valid_until: DateTime.add(DateTime.utc_now(), -1, :second)},
+        action: :set_valid_until,
+        actor: SystemActor.seed(),
+        tenant: ctx.org
+      )
+
+      # The actor of a session that began before the end.
+      assert {:error, _} =
+               board(ctx.steward, "complete_task", ctx.task, %{"outcome" => unquote(outcome)})
+
+      assert reload(ctx.candidate, ctx.org).status == :pending
+      assert verdict_value(ctx.candidate, ctx.org) == nil
+      assert reload(ctx.task, ctx.org).status == :claimed
+    end
+  end
+
   test "the board refuses an outcome the steward step does not declare", ctx do
     assert {:ok, _} = board(ctx.steward, "claim_task", ctx.task)
 
