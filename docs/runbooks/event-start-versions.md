@@ -31,11 +31,25 @@ decides each one, in one of three ways:
   ```
 
   It prints what it recorded, or why it wrote nothing. To change the choice, run it again with the other version.
+  The command cannot check who made the choice. Whoever runs it names the person, so name the one who decided. In the
+  audit log the change is the system actor's, and the person is only a field of the row (`bound_by_id`).
   **Starts by key run the chosen version at once, on the old build too**; events follow it from the upgrade on.
 - **Disable the subscription**, as that person on `/app/triggers`, where the process should not start.
 - **Publish the decision again**, for an `undetermined` row, which has no key to choose for: as one table, with a hit
   policy other than COLLECT and plain strings as its `process_key` entries. Or disable its subscription. The step reads
   a decision only where it can be sure of every process it may name, so some that name none are listed here as well.
+- **A COLLECT route, which may start several processes from one event, stays `undetermined`**, also when a person chose
+  a version for every process it names. To keep such a route:
+
+  1. Choose a version for every process it names, as above.
+  2. Disable its subscription on `/app/triggers` just before step 2 of the deploy. `apply` no longer refuses over it,
+     and it is listed for information.
+  3. Enable it again directly after step 5. From then on it starts the chosen versions.
+
+  **Count the events in between as lost.** One that the sweep passes while the subscription is disabled starts nothing,
+  leaves no row to drive again, and does not start later. That includes events from just before, which were not swept
+  yet. Only where nothing else in the organization listens for events do they wait, and start once it is enabled.
+  Afterwards, look in the audit log for the events it listens to in that time, and start what is missing by hand.
 
 Then run the report again. Rows listed "for information" block nothing. They start nothing until a person enables a
 subscription, publishes a draft or drives failed events again, and each line says what that would do after the upgrade:

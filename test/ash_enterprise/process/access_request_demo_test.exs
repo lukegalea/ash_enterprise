@@ -767,6 +767,28 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       assert subject_id == request.id
     end
 
+    # What the runbook says of a route that is disabled for the step.
+    test "an event swept while its subscription is disabled starts nothing, also once it is enabled",
+         ctx do
+      opts = [actor: SystemActor.process(), tenant: ctx.tenant]
+      disabled = Subscription.disable!(ctx.subscription, opts)
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+
+      enabled = Subscription.enable!(disabled, opts)
+      sweep!(ctx.tenant)
+      assert instances(ctx.tenant) == []
+      assert dispatches(ctx.tenant) == [], "nothing is left to drive again"
+
+      # With nothing else listening the tenant is not swept, and the event waits.
+      disabled = Subscription.disable!(enabled, opts)
+      refute ctx.tenant in Subscription.trigger_tenants()
+      submit!(%{}, ctx)
+      Subscription.enable!(disabled, opts)
+      sweep!(ctx.tenant)
+      assert [_started] = instances(ctx.tenant)
+    end
+
     test "a subscription the coarse nudge can see dispatches inline from the write itself", ctx do
       start_supervised!(AshBpmn.Triggers.Index)
       assert :ok = AshBpmn.Triggers.Index.reload!()

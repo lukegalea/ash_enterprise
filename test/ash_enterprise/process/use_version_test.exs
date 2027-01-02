@@ -150,20 +150,30 @@ defmodule AshEnterprise.Process.UseVersionTest do
       assert DateTime.after?(released.bound_at, chosen.bound_at)
     end
 
-    test "a release over a forked copy takes what it was forked from off it", ctx do
+    test "a release keeps what the organization's copy was forked from, and clears it for the platform's",
+         ctx do
       key = key()
+      for _version <- 1..8, do: process!(key, ctx.platform)
       baseline = process!(key, ctx.platform)
       own = process!(key, ctx.tenant)
+      later = process!(key, ctx.tenant)
       fork = %{kind: :process, key: key, source: :tenant, target_id: own.id, bound_version: 1}
       Binding.bind!(Map.put(fork, :forked_from_version, 7), system(ctx.tenant))
       assert [%{forked_from_version: 7}] = bindings(ctx.tenant)
 
-      entry = %{
-        "name" => key,
-        "annotations" => %{"kind" => "process", "id" => baseline.id, "version" => 1}
-      }
+      release = fn definition ->
+        pin = %{"kind" => "process", "id" => definition.id, "version" => definition.version}
+        entry = %{"name" => key, "annotations" => pin}
+        :ok = AshEnterprise.Execution.Release.Bindings.apply!([entry], [], ctx.tenant)
+      end
 
-      :ok = AshEnterprise.Execution.Release.Bindings.apply!([entry], [], ctx.tenant)
+      release.(later)
+      assert [%{source: :tenant, bound_version: 2}] = bindings(ctx.tenant)
+      # What the catalogue says of it: "forked from platform v7, platform is now v9".
+      assert [%{forked_from_version: 7, platform_version: 9, behind_by: 2}] =
+               AshEnterprise.Process.Resolver.drift(ctx.tenant)
+
+      release.(baseline)
       assert [%{source: :platform, forked_from_version: nil}] = bindings(ctx.tenant)
     end
 

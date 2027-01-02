@@ -11,7 +11,7 @@ defmodule AshEnterprise.Durability.SeamJournalTest do
   # and these tests truncate it.
   use AshEnterprise.DurabilityCase, async: false
 
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, tenant!: 1]
 
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Promotion.{AgentGate, Candidate, SeamRow, Slot}
@@ -42,7 +42,7 @@ defmodule AshEnterprise.Durability.SeamJournalTest do
   end
 
   test "an outcome recorded while a person rolls the slot back: both stand" do
-    admin = tenant!()
+    admin = tenant!(operator?: true)
     slot = retired_beside_current!(AgentGate.ensure!())
 
     record = fn -> record!(admin.tenant) end

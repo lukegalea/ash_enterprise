@@ -1226,7 +1226,7 @@ A slot is a named implementation point that serves one current implementation an
 | **seam journal** | Every real ask at a slot (request, result, epoch, sequence, latency) with the shadow's answer in its own lane; a shadow evaluation never serves a caller and never applies an effect. |
 | **residual route** | Where an adapter's unknown goes: a question, a human verdict, attention, or none. Unknown is never coerced into an answer. |
 | **epoch** | A slot's count of swaps. Every result names the epoch and the artifact digest that produced it, so lineage reconstructs why a value counted without calling anything again. |
-| **soft purge** | Releasing a retired candidate only at zero in-flight references, never a brutal purge; a refusal names the count and the sweep tries again. |
+| **soft purge** | Releasing a retired candidate only at zero in-flight references, never a brutal purge; a refusal names the count. In this host only the platform operator asks for it; no sweep does it. |
 
 **Resources** — 5 introspected
 
