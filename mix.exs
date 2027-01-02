@@ -559,8 +559,9 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#150 (an approval basis that was retired still
-      # loads), after #148 (a mission's own done-condition), #120 (`accept`), #115 (cached prompt
+      # `ref:` pins the merge of lukegalea/ash_agent#153 (`decide` with `:repair` on a host that
+      # encrypts a run's `output`), after #150 (an approval basis that was retired still
+      # loads), #148 (a mission's own done-condition), #120 (`accept`), #115 (cached prompt
       # tokens are not charged), #111 (`admitted_agents`) and #107 and #108 (parked runs and
       # `continue`), after #102 (the run-readings gatherer, `AshAgent.Run.Readings`, an evidence fragment and a span store fragment), after #100 (the pure rules of a review packet, `AshAgent.ReviewPacket`, and the four roles as agents, `AshAgent.Roles.Agent`), after #99 (configuration read through
       # `ScopedEnv.get_env/3`, so a test can override it for its own process tree), after #97 (`changes_access?` and `migration?` on an effect), after #96 (the code revision, policy version and evaluator suite a mission records at approval), after #91 (the write footprint of #90, a bulk-run destroy listed as a destroy), after #87 (`AshAgent.Install`), after #86's
@@ -575,7 +576,7 @@ defmodule AshEnterprise.MixProject do
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "cb8879b11b29d7b15ccf202e803ec1a8663c4ae0",
+       ref: "1ed8dd0822370b820867fce92d162f4b1a62dcf6",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
