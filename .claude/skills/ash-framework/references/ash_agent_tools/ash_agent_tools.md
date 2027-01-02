@@ -200,6 +200,7 @@ For agents without code execution:
 - `mix ash_agent.serve [--port N] [--no-watch]` — Serve the Ash introspection MCP daemon (read-only); see the next section. Same compile-only boot contract as the other introspection tasks; the application is never started.
 - `mix ash_agent.domain_map [--check] [--init] [--source PATH] [--target PATH] [--adr-dir PATH]` — Render the domain map regions in a markdown file from an editorial JSON + Ash introspection (see "The domain map" below)
 - `mix ash_agent.domain_map --affected BASE[..HEAD]` — The contexts an ADR change touches, as JSON (see "The domain map" below)
+- `mix ash_agent.package_card [--check] [--root DIR]...` — Render a package's README regions from package_card.json (see "The package card" below); reads files only
 - `mix ash_agent.adr [--check] [--contiguous] [--adr-dir PATH]` — Lists the ADR register as JSON, or checks it agrees with itself (status, supersedes/amends in both directions)
 
 All tasks run under the **compile-only boot contract** (except
@@ -222,6 +223,23 @@ actions carry `did_you_mean`). Cold starts may still print dependency
 compilation before the task body runs, so compile before parsing if that
 matters. Flags: `--out FILE` writes the JSON to a file instead of stdout;
 `--verbose` restores the logs (breaking pure-JSON stdout).
+
+## The package card
+
+`package_card.json` holds what a package says about itself that no other file
+owns: its status, the rung of the spectrum it serves, what each companion
+package enables, its surfaces, its journeys or worked example, and its limits.
+`mix ash_agent.package_card` renders it into five README regions
+(`<!-- package-card:<name>:start/end -->`: `overview`, `works-with`,
+`surfaces`, `journeys`, `limits`).
+
+- **Never edit a region.** Change the card, run the task, commit both.
+- **Never copy a fact into the card.** The purpose is `description` in
+  `mix.exs`, and how a companion arrives is read from `deps`; the task takes
+  both from there and refuses a card that restates the purpose.
+- **Every claim cites a file in the package.** A cited file that moved or was
+  deleted fails `--check`.
+- A host checks the packages it pins with `--check --root deps/<package>`.
 
 ## The domain map
 
@@ -695,6 +713,30 @@ Truncation is a ladder, not a wall: `semantic_search/2` takes
 `:max_results` (default 100) and refuses over-limit searches with
 per-resource counts; `context/3` takes `:max_list` (default 25) and marks
 capped lists with `*_truncated?` shown/total entries.
+
+## Function selectors
+
+A name path and the semantic manifest name DSL declarations. To record or look
+up a **plain function**, use `AshAgentTools.FunctionSelector`:
+
+```elixir
+{:ok, id} = AshAgentTools.FunctionSelector.new(MyApp.Accounts, :register, 2)
+# "ash:v0:MyApp.Accounts#function:register/2"
+AshAgentTools.FunctionSelector.resolve(id)
+# {:ok, %{selector: id, visibility: :public, source: %{file: _, line: _}, ...}}
+```
+
+- Give `new/3` the **defined** arity: `def f(a, b \\ 1)` is `f/2`. It writes text
+  and checks nothing exists. `resolve/1` answers `f/1` with `f/2`.
+- All clauses of a name and arity are one symbol. Private functions resolve too.
+- Macros, symbolic operators (`<~>`) and quoted names have no selector.
+- Every refusal is `{:error, %{error: code, message: _}}`. `unknown_module` and
+  `unknown_function` mean it is not there. `no_debug_info` means the compiled
+  module cannot say (a stripped release, a module compiled in memory): do not
+  read it as "removed". `not_a_function_selector` is any other `ash:v0` id.
+- `source` is where the function was compiled from. The file may have changed or
+  gone since.
+- `AshAgentTools.resolve/1` and the edit tools take name paths, not these ids.
 
 ## The iron-law judge
 

@@ -1695,14 +1695,14 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_operations_github` | first-party | git @ 5c449187 | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ ed45499f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
 | `ash_platform` | first-party | git @ 62d96769 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
-| `ash_mdm` | first-party | git @ eea1c686 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
+| `ash_mdm` | first-party | git @ 801690b1 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 94b97127 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 71e82806 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ c6bb3ae8 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ c34b1d54 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
 | `ash_compliance` | first-party | git @ b8a19e9f | [Compliance](#compliance) | Catalogs/profiles/waivers → immutable bundles; findings projection. |
-| `ash_decisions` | first-party | git @ 7ecd137d | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
+| `ash_decisions` | first-party | git @ ec748ee7 | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ d030ceec | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
@@ -1710,11 +1710,11 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_agent` | first-party | git @ cb8879b1 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 2de984a8 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ c3f6866b | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
-| `ash_agent_tools` | first-party dev | git @ 8e4d9f0b | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
+| `ash_agent_tools` | first-party dev | git @ 9a8f7487 | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
 | `battery` | in-repo | in-repo (`battery/`) | [Platform](#platform) | Cross-substrate integration battery over its own reference instantiation. |
-| `ash_events_chain` | first-party | git @ 2b2d0e6c | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
+| `ash_events_chain` | first-party | git @ 1a3d8436 | [Audit](#audit) | The audit log's hash chain: immutability triggers, the verifier over hot log and archive as one chain, the verified move to the archive. |
 | `ash_greenmask` | first-party | git @ ae9f9c64 | [Erasure](#erasure) | Masking blocks for sensitive attributes; the generated config's drift gate. |
-| `ash_signatures` | first-party | git @ c5828c36 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
+| `ash_signatures` | first-party | git @ 9f5f44a4 | [Signatures](#signatures) | The signature and acknowledgement fragments the host instantiates (ADR 0074). |
 | `ash_versions` | first-party | git @ c44c5e0f | [Artifacts](#artifacts) | The version registry the artifact pages read through, and temporal history. |
 | `ash_paper` | first-party | git @ aceece6f | [Documents](#documents) | Deterministic PDF documents from Ash data (early; the API may change). |
 | `ash_browser_tests` | first-party | git @ 083834ff | [Surfaces](#surfaces) | The browser tier: a real-browser test per declared surface, and the runner that walks the journeys. |
