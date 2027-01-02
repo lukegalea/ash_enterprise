@@ -21,7 +21,7 @@ defmodule AshEnterprise.Acceptance.Certify do
       tenant, written by the system actor, beside every other observation;
     * with no tenant (the certify job's hosted runner, which holds no database of a
       deployment): `ledger.jsonl` in the output directory
-      (`AshEnterprise.Acceptance.FileLedger`), which travels with the candidate in the
+      (`AshAcceptance.FileLedger`), which travels with the candidate in the
       job's artifact.
 
   Only first-attempt runs of the commit's own tree are evidence
@@ -63,9 +63,9 @@ defmodule AshEnterprise.Acceptance.Certify do
   # `--warnings-as-errors` from calling it unused (as in AshEnterprise.Journeys.RunStore).
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
 
-  alias AshAcceptance.{Candidate, Compile, Judge, Specs}
+  alias AshAcceptance.{Candidate, Compile, FileLedger, Judge, Specs}
   alias AshAcceptance.Evidence.Run
-  alias AshEnterprise.Acceptance.{EvidenceWorld, FileLedger, LedgerImport}
+  alias AshEnterprise.Acceptance.{EvidenceWorld, LedgerImport}
   alias AshEnterprise.Accounts
   alias AshEnterprise.Journeys.RunStore
   alias AshEnterprise.Platform.SystemActor
@@ -191,7 +191,7 @@ defmodule AshEnterprise.Acceptance.Certify do
 
   # On a deployment, the tenant's judgment ledger, written by the system actor; on the
   # certify job's hosted runner, which holds no database, the file beside the candidate.
-  defp ledger(nil, out), do: {FileLedger, path: Path.join(out, "ledger.jsonl")}
+  defp ledger(nil, out), do: {FileLedger, path: Path.join(out, FileLedger.file_name())}
 
   defp ledger(tenant, _out),
     do:
