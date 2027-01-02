@@ -160,6 +160,45 @@ defmodule AshEnterprise.Execution.HumanInputTest do
     assert run(run).status == :completed
   end
 
+  test "an answer that cannot be recorded is an error named by its type", %{clinic: clinic} do
+    %{asked: asked, task: task} = asked!(clinic, ~s({"ward": null}))
+    assert {:ok, _} = door(:answer, task, clinic.nurse, %{answer: "SYNTHETIC: ward 4B"})
+
+    AshEnterprise.Repo.query!("""
+    CREATE FUNCTION refuse_completion() RETURNS trigger AS $$
+    BEGIN
+      RAISE EXCEPTION 'refused: SYNTHETIC: ward 4B' USING ERRCODE = '22P05';
+    END $$ LANGUAGE plpgsql
+    """)
+
+    AshEnterprise.Repo.query!("""
+    CREATE TRIGGER refuse_completion BEFORE UPDATE ON exec_invocations
+    FOR EACH ROW WHEN (NEW.status = 'succeeded') EXECUTE FUNCTION refuse_completion()
+    """)
+
+    ref = :telemetry_test.attach_event_handlers(self(), [[:oban, :job, :exception]])
+    on_exit(fn -> :telemetry.detach(ref) end)
+    Oban.insert!(CollectInputScheduler.new(%{}))
+
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert %{failure: 1} = Oban.drain_queue(queue: :execution, with_recursion: true)
+      end)
+
+    %{rows: jobs} = AshEnterprise.Repo.query!("SELECT to_jsonb(j)::text FROM oban_jobs j")
+    jobs = Enum.join(List.flatten(jobs))
+
+    assert jobs =~ "AshAgent.Sealed.Error"
+    refute log =~ "ward 4B"
+    refute jobs =~ "ward 4B"
+
+    assert_received {[:oban, :job, :exception], ^ref, _measured, event}
+    shown = inspect(event, structs: false, limit: :infinity, printable_limit: :infinity)
+    assert shown =~ "AshAgent.Sealed.Error"
+    refute shown =~ "ward 4B"
+    assert Execution.get_invocation!(asked.id, oban(clinic.tenant)).status == :dispatched
+  end
+
   test "a question nobody answers by its deadline fails as a timeout", %{clinic: clinic} do
     %{run: run, asked: asked} = asked!(clinic, ~s({"ward": null}))
 
