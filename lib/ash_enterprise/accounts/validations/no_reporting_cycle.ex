@@ -49,12 +49,21 @@ defmodule AshEnterprise.Accounts.Validations.NoReportingCycle do
     parent_id = Ash.Changeset.get_attribute(changeset, attribute)
 
     cond do
-      is_nil(parent_id) -> :ok
+      is_nil(parent_id) ->
+        :ok
+
       # Creating: the new row has no id yet, so it cannot be in its own chain.
-      is_nil(id) -> :ok
-      parent_id == id -> invalid(attribute, opts[:self_message])
-      id in chain_from(changeset, attribute, parent_id) -> invalid(attribute, opts[:cycle_message])
-      true -> :ok
+      is_nil(id) ->
+        :ok
+
+      parent_id == id ->
+        invalid(attribute, opts[:self_message])
+
+      id in chain_from(changeset, attribute, parent_id) ->
+        invalid(attribute, opts[:cycle_message])
+
+      true ->
+        :ok
     end
   end
 
