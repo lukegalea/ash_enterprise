@@ -151,6 +151,8 @@ defmodule AshEnterprise.Canonical.Task do
     change AshEnterprise.Canonical.Changes.StampPlan,
       on: [:update],
       where: action_is([:schedule, :unschedule])
+
+    change AshEnterprise.Platform.Changes.NameErrors, on: [:create, :update, :destroy]
   end
 
   # What keeps the Action items board and Today live: a capture over ACP, or

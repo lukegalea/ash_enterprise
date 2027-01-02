@@ -67,6 +67,14 @@ defmodule AshEnterprise.Process.ActionInvoker do
   `{:error, {:no_authority, :not_an_invocation_target}}` and runs nothing; publishing such a
   recipe refuses a diagram that names one (`invocation_target?/1`).
 
+  ## What a failed step says
+
+  An error is named by its type (`AshEnterprise.Platform.NamedError`): its types, the fields
+  it names, a database's code and constraint, the action and the correlation id. The Explorer
+  shows that with the process's event, and finds the rest by the correlation id. The answers the engine or a person acts on go through as they are:
+  `{:bpmn_error, code, _}`, `{:invocation_failed, id, class, code}` and the other refusals of
+  `ServiceInvocation` and `AgentRuns`. They hold ids and codes this application's code wrote.
+
   ## Idempotency is the caller's problem, and it is real
 
   Oban redelivers. A node may execute twice, and the token claim gate makes a *double advance*
@@ -80,7 +88,18 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
   require Logger
 
+  alias AshEnterprise.Platform.NamedError
   alias AshEnterprise.Process.{RecipeAuthority, ServiceInvocation}
+
+  # Answers made of ids and codes, by what they start with.
+  @answers [
+    :bpmn_error,
+    :invocation_failed,
+    :invocation_not_final,
+    :not_a_service_task_target,
+    :missing_input,
+    :agent_run_not_finished
+  ]
 
   # The allowlist itself: `"ref" => entry`. Deliberately explicit: see the moduledoc. Each
   # entry is reviewed like code because a diagram is what names it.
@@ -310,7 +329,7 @@ defmodule AshEnterprise.Process.ActionInvoker do
       _ -> {:error, :no_risk_tier_to_record}
     end
   rescue
-    e -> {:error, Exception.message(e)}
+    e -> {:error, e}
   end
 
   @doc """
@@ -340,7 +359,7 @@ defmodule AshEnterprise.Process.ActionInvoker do
     AshEnterprise.Security.AccessRequest.grant!(subject, user_role.id, opts)
     :ok
   rescue
-    e -> {:error, Exception.message(e)}
+    e -> {:error, e}
   end
 
   @doc "Records that the request was refused."
@@ -349,7 +368,7 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
     :ok
   rescue
-    e -> {:error, Exception.message(e)}
+    e -> {:error, e}
   end
 
   # ── the morning brief ────────────────────────────────────────────────────
@@ -365,7 +384,7 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
     :ok
   rescue
-    e -> {:error, Exception.message(e)}
+    e -> {:error, e}
   end
 
   @doc "Lands the approval task's `approved` outcome on the brief."
@@ -374,7 +393,7 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
     :ok
   rescue
-    e -> {:error, Exception.message(e)}
+    e -> {:error, e}
   end
 
   @doc "Lands the approval task's `rejected` outcome on the brief."
@@ -383,7 +402,7 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
     :ok
   rescue
-    e -> {:error, Exception.message(e)}
+    e -> {:error, e}
   end
 
   defp existing_assignment(subject, opts) do
@@ -422,12 +441,20 @@ defmodule AshEnterprise.Process.ActionInvoker do
   # (`Correlation.with_trigger_depth/2`), and the trigger sweep reads it back to bound a
   # process that writes the resource its own subscription watches.
   defp run(fun, action, ctx) do
-    AshEnterprise.Platform.Correlation.with_trigger_depth(trigger_depth(ctx), fn -> fun.(ctx) end)
+    depth = trigger_depth(ctx)
+    named(AshEnterprise.Platform.Correlation.with_trigger_depth(depth, fn -> fun.(ctx) end))
   rescue
     e ->
-      Logger.error("process action #{action} raised: #{Exception.message(e)}")
-      {:error, {:action_raised, action, Exception.message(e)}}
+      error = NamedError.name(e)
+      Logger.error("process action #{action} raised: #{Exception.message(error)}")
+      {:error, {:action_raised, action, error}}
   end
+
+  defp named({:error, reason}) when is_tuple(reason) and elem(reason, 0) in @answers,
+    do: {:error, reason}
+
+  defp named({:error, reason}), do: {:error, NamedError.name(reason)}
+  defp named(result), do: result
 
   defp trigger_depth(%{trigger_depth: depth}) when is_integer(depth), do: depth
   defp trigger_depth(%{instance: %{trigger_depth: depth}}) when is_integer(depth), do: depth

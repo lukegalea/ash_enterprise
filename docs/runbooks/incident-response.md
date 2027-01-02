@@ -48,6 +48,27 @@ point: a template can make an alert into an assigned, audited task, but it canno
   SigNoz SLO dashboard and the traces around the incident's start, which carry the correlation id that joins a
   request to every write it made.
 
+## Finding a fault from its trace
+
+On a host that encrypts these fields, an error is named by its type. A failed span, a failed job and a process's history
+say, for example:
+
+```
+unknown error, Ash.Error.Unknown.UnknownError (Postgrex.Error) code 23505 constraint notes_title_index,
+in AshEnterprise.Execution.Invocation.request, correlation 0199...
+```
+
+1. **What and where.** The types, the fields they name, the database's code and constraint, and the action. With the
+   stack of the span's `exception` event (functions and arities), that is often enough to find the code.
+2. **Which work.** Copy the span's `ash.correlation_id` (or the id after "correlation") and open
+   `/app/explorer?correlation_id=<id>` as a person who may read that work; the page is for the builder capability. The
+   timeline has the process, its events, runs, invocations and decisions under that id, each as far as the reader's own
+   rights go. A failed step's event shows its reason and its named error. The spans of the same id include the query that
+   failed, with the database's code. A job that nothing started under an id gets one of its own; its spans and its error
+   share it, and the job's arguments name the record.
+3. **The whole error.** Whoever may run the action gets its error in full by running it again: on the record's page, or
+   in IEx as that person. Retry the process only when the cause is gone.
+
 ## When an incident closes
 
 - Its alert resolves (an `alert.resolved` occurrence for the same key): closed as `alert_resolved`. A rule fires once

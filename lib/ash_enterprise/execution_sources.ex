@@ -35,7 +35,7 @@ defmodule AshEnterprise.ExecutionSources do
   not rows is reported as such (`collect/3`), and is never read as "nothing happened".
   The report names the source and the type of its error, never the error's message, which
   can hold a stored value and is read by whoever reads the trace; the log says which
-  fields and actions it came through (`AshEnterprise.Execution.AgentDriftCheck.Failure`).
+  fields and actions it came through (`AshEnterprise.Telemetry.Failure`).
 
   ## Adding a source
 
@@ -48,8 +48,8 @@ defmodule AshEnterprise.ExecutionSources do
   require Logger
 
   alias AshAgent.Execution.Source
-  alias AshEnterprise.Execution.AgentDriftCheck.Failure
   alias AshEnterprise.ExecutionSources, as: S
+  alias AshEnterprise.Telemetry.Failure
 
   @default_timeout 5_000
 

@@ -8,19 +8,19 @@ defmodule AshEnterprise.Test.Process.EvidenceChecks do
 
   require Ash.Query
 
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 1]
 
   alias AshEnterprise.Bpmn.{Definition, Instance, Token}
   alias AshEnterprise.Credentialing
   alias AshEnterprise.Execution.Invocation
-  alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Platform.{Correlation, SystemActor}
 
   @doc """
   A tenant whose administrator registered a clinic, a clinician and their licence, valid
   for a year: `%{admin:, tenant:, credential:}`.
   """
   def clinic!(opts \\ []) do
-    admin = tenant!()
+    admin = tenant!(Keyword.take(opts, [:builder?]))
     as_admin = [actor: admin.actor, tenant: admin.tenant]
     clinic = Credentialing.register_clinic!("Synthetic clinic #{unique()}", as_admin)
 
@@ -87,6 +87,7 @@ defmodule AshEnterprise.Test.Process.EvidenceChecks do
   def start!(clinic, definition, starter \\ nil) do
     AshBpmn.start_instance!(AshEnterprise.Bpmn,
       execution_context: :live,
+      correlation_id: Correlation.id(),
       definition: definition,
       subject: clinic.credential,
       actor: SystemActor.process(),

@@ -17,19 +17,27 @@ defmodule AshEnterprise.SystemOne.JudgedFields.Reassess do
      the judge, records, bands and materialises.
 
   Nothing here runs in a read: it is an action, run by the resource's
-  AshOban trigger, and every instrument call it causes is a ledger row.
+  AshOban trigger, and every instrument call it causes is a ledger row. Run by the trigger,
+  its errors are named (`AshEnterprise.Platform.NamedError`).
   """
 
   use Ash.Resource.Actions.Implementation
 
   require Ash.Query
 
+  alias AshEnterprise.Platform.NamedError
   alias AshEnterprise.SystemOne.JudgedFields
 
   @reassessable [:stale, :expired]
 
   @impl true
   def run(input, _opts, context) do
+    if NamedError.for_trigger?(input),
+      do: NamedError.reported(fn -> reassess(input, context) end),
+      else: reassess(input, context)
+  end
+
+  defp reassess(input, context) do
     resource = input.resource
     tenant = input.tenant || context.tenant
     id = primary_key_id(input.arguments.primary_key)

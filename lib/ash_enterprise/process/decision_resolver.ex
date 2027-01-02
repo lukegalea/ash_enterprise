@@ -33,6 +33,10 @@ defmodule AshEnterprise.Process.DecisionResolver do
 
   The resolver also hands the engine the ids of the rules that matched, which the engine
   writes onto the instance's `:decision_evaluated` event beside the version that decided.
+  That event also keeps the decision's inputs and the outputs the task promotes, so they stay
+  in the process's history.
+
+  An error is named by its type (`AshEnterprise.Platform.NamedError`).
   """
 
   @behaviour AshBpmn.DecisionResolver
@@ -41,6 +45,7 @@ defmodule AshEnterprise.Process.DecisionResolver do
   require Logger
 
   alias AshEnterprise.Decisions.Definition
+  alias AshEnterprise.Platform.NamedError
 
   @impl true
   def decide(ref, inputs, ctx) do
@@ -69,9 +74,24 @@ defmodule AshEnterprise.Process.DecisionResolver do
          }}
 
       {:error, reason} ->
-        {:error, reason}
+        {:error, named(reason)}
     end
+  rescue
+    error -> {:error, NamedError.name(error)}
   end
+
+  # An error is named by its type, as a service task's is (`ActionInvoker`). These say which
+  # definition or which input is missing, by key, id or declared name.
+  @answers [
+    :no_published_baseline,
+    :no_published_definition,
+    :no_platform_organization,
+    :definition_not_found,
+    :missing_inputs
+  ]
+
+  defp named(reason) when is_tuple(reason) and elem(reason, 0) in @answers, do: reason
+  defp named(reason), do: NamedError.name(reason)
 
   # A case that started under a release manifest evaluates the decision version that
   # manifest pinned, whatever the tenant is bound to now (ADR 0058). A case that started

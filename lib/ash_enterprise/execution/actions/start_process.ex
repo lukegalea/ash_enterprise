@@ -14,7 +14,7 @@ defmodule AshEnterprise.Execution.Actions.StartProcess do
 
   use Ash.Resource.Actions.Implementation
 
-  alias AshEnterprise.Platform.AutomationPrincipal
+  alias AshEnterprise.Platform.{AutomationPrincipal, Correlation}
 
   @impl true
   def run(_input, _opts, %{actor: %AutomationPrincipal{}}),
@@ -37,6 +37,7 @@ defmodule AshEnterprise.Execution.Actions.StartProcess do
              actor: context.actor,
              execution_context: :live,
              started_by_id: context.actor.id,
+             correlation_id: Correlation.id(),
              tenant: context.tenant
            ) do
       {:ok, %{"instance_id" => instance.id, "process" => key}}

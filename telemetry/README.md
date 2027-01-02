@@ -44,6 +44,9 @@ crash or error report without its arguments, last message, state or exit-reason 
 keeping scalar metadata only. The console handler is untouched. With Sentry's structured logs on (`config :sentry, logs:`),
 also set `before_send_log: {AshEnterprise.Telemetry.SentryWiring, :before_send_log}`.
 
+An error on an action's or a query's span is named by its type (`AshEnterprise.Telemetry.Failure`): the types, the fields
+they name, a database's code and constraint, and the action. The span's `ash.correlation_id` leads to the rest.
+
 Metrics need a reader, which `setup/1` does not create:
 
 ```elixir

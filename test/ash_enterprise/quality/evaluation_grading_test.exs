@@ -22,6 +22,7 @@ defmodule AshEnterprise.Quality.EvaluationGradingTest do
   require Ash.Query
 
   alias AshEnterprise.Execution.Release.Gate, as: ReleaseGate
+  alias AshEnterprise.Platform.NamedError
   alias AshEnterprise.Quality
   alias AshEnterprise.Quality.{SuiteGate, SuiteRun.GradeWorker}
   alias AshEnterprise.SystemOne.Judgment
@@ -307,12 +308,12 @@ defmodule AshEnterprise.Quality.EvaluationGradingTest do
 
       suite_run = clinic |> started!(suite) |> then(&finished!(clinic, &1))
 
-      assert_raise RuntimeError, fn -> grade!(suite_run) end
+      assert_raise NamedError, ~r/RuntimeError/, fn -> grade!(suite_run) end
 
       assert %{"status" => "retrying", "reason" => "exception"} =
                judged(clinic, suite_run)["grading"]
 
-      assert_raise RuntimeError, fn -> grade!(suite_run, attempt: 3) end
+      assert_raise NamedError, ~r/RuntimeError/, fn -> grade!(suite_run, attempt: 3) end
       assert FakeReqLLM.calls() == 0
 
       judged = judged(clinic, suite_run)

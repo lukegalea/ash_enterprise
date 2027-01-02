@@ -191,7 +191,7 @@ defmodule AshEnterprise.Execution.AgentDriftCheckTest do
   end
 
   describe "Failure" do
-    alias AshEnterprise.Execution.AgentDriftCheck.Failure
+    alias AshEnterprise.Telemetry.Failure
 
     test "never carries a message, a value or an input's own name" do
       error =

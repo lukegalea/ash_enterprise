@@ -41,7 +41,8 @@ defmodule AshEnterprise.Quality.SuiteRun.GradeWorker do
 
   An attempt fails by returning an error, so a retry asks the unanswered pairs again,
   or by raising: the raise is recorded, then raised again for Oban to retry or
-  discard. Only `"graded"` can read as a pass: under any other status the report is
+  discard. An error the attempt ends with is named by its type
+  (`AshEnterprise.Platform.NamedError`). Only `"graded"` can read as a pass: under any other status the report is
   `unmeasured` unless a decided violation fails it
   (`AshEnterprise.Quality.Evaluation.scores/3`). A job that never gets to record (its
   node died on the last attempt, or someone cancelled it before it ran) leaves the
@@ -59,7 +60,7 @@ defmodule AshEnterprise.Quality.SuiteRun.GradeWorker do
     max_attempts: 3,
     unique: [period: :infinity, keys: [:suite_run_id], states: :incomplete]
 
-  alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Platform.{NamedError, SystemActor}
   alias AshEnterprise.Quality
   alias AshEnterprise.Quality.{AgentReply, Evaluation, Grader}
 
@@ -69,7 +70,9 @@ defmodule AshEnterprise.Quality.SuiteRun.GradeWorker do
     do: %{"suite_run_id" => suite_run.id, "tenant" => suite_run.organization_id}
 
   @impl Oban.Worker
-  def perform(%Oban.Job{args: %{"suite_run_id" => id, "tenant" => tenant}} = job) do
+  def perform(%Oban.Job{} = job), do: NamedError.reported(fn -> attempt(job) end)
+
+  defp attempt(%Oban.Job{args: %{"suite_run_id" => id, "tenant" => tenant}} = job) do
     with {:ok, suite_run} <- Quality.get_suite_run(id, actor: SystemActor.oban(), tenant: tenant) do
       try do
         run(suite_run, tenant, Evaluation.designation(tenant), job)
@@ -115,7 +118,7 @@ defmodule AshEnterprise.Quality.SuiteRun.GradeWorker do
 
         suite_run
         |> record(grading, tenant)
-        |> finish({:error, "#{errors} judge error(s): those pairs read unknown"})
+        |> finish({:error, :judge_errors})
     end
   end
 

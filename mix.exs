@@ -577,7 +577,7 @@ defmodule AshEnterprise.MixProject do
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "83aa1717324005eb1dd34c3a7a1125b2643e6b04",
+       ref: "8da0f2a5bb29ac4633d385e3f6ef645a06ab6e39",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------

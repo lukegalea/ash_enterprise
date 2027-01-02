@@ -847,7 +847,13 @@ defmodule AshEnterpriseWeb.ExplorerLive do
       |> present()
 
   defp facts(%{type: :process_event} = d),
-    do: present([{gettext("Event"), d.kind}, {gettext("Element"), d.node_id}])
+    do:
+      present([
+        {gettext("Event"), d.kind},
+        {gettext("Element"), d.node_id},
+        {gettext("Reason"), d.reason},
+        {gettext("Error"), d.error}
+      ])
 
   defp facts(%{type: :process_instance} = d),
     do: present([{gettext("Process status"), d.status}, {gettext("Outcome"), d.outcome}])

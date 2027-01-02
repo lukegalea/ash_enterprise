@@ -16,6 +16,7 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
 
   alias AshAgent.Execution.Source
   alias AshEnterprise.ExecutionSources
+  alias AshEnterprise.Platform.NamedError
 
   @failed [
     :action_failed,
@@ -88,6 +89,28 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
       do: :sweep_not_recovered
 
   def label(%{kind: kind}), do: kind
+
+  @doc """
+  Why the engine gave up on a step, by its own word for it and the code of a business error
+  nothing caught, or nil.
+  """
+  @spec reason(Ash.Resource.record()) :: String.t() | nil
+  def reason(%{kind: :action_failed, data: %{"reason" => reason} = data}) do
+    case data do
+      %{"error_code" => code} -> "#{reason}: #{code}"
+      _uncoded -> reason
+    end
+  end
+
+  def reason(_event), do: nil
+
+  @doc """
+  The name of the error a failed step ended with (`AshEnterprise.Platform.NamedError`), or
+  nil when it has no name.
+  """
+  @spec error(Ash.Resource.record()) :: String.t() | nil
+  def error(%{kind: :action_failed, data: %{"error" => text}}), do: NamedError.said(text)
+  def error(_event), do: nil
 
   @doc false
   def status(kind) when kind in @failed, do: :failed

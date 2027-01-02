@@ -59,8 +59,8 @@ defmodule AshEnterprise.Execution.Missions.Board do
     Step
   }
 
-  alias AshEnterprise.Execution.AgentDriftCheck.Failure
   alias AshEnterprise.Execution.Missions.Reading
+  alias AshEnterprise.Telemetry.Failure
 
   @bound 100
 

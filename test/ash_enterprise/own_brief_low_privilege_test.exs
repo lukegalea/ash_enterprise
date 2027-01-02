@@ -21,7 +21,7 @@ defmodule AshEnterprise.OwnBriefLowPrivilegeTest do
 
   alias AshEnterprise.Agents.{MorningBrief, MorningBriefWorker, Today}
   alias AshEnterprise.Bpmn.Instance
-  alias AshEnterprise.Platform.LocalTime
+  alias AshEnterprise.Platform.{Correlation, LocalTime}
   alias AshEnterprise.Process.Resolver
 
   setup do
@@ -57,6 +57,21 @@ defmodule AshEnterprise.OwnBriefLowPrivilegeTest do
     assert {:ok, again} = MorningBrief.compose_today(opts)
     assert again =~ "You already have a morning brief"
     assert [_one] = briefs(member.tenant)
+  end
+
+  test "the process it starts is found by the id of the work that started it", %{member: member} do
+    opts = [actor: member.actor, tenant: member.tenant]
+    id = Ash.UUID.generate()
+
+    assert {:ok, _said} =
+             Correlation.with_correlation(id, fn -> MorningBrief.compose_today(opts) end)
+
+    [brief] = briefs(member.tenant)
+
+    assert [%{correlation_id: ^id}] =
+             Instance
+             |> Ash.Query.filter(subject_id == ^brief.id)
+             |> Ash.read!(tenant: member.tenant, authorize?: false)
   end
 
   test "the scheduled worker composes it as them", %{member: member} do
