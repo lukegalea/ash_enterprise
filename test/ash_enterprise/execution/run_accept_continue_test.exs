@@ -8,6 +8,8 @@ defmodule AshEnterprise.Execution.RunAcceptContinueTest do
   is this host's.
   """
 
+  # async: false: `in_zone!/0` writes the node-global application environment, and the scripted
+  # model is one named process.
   use AshEnterprise.DataCase, async: false
 
   import AshEnterprise.Test.Execution.Runs
