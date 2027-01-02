@@ -5,6 +5,7 @@ defmodule AshEnterprise.Durability.OperatorRoleLockTest do
   the two goes through, whichever comes first. SYNTHETIC data only.
   """
 
+  # Serial: the writes commit to the one database, outside the sandbox.
   use AshEnterprise.DurabilityCase, async: false
 
   import AshEnterprise.Test.DailyFixtures, only: [actor: 1, member!: 3, tenant!: 0]
