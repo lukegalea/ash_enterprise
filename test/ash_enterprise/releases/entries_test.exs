@@ -1,6 +1,6 @@
 defmodule AshEnterprise.Releases.EntriesTest do
   @moduledoc """
-  What a release's request for an agent resolves to: none published and one that cannot be
+  What a release's request for an agent or a suite resolves to: none published and one that cannot be
   read are two answers, and the second says nothing of what is stored.
   """
 
@@ -12,6 +12,7 @@ defmodule AshEnterprise.Releases.EntriesTest do
   alias AshEnterprise.Assistant.Agent
   alias AshEnterprise.Execution.Release.Entries
   alias AshEnterprise.Test.AssistantFixtures, as: F
+  alias AshEnterprise.Test.Quality.Comparisons
 
   setup do
     F.in_zone!()
@@ -35,6 +36,26 @@ defmodule AshEnterprise.Releases.EntriesTest do
     |> AshEnterprise.Repo.update_all([])
 
     assert {:error, message} = Entries.resolve(:agent, Agent.key(), ctx.tenant)
+    assert message =~ "could not be read"
+    refute message =~ "SYNTHETIC-CONTENT"
+  end
+
+  test "a suite is told apart the same way" do
+    ctx = F.tenant!()
+    key = "clinic.entries.#{System.unique_integer([:positive])}"
+    assert {:error, message} = Entries.resolve(:suite, key, ctx.tenant)
+    assert message =~ "has no published version"
+
+    suite = Comparisons.suite!(ctx, [Comparisons.plain("one")], key)
+    assert {:ok, %{}} = Entries.resolve(:suite, key, ctx.tenant)
+
+    from(s in "quality_suites",
+      where: s.id == type(^suite.id, Ecto.UUID),
+      update: [set: [thresholds: fragment("'\"SYNTHETIC-CONTENT\"'::jsonb")]]
+    )
+    |> AshEnterprise.Repo.update_all([])
+
+    assert {:error, message} = Entries.resolve(:suite, key, ctx.tenant)
     assert message =~ "could not be read"
     refute message =~ "SYNTHETIC-CONTENT"
   end

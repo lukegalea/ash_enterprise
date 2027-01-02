@@ -9,6 +9,7 @@ defmodule AshEnterprise.Execution.MissionTest do
   use AshEnterprise.DataCase, async: false
 
   import AshEnterprise.Test.Execution.Runs
+  import Ecto.Query, only: [from: 2]
 
   alias AshAgent.Mission.Approval
   alias AshEnterprise.Execution
@@ -129,6 +130,27 @@ defmodule AshEnterprise.Execution.MissionTest do
              &(&1["resource"] == "AshEnterprise.Test.Execution.ClinicNote" and
                  &1["action"] == "record")
            )
+
+    # A stored value this build does not know, in a column the evidence does not use, changes
+    # nothing in it, read from the run's id too.
+    {:ok, fetched} = AgentRuns.fetch(run.id, tenant: run.organization_id)
+    assert fetched.answer
+
+    for {table, set} <- [
+          {"exec_invocations", [failure_class: "synthetic_content"]},
+          {"exec_agent_runs", [failure_class: "synthetic_content"]}
+        ] do
+      where =
+        if table == "exec_agent_runs",
+          do: from(r in table, where: r.id == type(^run.id, Ecto.UUID)),
+          else: from(i in table, where: i.run_id == type(^run.id, Ecto.UUID))
+
+      assert {n, _} = AshEnterprise.Repo.update_all(where, set: set)
+      assert n > 0
+    end
+
+    assert AgentRuns.evidence(run, tenant: run.organization_id) == {:ok, evidence}
+    assert AgentRuns.fetch(run.id, tenant: run.organization_id) == {:ok, fetched}
   end
 
   test "a run that does not meet them is given a repair turn, then fails", ctx do
