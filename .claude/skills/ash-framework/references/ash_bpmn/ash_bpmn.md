@@ -88,6 +88,12 @@ else.
    timeout (a backtracking regex in `matches()` does not yield), and a timed-out
    condition is an error, never "branch not taken" — so a gateway whose condition
    cannot finish refuses to route rather than routing somewhere else.
+   A `DateTime` in the context is a FEEL date and time with its offset, so it compares
+   with and subtracts from `date and time("…")`, and `time(subject.ends_at)` has an
+   offset too: compare it with `time("17:00:00Z")`. A date and time with an offset in a
+   result is a `DateTime`. A `NaiveDateTime` is passed to the engine as it is. The engine
+   has no leap second or offset over 14 hours: naming a field that holds one is
+   `{:error, reason}`.
 10. **A business rule task asks; it never decides.** `businessRuleTask` resolves to
     the host's `AshBpmn.DecisionResolver`, the third seam beside `ActionInvoker` and
     `AssignmentResolver`. The graph carries a decision *reference*, declared FEEL
@@ -201,6 +207,9 @@ else.
     log to the engine's sweep. It is the only coupling to that log; the engine never
     sees the log's own types. The trigger sweep raises at start without one, so
     subscriptions and signal delivery do not run on a host that has not set it.
+    A signal does not start a process: publishing a `kind: :signal` subscription is
+    refused. A signal wakes a running instance parked at a signal catch event; to
+    start one, subscribe with `kind: :message` to the record the signal is about.
 23. **A parked token is `:waiting`, not stuck.** A token at a catch node (timer,
     message, signal, call-activity return) has no job queued and may sit that way
     for months; that is a correct steady state. Leave its status to the engine:
@@ -451,9 +460,11 @@ else.
     - a parallel join is strict, where the engine stops waiting for a branch that can
       no longer come, so an exclusive choice feeding a join is reported as a
       `deadlock` the engine would pass;
-    - nothing leads into a boundary event, so its path is not explored and a user
-      task behind one is reported unreachable: check such a diagram with
-      `--invariants deadlock`;
+    - a boundary event can fire whenever its activity holds a token; a
+      non-interrupting one fires once per token, also when its timer repeats, and a
+      path from one back to its own activity has no end, so the verdict is `bounded`;
+    - so a boundary that leads a branch away from a parallel join is reported as a
+      `deadlock` too, as an exclusive choice is;
     - an end event, even a terminate or error end, takes only its own token;
     - the search stops at the first deadlock, so a diagram that has one is `:unknown`
       to a check of `reachability` alone.

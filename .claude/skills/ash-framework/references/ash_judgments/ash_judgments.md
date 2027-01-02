@@ -38,7 +38,9 @@ is a *new* observation.
   silently rewrite history.
 - The cache/replay modes read the ledger. `:replay` answers only from recorded rows and
   errors on a miss — a replayed answer that disagrees with the original is worse than no
-  answer.
+  answer. An extraction recorded with no value cannot be given back, because the ledger does
+  not say whether it was `not_found` or `ambiguous`: replay and shadow answer
+  `AshJudgments.Cache.NotRebuildable`, and live asks the instrument again.
 
 ### 3. Never in a check, never a grant
 
@@ -85,7 +87,9 @@ must not.
   is `DigestUnavailable`, never a fallback to the model name, and ledger rows mark the
   digest `model_digest_kind: :behavioural`. A host ledger on the fragment needs the
   nullable `model_digest_kind` column.
-- Every profile carries its residency (`in_cluster` | `sub_processor`). Host code
+- Every profile carries its residency (`in_cluster` | `sub_processor`), and the ledger row
+  records it: nil when a question's profile is a resolver function, which does not say. Rows
+  written before this was recorded all say `in_cluster`: read theirs off `profile`. Host code
   implements the residency policy; a `sub_processor` call is a disclosure — one ledger
   row and one span, with `ai.disclosure=true` — and a tenant opt-out is honoured next to
   the client, not in a dashboard afterwards. The default posture denies sub-processor
@@ -101,8 +105,9 @@ must not.
 ## Optional integrations
 
 The bridges ride behind optional dependencies (`ash_decisions`, `ash_rules`, `ash_bpmn`,
-`ash_compliance`, `ash_events`, `opentelemetry_ash`, and `ash_a2ui` for the surfaces). A
-missing dep is a structured error, never a crash:
+`ash_compliance`, `ash_events`, `opentelemetry_ash`, `ash_a2ui` for the surfaces, and
+`ash_acceptance` for the acceptance judge). A missing dep is a structured error, never a
+crash:
 
 - `AshJudgments.Bridge.Rules.available?/0` returns `:ok` or
   `{:error, {:missing_dependency, :ash_rules}}`.
@@ -110,6 +115,89 @@ missing dep is a structured error, never a crash:
   to add, and what it unlocks.
 - Gate new integration code behind `Code.ensure_loaded?/1` (the Ecto-Jason pattern) so
   the package keeps compiling with or without any of them.
+
+## Evidence questions and their citations
+
+An `AshJudgments.Evaluate.Evidence` question answers `value` (`:supports | :contradicts |
+:insufficient | :not_applicable`, plus `:wrong_scope` under `constraints wrong_scope:
+true`), `probabilities`, `confidence` and `source_ids`. To get citations, declare the
+packet's atom ids:
+
+```elixir
+# in a resource with `extensions: [AshAi, AshJudgments.Registry]`
+judgments do
+  question :note_supports_plan do
+    type AshJudgments.Evaluate.Evidence
+    constraints source_enum: ["a01", "a02", "a03"]
+    instructions "Does the note support the plan?"
+    version 1
+    family :clinic_notes
+    profile :laya_local
+    # must send each atom with its id
+    state_projection MyApp.Projections.Packet
+  end
+end
+```
+
+- `source_enum:` is a fixed list of strings, at most 64 (a longer one is an error when
+  the question is judged). `source_enum_from {Resource, :attribute}` declares it from that
+  attribute's `one_of` or `Ash.Type.Enum` values instead, here and on an Extraction; an
+  explicit list beside it with an id outside them does not compile. An answer that cites
+  an id outside the list is refused, and nothing is recorded.
+- A `source_enum_from` attribute with no such values (a uuid) cannot narrow, so
+  `judge_<name>` refuses the question before any call. Use it only when your own code
+  narrows per call: cast with `from_answer/2` and that packet's `source_enum:`, then record.
+- The judge then asks, in the same request, one `bears | does_not_bear` choice per atom.
+  `source_ids` are the atoms answered `bears`, in the declared order, and are recorded as
+  the row's `atom_ids`. A verdict other than `:supports` or `:contradicts` cites nothing.
+  Each atom is judged alone: the list is not the model's account of its reasoning.
+- The companion question names an atom only by its id, so the state must carry the ids.
+- A companion left unanswered, or answered outside its two options, is an error and
+  records nothing. A test stand-in for the wire (`req_llm`) has to answer them too.
+- With no `source_enum:`, and on `judge_<name>_matrix`, no companions are asked. A
+  schema-driven serve returns no `source_ids` for a choice, so an empty list there does
+  not mean "cited nothing".
+- Calling upstream evaluate yourself with this type asks no companions either.
+
+## The acceptance judge (`AshJudgments.Acceptance`, optional `ash_acceptance`)
+
+The decide and verdict stages of an `ash_acceptance` judge, on a profile. Add
+`{:ash_acceptance, github: "lukegalea/ash_acceptance"}` with no `ref:` (your `mix.lock`
+pins it); the embedder and reranker are yours.
+
+```elixir
+config :ash_acceptance, :judge,
+  embedder: {MyApp.Embedder, []},
+  reranker: {MyApp.Reranker, []},
+  decider: {AshJudgments.Acceptance, profile: :typed_decisions},
+  verdicter: {AshJudgments.Acceptance, profile: :typed_decisions},
+  ledger: {AshJudgments.Acceptance.Ledger, resource: MyApp.SystemOne.Judgment}
+```
+
+- Every verdict records the profile's model digest: `digest:` (a literal or `{:system,
+  var}`), or what `digest_source:` computes. A declared digest that cannot be read, or
+  that is not the pin, stops the judge; a profile that declares none records nil. A
+  computed digest's rows carry `model_digest_kind: :behavioural`, so a host ledger needs
+  that column before its judge uses a `digest_source:`.
+- `profile:` is required; `concurrency:` (decisions in flight) defaults to 4. Only text
+  is sent, never an image.
+- A verdict is `supports | contradicts | insufficient` (`not_applicable` reads as
+  `insufficient`), with the instrument's own `confidence` and `cited_ids` from one
+  `bears` choice per shortlisted atom; `insufficient` cites nothing. At most 64 atoms.
+- A failed call, an unanswered companion, or a confidence that is missing or not a number
+  from 0 to 1 is `{:error, {:bad_response, _}}`, never a partial verdict.
+- `tenant:` on the decider and the verdicter is the tenant your `AshJudgments.ResidencyPolicy`
+  is asked about (family `:ash_acceptance`); load one judge per tenant. Without it the
+  policy is asked about nil, which should refuse a sub-processor. A policy allows only by
+  answering `true`; one that raises, exits or throws refuses.
+- Admission belongs to the acceptance band table. Its `min_confidence` is the least
+  verdict confidence it admits at; below it the verdict goes to a person. Pin an
+  `ash_acceptance` commit whose band table has it (this package's `mix.lock` does).
+- `AshJudgments.Acceptance.Ledger` records through your ledger's `:record`: decisions as
+  `:choice` rows, verdicts as `:evidence` rows. A verdict row's citations are in
+  `state_ref["cited_ids"]`, not `atom_ids`. It also takes `tenant:`, `actor:`,
+  `authorize?:` and `residency:`; residency is not read off the profile, so give
+  `residency: :sub_processor` when the profile is one.
 
 ## The DMN bridge and bandings
 
