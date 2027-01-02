@@ -2,7 +2,8 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
   @moduledoc """
   An act on a human task and the end of what qualified the person for it happen one after the
   other (`AshEnterprise.Process.CandidateStanding`): an act that begins while the end is being
-  written waits for it and is refused.
+  written waits for it and is refused. So do the release of a claim and the hourly renewal
+  (`AshEnterprise.Process.CandidateRenewal.sweep/1`), beside each other and beside an act.
   """
 
   # async: false: the durability tier commits to one shared database, without the sandbox.
@@ -15,6 +16,7 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
   alias AshEnterprise.Bpmn.{HumanTask, TaskCandidate}
   alias AshEnterprise.Execution.Resolution
   alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Process.CandidateRenewal
   alias AshEnterprise.Repo
   alias AshEnterprise.Security.{ActorContext, UserRole}
 
@@ -61,6 +63,22 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
       actor: SystemActor.seed(),
       tenant: ctx.lead.tenant
     )
+  end
+
+  defp end!(ctx),
+    do: set_end!(ctx, ctx.assignment, DateTime.add(DateTime.utc_now(), -1, :second))
+
+  defp named(ctx) do
+    TaskCandidate
+    |> Ash.Query.filter(task_id == ^ctx.task.id)
+    |> Ash.read!(ctx.system)
+    |> Enum.map(& &1.principal_id)
+  end
+
+  defp findings(ctx) do
+    AshCompliance.Resources.Finding
+    |> Ash.Query.filter(subject_type == "task_nobody_left" and subject_id == ^ctx.task.id)
+    |> Ash.read!(authorize?: false)
   end
 
   defp untouched(ctx) do
@@ -148,6 +166,66 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
     assert {:error, _} = freed
     task = Ash.get!(HumanTask, ctx.task.id, ctx.system)
     assert {task.status, task.assignee_id} == {:claimed, next.user.id}
+  end
+
+  for order <- [:release_first, :completion_first] do
+    test "a release beside the holder's own decision, #{order}", ctx do
+      assert {:ok, _} = claim(ctx).()
+      input = %{record_id: ctx.task.id, outcome: :failed, comment: "Checked."}
+      decide = run(ctx.lead, :settle, input)
+      release = run(ctx.admin, :release_claim, %{record_id: ctx.task.id, reason: "They left."})
+      end!(ctx)
+
+      {released, decided} =
+        case unquote(order) do
+          :release_first ->
+            in_turn(ctx.lead.tenant, release, decide)
+
+          :completion_first ->
+            {decided, released} = in_turn(ctx.lead.tenant, decide, release)
+            {released, decided}
+        end
+
+      assert {:ok, _} = released
+      assert {:error, _} = decided
+      untouched(ctx)
+    end
+  end
+
+  test "renewals that listed the same task name its people once", ctx do
+    end!(ctx)
+    sweep = fn -> CandidateRenewal.sweep(ctx.lead.tenant) end
+
+    assert {%{renewed: 1, nobody: 0}, %{renewed: 0, nobody: 0, moved_on: 1}} =
+             in_turn(ctx.lead.tenant, sweep, sweep)
+
+    assert MapSet.new(named(ctx)) == MapSet.new([ctx.lead.user.id, ctx.admin.user.id])
+    assert length(named(ctx)) == 2
+    assert findings(ctx) == []
+  end
+
+  test "three renewals at once name its people once", ctx do
+    end!(ctx)
+    swept = race(3, fn _ -> CandidateRenewal.sweep(ctx.lead.tenant) end)
+
+    assert swept |> Enum.map(& &1.renewed) |> Enum.sum() == 1
+    assert Enum.all?(swept, &(&1.nobody == 0 and &1.failed == 0))
+    assert length(named(ctx)) == 2
+    assert findings(ctx) == []
+  end
+
+  test "a role given back while a renewal waits leaves the task as it is", ctx do
+    ended = end!(ctx)
+
+    swept =
+      before_commit(
+        fn -> {:ok, set_end!(ctx, ended, nil)} end,
+        fn -> CandidateRenewal.sweep(ctx.lead.tenant) end
+      )
+
+    assert %{renewed: 0, nobody: 0, failed: 0, moved_on: 1} = swept
+    assert named(ctx) == [ctx.lead.user.id]
+    assert findings(ctx) == []
   end
 
   test "and an act that nothing ends goes through", ctx do
