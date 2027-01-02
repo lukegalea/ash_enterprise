@@ -145,7 +145,8 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
 
       other ->
         {:error,
-         "the candidate was compiled with a ledger this deployment does not read: #{other}"}
+         "the candidate was compiled with a ledger this deployment does not read: " <>
+           inspect(other, limit: 3, printable_limit: 80)}
     end
   end
 

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:cda06f99525e6cf083680b892cf9108bd7202a19c7925580696970a84e9d3de8",
-  "digest": "sha256:3580d3e468f0b77d76ee3a3ede10c6d678ec379a4e2d030104de89560732b932",
+  "manifest_digest": "sha256:1d5e0b9b85cce49b1403f2d2ad9539e720c146c58e7b77d71d2dcf4f9170aff2",
+  "digest": "sha256:d9259869acb12b4570dc215be9690e431481e4fabcc871239ddce376eadfdc21",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6863,8 +6863,20 @@
       "hops": [],
       "actions": [
         {
+          "name": "accept",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "claim_step",
           "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "continue",
+          "action_type": "create",
           "primary": false,
           "consequence": "mutation"
         },

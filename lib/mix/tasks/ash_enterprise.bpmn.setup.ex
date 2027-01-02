@@ -39,12 +39,15 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Setup do
   require Ash.Query
 
   alias AshEnterprise.Bpmn.Subscription
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.Process.Resolver
   alias AshEnterprise.Security.{AccessRequest, Role}
 
   @impl Mix.Task
-  def run(_argv) do
+  def run(argv) do
+    Helpers.parse_opts!(argv, [])
+
     Mix.Task.run("app.start")
     Mix.Task.run("ash_enterprise.bpmn.publish")
 

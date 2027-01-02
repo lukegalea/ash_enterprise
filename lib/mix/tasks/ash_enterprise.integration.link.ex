@@ -36,7 +36,7 @@ defmodule Mix.Tasks.AshEnterprise.Integration.Link do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} = OptionParser.parse(argv, strict: @switches)
+    opts = Helpers.parse_opts!(argv, @switches)
 
     email = opts[:email] || Mix.raise("--email <user> is required")
     integration = integration!(opts[:integration])

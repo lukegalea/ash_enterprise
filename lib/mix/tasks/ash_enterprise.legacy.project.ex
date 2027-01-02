@@ -36,6 +36,7 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Project do
   alias AshEnterprise.Legacy
   alias AshEnterprise.Legacy.Estate
   alias AshEnterprise.Legacy.UserBackfill
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Platform.SystemActor
 
   # app.start stays, reviewed (S1-44 follow-up): every row it projects is a
@@ -52,7 +53,9 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Project do
   @requirements ["app.start"]
 
   @impl Mix.Task
-  def run(_argv) do
+  def run(argv) do
+    Helpers.parse_opts!(argv, [])
+
     ensure_table!()
 
     opts = [actor: SystemActor.projection(), tenant: Estate.organization_id(), authorize?: false]

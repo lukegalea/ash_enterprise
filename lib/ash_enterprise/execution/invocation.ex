@@ -60,7 +60,9 @@ defmodule AshEnterprise.Execution.Invocation do
       the approver still may approve (`AshEnterprise.Execution.Changes.RecheckApprover`).
       What an approval rests on is recorded as `approval_basis` (`:confirm`,
       `:four_eyes`, `:small_team` or `:implementation`), under the approval posture
-      in force in the tenant (`AshEnterprise.Execution.Authority`).
+      in force in the tenant (`AshEnterprise.Execution.Authority`). A row that holds a basis
+      since retired still loads, as `AshAgent.Approval.Basis` reads it, and one that waits to
+      run on it goes `stale` (`"approval_basis_retired"`) for a person to ask again.
       See `AshEnterprise.Execution.Approval`. Being asked to approve a row lets a person
       read it (`AshEnterprise.Security.Checks.InvocationApprovalCandidacy`). The
       request's `reason`, the requester's own words, is shown to them in the review

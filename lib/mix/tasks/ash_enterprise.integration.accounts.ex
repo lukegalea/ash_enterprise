@@ -30,7 +30,7 @@ defmodule Mix.Tasks.AshEnterprise.Integration.Accounts do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} = OptionParser.parse(argv, strict: [email: :string])
+    opts = Helpers.parse_opts!(argv, email: :string)
     email = opts[:email] || Mix.raise("--email <user> is required")
 
     # Repo only: no Oban, no endpoint (iron law #23).

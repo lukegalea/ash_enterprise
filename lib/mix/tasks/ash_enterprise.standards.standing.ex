@@ -46,7 +46,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Standing) do
 
     @impl Mix.Task
     def run(argv) do
-      {flags, args, _} = OptionParser.parse(argv, strict: @switches)
+      {flags, args} = Helpers.parse_args!(argv, @switches, 1)
       root = List.first(args) || File.cwd!()
 
       Helpers.boot_repo()

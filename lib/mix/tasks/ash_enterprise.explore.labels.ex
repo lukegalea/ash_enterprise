@@ -21,12 +21,13 @@ defmodule Mix.Tasks.AshEnterprise.Explore.Labels do
 
   alias AshA2ui.Gettext.Metadata
   alias AshEnterprise.Explore.Labels
+  alias AshEnterprise.Mix.Helpers
 
   @path "priv/gettext/explore.pot"
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [check: :boolean])
+    opts = Helpers.parse_opts!(argv, check: :boolean)
     Mix.Task.run("app.config")
     Application.load(:ash_enterprise)
 

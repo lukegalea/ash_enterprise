@@ -5,7 +5,7 @@ defmodule AshEnterprise.Attention.Sources.Runs do
 
   A run waiting for a review has finished its work without anyone, or anything, able to say it
   met its criteria. That is not known, so it is blocked. One waiting on its budget, a limit or
-  a person is open. A wait this does not know is blocked, and critical.
+  a person, or parked until a person puts right what stopped it, is open. A wait this does not know is blocked, and critical.
 
   A run a person paused is set aside (`:shelved`): it stands still because they said so, and
   asks for nothing until it is resumed. One whose wait is not known stays blocked: pausing it
@@ -29,7 +29,7 @@ defmodule AshEnterprise.Attention.Sources.Runs do
   alias AshEnterprise.Surfaces
 
   # The waits this can read, and the severity of each.
-  @known [:budget, :limit, :human]
+  @known [:budget, :limit, :human, :needs_person]
 
   @impl true
   def name, do: :run
@@ -82,7 +82,7 @@ defmodule AshEnterprise.Attention.Sources.Runs do
     expr(
       cond do
         not is_nil(paused_at) and not (^not_known()) -> 3
-        blocked_on in [:budget, :limit, :review] -> 1
+        blocked_on in [:budget, :limit, :review, :needs_person] -> 1
         blocked_on == :human -> 2
         true -> 0
       end
@@ -118,6 +118,9 @@ defmodule AshEnterprise.Attention.Sources.Runs do
   defp title(:budget), do: gettext("An agent run has spent its token budget and waits")
   defp title(:limit), do: gettext("An agent run has reached a limit and waits")
   defp title(:human), do: gettext("An agent run waits for a person")
+
+  defp title(:needs_person),
+    do: gettext("An agent run has stopped until a person puts something right")
 
   defp title(:review),
     do: gettext("An agent run waits for a review: whether it met its criteria is not known")

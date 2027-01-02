@@ -59,6 +59,9 @@ defmodule AshEnterprise.Execution.Missions.Words do
   defp reason(%{code: :needs_decision, waits_on: :limit}),
     do: gettext("A decision: it has reached a limit")
 
+  defp reason(%{code: :needs_decision, waits_on: :needs_person}),
+    do: gettext("A person to put right what stopped it")
+
   defp reason(%{code: :needs_approval}), do: gettext("Approval of a call it asked for")
   defp reason(%{code: :needs_answer}), do: gettext("An answer to a question it asked")
 
@@ -284,6 +287,16 @@ defmodule AshEnterprise.Execution.Missions.Words do
   def ended("cancel_requested"), do: gettext("a person cancelled it")
   def ended("attempts_exhausted"), do: gettext("a call failed at every attempt")
   def ended("approved_by_requester"), do: gettext("the person who asked approved it")
+  def ended("approval_basis_retired"), do: gettext("its approval was on a rule no longer in use")
+  def ended("park_limit"), do: gettext("it stopped for a person too many times")
+
+  def ended("park_in_child"),
+    do: gettext("it needed a person, and a run another run started cannot wait for one")
+
+  def ended("prepare_messages_invalid"),
+    do: gettext("this application could not prepare its next step")
+
+  def ended("not_provided"), do: gettext("something a call needs is not provided here")
   def ended(_other), do: gettext("for a reason this page cannot name")
 
   @doc "The run itself, by its agent, and why it ended where it did not succeed."

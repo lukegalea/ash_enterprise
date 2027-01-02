@@ -33,7 +33,7 @@ defmodule Mix.Tasks.AshEnterprise.Audit.Verify do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _, _} = OptionParser.parse(argv, strict: [tenant: :string])
+    opts = Helpers.parse_opts!(argv, tenant: :string)
 
     # Reads `audit_event_logs` through plain SQL. No Oban, no endpoint, no
     # projectors -- and none wanted: a verifier must not drain the queues it is

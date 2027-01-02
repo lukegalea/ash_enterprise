@@ -40,7 +40,7 @@ defmodule Mix.Tasks.AshEnterprise.SystemOne.SealJudgedState do
 
   @impl Mix.Task
   def run(argv) do
-    {flags, _args, _invalid} = OptionParser.parse(argv, strict: @switches)
+    flags = Helpers.parse_opts!(argv, @switches)
     apply? = Keyword.get(flags, :apply, false)
 
     Helpers.boot_repo()

@@ -30,11 +30,13 @@ defmodule Mix.Tasks.AshEnterprise.Packs.Install do
 
   @impl Mix.Task
   def run(argv) do
-    case OptionParser.parse(argv, strict: @switches) do
-      {[list: true], [], []} ->
+    {opts, words} = Helpers.parse_args!(argv, @switches, 1)
+
+    case {opts[:list], words} do
+      {true, []} ->
         Enum.each(Packs.names(), fn name -> Mix.shell().info(name) end)
 
-      {opts, [name], []} ->
+      {nil, [name]} ->
         tenant = opts[:tenant] || Mix.raise("--tenant is required")
         email = opts[:as] || Mix.raise("--as is required: a pack is installed by a person")
         # Repo only: no Oban, no endpoint (iron law #23). Installing writes drafts and

@@ -65,6 +65,8 @@ defmodule Mix.Tasks.Cdm.Gen.Resource do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
+
   @app_dir "lib/ash_enterprise"
   @resolved_dir "priv/cdm/resolved"
   @config_file "config/config.exs"
@@ -109,7 +111,7 @@ defmodule Mix.Tasks.Cdm.Gen.Resource do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, args} = OptionParser.parse!(argv, strict: @switches)
+    {opts, args} = Helpers.parse_args!(argv, @switches, 1)
 
     arg =
       case args do

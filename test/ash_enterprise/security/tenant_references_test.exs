@@ -475,7 +475,7 @@ defmodule AshEnterprise.Security.TenantReferencesTest do
       {AshEnterprise.Accounts.Offboarding, [:occurrence_id]},
       {AshEnterprise.Compliance.RuleTrial, [:rule_set_revision_id]},
       {AshEnterprise.Execution.Invocation, [:of]},
-      {AshEnterprise.Execution.Run, [:mission_id]},
+      {AshEnterprise.Execution.Run, [:mission_id, :run_id]},
       {AshEnterprise.Induction.Verdict, [:case_ref]},
       {AshEnterprise.Mdm.Mapping, [:from_mapping_id]},
       {AshEnterprise.Mdm.MatchRuleSet, [:from_rule_set_id]},

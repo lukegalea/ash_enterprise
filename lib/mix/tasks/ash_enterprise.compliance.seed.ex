@@ -24,7 +24,7 @@ defmodule Mix.Tasks.AshEnterprise.Compliance.Seed do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _} = OptionParser.parse!(args, strict: @switches)
+    opts = Helpers.parse_opts!(args, @switches)
 
     # Ash writes and reads against the Repo only; the same code is the test
     # suite's setup, which runs without the supervision tree (iron law #23;
