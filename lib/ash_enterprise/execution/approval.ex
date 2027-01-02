@@ -86,6 +86,14 @@ defmodule AshEnterprise.Execution.Approval do
   end
 
   @doc """
+  The candidate clauses `invocation`'s approval task is opened with under the rule in force
+  (`rule/1`). `AshEnterprise.Process.CandidateStanding` asks for an approval task whose
+  candidate rows do not say what named them.
+  """
+  @spec candidate_clauses(Ash.Resource.record()) :: [map()]
+  def candidate_clauses(invocation), do: candidates(invocation, rule(invocation))
+
+  @doc """
   Whether `approver_id` may still approve `invocation`: an active member of its tenant,
   still a candidate for its approval under the rule in force (`rule/1`) — their user or
   one of their teams — and not excluded from it.
@@ -103,7 +111,7 @@ defmodule AshEnterprise.Execution.Approval do
              executing_principal: %{type: :person, id: approver_id},
              organization_id: tenant
            }),
-         {:ok, candidates} <- AssignmentResolver.candidates(candidates(invocation, rule), ctx),
+         candidates = AssignmentResolver.candidates!(candidates(invocation, rule), ctx),
          {:ok, excluded} <- AssignmentResolver.exclusions(excluding(rule), ctx) do
       principal_ids = ActorContext.for_actor(approver).principal_ids
 
@@ -127,6 +135,26 @@ defmodule AshEnterprise.Execution.Approval do
 
   def may_act?(_task, _person_id), do: true
 
+  @doc """
+  `may_act?/2` for a door: `:ok`, or the error `AshEnterprise.Bpmn.Outcomes.refusal/2` puts in
+  words. A read that failed is no answer about the person, so it is the engine's
+  `AshBpmn.CandidateUnchecked` and not a refusal.
+  """
+  @spec check_act(Ash.Resource.record(), Ash.UUID.t()) :: :ok | {:error, Exception.t()}
+  def check_act(task, person_id) do
+    if may_act?(task, person_id),
+      do: :ok,
+      else: {:error, %ArgumentError{message: "not an approver of this request now"}}
+  rescue
+    error ->
+      {:error,
+       %AshBpmn.CandidateUnchecked{
+         principal: %{type: :user, id: person_id},
+         task_id: task.id,
+         reason: error
+       }}
+  end
+
   @typedoc """
   Where one person stands on an invocation's approval task (`standing/3`):
 
@@ -144,7 +172,10 @@ defmodule AshEnterprise.Execution.Approval do
       * `:not_candidate` — the rule in force does not name them (they do not
         hold the approver role, or the requester alone confirms);
     * `nobody?`: the task is waiting and nobody it names may decide it now —
-      no candidate left;
+      no candidate left, or it is claimed by somebody who no longer may;
+    * `freeable?`: nobody may decide it only because of who claimed it: another
+      person it names may, once the claim is freed (`HumanTask.release_claim`);
+    * `task_id`: the approval task;
     * `invocation_id`: the invocation it decides;
     * `requester?`: they asked for it;
     * `posture`, `floor?`, `pool` and `role`: the posture in force, whether the
@@ -156,6 +187,8 @@ defmodule AshEnterprise.Execution.Approval do
           decide?: boolean(),
           reason: :requester | :posture_changed | :would_not_hold | :not_candidate | nil,
           nobody?: boolean(),
+          freeable?: boolean(),
+          task_id: Ash.UUID.t(),
           invocation_id: Ash.UUID.t(),
           requester?: boolean(),
           posture: AshAgent.Approval.Posture.posture(),
@@ -186,11 +219,16 @@ defmodule AshEnterprise.Execution.Approval do
     named? = task_names?(task, person_id)
     requester? = not is_nil(person_id) and person_id == invocation.owner_id
     waiting? = task.status in [:open, :claimed]
+    nobody? = waiting? and not anyone_may?(invocation, task)
 
     %{
       decide?: waiting? and named? and holds?,
       reason: if(waiting?, do: reason(rule, requester?, named?, holds?)),
-      nobody?: waiting? and not anyone_may?(invocation, task),
+      nobody?: nobody?,
+      freeable?:
+        nobody? and task.status == :claimed and
+          anyone_may?(invocation, %{task | status: :open}),
+      task_id: task.id,
       invocation_id: invocation.id,
       requester?: requester?,
       posture: posture_in_force(invocation),

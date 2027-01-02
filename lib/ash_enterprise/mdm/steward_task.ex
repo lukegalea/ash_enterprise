@@ -28,11 +28,13 @@ defmodule AshEnterprise.Mdm.StewardTask do
   given with no comment (the queue's buttons, Approvals) has none.
 
   Escalating completes nothing, so it is the one verdict this module checks
-  the person may act on the task for itself (`AshBpmn.Candidacy`).
+  the person may act on the task for itself (`AshBpmn.Candidacy`, and that they
+  still qualify, `AshEnterprise.Process.CandidateStanding`).
   """
 
   alias AshBpmn.{Candidacy, Scope}
   alias AshEnterprise.Mdm.MatchCandidate
+  alias AshEnterprise.Process.CandidateStanding
 
   @subject_type to_string(MatchCandidate)
 
@@ -102,7 +104,18 @@ defmodule AshEnterprise.Mdm.StewardTask do
         _decided -> false
       end
 
-    if allowed?, do: :ok, else: {:error, %ArgumentError{message: "not this task's to escalate"}}
+    person = %{type: :user, id: actor.id}
+
+    case allowed? and CandidateStanding.standing(task, person, :complete) do
+      :qualifies ->
+        :ok
+
+      :unknown ->
+        {:error, %AshBpmn.CandidateUnchecked{principal: person, task_id: task.id, reason: nil}}
+
+      _refused ->
+        {:error, %ArgumentError{message: "not this task's to escalate"}}
+    end
   end
 
   defp may_escalate(_verdict, _task, _actor), do: :ok

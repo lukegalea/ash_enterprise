@@ -30,7 +30,8 @@ defmodule AshEnterprise.Process.AssignmentClausesTest do
     {:ok, candidates} =
       AssignmentResolver.candidates([clause], %{tenant: ctx.admin.tenant, subject: subject})
 
-    candidates
+    assert Enum.all?(candidates, &is_map(&1.basis))
+    for candidate <- candidates, do: Map.take(candidate, [:type, :id])
   end
 
   defp holders(ctx), do: named(%{"kind" => "role", "of" => @role}, ctx)

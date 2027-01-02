@@ -5015,6 +5015,12 @@ msgctxt "one_of:kind"
 msgid "Task expired"
 msgstr "Tâche expirée"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task released"
+msgstr "Tâche libérée"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Security.AccessGrant
 #: AshEnterprise.Security.AgentStartGrant

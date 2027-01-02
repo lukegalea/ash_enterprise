@@ -103,6 +103,13 @@ defmodule AshEnterprise.Mdm.Changes.StewardVerdict do
                message: AshEnterprise.Bpmn.Outcomes.subject_unreadable()
              )}
 
+          # Whether the steward still qualifies could not be checked: as above.
+          {:error, %AshBpmn.CandidateUnchecked{}} ->
+            {:error,
+             Ash.Error.Changes.InvalidChanges.exception(
+               message: AshEnterprise.Bpmn.Outcomes.unchecked()
+             )}
+
           {:error, error} ->
             {:error, error}
         end

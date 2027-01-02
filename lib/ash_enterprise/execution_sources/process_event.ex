@@ -35,6 +35,7 @@ defmodule AshEnterprise.ExecutionSources.ProcessEvent do
     :task_created,
     :task_claimed,
     :task_delegated,
+    :task_released,
     :task_completed,
     :message_received,
     :signal_received,

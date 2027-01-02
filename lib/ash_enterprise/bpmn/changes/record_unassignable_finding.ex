@@ -12,6 +12,11 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
       `escalation_reached_nobody`, severity `:medium`: the task keeps whoever could already
       act on it, but nobody above them was told.
 
+  A task can also lose its people after it was created: everyone it names has left the role that
+  named them, and nobody holds it now. The engine writes no event for that.
+  `file_nobody_left/1` files it, once, under `task_nobody_left`, gap `nobody_left`, severity
+  `:high`, when `AshEnterprise.Process.CandidateRenewal` finds nobody to name.
+
   ## Why an `ash_compliance` finding
 
   It is the record the compliance suite already reads, resolves and exports, and
@@ -39,6 +44,7 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
 
   @subject_type "task_unassignable"
   @escalation_subject_type "task_escalation_unreached"
+  @nobody_left_subject_type "task_nobody_left"
   @kinds [:no_eligible_candidate, :escalation_reached_nobody]
   @unclassified "process:unassignable"
 
@@ -48,6 +54,16 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
   @doc "The finding subject type an escalation that reached nobody is filed under."
   def subject_type(:escalation_reached_nobody), do: @escalation_subject_type
   def subject_type(:no_eligible_candidate), do: @subject_type
+  def subject_type(:nobody_left), do: @nobody_left_subject_type
+
+  @doc """
+  Files the finding for a waiting task with nobody left to decide it, unless it has one already.
+  """
+  @spec file_nobody_left(Ash.Resource.record()) :: :ok | {:error, term()}
+  def file_nobody_left(%{organization_id: org} = task) when is_binary(org),
+    do: file_all(task, :nobody_left, %{}, once?: true)
+
+  def file_nobody_left(_task), do: :ok
 
   @impl true
   def change(changeset, _opts, _context) do
@@ -67,12 +83,24 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
 
   defp file(%{organization_id: org, task_id: task_id} = event)
        when is_binary(org) and is_binary(task_id) do
+    HumanTask
+    |> Ash.get!(task_id, authorize?: false, tenant: org)
+    |> file_all(event.kind, event.data || %{}, once?: false)
+  end
+
+  # A standalone approval with no tenant or task cannot be filed against anything; the
+  # engine's event is still there.
+  defp file(_event), do: :ok
+
+  defp file_all(%{organization_id: org} = task, kind, data, once?: once?) do
     opts = [authorize?: false, tenant: org]
-    task = Ash.get!(HumanTask, task_id, opts)
-    now = DateTime.utc_now()
-    data = event.data || %{}
-    explanation = explanation(event.kind, task, data)
-    severity = severity(event.kind, data)
+
+    finding = %{
+      severity: severity(kind, data),
+      explanation: explanation(kind, task, data),
+      at: DateTime.utc_now(),
+      once?: once?
+    }
 
     task
     |> process_key(org, opts)
@@ -82,18 +110,14 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
       controls -> controls
     end
     |> Enum.reduce_while(:ok, fn control, :ok ->
-      case file_one(org, control, event.kind, task_id, severity, explanation, now) do
+      case file_one(org, control, kind, task.id, finding) do
         :ok -> {:cont, :ok}
         error -> {:halt, error}
       end
     end)
   end
 
-  # A standalone approval with no tenant or task cannot be filed against anything; the
-  # engine's event is still there.
-  defp file(_event), do: :ok
-
-  defp file_one(org, control, kind, task_id, severity, explanation, now) do
+  defp file_one(org, control, kind, task_id, finding) do
     grain = %{
       organization_id: org,
       control_id: control,
@@ -102,23 +126,27 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
     }
 
     with {:ok, row} <- AshCompliance.Domain.upsert_finding_grain(grain, authorize?: false) do
-      first_seen = if row.first_seen_at, do: [], else: [{:set, :first_seen_at, now}]
+      if finding.once? and row.first_seen_at, do: :ok, else: write(row, kind, finding)
+    end
+  end
 
-      ops =
-        first_seen ++
-          [
-            {:set, :status, :unknown},
-            {:set, :severity, severity},
-            {:set, :gap, to_string(kind)},
-            {:set, :last_seen_at, now},
-            {:set, :resolved_at, nil},
-            {:set, :explanation, explanation}
-          ]
+  defp write(row, kind, %{at: now} = finding) do
+    first_seen = if row.first_seen_at, do: [], else: [{:set, :first_seen_at, now}]
 
-      case AshCompliance.Domain.apply_finding_ops(row, ops, authorize?: false) do
-        {:ok, _finding} -> :ok
-        error -> error
-      end
+    ops =
+      first_seen ++
+        [
+          {:set, :status, :unknown},
+          {:set, :severity, finding.severity},
+          {:set, :gap, to_string(kind)},
+          {:set, :last_seen_at, now},
+          {:set, :resolved_at, nil},
+          {:set, :explanation, finding.explanation}
+        ]
+
+    case AshCompliance.Domain.apply_finding_ops(row, ops, authorize?: false) do
+      {:ok, _finding} -> :ok
+      error -> error
     end
   end
 
@@ -135,6 +163,7 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
   end
 
   defp severity(:escalation_reached_nobody, _data), do: :medium
+  defp severity(:nobody_left, _data), do: :high
   defp severity(:no_eligible_candidate, %{"escalated" => true}), do: :medium
   defp severity(:no_eligible_candidate, _data), do: :high
 
@@ -153,6 +182,11 @@ defmodule AshEnterprise.Bpmn.Changes.RecordUnassignableFinding do
 
     "Escalation of task #{task.id} (#{task.name}) reached nobody: #{why}. " <>
       "The task keeps its #{data["candidates"] || 0} #{plural(data["candidates"] || 0, "candidate")}."
+  end
+
+  defp explanation(:nobody_left, task, _data) do
+    "Task #{task.id} (#{task.name}) has nobody left to decide it: none of the people it names " <>
+      "still qualifies, and its clauses name nobody else now. Give somebody the role it asks for."
   end
 
   defp explanation(:no_eligible_candidate, task, data) do

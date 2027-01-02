@@ -12,9 +12,12 @@ defmodule AshEnterprise.Bpmn.Calculations.StandingWords do
     * `:blocked` — whether the reader may not decide this waiting approval (the
       note's `visible` key);
     * `:link` and `:link_label` — when nobody may decide it, the first way out
-      the reader may take: where a reader who may assign roles gives the role to
-      someone else (the Roles surface), else, for the person who asked, where
-      they cancel the request to ask again (its recovery page); nil otherwise.
+      the reader may take: when only the claim is in the way, where a reader who
+      may free it does (the claims to free on Approvals); otherwise where a
+      reader who may assign roles gives the role to someone else (the Roles
+      surface; `AshEnterprise.Process.CandidateRenewal` then names them); else,
+      for the person who asked, where they cancel the request to ask again (its
+      recovery page); nil otherwise.
 
   Nil (false for `:blocked`) on every other task. Words only: nothing here decides
   who may act.
@@ -133,6 +136,13 @@ defmodule AshEnterprise.Bpmn.Calculations.StandingWords do
 
   defp unblock(%{nobody?: false}), do: nil
 
+  defp unblock(%{freeable?: true}),
+    do:
+      dgettext(
+        "default",
+        "The person who claimed it can no longer decide it. Another approver or an administrator can free it on Approvals, and then it can be decided."
+      )
+
   defp unblock(%{role: nil}),
     do: dgettext("default", "Nobody can decide it now. Cancel this request and ask again.")
 
@@ -140,7 +150,7 @@ defmodule AshEnterprise.Bpmn.Calculations.StandingWords do
     do:
       dgettext(
         "default",
-        "Nobody can decide it now. Once another person holds the %{role} role, cancel this request and ask again: a request keeps the approvers it was opened with.",
+        "Nobody can decide it now. Once another person holds the %{role} role, this request goes to them within the hour.",
         role: role
       )
 
@@ -148,7 +158,7 @@ defmodule AshEnterprise.Bpmn.Calculations.StandingWords do
     do:
       dgettext(
         "default",
-        "Nobody can decide it now. Once another person holds the %{role} role, or the small-team posture lets the person who asked decide it, cancel this request and ask again: a request keeps the approvers it was opened with.",
+        "Nobody can decide it now. Once another person holds the %{role} role, this request goes to them within the hour. If the small-team posture is to let the person who asked decide it, cancel this request and ask again.",
         role: role
       )
 
@@ -156,6 +166,10 @@ defmodule AshEnterprise.Bpmn.Calculations.StandingWords do
 
   defp status(%{decide?: true}), do: dgettext("default", "You may decide it")
   defp status(%{reason: nil}), do: nil
+
+  defp status(%{freeable?: true}),
+    do: dgettext("default", "Waiting: whoever claimed it can no longer decide it")
+
   defp status(%{nobody?: true}), do: dgettext("default", "Waiting: nobody can decide it")
 
   defp status(%{role: nil}), do: dgettext("default", "Waiting for the person who asked")
@@ -180,9 +194,18 @@ defmodule AshEnterprise.Bpmn.Calculations.StandingWords do
     if Surfaces.open?(surface, actor) and may?.(actor, tenant), do: {path, label}
   end
 
+  defp ways_out(%{freeable?: true} = standing) do
+    approvals = Surfaces.fetch(:approvals)
+
+    [
+      {approvals, &frees?(standing.task_id, &1, &2), approvals.path,
+       dgettext("default", "Free it on Approvals")}
+      | cancel(standing)
+    ]
+  end
+
   defp ways_out(standing) do
     roles = Surfaces.fetch(:roles)
-    recovery = Surfaces.fetch(:recovery)
 
     give =
       if standing.role,
@@ -192,15 +215,24 @@ defmodule AshEnterprise.Bpmn.Calculations.StandingWords do
         ],
         else: []
 
-    cancel =
-      if standing.requester?,
-        do: [
-          {recovery, &cancels?/2, "#{recovery.path}/#{standing.invocation_id}",
-           dgettext("default", "Cancel this request")}
-        ],
-        else: []
+    give ++ cancel(standing)
+  end
 
-    give ++ cancel
+  defp cancel(%{requester?: false}), do: []
+
+  defp cancel(standing) do
+    recovery = Surfaces.fetch(:recovery)
+
+    [
+      {recovery, &cancels?/2, "#{recovery.path}/#{standing.invocation_id}",
+       dgettext("default", "Cancel this request")}
+    ]
+  end
+
+  defp frees?(task_id, actor, tenant) do
+    AshEnterprise.Bpmn.HumanTask
+    |> Ash.Query.for_read(:to_release, %{task_id: task_id}, actor: actor, tenant: tenant)
+    |> Ash.exists?()
   end
 
   defp assigns_roles?(actor, tenant),

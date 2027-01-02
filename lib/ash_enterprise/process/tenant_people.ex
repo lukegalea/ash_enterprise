@@ -49,15 +49,16 @@ defmodule AshEnterprise.Process.TenantPeople do
 
   @doc """
   The managers (`User.manager_id`) of the people in `ids` who are themselves in `tenant`, as
-  active users of `tenant`, each once, in the order of `ids`.
+  active users of `tenant`, each once with the ids of the people they manage, in the order of
+  `ids`.
   """
-  @spec managers([Ash.UUID.t()], Ash.UUID.t() | nil) :: [User.t()]
+  @spec managers([Ash.UUID.t()], Ash.UUID.t() | nil) :: [{User.t(), [Ash.UUID.t()]}]
   def managers(ids, tenant) do
-    ids
-    |> active_users(tenant)
-    |> Enum.map(& &1.manager_id)
-    |> Enum.reject(&is_nil/1)
-    |> active_users(tenant)
+    people = ids |> active_users(tenant) |> Enum.reject(&is_nil(&1.manager_id))
+    managed = Enum.group_by(people, & &1.manager_id, & &1.id)
+
+    for manager <- people |> Enum.map(& &1.manager_id) |> active_users(tenant),
+        do: {manager, Map.fetch!(managed, manager.id)}
   end
 
   @doc """

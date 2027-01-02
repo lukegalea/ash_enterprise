@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:bbb2f7b3fc6e9c4fbe7cd3856fb1c6f7eb77f1edd86a6478ebd9611d4c78c8fe",
-  "digest": "sha256:36cb43eb0cb19a3e971357c5ae9121ad3c9cc554135dd2bd0ff6925034d1a551",
+  "manifest_digest": "sha256:e3f1f84f154adce26c1010f0182e80bcfa1836c5266dee0b1c8b604c4df14bea",
+  "digest": "sha256:af5976acdc14342766be13d5ff1a068486d14b077ac752bb63378a4e96236ca7",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -3256,6 +3256,21 @@
           "consequence": "destructive"
         },
         {
+          "name": "release",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "release_claim",
+          "action_type": "action",
+          "primary": false,
+          "posture": {
+            "approval": "confirm"
+          },
+          "consequence": "mutation"
+        },
+        {
           "name": "request_info",
           "action_type": "action",
           "primary": false,
@@ -3286,6 +3301,12 @@
         },
         {
           "name": "stalled",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "to_release",
           "action_type": "read",
           "primary": false,
           "consequence": "read"
@@ -3581,6 +3602,12 @@
       },
       "hops": [],
       "actions": [
+        {
+          "name": "add_basis",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
         {
           "name": "create",
           "action_type": "create",

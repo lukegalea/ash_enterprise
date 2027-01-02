@@ -303,7 +303,12 @@ defmodule AshEnterprise.Test.AssistantEval do
       )
 
     TaskCandidate.create!(
-      %{task_id: task.id, principal_type: :user, principal_id: candidate.id},
+      %{
+        task_id: task.id,
+        principal_type: :user,
+        principal_id: candidate.id,
+        basis: [%{"kind" => "user"}]
+      },
       tenant: ctx.tenant,
       authorize?: false
     )
