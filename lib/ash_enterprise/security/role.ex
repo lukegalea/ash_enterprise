@@ -41,8 +41,8 @@ defmodule AshEnterprise.Security.Role do
     domain: AshEnterprise.Security,
     ownership: :business_owned,
     cdm_entity: "Role",
-    # Restoring a deleted role is a person's decision, as restoring a team is (ADR 0059): it
-    # can bring back what everyone assigned the role holds through it.
+    # Restoring a deleted role is a person's decision, as restoring a team is (ADR 0059): a
+    # restored role grants its privileges to everyone assigned to it.
     human_only: [:restore],
     changes_authority: [:create, :update, :destroy, :restore],
     extra_extensions: [AshAgent.Effects]
@@ -159,7 +159,7 @@ defmodule AshEnterprise.Security.Role do
       validate AshEnterprise.Platform.Validations.WithinRestoreWindow
       validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :restored_role}
       change set_attribute(:archived_at, nil)
-      # `metadata.privileged` and `role_name`: what its holders hold again.
+      # `metadata.privileged` and `role_name`: what a restored role grants its holders.
       change {AshEnterprise.Security.Changes.StampTeamGrant, as: :restored_role}
     end
 

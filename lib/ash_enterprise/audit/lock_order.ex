@@ -17,7 +17,9 @@ defmodule AshEnterprise.Audit.LockOrder do
       lock before the row: `AshEnterprise.Audit.Changes.AuditLockBeforeCreate`, which the
       platform's base resource puts on every audited resource;
     * **an account write**, whose own event is in no tenant, takes the organization's lock
-      before that event's: `AshEnterprise.Accounts.Changes.TenantLockFirst`.
+      before that event's: `AshEnterprise.Accounts.Changes.TenantLockFirst`. So does an
+      action in a tenant that writes an account or an API key before its own row
+      (`Offboarding.revoke`), with `AuditLockFirst`.
 
   `AshEnterprise.Audit.LockOrderTest` finds a row lock taken any other way.
 

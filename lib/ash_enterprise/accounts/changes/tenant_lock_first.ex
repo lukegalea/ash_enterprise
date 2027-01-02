@@ -12,6 +12,10 @@ defmodule AshEnterprise.Accounts.Changes.TenantLockFirst do
   of them, so the organization's always comes first (`AshEnterprise.Audit.LockOrder`), and two
   organizations' come in the order of their ids.
 
+  The organizations are read from the record as it was loaded, and need not be read again under
+  the lock: `User` checks `version_number`, so a write on a record that has changed since is
+  refused as stale.
+
   Declare it before any change that takes one of these locks.
   """
 

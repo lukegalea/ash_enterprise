@@ -454,7 +454,7 @@ decision is an explicit, recorded exception instead.
   leave it with none is refused, and so is one that leaves only assignments with an end date where there was one without
   (`Security.Changes.KeepsSomeoneWhoAssignsRoles` lists the acts). Privileged system actors (seeds, migrations, a
   tenant's erasure) are exempt from both rules. A person who may write roles can restore a role deleted in the last 30
-  days with `Security.Role.restore`, with its privileges and the assignments nobody removed meanwhile; only the platform
+  days with `Security.Role.restore`. A restored role grants its privileges to everyone assigned to it. Only the platform
   operator restores one with operator-only privileges. Restoring a privileged role opens a security review, as restoring
   a team that holds one does.
 - **Still an act, asked again.** The requester approves by deciding the task, as any approver does; nothing is

@@ -2,7 +2,8 @@ defmodule AshEnterprise.Audit.Changes.AuditLockFirst do
   @moduledoc """
   Takes the tenant's audit lock before anything else the action's transaction does
   (`AshEnterprise.Audit.LockOrder`): for an action in which a package locks rows before the
-  audited write. Declared before the change that locks them.
+  audited write, or one that records an event in no tenant before its own. Declared before the
+  change that does either.
   """
 
   use Ash.Resource.Change

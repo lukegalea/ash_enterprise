@@ -73,8 +73,8 @@ and a role nobody holds raises the alarm when it is assigned or a person joins a
 holds it. Its review is offered to none of the role's holders (`role_holders`).
 
 `privileged_role_restored` fires when a deleted privileged role is restored, whether or not
-someone still holds it: everyone still assigned it has it again. Its review is offered to
-none of them (`role_holders`). Only the platform operator restores a role with operator-only
+anyone is assigned to it. A restored role grants its privileges to everyone assigned to it,
+so its review is offered to none of them (`role_holders`). Only the platform operator restores a role with operator-only
 privileges.
 
 ## Who does not review it
@@ -93,5 +93,5 @@ to someone who may have made the change.
 It does not alarm on revoking a role, narrowing a grant or changing an approval posture:
 those are audited and only logged. The review records that someone answered, not that the
 answer was right. Its candidates are still found by name: the holders of a role named
-"Administrator" (the tenant's keeps its name, `AdministratorKeepsItsName`). A second role of
+"Administrator" (the tenant's keeps its name, `RoleKeepsItsName`). A second role of
 that name, in another business unit, makes its holders candidates too.
