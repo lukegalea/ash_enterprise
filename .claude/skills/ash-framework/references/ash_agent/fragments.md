@@ -86,9 +86,12 @@ MyClinic.Execution.invoke(
    declaration's `approval_expires_in`. `apply_decision` makes an approved row ready only while the digest recomputed
   from the row, the target as declared now and the preconditions' records as they stand now still matches, and
   the approval has not expired; otherwise the row is `stale` with `error_code` `"subject_changed"`, `"target_changed"`,
-  `"manifest_changed"`, `"approval_expired"`, `"approval_changed"` or `"approved_by_requester"` (a self-approval
+  `"manifest_changed"`, `"approval_expired"`, `"approval_changed"`, `"approval_basis_retired"` (an old approval
+  whose rule is gone) or `"approved_by_requester"` (a self-approval
   the posture in force no longer allows; see `documentation/topics/approval-postures.md`). An approved row also
-  records what its approval rested on as `approval_basis`. A host that keeps releases implements
+  records what its approval rested on as `approval_basis` (`AshAgent.Approval.Basis`). Old rows may load
+  `:sole_administrator` or `:unknown` there: show them by `Basis.label/1`, never write them, and decide nothing on
+  them (`Basis.past?/1`). A host that keeps releases implements
    `AshAgent.ReleaseManifest` and names it as `release_manifest` in the `invocation` section: `request` then records
    the active release as `release_manifest_id` and the approval binds its digest as `manifest_digest`, so an approval
    does not survive a change of release. The same module may implement `agent_version/2`, the version of an agent the
@@ -128,6 +131,12 @@ Which path a claimed row takes depends on the target's effects declaration:
     While an outside call is out, its worker renews the lease (`renew_lease`, every third of it), so a call slower
     than the lease is left to finish and only a worker that is gone is reconciled. A call that never returns keeps
     its row `executing`: give every outside target a timeout of its own.
+    A target that reaches a provider only when it is told the call is live (an `ash_operations` operation reads
+    `context.execution_context`, and refuses a call without it) is refused through an invocation until the resource's
+    `invocation` section sets `pass_execution_context? true`. The target and its `reconcile_with` lookup are then told
+    the row's own mode: `:live`, or `:eval` or `:shadow` for a run that is not live, whose outside calls never run
+    anyway. No caller, argument or model can set it. Turning it on lets every live invocation of that resource reach
+    such providers, so it is the host's decision and is off by default. An in-loop read stays inside and is told nothing.
 12. An idempotent outside target sends `context.ash_agent.invocation_key` as the outside service's idempotency key.
     Declare `idempotent?: true` only when it does: the declaration is what lets an expired lease call it again.
 13. Give an outside target that is not idempotent a `reconcile_with` lookup when the outside service can be asked by
@@ -369,24 +378,46 @@ end
     A hold whose worker died is released by the run's next lease. Usage is known only after a call, so one call can
     use more than it held: that is recorded as spent, and the run waits on its budget at its next claim. Give the job
     runner alone `reserve` and `settle`; `extend` is for whoever may lift a run's budget (an operator, say).
+    Input a provider read from its cache, when the call's usage says the input count includes it, is not added to
+    `budget_spent`: `prompt_tokens_used` keeps the provider's total and `cached_prompt_tokens_used` records the cached
+    part. Hosts generate a migration for that column.
 12. A run started with `mode: :eval` (a suite case) or `:shadow` (a candidate beside live work) causes no effects.
     Name your run resource on the invocation resource (`run` in its `invocation` section) so each tool call takes the
     run's mode, read from the run row, never from the caller. Such a call never awaits an approval and is never
     claimed unless its target is a read that stays inside (`read_only?`, not `open_world?`); any other target is
     answered by `simulate` from the run's `fixtures` (`%{"Resource.Module.action" => result}`): `succeeded` with
-    `simulated: true`, or `failed` with `"no_fixture"`. `prohibited_effect`-style checks are then queries over the
+    `simulated: true`, or `failed` with `"no_fixture"` (a target that declares `needs` is checked for providers first:
+    effects.md). `prohibited_effect`-style checks are then queries over the
     run's invocations. `run_principal/3` is told the mode (`:mode` in its context), so you can run such a run as an
     evaluation principal whose grants exist only where evaluations run. Give the job runner alone `simulate`.
 
 13. A run records `tainted?` once a call that reaches outside (`open_world?`, or an effects snapshot that says
     nothing) has succeeded and answered it: the answer is content the host did not write. In-loop reads and writes
-    that stay inside never taint it. It is set once and never cleared, and nothing here enforces it: a host reports it
-    (an evaluation's injection lane) or admits on it. Hosts generate a migration for the column.
+    that stay inside never taint it. It is set once and never cleared. On its own it refuses nothing: an effect declared
+    `asks_when_tainted?` asks a person once it is set (effects.md), and a host may also report it (an evaluation's
+    injection lane) or admit on it. Hosts generate a migration for the column.
 14. `pause` holds a run that has not finished (`paused_at`) and `resume` lets it go on. Both are for a person acting as
     themselves. A paused run claims no step, whatever finds it (a job, the sweep, a wake-up, `recover`, `extend`). A
     step already claimed is finished and recorded, the run's tool calls are not held, and its deadline keeps running.
-    Pausing twice, resuming a run that is not paused, and either on a finished run are refused and change nothing.
-    Who may is your policy. Hosts generate a migration for the column.
+    Pausing twice, resuming a run that is neither paused nor parked, and either on a finished run are refused and
+    change nothing. Who may is your policy. Hosts generate a migration for the column.
+15. Your runtime's `prepare_messages/2` may park a run for a person (`{:park, :needs_person, reason}`): before any model
+    call, the run goes `waiting` on `:needs_person` with `blocked_reason`, `parked_at` and `park_count`, its lease released.
+    Nothing claims it until a person calls `resume`, which queues it again and moves its `deadline_at` on by the time
+    it spent parked. `resume` takes an optional `note`, appended as the next user turn as `decide :repair` appends a
+    reviewer's; a note is refused on a `running` run, on one waiting on its tool calls, and on one waiting on `:review`
+    (send a reviewer's note through `decide :repair`). A resume read before a later park is refused as stale. The `run`
+    section's `max_parks` (default 3) caps parks: past it the run fails as `:permanent`, `"park_limit"`, and keeps
+    that park's reason in `blocked_reason` (`blocked_on` is nil), so read `blocked_on`, not `blocked_reason`, to tell
+    a parked run. A sweep of your
+    own that fails waiting runs past their deadline must leave alone `AshAgent.Run.person_held/0` (`:review`,
+    `:needs_person`); one that ends a parked run clears `blocked_reason`, `park_kind`, `park_evidence` and
+    `parked_at` with `blocked_on`, as `request_cancel` does. `reason` may be an `AshAgent.Run.Park` instead of a string
+    (host-behaviours.md): the run then says what kind of help it needs in `park_kind` and on what in `park_evidence`.
+    Show them as untrusted text; they grant nothing. Hosts generate a migration for the columns.
+    To tell someone, attach to the `[:ash_agent, :run, :park]` telemetry event (metadata `run_id`, `blocked_on`, `kind`,
+    `reason`, `parks` counted before this one, `max_parks`). It is emitted after the run is written, also when the park
+    failed the run instead (`"park_limit"`, `"park_in_child"`), so read the run's status.
 
 ### What you add on the resources
 
@@ -460,14 +491,17 @@ end
 
 1. A child can do less than its parent, never more: its tools must be in both agents' toolsets, it runs as the same
    principal (or an automation for the same person), about the same subject, inside the mission's
-   `write_scope["actions"]`. Asking for more is refused as `delegation_refused`, with the reason in the call's
+   `write_scope["actions"]`, and runs an agent the root run's mission admits (`admitted_agents`, at its pinned version
+   when it pins one). Asking for more is refused as `delegation_refused`, with the reason in the call's
    `rejection_details`.
 2. One level. A child delegates again only when its published version holds nothing but `delegate` and in-loop reads,
    and then only to a child that reads.
-3. A grant is at most 40% of what is free of each meter, and the parent keeps at least 40% of what is unspent. A run
+3. A grant is at most 40% of what is free of each meter, and the parent keeps at least 40% of what is unspent. An
+   amount left out is the most that can be given, so an agent's instructions should say to leave them out. A run
    with no limit on a meter cannot delegate. `extend` refuses a child.
 4. `budget_spent` of a run includes its children; `prompt_tokens_used`, `output_tokens_used` and `tool_call_count` are
-   its own. Do not sum `budget_spent` over a tree.
+   its own. Neither `budget_spent` nor the `prompt_tokens` meter counts what a provider read from its cache
+   (`cached_prompt_tokens_used`, part of `prompt_tokens_used`). Do not sum `budget_spent` over a tree.
 5. The answer of a child is a report (`AshAgent.Delegation.Report`), whatever its version's `output_type`. Only the
    envelope status `succeeded` is a success.
 6. An approval of the `delegate` call approves starting the child and nothing it does.
@@ -492,8 +526,8 @@ end
 ## `AshAgent.Mission`
 
 A mission is the goal-bound unit of agent work: a goal held as acceptance criteria (with their lock), an envelope of
-four meters (prompt tokens, output tokens, tool calls, a deadline), a write scope, an agent version and a subject. A
-person approves it. Include it on your own base and name it in your run resource:
+four meters (prompt tokens, output tokens, tool calls, a deadline), a write scope, an agent version, the agents its
+runs may delegate to and a subject. A person approves it. Include it on your own base and name it in your run resource:
 
 ```elixir
 defmodule MyClinic.Execution.Mission do
@@ -528,12 +562,13 @@ end
 2. `approve` is a person's act: `c:AshAgent.ExecutionIdentity.principal_for/2` must name the actor a `:person`, and an
    approval asked for from inside an agent's work (an in-loop tool call, an executing invocation) is refused
    (`AshAgent.Mission.NotAPerson`). It binds the digest the person was shown (`AshAgent.Mission.Approval.digest/1`,
-   over the goal, the criteria lock, the envelope, the write scope and the agent version): a mission revised since is
-   refused. Write a policy for who may
+   over the goal, the criteria lock, the envelope, the write scope, the agent version and, when it sets them, the
+   admitted agents and the done-condition): a mission revised since is
+   refused. Show the person the done-condition the mission names, because it decides when the work is done. Write a policy for who may
    approve which mission.
 3. `revise` changes the goal, the lock or the envelope; a change to what the approval bound returns the mission to
-   draft. The write scope and the agent version have no action that changes them: a new scope or version is a new
-   mission. `retire` ends it. Either stops the mission's runs, its children included, at their next call
+   draft. The write scope, the admitted agents, the done-condition and the agent version have no action that changes
+   them: another one is a new mission. `retire` ends it. Either stops the mission's runs, its children included, at their next call
    (`AshAgent.Mission.Authority`): a call not yet claimed becomes `stale` and a run fails as `:denied`, both with
    `"mission_not_approved"`, after the results that were already out are recorded. A call that is executing finishes.
    A mission approved again on other terms is for another run: the runs of the earlier approval stay stopped. That
@@ -552,9 +587,34 @@ end
    as `:rejected`, `"criteria_not_met"`; anything else (`insufficient`, `review`, an unknown value, a check that
    raised) makes it wait on `:review` with its answer held. The verdict is recorded on the run (`verdict`) in the same
    write that moves it. Unknown never passes.
+   A mission may name a done-condition of its own in `done_condition`, which decides its runs instead of the run
+   resource's. A host lists the done-conditions a mission may name, `done_conditions [MyClinic.Missions.Audit]` in the
+   `mission` section; any other name is refused at `define` and at `approve`, and with no list a mission names none.
+   The name is kept as text. One that is no longer listed, or whose module no longer implements the behaviour, makes
+   the verdict `insufficient`, so remove a module from the list only when no mission under way names it. The run's
+   verdict records what decided in `done_condition` (`AshAgent.Mission.Verdict`). Hosts generate a migration for the
+   column.
 6. A run waiting on `:review` is decided by a person with `decide`: `:accept` completes it with the answer it holds,
    `:repair` queues it with the note as a repair turn, `:reject` fails it as `:rejected`, `"verdict_rejected"`. Write
    a policy for who may decide.
+   A run that has already completed or failed is final: a person who finds a flaw its checks missed continues it with
+   `continue` (the run's id and a note, both required), which starts a new run and returns it. The new run names the
+   ended one in `continued_from_id`, pins its version, works under its mission (which must still be approved for that
+   version) about its subject, with its mode and variables, and starts from its conversation with the note as the next
+   user turn (a call it never read is answered with its invocation's result when that has finished). Its counters are
+   its own (`repair_count` and `park_count` start at 0) and its answer is judged by the same done-condition. The ended run is not
+   written. A run is continued once: continue the latest continuation to carry on again. A run still under way, a
+   cancelled run and a child run are refused. This holds for a run without a mission too. Write a policy for who may
+   continue which run; the run continued is read as the actor. Hosts generate a migration for the column and its
+   unique index (`continued_once`).
+   A run that completed on its verdict alone was read by nobody. When your application must not go on without a
+   person (merging what the run changed, say), have them call `accept` with the digest of what they read, and check
+   that `accepted_digest` is the digest of what you are about to use: a missing one, or another, is not an acceptance.
+   Never read `verdict` for it, not even `verdict["decision"]`, which names no digest. `accept` takes a `completed` run
+   only (`decide` a run under review first), from a person acting as themselves, once: a second is refused, the same
+   digest included, so a caller that may ask twice reads `accepted_digest` first. It records `accepted_digest`,
+   `accepted_by` and `accepted_at` and moves nothing. This holds for a run without a mission too. Write a policy for
+   who may accept. Hosts generate a migration for the columns.
 7. A spent meter of the envelope makes the run wait on `:limit` (`"envelope_<meter>"`) at its next claim, until
    `extend_envelope` raises it, which queues it again. The raise is for that run alone; what it uses of it counts as
    spent. The deadline is a deadline, as for any run.
@@ -565,9 +625,22 @@ end
 9. A term nothing enforces cannot be approved. `write_scope["paths"]` is yours to enforce, in the tools that touch
    files: name the module that does as `path_enforcer` in the `mission` section, or a mission with paths is refused at
    `define` and at `approve`, as is any key but `"actions"` and `"paths"`.
-10. A run without a mission is held to none of this. Neither are `:eval` and `:shadow` runs to the scope: their calls
+10. `admitted_agents` bounds the agents a run of the mission, and any child of one, may start with `delegate`
+   (`AshAgent.Mission.Admission`): a list of `%{"key" => agent_key}`, each with an optional `"version_id"` that admits
+   that version alone. `define` keeps it with string keys, sorted by key, and refuses a malformed entry or a key named
+   twice. `nil` (the default) admits any published agent, as before the list existed, and leaves the approval digest
+   as it was; `[]` admits none. The list is the root run's mission's, so a child that delegates again is held to it.
+   A refused agent is `delegation_refused`, `"<key> is outside the agents this mission admits"`. It bounds which
+   agents start and nothing else: the write scope, the envelope and the approval already hold every child, whatever
+   agent it runs. An entry without a pin admits a version of its key published after the approval, with whatever
+   instructions that version has: pin `"version_id"` when an approval must cover one version's instructions only.
+   Before you offer a person or a model an agent to delegate to, ask
+   `AshAgent.Mission.admits?(mission, agent_key, published_version_id)`, with the run's mission, never the `nil` of a
+   mission read that failed (that `nil` means "no mission" and admits any agent); a list `define` would refuse admits
+   none. The mission's own agent is admitted only if the list names it.
+11. A run without a mission is held to none of this. Neither are `:eval` and `:shadow` runs to the scope: their calls
    never reach a target.
-11. A person can review a criterion once a run has been judged, on a resource with the
+12. A person can review a criterion once a run has been judged, on a resource with the
    `AshAgent.Mission.CriterionReview` fragment, under the rules of `AshAgent.Mission.Review`: accept a `met` criterion
    or one waiting for a person (`review`, which then counts as met); waive one that is not known (`unknown` or
    `stale`) with a written reason, which counts as waived and never as met; never accept or waive `not_met`. Never the
@@ -582,7 +655,7 @@ end
 | You add | Why |
 |---|---|
 | Tenancy and ownership | A mission is its tenant's; its runs read it as their starter |
-| Policies | Who may define, approve (people only, and which people), revise, retire (`count_run` is the package's own write and needs no one's access); who may `decide` a run under review and `extend_envelope` |
+| Policies | Who may define, approve (people only, and which people), revise, retire (`count_run` is the package's own write and needs no one's access); who may `decide` a run under review, `accept` one that completed, `continue` a run that ended and `extend_envelope` |
 | A done-condition | Evidence the rows do not hold (code checks, the files changed), the journeys a change touches, a judge, and the self-check prompt |
 
 ## `AshAgent.Workspace`, `AshAgent.ToolCall`, `AshAgent.Checkpoint` and `AshAgent.Objection`
@@ -600,6 +673,11 @@ use Ash.Resource, domain: MyClinic.Execution, data_layer: AshPostgres.DataLayer,
 2. `ToolCall` is the journal of a run's tool calls, one row per call, numbered by `seq`, append-only. `args` and
    `result` are sensitive; seal them if you encrypt at rest. It sits beside `AshAgent.Step`, which holds the
    conversation.
+   `symbols` is what an applied edit touched, as `ash:v0:<Module>#<path>` selectors, written by your tool layer with
+   the digests. Leave it out when you did not resolve them, or cannot name what was touched: `nil` is "not recorded",
+   `[]` is "resolved, none touched", and a reader must show the two apart. It is the writer's claim, not proof, and its
+   form is not checked. Past 500 entries, or 512 characters in one, the whole row is refused: write `nil`, never a cut
+   list.
 3. `Checkpoint` is a numbered, append-only row with a `kind` (`:progress`, `:restart`, `:resume`, `:completion`) and
    seven free-form fields that say where a run stood. A restart is a `:restart` checkpoint, so count those.
 4. `Objection` is what a gate raised: `:nudge` (go on) or `:block`. `heed` and `override` resolve it, once; an override

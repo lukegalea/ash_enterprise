@@ -98,7 +98,8 @@ is remembered by a key, so the same proposal is not put to anyone again unless a
    host that wants four eyes on adopting a kind declares `:four_eyes` on its approve action; it never writes a second
    check. An agent reaches `approve` or `apply` only through an invocation a person approves, as `Planning.Candidate`
    already requires. The approval basis is the invocation's (`confirm`, `four_eyes`, `small_team`,
-   `implementation`); the proposal links the invocation and does not copy it.
+   `implementation`, and for an old row a retired one, which still loads: ADR 0055's 2027-01-02 amendment); the
+   proposal links the invocation and does not copy it.
 
 4. **Each transition has one kind of writer, declared.**
 

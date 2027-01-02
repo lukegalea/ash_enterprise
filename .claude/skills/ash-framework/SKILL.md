@@ -65,6 +65,7 @@ metadata:
 - [effects](references/ash_agent/effects.md)
 - [fragments](references/ash_agent/fragments.md)
 - [host-behaviours](references/ash_agent/host-behaviours.md)
+- [programs](references/ash_agent/programs.md)
 - [triggers](references/ash_agent/triggers.md)
 
 ### ash_agent_tools

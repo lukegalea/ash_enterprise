@@ -7,9 +7,12 @@ defmodule AshEnterprise.Execution.Step do
   ## What this resource adds
 
     * **Written only by the run.** `append` is machinery-only, and only
-      `AshEnterprise.Execution.Run`'s `record_step` calls it, inside its fenced
-      transaction: a step commits with the run transition that records it, or not at
-      all. There is no update and no destroy.
+      `AshEnterprise.Execution.Run`'s own actions call it, inside their transaction: a step
+      commits with the run transition that records it, or not at all. `record_step` writes
+      what the run did. A person's note (`resume`, `decide :repair`) and a continued run's
+      conversation (`continue`) are written as that person, which
+      `AshEnterprise.Security.Checks.PersonTurn` admits and no role does. There is no update
+      and no destroy.
     * **Ownership from the run.** `owner_id` is the run's
       (`AshEnterprise.Execution.Changes.FromRun`), so the person who started a run reads
       its steps through the same grants that let them read the run, with no join.
@@ -41,6 +44,14 @@ defmodule AshEnterprise.Execution.Step do
     references do
       reference :run, on_delete: :restrict
       reference :erasure_scope, on_delete: :restrict
+    end
+  end
+
+  policies do
+    # A way in for the one writer that is not the job runner: `machinery_only` keeps every
+    # role out of `append`, and this is the only policy that answers a person there.
+    policy action(:append) do
+      authorize_if AshEnterprise.Security.Checks.PersonTurn
     end
   end
 

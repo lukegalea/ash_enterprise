@@ -11,7 +11,8 @@
   [Amendment](#amendment-2026-11-04--the-assistants-changes-are-requests). 2026-11-12 — approval postures replace
   the sole-administrator rule; see [Amendment](#amendment-2026-11-12--approval-postures). 2026-12-14 — a question
   about an unknown outcome has a deadline and can be taken back; see
-  [Amendment](#amendment-2026-12-14--an-unknown-outcome-is-not-forgotten)
+  [Amendment](#amendment-2026-12-14--an-unknown-outcome-is-not-forgotten). 2027-01-02 — a retired approval basis still
+  loads; see [Amendment](#amendment-2027-01-02--a-retired-approval-basis-still-loads)
 - **Related:** [ADR 0015](0015-approvals-stay-in-ash.md) (approvals stay in Ash),
   [ADR 0043](0043-automation-authority-is-a-grant.md) (automation authority is a grant),
   [ADR 0052](0052-self-service-actions.md) (self-service actions),
@@ -458,7 +459,8 @@ decision is an explicit, recorded exception instead.
   second administrator has left keeps four eyes, as it had before the rule; it needs a second administrator to
   approve.
 - **Recorded.** `Invocation.approval_basis` is written when an approval is applied: `:confirm`, `:four_eyes` or
-  `:sole_administrator`, so a reader of the row or its audit trail can tell a self-approval from four eyes.
+  `:sole_administrator`, so a reader of the row or its audit trail can tell a self-approval from four eyes. (The last
+  is retired since 2026-11-12, and read as the [2027-01-02 amendment](#amendment-2027-01-02--a-retired-approval-basis-still-loads) says.)
 - **Enabling an agent.** `AgentVersion.enable_from_code` (and `mix ash_enterprise.assistant.enable --org <org> --as
   <email>` for the assistant) registers the code agent's platform baseline, forks it into the tenant and requests the
   publish as the named person; a rerun returns the waiting request or reports the version already published. It never
@@ -644,3 +646,14 @@ A lost acknowledgement the target cannot look up waits for a person. Three thing
 
 Settling already required a reason in the person's own words, and still does. No reference to evidence is required:
 what a person checked is often a telephone call.
+
+## Amendment, 2027-01-02 — a retired approval basis still loads
+
+The posture amendment removed the `:sole_administrator` basis, and rows approved under it kept the word. `approval_basis`
+was an atom of a fixed list, so one such row failed every read it was in.
+
+- **It is a type now.** `AshAgent.Approval.Basis` writes `confirm`, `four_eyes`, `small_team` and `implementation`, loads
+  the retired word as `:sole_administrator` with a label that says it is retired, and any other word as `:unknown`.
+  Neither can be written again. The column is the same text, so there is no migration and no row is changed.
+- **Nothing runs on a retired basis.** An approved row that still waits to run is `stale` at its claim, with
+  `"approval_basis_retired"`. A person asks again, under the rule in force.
