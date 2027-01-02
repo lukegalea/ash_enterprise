@@ -1,0 +1,3 @@
+prepare: mix deps.get
+ready: mix compile --warnings-as-errors
+timeout: 900
