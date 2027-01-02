@@ -633,3 +633,9 @@ msgstr "Le slot a refusé."
 #, elixir-autogen, elixir-format
 msgid "This slot has changed since you looked at it. Look at it again before you decide."
 msgstr "Ce slot a changé depuis que vous l’avez consulté. Consultez-le de nouveau avant de décider."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:112
+#, elixir-autogen, elixir-format
+msgid "only the platform operator restores a role with operator-only privileges"
+msgstr "seul l’opérateur de la plateforme restaure un rôle doté de privilèges réservés à l’opérateur"

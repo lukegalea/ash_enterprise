@@ -2,7 +2,7 @@
 
 Opens a review, for an administrator other than the people involved, when a high-risk
 security event is recorded: a privileged role reaching someone (assigned, brought back into
-force after it ended, or reaching them through a team), a break-glass session
+force after it ended, reaching them through a team, or restored after it was deleted), a break-glass session
 approved, an API key issued, a known person's sign-in refused a third time in a row, or an
 inbound alert labelled `security`. `pack.json` lists the recipes; `review_security_alert.bpmn`
 is the review. Installed as drafts: nothing runs until a person publishes the process and
@@ -48,6 +48,7 @@ through `AshEnterprise.Security.PrivilegedRoles`):
 | `privileged_team_role_revived` | `TeamRole.set_valid_until` | as for a person's grant |
 | `privileged_team_joined` | `TeamMembership` create | `privileged`, `role_names`, `privileged_role_names` |
 | `privileged_team_restored` | `Team.restore` | as for joining |
+| `privileged_role_restored` | `Role.restore` | `privileged`, `role_name` |
 | `held_role_made_privileged` | `RolePrivilege` create | `privileged`, and `role_name` when it is |
 
 The guards read `metadata.privileged`. An event stamped before version 3 carries only the
@@ -70,6 +71,11 @@ is granted its first privileged privilege. A role that already was privileged (t
 Administrator gaining a new resource's privileges at deploy, a repeated grant) adds nothing,
 and a role nobody holds raises the alarm when it is assigned or a person joins a team that
 holds it. Its review is offered to none of the role's holders (`role_holders`).
+
+`privileged_role_restored` fires when a deleted privileged role is restored, whether or not
+someone still holds it: everyone still assigned it has it again. Its review is offered to
+none of them (`role_holders`). Only the platform operator restores a role with operator-only
+privileges.
 
 ## Who does not review it
 

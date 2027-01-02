@@ -120,6 +120,22 @@ defmodule AshEnterprise.Security.RoleDeletionGuardTest do
     end
   end
 
+  describe "the name of a role the platform finds by its name" do
+    test "stays: Administrator and Platform Operator" do
+      admin = tenant!(operator?: true)
+      opts = [actor: admin.actor, tenant: admin.tenant]
+
+      for name <- ["Administrator", "Platform Operator"] do
+        role = role!(name, admin.tenant)
+        refused(Ash.update(role, %{name: "Former"}, opts), "keep their names")
+        assert {:ok, _role} = Ash.update(role, %{description: "SYNTHETIC"}, opts)
+      end
+
+      assert {:ok, _role} =
+               Ash.update(role!("Builder", admin.tenant), %{name: "Maker"}, opts)
+    end
+  end
+
   describe "the last person who can assign roles" do
     test "keeps the assignment", ctx do
       refused(Ash.destroy(ctx.held, ctx.opts))
@@ -144,6 +160,27 @@ defmodule AshEnterprise.Security.RoleDeletionGuardTest do
     test "is given no end, now or later", ctx do
       refused(set_end(ctx.held, in_days(-1), ctx.opts))
       refused(set_end(ctx.held, in_days(30), ctx.opts))
+    end
+
+    test "is given none by the same assignment made again either", ctx do
+      again = Map.take(ctx.held, [:user_id, :role_id, :scoping_business_unit_id])
+
+      for days <- [-1, 1] do
+        refused(UserRole.assign(Map.put(again, :valid_until, in_days(days)), ctx.opts))
+      end
+
+      assert RoleAssigners.standing(ctx.admin.tenant) == :open_ended
+      assert one!(UserRole, [id: ctx.held.id], ctx.admin.tenant).valid_until == nil
+
+      # Made again as it is, or for somebody else, it is not refused.
+      assert {:ok, _held} = UserRole.assign(again, ctx.opts)
+      other = member!(ctx.admin, "Nothing", [])
+
+      assert {:ok, _held} =
+               UserRole.assign(
+                 %{again | user_id: other.user.id} |> Map.put(:valid_until, in_days(1)),
+                 ctx.opts
+               )
     end
 
     test "keeps the privilege on the role", ctx do

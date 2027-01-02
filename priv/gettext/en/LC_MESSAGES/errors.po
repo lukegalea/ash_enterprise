@@ -607,3 +607,8 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "This slot has changed since you looked at it. Look at it again before you decide."
 msgstr ""
+
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:112
+#, elixir-autogen, elixir-format
+msgid "only the platform operator restores a role with operator-only privileges"
+msgstr ""

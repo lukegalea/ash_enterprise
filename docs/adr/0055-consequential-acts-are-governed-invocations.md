@@ -440,10 +440,22 @@ decision is an explicit, recorded exception instead.
   requester is not excluded while the organization has opted in and the requester is the only person who holds the
   Administrator role or has ever held it, directly or through a team (`Execution.Approval.sole_administrator?/3`).
   The role is found by its name, so the Administrator role cannot be renamed
-  (`Security.Validations.AdministratorKeepsItsName`): renaming the role both administrators hold and taking a new one
+  (`Security.Validations.RoleKeepsItsName`): renaming the role both administrators hold and taking a new one
   would otherwise set the second aside without revoking anything. Turning the opt-in on in an organization with several administrators changes nothing. That covers publishing an
   agent and a governed role assignment (`UserRole.assign_governed`), the two targets that name the role today. The credentialing committee, and every other
   approver role, keeps four eyes unconditionally.
+- **Roles that stay, and a role restored** (amended 2027-01-02). Built-in roles cannot be deleted
+  (`Security.Validations.BuiltInRoleStays`): Administrator, Platform Operator, every starter role and any role marked
+  `is_system_generated`. Administrator and Platform Operator cannot be renamed either, because the platform finds them by
+  name (`Security.Validations.RoleKeepsItsName`), nor can a role marked `is_system_generated`. A starter role may be
+  renamed: it is then a role of the organization's own, which it may delete, and the next `seed_tenant` or `grant_role`
+  makes the starter role again. An organization also keeps at least one person who can assign roles: an act that would
+  leave it with none is refused, and so is one that leaves only assignments with an end date where there was one without
+  (`Security.Changes.KeepsSomeoneWhoAssignsRoles` lists the acts). Privileged system actors (seeds, migrations, a
+  tenant's erasure) are exempt from both rules. A person who may write roles can restore a role deleted in the last 30
+  days with `Security.Role.restore`, with its privileges and the assignments nobody removed meanwhile; only the platform
+  operator restores one with operator-only privileges. Restoring a privileged role opens a security review, as restoring
+  a team that holds one does.
 - **Still an act, asked again.** The requester approves by deciding the task, as any approver does; nothing is
   approved for them. The rule is evaluated when the task opens (`RequestApproval`, which now passes the tenant and the
   requester to `Approval.task_options/4`), when the decision is applied (`ReadApproval`) and at every claim

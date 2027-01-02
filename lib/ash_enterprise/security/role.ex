@@ -157,7 +157,10 @@ defmodule AshEnterprise.Security.Role do
       require_atomic? false
 
       validate AshEnterprise.Platform.Validations.WithinRestoreWindow
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :restored_role}
       change set_attribute(:archived_at, nil)
+      # `metadata.privileged` and `role_name`: what its holders hold again.
+      change {AshEnterprise.Security.Changes.StampTeamGrant, as: :restored_role}
     end
 
     update :update do
@@ -166,7 +169,7 @@ defmodule AshEnterprise.Security.Role do
       validate attribute_equals(:is_system_generated, false),
         message: "system-generated roles cannot be edited"
 
-      validate AshEnterprise.Security.Validations.AdministratorKeepsItsName
+      validate AshEnterprise.Security.Validations.RoleKeepsItsName
     end
   end
 

@@ -9,8 +9,8 @@ defmodule AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles do
   worse. It is on:
 
     * a role's delete, and a role privilege's;
-    * a role assignment's delete and its end, for a person and for a team, and a team's
-      repeated assignment, which can bring an end with it;
+    * a role assignment's delete and its end, for a person and for a team, and the same
+      assignment made again, which can bring an end with it;
     * a team's delete and a membership's;
     * a person's deactivation and their move to another business unit;
     * a business unit's delete, since a person in a deleted one is in no tenant.
@@ -28,7 +28,8 @@ defmodule AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles do
 
   The tenant's audit lock (`AshEnterprise.Audit.LockOrder`), which every audited write takes
   anyway, is taken before the first question. Of two administrators who remove each other, the
-  second asks once the first has committed, and is refused.
+  second asks once the first has committed, and is refused. An account write names no tenant,
+  so `AshEnterprise.Accounts.Changes.TenantLockFirst` has taken the lock already.
 
   ## Who is not asked
 
