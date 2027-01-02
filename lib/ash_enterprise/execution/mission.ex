@@ -31,6 +31,10 @@ defmodule AshEnterprise.Execution.Mission do
       any other is judged. `AshEnterprise.Execution.Missions.criteria_lock/1` computes the
       lock a mission binds.
 
+    * **One done-condition.** This host lists no others (`done_conditions` in the `mission`
+      section), so a mission that names one is refused, and every run is decided by the run
+      resource's.
+
   A Quality suite run defines and approves one mission per case, as the person who starts
   it (`AshEnterprise.Quality.Changes.StartCases`).
   """
@@ -80,6 +84,11 @@ defmodule AshEnterprise.Execution.Mission do
     keep(:write_scope,
       because:
         "the action targets and path globs a mission may change: configuration, no person's data"
+    )
+
+    keep(:admitted_agents,
+      because:
+        "the keys and version ids of the agents a mission's runs may delegate to: configuration, no person's data"
     )
   end
 end

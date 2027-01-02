@@ -70,7 +70,17 @@ defmodule AshEnterprise.Execution.Run do
     * **Holding a run.** `pause` and `resume` are a person's acts (`human_only`, ADR 0059),
       by a grant to write runs: having started the run is not enough. The package refuses an
       automation principal and a call from inside an agent's work. A paused run claims no
-      step; what it already asked for goes on, and so does its deadline (ADR 0056).
+      step; what it already asked for goes on, and so does its deadline (ADR 0056). `resume`
+      takes a `note`, which is the run's next user turn, and lets a run go on that its runtime
+      parked for a person (`blocked_on: :needs_person`). This host's runtime parks none.
+    * **Accepting a run, and carrying on from one.** `accept` records that a person read what a
+      completed run did, by the digest of what they read; `continue` starts a new run from one
+      that completed or failed, with their note. Both are `human_only` and need the right that
+      resuming the run needs: `accept` is an update, so it takes the same grant, and `continue`
+      is a create, which also takes a role's right to write the run continued and the right to
+      read its steps (`AshEnterprise.Security.Checks.ContinuesWritableRun`) and, as any start,
+      the agent's start grant. A continuation belongs to the person who continued, and is sealed under the
+      scope of the run it continues, whose conversation it carries.
     * **Comments.** What people say about its steps is `AshEnterprise.Execution.Comment`,
       which nothing that runs reads.
     * **Giving a part of the task to another agent** (`AshAgent.Delegation`, ADR 0056). An
@@ -97,7 +107,7 @@ defmodule AshEnterprise.Execution.Run do
     lifecycle?: false,
     archival?: false,
     self_service: [:start, :read, :delegate],
-    human_only: [:pause, :resume],
+    human_only: [:pause, :resume, :accept, :continue],
     machinery_only: [
       :claim_step,
       :record_step,
@@ -167,6 +177,16 @@ defmodule AshEnterprise.Execution.Run do
     runtime(AgentRuntime)
     mission(AshEnterprise.Execution.Mission)
     done_condition(AshEnterprise.Execution.Missions.DoneCondition)
+  end
+
+  policies do
+    # `continue` is a create, so the grant union asks it for the right to create a run, which
+    # says nothing about the run it continues. This asks for that one too: to write it, as
+    # resuming it would take, and to read its steps, which are copied. In addition to the
+    # union, and about no other action.
+    policy action(:continue) do
+      authorize_if AshEnterprise.Security.Checks.ContinuesWritableRun
+    end
   end
 
   cloak do
@@ -321,6 +341,12 @@ defmodule AshEnterprise.Execution.Run do
     transform(:variables, :replace, value: "{}")
     # A done-condition's reasons can quote a call's arguments.
     transform(:verdict, :replace, value: "{}")
+    # Why a run was parked, and what that rests on, may be a model's words about a record:
+    # the text goes, whole. `park_evidence` is a `text[]`, and `{}` is its empty array.
+    transform(:blocked_reason, :replace, value: "SYNTHETIC: a reason")
+    transform(:park_evidence, :replace, value: "{}")
+    # A person's principal.
+    transform(:accepted_by, :replace, value: "{}")
 
     keep(:envelope,
       because:

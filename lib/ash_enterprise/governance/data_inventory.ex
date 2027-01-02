@@ -12,8 +12,9 @@ defmodule AshEnterprise.Governance.DataInventory do
   table, ownership, whether the table is tenant-scoped or global, audit,
   archival and lifecycle switches, CDM provenance, API exposure, which
   attributes are `sensitive?` or sealed, and which are secured columns, read
-  only through a grant on the column (`secured_fields`, ADR 0073). It uses the column names ADR 0013
-  chose for a catalogue; it makes no claim of compatibility with any
+  only through a grant on the column (`secured_fields`, ADR 0073), and which a copy of the
+  database replaces (`masked_attributes`: the transforms of the `greenmask` block, ADR 0032).
+  It uses the column names ADR 0013 chose for a catalogue; it makes no claim of compatibility with any
   catalogue's schema, because nothing here checks one.
 
   ## What it is not
@@ -142,6 +143,7 @@ defmodule AshEnterprise.Governance.DataInventory do
         |> Enum.map(
           &%{"attribute" => to_string(&1), "privilege" => secured_privilege(resource, &1)}
         ),
+      "masked_attributes" => masked(resource, extensions),
       "sealed_attributes" =>
         sealed_names
         |> Enum.sort()
@@ -153,6 +155,19 @@ defmodule AshEnterprise.Governance.DataInventory do
         end
         |> Enum.sort_by(& &1["attribute"])
     }
+  end
+
+  # What the resource's `greenmask` block replaces in a copy, whatever its class: free text a
+  # model wrote is often neither `sensitive?` nor personal by its name.
+  defp masked(resource, extensions) do
+    if AshGreenmask.Resource in extensions do
+      resource
+      |> AshGreenmask.Info.transforms()
+      |> Enum.map(&to_string(&1.attribute))
+      |> Enum.sort()
+    else
+      []
+    end
   end
 
   defp classify(resource, attribute, exceptions) do

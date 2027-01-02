@@ -127,6 +127,7 @@ defmodule AshEnterprise.Bpmn.Subscription do
       validate attribute_equals(:status, :draft), message: "only a draft can be published"
 
       validate AshBpmn.Resources.Subscription.TargetPresent
+      validate AshBpmn.Resources.Subscription.KindSwept
       validate AshBpmn.Resources.Subscription.SignalNamePresent
       validate AshBpmn.Resources.Subscription.GuardFeel
       validate AshBpmn.Resources.Subscription.ExpressionsParse

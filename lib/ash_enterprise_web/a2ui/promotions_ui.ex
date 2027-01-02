@@ -67,7 +67,7 @@ defmodule AshEnterpriseWeb.A2ui.PromotionsUI do
     end
 
     component :table, :slots do
-      description "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it."
+      description "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it. The next promotion waits for that purge."
 
       fields [
         :key,
@@ -83,6 +83,19 @@ defmodule AshEnterpriseWeb.A2ui.PromotionsUI do
       row_actions [:promote, :rollback, :purge_now]
       query :slots
       select_context :slot
+    end
+
+    # It ends the way back, so it asks first, as the chat verb does.
+    action :purge_now do
+      confirm :destructive
+
+      confirmation do
+        title "Purge what %{key} served before?"
+
+        body "It is released, and there is no going back to it: after this the slot cannot be rolled back."
+
+        confirm_label "Purge"
+      end
     end
 
     component :table, :candidates do

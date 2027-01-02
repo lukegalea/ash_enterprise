@@ -559,7 +559,10 @@ defmodule AshEnterprise.MixProject do
       # platform base and owns tenancy, policies, approvals and triggers. A git
       # dependency only: the Hex name `ash_agent` belongs to an unrelated
       # project, so there is no path to a Hex release (docs/BLEEDING-EDGE.md).
-      # `ref:` pins the merge of lukegalea/ash_agent#102 (the run-readings gatherer, `AshAgent.Run.Readings`, an evidence fragment and a span store fragment), after #100 (the pure rules of a review packet, `AshAgent.ReviewPacket`, and the four roles as agents, `AshAgent.Roles.Agent`), after #99 (configuration read through
+      # `ref:` pins the merge of lukegalea/ash_agent#150 (an approval basis that was retired still
+      # loads), after #148 (a mission's own done-condition), #120 (`accept`), #115 (cached prompt
+      # tokens are not charged), #111 (`admitted_agents`) and #107 and #108 (parked runs and
+      # `continue`), after #102 (the run-readings gatherer, `AshAgent.Run.Readings`, an evidence fragment and a span store fragment), after #100 (the pure rules of a review packet, `AshAgent.ReviewPacket`, and the four roles as agents, `AshAgent.Roles.Agent`), after #99 (configuration read through
       # `ScopedEnv.get_env/3`, so a test can override it for its own process tree), after #97 (`changes_access?` and `migration?` on an effect), after #96 (the code revision, policy version and evaluator suite a mission records at approval), after #91 (the write footprint of #90, a bulk-run destroy listed as a destroy), after #87 (`AshAgent.Install`), after #86's
       # workspace, tool call, checkpoint and objection fragments, #89 and #88's checks of a
       # tool's result before the model reads it (`AshAgent.ResultCheck`), #82's
@@ -572,7 +575,7 @@ defmodule AshEnterprise.MixProject do
       # ref/no-ref disagreement; the pin itself is deliberate (#349).
       {:ash_agent,
        github: "lukegalea/ash_agent",
-       ref: "4c079592c38c2f1d775424b4c457888f5e7e538c",
+       ref: "cb8879b11b29d7b15ccf202e803ec1a8663c4ae0",
        override: true},
 
       # --- Signatures (ADR 0074) -------------------------------------------------
@@ -636,7 +639,6 @@ defmodule AshEnterprise.MixProject do
       {:tidewave, "~> 0.8", only: [:dev]},
       {:ash_diagram, "~> 0.2"},
       {:clarity, "~> 0.6"},
-      {:cinder, "~> 0.17"},
       {:ash_money, "~> 0.2"},
       {:usage_rules, "~> 1.0", only: [:dev]},
       # ash_ai 0.8 pulled req_llm in as a hard dependency; 1.0 makes it optional.

@@ -32,9 +32,11 @@ defmodule AshEnterprise.Platform.Seeder do
   require Ash.Query
 
   alias AshEnterprise.Accounts
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
+  alias AshEnterprise.Security.Validations.OperatorRoleNeedsOperator
   alias AshPlatform.Security.PrivilegeCatalogue
 
   @fixed_password "password1234"
@@ -185,6 +187,7 @@ defmodule AshEnterprise.Platform.Seeder do
     unique_name = opts[:unique_name] || "example"
     email = opts[:email] || "admin@example.com"
     password = opts[:password] || default_password!()
+    Enum.each(StarterRoles.all(), &refuse_operator_only_grants!/1)
 
     actor = SystemActor.seed()
 
@@ -333,78 +336,135 @@ defmodule AshEnterprise.Platform.Seeder do
   runs as the `seed` system actor. Behind
   `mix ash_enterprise.platform.grant_operator --email <operator>`. Idempotent.
 
-  The grant reaches every tenant (the resources are untenanted). Anyone
-  holding `write` on user roles in the operator's tenant can assign the role
-  to someone else there, so keep that tenant's administrators to platform
-  staff.
+  The command checks who holds the role first. A refusal is an `ArgumentError` that names
+  who to remove, and nothing is written.
+
+  The grant reaches every tenant (the resources are untenanted). Only the platform operator
+  assigns a role with operator-only privileges
+  (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`). The tenant's
+  administrators can take it away.
   """
   @spec grant_platform_operator(Accounts.User.t()) :: %{
           role: struct(),
           granted: non_neg_integer()
         }
   def grant_platform_operator(user) do
-    actor = SystemActor.seed()
     context = Security.ActorContext.build(user)
     tenant = context.organization_id
-    business_unit_id = context.business_unit_id
+    unit_id = context.business_unit_id
 
-    if is_nil(tenant) or is_nil(business_unit_id) do
+    if is_nil(tenant) or is_nil(unit_id) do
       raise ArgumentError, "the platform operator must belong to a business unit in a tenant"
     end
 
-    opts = [actor: actor, tenant: tenant]
+    in_turn!(tenant, fn ->
+      grant_operator_role(user, unit_id, actor: SystemActor.seed(), tenant: tenant)
+    end)
+  end
 
-    role =
-      Security.Role
-      |> Ash.Query.filter(
-        name == ^@operator_role and owning_business_unit_id == ^business_unit_id
-      )
-      |> Ash.read_one!(opts) ||
-        Security.Role
-        |> Ash.Changeset.for_create(
-          :create,
-          %{
-            name: @operator_role,
-            description:
-              "Platform staff: raw provider landings and erasure scopes, across every tenant. " <>
-                "Granted by mix ash_enterprise.platform.grant_operator.",
-            owning_business_unit_id: business_unit_id
-          },
-          opts
-        )
-        |> Ash.create!()
+  # One transaction, under the tenant's audit lock from its start: what is read there still
+  # holds when it writes.
+  defp in_turn!(tenant, fun) do
+    Security.Role
+    |> Ash.transact(fn ->
+      :ok = LockOrder.audit_lock!(tenant)
+      fun.()
+    end)
+    |> case do
+      {:ok, result} -> result
+      {:error, error} -> raise Ash.Error.to_error_class(error)
+    end
+  end
+
+  defp grant_operator_role(user, unit_id, opts) do
+    role = operator_role(unit_id, opts)
+    role && ensure_held_by_operators!(role, user)
+    role = if role && is_nil(role.archived_at), do: role, else: put_operator_role!(unit_id, opts)
 
     rows =
       Security.Privilege
       |> Ash.Query.filter(resource_name in ^Security.Privilege.operator_only_resources())
-      |> Ash.read!(actor: actor)
+      |> Ash.read!(actor: opts[:actor])
       |> Enum.filter(& &1.can_be_global)
-      |> Enum.map(fn privilege ->
-        %{role_id: role.id, privilege_id: privilege.id, depth: :global}
-      end)
+      |> Enum.map(&%{role_id: role.id, privilege_id: &1.id, depth: :global})
 
-    granted =
-      if rows == [] do
-        0
-      else
-        AshEvents.Events.Seeder.bulk!(
-          rows,
-          Security.RolePrivilege,
-          Keyword.put(opts, :domain, AshEnterprise.Security)
-        )
-
-        length(rows)
-      end
+    if rows != [] do
+      AshEvents.Events.Seeder.bulk!(
+        rows,
+        Security.RolePrivilege,
+        Keyword.put(opts, :domain, AshEnterprise.Security)
+      )
+    end
 
     Security.UserRole
     |> Ash.Changeset.for_create(
       :assign,
-      %{user_id: user.id, role_id: role.id, scoping_business_unit_id: business_unit_id},
+      %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit_id},
       opts
     )
     |> Ash.create!()
+    |> reopen_if_ended!(opts)
 
-    %{role: role, granted: granted}
+    %{role: role, granted: length(rows)}
+  end
+
+  # The one role of that name in the unit, deleted or not.
+  defp operator_role(unit_id, opts) do
+    Security.Role
+    |> Ash.Query.for_read(:history, %{}, opts)
+    |> Ash.Query.filter(name == ^@operator_role and owning_business_unit_id == ^unit_id)
+    |> Ash.read_one!()
+  end
+
+  # New, or the deleted one back: a role's name is taken until the row is gone.
+  defp put_operator_role!(unit_id, opts) do
+    Security.Role
+    |> Ash.Changeset.for_create(
+      :create,
+      %{
+        name: @operator_role,
+        description:
+          "Platform staff: raw provider landings and erasure scopes, across every tenant. " <>
+            "Granted by mix ash_enterprise.platform.grant_operator.",
+        owning_business_unit_id: unit_id
+      },
+      opts
+    )
+    |> Ash.Changeset.force_change_attribute(:archived_at, nil)
+    |> Ash.create!(
+      upsert?: true,
+      upsert_identity: :unique_name_per_business_unit,
+      upsert_fields: [:description, :archived_at]
+    )
+  end
+
+  defp ensure_held_by_operators!(role, user) do
+    case Security.OperatorRoleHolders.check(role, user) do
+      :ok ->
+        :ok
+
+      {:held, holders} ->
+        raise ArgumentError, """
+        somebody else already holds the #{role.name} role, and is not a platform operator:
+
+        #{Enum.map_join(holders, "\n", &"  * #{&1}")}
+
+        Nothing was written. Take the role away from them (a tenant's administrator can), then run the command again.
+        To make one of them an operator too, run it for that person, one at a time.
+        """
+    end
+  end
+
+  # `assign` returns an assignment already there as it is, ended or not.
+  defp reopen_if_ended!(%{valid_until: nil} = held, _opts), do: held
+
+  defp reopen_if_ended!(held, opts) do
+    if DateTime.after?(held.valid_until, DateTime.utc_now()),
+      do: held,
+      else:
+        held
+        |> Ash.Changeset.for_update(:set_valid_until, %{valid_until: nil}, opts)
+        |> Ash.update!()
   end
 
   @doc """
@@ -493,7 +553,11 @@ defmodule AshEnterprise.Platform.Seeder do
   narrowed the role on purpose gets the missing grants back, so this is a
   deliberate act — `seed_tenant/1` runs every starter role for a new tenant,
   and existing tenants receive one through `regrant/2` and the
-  `mix ash_enterprise.platform.grant_<role>` tasks, not at boot.
+  `mix ash_enterprise.platform.grant_role` task, not at boot.
+
+  A starter role cannot carry an operator-only privilege
+  (`AshEnterprise.Security.Privilege.operator_only?/1`): such a recipe raises an
+  `ArgumentError` and nothing is written, here and in `seed_tenant/1`.
 
   **Dry run by default** (`dry_run?: true`): reports what it would do and
   writes nothing. Pass `dry_run?: false` to apply.
@@ -503,6 +567,7 @@ defmodule AshEnterprise.Platform.Seeder do
   @spec ensure_role(Ash.UUID.t(), StarterRoles.recipe() | atom(), keyword()) :: map()
   def ensure_role(tenant, recipe_or_key, opts \\ []) do
     recipe = recipe(recipe_or_key)
+    refuse_operator_only_grants!(recipe)
     dry_run? = Keyword.get(opts, :dry_run?, true)
     actor = SystemActor.seed()
     ash = [actor: actor, tenant: tenant]
@@ -584,6 +649,9 @@ defmodule AshEnterprise.Platform.Seeder do
   or a `Security.Role` read earlier, used as is. Options: `:tenant`
   (required), `:actor` (default `SystemActor.seed/0`),
   `:scoping_business_unit_id`.
+
+  Only the platform operator assigns a role with operator-only privileges: for one, this
+  raises an `ArgumentError`. `grant_platform_operator/1` makes a person the operator.
   """
   @spec assign_role(
           struct(),
@@ -611,18 +679,32 @@ defmodule AshEnterprise.Platform.Seeder do
 
     unit_id = Keyword.get(opts, :scoping_business_unit_id, role.owning_business_unit_id)
 
+    in_turn!(tenant, fn ->
+      refuse_operator_role!(role, tenant)
+      assign_once!(user, role, unit_id, actor: actor, tenant: tenant)
+    end)
+  end
+
+  defp refuse_operator_role!(role, tenant) do
+    if OperatorRoleNeedsOperator.operator_only?([role.id], tenant) do
+      raise ArgumentError,
+            "only the platform operator assigns a role with operator-only privileges, " <>
+              "and #{role.name} is one"
+    end
+  end
+
+  defp assign_once!(user, role, unit_id, opts) do
     existing =
       Security.UserRole
       |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
-      |> Ash.read_one!(actor: actor, tenant: tenant)
+      |> Ash.read_one!(opts)
 
     existing ||
       Security.UserRole
       |> Ash.Changeset.for_create(
         :assign,
         %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit_id},
-        actor: actor,
-        tenant: tenant
+        opts
       )
       |> Ash.create!()
   end
@@ -630,6 +712,23 @@ defmodule AshEnterprise.Platform.Seeder do
   # A recipe is used as given; a key is looked up in `StarterRoles`.
   defp recipe(recipe) when is_map(recipe), do: recipe
   defp recipe(key) when is_atom(key), do: StarterRoles.fetch!(key)
+
+  defp refuse_operator_only_grants!(recipe) do
+    reserved =
+      for {resource, verb} <- recipe.grants,
+          Security.Privilege.operator_only?(privilege_name(resource)),
+          do: "#{privilege_name(resource)} #{verb}"
+
+    if reserved != [] do
+      raise ArgumentError,
+            "a starter role cannot carry an operator-only privilege: #{recipe.name} lists " <>
+              "#{Enum.join(reserved, ", ")}. `mix ash_enterprise.platform.grant_operator` " <>
+              "grants those."
+    end
+  end
+
+  defp privilege_name(name) when is_binary(name), do: name
+  defp privilege_name(resource), do: inspect(resource)
 
   defp role_by_name!(name, tenant, actor) do
     Security.Role
@@ -668,7 +767,7 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   defp privilege!(resource, verb, actor) do
-    name = if is_binary(resource), do: resource, else: inspect(resource)
+    name = privilege_name(resource)
 
     Security.Privilege
     |> Ash.Query.filter(resource_name == ^name and access_right == ^verb)

@@ -5,9 +5,11 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
 
   A compile records every decision and verdict before it uses it. On the certify job's
   hosted runner, which holds no database, they go to `ledger.jsonl` beside the candidate
-  (`AshEnterprise.Acceptance.FileLedger`); on a deployment, given a tenant, straight into
-  that tenant's judgment ledger (`AshEnterprise.SystemOne.Judgment`). The candidate names
-  which (`versions.judge.ledger`).
+  (`AshAcceptance.FileLedger`); on a deployment, given a tenant, straight into that
+  tenant's judgment ledger (`AshEnterprise.SystemOne.Judgment`). The candidate names
+  which (`versions.judge.ledger`). One compiled when this application had a file ledger of
+  its own names `AshEnterprise.Acceptance.FileLedger`, which wrote the same lines: it is
+  read as the package's.
 
   ## What the candidate says the ledger holds
 
@@ -25,6 +27,13 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   neither, and is verified as it was. A confidence that is not a number from 0 to 1 is
   refused.
 
+  An entry names the `instrument` that answered when the identity of its component does
+  (`versions.judge.components`, the decider's for a decision and the verdicter's for a
+  verdict). One that is not text, or not the candidate's, is refused. A line with no
+  `instrument` is accepted although the candidate names one, because an `ash_acceptance`
+  that named it in the identities but not yet in the entries compiled such candidates: the
+  tenant's row then does not say which instrument answered, and the candidate does.
+
   ## A file ledger: `plan/3` verifies every line before anything is written
 
   The whole file is refused, and nothing is written, unless every line is an entry the
@@ -36,7 +45,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
     * a line that is not one of the candidate's entries (another candidate's, another
       tree's, a question or atom the candidate did not ask);
     * a line that is one of them with any field changed (a hash, an answer, a band, a
-      model, a run);
+      model, an instrument, a run);
     * an entry the candidate rests on that no line records, or one recorded twice.
 
   The candidate carries the digest and run of every atom its criteria cite as evidence
@@ -60,21 +69,22 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   """
 
   # GAP: verifying a file ledger against its candidate is general to ash_acceptance
-  # hosts (lukegalea/ash_acceptance#6); it moves upstream with the file ledger.
+  # hosts (lukegalea/ash_acceptance#6); it moves upstream at its second use.
 
   # Sobelow reads `@sobelow_skip` from the source AST; persisting it keeps
   # `--warnings-as-errors` from calling it unused.
   Module.register_attribute(__MODULE__, :sobelow_skip, persist: true)
 
   alias AshAcceptance.Evidence.Atom, as: EvAtom
-  alias AshEnterprise.Acceptance.FileLedger
+  alias AshAcceptance.FileLedger
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.SystemOne
   alias AshEnterprise.SystemOne.Judgment
   alias AshJudgments.Acceptance.Ledger
 
-  @file_name "ledger.jsonl"
-  @file_ledger inspect(FileLedger)
+  # The package's, and the name of this application's own copy of it, which candidates
+  # compiled before it was removed carry under their digest and signatures.
+  @file_ledgers [inspect(FileLedger), "AshEnterprise.Acceptance.FileLedger"]
   @judgment_ledger inspect(Ledger)
 
   # The fields of an entry (`AshAcceptance.Cascade`): every line has these, and a verdict's
@@ -93,7 +103,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
 
   @doc "The file a certifying run's output directory keeps its file ledger in."
   @spec file_name() :: String.t()
-  def file_name, do: @file_name
+  def file_name, do: FileLedger.file_name()
 
   @doc """
   What ingesting the candidate `json` (verified) from `dir` into `tenant` does with its
@@ -104,7 +114,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   @spec plan(Path.t(), map(), String.t()) :: {:ok, plan()} | {:error, String.t()}
   @sobelow_skip ["Traversal.FileModule"]
   def plan(dir, json, tenant) do
-    path = Path.join(dir, @file_name)
+    path = Path.join(dir, file_name())
     file? = File.exists?(path)
 
     case expected(json) do
@@ -123,7 +133,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
       nil ->
         {:error, "the candidate names no judge, yet a ledger file is beside it"}
 
-      @file_ledger ->
+      name when name in @file_ledgers ->
         file_plan(path, file?, expected)
 
       @judgment_ledger when file? ->
@@ -135,7 +145,8 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
 
       other ->
         {:error,
-         "the candidate was compiled with a ledger this deployment does not read: #{other}"}
+         "the candidate was compiled with a ledger this deployment does not read: " <>
+           inspect(other, limit: 3, printable_limit: 80)}
     end
   end
 
@@ -213,7 +224,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   defp shape(n, entry) do
     keys = entry |> Map.keys() |> MapSet.new()
     fields = MapSet.new(@fields)
-    known = MapSet.new(@fields ++ @ask_fields)
+    known = MapSet.new(["instrument" | @fields ++ @ask_fields])
 
     cond do
       Enum.any?(@tenant_fields, &Map.has_key?(entry, &1)) ->
@@ -245,13 +256,33 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
       [want | rest] ->
         case Enum.find(@fields ++ @ask_fields, &(not same_field?(want, entry, &1))) do
           nil ->
-            {:ok, Map.put(pending, k, rest)}
+            same_instrument(n, entry, want, Map.put(pending, k, rest))
 
           field ->
-            {:error,
-             "ledger line #{n} differs from the candidate in #{field} (#{describe(entry)}): " <>
-               "it was changed after it was recorded"}
+            differs(n, entry, field)
         end
+    end
+  end
+
+  defp differs(n, entry, field),
+    do:
+      {:error,
+       "ledger line #{n} differs from the candidate in #{field} (#{describe(entry)}): " <>
+         "it was changed after it was recorded"}
+
+  # A line need not name the instrument, even when the candidate does (see the moduledoc).
+  defp same_instrument(n, entry, want, pending) do
+    case Map.fetch(entry, "instrument") do
+      :error ->
+        {:ok, pending}
+
+      {:ok, name} when not is_binary(name) ->
+        {:error, "the instrument of ledger line #{n} is not text (#{describe(entry)})"}
+
+      {:ok, name} ->
+        if name == want["instrument"],
+          do: {:ok, pending},
+          else: differs(n, entry, "instrument")
     end
   end
 
@@ -288,7 +319,8 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
 
   @doc """
   Every judge entry the candidate `json` rests on, as the compile recorded it (see the
-  moduledoc). Every field is exact: a decision or verdict on an atom the candidate does
+  moduledoc), with the `instrument` its component's identity names, if any. Every field is
+  exact: a decision or verdict on an atom the candidate does
   not carry is refused, because its state digest and runs cannot be checked.
   """
   @spec expected(map()) :: {:ok, [map()]} | {:error, String.t()}
@@ -393,6 +425,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
            "model_version" => identity["model"],
            "model_digest" => identity["digest"],
            "runtime_version" => identity["runtime"],
+           "instrument" => identity["instrument"],
            "profile" => "decision",
            "prompt_version" => ctx.prompts["decision"],
            "band" => d["band"],
@@ -428,6 +461,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
          "model_version" => identity["model"],
          "model_digest" => identity["digest"],
          "runtime_version" => identity["runtime"],
+         "instrument" => identity["instrument"],
          "profile" => "generative",
          "prompt_version" => ctx.prompts["verdict"],
          "band" => r["band"],

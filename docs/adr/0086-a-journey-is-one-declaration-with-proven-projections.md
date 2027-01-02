@@ -1,8 +1,8 @@
 # ADR 0086 — A journey is one declaration, and every projection shows only what a passing run of it recorded
 
 - **Status:** accepted (2026-11-26; proposed 2026-11-21), built in part: the declaration, the runner, lock and
-  approve, the docs pages, the in-app guide and the evidence and figure sinks exist; the agent tools and the Cucumber
-  Messages export do not
+  approve, the docs pages, the in-app guide, the evidence and figure sinks and the agent tools exist; the Cucumber
+  Messages export is built in `ash_journeys` and not used here
 - **Date:** 2026-11-21
 - **Related:** [ADR 0020](0020-tamper-evident-audit-log.md) (the tamper-evident audit log),
   [ADR 0021](0021-control-mapping-is-generated.md) (a control may claim only what the ledger proves),
@@ -88,14 +88,15 @@ sentence is a sentence the run's declaration held.
 | The journey, when it is… | Projection | Where it lives | Built |
 |---|---|---|---|
 | walked | a test, with trace and audit proof per step | `ash_browser_tests` (`AshBrowserTests.Journeys`) | yes |
-| sealed | a run manifest; figures as stored bytes; a pass is evidence and a failure a finding | the host's sinks | the manifest; not the sinks |
+| sealed | a run manifest; figures as stored bytes; a pass is evidence and a failure a finding | the host's sinks | yes |
 | narrated | how-to and tutorial pages per locale, on the docs site and in a printed manual | `mix ash_journeys.export`; the site; `mix ash_journeys.manual` | the site pages; the manual as text (amendment of 2026-12-01) |
 | shown in context | `/guide <journey>` in the Shell, the launcher and ACP | the host, through A2UI (`AshEnterprise.Guides`) | yes |
-| answered | agent tools that list and cite journeys as "proven at commit X" | the host's tool surface | no |
+| answered | agent tools that list and cite journeys as "proven at commit X" | the host's tool surface (`AshEnterprise.Assistant`) | yes |
 | subtracted from the map | coverage: each surface and row action is documented, or waived with a reason | `AshBrowserTests.Ledger` | yes |
 
 Runs are to export Cucumber Messages NDJSON (steps, attachments and outcomes), so that standard report tooling can
-read them. The export is a projection and never a source. It is not built.
+read them. The export is a projection and never a source. `mix ash_journeys.export.messages` writes
+it; no job here runs it.
 
 ### 3. Publication is lock and approve
 
@@ -466,3 +467,12 @@ steps and anchors, the texts it resolves to now). Approval requires the check (`
 **Applied.** No declaration hash moved; the lock keeps format 2. The runs approved before this amendment recorded no
 `tour_checked`; each is approved again from a Journeys run that checked its tours when its journey next changes, and
 "Show me" does not yet refuse a tour whose approved run did not check it.
+
+## Amendment, 2027-01-01 — "Show me" refuses an unchecked tour, and what else was built
+
+- **The refusal exists.** `AshEnterprise.Guides.tour/4` shows a tour only when the approved run recorded
+  `tour_checked: true` for each of its steps, and otherwise says which step was not checked. The last sentence of the
+  amendment above is history.
+- **The agent tools exist**: `list_journeys`, `journeys_for_surface` and `get_journey`. A proven guide comes with the
+  commit and run id of the run that proves it, and any other says why it is not proven and gives no steps.
+- **The sinks exist**: `AshEnterprise.Journeys.EvidenceSink` and `FigureStore`.

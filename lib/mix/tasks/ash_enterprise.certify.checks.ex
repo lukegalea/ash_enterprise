@@ -17,13 +17,13 @@ defmodule Mix.Tasks.AshEnterprise.Certify.Checks do
   use Mix.Task
 
   alias AshEnterprise.Acceptance.ChecksGate
+  alias AshEnterprise.Mix.Helpers
 
   @requirements ["app.config"]
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} =
-      OptionParser.parse(argv, strict: [commit: :string, repo: :string, github_output: :string])
+    opts = Helpers.parse_opts!(argv, commit: :string, repo: :string, github_output: :string)
 
     {:ok, _} = Application.ensure_all_started(:req)
 

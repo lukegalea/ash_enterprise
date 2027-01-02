@@ -19,6 +19,7 @@ defmodule Mix.Tasks.AshEnterprise.Migrations.Sql do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Release
 
   @requirements ["app.config"]
@@ -29,7 +30,7 @@ defmodule Mix.Tasks.AshEnterprise.Migrations.Sql do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _, _} = OptionParser.parse(argv, strict: @switches)
+    opts = Helpers.parse_opts!(argv, @switches)
     repo = Module.concat([opts[:repo] || "AshEnterprise.Repo"])
     floor = opts |> Keyword.fetch!(:floor) |> String.to_integer()
     out = Keyword.fetch!(opts, :out)

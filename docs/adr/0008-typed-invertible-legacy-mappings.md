@@ -230,6 +230,11 @@ declared.
 
 ## What this repository does about it
 
+> **2027-01-01.** Superseded: the adoption happened. `ash_strangler` is a dependency (`mix.exs`), and
+> `AshEnterprise.Legacy.User` maps the legacy users table with it, in phase `:read_from_legacy`. See
+> [ADR 0009](0009-strangler-and-bpmn-are-first-party.md) and
+> [ADR 0031](0031-the-legacy-estate-is-projected-not-cut-over.md). The section below is kept as written on 2026-08-17.
+
 Nothing yet, and deliberately. There is no `ash_strangler` dependency here, and the demo remains
 **DEFERRED** behind Organization/tenancy and hierarchy security — see
 [`../plans/ash-strangler-in-reference-app.md`](../plans/ash-strangler-in-reference-app.md). This ADR

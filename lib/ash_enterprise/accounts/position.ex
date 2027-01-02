@@ -33,6 +33,12 @@ defmodule AshEnterprise.Accounts.Position do
     ownership: :organization_owned,
     cdm_entity: "Position"
 
+  @no_cycle [
+    attribute: :parent_position_id,
+    self_message: "a position cannot report to itself",
+    cycle_message: "a position cannot report to one of its own subordinates"
+  ]
+
   postgres do
     table "positions"
     repo AshEnterprise.Repo
@@ -107,13 +113,13 @@ defmodule AshEnterprise.Accounts.Position do
 
     create :create do
       primary? true
-      validate AshEnterprise.Accounts.Validations.NoPositionCycle
+      validate {AshEnterprise.Accounts.Validations.NoReportingCycle, @no_cycle}
     end
 
     update :update do
       primary? true
       require_atomic? false
-      validate AshEnterprise.Accounts.Validations.NoPositionCycle
+      validate {AshEnterprise.Accounts.Validations.NoReportingCycle, @no_cycle}
     end
   end
 

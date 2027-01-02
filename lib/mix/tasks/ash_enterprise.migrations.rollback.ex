@@ -19,6 +19,7 @@ defmodule Mix.Tasks.AshEnterprise.Migrations.Rollback do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Release
 
   @requirements ["app.config"]
@@ -27,7 +28,7 @@ defmodule Mix.Tasks.AshEnterprise.Migrations.Rollback do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _, _} = OptionParser.parse(argv, strict: @switches)
+    opts = Helpers.parse_opts!(argv, @switches)
     repo = Module.concat([opts[:repo] || "AshEnterprise.Repo"])
     floor = opts |> Keyword.fetch!(:floor) |> String.to_integer()
     path_opts = if opts[:path], do: [migrations_path: opts[:path]], else: []

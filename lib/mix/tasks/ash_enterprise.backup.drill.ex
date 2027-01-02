@@ -44,6 +44,7 @@ defmodule Mix.Tasks.AshEnterprise.Backup.Drill do
   use Mix.Task
 
   alias AshEnterprise.Audit.EventLog
+  alias AshEnterprise.Mix.Helpers
 
   @requirements ["app.config"]
 
@@ -51,7 +52,7 @@ defmodule Mix.Tasks.AshEnterprise.Backup.Drill do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _, _} = OptionParser.parse(argv, strict: @switches)
+    opts = Helpers.parse_opts!(argv, @switches)
 
     for app <- [:postgrex, :ecto_sql, :ash], do: {:ok, _} = Application.ensure_all_started(app)
 

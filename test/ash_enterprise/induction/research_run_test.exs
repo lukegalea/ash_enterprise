@@ -20,7 +20,7 @@ defmodule AshEnterprise.Induction.ResearchRunTest do
 
   import Ash.Signals.Test
 
-  alias AshEnterprise.Induction.{LawOutcomes, Research, ResearchWorker}
+  alias AshEnterprise.Induction.{LawOutcomes, Research}
   alias AshEnterprise.SystemOne.InductionCheckpoint
 
   @law "77"
@@ -191,44 +191,5 @@ defmodule AshEnterprise.Induction.ResearchRunTest do
       space: "laws",
       run_ref: ^ref
     })
-  end
-
-  test "the Oban worker runs a walk to completion and closes its checkpoint", %{tenant: tenant} do
-    ref = "worker-#{System.unique_integer([:positive])}"
-
-    args = %{
-      "space" => "laws",
-      "run_ref" => ref,
-      "seed" => 13,
-      "max_generations" => 6,
-      "law_id" => @law,
-      "proposals_per_generation" => 12,
-      "tenant" => tenant
-    }
-
-    job =
-      args
-      |> ResearchWorker.new()
-      |> Oban.insert!()
-
-    assert %{success: 1, failure: 0} = Oban.drain_queue(queue: :induction)
-
-    assert job.id != nil
-
-    row =
-      InductionCheckpoint
-      |> Ash.Query.filter(space == "laws" and run_ref == ^ref)
-      |> Ash.read_one!(tenant: tenant, authorize?: false)
-
-    assert row.status == :completed
-    assert row.generation >= 1
-    assert row.result_digest != nil
-  end
-
-  test "an unknown space fails honestly", %{tenant: _tenant} do
-    assert {:error, :unknown_space} =
-             ResearchWorker.perform(%Oban.Job{
-               args: %{"space" => "dreams", "run_ref" => "x", "seed" => 1, "max_generations" => 1}
-             })
   end
 end

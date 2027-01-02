@@ -9,7 +9,6 @@
     :ash_journeys,
     :ash_strangler,
     :clarity,
-    :cinder,
     :ash_ai,
     :ash_state_machine,
     :ash_events,

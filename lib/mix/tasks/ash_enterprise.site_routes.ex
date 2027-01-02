@@ -24,13 +24,15 @@ defmodule Mix.Tasks.AshEnterprise.SiteRoutes do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
+
   @requirements ["compile"]
 
   @path "docs/routes.json"
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [check: :boolean])
+    opts = Helpers.parse_opts!(argv, check: :boolean)
 
     if Mix.env() != :test do
       Mix.raise("""

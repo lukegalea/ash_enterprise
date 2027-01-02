@@ -139,4 +139,50 @@ defmodule AshEnterprise.Mix.Helpers do
       end
     end)
   end
+
+  @doc """
+  The options of `argv` under `switches`, or a `Mix.Error` naming what it cannot read: an
+  unknown option, one without its value, one given twice, a word that belongs to none. An
+  option declared `:keep` may be given more than once.
+
+  Every task here reads its options with this, or with `parse_args!/3` when it takes words
+  too, before it does anything else: a task that drops an option acts on more, or on
+  something else, than it was asked to.
+  """
+  @spec parse_opts!([String.t()], keyword()) :: keyword()
+  def parse_opts!(argv, switches) do
+    {opts, []} = parse_args!(argv, switches, 0)
+    opts
+  end
+
+  @doc """
+  As `parse_opts!/2`, for a task that also takes words that belong to no option, a file or a
+  name: the options and at most `most` words. A word past those is refused.
+  """
+  @spec parse_args!([String.t()], keyword(), non_neg_integer()) :: {keyword(), [String.t()]}
+  def parse_args!(argv, switches, most) do
+    # Parsed as if every switch were `:keep`: otherwise the last of two wins in silence.
+    keep_all = Keyword.new(switches, fn {key, type} -> {key, Enum.uniq([type, :keep])} end)
+    {opts, words, invalid} = OptionParser.parse(argv, strict: keep_all)
+
+    # `--tenant "$TENANT"` with the variable unset is `--tenant` without a value.
+    empty = for {key, ""} <- opts, do: "--#{dashed(key)}"
+
+    wrong =
+      Enum.map(invalid, fn {option, _value} -> option end) ++ empty ++ Enum.drop(words, most)
+
+    if wrong != [], do: cannot_read!(Enum.join(wrong, ", "))
+
+    keys = for {key, _value} <- opts, switches[key] != :keep, do: key
+
+    case Enum.uniq(keys -- Enum.uniq(keys)) do
+      [] -> {opts, words}
+      twice -> cannot_read!(Enum.map_join(twice, ", ", &"--#{dashed(&1)} given twice"))
+    end
+  end
+
+  defp dashed(key), do: key |> to_string() |> String.replace("_", "-")
+
+  defp cannot_read!(what),
+    do: Mix.raise("nothing was done: cannot read #{what} (see `mix help` for this task)")
 end

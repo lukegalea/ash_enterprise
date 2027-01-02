@@ -142,9 +142,9 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
     end
   end
 
-  # Only the columns it needs: these are every publish the tenant ever approved, and one
-  # old row with a value this build no longer loads (an `approval_basis` since retired)
-  # would otherwise fail the read, and the check with it.
+  # Only the columns it needs: these are every publish the tenant ever approved, and an old
+  # row with a value this build cannot load in another column would fail the read, and the
+  # check with it.
   defp requester_id(version, tenant) do
     target = Target.name(AgentVersion, :apply_publish)
     id = to_string(version.id)

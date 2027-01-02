@@ -1,7 +1,7 @@
 defmodule AshEnterprise.Execution.Changes.FromRun do
   @moduledoc """
   A step takes its owner and its erasure scope from its run, which the run's
-  `record_step` hands to `append` in the changeset context (`ash_agent.run`). A step with
+  own action hands to `append` in the changeset context (`ash_agent.run`). A step with
   no run in hand is refused: only the run writes its journal.
 
   It runs in `change/3`, before `AshEnterprise.Erasure.Changes.SealUnderScope` seals

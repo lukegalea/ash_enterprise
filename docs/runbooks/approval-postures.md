@@ -53,5 +53,7 @@ Always pass the organization's own id as `tenant`: the posture rules read the ad
 ## Verify
 
 `approval_basis` on each approved invocation says what the approval rested on: `four_eyes`, `small_team` (the
-requester approved their own request) or `implementation`. Every posture change is an audited update of the
+requester approved their own request) or `implementation`. A row approved before 2026-11-12 may hold
+`sole_administrator`, the rule `small_team` replaced. It reads as "Sole administrator (retired)", is never written again,
+and a request approved on it that has not run goes `stale` (`approval_basis_retired`): ask again. Every posture change is an audited update of the
 organization.

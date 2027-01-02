@@ -133,6 +133,12 @@ defmodule AshEnterprise.Security.UserRole do
       accept [:valid_until]
       require_atomic? false
 
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
+
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator,
+                as: :role, locked?: true},
+               before_action?: true
+
       # Whether the grant now lasts longer, written into the audit event, so a recipe's guard
       # can tell an extension (a review) from a shortening without reading anything.
       change AshEnterprise.Security.Changes.StampValidUntilExtension
@@ -145,6 +151,15 @@ defmodule AshEnterprise.Security.UserRole do
       description "Every assignment, in force or revoked (archived): who has ever held a role."
     end
 
+    read :in_force do
+      description "Assignments in force now: not revoked, not ended, of a role that exists."
+
+      filter expr(
+               (is_nil(valid_until) or valid_until > now()) and
+                 exists(role, is_nil(archived_at))
+             )
+    end
+
     create :assign do
       primary? true
       upsert? true
@@ -155,6 +170,12 @@ defmodule AshEnterprise.Security.UserRole do
       not an error -- which matters when an agent or a directory sync is the caller.
       A repeat returns the assignment in force and records nothing.
       """
+
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
+
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator,
+                as: :role, locked?: true},
+               before_action?: true
 
       change AshEnterprise.Security.Changes.DefaultScopingBusinessUnit
       change AshEnterprise.Security.Changes.ReturnHeldAssignment
@@ -173,6 +194,12 @@ defmodule AshEnterprise.Security.UserRole do
       """
 
       validate {AshAgent.Validations.Governed, invocation: AshEnterprise.Execution.Invocation}
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
+
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator,
+                as: :role, locked?: true},
+               before_action?: true
+
       change AshEnterprise.Security.Changes.DefaultScopingBusinessUnit
       change AshEnterprise.Security.Changes.ReturnHeldAssignment
       change AshEnterprise.Security.Changes.StampRoleName

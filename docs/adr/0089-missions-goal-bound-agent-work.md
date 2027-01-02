@@ -1,7 +1,8 @@
 # ADR 0089 — Missions: goal-bound agent work
 
 - **Status:** accepted (2026-12-04); build steps 1 and 2 built in their packages and adopted here, with suites as
-  eval-mode missions (2026-12-04); steps 3 and 4 not built; amended 2026-12-04: a prose criterion with no evidence
+  eval-mode missions (2026-12-04); steps 3 and 4 built in part in their packages and
+  mostly not adopted here (amendment of 2027-01-01); amended 2026-12-04: a prose criterion with no evidence
   is `insufficient`; amended 2026-12-16: a mission holds its runs to what a person approved; amended 2026-12-20: an approval records the code, policy and evaluator versions, and a grant change is never in a scope
 - **Date:** 2026-12-04
 - **Decided:** by Luke, 2026-12-04 (the mission as a public `ash_agent` fragment, the done-condition behaviour, the
@@ -358,10 +359,24 @@ one may only read: define it again with the actions it needs, and approve it.
   No host action is declared `migration?: true`: schema changes run as `mix ash.migrate`, not as an action. A later one
   must declare an approval other than `none`, which the verifier enforces.
 
+## Amendment (2027-01-01): where steps 3 and 4 stand
+
+At the versions this repository locks:
+
+| Part | State |
+|---|---|
+| Step 3: `ash_judgments` implements the judge behaviours | built and used (`Missions.Judge`), off unless `AE_MISSION_JUDGE=1` |
+| Step 3: `verify_with`, on an action's or a tool call's result | built in `ash_agent` (`AshAgent.VerifyWith`), not adopted here |
+| Step 4: the provenance step that names the run and its mission | built in `ash_provenance` (`AshProvenance.AgentRun`), not adopted here |
+| Step 4: the `mission:` reference scheme for a control | built in `ash_acceptance` (`AshAcceptance.MissionEvidence`), not adopted here |
+| Step 4: the journeys a code change touches | built in `ash_agent_tools` (`AshAgentTools.JourneyImpact`), not adopted here: no run records the manifests it compares |
+| Step 4: the verdict on `RunFinished` and `agent_run_outcome` | not built; both carry how the run ended, not whether the goal was met |
+| Step 4: a run's artifacts as `ash_evidence` atoms | not built here |
+
 ## Reversal
 
-Nothing is built. Before step 2 lands, drop this record's status to `rejected` and amend ADR 0056 and ADR 0058 back.
-After it lands, a mission is an optional fragment: remove the done-condition from a host's run resource and runs
+Steps 1 and 2 are built and adopted, so this is no longer a change of status alone. A mission is
+an optional fragment: remove the done-condition from a host's run resource and runs
 complete on the cast again; the mission rows stay as a record. Moving the agent-run source back out of
 `ash_acceptance` means keeping `Quality.Assertions` in this repository as it is today, with no schema change outside
 the Quality domain.

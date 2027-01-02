@@ -44,8 +44,8 @@ defmodule Mix.Tasks.AshEnterprise.Flags do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, args, invalid} = OptionParser.parse(argv, strict: @switches)
-    if invalid != [], do: Mix.raise("unknown options: #{inspect(invalid)}")
+    {opts, args} = Helpers.parse_args!(argv, @switches, 2)
+    refuse_targets!(args, opts)
 
     org = opts[:org] || Mix.raise("--org <unique_name or id> is required")
     email = opts[:as] || Mix.raise("--as <user email> is required")
@@ -63,6 +63,17 @@ defmodule Mix.Tasks.AshEnterprise.Flags do
       ["off", key] -> write!(key, call, &Flags.turn_off_flag(&1, call), %{state: :off})
       ["target", key] -> target!(key, opts, call)
       _ -> Mix.raise("usage: mix ash_enterprise.flags --org ORG --as EMAIL list|on|off|target")
+    end
+  end
+
+  # `on` is for everyone: a person who named a team with it meant `target`.
+  defp refuse_targets!(["target" | _key], _opts), do: :ok
+
+  defp refuse_targets!(_args, opts) do
+    if Keyword.drop(opts, [:org, :as]) != [] do
+      Mix.raise(
+        "nothing was done: --team, --business-unit, --user and --percentage go with target"
+      )
     end
   end
 

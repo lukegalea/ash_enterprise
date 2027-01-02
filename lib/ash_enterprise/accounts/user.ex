@@ -133,7 +133,11 @@ defmodule AshEnterprise.Accounts.User do
 
       accept [:manager_id]
       require_atomic? false
-      validate AshEnterprise.Accounts.Validations.NoManagerCycle
+
+      validate {AshEnterprise.Accounts.Validations.NoReportingCycle,
+                attribute: :manager_id,
+                self_message: "a user cannot be their own manager",
+                cycle_message: "this would create a management cycle"}
     end
 
     update :assign_position do

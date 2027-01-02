@@ -463,7 +463,7 @@ External corpora land as Ash resources, not staging schemas.
 
 <!-- domain-map:context:integration:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations`, `ash_operations_github` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (proposed)
+Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations`, `ash_operations_github` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (accepted)
 
 The provider edge: declared operations, webhook ingress, scoped landing under erasure scopes.
 
@@ -637,7 +637,7 @@ The chained, commit-ordered discrete event ledger derived from canonical writes.
 
 <!-- domain-map:context:mdm:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Mdm` · Packages: `ash_mdm` · ADRs: [ADR 17](adr/0017-entity-resolution-in-ash.md) (proposed), [ADR 54](adr/0054-mdm-stewardship-is-system-one.md) (accepted)
+Plane: **Canonical record** · Domain: `AshEnterprise.Mdm` · Packages: `ash_mdm` · ADRs: [ADR 17](adr/0017-entity-resolution-in-ash.md) (accepted), [ADR 54](adr/0054-mdm-stewardship-is-system-one.md) (accepted)
 
 Versioned mappings, deterministic entity resolution, survivorship, non-destructive merges over golden records.
 
@@ -813,7 +813,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 
 <!-- domain-map:context:credentialing:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Credentialing` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (proposed), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Credentialing` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (accepted), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
 
 The credentialing vertical slice composing evidence, judgment and process end to end.
 
@@ -1051,7 +1051,7 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 
 <!-- domain-map:context:process:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Process` · ADRs: [ADR 15](adr/0015-approvals-stay-in-ash.md) (proposed), [ADR 30](adr/0030-events-trigger-processes.md) (accepted), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md) (accepted)
+Plane: **Orchestration** · Domain: `AshEnterprise.Process` · ADRs: [ADR 15](adr/0015-approvals-stay-in-ash.md) (accepted), [ADR 30](adr/0030-events-trigger-processes.md) (accepted), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md) (accepted)
 
 Host process instances and the dispatched-cursor event triggers.
 
@@ -1697,7 +1697,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_platform` | first-party | git @ 62d96769 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ eea1c686 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 94b97127 | [Lineage](#lineage) | Run events from action notifications. |
-| `ash_judgments` | first-party | git @ 48e86314 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
+| `ash_judgments` | first-party | git @ 71e82806 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
 | `ash_evidence` | first-party | git @ db993068 | [System One](#system-one) | Document versions, addressed atoms, parse runs, assertions. |
 | `ash_provenance` | first-party | git @ c6bb3ae8 | [System One](#system-one) | Plain-data contract that explains a value: steps, typed gaps, PROV-O export. |
 | `ash_rules` | first-party | git @ c34b1d54 | [Compliance](#compliance) | Serializable rule IR, fact schemas, evaluator seam. |
@@ -1705,9 +1705,9 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_decisions` | first-party | git @ 7ecd137d | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ b674aff6 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_bpmn` | first-party | git @ d030ceec | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ f8d8ce8d | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ 4c079592 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ cb8879b1 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 2de984a8 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ c3f6866b | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ 8e4d9f0b | [Standards](#standards) | Read-only introspection CLI + the iron laws. |
@@ -1867,7 +1867,6 @@ table the day one does.
 | `req_llm` | Model calls: key resolution and model selection, owned by the application. |
 | `ash_diagram` | Diagrams generated from the domains. |
 | `clarity` | The dev-only semantic graph and visualization companion. |
-| `cinder` | Tables for the resource lists. |
 | `reactor` | Transactional workflows with compensation (Ash.Reactor). |
 | `oban` | Durable jobs: triggers, sweeps, drains, workers. |
 | `solverl` | The constraint-solver adapter behind the planning backend. |

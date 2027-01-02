@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:3e1189cdcb998d611821ab8c62f0be16b8e2e77105a74a2d9f135e9be0ec70c5",
-  "digest": "sha256:357b1eb0d410e446a57dbfe1ac85764b4eb9b68c670e423c1682c2a7fd20f38b",
+  "manifest_digest": "sha256:14d34fee7a278bba3cc2af82f8ee3f876f4d157213d732852000e6263f0e4d6a",
+  "digest": "sha256:998e59b094eaba1cc0d65beaf04b40e581db0796fab912f4c3990e48b3803ee0",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -6863,8 +6863,20 @@
       "hops": [],
       "actions": [
         {
+          "name": "accept",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "claim_step",
           "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
+          "name": "continue",
+          "action_type": "create",
           "primary": false,
           "consequence": "mutation"
         },
@@ -10467,7 +10479,7 @@
           "posture": {
             "approval": "confirm"
           },
-          "consequence": "mutation"
+          "consequence": "destructive"
         },
         {
           "name": "read",
@@ -11920,6 +11932,12 @@
         },
         {
           "name": "history",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "in_force",
           "action_type": "read",
           "primary": false,
           "consequence": "read"

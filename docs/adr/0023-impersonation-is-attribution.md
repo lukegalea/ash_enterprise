@@ -1,6 +1,6 @@
 # ADR 0023 — Impersonation adds attribution, never reach
 
-- **Status:** accepted for the attribution half; the gate is proposed
+- **Status:** accepted (attribution 2026-08-19; the gate 2027-01-01, as built under [ADR 0066](0066-sign-in-doors-share-one-standard.md)); the notice to the account owner is still open
 - **Date:** 2026-08-19
 
 ## Context
@@ -49,6 +49,14 @@ every update action in the system.
 
 ## What is deliberately not decided here
 
+> **2027-01-01.** Decided since, except the notification. [ADR 0066](0066-sign-in-doors-share-one-standard.md), item 7,
+> made break-glass a row: `AshEnterprise.Security.BreakGlassSession` names the operator, the subject, the reason, the
+> approver and the expiry, and is live only once the named approver, who is neither of the two, approves it.
+> `AshEnterprise.Security.Impersonation.break_glass/3` returns an impersonating actor only while a session is live
+> (`test/ash_enterprise/security/break_glass_test.exs`). Two things remain. Nothing tells the account owner. And
+> nothing in `lib/` calls `break_glass/3` yet: the gate is there for a support screen that does not exist, and
+> `acting_as/2` alone does not check for a session. The text below is kept as written on 2026-08-19.
+
 **Who may impersonate whom**, and **the session** — a start, an end, a stated reason, and a
 notification to the account owner. Both are needed before this is a complete break-glass story. They
 are on the roadmap as `break-glass` and this ADR's status says `accepted` only for the half that
@@ -80,7 +88,7 @@ nothing else. If the operator appeared in `ActorContext`, some check would event
 ## Reversal
 
 Delete `lib/ash_enterprise/security/impersonation.ex`,
-`lib/ash_enterprise/platform/changes/stamp_provenance.ex`, the `changes` block added to
-`lib/ash_enterprise/platform/resource.ex` and the `impersonator_id` line in
+`AshPlatform.Changes.StampProvenance` (in `ash_platform` since [ADR 0087](0087-the-platform-base-ships-as-a-package.md)), the `changes` block its base
+resource adds and the `impersonator_id` line in
 `AshEnterprise.Platform.Correlation`. No migration: the columns predate this and stay. Under an hour,
 and the columns simply go back to being null.

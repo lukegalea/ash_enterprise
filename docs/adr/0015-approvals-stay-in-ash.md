@@ -1,6 +1,6 @@
 # ADR 0015 — Approvals and process modelling stay inside Ash
 
-- **Status:** proposed
+- **Status:** accepted (2027-01-01; proposed 2026-08-18): built through `ash_bpmn`, and the negative test this record asked for exists
 - **Date:** 2026-08-18
 
 ## Context
@@ -203,3 +203,20 @@ authoritative. Estimate that at weeks rather than days, and note that the maker-
 would have to become a deny rule, which is a change to
 [thesis 3](../manifesto/03-authorization-is-data.md) and not merely to a dependency. That is the real
 cost of reversal, and it is why this decision is worth writing down now rather than later.
+
+## Amendment, 2027-01-01 — the criterion is met
+
+This record stayed `proposed` for one reason: no test showed that a user without the approval privilege cannot decide
+a task. `test/ash_enterprise/bpmn/human_task_candidacy_test.exs` shows it. Under this record's own model the privilege
+is candidacy, and the file pins each way of lacking it:
+
+- a member of the tenant with no grants is refused (`Forbidden`) on every decision action;
+- a member whose role reads every task, and who is not a candidate, is refused by the engine's candidacy check;
+- a candidate for a task of their own cannot decide another person's;
+- a candidate in another tenant cannot decide this tenant's.
+
+After each refusal the task is still open and its subject still waits. The same refusal is pinned at the agent door
+(`test/ash_enterprise/acp_low_privilege_test.exs`) and on the task board
+(`test/ash_enterprise_web/a2ui/task_board_ui_test.exs`).
+
+The passages above that say the test does not exist are kept as written on 2026-08-20.
