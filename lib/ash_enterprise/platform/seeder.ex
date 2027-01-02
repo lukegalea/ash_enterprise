@@ -32,6 +32,7 @@ defmodule AshEnterprise.Platform.Seeder do
   require Ash.Query
 
   alias AshEnterprise.Accounts
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
@@ -333,6 +334,15 @@ defmodule AshEnterprise.Platform.Seeder do
   runs as the `seed` system actor. Behind
   `mix ash_enterprise.platform.grant_operator --email <operator>`. Idempotent.
 
+  It checks who holds the role first. When somebody other than `user` holds it and is not
+  a platform operator through it already, it raises an `ArgumentError` that names them, and
+  nothing is written (`AshEnterprise.Security.OperatorRoleHolders`). The check and the
+  writes are one transaction under the tenant's audit lock, which an assignment of the role
+  waits for too (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`).
+
+  A role that was deleted is brought back, and an assignment of `user`'s that has ended is
+  made open-ended again. One that ends later keeps its end.
+
   The grant reaches every tenant (the resources are untenanted). Once there is
   an operator, they may assign the role to someone else in that tenant too, when
   they hold the grant to assign roles; nobody else does
@@ -344,68 +354,115 @@ defmodule AshEnterprise.Platform.Seeder do
           granted: non_neg_integer()
         }
   def grant_platform_operator(user) do
-    actor = SystemActor.seed()
     context = Security.ActorContext.build(user)
     tenant = context.organization_id
-    business_unit_id = context.business_unit_id
+    unit_id = context.business_unit_id
 
-    if is_nil(tenant) or is_nil(business_unit_id) do
+    if is_nil(tenant) or is_nil(unit_id) do
       raise ArgumentError, "the platform operator must belong to a business unit in a tenant"
     end
 
-    opts = [actor: actor, tenant: tenant]
+    Security.Role
+    |> Ash.transact(fn ->
+      :ok = LockOrder.audit_lock!(tenant)
+      grant_operator_role(user, unit_id, actor: SystemActor.seed(), tenant: tenant)
+    end)
+    |> case do
+      {:ok, granted} -> granted
+      {:error, error} -> raise Ash.Error.to_error_class(error)
+    end
+  end
 
-    role =
-      Security.Role
-      |> Ash.Query.filter(
-        name == ^@operator_role and owning_business_unit_id == ^business_unit_id
-      )
-      |> Ash.read_one!(opts) ||
-        Security.Role
-        |> Ash.Changeset.for_create(
-          :create,
-          %{
-            name: @operator_role,
-            description:
-              "Platform staff: raw provider landings and erasure scopes, across every tenant. " <>
-                "Granted by mix ash_enterprise.platform.grant_operator.",
-            owning_business_unit_id: business_unit_id
-          },
-          opts
-        )
-        |> Ash.create!()
+  defp grant_operator_role(user, unit_id, opts) do
+    role = operator_role(unit_id, opts)
+    role && ensure_held_by_operators!(role, user)
+    role = if role && is_nil(role.archived_at), do: role, else: put_operator_role!(unit_id, opts)
 
     rows =
       Security.Privilege
       |> Ash.Query.filter(resource_name in ^Security.Privilege.operator_only_resources())
-      |> Ash.read!(actor: actor)
+      |> Ash.read!(actor: opts[:actor])
       |> Enum.filter(& &1.can_be_global)
-      |> Enum.map(fn privilege ->
-        %{role_id: role.id, privilege_id: privilege.id, depth: :global}
-      end)
+      |> Enum.map(&%{role_id: role.id, privilege_id: &1.id, depth: :global})
 
-    granted =
-      if rows == [] do
-        0
-      else
-        AshEvents.Events.Seeder.bulk!(
-          rows,
-          Security.RolePrivilege,
-          Keyword.put(opts, :domain, AshEnterprise.Security)
-        )
-
-        length(rows)
-      end
+    if rows != [] do
+      AshEvents.Events.Seeder.bulk!(
+        rows,
+        Security.RolePrivilege,
+        Keyword.put(opts, :domain, AshEnterprise.Security)
+      )
+    end
 
     Security.UserRole
     |> Ash.Changeset.for_create(
       :assign,
-      %{user_id: user.id, role_id: role.id, scoping_business_unit_id: business_unit_id},
+      %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit_id},
       opts
     )
     |> Ash.create!()
+    |> reopen_if_ended!(opts)
 
-    %{role: role, granted: granted}
+    %{role: role, granted: length(rows)}
+  end
+
+  # The one role of that name in the unit, deleted or not.
+  defp operator_role(unit_id, opts) do
+    Security.Role
+    |> Ash.Query.for_read(:history, %{}, opts)
+    |> Ash.Query.filter(name == ^@operator_role and owning_business_unit_id == ^unit_id)
+    |> Ash.read_one!()
+  end
+
+  # New, or the deleted one back: a role's name is taken until the row is gone.
+  defp put_operator_role!(unit_id, opts) do
+    Security.Role
+    |> Ash.Changeset.for_create(
+      :create,
+      %{
+        name: @operator_role,
+        description:
+          "Platform staff: raw provider landings and erasure scopes, across every tenant. " <>
+            "Granted by mix ash_enterprise.platform.grant_operator.",
+        owning_business_unit_id: unit_id
+      },
+      opts
+    )
+    |> Ash.Changeset.force_change_attribute(:archived_at, nil)
+    |> Ash.create!(
+      upsert?: true,
+      upsert_identity: :unique_name_per_business_unit,
+      upsert_fields: [:description, :archived_at]
+    )
+  end
+
+  defp ensure_held_by_operators!(role, user) do
+    case Security.OperatorRoleHolders.check(role, user) do
+      :ok ->
+        :ok
+
+      {:held, holders} ->
+        raise ArgumentError, """
+        somebody else already holds the #{role.name} role, and is not a platform operator:
+
+        #{Enum.map_join(holders, "\n", &"  * #{&1}")}
+
+        Nothing was written. This command would make each of them one, along with #{user.email}.
+        Take the role away from them (a tenant's administrator can), then run the command again.
+        To make one of them an operator too, run it for that person, one at a time.
+        """
+    end
+  end
+
+  # `assign` returns an assignment already there as it is, ended or not.
+  defp reopen_if_ended!(%{valid_until: nil} = held, _opts), do: held
+
+  defp reopen_if_ended!(held, opts) do
+    if DateTime.after?(held.valid_until, DateTime.utc_now()),
+      do: held,
+      else:
+        held
+        |> Ash.Changeset.for_update(:set_valid_until, %{valid_until: nil}, opts)
+        |> Ash.update!()
   end
 
   @doc """

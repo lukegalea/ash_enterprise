@@ -13,6 +13,7 @@ defmodule AshEnterprise.Promotion.PlatformOperatorTest do
 
   alias AshAgent.Invocation.Target
   alias AshEnterprise.Acp.Commands
+  alias AshEnterprise.Assistant.Requests
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Execution
   alias AshEnterprise.Platform.{Seeder, SystemActor}
@@ -57,10 +58,10 @@ defmodule AshEnterprise.Promotion.PlatformOperatorTest do
       assert [:rollback, :purge_now] -- audited(ctx.slot, ctx.operator.user.id) == []
     end
 
-    test "opens a slot, as the machinery does", ctx do
+    test "opens a slot, and no system actor does", ctx do
       opts = [actor: ctx.operator.actor, tenant: ctx.operator.tenant]
       assert {:ok, %{epoch: 0}} = open(opts)
-      assert {:ok, %{epoch: 0}} = open(actor: SystemActor.oban())
+      for actor <- SystemActor.all(), do: refute(Ash.can?({Slot, :open}, actor))
 
       for tenant <- [nil, tenant!().tenant],
           do: refute(Ash.can?({Slot, :open}, ctx.operator.actor, tenant: tenant))
@@ -113,6 +114,59 @@ defmodule AshEnterprise.Promotion.PlatformOperatorTest do
       assert answer =~ "Purge that first, then promote."
       for raw <- ["old_unreleased", "invalid_request", ctx.retired.id], do: refute(answer =~ raw)
       assert_kept(ctx)
+    end
+
+    test "is told when the slot changed since they read it", ctx do
+      words = "This slot has changed since you looked at it."
+      assert {:ok, _slot} = act(ctx.slot, :rollback, ctx.operator)
+
+      # The same record again: what it would go back to is served now.
+      for act <- [:rollback, :purge_now] do
+        assert {:error, error} = act(ctx.slot, act, ctx.operator)
+        message = Exception.message(error)
+        assert message =~ words
+        for raw <- ["stale record", "to promote", "version_number"], do: refute(message =~ raw)
+        assert {:unexpected_status, _what, _status} = Refused.reason(error)
+      end
+
+      # Switched twice, what it keeps is in the state this record knows; only the epoch moved.
+      assert {:ok, _slot} = act(PromotionSlots.reload(ctx.slot), :rollback, ctx.operator)
+      assert {:error, error} = act(ctx.slot, :rollback, ctx.operator)
+      assert Exception.message(error) =~ words
+      refute Exception.message(error) =~ "stale record"
+      assert PromotionSlots.reload(ctx.slot).epoch == 3
+    end
+
+    @tag :capture_log
+    test "is told each reason once, and only the ones to act on", ctx do
+      purge_first =
+        "This slot still keeps what it served before its last switch. Purge that first, then promote"
+
+      other = PromotionSlots.switched!()
+
+      for {candidate_id, reason} <- [
+            {ctx.current.id, "This slot has no candidate in shadow to promote."},
+            {other.current.id, "This candidate belongs to another slot."},
+            {Ash.UUID.generate(), "No candidate of this slot was named to promote."}
+          ] do
+        assert {:ok, %{status: :rejected} = row} =
+                 Execution.invoke(
+                   Target.name(Slot, :promote),
+                   %{"id" => ctx.slot.id, "candidate_id" => candidate_id},
+                   %{key: "SYNTHETIC:#{candidate_id}"},
+                   actor: ctx.operator.actor,
+                   tenant: ctx.operator.tenant
+                 )
+
+        assert Enum.sort(Requests.rejection_messages(row)) ==
+                 Enum.sort([reason, purge_first <> "."])
+      end
+
+      assert {:error, error} =
+               confirm_verb("promote #{ctx.slot.key} #{ctx.current.sequence}", ctx.operator)
+
+      answer = Exception.message(error)
+      for once <- [purge_first, "Nothing was changed"], do: assert(times(answer, once) == 1)
     end
 
     test "reaches no other write", ctx do
@@ -208,8 +262,9 @@ defmodule AshEnterprise.Promotion.PlatformOperatorTest do
 
     test "change nothing for an administrator who confirms", ctx do
       for verb <- ["rollback", "purge"] do
-        answer = confirm_verb("#{verb} #{ctx.slot.key}", ctx.ctx)
-        refute match?({:ok, "Done" <> _}, answer)
+        # A refusal of permission says its code, and nothing in words.
+        assert {:error, error} = confirm_verb("#{verb} #{ctx.slot.key}", ctx.ctx)
+        assert Exception.message(error) =~ ~r/Slot\.\w+ rejected: not_permitted\. Nothing/
       end
 
       assert_kept(ctx)
@@ -226,6 +281,8 @@ defmodule AshEnterprise.Promotion.PlatformOperatorTest do
       assert_kept(ctx)
     end
   end
+
+  defp times(text, words), do: length(String.split(text, words)) - 1
 
   defp may?(slot, :promote, actor, tenant),
     do:

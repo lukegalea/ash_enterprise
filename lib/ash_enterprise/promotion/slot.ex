@@ -16,8 +16,10 @@ defmodule AshEnterprise.Promotion.Slot do
     * `build_shadow`, `purge`, `record_reading` and `demote_by_guard` are
       **machinery-only**: the `oban` system actor reaches them, and no grant row does.
     * The scheduled sweeps run as the scheduler.
-    * `open` is the machinery's, which opens `agent.gate` at the first recorded call
-      (`AshEnterprise.Promotion.AgentGate`), and the platform operator's.
+    * `open` is the platform operator's alone, and human-only like the cutover: no system
+      actor and no engine opens a slot. `AshEnterprise.Promotion.AgentGate` opens
+      `agent.gate` at its first recorded call, as trusted server code with authorization
+      off.
     * The reads go through the grant union like everything else.
 
   ## The sweeps
@@ -48,7 +50,7 @@ defmodule AshEnterprise.Promotion.Slot do
     tenant?: false,
     lifecycle?: false,
     archival?: false,
-    human_only: [:promote, :rollback, :purge_now],
+    human_only: [:open, :promote, :rollback, :purge_now],
     machinery_only: [
       :build_shadow,
       :purge,
@@ -123,7 +125,7 @@ defmodule AshEnterprise.Promotion.Slot do
 
     change AshEnterprise.Promotion.Changes.SayRefusals,
       on: [:update],
-      where: action_is([:promote, :rollback])
+      where: action_is([:promote, :rollback, :purge_now])
   end
 
   actions do

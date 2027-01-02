@@ -111,6 +111,12 @@ with operator-only privileges: to a person, a team or an automation principal, b
 one, by restoring such a team, or by moving such an assignment's end later. They need the grant to assign roles for it
 too; the task above is the other way. A tenant's administrator can take the role away.
 
+The command checks who holds the role first. It refuses when somebody else already holds the role and is not a platform
+operator: it names the people, teams (with their members) and automation principals that do, and writes nothing. Take
+the role away from them, then run the command again. Running it again for the same person, or for a second person while
+the first is the platform operator, works. So does running it when no operator is left: it brings back a deleted role and
+an assignment that has ended.
+
 The link is made as the user named by `--email`: a linked account is always owned by the person whose account it is.
 The connection id is never printed back in full, and no read returns it except the owner's own (`:mine`, and
 `:for_operation`, which the provider edge uses). A field policy hides it from every other read, so an Administrator's

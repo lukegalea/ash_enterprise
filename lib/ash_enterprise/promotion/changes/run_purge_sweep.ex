@@ -26,9 +26,11 @@ defmodule AshEnterprise.Promotion.Changes.RunPurgeSweep do
     Ash.Changeset.after_action(changeset, fn _changeset, slot ->
       case AshPromotion.Sweeps.Purge.run(PurgeIsAskedFor.for_person(slot)) do
         {:ok, {:purged, _purged}} -> {:ok, slot}
-        {:ok, {:refused, reason}} -> {:error, Refused.for(reason)}
-        {:ok, :nothing_retired} -> {:error, Refused.for({:unexpected_status, :slot, :no_retired})}
+        {:ok, {:refused, reason}} -> {:error, Refused.for(reason, :purge_now)}
+        {:ok, :nothing_retired} -> {:error, nothing_kept()}
       end
     end)
   end
+
+  defp nothing_kept, do: Refused.for({:unexpected_status, :slot, :no_retired}, :purge_now)
 end

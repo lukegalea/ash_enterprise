@@ -135,6 +135,10 @@ defmodule AshEnterprise.Security.UserRole do
 
       validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
 
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator,
+                as: :role, locked?: true},
+               before_action?: true
+
       # Whether the grant now lasts longer, written into the audit event, so a recipe's guard
       # can tell an extension (a review) from a shortening without reading anything.
       change AshEnterprise.Security.Changes.StampValidUntilExtension
@@ -159,6 +163,11 @@ defmodule AshEnterprise.Security.UserRole do
       """
 
       validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
+
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator,
+                as: :role, locked?: true},
+               before_action?: true
+
       change AshEnterprise.Security.Changes.DefaultScopingBusinessUnit
       change AshEnterprise.Security.Changes.ReturnHeldAssignment
       change AshEnterprise.Security.Changes.StampRoleName
@@ -177,6 +186,11 @@ defmodule AshEnterprise.Security.UserRole do
 
       validate {AshAgent.Validations.Governed, invocation: AshEnterprise.Execution.Invocation}
       validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
+
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator,
+                as: :role, locked?: true},
+               before_action?: true
+
       change AshEnterprise.Security.Changes.DefaultScopingBusinessUnit
       change AshEnterprise.Security.Changes.ReturnHeldAssignment
       change AshEnterprise.Security.Changes.StampRoleName

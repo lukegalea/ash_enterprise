@@ -25,6 +25,14 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
 
   Removing an assignment is not looked at here.
 
+  ## When
+
+  As the request is made, so that a form and a governed request are refused at once. The
+  writes that hand a role on ask again in their own transaction, under the tenant's audit
+  lock (`locked?: true`, with `before_action?: true`): the command that grants a role its
+  operator-only privileges holds that lock while it checks who has the role, so one of the
+  two sees what the other wrote.
+
   ## Why it is not a policy
 
   The grants say who may write assignments, and they only add. This is about what the write
@@ -36,6 +44,7 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
 
   require Ash.Query
 
+  alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Execution.Authority
   alias AshEnterprise.Security.Changes.StampValidUntilExtension
   alias AshEnterprise.Security.{Privilege, RolePrivilege, TeamRole}
@@ -53,6 +62,8 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
 
   @impl true
   def validate(changeset, opts, context) do
+    if opts[:locked?], do: :ok = LockOrder.audit_lock!(changeset.tenant)
+
     if may?(context) or not reserved?(opts[:as], changeset),
       do: :ok,
       else: {:error, field: @fields[opts[:as]], message: message(opts[:as])}

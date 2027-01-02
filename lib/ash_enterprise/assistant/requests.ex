@@ -153,7 +153,7 @@ defmodule AshEnterprise.Assistant.Requests do
 
   @doc """
   The field errors of a request refused as it was made (`error_code` `invalid_request` or
-  `invalid_arguments`): one message per input at fault. For a request that ran and failed,
+  `invalid_arguments`): one message per input at fault, each message once. For a request that ran and failed,
   the reason the business rule that refused it gave. The details are sealed with the
   row, like its arguments: loaded for its owner, and none once erased. A refusal of
   permission carries only "not permitted", and a row that was not refused, nothing.
@@ -162,7 +162,7 @@ defmodule AshEnterprise.Assistant.Requests do
   def rejection_messages(%{status: status} = row) when status in [:rejected, :failed] do
     case Ash.load(row, [:rejection_details], authorize?: false, tenant: row.organization_id) do
       {:ok, %{rejection_details: %{"errors" => errors}}} when is_list(errors) ->
-        errors |> Enum.map(& &1["message"]) |> Enum.reject(&is_nil/1)
+        errors |> Enum.map(& &1["message"]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
       _none_or_erased ->
         nil
