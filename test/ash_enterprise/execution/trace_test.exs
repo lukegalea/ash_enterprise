@@ -478,7 +478,7 @@ defmodule AshEnterprise.Execution.TraceTest do
       assert by_source.errors.status == :failed
       assert by_source.errors.error =~ "database_unavailable"
       assert by_source.raises.status == :failed
-      assert by_source.raises.error =~ "source broke"
+      assert by_source.raises.error == "ArgumentError"
       assert by_source.hangs.status == :timed_out
       assert by_source.answers_nothing.status == :unanswered
       assert by_source.answers_ok.status == :unanswered
@@ -498,6 +498,7 @@ defmodule AshEnterprise.Execution.TraceTest do
         assert entry.recorded? == false
         assert entry.source_ref == "source:#{entry.source}"
         assert entry.summary =~ "not read"
+        refute entry.summary =~ "source broke"
       end
     end
   end

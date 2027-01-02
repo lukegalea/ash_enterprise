@@ -33,6 +33,9 @@ defmodule AshEnterprise.ExecutionSources do
   cursor when there are more: a long trace pages, it never becomes one large read. Each
   also has a `timeout`. A source that fails, times out or answers with something that is
   not rows is reported as such (`collect/3`), and is never read as "nothing happened".
+  The report names the source and the type of its error, never the error's message, which
+  can hold a stored value and is read by whoever reads the trace; the log says which
+  fields and actions it came through (`AshEnterprise.Execution.AgentDriftCheck.Failure`).
 
   ## Adding a source
 
@@ -42,7 +45,10 @@ defmodule AshEnterprise.ExecutionSources do
 
   import Ash.Expr, only: [expr: 1, ref: 1]
 
+  require Logger
+
   alias AshAgent.Execution.Source
+  alias AshEnterprise.Execution.AgentDriftCheck.Failure
   alias AshEnterprise.ExecutionSources, as: S
 
   @default_timeout 5_000
@@ -113,7 +119,12 @@ defmodule AshEnterprise.ExecutionSources do
       after: cursor(opts[:cursors], name)
     ]
 
-    case run(module, scope, read_opts, Keyword.get(source_opts, :timeout, @default_timeout)) do
+    case run(
+           {name, module},
+           scope,
+           read_opts,
+           Keyword.get(source_opts, :timeout, @default_timeout)
+         ) do
       {:ok, new, next} ->
         new = Enum.map(new, &Map.put(&1, :source, name))
         status = if next, do: :more, else: :complete
@@ -128,34 +139,40 @@ defmodule AshEnterprise.ExecutionSources do
 
   # The read and the mapping run in a task the trace waits on for at most `timeout`. An
   # exception, an exit or an answer that is not rows is the source's failure.
-  defp run(module, scope, read_opts, timeout) do
+  defp run({name, module}, scope, read_opts, timeout) do
     task =
       Task.async(fn ->
         try do
-          answer(module, module.read(scope, read_opts))
+          answer(name, module, module.read(scope, read_opts))
         rescue
-          error -> {:failed, Exception.message(error)}
+          error -> failed(name, error)
         catch
-          kind, reason -> {:failed, Exception.format_banner(kind, reason)}
+          kind, _reason -> {:failed, Atom.to_string(kind)}
         end
       end)
 
     case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
       {:ok, result} -> result
-      {:exit, reason} -> {:failed, Exception.format_exit(reason)}
+      {:exit, _reason} -> {:failed, "exit"}
       nil -> {:timed_out, "no answer within #{timeout} ms"}
     end
   end
 
-  defp answer(module, {:ok, rows, next})
+  defp answer(_name, module, {:ok, rows, next})
        when is_list(rows) and (is_nil(next) or is_binary(next)),
        do: {:ok, module.to_entries(rows), next}
 
-  defp answer(_module, {:error, error}), do: {:failed, describe(error)}
-  defp answer(_module, other), do: {:unanswered, "answered #{inspect(other, limit: 3)}"}
+  defp answer(name, _module, {:error, error}), do: failed(name, error)
+  defp answer(_name, _module, _other), do: {:unanswered, "what it answered is not rows"}
 
-  defp describe(error) when is_exception(error), do: Exception.message(error)
-  defp describe(error), do: inspect(error, limit: 5)
+  defp failed(name, error) do
+    Logger.warning("execution source not read: " <> Failure.describe(Failure.new(name, error)))
+    {:failed, type(error)}
+  end
+
+  defp type(%{__struct__: module} = error) when is_exception(error), do: inspect(module)
+  defp type(error) when is_atom(error), do: inspect(error)
+  defp type(_term), do: "an error that is no exception"
 
   defp unread(name, status, reason, now) do
     [

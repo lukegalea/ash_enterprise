@@ -75,7 +75,8 @@ defmodule AshEnterprise.Execution.Release.Entries do
            not_found_error?: false
          ) do
       {:ok, %{} = version} -> {:ok, versioned_entry(:agent, version)}
-      _none -> {:error, "agent #{key} has no published version"}
+      {:ok, nil} -> {:error, "agent #{key} has no published version"}
+      {:error, _error} -> {:error, "the published version of agent #{key} could not be read"}
     end
   end
 
@@ -86,7 +87,8 @@ defmodule AshEnterprise.Execution.Release.Entries do
            not_found_error?: false
          ) do
       {:ok, %{} = suite} -> {:ok, versioned_entry(:suite, suite)}
-      _none -> {:error, "suite #{key} has no published version"}
+      {:ok, nil} -> {:error, "suite #{key} has no published version"}
+      {:error, _error} -> {:error, "the published version of suite #{key} could not be read"}
     end
   end
 
