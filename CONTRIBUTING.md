@@ -1,7 +1,8 @@
 # Contributing
 
 Every change reaches `main` through a pull request: work in your own worktree, push a `ci/<name>`
-branch, open a pull request from it, and squash-merge once CI is green. Nobody pushes to `main`
+branch, open a pull request from it, and squash-merge once CI is green
+and the `independent-review` check holds a review of the head commit. Nobody pushes to `main`
 directly and nobody force-pushes. The full workflow, including which checks to run locally, is in
 [`.claude/skills/ship-a-change/SKILL.md`](.claude/skills/ship-a-change/SKILL.md).
 

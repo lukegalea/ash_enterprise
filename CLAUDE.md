@@ -62,12 +62,24 @@ Every change reaches `main` through a pull request, never a direct push, and not
 force-pushed. Work in your own worktree, run the local checks and the tests you touched, push to a
 `ci/<name>` branch and open a pull request from it. CI on the pull request runs the whole suite and every
 blocking check in about 25 minutes, where the whole suite run locally takes about two hours. When it is
-green, squash-merge the pull request. To bring in other work, merge `origin/main` into your branch;
+green and an independent review of its head commit is recorded, squash-merge the pull request. To bring in
+other work, merge `origin/main` into your branch;
 do not rebase a pushed branch. Do not run the whole suite locally to prove a change: `mix precommit`
 runs the static checks and the tests your change affects (`mix test.changed`), and `mix precommit.full`,
 which runs the whole suite, is for a deliberate local run. The worktree
 pre-flight, the merge rules and how to share the host are in the `ship-a-change` skill
 (`.claude/skills/ship-a-change/SKILL.md`).
+
+The `independent-review` check is green only while a comment by the repository owner's account records a passed review
+of exactly the pull request's head commit. Whoever reviewed the change, never the session that wrote it, posts a comment
+whose first line is exactly this, with the full sha:
+
+```
+Independent review at <40-character sha>: pass
+```
+
+`changes needed` in place of `pass` turns it red, and a push needs a new review. The skill says the rest: Dependabot,
+and what to do when the check itself is broken.
 
 ## Adding or changing a dependency
 
