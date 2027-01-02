@@ -27,8 +27,14 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
   the assistant's page links it on every refused answer (`AshEnterprise.Assistant.Ask`).
 
   Off in `:test` (`config :ash_enterprise, agent_drift_check?: false`), where each test
-  seeds inside its own sandbox; tests call `check/2` directly. Logs reasons and counts,
-  never content.
+  seeds inside its own sandbox; tests call `check/2` directly.
+
+  ## What it logs
+
+  Reasons, never content. A check that fails says the step it failed at
+  (`:version_in_force`, `:requester`, `:request`), the error's class and type, the fields it
+  names and the actions it came through, never its message
+  (`AshEnterprise.Execution.AgentDriftCheck.Failure`).
   """
 
   require Ash.Query
@@ -38,6 +44,7 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
   alias AshAgent.Invocation.Target
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Execution
+  alias AshEnterprise.Execution.AgentDriftCheck.Failure
   alias AshEnterprise.Execution.{AgentVersion, Invocation}
   alias AshEnterprise.Platform.PrivilegeSync
   alias AshEnterprise.Security.ActorContext
@@ -51,7 +58,7 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
           | :current
           | {:requested, String.t()}
           | {:skipped, :no_requester | :requester_inactive | :requester_not_member}
-          | {:error, term()}
+          | {:error, Failure.t()}
 
   @doc "A one-off boot task: checks every tenant, then exits."
   @spec child_spec(term()) :: Supervisor.child_spec()
@@ -63,54 +70,62 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
   def run do
     results =
       for tenant <- PrivilegeSync.tenants(), agent <- @agents do
-        {tenant, key!(agent), safely(agent, tenant)}
+        {tenant, key!(agent), check(agent, tenant)}
       end
 
     for {tenant, key, outcome} <- results, reported?(outcome) do
-      Logger.warning(
-        "agent #{key} in tenant #{tenant} no longer matches this build: #{describe(outcome)}"
-      )
+      Logger.warning("agent #{key} in tenant #{tenant} #{describe(outcome)}")
     end
 
     results
   end
 
-  defp safely(agent, tenant) do
-    check(agent, tenant)
-  rescue
-    error -> {:error, Exception.message(error)}
-  end
-
   @doc """
   Checks `agent` in `tenant`: `:none` when the tenant has no published version,
   `:current` when it matches this build, `{:requested, outcome}` when a new version's
-  publish was asked for (`"requested"` or `"already_requested"`), or `{:skipped, reason}`
-  when there is no person to ask as.
+  publish was asked for (`"requested"` or `"already_requested"`), `{:skipped, reason}`
+  when there is no person to ask as, or `{:error, failure}` when a step failed or raised.
   """
   @spec check(module(), Ash.UUID.t()) :: outcome()
   def check(agent, tenant) do
-    key = key!(agent)
-
-    case Execution.latest_published_agent_version(key, authorize?: false, tenant: tenant) do
-      {:ok, %{} = version} -> drifted(agent, version, tenant)
-      _none -> :none
+    with {:ok, version} <- step(:version_in_force, fn -> version_in_force(agent, tenant) end),
+         {:ok, actor} <- step(:requester, fn -> requester(version, tenant) end),
+         {:ok, %{"outcome" => outcome}} <-
+           step(:request, fn ->
+             Execution.enable_agent_from_code(agent, actor: actor, tenant: tenant)
+           end) do
+      {:requested, outcome}
     end
   end
 
-  defp drifted(agent, version, tenant) do
+  # A step's own answer, or its failure: an error returned and one raised are told alike.
+  defp step(name, fun) do
+    case fun.() do
+      {:error, error} -> {:error, Failure.new(name, error)}
+      answer -> answer
+    end
+  rescue
+    error -> {:error, Failure.new(name, error)}
+  end
+
+  # The tenant's published version when this build no longer matches it.
+  defp version_in_force(agent, tenant) do
+    case Execution.latest_published_agent_version(key!(agent),
+           authorize?: false,
+           tenant: tenant,
+           not_found_error?: false
+         ) do
+      {:ok, nil} -> :none
+      {:ok, version} -> drifted(version)
+      {:error, error} -> {:error, error}
+    end
+  end
+
+  defp drifted(version) do
     case Definition.check_pinned(version) do
       {:ok, _version} -> :current
-      {:error, %DefinitionDrift{}} -> request(agent, version, tenant)
-      {:error, error} -> {:error, Exception.message(error)}
-    end
-  end
-
-  defp request(agent, version, tenant) do
-    with {:ok, actor} <- requester(version, tenant) do
-      case Execution.enable_agent_from_code(agent, actor: actor, tenant: tenant) do
-        {:ok, %{"outcome" => outcome}} -> {:requested, outcome}
-        {:error, error} -> {:error, Exception.message(error)}
-      end
+      {:error, %DefinitionDrift{}} -> {:ok, version}
+      {:error, error} -> {:error, error}
     end
   end
 
@@ -127,12 +142,16 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
     end
   end
 
+  # Only the columns it needs: these are every publish the tenant ever approved, and one
+  # old row with a value this build no longer loads (an `approval_basis` since retired)
+  # would otherwise fail the read, and the check with it.
   defp requester_id(version, tenant) do
     target = Target.name(AgentVersion, :apply_publish)
     id = to_string(version.id)
 
     Invocation
     |> Ash.Query.filter(target == ^target and status == :succeeded)
+    |> Ash.Query.select([:executing_principal, :authorization_details])
     |> Ash.Query.sort(created_on: :desc)
     |> Ash.read!(authorize?: false, tenant: tenant)
     |> Enum.find(fn row ->
@@ -160,7 +179,11 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
 
   defp reported?(outcome), do: outcome not in [:none, :current]
 
-  defp describe({:requested, outcome}), do: "publish of a new version #{outcome}"
-  defp describe({:skipped, reason}), do: "no request made (#{reason})"
-  defp describe({:error, _message}), do: "the check failed"
+  defp describe({:error, failure}),
+    do: "could not be checked against this build: failed at #{Failure.describe(failure)}"
+
+  defp describe(outcome), do: "no longer matches this build: #{answer(outcome)}"
+
+  defp answer({:requested, outcome}), do: "publish of a new version #{outcome}"
+  defp answer({:skipped, reason}), do: "no request made (#{reason})"
 end
