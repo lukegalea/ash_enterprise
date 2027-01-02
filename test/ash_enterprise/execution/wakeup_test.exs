@@ -109,7 +109,7 @@ defmodule AshEnterprise.Execution.WakeupTest do
     assert run(run).status == :waiting
 
     # The `:step` sweep finds the run that has a step to take, and it completes.
-    Oban.insert!(StepScheduler.new(%{}))
+    insert_job!(StepScheduler.new(%{}))
     assert %{failure: 0} = Oban.drain_queue(queue: :agent_runs, with_recursion: true)
     assert run(run).status == :completed
   end
