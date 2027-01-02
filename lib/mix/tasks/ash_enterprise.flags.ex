@@ -44,7 +44,7 @@ defmodule Mix.Tasks.AshEnterprise.Flags do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, args} = Helpers.parse_args!(argv, @switches, 2)
+    {opts, args} = Helpers.parse_args!(__MODULE__, argv, @switches, 2)
     refuse_targets!(args, opts)
 
     org = opts[:org] || Mix.raise("--org <unique_name or id> is required")

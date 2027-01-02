@@ -27,7 +27,7 @@ defmodule Mix.Tasks.AshEnterprise.Explore.Labels do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, check: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
     Mix.Task.run("app.config")
     Application.load(:ash_enterprise)
 

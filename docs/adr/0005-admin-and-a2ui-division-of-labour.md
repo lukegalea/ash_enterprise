@@ -90,3 +90,20 @@ resource changes.
 **Dropping ash_admin:** remove the router import and scope. Loses the safety net,
 so do this only once the A2UI surfaces cover the security and audit domains —
 which today they do not.
+
+## Amendment, 2027-01-01 — `/admin` exists in development only
+
+What this record says of `/admin`, of the A2UI dependency and of the audit surface is no longer true.
+
+- **`/admin` is not in a release.** The router mounts it only under `dev_routes`, which only `config/dev.exs` sets.
+  The route has no sign-in gate of its own there; being development-only is what protects it.
+- **So the fallback does not hold in production.** "Every A2UI screen has an admin equivalent", "the application keeps
+  working while a replacement is built" and "point navigation at `/admin`" are true of a development server. In a
+  release, removing `ash_a2ui` removes the screens with nothing behind them. What would take the fallback's place is
+  not decided.
+- **The domain layer now knows `ash_a2ui`.** Modules under `lib/ash_enterprise/` name it, the surface registry
+  (`AshEnterprise.Surfaces`) among them, so dropping it is more than deleting a directory. Surfaces are still
+  standalone modules, never `a2ui do` blocks inside resources.
+- **There is an A2UI audit surface**: `AshEnterpriseWeb.A2ui.AuditUI`, at `/app/audit`.
+
+The division of labour stands: `ash_a2ui` is the product surface, and `ash_admin` is a development tool.

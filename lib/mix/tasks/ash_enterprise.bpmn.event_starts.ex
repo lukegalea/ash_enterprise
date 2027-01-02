@@ -26,7 +26,7 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.EventStarts do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     ids = Keyword.get_values(opts, :rollback)
 
     case opts |> Keyword.keys() |> Enum.uniq() do

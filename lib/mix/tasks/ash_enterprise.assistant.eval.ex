@@ -90,7 +90,7 @@ defmodule Mix.Tasks.AshEnterprise.Assistant.Eval do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     instrument = instrument!(opts)
 
     unless Mix.env() == :test do

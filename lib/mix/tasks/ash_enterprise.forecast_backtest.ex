@@ -65,7 +65,7 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
 
   defp parse!(argv) do
     opts =
-      Helpers.parse_opts!(argv,
+      Helpers.parse_opts!(__MODULE__, argv,
         tenant: :string,
         subject_type: :string,
         from: :string,

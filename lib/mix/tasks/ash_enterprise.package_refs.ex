@@ -41,7 +41,7 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefs do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, check: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
     refs = @lock |> Mix.Dep.Lock.read() |> lock_refs()
 
     text = File.read!(@path)

@@ -1,8 +1,7 @@
 # ADR 0036 — Converge process triggers onto projection checkpoints
 
-- **Status:** accepted
+- **Status:** accepted (2026-09-18), built in part: the seam is in `ash_bpmn`; the switch is not made, and the old cursor is what runs
 - **Date:** 2026-09-17
-- **Accepted:** 2026-09-18
 
 > Renumbered from 0035 on acceptance. The number was taken while this sat open, by
 > [0035](0035-compliance-is-projected-from-events.md) — which is the other consumer of the
@@ -91,3 +90,18 @@ one. The wake-up is sent after the outermost transaction commits, including for 
 inside a larger transaction. It is held only inside a transaction Ash opened, so a write that
 creates events goes through `Ash.transaction/3`, not `Repo.transaction/1`, and a bulk write to an
 event-tracked resource passes `notify?: true`.
+
+## Amendment, 2027-01-01 — the switch has not been made
+
+The Decision is written as if the old cursor were retired. It is not.
+
+- **What runs.** `AshEnterprise.Bpmn.Cursor` (`bpmn_cursors`), through the package's default store,
+  `AshBpmn.Triggers.CursorStore.Legacy`. This host sets no `cursor_store`.
+- **What is built.** The seam (`AshBpmn.Triggers.CursorStore`) and a store that writes both positions and reports where
+  they differ (`CursorStore.Dual`). It needs a converged store, and nobody has written one.
+- **What blocks it,** both in `ash_events_projections`. `Checkpoint` is one row per projector, where the sweep needs one
+  per tenant. And it is keyed on the `ash_events` bigserial, where this record requires the per-tenant hash chain, so
+  adopting it as it stands would weaken the ordering this record set out to keep.
+
+Whether to finish the convergence or reject it is open. Until then there are two engines, and the Consequences above
+are not yet had.
