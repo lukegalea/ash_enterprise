@@ -1866,7 +1866,6 @@ table the day one does.
 | `req_llm` | Model calls: key resolution and model selection, owned by the application. |
 | `ash_diagram` | Diagrams generated from the domains. |
 | `clarity` | The dev-only semantic graph and visualization companion. |
-| `cinder` | Tables for the resource lists. |
 | `reactor` | Transactional workflows with compensation (Ash.Reactor). |
 | `oban` | Durable jobs: triggers, sweeps, drains, workers. |
 | `solverl` | The constraint-solver adapter behind the planning backend. |
