@@ -88,7 +88,7 @@ defmodule Mix.Tasks.Ast.Check do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
 
     steps = [
       contracts_step(Keyword.get(opts, :skip_contracts, false)),

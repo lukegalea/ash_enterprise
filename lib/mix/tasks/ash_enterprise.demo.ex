@@ -77,7 +77,7 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
 
   @impl Mix.Task
   def run(args) do
-    opts = Helpers.parse_opts!(args, password_file: :string, history: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, args, password_file: :string, history: :boolean)
 
     # Before anything starts or is written: a run that would hand out the public password
     # where it is not allowed stops here.

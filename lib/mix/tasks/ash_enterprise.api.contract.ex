@@ -35,7 +35,7 @@ defmodule Mix.Tasks.AshEnterprise.Api.Contract do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, check: :boolean, write: :boolean, base: :string)
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean, write: :boolean, base: :string)
 
     Mix.Task.run("compile")
 

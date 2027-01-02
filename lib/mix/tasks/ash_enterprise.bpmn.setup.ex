@@ -46,7 +46,7 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Setup do
 
   @impl Mix.Task
   def run(argv) do
-    Helpers.parse_opts!(argv, [])
+    Helpers.parse_opts!(__MODULE__, argv, [])
 
     Mix.Task.run("app.start")
     Mix.Task.run("ash_enterprise.bpmn.publish")
