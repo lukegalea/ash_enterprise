@@ -95,12 +95,12 @@ defmodule AshEnterprise.Process.AssignmentResolver do
 
   @doc """
   `candidates/2` for asking who the clauses name today rather than for opening a task: a role
-  that could not be read raises. Opening a task goes on without that clause, and the task then
+  or a person that could not be read raises. Opening a task goes on without that clause, and the task then
   shows that nobody was named; here the same answer would say that somebody lost the role.
   """
   @spec candidates!([map()], map()) :: [map()]
   def candidates!(specs, ctx) do
-    {:ok, named} = candidates(specs, Map.put(ctx, :on_role_error, :raise))
+    {:ok, named} = candidates(specs, Map.put(ctx, :on_read_error, :raise))
     named
   end
 
@@ -286,7 +286,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     |> Enum.map(&%{type: :user, id: &1.id, basis: %{"kind" => "role", "of" => role_name}})
   rescue
     e ->
-      if ctx[:on_role_error] == :raise, do: reraise(e, __STACKTRACE__)
+      if ctx[:on_read_error] == :raise, do: reraise(e, __STACKTRACE__)
       Logger.warning("assignment resolver: role clause failed: #{Exception.message(e)}")
       []
   end
@@ -469,7 +469,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     |> Ash.Query.filter(id == ^id)
     |> Ash.read_one!(read_opts(ctx))
   rescue
-    _ -> nil
+    e -> if ctx[:on_read_error] == :raise, do: reraise(e, __STACKTRACE__)
   end
 
   # Reads run as the platform's system actor: resolving *who could approve this* is not

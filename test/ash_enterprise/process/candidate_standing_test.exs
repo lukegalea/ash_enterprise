@@ -491,7 +491,7 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
     )
   end
 
-  test "a role that cannot be read is an error, never nobody" do
+  test "a role that cannot be read is an error, never nobody", ctx do
     clauses = [%{"kind" => "role", "of" => @role}]
     unreadable = %{tenant: "no tenant's id", subject: nil, instance: nil}
 
@@ -499,7 +499,12 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
     assert {:ok, []} = AssignmentResolver.candidates(clauses, unreadable)
     assert_raise Ash.Error.Invalid, fn -> AssignmentResolver.candidates!(clauses, unreadable) end
 
-    row = %{type: :user, id: Ash.UUID.generate(), basis: clauses, source: :clause}
+    manager = [%{"kind" => "manager_of", "of" => "subject.created_by_id"}]
+    asked = %{unreadable | subject: %{created_by_id: "no person's id"}}
+    assert {:ok, []} = AssignmentResolver.candidates(manager, asked)
+    assert_raise Ash.Error.Invalid, fn -> AssignmentResolver.candidates!(manager, asked) end
+
+    row = %{type: :user, id: ctx.lead.user.id, basis: clauses, source: :clause}
 
     assert_raise Ash.Error.Invalid, fn ->
       AssignmentResolver.still_candidate(

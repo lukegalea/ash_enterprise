@@ -15,6 +15,8 @@ defmodule AshEnterprise.Bpmn.Actions.ReleaseClaim do
 
   use Ash.Resource.Actions.Implementation
 
+  require Logger
+
   alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Bpmn.{HumanTask, Outcomes}
   alias AshEnterprise.Process.CandidateRenewal
@@ -31,12 +33,24 @@ defmodule AshEnterprise.Bpmn.Actions.ReleaseClaim do
              reason: reason,
              actor: context.actor,
              tenant: task.organization_id
-           ) do
-      CandidateRenewal.renew(released)
+           ),
+         :ok <- renew(released, context.actor) do
       {:ok, "Freed — #{task.name}."}
     else
       {:error, error} -> {:error, Outcomes.refusal(error, :record_id)}
     end
+  end
+
+  # Who the clauses name today could not be read: nothing is freed, and the person is told to try
+  # again. The error is the engine's, whose text names no record.
+  defp renew(task, actor) do
+    CandidateRenewal.renew(task)
+    :ok
+  rescue
+    error ->
+      Logger.warning("release of task #{task.id}: not renewed: #{inspect(error.__struct__)}")
+      person = %{type: :user, id: actor.id}
+      {:error, %AshBpmn.CandidateUnchecked{principal: person, task_id: task.id, reason: error}}
   end
 
   defp releasable(id, opts) do
