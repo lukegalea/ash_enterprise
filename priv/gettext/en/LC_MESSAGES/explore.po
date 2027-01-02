@@ -4263,6 +4263,11 @@ msgctxt "one_of:kind"
 msgid "Task expired"
 msgstr ""
 
+#: AshEnterprise.Bpmn.ProcessEvent
+msgctxt "one_of:kind"
+msgid "Task released"
+msgstr ""
+
 #: AshEnterprise.Security.AccessGrant
 #: AshEnterprise.Security.AgentStartGrant
 msgctxt "enum:Elixir.AshPlatform.Types.OwnerType"
