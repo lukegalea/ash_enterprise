@@ -1,6 +1,6 @@
 # ADR 0023 — Impersonation adds attribution, never reach
 
-- **Status:** accepted (attribution 2026-08-19; the gate 2027-01-01, as built under [ADR 0066](0066-sign-in-doors-share-one-standard.md)); telling the account owner is not built
+- **Status:** accepted (attribution 2026-08-19; the gate 2027-01-01, as built under [ADR 0066](0066-sign-in-doors-share-one-standard.md)); the notice to the account owner is still open
 - **Date:** 2026-08-19
 
 ## Context

@@ -41,9 +41,6 @@ defmodule AshEnterprise.Process.DispatchFailureTest do
 
     opts = [actor: SystemActor.process(), tenant: organization.id]
 
-    {:ok, draft} = Resolver.fork(:process, "access_request.grant", organization.id, nil)
-    AshEnterprise.Bpmn.Definition.publish!(draft, opts)
-
     recipe =
       Subscription.create!(
         %{

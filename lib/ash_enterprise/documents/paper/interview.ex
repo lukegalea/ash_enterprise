@@ -62,7 +62,7 @@ defmodule AshEnterprise.Documents.Paper.Interview do
   alias AshEnterprise.Documents.Paper
   alias AshEnterprise.Documents.Paper.InterviewDigestKey
   alias AshJudgments.Facts.Materialiser
-  alias AshRules.Ir.{Fact, FactSchema, Var}
+  alias AshRules.Ir.{Fact, FactSchema}
 
   @facts AshEnterprise.SystemOne.Fact
   @grade :person
@@ -111,7 +111,7 @@ defmodule AshEnterprise.Documents.Paper.Interview do
   @doc "Evaluates `subject`'s requirement (`check/3` without the kind lookup)."
   @spec evaluate(subject()) :: :ok | {:blocked, term()}
   def evaluate(subject) do
-    bundle = bundle(subject.requirement)
+    bundle = subject.requirement.__bundle__()
     asked = asked(bundle, subject)
 
     case AshCompliance.status_for(subject, bundle: bundle, fact_builder: __MODULE__, asked: asked) do
@@ -129,7 +129,7 @@ defmodule AshEnterprise.Documents.Paper.Interview do
   def facts(subject, opts) do
     asked =
       Keyword.get_lazy(opts, :asked, fn ->
-        asked(bundle(subject.requirement), subject)
+        asked(subject.requirement.__bundle__(), subject)
       end)
 
     answers =
@@ -138,19 +138,6 @@ defmodule AshEnterprise.Documents.Paper.Interview do
       end
 
     subject.ground ++ answers
-  end
-
-  @doc """
-  `requirement`'s bundle as it is evaluated: IR-round-tripped like every
-  seeded bundle (`AshEnterprise.Mdm.QualityProjector.active_bundle/1`), so its
-  subjects carry the post-compile string spelling the fact builder emits
-  (`AshCompliance.FactBuilder`'s first rule). The module's own `__bundle__/0`
-  keeps the DSL's atoms, which no string-subject fact ever meets: every rule
-  would read as not applicable and nothing would ever be asked.
-  """
-  @spec bundle(module()) :: AshRules.Ir.Bundle.t()
-  def bundle(requirement) do
-    requirement.__bundle__() |> AshRules.Ir.encode!() |> AshRules.Ir.decode!()
   end
 
   @doc """
@@ -172,7 +159,7 @@ defmodule AshEnterprise.Documents.Paper.Interview do
           {:ok, String.t()} | {:error, :no_requirement | :undeclared | :not_asked}
   def answerable(kind, predicate) when is_binary(predicate) do
     with requirement when not is_nil(requirement) <- Paper.requirement(kind),
-         bundle = bundle(requirement),
+         bundle = requirement.__bundle__(),
          {:ok, %Fact{} = fact} <- FactSchema.fetch(bundle.fact_schema, predicate) do
       if fact.missing == :unknown, do: {:ok, fact.name}, else: {:error, :not_asked}
     else
@@ -277,60 +264,35 @@ defmodule AshEnterprise.Documents.Paper.Interview do
       |> Enum.split_with(&(&1.status == :unknown))
 
     cond do
-      unknown != [] -> missing(bundle, unknown, status.missing_facts, asked, subject)
+      unknown != [] -> missing(bundle, unknown, status, asked, subject)
       fired != [] -> {:blocked, {:requirement_failed, Enum.map(fired, &failure(bundle, &1))}}
       status.status in @decided -> :ok
       true -> {:blocked, {:requirement_undecided, [to_string(status.status)]}}
     end
   end
 
-  # Only absences the schema says cannot be known: `missing_facts` also lists
-  # absences a rule decided by reading them as false, which ask nothing.
-  defp missing(bundle, unknown, missing_facts, asked, subject) do
-    absences = Enum.filter(missing_facts, &unknowable?(bundle, &1))
+  # `AshCompliance.Status.questions/2` picks the absences an unknown rule needs
+  # answered; an absence a rule decided by reading it as false asks nothing.
+  defp missing(bundle, unknown, status, asked, subject) do
+    case AshCompliance.Status.questions(status, bundle) do
+      {:ok, []} ->
+        {:blocked, {:requirement_undecided, Enum.map(unknown, & &1.rule_id)}}
 
-    entries =
-      for verdict <- unknown,
-          rule = rule(bundle, verdict.rule_id),
-          {probe_subject, name, _value} <- absences,
-          probes?(rule, probe_subject, name),
-          uniq: true do
-        entry(bundle, rule, probe_subject, name, asked, subject)
-      end
+      {:ok, questions} ->
+        {:blocked, {:missing_facts, Enum.map(questions, &entry(&1, asked, subject))}}
 
-    case entries do
-      [] -> {:blocked, {:requirement_undecided, Enum.map(unknown, & &1.rule_id)}}
-      entries -> {:blocked, {:missing_facts, entries}}
+      {:error, reason} ->
+        {:blocked, {:requirement_error, inspect(reason)}}
     end
   end
 
-  defp unknowable?(bundle, {_subject, name, _value}) do
-    match?({:ok, %Fact{missing: :unknown}}, FactSchema.fetch(bundle.fact_schema, name))
-  end
-
-  defp probes?(nil, _subject, _name), do: false
-
-  defp probes?(rule, subject, name) do
-    Enum.any?(rule.applicability ++ rule.failure_conditions, fn predicate ->
-      predicate.name == name and
-        (predicate.subject == subject or is_struct(predicate.subject, Var))
-    end)
-  end
-
-  defp entry(bundle, rule, probe_subject, name, asked, subject) do
-    {:ok, fact} = FactSchema.fetch(bundle.fact_schema, name)
-
-    %{
-      "predicate" => name,
-      "subject" => to_string(probe_subject),
-      "rule" => rule.id,
-      "message" => rule.message || rule.name,
-      "evidence" => rule.evidence,
-      "question" => fact.description,
+  defp entry(%{"predicate" => name} = question, asked, subject) do
+    Map.merge(question, %{
+      "subject" => to_string(question["subject"]),
       "reason" => reason(Map.get(asked, name)),
       "scope" => subject.scope,
       "digest" => subject.digest
-    }
+    })
   end
 
   defp reason({:unknown, reason}), do: to_string(reason)

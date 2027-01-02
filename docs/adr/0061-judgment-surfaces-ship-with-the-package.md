@@ -129,8 +129,8 @@ approver role.
 
 - **Seeding.** `Seeder.ensure_judgment_certifier_role/2` creates the role in a tenant and gives it read on calibration
   runs and certifications. `seed_tenant/1` runs it, so a new tenant has the role. A tenant that already exists gets it
-  from `mix ash_enterprise.platform.grant_judgment_certifier` (dry run unless `--apply`), the same shape as the Data
-  Steward role. The role is assigned to nobody.
+  from `mix ash_enterprise.platform.grant_role --role judgment_certifier` (dry run unless
+  `--apply`), the same shape as the Data Steward role. The role is assigned to nobody.
 - **Administrators do not hold it.** There is no implicit grant. Certifying publishes the table that bands a family
   live, so a person is given the role by name in the role admin, and an administrator who has not been given it
   gets the request, left waiting, with its approval link, like any other non-candidate. This changes the amendment

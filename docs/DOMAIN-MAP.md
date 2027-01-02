@@ -79,7 +79,7 @@ flowchart LR
   end
   subgraph process["Orchestration"]
     ctx_bpmn["Processes<br/>11 resources"]
-    ctx_process["Process instances<br/>2 resources"]
+    ctx_process["Process instances<br/>3 resources"]
     ctx_automation["Automation<br/>2 resources"]
     ctx_execution["Execution<br/>22 resources"]
     ctx_execution-sources["Execution sources"]
@@ -1063,12 +1063,13 @@ Host process instances and the dispatched-cursor event triggers.
 | **dispatched cursor** | Events trigger processes through a dispatched cursor, not a handler. |
 | **approval** | Approvals and process modelling stay inside Ash. |
 
-**Resources** — 2 introspected
+**Resources** — 3 introspected
 
 | Resource | Description | Aggregates | Calculations |
 |---|---|---|---|
 | `AshEnterprise.Process.Binding` | — | 0 | 0 |
 | `AshEnterprise.Process.TaskNotice` | — | 0 | 0 |
+| `AshEnterprise.Process.Version` | — | 0 | 3 |
 
 
 <!-- domain-map:context:process:end -->
@@ -1704,7 +1705,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_decisions` | first-party | git @ 7ecd137d | [Decisions](#decisions) | Decisions as versioned resources; TCK-measured. |
 | `boxic_dmn` | transitive | git @ 6280f2fa | [Decisions](#decisions) | Decision-document validation (ADR 0027). |
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
-| `ash_bpmn` | first-party | git @ c66e99a6 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
+| `ash_bpmn` | first-party | git @ b674aff6 | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ f8d8ce8d | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
 | `ash_agent` | first-party | git @ 4c079592 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 2de984a8 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
@@ -1866,7 +1867,6 @@ table the day one does.
 | `req_llm` | Model calls: key resolution and model selection, owned by the application. |
 | `ash_diagram` | Diagrams generated from the domains. |
 | `clarity` | The dev-only semantic graph and visualization companion. |
-| `cinder` | Tables for the resource lists. |
 | `reactor` | Transactional workflows with compensation (Ash.Reactor). |
 | `oban` | Durable jobs: triggers, sweeps, drains, workers. |
 | `solverl` | The constraint-solver adapter behind the planning backend. |

@@ -5,7 +5,8 @@ description: "Use when taking a change from a worktree to main in this repositor
 
 # Shipping a change
 
-Every change reaches `main` through a pull request from a `ci/**` branch, squash-merged once CI is green.
+Every change reaches `main` through a pull request from a `ci/**` branch, squash-merged once CI is green
+and an independent review of its head commit is recorded (section 4).
 Nobody pushes to `main` directly, and nobody force-pushes. CI decides whether a change is finished.
 The whole test suite runs one test at a time on a developer host and takes about two hours. CI runs
 it on parallel shards (balanced by recorded timings) in about 25 minutes, together with every other
@@ -94,7 +95,8 @@ fails on an empty message in a non-English catalog.
 git fetch origin && git merge origin/main         # bring main in; never rebase a pushed branch
 git push origin HEAD:refs/heads/ci/<name>         # full refname: a detached HEAD cannot create the branch otherwise
 gh pr create --base main --head ci/<name>         # title names the ticket; the body says what and why
-gh pr checks <n> --watch --interval 60            # the pull-request run is the gate
+gh run list --workflow ci.yml --branch ci/<name>  # the pull-request run is the gate
+gh run watch <run-id> --exit-status --interval 60
 ```
 
 - **Never push to `main` and never force-push**, not even your own `ci/` branch. To update a branch,
@@ -119,7 +121,7 @@ gh pr checks <n> --watch --interval 60            # the pull-request run is the 
   `route` job fetched (`needs.route.outputs.timings`); a shard that planned from other ones leaves files
   between the plans. Rerunning failed jobs keeps that output, so it keeps the plan.
 - **Everything is green.** If `main` moved and touches files you changed, merge it in, push, and wait
-  again. Otherwise squash-merge; the branch goes with it:
+  again. Otherwise, with the review recorded (section 4), squash-merge; the branch goes with it:
 
 ```bash
 gh pr merge <n> --squash --delete-branch          # never --admin to get past a red or missing check
@@ -165,7 +167,44 @@ them needs Docker (each job's Postgres is a service container on host port 5432 
 Docker host), passwordless sudo for apt on Ubuntu, and Chromium for `e2e` and `quick`.
 The note at the top of `ci.yml` is the reference.
 
-## 4. When other work lands first
+## 4. Record the independent review
+
+The `independent-review` check needs a review of exactly the pull request's head commit, by a person or a session that
+did not write the change. It is recorded as a comment on the pull request by the repository owner's account, and the
+comment's first line is exactly one of:
+
+```
+Independent review at <40-character sha>: pass
+Independent review at <40-character sha>: changes needed
+```
+
+The sha is the full one of the head commit that was reviewed (`gh pr view <n> --json headRefOid`). Nothing else may
+be on that line: no bold, quote, code block or short sha. What was checked goes below it. The status is pending until
+there is a `pass` for the head commit, pending again after every push, and red after a later `changes needed`. A new
+`pass` comment turns it green again; an edited or deleted comment is read again. A pull request that holds only
+Dependabot's own signed commits needs no review, so it still merges by itself on green; once anyone else pushes to it, it
+needs one. The flaky-test quarantine and the security bump pull requests need one too.
+
+It stops accidents, not someone determined: whoever can comment as the owner can record a review that never happened.
+
+- **Pull requests opened before the check existed** have no status until their next push or comment. Recording the
+  review is enough.
+- **`gh pr checks --watch` waits for the review too.** To wait for CI alone, use `gh run watch <run-id>`.
+- **The status is `error`, or does not change after a comment.** Look at the newest run
+  (`gh run list --workflow independent-review.yml`) and run it again (`gh run rerun <run-id>`). It reads the head commit
+  and the comments afresh. A rerun uses the version of the check it first ran with; a new comment uses the one on `main`.
+- **The check itself is broken.** It runs from `main`, so a pull request that fixes it cannot turn itself green. The
+  owner takes `independent-review` off the required checks, the fix is reviewed and merged, and the owner puts it back:
+
+  ```bash
+  gh api -X DELETE repos/lukegalea/ash_enterprise/branches/main/protection/required_status_checks/contexts \
+    -f 'contexts[]=independent-review'
+  ```
+
+The rules are at the top of `.github/independent-review/independent_review.py`. The same script and workflow are in
+several repositories: change them together.
+
+## 5. When other work lands first
 
 - **`mix.lock` conflict.** Take `main`'s lock and redo your `mix deps.update`. Re-sync the battery pins
   (`elixir scripts/battery-pins-check.exs --sync`, then `mix deps.get` in `battery/`). If a
@@ -190,7 +229,7 @@ a ref is behind; pushed anyway, the site data test turns `main` red for everyone
 
 After a merge from `main` that touched your area, recompile and rerun your tests before pushing.
 
-## 5. Sharing the host
+## 6. Sharing the host
 
 Other sessions, long-running services and their databases run on the same machine.
 
@@ -206,7 +245,7 @@ Other sessions, long-running services and their databases run on the same machin
   coordinate, and the others wait for that fix instead of opening their own. Parallel unblock PRs
   overlap and conflict with each other.
 
-## 6. The pre-flight gate (opt-in)
+## 7. The pre-flight gate (opt-in)
 
 `priv/decisions/agent_gate_rules.dmn` holds this page's rules as data: no force-push to any
 branch, `mix` only inside `devenv shell --`, no `ecto.drop` without your own `DB_NAME`, no

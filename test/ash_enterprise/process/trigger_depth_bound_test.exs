@@ -42,9 +42,6 @@ defmodule AshEnterprise.Process.TriggerDepthBoundTest do
 
     opts = [actor: SystemActor.process(), tenant: organization.id]
 
-    {:ok, draft} = Resolver.fork(:process, "access_request.grant", organization.id, nil)
-    AshEnterprise.Bpmn.Definition.publish!(draft, opts)
-
     # One recipe both starts the process (a person submits a request) and starts it again
     # (the process's own `record_risk` write). One, because only the allowlisted key may
     # run its steps as the causing person; the guard keeps every other write out.

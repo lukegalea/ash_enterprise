@@ -69,12 +69,26 @@ implements `ash_bpmn`'s optional `resolve/3` callback by wrapping it, and a star
 reaches the same definition. A key with neither a binding nor a baseline is left to the engine's
 default, the latest definition the tenant published itself.
 
+*Amendment, 2027-01-01.* A start by an event asks the same `resolve/3`. Until `ash_bpmn` `b674aff`
+it started the tenant's own latest published version and never read a binding, so publishing
+switched an event's process and a tenant that ran only baselines started nothing for its events.
+Both are over: an event starts what steps 1 to 3 answer. A tenant that ran its own copy by that
+route was given a binding to it first (`AshEnterprise.Process.EventStarts`).
+
 **3. Forking copies, and drift is reported rather than merged.** `Resolver.fork/4` creates a
-tenant-scoped **draft** seeded with the XML of whatever that tenant runs today; publishing the draft
-is what writes the binding, so an abandoned fork changes nothing. `AssignVersion` counts within the
-tenant, so a fork of platform v5 is the tenant's **v1** — which is exactly why
-`forked_from_version` is not optional: without it the lineage is unrecoverable and "you are two
-versions behind" has no answer.
+tenant-scoped **draft** seeded with the XML of whatever that tenant runs today, so an abandoned fork
+changes nothing. `AssignVersion` counts within the tenant, so a fork of platform v5 is the tenant's
+**v1** — which is what `forked_from_version` is for: without it the lineage is unrecoverable and "you
+are two versions behind" has no answer.
+
+*Amendment, 2027-01-01.* This said that publishing the draft writes the binding. Nothing did that.
+Publishing and switching are two acts: publishing keeps a version, and a person puts one in use on
+`/app/versions` (`Binding.use_version`), after the page has said what it changes for running cases,
+for recipes whose standing grant covers other versions and for a release that named another. It may
+name any published version of the tenant or of the platform, and holds the tenant there: going back
+to following the newest baseline is still `unbind`, which has no screen. Nor does a draft record
+what it was forked from, so `forked_from_version` is empty unless a caller of `bind` gave it, and
+the drift line shows only then.
 
 `Resolver.drift/1` therefore reports *"customized · forked from platform v3 · platform is now v5"*
 and stops. It is deliberately **not** a diff and **not** a merge button. The two XML documents have

@@ -59,7 +59,7 @@ change its status in the same commit.
 | [0020](0020-tamper-evident-audit-log.md) | The audit log is tamper-evident, by two mechanisms | accepted |
 | [0021](0021-control-mapping-is-generated.md) | The compliance control map is generated from the ledger | accepted |
 | [0022](0022-audit-log-is-tenant-scoped.md) | The audit log is tenant-scoped by multitenancy, not a special check | accepted |
-| [0023](0023-impersonation-is-attribution.md) | Impersonation adds attribution, never reach | accepted (the gate 2027-01-01, built under 0066); the owner notification is not built |
+| [0023](0023-impersonation-is-attribution.md) | Impersonation adds attribution, never reach | accepted (the gate 2027-01-01, built under 0066); the notice to the account owner is still open |
 | [0024](0024-audit-retention-and-erasure.md) | Audit retention: partition for age, crypto-shred for erasure | accepted (2026-10-12; erasure built; age half built 2026-11-12 as a verified move to archive tables, not partitions) |
 | [0025](0025-log-shipping-and-review.md) | Logs ship to the customer's SIEM; review is evidence | accepted for the internal half (2026-11-16, audit events to SigNoz); the customer SIEM half proposed |
 | [0026](0026-ai-governance-is-disclosure.md) | AI governance is disclosure, not a second authorization model | accepted, as amended 2026-11-16 (narrowed by 0042) |

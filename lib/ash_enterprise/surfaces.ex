@@ -1007,6 +1007,28 @@ defmodule AshEnterprise.Surfaces do
       acp: %{command: "triggers"}
     },
 
+    # Which published version of each runs, and switching it (AshEnterprise.Process.Version).
+    # The catalogues and editors above link here, filtered to one key.
+    %Surface{
+      key: :versions,
+      audience: [:builder, :operator],
+      label: dgettext_noop("default", "Versions in use"),
+      blurb:
+        dgettext_noop(
+          "default",
+          "Which version of each process and decision new cases use, and choosing another."
+        ),
+      group: :processes,
+      order: 35,
+      icon: "hero-arrows-right-left",
+      path: "/app/versions",
+      ui: A2ui.VersionsUI,
+      resource: AshEnterprise.Process.Version,
+      query_in_url: true,
+      own_heading: false,
+      acp: %{command: "versions"}
+    },
+
     # The artifact registry's pages (AshEnterprise.Artifacts): every versioned thing,
     # its header, validation and semantic diff. Removable with AshEnterpriseWeb.ArtifactLive,
     # its live_session and this entry.

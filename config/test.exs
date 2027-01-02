@@ -295,6 +295,10 @@ config :ash_enterprise, privilege_sync?: false
 # outside any test's sandbox too; its tests call it directly.
 config :ash_enterprise, agent_drift_check?: false
 
+# The boot-time comparison of the process versions events start
+# (AshEnterprise.Process.EventStartCheck) reads outside any test's sandbox.
+config :ash_enterprise, event_start_check?: false
+
 # SYNTHETIC feature flags for the flag tests (ADR 0072); no code path checks them.
 config :ash_enterprise, AshEnterprise.Flags.Catalogue,
   flags: %{

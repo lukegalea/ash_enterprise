@@ -62,6 +62,7 @@ defmodule AshEnterprise.Security.TenantReadsTest do
        AshEnterprise.Explore.Type,
        AshEnterprise.Library.Candidate,
        AshEnterprise.Lineage.Window,
+       AshEnterprise.Process.Version,
        AshEnterprise.SystemOne.FactLineage
      ]},
     {"Filtered to statements about a person the reader can read, which Person's own policy " <>

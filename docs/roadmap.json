@@ -488,7 +488,7 @@
       "id": "q45",
       "section": "change",
       "question": "Can a customer change how it behaves without a deploy?",
-      "answer": "Partial, and less partial than it was. A tenant can fork a process or a decision, edit it in the browser and publish it as its own version, with no binding row meaning 'follow the platform baseline' -- so changing behaviour is data, and reverting is deleting a row. Drift from a newer baseline is reported, never merged. What is still a deploy: adding an attribute is a resource change and a migration, and a tenant can try a draft or published decision against sample inputs before publishing it (the Try it panel at `/app/decisions/:key/try`, which records nothing and is covered in `test/ash_enterprise_web/live/decisions/try_live_test.exs`).",
+      "answer": "Partial, and less partial than it was. A tenant can fork a process or a decision, edit it in the browser and publish it as its own version. Publishing does not switch an organization that follows the platform's baseline or has chosen a version: a person puts a version in use on `/app/versions`, which writes one binding row, and no row means 'follow the platform baseline'. So changing behaviour is data. Drift from a newer baseline is reported, never merged. What is still a deploy: adding an attribute is a resource change and a migration, and a tenant can try a draft or published decision against sample inputs before publishing it (the Try it panel at `/app/decisions/:key/try`, which records nothing and is covered in `test/ash_enterprise_web/live/decisions/try_live_test.exs`).",
       "status": "partial",
       "adr": "0029",
       "item": "first-party"

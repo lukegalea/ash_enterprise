@@ -11,18 +11,16 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
   instance — not the engine's internals, which `ash_bpmn`'s own `triggers_runtime_test`
   covers.
 
-  ## The tenant publishes its own copy, and that is the gap being demonstrated
+  ## The tenant follows the platform's baseline
 
-  The correlator resolves a subscription's `process_key` with `latest_published` **in the
-  event's tenant**; the engine offers no loader seam at start time. This tenant therefore
-  forks the platform baseline and publishes the draft before the subscription can dispatch —
-  exactly the documented Phase-2 gap (see `AshEnterprise.Process`'s moduledoc). The decision
-  side needs no such copy: decision evaluation resolves through `Resolver`, which reads the
-  platform baseline cross-tenant by design.
+  The tenant publishes nothing. An event starts what `AshEnterprise.Process.Resolver` answers,
+  which is the platform's baseline until somebody chooses another version, and the decision
+  resolves the same way.
   """
 
   use AshEnterprise.DataCase, async: false
 
+  import ExUnit.CaptureLog, only: [capture_log: 1]
   import Swoosh.TestAssertions
 
   require Ash.Query
@@ -42,7 +40,16 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
   alias AshEnterprise.Bpmn.Changes.RecordUnassignableFinding
   alias AshEnterprise.Decisions
   alias AshEnterprise.Platform.{Seeder, SystemActor}
-  alias AshEnterprise.Process.{Resolver, TaskNotice}
+
+  alias AshEnterprise.Process.{
+    Binding,
+    EventStartCheck,
+    EventStarts,
+    Resolver,
+    TaskNotice,
+    Version
+  }
+
   alias AshEnterprise.Security.{AccessRequest, Role, UserRole}
   alias AshEnterprise.Test.AssistantFixtures
   alias AshEnterprise.Test.Process.FlakyMailer
@@ -60,10 +67,6 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
     on_exit(&Resolver.forget_platform_tenant/0)
 
     opts = [actor: SystemActor.process(), tenant: organization.id]
-
-    # The Phase-2 gap, exercised rather than hidden: the tenant's own published
-    # copy of the process is what the subscription's `process_key` resolves to.
-    tenant_definition = fork_and_publish!("access_request.grant", opts)
 
     subscription =
       Subscription.create!(
@@ -103,8 +106,7 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       unit: unit,
       role: role,
       platform: platform.id,
-      subscription: subscription,
-      tenant_definition: tenant_definition
+      subscription: subscription
     }
   end
 
@@ -209,9 +211,58 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       # itself acted as a non-human actor.
       assert instance.started_by_id == ctx.admin.id
 
-      # The instance runs the tenant's own copy — the in-tenant resolution that
-      # is today's documented Phase-2 gap, not a silent platform fallback.
-      assert instance.definition_id == ctx.tenant_definition.id
+      # The instance is the tenant's and runs the platform's baseline: the tenant published
+      # nothing and has no Binding.
+      {:ok, baseline} = Resolver.resolve(:process, "access_request.grant", ctx.tenant)
+      assert baseline.organization_id == ctx.platform
+      assert instance.definition_id == baseline.id
+    end
+
+    # Through the trigger engine itself, because it is the part that used to start the latest
+    # published version whatever anybody had chosen.
+    test "an event starts the version in use: publishing another does not switch it, choosing it does",
+         ctx do
+      key = "access_request.grant"
+      opts = [actor: SystemActor.process(), tenant: ctx.tenant]
+      started = fn -> ctx.tenant |> instances() |> MapSet.new(& &1.definition_id) end
+
+      # As a deployment that upgrades has it: the step before the upgrade holds the own copy.
+      own = fork_and_publish!(key, opts)
+      {:ok, written} = EventStarts.apply()
+      assert [%{key: ^key}] = Enum.filter(written, &(&1.tenant == ctx.tenant))
+      assert Enum.join(EventStarts.apply_lines({:ok, written})) =~ "on /app/versions"
+      newer = fork_and_publish!(key, opts)
+      assert newer.version == own.version + 1
+
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+      assert started.() == MapSet.new([own.id])
+
+      use_version!(newer, ctx)
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+      assert started.() == MapSet.new([own.id, newer.id])
+    end
+
+    # A deploy that skipped the step: the start is recorded like any other, so the boot check
+    # is all that says the organization's own process no longer runs.
+    test "without the step an event starts the platform's process, and the boot check says so",
+         ctx do
+      key = "access_request.grant"
+      own = fork_and_publish!(key, actor: SystemActor.process(), tenant: ctx.tenant)
+
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+
+      assert [%{status: :started, reason: nil}] = dispatches(ctx.tenant)
+      assert [instance] = instances(ctx.tenant)
+      assert instance.definition_id != own.id
+
+      log = capture_log(fn -> EventStartCheck.run() end)
+      assert log =~ "organization #{ctx.tenant}: #{key}"
+
+      use_version!(own, ctx)
+      refute capture_log(fn -> EventStartCheck.run() end) =~ ctx.tenant
     end
 
     # The engine's semantics, visible through the app's wiring: a plain guard
@@ -716,6 +767,28 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       assert subject_id == request.id
     end
 
+    # What the runbook says of a route that is disabled for the step.
+    test "an event swept while its subscription is disabled starts nothing, also once it is enabled",
+         ctx do
+      opts = [actor: SystemActor.process(), tenant: ctx.tenant]
+      disabled = Subscription.disable!(ctx.subscription, opts)
+      submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+
+      enabled = Subscription.enable!(disabled, opts)
+      sweep!(ctx.tenant)
+      assert instances(ctx.tenant) == []
+      assert dispatches(ctx.tenant) == [], "nothing is left to drive again"
+
+      # With nothing else listening the tenant is not swept, and the event waits.
+      disabled = Subscription.disable!(enabled, opts)
+      refute ctx.tenant in Subscription.trigger_tenants()
+      submit!(%{}, ctx)
+      Subscription.enable!(disabled, opts)
+      sweep!(ctx.tenant)
+      assert [_started] = instances(ctx.tenant)
+    end
+
     test "a subscription the coarse nudge can see dispatches inline from the write itself", ctx do
       start_supervised!(AshBpmn.Triggers.Index)
       assert :ok = AshBpmn.Triggers.Index.reload!()
@@ -885,6 +958,20 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
     %{key: "access_request.grant", name: "access_request.grant", xml: xml}
     |> AshEnterprise.Bpmn.Definition.create!(opts)
     |> AshEnterprise.Bpmn.Definition.publish!(opts)
+    |> use_version!(ctx)
+  end
+
+  # Publishing a copy does not switch a tenant that follows a baseline: a person does.
+  defp use_version!(%{key: key} = definition, ctx) do
+    opts = [actor: SystemActor.process(), tenant: ctx.tenant, not_found_error?: false]
+
+    seen =
+      Version.mark(Binding.by_key!(:process, key, opts), Resolver.runs(:process, key, ctx.tenant))
+
+    Binding.use_version!(:process, definition.id, seen,
+      actor: AssistantFixtures.actor(ctx.admin, ctx.tenant),
+      tenant: ctx.tenant
+    )
   end
 
   defp stored_job!(kind, task_id) do
