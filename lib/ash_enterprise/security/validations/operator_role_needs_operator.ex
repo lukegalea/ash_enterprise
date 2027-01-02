@@ -75,7 +75,8 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
   defp reserved?(:restored_role, changeset),
     do: operator_only?([changeset.data.id], changeset.tenant)
 
-  # The roles the team holds in force, as `AshEnterprise.Security.ActorContext` counts them.
+  # The roles the team is assigned by its dates. A deleted role among them counts here, though
+  # `AshEnterprise.Security.ActorContext` leaves it out: restoring it gives it to the team again.
   defp team_roles(nil, _tenant), do: []
 
   defp team_roles(team_id, tenant) do

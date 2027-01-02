@@ -8,7 +8,8 @@ defmodule Battery.Integration.PlatformPrivilegedRolesSeamTest do
 
   Asserted: a role is privileged by what it grants, never by its name, read through the
   attribute-tenanted role privileges; who holds a role is a direct assignment or a team
-  membership while the assignment is in force, in the tenant asked about only; a grant
+  membership while the assignment is in force, in the tenant asked about only; a deleted
+  role or team grants nothing until it is restored; a grant
   that makes a held role privileged is stamped `privileged` with the role's name, and one
   that does not is stamped `false`; an operator-only privilege is refused to a person,
   naming the host's path, and granted by a system actor.
@@ -22,6 +23,7 @@ defmodule Battery.Integration.PlatformPrivilegedRolesSeamTest do
     Role,
     RolePrivilege,
     SystemActor,
+    Team,
     TeamMembership,
     TeamRole,
     UserRole
@@ -29,7 +31,7 @@ defmodule Battery.Integration.PlatformPrivilegedRolesSeamTest do
 
   @tables ~w(battery_platform_user_roles battery_platform_team_roles
              battery_platform_team_memberships battery_platform_role_privileges
-             battery_platform_privileges battery_platform_roles)
+             battery_platform_privileges battery_platform_roles battery_platform_teams)
 
   defmodule Person do
     @moduledoc false
@@ -111,28 +113,50 @@ defmodule Battery.Integration.PlatformPrivilegedRolesSeamTest do
   end
 
   describe "who holds a role" do
-    test "directly or through a team, while in force, in the tenant asked about", ctx do
+    setup ctx do
       role = role!(ctx.org)
-      [direct, expired, member, elsewhere] = for _ <- 1..4, do: Ash.UUID.generate()
-      team = Ash.UUID.generate()
+      team = Ash.create!(Team, %{name: "A team"}, ctx.opts)
+      member = Ash.UUID.generate()
+      Ash.create!(TeamRole, %{team_id: team.id, role_id: role.id}, ctx.opts)
+      Ash.create!(TeamMembership, %{team_id: team.id, user_id: member}, ctx.opts)
 
-      assign!(ctx.org, direct, role)
-      assign!(ctx.org, expired, role, %{valid_until: DateTime.add(DateTime.utc_now(), -60)})
-      assign!(ctx.other_org, elsewhere, role)
-
-      Ash.create!(TeamRole, %{team_id: team, role_id: role.id},
-        tenant: ctx.org,
-        authorize?: false
-      )
-
-      Ash.create!(TeamMembership, %{team_id: team, user_id: member},
-        tenant: ctx.org,
-        authorize?: false
-      )
-
-      assert Enum.sort(PrivilegedRoles.holder_ids(role.id, ctx.opts)) ==
-               Enum.sort([direct, member])
+      %{role: role, team: team, member: member}
     end
+
+    test "directly or through a team, while in force, in the tenant asked about", ctx do
+      [direct, expired, elsewhere] = for _ <- 1..3, do: Ash.UUID.generate()
+
+      assign!(ctx.org, direct, ctx.role)
+      assign!(ctx.org, expired, ctx.role, %{valid_until: DateTime.add(DateTime.utc_now(), -60)})
+      assign!(ctx.other_org, elsewhere, ctx.role)
+
+      assert Enum.sort(PrivilegedRoles.holder_ids(ctx.role.id, ctx.opts)) ==
+               Enum.sort([direct, ctx.member])
+    end
+
+    test "a deleted role or team grants nothing, and grants again once restored", ctx do
+      grant_row!(ctx.org, ctx.role, privilege!(@role, :write))
+      assert granted?(ctx)
+
+      for record <- [ctx.role, ctx.team] do
+        deleted = Ash.update!(record, %{archived_at: DateTime.utc_now()}, ctx.opts)
+        refute granted?(ctx)
+
+        Ash.update!(deleted, %{archived_at: nil}, ctx.opts)
+        assert granted?(ctx)
+      end
+
+      Ash.update!(ctx.team, %{archived_at: DateTime.utc_now()}, ctx.opts)
+      assert PrivilegedRoles.holder_ids(ctx.role.id, ctx.opts) == []
+    end
+  end
+
+  # Whether the member's actor context grants what the team's role does.
+  defp granted?(ctx) do
+    context =
+      Battery.Platform.ActorContext.build(%Person{id: ctx.member}, tenant: ctx.org)
+
+    context.grants != %{}
   end
 
   describe "a grant's audit stamp" do

@@ -146,7 +146,8 @@ defmodule AshEnterprise.Security.Role do
       description """
       Undo a delete: clear `archived_at` on a role archived within the restore window
       (`AshEnterprise.Platform.Validations.WithinRestoreWindow`, 30 days by default), with
-      its privileges and the assignments nobody removed meanwhile. Human-only, and audited
+      its privileges and the assignments nobody removed meanwhile. Everyone whose assignment
+      is in force, directly or through a team, holds the role again. Human-only, and audited
       like any update. A role's name stays taken while it is deleted, so this is how the
       name is used again.
       """

@@ -24,6 +24,10 @@ defmodule Battery.Platform.TeamMembership do
     uuid_primary_key :id, writable?: true
     attribute :organization_id, :uuid, public?: true
     attribute :user_id, :uuid, allow_nil?: false, public?: true
-    attribute :team_id, :uuid, allow_nil?: false, public?: true
+  end
+
+  relationships do
+    # The actor context reads through it whether the team is deleted.
+    belongs_to :team, Battery.Platform.Team, allow_nil?: false, public?: true
   end
 end
