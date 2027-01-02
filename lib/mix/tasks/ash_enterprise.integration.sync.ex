@@ -59,10 +59,7 @@ defmodule Mix.Tasks.AshEnterprise.Integration.Sync do
   end
 
   defp parse!(argv) do
-    {opts, _args, _invalid} =
-      OptionParser.parse(argv,
-        strict: [linked_account: :string, steps: :integer, unblock: :boolean]
-      )
+    opts = Helpers.parse_opts!(argv, linked_account: :string, steps: :integer, unblock: :boolean)
 
     id = opts[:linked_account] || Mix.raise("--linked-account <id> is required")
     steps = opts[:steps] || 1

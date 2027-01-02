@@ -32,7 +32,7 @@ defmodule Mix.Tasks.AshEnterprise.Integration.Project do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} = OptionParser.parse(argv, strict: [linked_account: :string])
+    opts = Helpers.parse_opts!(argv, linked_account: :string)
     id = opts[:linked_account] || Mix.raise("--linked-account <id> is required")
 
     # Repo only: no Oban, no endpoint (iron law #23).

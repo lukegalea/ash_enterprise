@@ -68,6 +68,7 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Platform.{DemoTenant, Seeder}
   alias AshEnterprise.Showcase.History
   alias AshEnterprise.Showcase.History.HeldJobs
@@ -76,8 +77,7 @@ defmodule Mix.Tasks.AshEnterprise.Demo do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _rest, _invalid} =
-      OptionParser.parse(args, strict: [password_file: :string, history: :boolean])
+    opts = Helpers.parse_opts!(args, password_file: :string, history: :boolean)
 
     # Before anything starts or is written: a run that would hand out the public password
     # where it is not allowed stops here.
