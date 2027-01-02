@@ -40,7 +40,7 @@ defmodule Mix.Tasks.AshEnterprise.SystemOne.SealJudgedState do
 
   @impl Mix.Task
   def run(argv) do
-    flags = Helpers.parse_opts!(argv, @switches)
+    flags = Helpers.parse_opts!(__MODULE__, argv, @switches)
     apply? = Keyword.get(flags, :apply, false)
 
     Helpers.boot_repo()

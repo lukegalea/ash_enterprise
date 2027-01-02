@@ -42,7 +42,7 @@ defmodule Mix.Tasks.AshEnterprise.Audit.Export do
   @impl Mix.Task
   def run(argv) do
     opts =
-      Helpers.parse_opts!(argv,
+      Helpers.parse_opts!(__MODULE__, argv,
         tenant: :string,
         as: :string,
         from: :string,
