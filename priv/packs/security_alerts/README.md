@@ -61,6 +61,8 @@ A grant whose `valid_until` has passed grants nothing, and its row stays. Cleari
 or moving it past now, gives the role back without a create, so the revival recipes match
 `set_valid_until` and read what `StampGrantRevival` stamped: `privileged` is true only when
 the grant was not in force before the write, is after it, and the role is privileged.
+Assigning the role again is a create, and puts the same row in force again: the two
+`privileged_role_assigned` recipes review it.
 Moving the end of a grant still in force hands nobody anything new and opens nothing here
 (the `soc2_cc6_3` pack reviews a person's extended grant). The team revival's review is
 offered to none of the team's members (`team_grantees`), the person's to none of them

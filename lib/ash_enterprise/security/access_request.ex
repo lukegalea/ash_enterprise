@@ -72,8 +72,13 @@ defmodule AshEnterprise.Security.AccessRequest do
     end
 
     attribute :decision_outcome, :atom do
-      constraints one_of: [:granted, :rejected, :expired]
+      constraints one_of: [:granted, :rejected, :expired, :failed]
       public? true
+
+      description """
+      `:granted` only when the person held the role, in the unit asked for, at that moment.
+      `:failed` is a request that was approved and could not be granted.
+      """
     end
 
     attribute :granted_user_role_id, :uuid do
@@ -131,6 +136,15 @@ defmodule AshEnterprise.Security.AccessRequest do
       change set_attribute(:lifecycle_status, :active)
     end
 
+    update :record_failure do
+      accept []
+      require_atomic? false
+
+      description "Records that the request could not be granted: the role is not in force, or a rule refused it."
+
+      change set_attribute(:decision_outcome, :failed)
+    end
+
     update :reject do
       accept []
       require_atomic? false
@@ -143,6 +157,7 @@ defmodule AshEnterprise.Security.AccessRequest do
     define :submit
     define :record_risk, args: [:risk_tier]
     define :grant, args: [:granted_user_role_id]
+    define :record_failure
     define :reject
   end
 end

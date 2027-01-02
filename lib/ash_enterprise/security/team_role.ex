@@ -122,6 +122,10 @@ defmodule AshEnterprise.Security.TeamRole do
                before_action?: true
 
       change AshEnterprise.Security.Changes.DefaultTeamScopingBusinessUnit
+      change AshEnterprise.Security.Changes.ReturnHeldAssignment
+      # A revoked assignment is archived, and the identity is not limited to live rows, so
+      # assigning again lands on that row (as `RolePrivilege.create` does).
+      change set_attribute(:archived_at, nil)
       # `metadata.privileged` and `role_name`, for the security_alerts pack's review of a
       # privileged role reaching people through a team.
       change {AshEnterprise.Security.Changes.StampTeamGrant, as: :team_role}

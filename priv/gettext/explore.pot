@@ -1566,6 +1566,11 @@ msgctxt "one_of:check"
 msgid "Failed"
 msgstr ""
 
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:decision_outcome"
+msgid "Failed"
+msgstr ""
+
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Failed"

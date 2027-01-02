@@ -78,9 +78,12 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
   @behaviour AshBpmn.ActionInvoker
 
+  require Ash.Query
   require Logger
 
+  alias AshBpmn.BpmnError
   alias AshEnterprise.Process.{RecipeAuthority, ServiceInvocation}
+  alias AshEnterprise.Security.{AccessRequest, UserRole}
 
   # The allowlist itself: `"ref" => entry`. Deliberately explicit: see the moduledoc. Each
   # entry is reviewed like code because a diagram is what names it.
@@ -299,7 +302,7 @@ defmodule AshEnterprise.Process.ActionInvoker do
   def record_risk(ctx) do
     with %{} = subject <- ctx[:subject],
          tier when is_binary(tier) <- inputs(ctx)["risk_tier"] do
-      AshEnterprise.Security.AccessRequest.record_risk!(
+      AccessRequest.record_risk!(
         subject,
         risk_atom(tier),
         engine_opts(ctx)
@@ -314,38 +317,44 @@ defmodule AshEnterprise.Process.ActionInvoker do
   end
 
   @doc """
-  Assigns the requested role, and records the assignment on the request.
+  Assigns the requested role in the unit the request asked for, and records the assignment on
+  the request.
 
-  Idempotent by construction, which the moduledoc requires of everything here: an assignment
-  that already exists is found rather than duplicated, so an Oban redelivery grants once.
+  Idempotent by construction, which the moduledoc requires of everything here:
+  `AshEnterprise.Security.UserRole.assign` returns an assignment already in force, so an Oban
+  redelivery grants once. A person who holds the role in another unit, a wider one included,
+  gets the assignment that was asked for beside it: that is what was approved, the two end
+  and are revoked apart, and the request names its own.
+
+  The request is granted only when that assignment is in force
+  (`AshEnterprise.Security.UserRole.in_force`). Otherwise, as when the role was deleted
+  meanwhile, no assignment is left behind, the request says `:failed`, and the process fails
+  at this step with `role_not_in_force`. When a rule refuses the assignment, as for a role only
+  the platform operator assigns, the same happens with `role_refused` and its reason. Both are
+  answers and not faults, so they are not retried; `AshBpmn.retry_instance/2` asks again.
   """
   def grant_role(ctx) do
     subject = ctx[:subject]
     opts = engine_opts(ctx)
 
-    user_role =
-      existing_assignment(subject, opts) ||
-        AshEnterprise.Security.UserRole
-        |> Ash.Changeset.for_create(
-          :assign,
-          %{
-            user_id: subject.created_by_id,
-            role_id: subject.requested_role_id,
-            scoping_business_unit_id: subject.scoping_business_unit_id
-          },
-          opts
-        )
-        |> Ash.create!()
+    granted =
+      Ash.transact([UserRole, AccessRequest], fn ->
+        with {:ok, assignment} <- assign_requested(subject, opts),
+             :ok <- held(assignment, opts),
+             do: AccessRequest.grant!(subject, assignment.id, opts)
+      end)
 
-    AshEnterprise.Security.AccessRequest.grant!(subject, user_role.id, opts)
-    :ok
+    case granted do
+      {:ok, _request} -> :ok
+      {:error, error} -> not_granted(subject, error, opts)
+    end
   rescue
     e -> {:error, Exception.message(e)}
   end
 
   @doc "Records that the request was refused."
   def reject_request(ctx) do
-    AshEnterprise.Security.AccessRequest.reject!(ctx[:subject], engine_opts(ctx))
+    AccessRequest.reject!(ctx[:subject], engine_opts(ctx))
 
     :ok
   rescue
@@ -386,17 +395,47 @@ defmodule AshEnterprise.Process.ActionInvoker do
     e -> {:error, Exception.message(e)}
   end
 
-  defp existing_assignment(subject, opts) do
-    require Ash.Query
+  # A rule that refuses the assignment (an operator-only role, say) refuses it on every retry,
+  # so it is an answer. Ash gives a rule's refusal one of these two classes, and a fault of the
+  # database or the code another.
+  defp assign_requested(subject, opts) do
+    input = %{
+      user_id: subject.created_by_id,
+      role_id: subject.requested_role_id,
+      scoping_business_unit_id: subject.scoping_business_unit_id
+    }
 
-    AshEnterprise.Security.UserRole
-    |> Ash.Query.for_read(:read)
-    |> Ash.Query.filter(
-      user_id == ^subject.created_by_id and role_id == ^subject.requested_role_id
-    )
-    |> Ash.Query.limit(1)
-    |> Ash.read!(opts)
-    |> List.first()
+    case UserRole.assign(input, opts) do
+      {:error, %refusal{} = error} when refusal in [Ash.Error.Invalid, Ash.Error.Forbidden] ->
+        details = %{"reason" => Exception.message(error)}
+        {:error, BpmnError.exception(code: "role_refused", details: details)}
+
+      result ->
+        result
+    end
+  end
+
+  # The engine's business error is an answer for the process and the request; anything else is
+  # a fault, which Oban retries.
+  defp not_granted(subject, error, opts) do
+    case BpmnError.from_failure(error) do
+      {code, details} ->
+        AccessRequest.record_failure!(subject, opts)
+        {:error, {:bpmn_error, code, details}}
+
+      nil ->
+        {:error, Exception.message(error)}
+    end
+  end
+
+  defp held(assignment, opts) do
+    in_force? =
+      UserRole
+      |> Ash.Query.for_read(:in_force)
+      |> Ash.Query.filter(id == ^assignment.id)
+      |> Ash.exists?(opts)
+
+    if in_force?, do: :ok, else: {:error, BpmnError.exception(code: "role_not_in_force")}
   end
 
   defdelegate engine_opts(ctx), to: AshEnterprise.Process.EngineContext

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:3ee5f1158d04743869581e9d0334a9a967e7899f057a5d13c03d3b137b8aac9d",
-  "digest": "sha256:106fd00d1ffa8a73cacfe118e5138f471fb704ee4345e9cdb89aacbda8fbd801",
+  "manifest_digest": "sha256:e3f1f84f154adce26c1010f0182e80bcfa1836c5266dee0b1c8b604c4df14bea",
+  "digest": "sha256:af5976acdc14342766be13d5ff1a068486d14b077ac752bb63378a4e96236ca7",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -11370,6 +11370,12 @@
           "action_type": "read",
           "primary": true,
           "consequence": "read"
+        },
+        {
+          "name": "record_failure",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
         },
         {
           "name": "record_risk",
