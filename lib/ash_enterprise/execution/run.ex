@@ -182,7 +182,8 @@ defmodule AshEnterprise.Execution.Run do
   policies do
     # `continue` is a create, so the grant union asks it for the right to create a run, which
     # says nothing about the run it continues. This asks for that one too: to write it, as
-    # resuming it would take, and to read its steps, which are copied. In addition to the union, and about no other action.
+    # resuming it would take, and to read its steps, which are copied. In addition to the
+    # union, and about no other action.
     policy action(:continue) do
       authorize_if AshEnterprise.Security.Checks.ContinuesWritableRun
     end
