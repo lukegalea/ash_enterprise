@@ -3,7 +3,7 @@ defmodule AshEnterpriseWeb.A2ui.PromotionsUI do
   Promotions (ADR 0102): the slots this host serves, what each one's candidates claim,
   and what the shadow runs measured. Read-only — the cutover acts are a person's
   confirm-gated verbs over ACP (`promote <slot> <sequence>`, `rollback <slot>`,
-  `purge <slot>`), and the approval a person records on the linked proposal's own page
+  `purge <slot>`), which the platform operator alone may run, and the approval a person records on the linked proposal's own page
   (the queue of what waits is `/app/approvals`). The page is the loop's atlas: which
   slot serves which candidate, what is in shadow, what is retired and still warm, and
   each candidate's claim, kind and content hash — the same rows the artifact pages
@@ -67,6 +67,8 @@ defmodule AshEnterpriseWeb.A2ui.PromotionsUI do
     end
 
     component :table, :slots do
+      description "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it."
+
       fields [
         :key,
         :title,

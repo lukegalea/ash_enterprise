@@ -4,7 +4,7 @@ defmodule AshEnterprise.Promotion.GovernedPromoteTest do
   complete shadow run with a passing gate, `promote` is the machinery actor's
   refusal and waits for a person, the `promote <slot> <sequence>` verb routes as a
   governed invocation under the person's key, nothing moves while it waits, and
-  the person's confirmation runs the act as them — their grants authorized it,
+  the person's confirmation runs the act as them — the platform operator —
   `promoted_by_id` is them, and the epoch moved. SYNTHETIC data only.
   """
 
@@ -17,7 +17,7 @@ defmodule AshEnterprise.Promotion.GovernedPromoteTest do
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.Actions.ConfirmInvocation
   alias AshEnterprise.Execution.Invocation
-  alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.Promotion.{Candidate, SeamRow, ShadowRun, Slot}
   alias AshEnterprise.SystemOne.FilterProposal
   alias AshPromotion.Error, as: Refusal
@@ -25,9 +25,9 @@ defmodule AshEnterprise.Promotion.GovernedPromoteTest do
 
   setup do
     ctx = tenant!()
-    grants = for r <- [:read, :create, :write], do: {Slot, r, :global}
-
-    person = member!(ctx, "Promoter", grants)
+    member = member!(ctx, "Platform staff", [])
+    Seeder.grant_platform_operator(member.user)
+    person = %{member | actor: actor(member.user)}
 
     slot =
       Ash.create!(
@@ -168,6 +168,32 @@ defmodule AshEnterprise.Promotion.GovernedPromoteTest do
     assert {:error, %Ash.Error.Forbidden{}} =
              Ash.update(slot, %{candidate_id: candidate.id}, action: :promote, actor: oban)
 
+    # Nor a tenant's: with everything in place, its administrator and a person holding every
+    # right on slots are refused, asked directly or through the verb.
+    grants = for right <- [:read, :create, :write], do: {Slot, right, :global}
+
+    for other <- [ctx, member!(ctx, "Broad", grants)] do
+      assert {:error, %Ash.Error.Forbidden{}} =
+               Ash.update(slot, %{candidate_id: candidate.id},
+                 action: :promote,
+                 actor: other.actor,
+                 tenant: ctx.tenant
+               )
+
+      assert {:ok, %{spec: %{inputs: inputs}}} =
+               Commands.route("promote #{slot.key} 1", other.actor)
+
+      refute match?(
+               {:ok, "Done" <> _},
+               Execution.confirm_invocation(inputs.target, inputs.args, inputs.key,
+                 actor: other.actor,
+                 tenant: ctx.tenant
+               )
+             )
+    end
+
+    assert Ash.get!(Slot, slot.id, authorize?: false).epoch == 0
+
     # The verb routes as a governed invocation the person confirms.
     assert {:ok, %{spec: %{resource: Invocation, action: :confirm, inputs: inputs}}} =
              Commands.route("promote #{slot.key} 1", person.actor)
@@ -177,7 +203,7 @@ defmodule AshEnterprise.Promotion.GovernedPromoteTest do
 
     # The verb asked through Invocation.confirm: approval :confirm is the
     # requester's own confirmation. The person's confirm runs the act as them
-    # - their grants authorized the human-only promote, and promoted_by_id is
+    # - the platform operator - and promoted_by_id is
     # them - never as machinery.
     assert {:ok, done} =
              Execution.confirm_invocation(inputs.target, inputs.args, inputs.key,

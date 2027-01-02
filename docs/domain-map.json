@@ -1240,7 +1240,7 @@
         },
         {
           "term": "soft purge",
-          "definition": "Releasing a retired candidate only at zero in-flight references, never a brutal purge; a refusal names the count and the sweep tries again."
+          "definition": "Releasing a retired candidate only at zero in-flight references, never a brutal purge; a refusal names the count. In this host only the platform operator asks for it; no sweep does it."
         }
       ],
       "edges": [

@@ -10,17 +10,20 @@ defmodule AshEnterprise.Promotion do
   the retired candidate is unreleased. The acts are the package's; this context declares
   the host's side of them:
 
-    * **A person's acts.** `promote` and `rollback` are `human_only`, and their
+    * **The platform operator's acts.** `promote`, `rollback` and `purge_now` are the
+      platform operator's (`AshEnterprise.Security.Checks.SlotOperator`): a slot serves
+      the whole host, so no tenant's grants reach them. They are `human_only`, and their
       `AshAgent.Effects` declare `approval: :confirm` — over ACP they route as a
       governed invocation the person confirms (`promote <slot> <sequence>`,
-      `rollback <slot>`). `purge_now` is the person's go-at the machinery purge: the
-      sweep act runs as the `oban` system actor, and every refusal is its telemetry.
+      `rollback <slot>`, `purge <slot>`). What a slot served before its last switch is
+      kept until `purge_now` releases it; no sweep does.
     * **Machinery's acts.** `build_shadow`, `purge`, `record_reading`,
       `demote_by_guard`, the seam journal's writes and the shadow replays are
       `machinery_only` — the `oban` system actor alone, and no grant row. The
       fragment's scheduled sweeps and shadow-run workers carry no actor at all
-      (`actor_persister :none`), so each resource gives `ash_oban`'s own
-      interaction check one narrowed bypass, named and greppable like the engines'.
+      (`actor_persister :none`), so each resource names `ash_oban`'s own interaction
+      check in its policies: the slot in the sweeps' own policy
+      (`AshEnterprise.Security.Checks.ScheduledTrigger`), the shadow run in a bypass.
     * **The seams.** Proposals (`AshEnterprise.Promotion.Proposals`), the residual
       route (`AshEnterprise.Promotion.Residual`) and the artifact entry
       (`AshEnterprise.Artifacts`, `:promotion_candidate`) bind the package to this

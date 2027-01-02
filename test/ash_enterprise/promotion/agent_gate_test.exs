@@ -30,7 +30,7 @@ defmodule AshEnterprise.Promotion.AgentGateTest do
     AshPromotion.Pointer.drop(@key)
     on_exit(fn -> AshPromotion.Pointer.drop(@key) end)
 
-    ctx = tenant!()
+    ctx = tenant!(operator?: true)
     slot = AgentGate.ensure!()
     %{ctx: ctx, admin: ctx, tenant: ctx.tenant, slot: Ash.get!(Slot, slot.id, authorize?: false)}
   end

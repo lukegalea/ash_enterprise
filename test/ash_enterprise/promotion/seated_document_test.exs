@@ -42,8 +42,8 @@ defmodule AshEnterprise.Promotion.SeatedDocumentTest do
       %{slot: slot, retired: retired} = promoted!(slot)
 
       changed_file(fn ->
-        assert {:ok, purged} = Ash.update(slot, %{}, action: :purge, authorize?: false)
-        assert purged.retired_candidate_id == nil
+        assert {:ok, _slot} = Ash.update(slot, %{}, action: :purge_now, authorize?: false)
+        assert Ash.get!(Slot, slot.id, authorize?: false).retired_candidate_id == nil
         assert reload(retired).status == :released
       end)
     end
