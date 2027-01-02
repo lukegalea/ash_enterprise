@@ -128,15 +128,18 @@ defmodule AshEnterprise.Mdm.RescoreWorker do
         Ash.transact([MatchCandidate], fn ->
           candidate |> write!(Map.put(judged, :band, band), tenant) |> act(band, tenant)
         end)
-        |> case do
-          {:ok, outcome} -> outcome
-          {:error, error} -> if stale?(error), do: :settled_elsewhere, else: raise(error)
-        end
+        |> settled()
 
       {:error, reason} ->
         raise AshEnterprise.Mdm.MatchError,
           message: "banding failed for candidate #{candidate.id}: #{inspect(reason)}"
     end
+  end
+
+  defp settled({:ok, outcome}), do: outcome
+
+  defp settled({:error, error}) do
+    if stale?(error), do: :settled_elsewhere, else: raise(error)
   end
 
   # A steward, or another job, wrote the pair between the read and this write.
