@@ -280,6 +280,122 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
     end
   end
 
+  describe "an approver holds the role at the time of the decision" do
+    setup do
+      admin = DailyFixtures.tenant!()
+      nurse = Authority.note_keeper!(admin, :basic)
+      lead = DailyFixtures.member!(admin, @lead_role, [])
+      second = DailyFixtures.member!(admin, "Front desk #{unique()}", [])
+      grant_role!(second, @lead_role)
+      %{nurse: fresh(nurse), lead: lead, second: second}
+    end
+
+    defp asked!(nurse) do
+      {:ok, row} =
+        Execution.invoke(
+          @record,
+          %{"title" => "Ask the lab #{unique()}"},
+          %{key: "r:#{unique()}"},
+          actor: nurse.actor,
+          tenant: nurse.tenant
+        )
+
+      row
+    end
+
+    defp act(action, row, person, input \\ %{}) do
+      HumanTask
+      |> Ash.ActionInput.for_action(
+        action,
+        Map.put(input, :record_id, task!(row).id),
+        opts(fresh(person))
+      )
+      |> Ash.run_action()
+    end
+
+    test "an assignment that ended before the request: the task does not name them", ctx do
+      end_role!(ctx.lead, @lead_role)
+      row = asked!(ctx.nurse)
+
+      assert %{decide?: false, reason: :not_candidate, nobody?: false} = standing!(row, ctx.lead)
+      assert {:error, %Ash.Error.Forbidden{}} = act(:approve, row, ctx.lead)
+      assert {:ok, _} = act(:approve, row, ctx.second)
+    end
+
+    test "an assignment that ended while it waits: they decide nothing, another lead does",
+         ctx do
+      row = asked!(ctx.nurse)
+      assert %{decide?: true} = standing!(row, ctx.lead)
+      end_role!(ctx.lead, @lead_role)
+
+      assert %{decide?: false, reason: :would_not_hold, nobody?: false} =
+               standing!(row, ctx.lead)
+
+      assert {:error, %Ash.Error.Forbidden{}} = act(:approve, row, ctx.lead)
+      assert {:error, %Ash.Error.Forbidden{}} = act(:reject, row, ctx.lead)
+
+      assert {:error, %Ash.Error.Forbidden{}} =
+               act(:request_info, row, ctx.lead, %{question: "Which lab?"})
+
+      assert {:error, %Ash.Error.Forbidden{}} = act(:claim_task, row, ctx.lead)
+      assert task!(row).status == :open
+
+      # The requester holds the role too, and four eyes still keeps them out.
+      grant_role!(ctx.nurse, @lead_role)
+      assert {:error, %Ash.Error.Forbidden{}} = act(:approve, row, ctx.nurse)
+
+      assert {:ok, _} = act(:approve, row, ctx.second)
+      assert task!(row).decided_by_id == ctx.second.user.id
+    end
+
+    test "the holder of a claimed task whose assignment ended can only hand it over", ctx do
+      row = asked!(ctx.nurse)
+      assert {:ok, _} = act(:claim_task, row, ctx.lead)
+      end_role!(ctx.lead, @lead_role)
+
+      assert %{decide?: false, reason: :would_not_hold, nobody?: true} =
+               standing!(row, ctx.lead)
+
+      assert {:error, %Ash.Error.Forbidden{}} =
+               act(:complete_task, row, ctx.lead, %{outcome: :approved})
+
+      assert {:error, %Ash.Error.Forbidden{}} = act(:approve, row, ctx.lead)
+      assert {:error, _} = act(:approve, row, ctx.second)
+
+      assert {:ok, _} =
+               act(:delegate_task, row, ctx.lead, %{delegate_to_id: ctx.second.user.id})
+
+      assert {:ok, _} = act(:complete_task, row, ctx.second, %{outcome: :approved})
+      assert task!(row).decided_by_id == ctx.second.user.id
+    end
+
+    test "a task is handed only to somebody who could decide it", ctx do
+      row = asked!(ctx.nurse)
+      assert {:ok, _} = act(:claim_task, row, ctx.lead)
+      end_role!(ctx.second, @lead_role)
+
+      assert {:error, _} =
+               act(:delegate_task, row, ctx.lead, %{delegate_to_id: ctx.second.user.id})
+
+      assert task!(row).assignee_id == ctx.lead.user.id
+      assert {:ok, _} = act(:complete_task, row, ctx.lead, %{outcome: :approved})
+    end
+
+    test "with no lead left, the requester reads that nobody can decide it", ctx do
+      row = asked!(ctx.nurse)
+      end_role!(ctx.lead, @lead_role)
+      end_role!(ctx.second, @lead_role)
+
+      assert %{nobody?: true} = standing!(row, ctx.nurse)
+      task = words!(row, ctx.nurse)
+      assert task.standing_status == "Waiting: nobody can decide it"
+      assert task.standing_note =~ "Once another person holds the Clinic lead role"
+      assert task.standing_link == "/app/recovery/#{row.id}"
+
+      assert words!(row, fresh(ctx.lead)).standing_note =~ "Your decision would not hold"
+    end
+  end
+
   describe "on the approvals surface" do
     setup do
       ctx = AssistantFixtures.tenant!()
@@ -305,12 +421,48 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
     end
   end
 
+  defp grant_role!(person, role_name) do
+    role =
+      Security.Role
+      |> Ash.Query.filter(name == ^role_name)
+      |> Ash.read_one!(authorize?: false, tenant: person.tenant)
+
+    Ash.create!(
+      Security.UserRole,
+      %{
+        user_id: person.user.id,
+        role_id: role.id,
+        scoping_business_unit_id: person.user.owning_business_unit_id
+      },
+      action: :assign,
+      actor: SystemActor.seed(),
+      tenant: person.tenant
+    )
+  end
+
+  defp end_role!(person, role_name) do
+    person
+    |> assignments(role_name)
+    |> Enum.each(
+      &Ash.update!(&1, %{valid_until: DateTime.add(DateTime.utc_now(), -1, :second)},
+        action: :set_valid_until,
+        actor: SystemActor.seed(),
+        tenant: person.tenant
+      )
+    )
+  end
+
   defp revoke_role!(person, role_name) do
+    person
+    |> assignments(role_name)
+    |> Enum.each(&Ash.destroy!(&1, actor: SystemActor.seed(), tenant: person.tenant))
+  end
+
+  defp assignments(person, role_name) do
     user_id = person.user.id
 
     Security.UserRole
     |> Ash.Query.filter(user_id == ^user_id and role.name == ^role_name)
     |> Ash.read!(authorize?: false, tenant: person.tenant)
-    |> Enum.each(&Ash.destroy!(&1, actor: SystemActor.seed(), tenant: person.tenant))
   end
 end

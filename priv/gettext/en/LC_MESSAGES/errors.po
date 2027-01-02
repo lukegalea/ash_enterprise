@@ -518,7 +518,7 @@ msgstr ""
 msgid "only decisions and agent versions can be offered so far, not a version of type %{type}"
 msgstr ""
 
-#: lib/ash_enterprise/security/changes/keeps_someone_who_assigns_roles.ex:114
+#: lib/ash_enterprise/security/changes/keeps_someone_who_assigns_roles.ex:115
 #, elixir-autogen, elixir-format
 msgid "An organization keeps at least one person who can assign roles. Give another active person a role that can assign roles, with no end date, then try again."
 msgstr ""
@@ -526,4 +526,84 @@ msgstr ""
 #: lib/ash_enterprise/security/validations/built_in_role_stays.ex:44
 #, elixir-autogen, elixir-format
 msgid "Built-in roles cannot be deleted. Take the role away from the people and teams that hold it instead."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:148
+#, elixir-autogen, elixir-format
+msgid "No candidate of this slot was named to promote."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:85
+#, elixir-autogen, elixir-format
+msgid "Nothing was released: what this slot served before is still in use. Try again in a few minutes."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:136
+#, elixir-autogen, elixir-format
+msgid "The candidate has no shadow run that passed its gate."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:132
+#, elixir-autogen, elixir-format
+msgid "The candidate's proposal is not approved."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:103
+#, elixir-autogen, elixir-format
+msgid "The document this slot served before is not kept as it was served, so the slot cannot go back to it."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:128
+#, elixir-autogen, elixir-format
+msgid "This candidate belongs to another slot."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:124
+#, elixir-autogen, elixir-format
+msgid "This slot has no candidate in shadow to promote."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:99
+#, elixir-autogen, elixir-format
+msgid "This slot keeps nothing from before its last switch."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:92
+#, elixir-autogen, elixir-format
+msgid "This slot still keeps what it served before its last switch. Purge that first, then promote."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:140
+#, elixir-autogen, elixir-format
+msgid "What the shadow run measured has changed since. Run the candidate in shadow again."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:110
+#, elixir-autogen, elixir-format
+msgid "What this slot served before was purged, so it cannot go back to it."
+msgstr ""
+
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:119
+#, elixir-autogen, elixir-format
+msgid "only the platform operator adds someone to a team that holds a role with operator-only privileges"
+msgstr ""
+
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:126
+#, elixir-autogen, elixir-format
+msgid "only the platform operator assigns a role with operator-only privileges"
+msgstr ""
+
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:105
+#, elixir-autogen, elixir-format
+msgid "only the platform operator restores a team that holds a role with operator-only privileges"
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:22
+#, elixir-autogen, elixir-format
+msgid "The slot refused this."
+msgstr ""
+
+#: lib/ash_enterprise/promotion/refused.ex:117
+#, elixir-autogen, elixir-format
+msgid "This slot has changed since you looked at it. Look at it again before you decide."
 msgstr ""

@@ -488,7 +488,7 @@ config :ash_enterprise, AshEnterprise.SystemOne.QuestionProposal.Transport,
 # on a deployment, the app's judgment ledger (`AshEnterprise.SystemOne.Judgment`, through
 # `AshJudgments.Acceptance.Ledger`) in that tenant; with none, on the certify job's hosted
 # runner, which holds no database, a file beside the candidate
-# (`AshEnterprise.Acceptance.FileLedger`). An unavailable judge stops the compile: no
+# (`AshAcceptance.FileLedger`). An unavailable judge stops the compile: no
 # other model is tried.
 voyage_zero_day? = System.get_env("AE_VOYAGE_ZERO_DAY_RETENTION") == "confirmed"
 

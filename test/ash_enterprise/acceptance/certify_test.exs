@@ -694,17 +694,10 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
     # The output with every verdict changed by `change`, on the candidate's result and on
     # its ledger line alike, and the candidate's digest made right again.
     defp rewrite!(out, change) do
-      path = Path.join(out, "candidate.json")
+      rewrite_candidate!(out, fn json ->
+        Map.update!(json, "criteria", fn criteria -> Enum.map(criteria, &results(&1, change)) end)
+      end)
 
-      json =
-        path
-        |> File.read!()
-        |> Jason.decode!()
-        |> Map.delete("digest")
-        |> Map.update!("criteria", fn criteria -> Enum.map(criteria, &results(&1, change)) end)
-
-      digest = json |> AshJourneys.Ir.canonical_json() |> AshAcceptance.Evidence.Atom.sha256()
-      File.write!(path, json |> Map.put("digest", digest) |> Jason.encode!())
       write_lines!(out, Enum.map(lines(out), &if(verdict?(&1), do: change.(&1), else: &1)))
     end
 
@@ -823,6 +816,114 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       assert {:error, message} = ingest(new, ctx)
       assert message =~ ~s(missing fields ["confidence"])
       nothing_ingested!(ctx)
+    end
+
+    # The candidate's judge names these instruments (`component => name`), as an adapter
+    # that names one records it; the digest is made right again. The ledger is as it was.
+    defp instruments!(out, names) do
+      rewrite_candidate!(out, fn json ->
+        Enum.reduce(names, json, fn {component, name}, json ->
+          put_in(json, ["versions", "judge", "components", component, "instrument"], name)
+        end)
+      end)
+    end
+
+    defp rewrite_candidate!(out, change) do
+      path = Path.join(out, "candidate.json")
+      json = path |> File.read!() |> Jason.decode!() |> Map.delete("digest") |> change.()
+      digest = json |> AshJourneys.Ir.canonical_json() |> AshAcceptance.Evidence.Atom.sha256()
+      File.write!(path, json |> Map.put("digest", digest) |> Jason.encode!())
+    end
+
+    @named %{"decider" => "logprobs", "verdicter" => "chat-completions"}
+
+    # Each line names the instrument of the component that answered it.
+    defp named_lines(entries) do
+      Enum.map(entries, fn entry ->
+        component = if verdict?(entry), do: "verdicter", else: "decider"
+        Map.put(entry, "instrument", @named[component])
+      end)
+    end
+
+    test "a line that names the candidate's instrument is ingested, and so is one that names none",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+
+      # Without it: compiled when the identities named an instrument and the entries did not.
+      for lines <- [&named_lines/1, & &1] do
+        ctx = Map.merge(tenant!(), %{author: ctx.author})
+        out = Path.join(tmp, "out-#{System.unique_integer([:positive])}")
+        assert {:ok, _} = compile(runs, out)
+        instruments!(out, @named)
+        entries = lines.(lines(out))
+        write_lines!(out, entries)
+
+        assert {:ok, candidate} = ingest(out, ctx)
+        assert candidate.__metadata__.ledger == %{imported: length(entries), held: 0}
+
+        # The same entries are held now: recording them again adds nothing.
+        json = out |> Path.join("candidate.json") |> File.read!() |> Jason.decode!()
+        assert {:ok, plan} = LedgerImport.plan(out, json, ctx.org)
+        assert LedgerImport.record(plan, ctx.org) == {:ok, %{imported: 0, held: length(entries)}}
+      end
+    end
+
+    test "a line whose instrument is not text, or not its component's, refuses the ingest",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      plain = Path.join(tmp, "plain")
+      assert {:ok, _} = compile(runs, plain)
+      named = Path.join(tmp, "named")
+      assert {:ok, _} = compile(runs, named)
+      instruments!(named, @named)
+      write_lines!(named, named_lines(lines(named)))
+      # A candidate whose identity names something that is not text.
+      odd = Path.join(tmp, "odd")
+      assert {:ok, _} = compile(runs, odd)
+      instruments!(odd, %{"verdicter" => 7})
+
+      differs = "differs from the candidate in instrument"
+
+      for {out, pick, name, says} <- [
+            {named, &verdict?/1, "another", differs},
+            {named, &verdict?/1, @named["decider"], differs},
+            {named, &(not verdict?(&1)), @named["verdicter"], differs},
+            {named, &verdict?/1, "", differs},
+            {named, &verdict?/1, nil, "is not text"},
+            {named, &verdict?/1, ["chat-completions"], "is not text"},
+            {plain, &verdict?/1, "chat-completions", differs},
+            {plain, &verdict?/1, nil, "is not text"},
+            {odd, &verdict?/1, 7, "is not text"}
+          ] do
+        original = lines(out)
+        tamper!(out, pick, &Map.put(&1, "instrument", name))
+
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ says
+        nothing_ingested!(ctx)
+        write_lines!(out, original)
+      end
+    end
+
+    test "a candidate that names this application's former file ledger is still ingested",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+      out = Path.join(tmp, "out")
+      assert {:ok, %{candidate: candidate}} = compile(runs, out)
+      assert candidate.versions["judge"]["ledger"] == "AshAcceptance.FileLedger"
+
+      name = fn name -> &put_in(&1, ["versions", "judge", "ledger"], name) end
+      rewrite_candidate!(out, name.("AshEnterprise.Acceptance.OtherLedger"))
+      assert {:error, message} = ingest(out, ctx)
+      assert message =~ "a ledger this deployment does not read"
+      nothing_ingested!(ctx)
+
+      rewrite_candidate!(out, name.("AshEnterprise.Acceptance.FileLedger"))
+      assert {:ok, ingested} = ingest(out, ctx)
+      assert ingested.__metadata__.ledger == %{imported: length(lines(out)), held: 0}
     end
 
     test "a candidate compiled into a judgment ledger needs its verdicts' confidence in the tenant's rows",

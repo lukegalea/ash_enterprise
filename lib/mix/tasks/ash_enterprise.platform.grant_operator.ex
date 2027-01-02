@@ -16,6 +16,9 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOperator do
   in the user's tenant, grants it the privileges at `global` depth, and
   assigns it to the user. Idempotent.
 
+  The command checks who holds the role first. A refusal writes nothing and names who to
+  remove.
+
   Needed before `mix ash_enterprise.erasure.shred --as <you>`.
   """
 
@@ -28,7 +31,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOperator do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} = OptionParser.parse(argv, strict: [email: :string])
+    opts = Helpers.parse_opts!(argv, email: :string)
     email = opts[:email] || Mix.raise("--email <user> is required")
 
     # Repo only: no Oban, no endpoint (iron law #23).
@@ -42,8 +45,9 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOperator do
         {:error, _} -> Mix.raise("no user with email #{email}")
       end
 
+    # The grant first: when it refuses, nothing is written.
+    %{role: role, granted: granted} = grant!(user)
     revoked = Seeder.revoke_operator_privileges_from_administrators()
-    %{role: role, granted: granted} = Seeder.grant_platform_operator(user)
 
     Mix.shell().info(
       "#{email} holds the #{role.name} role (#{granted} operator-only privileges, global)." <>
@@ -52,5 +56,12 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOperator do
           else: ""
         )
     )
+  end
+
+  # The refusals are for the person at the terminal, without a stacktrace.
+  defp grant!(user) do
+    Seeder.grant_platform_operator(user)
+  rescue
+    error in ArgumentError -> Mix.raise(Exception.message(error))
   end
 end

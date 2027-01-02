@@ -15,12 +15,14 @@ defmodule AshEnterprise.Execution.Actions.ConfirmRequest do
   answer when it ran and answered in words, otherwise a sentence saying it is done,
   waiting for an approver (with the approval's address), or under way. A request
   that ended `failed`, `rejected` or `stale` is an error, so the caller reports it as
-  one.
+  one: in the target's own words when it refused in words
+  (`AshEnterprise.Assistant.Requests.rejection_messages/1`), otherwise with the code.
   """
 
   use Ash.Resource.Actions.Implementation
   use AshEnterpriseWeb, :verified_routes
 
+  alias AshEnterprise.Assistant.Requests
   alias AshEnterprise.Execution
   alias AshEnterprise.Execution.Actions.ConfirmInvocation
   alias AshEnterprise.Platform.SystemActor
@@ -50,12 +52,21 @@ defmodule AshEnterprise.Execution.Actions.ConfirmRequest do
 
   defp sentence(%{status: status} = row)
        when status in [:failed, :rejected, :stale, :cancelled] do
-    {:error,
-     "#{label(row.target)} #{status}#{if row.error_code, do: ": " <> row.error_code, else: ""}. " <>
-       "Nothing was changed."}
+    {:error, "#{label(row.target)} #{status}#{why(row)}. Nothing was changed."}
   end
 
   defp sentence(row), do: {:ok, "#{label(row.target)} is under way (#{row.status})."}
+
+  # Why, for the person who asked: what was wrong with the request, or the reason a
+  # business rule gave. Permission stays a code, and so does a failure with no words.
+  defp why(%{error_code: nil}), do: ""
+
+  defp why(%{error_code: code} = row) do
+    case code != "not_permitted" && Requests.rejection_messages(row) do
+      [_ | _] = messages -> ": " <> (messages |> Enum.join(" ") |> String.trim_trailing("."))
+      _no_words -> ": " <> code
+    end
+  end
 
   # `AshEnterprise.Bpmn.HumanTask.approve` reads "HumanTask.approve".
   defp label(target), do: target |> String.split(".") |> Enum.take(-2) |> Enum.join(".")

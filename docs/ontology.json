@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:5e2a6c7abdee04054fd45cc6b8133a145f533e90304ed70308b6069fc7a87e19",
-  "digest": "sha256:64896142d0507aaeb6cf6546126e16b9448f38292db79c5f950e5b6a1eddbcec",
+  "manifest_digest": "sha256:cda06f99525e6cf083680b892cf9108bd7202a19c7925580696970a84e9d3de8",
+  "digest": "sha256:3580d3e468f0b77d76ee3a3ede10c6d678ec379a4e2d030104de89560732b932",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -10467,7 +10467,7 @@
           "posture": {
             "approval": "confirm"
           },
-          "consequence": "mutation"
+          "consequence": "destructive"
         },
         {
           "name": "read",
@@ -11668,7 +11668,13 @@
           "name": "restore",
           "action_type": "update",
           "primary": false,
-          "consequence": "mutation"
+          "consequence": "mutation",
+          "bpmn": [
+            "security.review_alert"
+          ],
+          "recipes": [
+            "security_alerts.privileged_role_restored"
+          ]
         },
         {
           "name": "update",
@@ -11932,6 +11938,12 @@
         },
         {
           "name": "history",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
+          "name": "in_force",
           "action_type": "read",
           "primary": false,
           "consequence": "read"

@@ -29,7 +29,8 @@ defmodule AshEnterprise.Execution.Authority do
       `:global` on one of the operator-only resources
       (`AshEnterprise.Security.Privilege.operator_only?/1`) — the grant
       `mix ash_enterprise.platform.grant_operator` makes. The platform, not
-      the tenant, vouches for them.
+      the tenant, vouches for them. Someone acting as that person
+      (`AshPlatform.Attribution.acting_as/2`) is not one.
 
   Who may call the actions that use these facts is the host's policies, not
   this module.
@@ -76,7 +77,7 @@ defmodule AshEnterprise.Execution.Authority do
     context = ActorContext.for_actor(actor)
 
     not context.system? and context.user_id != nil and is_nil(context.automation) and
-      active?(actor) and
+      active?(actor) and not AshPlatform.Attribution.on_behalf?(actor) and
       Enum.any?(Privilege.operator_only_resources(), &global_write?(context, &1))
   end
 

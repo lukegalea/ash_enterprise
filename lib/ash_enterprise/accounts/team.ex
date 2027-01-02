@@ -175,6 +175,7 @@ defmodule AshEnterprise.Accounts.Team do
       require_atomic? false
 
       validate AshEnterprise.Platform.Validations.WithinRestoreWindow
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :team}
       change set_attribute(:archived_at, nil)
       # `metadata.privileged` and `role_names`: what the team's members hold through it again.
       change {AshEnterprise.Security.Changes.StampTeamGrant, as: :restore}

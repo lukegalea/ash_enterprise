@@ -21,7 +21,7 @@ defmodule AshEnterprise.Bpmn.Actions.DecideTask do
   `HumanTask.request_info`: outcome `request_info`, the approver's question
   as the comment, on an invocation's approval task.
 
-  Three host rules sit on top:
+  Four host rules sit on top:
 
     * **Resolution, input and information tasks.** A task settling an
       invocation's unknown outcome is decided only through `resolve`, and
@@ -31,6 +31,9 @@ defmodule AshEnterprise.Bpmn.Actions.DecideTask do
       (`AshEnterprise.Execution.HumanInput`,
       `AshEnterprise.Execution.InfoRequest`); only an invocation's approval
       task is answered with `request_info`;
+    * **Approvals.** An invocation's approval task is decided, or answered with
+      `request_info`, only by a person who may approve it at that moment
+      (`AshEnterprise.Execution.Approval.may_act?/2`);
     * **Declared outcomes.** `approved` / `rejected` must be outcomes the
       task's step declares (`AshEnterprise.Bpmn.Outcomes`), except on a
       steward-decision task;
@@ -43,7 +46,7 @@ defmodule AshEnterprise.Bpmn.Actions.DecideTask do
   use Ash.Resource.Actions.Implementation
 
   alias AshEnterprise.Bpmn.{HumanTask, Outcomes}
-  alias AshEnterprise.Execution.{HumanInput, InfoRequest, Resolution}
+  alias AshEnterprise.Execution.{Approval, HumanInput, InfoRequest, Resolution}
   alias AshEnterprise.Mdm.StewardTask
 
   @impl true
@@ -76,7 +79,8 @@ defmodule AshEnterprise.Bpmn.Actions.DecideTask do
   defp decide(task, door, outcome, comment, actor, opts) do
     with :ok <- Resolution.check(task, door),
          :ok <- HumanInput.check(task, door),
-         :ok <- InfoRequest.check(task, door) do
+         :ok <- InfoRequest.check(task, door),
+         :ok <- may_act(task, actor) do
       decide(task, outcome, comment, actor, opts)
     end
   end
@@ -98,6 +102,12 @@ defmodule AshEnterprise.Bpmn.Actions.DecideTask do
           {:ok, "#{verb(outcome)} — #{task.name}."}
         end
     end
+  end
+
+  defp may_act(task, actor) do
+    if Approval.may_act?(task, actor.id),
+      do: :ok,
+      else: {:error, %ArgumentError{message: "not an approver of this request now"}}
   end
 
   defp verb("approved"), do: "Approved"
