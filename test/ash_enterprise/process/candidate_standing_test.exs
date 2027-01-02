@@ -712,6 +712,21 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
       assert reload(ctx.task).status == :claimed
     end
 
+    test "is not freed when nobody can tell whether the holder qualifies", ctx do
+      subject = %{subject_type: to_string(AshEnterprise.Repo), subject_id: Ash.UUID.generate()}
+      task = standalone!(ctx, Resolution.key(), [ctx.lead], subject)
+
+      AshEnterprise.Repo.query!(
+        "UPDATE bpmn_human_tasks SET status = 'claimed', assignee_type = 'user', " <>
+          "assignee_id = $1 WHERE id = $2",
+        [Ecto.UUID.dump!(ctx.lead.user.id), Ecto.UUID.dump!(task.id)]
+      )
+
+      assert to_release(ctx.admin) == []
+      assert {:error, _} = free(task, ctx.admin)
+      refute CandidateRenewal.nobody_left?(reload(task))
+    end
+
     test "is not freed by somebody the task excludes, whatever their role", ctx do
       end_role!(ctx.lead, ctx.role_id)
 

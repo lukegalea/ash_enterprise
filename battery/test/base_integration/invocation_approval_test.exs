@@ -149,6 +149,25 @@ defmodule Battery.Integration.InvocationApprovalTest do
     refute Ash.get!(Referral, ctx.referral.id).urgent?
   end
 
+  test "a candidate who lost the role decides nothing until they hold it again", ctx do
+    row = request!(ctx)
+
+    Battery.Repo.query!("UPDATE battery_members SET role = 'porter' WHERE id = $1", [
+      Ecto.UUID.dump!(ctx.lead.id)
+    ])
+
+    assert {:error, %ArgumentError{message: message}} = decide(row, ctx.lead, :approved)
+    assert message =~ "what made them a candidate no longer holds"
+    assert current(row).status == :awaiting_approval
+
+    Battery.Repo.query!("UPDATE battery_members SET role = $2 WHERE id = $1", [
+      Ecto.UUID.dump!(ctx.lead.id),
+      ctx.lead.role
+    ])
+
+    assert {:ok, _} = decide(row, ctx.lead, :approved)
+  end
+
   test "a rejection is applied as a rejection", ctx do
     row = request!(ctx)
     assert {:ok, _} = decide(row, ctx.lead, :rejected)

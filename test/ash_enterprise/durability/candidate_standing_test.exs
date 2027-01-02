@@ -15,7 +15,7 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
   alias AshEnterprise.Bpmn.{HumanTask, TaskCandidate}
   alias AshEnterprise.Execution.Resolution
   alias AshEnterprise.Platform.SystemActor
-  alias AshEnterprise.Security.UserRole
+  alias AshEnterprise.Security.{ActorContext, UserRole}
 
   setup do
     admin = tenant!()
@@ -39,11 +39,15 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
     %{lead: lead, task: task, assignment: assignment, system: system}
   end
 
+  # The person's session as it is before the end: it was told of the task.
   defp claim(ctx) do
+    user = ctx.lead.user
+    actor = ActorContext.attach(user, ActorContext.build(user, tenant: ctx.lead.tenant))
+
     fn ->
       HumanTask
       |> Ash.ActionInput.for_action(:claim_task, %{record_id: ctx.task.id},
-        actor: ctx.lead.actor,
+        actor: actor,
         tenant: ctx.lead.tenant
       )
       |> Ash.run_action()
