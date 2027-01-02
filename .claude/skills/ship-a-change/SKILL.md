@@ -183,15 +183,17 @@ be on that line: no bold, quote, code block or short sha. What was checked goes 
 there is a `pass` for the head commit, pending again after every push, and red after a later `changes needed`. A new
 `pass` comment turns it green again; an edited or deleted comment is read again. A pull request that holds only
 Dependabot's own commits, committed and signed by GitHub, needs no review, so it still merges by itself on green; once
-anyone else pushes to it, it needs one. The flaky-test quarantine and the security bump pull requests need one too.
+anyone else pushes to it, or a commit names a co-author, it needs one. So does one that changes the check's own workflow
+or script. `.github/dependabot.yml` leaves that workflow out, so its checkout action is moved by hand, in every
+repository that has the check. The flaky-test quarantine and the security bump pull requests need a review too.
 
 It stops accidents, not someone determined: whoever can comment as the owner can record a review that never happened.
 
 - **Pull requests opened before the check existed** have no status until their next push or comment. Recording the
   review is enough.
 - **A pull request from a fork, or with a merge conflict,** has no status after a push until there is a comment: GitHub
-  gives the first a token that can only read, and runs nothing for the second. It cannot merge meanwhile. Recording the
-  review is enough.
+  gives the first a token that can only read, and runs nothing for the second. For a pull request
+  from a fork, comment first: the status is set by a comment. Recording the review is enough.
 - **A pull request moved to another base branch needs a new review,** of the same commit against the new base. The
   status belongs to the commit and does not change by itself, so do not merge on the old one.
 - **`gh pr checks --watch` waits for the review too.** To wait for CI alone, use `gh run watch <run-id>`.

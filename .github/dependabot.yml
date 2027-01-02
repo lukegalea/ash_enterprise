@@ -26,6 +26,9 @@ updates:
           - "patch"
   - package-ecosystem: github-actions
     directory: /
+    # The same file is in several repositories: its action is moved by hand, in all of them.
+    exclude-paths:
+      - ".github/workflows/independent-review.yml"
     schedule:
       interval: weekly
       day: monday

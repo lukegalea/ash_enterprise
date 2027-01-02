@@ -28,8 +28,9 @@ defmodule AshEnterprise.Credentialing.LicenceDocument do
   The two questions are `AshJudgments.Evaluate.Extraction` questions of family
   `:licence_documents`: the licence number a document states, and the date it says the
   licence is valid until. A finding cites atoms of the document it is about and no other
-  (the packet's ids, narrowed per call). Their hashes are locked in
-  `priv/judgments/lock.json`.
+  (the packet's ids, narrowed per call, which a `source_enum_from` over a uuid cannot do:
+  the generated `judge_licence_*` actions are refused for that, and nothing calls them).
+  Their hashes are locked in `priv/judgments/lock.json`.
   """
 
   use AshEnterprise.Platform.Resource,
