@@ -29,6 +29,11 @@ msgctxt "one_of:response_status"
 msgid "Accepted"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Accepted at"
+msgstr ""
+
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:purpose"
 msgid "Acknowledge"
@@ -384,6 +389,11 @@ msgstr ""
 msgid "Blocked on"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Blocked reason"
+msgstr ""
+
 #: AshEnterprise.Assistant.PinnedApp
 msgctxt "one_of:display"
 msgid "Board"
@@ -474,6 +484,10 @@ msgstr ""
 msgid "Cache key"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgid "Cached prompt tokens used"
+msgstr ""
+
 #: AshEnterprise.Assistant.PinnedApp
 msgctxt "one_of:display"
 msgid "Calendar"
@@ -538,6 +552,11 @@ msgstr ""
 
 #: AshEnterprise.SystemOne.InductionRefutation
 msgid "Canonical key"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Capability missing"
 msgstr ""
 
 #: AshEnterprise.Quality.CaseResult
@@ -778,11 +797,6 @@ msgid "Condition null"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
-msgid "Confirm"
-msgstr ""
-
-#: AshEnterprise.Execution.Invocation
 msgctxt "one_of:approval_mode"
 msgid "Confirm"
 msgstr ""
@@ -790,6 +804,12 @@ msgstr ""
 #: AshEnterprise.Induction.Verdict
 msgctxt "one_of:verdict"
 msgid "Confirm"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
+msgid "Confirmed"
 msgstr ""
 
 #: AshEnterprise.SystemOne.GateProposal
@@ -1264,6 +1284,10 @@ msgctxt "one_of:status"
 msgid "Done"
 msgstr ""
 
+#: AshEnterprise.Execution.Mission
+msgid "Done condition"
+msgstr ""
+
 #: AshEnterprise.Documents.PaperRun
 msgctxt "one_of:stage"
 msgid "Draft"
@@ -1338,6 +1362,11 @@ msgstr ""
 #: AshEnterprise.Mdm.AttributeAssertion
 msgctxt "one_of:origin_kind"
 msgid "Enrichment"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Environment broken"
 msgstr ""
 
 #: AshEnterprise.Erasure.PersonErasure
@@ -1722,7 +1751,8 @@ msgid "Found"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
+#, fuzzy
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
 msgid "Four eyes"
 msgstr ""
 
@@ -1887,7 +1917,8 @@ msgid "Human verdict"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
+#, fuzzy
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
 msgid "Implementation"
 msgstr ""
 
@@ -2676,6 +2707,11 @@ msgctxt "one_of:response_status"
 msgid "Needs action"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:blocked_on"
+msgid "Needs person"
+msgstr ""
+
 #: AshEnterprise.Library.Nomination
 msgid "Negative case"
 msgstr ""
@@ -2865,6 +2901,11 @@ msgstr ""
 msgid "Origin type"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Other"
+msgstr ""
+
 #: AshEnterprise.SystemOne.FilterExecution
 msgid "Out count"
 msgstr ""
@@ -2939,7 +2980,17 @@ msgstr ""
 msgid "Parent run"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+#, fuzzy
+msgid "Park count"
+msgstr ""
+
+#: AshEnterprise.Execution.Run
+msgid "Park kind"
+msgstr ""
+
 #: AshEnterprise.Bpmn.Token
+#: AshEnterprise.Execution.Run
 msgid "Parked at"
 msgstr ""
 
@@ -3718,6 +3769,11 @@ msgstr ""
 msgid "Scheduled start at"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Scope must change"
+msgstr ""
+
 #: AshEnterprise.Security.AccessRequest
 #: AshEnterprise.Security.AutomationRole
 #: AshEnterprise.Security.TeamRole
@@ -3901,8 +3957,14 @@ msgid "Skipped"
 msgstr ""
 
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
+#, fuzzy
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
 msgid "Small team"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
+msgid "Sole administrator (retired)"
 msgstr ""
 
 #: AshEnterprise.Planning.Run
@@ -4244,6 +4306,11 @@ msgctxt "one_of:response_status"
 msgid "Tentative"
 msgstr ""
 
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Test looks wrong"
+msgstr ""
+
 #: AshEnterprise.Agents.AgentMessage
 msgid "Text"
 msgstr ""
@@ -4361,6 +4428,12 @@ msgstr ""
 #: AshEnterprise.Assistant.Thread
 #, fuzzy
 msgid "Turns"
+msgstr ""
+
+#: AshEnterprise.Execution.Invocation
+#, fuzzy
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
+msgid "Unknown"
 msgstr ""
 
 #: AshEnterprise.Compliance.RuleTrialFlip

@@ -39,7 +39,7 @@ defmodule Mix.Tasks.AshEnterprise.Erasure.SealPeople do
 
   @impl Mix.Task
   def run(argv) do
-    {flags, _args, _invalid} = OptionParser.parse(argv, strict: @switches)
+    flags = Helpers.parse_opts!(__MODULE__, argv, @switches)
     apply? = Keyword.get(flags, :apply, false)
 
     Helpers.boot_repo()

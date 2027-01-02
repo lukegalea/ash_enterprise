@@ -38,12 +38,13 @@ defmodule Mix.Tasks.L10n.ReviewQueue do
   use Mix.Task
 
   alias AshEnterprise.L10n.ReviewQueue
+  alias AshEnterprise.Mix.Helpers
 
   @switches [locale: :string, format: :string, count: :boolean, accept: :string, root: :string]
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     root = opts[:root] || Path.join("priv", "gettext")
     format = format!(opts[:format])
 

@@ -18,6 +18,7 @@ defmodule Mix.Tasks.AshEnterprise.DataInventory do
   use Mix.Task
 
   alias AshEnterprise.Governance.{DataInventory, GeneratedJSON}
+  alias AshEnterprise.Mix.Helpers
 
   @requirements ["app.config"]
 
@@ -25,7 +26,7 @@ defmodule Mix.Tasks.AshEnterprise.DataInventory do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [check: :boolean])
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
     Mix.Task.run("compile")
 
     document = DataInventory.build()

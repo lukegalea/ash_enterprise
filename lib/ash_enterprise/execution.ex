@@ -138,6 +138,8 @@ defmodule AshEnterprise.Execution do
       # By id: the run is read as it is now, so the write meets fewer stale versions of it.
       define :pause_agent_run, action: :pause, get_by: [:id]
       define :resume_agent_run, action: :resume, get_by: [:id]
+      define :accept_agent_run, action: :accept, args: [:digest], get_by: [:id]
+      define :continue_agent_run, action: :continue, args: [:run_id, :note]
       define :step_agent_run, action: :step, args: [:primary_key]
       define :recover_agent_run, action: :recover
       define :reserve_agent_run_budget, action: :reserve

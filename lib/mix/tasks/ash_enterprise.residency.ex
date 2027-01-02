@@ -15,13 +15,14 @@ defmodule Mix.Tasks.AshEnterprise.Residency do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Zones.ResidencyReport
 
   @requirements ["app.config"]
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [check: :boolean])
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
 
     report = ResidencyReport.build()
     Mix.shell().info(ResidencyReport.render(report))

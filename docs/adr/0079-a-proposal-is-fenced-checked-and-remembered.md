@@ -98,7 +98,8 @@ is remembered by a key, so the same proposal is not put to anyone again unless a
    host that wants four eyes on adopting a kind declares `:four_eyes` on its approve action; it never writes a second
    check. An agent reaches `approve` or `apply` only through an invocation a person approves, as `Planning.Candidate`
    already requires. The approval basis is the invocation's (`confirm`, `four_eyes`, `small_team`,
-   `implementation`); the proposal links the invocation and does not copy it.
+   `implementation`, and for an old row a retired one, which still loads: ADR 0055's 2027-01-02 amendment); the
+   proposal links the invocation and does not copy it.
 
 4. **Each transition has one kind of writer, declared.**
 
@@ -237,3 +238,27 @@ After it, the mapping is one-to-one per kind (the basis tells `auto_merged` from
 restores `status`. It loses what the old shape cannot hold: `suppressed` rows (reversed as `rejected`, with their
 pointer lost), `stale_reason`, and rejection keys. Restoring `ApplyCandidate`'s old settlement is one change. The
 fragment package can then be removed from the lock; no other package depends on it until a kind adopts it.
+
+## Note, 2027-01-01 — what is built of this, and what is not
+
+This record is still `proposed`. Some of it was built under other records, and some of those already cite it
+(ADR 0096, decision 3).
+
+**Built.**
+
+- The comparison: `AshOpenLineage.Snapshot.recheck/2`. It takes two snapshots and reports the drift; decision 1 and
+  decision 6 describe a snapshot and a reader function.
+- One fence for plans: `AshPlanning.Fence`, on top of it. `AshEnterprise.Planning.Candidate` applies through it.
+- Remembering a rejection, for mined laws and gate rules only: the nightly pass does not file again what a person
+  rejected (`AshEnterprise.Induction.SleepWorker`). It skips the proposal; it writes no `suppressed` row.
+
+**Not built.**
+
+- The shared fragment and its package. There is no `ash_proposal`.
+- The three axes on any kind but the plan candidate, and so the expand, backfill and contract steps.
+- `suppressed`, `reconsider` and `source_key`.
+- The change to a refused apply. It still ends the candidate `rejected` and `stale`, as the person who applied it.
+
+**More kinds than the Context counts.** Laws (`LawProposal`), gate rules (`GateProposal`), decision tables
+(`DmnTableProposal`), mappings (`Mdm.MappingProposal`) and match rules (`Mdm.MatchRuleProposal`) came after. None has the
+three axes, so the table in decision 8 would need rows for them.

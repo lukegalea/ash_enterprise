@@ -32,9 +32,13 @@ defmodule Mix.Tasks.AshEnterprise.Certify.Compile do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} =
-      OptionParser.parse(argv,
-        strict: [runs: :string, commit: :string, tree: :string, out: :string, tenant: :string]
+    opts =
+      Helpers.parse_opts!(__MODULE__, argv,
+        runs: :string,
+        commit: :string,
+        tree: :string,
+        out: :string,
+        tenant: :string
       )
 
     for key <- [:runs, :commit, :tree, :out],

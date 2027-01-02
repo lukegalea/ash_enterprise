@@ -30,20 +30,20 @@ defmodule Mix.Tasks.AshEnterprise.Mdm.People do
   require Ash.Query
 
   alias AshEnterprise.Mdm.People.{Pipeline, Seed, SweepWorker}
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Security.ActorContext
 
   @requirements ["app.config"]
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} =
-      OptionParser.parse(argv, strict: [organization: :string, seed_as: :string])
+    opts = Helpers.parse_opts!(__MODULE__, argv, organization: :string, seed_as: :string)
 
     # Repo only, plus an Oban instance that inserts and runs nothing (iron
     # law #23): a review-banded pair starts the `mdm.steward_review`
     # process, whose first step is a job the running application executes.
-    AshEnterprise.Mix.Helpers.boot_repo()
-    AshEnterprise.Mix.Helpers.load_domain_resources()
+    Helpers.boot_repo()
+    Helpers.load_domain_resources()
     start_insert_only_oban()
 
     if email = opts[:seed_as] do

@@ -41,9 +41,13 @@ defmodule Mix.Tasks.AshEnterprise.Audit.Export do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _, _} =
-      OptionParser.parse(argv,
-        strict: [tenant: :string, as: :string, from: :string, to: :string, out: :string]
+    opts =
+      Helpers.parse_opts!(__MODULE__, argv,
+        tenant: :string,
+        as: :string,
+        from: :string,
+        to: :string,
+        out: :string
       )
 
     # A read through Ash against the Repo: nothing in the supervision tree (iron law #23).

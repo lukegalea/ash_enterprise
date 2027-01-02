@@ -1,6 +1,6 @@
 # ADR 0017 — Entity resolution is Ash calculations over CDM resources, not a separate MDM system
 
-- **Status:** proposed
+- **Status:** accepted (2027-01-01; proposed 2026-08-18): built for people through `ash_mdm` and `AshEnterprise.Mdm`; the Foreclosed clause is amended by [ADR 0054](0054-mdm-stewardship-is-system-one.md)
 - **Date:** 2026-08-18
 
 ## Context
@@ -137,6 +137,8 @@ no lineage-of-merges UI, and building them is not on the path this ADR chooses.
 
 ## Reversal
 
+> **2027-01-01.** The next paragraph is history: see the amendment below.
+
 Nothing is built: no matching resources, no `pg_trgm` or `fuzzystrmatch` in
 `AshEnterprise.Repo.installed_extensions/0`, and the CDM `master`/`merged` attributes are in the corpus
 but not yet on any generated resource.
@@ -156,3 +158,20 @@ action and two PostgreSQL extensions. The `master`/`merged` attributes stay, bec
 columns rather than tooling, so the *data* survives whatever resolves it. That is the seam
 [thesis 6](../manifesto/06-reversibility.md) asks for, and it exists because the corpus supplied the
 shape rather than the tool supplying it.
+
+## Amendment, 2027-01-01 — built, and already relied on
+
+[ADR 0054](0054-mdm-stewardship-is-system-one.md), accepted on 2026-10-14, kept this record's mechanics and amended its
+Foreclosed clause. This record's status never followed.
+
+- **Blocking.** `pg_trgm` and `fuzzystrmatch` are in `AshEnterprise.Repo.installed_extensions/0`, and
+  `AshEnterprise.Mdm.Blocking` holds the name half of it.
+- **The golden record.** `AshEnterprise.Canonical.Person` carries the corpus's `merged` and `master_id`.
+- **Matching, merge and unmerge.** `AshEnterprise.Mdm` has match candidates, rule sets per tenant and auto-merge, and a
+  merge can be undone.
+- **The steward experience.** The review queue and the rule builder this record foreclosed exist, by ADR 0054.
+- **Not built.** People are the only golden record. Organizations and accounts, this record's first example, are not
+  resolved.
+
+To leave it now: the exposure is `ash_mdm`, the `AshEnterprise.Mdm` domain and its tables, and the extensions. The
+`merged` and `master_id` columns stay, as this record said.

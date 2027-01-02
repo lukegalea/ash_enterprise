@@ -18,6 +18,53 @@ Skip it and an organization's own process can be replaced by the platform's for 
 build logs an error at its start, and the cases started until then stay on the platform's process. The whole step, and
 what is left to repair when it was late, is in [event-start-versions.md](event-start-versions.md).
 
+## The first deploy with `ash_agent` `cb8879b` or later
+
+The input schema of `delegate` changed, so an agent version published before it, whose toolset holds `delegate`, no longer
+matches the build. Of the agents declared here those are the file reviewer (`credentialing.file_reviewer`) and the planner
+role (`execution.role.planner`), where an organization published one. A retired version can still have runs under way, and
+they are affected too. No run starts on such a version, and one under way
+fails at its next step (`definition_drift`). Nothing else is affected: runs of other agents, the assistant's included, go
+on.
+
+1. **Before the old build stops**, list the versions, and let their unfinished runs end or cancel them:
+
+   ```sql
+   select v.organization_id, v.key, v.version, v.id, v.status,
+          count(r.id) filter (where r.status in ('queued', 'running', 'waiting')) as unfinished
+   from exec_agent_versions v left join exec_agent_runs r on r.agent_version_id = v.id
+   where v.status <> 'draft'
+     and exists (select 1 from unnest(v.toolset) t where t->>'target' = 'AshEnterprise.Execution.Run.delegate')
+   group by 1, 2, 3, 4, 5
+   having v.status = 'published'
+      or count(r.id) filter (where r.status in ('queued', 'running', 'waiting')) > 0;
+   ```
+
+2. **Migrate and start** as below. The migration adds columns and one unique index on `exec_agent_runs`.
+3. **Ask for a new version**, as a person who may, for each `published` row of the list. The check at start-up does this for the
+   assistant only. In IEx, with the person's own actor:
+
+   ```elixir
+   AshEnterprise.Execution.enable_agent_from_code(AshEnterprise.Credentialing.FileReviewer, actor: actor, tenant: org_id)
+   AshEnterprise.Execution.enable_agent_from_code(AshEnterprise.Execution.Roles.Planner, actor: actor, tenant: org_id)
+   ```
+
+   `credentialing.file_reviewer` is the first and `execution.role.planner` the second: run the one the row names.
+
+   The request waits at `/app/approvals` for an approver under the organization's posture. A rerun reports the request
+   that waits and asks nothing twice. Loading the demo data again does not replace a published version.
+4. **Have a person renew what names an old version.** A new version does not move these:
+
+   - A mission binds the version it was approved for, and `revise` does not change it. No run starts under an approved
+     mission of a version in the list: define it again for the new version, have a person approve it, and retire the old
+     one.
+   - A release pins the versions it was tested with. Draft and resolve a new manifest of its key, run its suites, and
+     have it approved and promoted. Until then the active one names a version on which no run starts, and a rollback to an
+     earlier manifest that pins one brings it back.
+
+The previous build runs on the new schema, so a rollback of the code alone is enough. A version published in step 3 does
+not match the previous build: after a rollback its runs are refused until it is replaced again.
+
 ## A deploy is three separate steps
 
 1. **Build** the release (or, for a source deployment, update and compile the checkout).

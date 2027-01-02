@@ -28,6 +28,8 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefs do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
+
   @requirements ["loadpaths"]
 
   @path "docs/packages.json"
@@ -39,7 +41,7 @@ defmodule Mix.Tasks.AshEnterprise.PackageRefs do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [check: :boolean])
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
     refs = @lock |> Mix.Dep.Lock.read() |> lock_refs()
 
     text = File.read!(@path)

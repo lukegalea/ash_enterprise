@@ -28,14 +28,14 @@ defmodule Mix.Tasks.AshEnterprise.Api.Contract do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterpriseWeb.ApiContract
 
   @requirements ["app.config"]
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} =
-      OptionParser.parse!(argv, strict: [check: :boolean, write: :boolean, base: :string])
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean, write: :boolean, base: :string)
 
     Mix.Task.run("compile")
 

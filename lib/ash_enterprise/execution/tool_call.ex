@@ -75,6 +75,10 @@ defmodule AshEnterprise.Execution.ToolCall do
   end
 
   greenmask do
+    # Selectors a model wrote, which nothing checks: any text may be in one. A `text[]`, and
+    # `{}` is its empty array.
+    transform(:symbols, :replace, value: "{}")
+
     keep(:encrypted_args,
       because:
         "ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there"

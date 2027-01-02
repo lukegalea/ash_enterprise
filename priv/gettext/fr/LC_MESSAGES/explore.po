@@ -33,6 +33,11 @@ msgctxt "one_of:response_status"
 msgid "Accepted"
 msgstr "Acceptée"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgid "Accepted at"
+msgstr "Accepté le"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Signatures.Request
 msgctxt "one_of:purpose"
@@ -460,6 +465,11 @@ msgstr "Blocage"
 msgid "Blocked on"
 msgstr "Bloqué par"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgid "Blocked reason"
+msgstr "Raison du blocage"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Assistant.PinnedApp
 msgctxt "one_of:display"
@@ -567,6 +577,11 @@ msgstr "Taille en octets"
 msgid "Cache key"
 msgstr "Clé de cache"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgid "Cached prompt tokens used"
+msgstr "Jetons d’invite lus du cache"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Assistant.PinnedApp
 msgctxt "one_of:display"
@@ -644,6 +659,12 @@ msgstr "Données canoniques"
 #: AshEnterprise.SystemOne.InductionRefutation
 msgid "Canonical key"
 msgstr "Clé canonique"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Capability missing"
+msgstr "Capacité manquante"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Quality.CaseResult
@@ -929,12 +950,6 @@ msgstr "Condition sans valeur"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
-msgid "Confirm"
-msgstr "Confirmer"
-
-# review: machine claude-opus-5-5 2026-12-14
-#: AshEnterprise.Execution.Invocation
 msgctxt "one_of:approval_mode"
 msgid "Confirm"
 msgstr "Confirmer"
@@ -944,6 +959,12 @@ msgstr "Confirmer"
 msgctxt "one_of:verdict"
 msgid "Confirm"
 msgstr "Confirmer"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Invocation
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
+msgid "Confirmed"
+msgstr "Confirmé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.GateProposal
@@ -1482,6 +1503,11 @@ msgctxt "one_of:status"
 msgid "Done"
 msgstr "Terminé"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Mission
+msgid "Done condition"
+msgstr "Condition de fin"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Documents.PaperRun
 msgctxt "one_of:stage"
@@ -1568,6 +1594,12 @@ msgstr "Se termine le"
 msgctxt "one_of:origin_kind"
 msgid "Enrichment"
 msgstr "Enrichissement"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Environment broken"
+msgstr "Environnement défaillant"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Erasure.PersonErasure
@@ -2026,7 +2058,7 @@ msgstr "Trouvés"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
 msgid "Four eyes"
 msgstr "Double regard"
 
@@ -2225,7 +2257,7 @@ msgstr "Verdict humain"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
 msgid "Implementation"
 msgstr "Implémentation"
 
@@ -3133,6 +3165,12 @@ msgctxt "one_of:response_status"
 msgid "Needs action"
 msgstr "Action requise"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:blocked_on"
+msgid "Needs person"
+msgstr "A besoin d’une personne"
+
 # review: machine claude-opus-5-6 2026-12-30
 #: AshEnterprise.Library.Nomination
 msgid "Negative case"
@@ -3358,6 +3396,12 @@ msgstr "Type d’origine"
 msgid "Origin type"
 msgstr "Type d’origine"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Other"
+msgstr "Autre"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.SystemOne.FilterExecution
 msgid "Out count"
@@ -3444,8 +3488,19 @@ msgstr "Poste parent"
 msgid "Parent run"
 msgstr "Exécution parente"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgid "Park count"
+msgstr "Nombre d’arrêts pour une personne"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgid "Park kind"
+msgstr "Type d’aide nécessaire"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Bpmn.Token
+#: AshEnterprise.Execution.Run
 msgid "Parked at"
 msgstr "Mis en attente le"
 
@@ -4368,6 +4423,12 @@ msgstr "Fin prévue le"
 msgid "Scheduled start at"
 msgstr "Début prévu le"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Scope must change"
+msgstr "Le périmètre doit changer"
+
 #: AshEnterprise.Security.AccessRequest
 #: AshEnterprise.Security.AutomationRole
 #: AshEnterprise.Security.TeamRole
@@ -4584,9 +4645,15 @@ msgstr "Ignoré"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Execution.Invocation
-msgctxt "one_of:approval_basis"
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
 msgid "Small team"
 msgstr "Petite équipe"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Invocation
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
+msgid "Sole administrator (retired)"
+msgstr "Administrateur unique (retiré)"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Planning.Run
@@ -4992,6 +5059,12 @@ msgctxt "one_of:response_status"
 msgid "Tentative"
 msgstr "Provisoire"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Run
+msgctxt "one_of:park_kind"
+msgid "Test looks wrong"
+msgstr "Le test semble erroné"
+
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Agents.AgentMessage
 msgid "Text"
@@ -5131,6 +5204,12 @@ msgstr "Tour"
 #: AshEnterprise.Assistant.Thread
 msgid "Turns"
 msgstr "Tours"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: AshEnterprise.Execution.Invocation
+msgctxt "enum:Elixir.AshAgent.Approval.Basis"
+msgid "Unknown"
+msgstr "Inconnu"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.RuleTrialFlip

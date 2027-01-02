@@ -2815,6 +2815,10 @@ resource, data layer, tenancy, policies and triggers._
 ## ash_agent:host-behaviours usage
 [ash_agent:host-behaviours usage rules](deps/ash_agent/usage-rules/host-behaviours.md)
 <!-- ash_agent:host-behaviours-end -->
+<!-- ash_agent:programs-start -->
+## ash_agent:programs usage
+[ash_agent:programs usage rules](deps/ash_agent/usage-rules/programs.md)
+<!-- ash_agent:programs-end -->
 <!-- ash_agent:triggers-start -->
 ## ash_agent:triggers usage
 [ash_agent:triggers usage rules](deps/ash_agent/usage-rules/triggers.md)

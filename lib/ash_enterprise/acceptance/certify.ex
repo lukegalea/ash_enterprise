@@ -232,12 +232,18 @@ defmodule AshEnterprise.Acceptance.Certify do
 
   # --- on a deployment ----------------------------------------------------------------
 
+  # A refusal quotes the candidate and its ledger, which may hold anything, a number of
+  # very many digits included.
+  @longest_refusal 1_000
+
   @doc """
   Keeps the runs a certifying run's output directory `dir` holds, records its judge
   entries and ingests its candidate (see the moduledoc). `opts`: `tenant` (the operating
   organization's id) and `author_id` (the person who started the run), both required;
   `line` (default `"main"`). The candidate's `:ledger` metadata says how many judge
   entries were recorded (`imported`) and how many the ledger already held (`held`).
+
+  A refusal is at most #{@longest_refusal} characters and an ellipsis.
   """
   @spec ingest(Path.t(), keyword()) :: {:ok, struct()} | {:error, String.t()}
   def ingest(dir, opts) do
@@ -254,7 +260,17 @@ defmodule AshEnterprise.Acceptance.Certify do
       Repo.transaction(fn -> record_and_ingest(ledger, json, author_id, params, tenant) end)
       |> transacted()
     end
+    |> shortened()
   end
+
+  defp shortened({:error, message}) when byte_size(message) > @longest_refusal do
+    case String.split_at(message, @longest_refusal) do
+      {message, ""} -> {:error, message}
+      {start, _rest} -> {:error, start <> "..."}
+    end
+  end
+
+  defp shortened(result), do: result
 
   defp record_and_ingest(ledger, json, author_id, params, tenant) do
     with {:ok, recorded} <- LedgerImport.record(ledger, tenant),

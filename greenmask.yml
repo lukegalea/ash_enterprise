@@ -58,6 +58,7 @@
 #   - AshEnterprise.Execution.Invocation: :encrypted_args — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Invocation: :encrypted_rejection_details — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
 #   - AshEnterprise.Execution.Invocation: :encrypted_result — ciphertext sealed under an erasure-scope key; a copy's scope keys are replaced (Erasure.Key.wrapped_key), so it cannot be opened there
+#   - AshEnterprise.Execution.Mission: :admitted_agents — the keys and version ids of the agents a mission's runs may delegate to: configuration, no person's data
 #   - AshEnterprise.Execution.Mission: :write_scope — the action targets and path globs a mission may change: configuration, no person's data
 #   - AshEnterprise.Execution.Run: :delegated — what a run gave its children of its budget: run ids and meters, numbers only
 #   - AshEnterprise.Execution.Run: :delegation — what narrowed a child run: its tools' names and digests, the mission's write scope (action names) and its meters, numbers
@@ -369,12 +370,28 @@ dump:
           params:
             column: "verdict"
             value: "{}"
+        - name: "Replace"
+          params:
+            column: "blocked_reason"
+            value: "SYNTHETIC: a reason"
+        - name: "Replace"
+          params:
+            column: "park_evidence"
+            value: "{}"
+        - name: "Replace"
+          params:
+            column: "accepted_by"
+            value: "{}"
     - name: "exec_agent_steps"
       schema: "public"
       transformers: []
     - name: "exec_agent_tool_calls"
       schema: "public"
-      transformers: []
+      transformers:
+        - name: "Replace"
+          params:
+            column: "symbols"
+            value: "{}"
     - name: "exec_agent_file_patches"
       schema: "public"
       transformers: []

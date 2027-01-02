@@ -2,7 +2,8 @@
 
 The package calls these instead of reading your actors, grants or keys. Name your implementations in the
 `invocation` section of the resource that includes `AshAgent.Invocation`, and `AshAgent.Runtime` in the `run` section
-of the resource that includes `AshAgent.Run`.
+of the resource that includes `AshAgent.Run`. Tool programs have their own, `AshAgent.Program.Host` and
+`AshAgent.Program.Journal` (programs.md).
 
 ## `AshAgent.ExecutionIdentity`
 
@@ -10,6 +11,8 @@ of the resource that includes `AshAgent.Run`.
 @callback principal_for(actor, context) :: {:ok, principal} | {:error, term}
 @callback actor_for(invocation) :: {:ok, actor} | {:error, term}
 @callback principal_of(actor) :: {:ok, principal} | :error
+# optional: the actor a live request is prechecked as, from the row not yet stored
+@callback precheck_actor(request) :: {:ok, actor} | {:error, term}
 # for agent runs (optional callbacks; required once a resource uses AshAgent.Run):
 @callback run_principal(actor, agent_version, context) :: {:ok, principal} | {:error, term}
 @callback requester_for(run) :: {:ok, actor} | {:error, term}
@@ -75,6 +78,8 @@ of the resource that includes `AshAgent.Run`.
 ```elixir
 @callback loop_options(agent_version, run, caller) :: {:ok, keyword} | {:error, term}
 @callback around_step(run, fun) :: result   # optional
+@callback prepare_messages(run, messages) ::  # optional
+            {:ok, messages} | {:fail, class, code, reason} | {:park, blocked_on, reason}
 ```
 
 1. `loop_options/3` returns the tool loop's `:model`, `:req_llm` and `:req_llm_opts` for the version's
@@ -84,7 +89,21 @@ of the resource that includes `AshAgent.Run`.
 2. The step sets everything else: system prompt, tools, approval rule, actor, tenant and `max_iterations: 1`. Do not
    return them.
 3. `around_step/2` wraps a whole step: restore the run's correlation id and trace context there.
-4. To export spans, attach a `:telemetry` handler to `AshAgent.OpenTelemetry.events/0` (a claimed step, a claimed
+4. `prepare_messages/2` answers before each model call: the messages to call with (`AshAgent.Loop.prepare_messages/2`
+   is a ready answer), a failure, or a park. The guards of that answer count identical calls, reads and failing
+   reruns since the last `:user` message, so the note of a `resume` or a `continue` starts them again; a user message
+   your own callback adds before it calls them does the same. Park a run a person could put right (`{:park, :needs_person, reason}`): it waits
+   on `:needs_person` with `reason` in `blocked_reason`, takes no step until a person calls `resume` (with a `note` that
+   becomes its next user turn, or without), and its time parked does not count against its deadline. Past the `run`
+   section's `max_parks` a park fails the run with `"park_limit"`; a child run fails with `"park_in_child"`. A sweep of
+   your own that fails waiting runs past their deadline leaves alone what `AshAgent.Run.person_held?/1` says a person
+   holds (`:review`, `:needs_person`).
+   `reason` is a string, or an `AshAgent.Run.Park` with a `kind` (`:environment_broken`, `:capability_missing`,
+   `:test_looks_wrong`, `:scope_must_change`, `:other`), a `detail` and optional `evidence` references: use it when you
+   know the kind, so a screen need not parse prose. If any of it is a model's words, build it with
+   `AshAgent.Run.Park.new/1` and handle its error; a payload that does not fit fails the run. Never act on a kind by
+   itself: a person changes the scope, the check or the environment, and then resumes.
+5. To export spans, attach a `:telemetry` handler to `AshAgent.OpenTelemetry.events/0` (a claimed step, a claimed
    invocation's execution) and start each span from `AshAgent.OpenTelemetry.step/3` or `tool/1`, ending it with
    `status/2`. The names follow the GenAI semantic conventions at the version `AshAgent.OpenTelemetry.version/0`
    pins. Do not add instructions, messages, tool arguments or results to these spans.
@@ -101,6 +120,7 @@ use AshAgent.Mission.DoneCondition   # the staged check, every callback below ov
 @callback evaluator() :: module | nil       # default AshAcceptance.AgentRun.Criterion when loaded
 @callback journeys(run, mission, observed, opts) :: {:ok, [entry]} | {:error, term}  # default {:ok, []}
 @callback judge(criterion, run, mission, opts) :: entry               # default insufficient
+@callback lease_for(run, mission) :: non_neg_integer()   # ms the check may take; default the claim's lease
 ```
 
 1. The staged check runs observed criteria (deterministic, over `evidence/4`), then `journeys/4`, then `judge/4` for
@@ -110,6 +130,12 @@ use AshAgent.Mission.DoneCondition   # the staged check, every callback below ov
    (`checks:`, `changes:`, `tree:`); run those checks yourself, outside the agent's tools.
 3. A verdict entry is `%{"id", "version", "verdict", "reasons", "stage"}`, with the acceptance verdict vocabulary
    (`AshAgent.Mission.Verdict`). Anything outside it, an error or a raise is `insufficient`: never a pass.
+4. A judge may add `cited`, `judged` and `ledger` to its entry. They are stored as the judge's own account: never read
+   them as checked. Return `"cited" => []` when it cited nothing and leave the key out when you do not know. Each is kept
+   within 32,768 bytes of JSON, whole items only, and `cut` in the entry names what was left out; keep the full
+   material in the judge's own ledger.
+5. To explain why a check could not run, return `{:error, reason}`: its text is the reason the person reads. What is
+   raised is recorded as its exception's type only, because its message may quote a check's output.
 
 ## `AshAgent.FailureClass` (a protocol)
 
@@ -186,7 +212,8 @@ invocation, or only the run for a direct governed read, and is `nil` outside an 
    agent run's model reads it, declare `verify_with` in the action's effects declaration instead
    (`AshAgent.Run.ToolResult`).
 2. A judge answers only with the four verdicts. Never return `met` for an answer you could not check: unknown is
-   `insufficient`.
+   `insufficient`. What it raises is recorded by type only: return `{:error, "why"}` to say more, and never quote the
+   result in it.
 3. Keep the verifier advisory unless a person or a deterministic check owns the consequence: route low verdicts to a
    review action rather than failing the action.
 4. Record entries in your own store through a recorder; the package keeps none.

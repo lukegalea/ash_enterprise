@@ -27,6 +27,12 @@ defmodule Mix.Tasks.AshEnterprise.Seed do
   on a database that has already been seeded. (Verified 2026-08-18; this
   moduledoc previously claimed the whole task was idempotent.)
 
+  ## The tenant
+
+    * `--name`: the organization's name (default `Example Corp`)
+    * `--unique-name`: the name it is found by, unique in the deployment (default `example`)
+    * `--email`: its administrator's address (default `admin@example.com`)
+
   ## Passwords
 
   The two administrators it provisions (the tenant's and the legacy estate's) sign in with
@@ -54,7 +60,7 @@ defmodule Mix.Tasks.AshEnterprise.Seed do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _} = OptionParser.parse!(args, strict: @switches)
+    opts = Helpers.parse_opts!(__MODULE__, args, @switches)
 
     # Resolved before anything is written, so a refusal leaves the database as it was.
     {password, password_note} = if opts[:privileges_only], do: {nil, nil}, else: password(opts)
@@ -106,7 +112,7 @@ defmodule Mix.Tasks.AshEnterprise.Seed do
       # `relation "projected_users" does not exist` failures reported as refused rows -- a
       # structural mistake wearing a data-quality finding's clothes.
       #
-      # That task requires `app.start`, and the application cannot start its
+      # That task runs `app.start`, and the application cannot start its
       # own Repo while the one booted above is running, so hand it over first.
       Helpers.release_repo()
       Mix.Task.run("ash_enterprise.legacy.project")

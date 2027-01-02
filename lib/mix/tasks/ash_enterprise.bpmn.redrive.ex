@@ -43,25 +43,17 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Redrive do
 
   @impl Mix.Task
   def run(argv) do
-    case OptionParser.parse(argv, strict: @switches) do
-      {opts, [], []} ->
-        tenant = opts[:tenant] || Mix.raise("--tenant is required")
-        person = opts[:as] || Mix.raise("--as is required: a re-drive is a person's act")
-        range = range!(opts)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
+    tenant = opts[:tenant] || Mix.raise("--tenant is required")
+    person = opts[:as] || Mix.raise("--as is required: a re-drive is a person's act")
+    range = range!(opts)
 
-        # The Repo, and Oban for inserts only: a re-drive starts processes, whose first
-        # advance is a job the application's own nodes run. No queues, no endpoint
-        # (iron law #23).
-        Helpers.boot_repo()
-        Helpers.boot_oban_inserts()
-        redrive(tenant, person, range)
-
-      _other ->
-        Mix.raise(
-          "usage: mix ash_enterprise.bpmn.redrive --tenant NAME_OR_ID --as EMAIL_OR_ID " <>
-            "[--from-sequence N] [--to-sequence N] [--since ISO8601] [--until ISO8601]"
-        )
-    end
+    # The Repo, and Oban for inserts only: a re-drive starts processes, whose first
+    # advance is a job the application's own nodes run. No queues, no endpoint
+    # (iron law #23).
+    Helpers.boot_repo()
+    Helpers.boot_oban_inserts()
+    redrive(tenant, person, range)
   end
 
   defp redrive(tenant_ref, person_ref, range) do

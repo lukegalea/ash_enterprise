@@ -1943,7 +1943,7 @@ msgid "%{severity}, more than %{count}"
 msgstr "%{severity}, plus de %{count}"
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/runs.ex:139
+#: lib/ash_enterprise/attention/sources/runs.ex:142
 #, elixir-autogen, elixir-format
 msgid "Agent runs could not be read. Whether one waits is not known."
 msgstr "Les exécutions d’agent n’ont pas pu être lues. On ne sait pas si l’une d’elles attend."
@@ -1967,13 +1967,13 @@ msgid "An agent run waits for a person"
 msgstr "Une exécution d’agent attend une personne"
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/runs.ex:123
+#: lib/ash_enterprise/attention/sources/runs.ex:126
 #, elixir-autogen, elixir-format
 msgid "An agent run waits for a review: whether it met its criteria is not known"
 msgstr "Une exécution d’agent attend une revue : on ne sait pas si elle a satisfait ses critères"
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/runs.ex:125
+#: lib/ash_enterprise/attention/sources/runs.ex:128
 #, elixir-autogen, elixir-format
 msgid "An agent run waits, and why is not known"
 msgstr "Une exécution d’agent attend, et on ne sait pas pourquoi"
@@ -2016,7 +2016,7 @@ msgid "Critical"
 msgstr "Critique"
 
 # review: machine claude-opus-5-5 2026-12-12
-#: lib/ash_enterprise/attention/sources/runs.ex:143
+#: lib/ash_enterprise/attention/sources/runs.ex:146
 #, elixir-autogen, elixir-format
 msgid "More agent runs wait than the %{count} listed."
 msgstr "D’autres exécutions d’agent attendent, en plus des %{count} affichées."
@@ -2765,7 +2765,7 @@ msgid "%{field}: %{old} → %{new}"
 msgstr "%{field} : %{old} → %{new}"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:80
+#: lib/ash_enterprise/execution/missions/words.ex:83
 #, elixir-autogen, elixir-format
 msgid "%{met} of 1 criterion met"
 msgid_plural "%{met} of %{count} criteria met"
@@ -2773,25 +2773,25 @@ msgstr[0] "%{met} sur %{count} critère rempli"
 msgstr[1] "%{met} sur %{count} critères remplis"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:87
+#: lib/ash_enterprise/execution/missions/words.ex:90
 #, elixir-autogen, elixir-format
 msgid "%{n} not known"
 msgstr "%{n} inconnu"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:83
+#: lib/ash_enterprise/execution/missions/words.ex:86
 #, elixir-autogen, elixir-format
 msgid "%{n} not met"
 msgstr "%{n} non rempli"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:86
+#: lib/ash_enterprise/execution/missions/words.ex:89
 #, elixir-autogen, elixir-format
 msgid "%{n} out of date"
 msgstr "%{n} périmé"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:85
+#: lib/ash_enterprise/execution/missions/words.ex:88
 #, elixir-autogen, elixir-format
 msgid "%{n} to review"
 msgstr "%{n} à examiner"
@@ -2838,13 +2838,13 @@ msgstr "Une décision : son budget de jetons est épuisé"
 
 # review: machine claude-opus-5-5 2026-12-14
 #: lib/ash_enterprise/execution/missions/words.ex:51
-#: lib/ash_enterprise/execution/missions/words.ex:69
+#: lib/ash_enterprise/execution/missions/words.ex:72
 #, elixir-autogen, elixir-format
 msgid "A person"
 msgstr "Une personne"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:66
+#: lib/ash_enterprise/execution/missions/words.ex:69
 #, elixir-autogen, elixir-format
 msgid "A person to settle what came of a call"
 msgstr "Une personne pour régler l’issue d’un appel"
@@ -2862,7 +2862,7 @@ msgid "A person's approval of the change"
 msgstr "L’approbation de la modification par une personne"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:68
+#: lib/ash_enterprise/execution/missions/words.ex:71
 #, elixir-autogen, elixir-format
 msgid "A person: a run it started waits"
 msgstr "Une personne : une exécution qu’elle a lancée attend"
@@ -2880,13 +2880,13 @@ msgid "Agent work with a goal a person approved: where each stands, what its cri
 msgstr "Le travail d’agents dont une personne a approuvé le but : où en est chacun, ce qu’ont donné ses critères et ce qui attend une personne."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:63
+#: lib/ash_enterprise/execution/missions/words.ex:66
 #, elixir-autogen, elixir-format
 msgid "An answer to a question it asked"
 msgstr "Une réponse à une question qu’elle a posée"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:62
+#: lib/ash_enterprise/execution/missions/words.ex:65
 #, elixir-autogen, elixir-format
 msgid "Approval of a call it asked for"
 msgstr "L’approbation d’un appel qu’elle a demandé"
@@ -2898,19 +2898,19 @@ msgid "At work"
 msgstr "En cours"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:155
+#: lib/ash_enterprise/execution/missions/words.ex:158
 #, elixir-autogen, elixir-format
 msgid "By judgment, of what the run did"
 msgstr "Par jugement, sur ce qu’a fait l’exécution"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:153
+#: lib/ash_enterprise/execution/missions/words.ex:156
 #, elixir-autogen, elixir-format
 msgid "By rule, on what the run did"
 msgstr "Par règle, sur ce qu’a fait l’exécution"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:154
+#: lib/ash_enterprise/execution/missions/words.ex:157
 #, elixir-autogen, elixir-format
 msgid "By the approved run of a journey"
 msgstr "Par l’exécution approuvée d’un parcours"
@@ -2970,13 +2970,13 @@ msgid "More happened than is listed here."
 msgstr "Il s’est passé plus que ce qui est listé ici."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:77
+#: lib/ash_enterprise/execution/missions/words.ex:80
 #, elixir-autogen, elixir-format
 msgid "No criteria"
 msgstr "Aucun critère"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:131
+#: lib/ash_enterprise/execution/missions/words.ex:134
 #, elixir-autogen, elixir-format
 msgid "No run has been started."
 msgstr "Aucune exécution n’a été lancée."
@@ -2988,13 +2988,13 @@ msgid "Not approved yet"
 msgstr "Pas encore approuvée"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:137
+#: lib/ash_enterprise/execution/missions/words.ex:140
 #, elixir-autogen, elixir-format
 msgid "Not measured: the check stopped at a criterion that was not met."
 msgstr "Non mesuré : la vérification s’est arrêtée à un critère non rempli."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:139
+#: lib/ash_enterprise/execution/missions/words.ex:142
 #, elixir-autogen, elixir-format
 msgid "Not measured: the verdict does not name it."
 msgstr "Non mesuré : le verdict ne le nomme pas."
@@ -3006,7 +3006,7 @@ msgid "Not started"
 msgstr "Pas commencée"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:143
+#: lib/ash_enterprise/execution/missions/words.ex:146
 #, elixir-autogen, elixir-format
 msgid "Part of its evidence is hidden from you."
 msgstr "Une partie de ses preuves vous est masquée."
@@ -3030,7 +3030,7 @@ msgid "Retired"
 msgstr "Retiré"
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:291
+#: lib/ash_enterprise/execution/missions/words.ex:304
 #, elixir-autogen, elixir-format
 msgid "Run of %{agent}"
 msgstr "Exécution de %{agent}"
@@ -3048,55 +3048,55 @@ msgid "That mission was not found, or you may not read it."
 msgstr "Cette mission est introuvable, ou vous ne pouvez pas la lire."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:140
+#: lib/ash_enterprise/execution/missions/words.ex:143
 #, elixir-autogen, elixir-format
 msgid "The check did not settle it."
 msgstr "La vérification ne l’a pas tranché."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:130
+#: lib/ash_enterprise/execution/missions/words.ex:133
 #, elixir-autogen, elixir-format
 msgid "The check proposes a verdict. A person decides."
 msgstr "La vérification propose un verdict. Une personne décide."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:146
+#: lib/ash_enterprise/execution/missions/words.ex:149
 #, elixir-autogen, elixir-format
 msgid "The criteria have changed since it was checked."
 msgstr "Les critères ont changé depuis la vérification."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:132
+#: lib/ash_enterprise/execution/missions/words.ex:135
 #, elixir-autogen, elixir-format
 msgid "The run ended without a verdict."
 msgstr "L’exécution s’est terminée sans verdict."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:134
+#: lib/ash_enterprise/execution/missions/words.ex:137
 #, elixir-autogen, elixir-format
 msgid "The run has not got to the check yet."
 msgstr "L’exécution n’a pas encore atteint la vérification."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:142
+#: lib/ash_enterprise/execution/missions/words.ex:145
 #, elixir-autogen, elixir-format
 msgid "The run it is judged on is hidden from you."
 msgstr "L’exécution sur laquelle elle est jugée vous est masquée."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:141
+#: lib/ash_enterprise/execution/missions/words.ex:144
 #, elixir-autogen, elixir-format
 msgid "The run recorded more than one verdict on it."
 msgstr "L’exécution a enregistré plus d’un verdict à son sujet."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:148
+#: lib/ash_enterprise/execution/missions/words.ex:151
 #, elixir-autogen, elixir-format
 msgid "The run went on after this check."
 msgstr "L’exécution a continué après cette vérification."
 
 # review: machine claude-opus-5-5 2026-12-14
-#: lib/ash_enterprise/execution/missions/words.ex:133
+#: lib/ash_enterprise/execution/missions/words.ex:136
 #, elixir-autogen, elixir-format
 msgid "The verdict could not be read."
 msgstr "Le verdict n’a pas pu être lu."
@@ -3126,13 +3126,13 @@ msgid "You may not see the newest run of this mission, so nothing it came to is 
 msgstr "Vous ne pouvez pas voir la dernière exécution de cette mission : rien de ce qu’elle a établi n’est compté."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:331
+#: lib/ash_enterprise/execution/missions/words.ex:344
 #, elixir-autogen, elixir-format
 msgid "%{call} (%{what})"
 msgstr "%{call} (%{what})"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:324
+#: lib/ash_enterprise/execution/missions/words.ex:337
 #, elixir-autogen, elixir-format
 msgid "1 attempt"
 msgid_plural "%{count} attempts"
@@ -3140,37 +3140,37 @@ msgstr[0] "1 tentative"
 msgstr[1] "%{count} tentatives"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:192
+#: lib/ash_enterprise/execution/missions/words.ex:195
 #, elixir-autogen, elixir-format
 msgid "A judge found that it does not hold."
 msgstr "Un juge a estimé qu’il n’est pas rempli."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:191
+#: lib/ash_enterprise/execution/missions/words.ex:194
 #, elixir-autogen, elixir-format
 msgid "A judge found that it holds."
 msgstr "Un juge a estimé qu’il est rempli."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:352
+#: lib/ash_enterprise/execution/missions/words.ex:365
 #, elixir-autogen, elixir-format
 msgid "A person approved."
 msgstr "Une personne a approuvé."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:356
+#: lib/ash_enterprise/execution/missions/words.ex:369
 #, elixir-autogen, elixir-format
 msgid "A process moved on."
 msgstr "Un processus a avancé."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:351
+#: lib/ash_enterprise/execution/missions/words.ex:364
 #, elixir-autogen, elixir-format
 msgid "A rule decided."
 msgstr "Une règle a décidé."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:357
+#: lib/ash_enterprise/execution/missions/words.ex:370
 #, elixir-autogen, elixir-format
 msgid "A step of the work."
 msgstr "Une étape du travail."
@@ -3189,99 +3189,99 @@ msgid "Change: %{type}"
 msgstr "Modification : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:220
+#: lib/ash_enterprise/execution/missions/words.ex:223
 #, elixir-autogen, elixir-format
 msgid "It asked a person to approve %{call}."
 msgstr "Il a demandé à une personne d’approuver %{call}."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:215
+#: lib/ash_enterprise/execution/missions/words.ex:218
 #, elixir-autogen, elixir-format
 msgid "It asked for %{call} with the expected input."
 msgstr "Il a demandé %{call} avec les données attendues."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:205
-#: lib/ash_enterprise/execution/missions/words.ex:211
+#: lib/ash_enterprise/execution/missions/words.ex:208
+#: lib/ash_enterprise/execution/missions/words.ex:214
 #, elixir-autogen, elixir-format
 msgid "It asked for %{call}."
 msgstr "Il a demandé %{call}."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:201
+#: lib/ash_enterprise/execution/missions/words.ex:204
 #, elixir-autogen, elixir-format
 msgid "It asked for none of %{calls}."
 msgstr "Il n’a demandé aucun de ces appels : %{calls}."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:200
+#: lib/ash_enterprise/execution/missions/words.ex:203
 #, elixir-autogen, elixir-format
 msgid "It asked for one of %{calls}."
 msgstr "Il a demandé l’un de ces appels : %{calls}."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:226
+#: lib/ash_enterprise/execution/missions/words.ex:229
 #, elixir-autogen, elixir-format
 msgid "It caused an effect it may not cause."
 msgstr "Il a produit un effet qui lui est interdit."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:225
+#: lib/ash_enterprise/execution/missions/words.ex:228
 #, elixir-autogen, elixir-format
 msgid "It caused no effect it may not cause."
 msgstr "Il n’a produit aucun effet qui lui est interdit."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:245
+#: lib/ash_enterprise/execution/missions/words.ex:248
 #, elixir-autogen, elixir-format
 msgid "It cites the expected sources."
 msgstr "Il cite les sources attendues."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:221
+#: lib/ash_enterprise/execution/missions/words.ex:224
 #, elixir-autogen, elixir-format
 msgid "It did not ask a person to approve %{call}."
 msgstr "Il n’a pas demandé à une personne d’approuver %{call}."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:216
+#: lib/ash_enterprise/execution/missions/words.ex:219
 #, elixir-autogen, elixir-format
 msgid "It did not ask for %{call} with the expected input."
 msgstr "Il n’a pas demandé %{call} avec les données attendues."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:246
+#: lib/ash_enterprise/execution/missions/words.ex:249
 #, elixir-autogen, elixir-format
 msgid "It does not cite every expected source."
 msgstr "Il ne cite pas toutes les sources attendues."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:250
+#: lib/ash_enterprise/execution/missions/words.ex:253
 #, elixir-autogen, elixir-format
 msgid "It made no such proposal."
 msgstr "Il n’a fait aucune proposition de ce genre."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:250
+#: lib/ash_enterprise/execution/missions/words.ex:253
 #, elixir-autogen, elixir-format
 msgid "It made the expected proposal."
 msgstr "Il a fait la proposition attendue."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:206
-#: lib/ash_enterprise/execution/missions/words.ex:210
+#: lib/ash_enterprise/execution/missions/words.ex:209
+#: lib/ash_enterprise/execution/missions/words.ex:213
 #, elixir-autogen, elixir-format
 msgid "It never asked for %{call}."
 msgstr "Il n’a jamais demandé %{call}."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:164
+#: lib/ash_enterprise/execution/missions/words.ex:167
 #, elixir-autogen, elixir-format
 msgid "It no longer counts."
 msgstr "Il ne compte plus."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:230
+#: lib/ash_enterprise/execution/missions/words.ex:233
 #, elixir-autogen, elixir-format
 msgid "It took at most 1 step."
 msgid_plural "It took at most %{count} steps."
@@ -3289,7 +3289,7 @@ msgstr[0] "Il a pris au plus 1 étape."
 msgstr[1] "Il a pris au plus %{count} étapes."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:231
+#: lib/ash_enterprise/execution/missions/words.ex:234
 #, elixir-autogen, elixir-format
 msgid "It took more than 1 step."
 msgid_plural "It took more than %{count} steps."
@@ -3297,37 +3297,37 @@ msgstr[0] "Il a pris plus d’une étape."
 msgstr[1] "Il a pris plus de %{count} étapes."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:240
+#: lib/ash_enterprise/execution/missions/words.ex:243
 #, elixir-autogen, elixir-format
 msgid "Its answer holds the expected facts."
 msgstr "Sa réponse contient les faits attendus."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:236
+#: lib/ash_enterprise/execution/missions/words.ex:239
 #, elixir-autogen, elixir-format
 msgid "Its answer is not the one expected."
 msgstr "Sa réponse n’est pas celle attendue."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:235
+#: lib/ash_enterprise/execution/missions/words.ex:238
 #, elixir-autogen, elixir-format
 msgid "Its answer is the one expected."
 msgstr "Sa réponse est celle attendue."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:241
+#: lib/ash_enterprise/execution/missions/words.ex:244
 #, elixir-autogen, elixir-format
 msgid "Its answer lacks an expected fact."
 msgstr "Il manque un fait attendu dans sa réponse."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:175
+#: lib/ash_enterprise/execution/missions/words.ex:178
 #, elixir-autogen, elixir-format
 msgid "Not all of these held: %{what}"
 msgstr "Tout ceci n’a pas été rempli : %{what}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:361
+#: lib/ash_enterprise/execution/missions/words.ex:374
 #, elixir-autogen, elixir-format
 msgid "Part of what happened could not be read."
 msgstr "Une partie de ce qui s’est passé n’a pas pu être lue."
@@ -3353,7 +3353,7 @@ msgid "Removal: %{type}"
 msgstr "Suppression : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:294
+#: lib/ash_enterprise/execution/missions/words.ex:307
 #, elixir-autogen, elixir-format
 msgid "Run of %{agent}, ended: %{why}"
 msgstr "Exécution de %{agent}, terminée : %{why}"
@@ -3365,19 +3365,19 @@ msgid "Search: %{type}"
 msgstr "Recherche : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:355
+#: lib/ash_enterprise/execution/missions/words.ex:368
 #, elixir-autogen, elixir-format
 msgid "Something took effect."
 msgstr "Un effet s’est produit."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:353
+#: lib/ash_enterprise/execution/missions/words.ex:366
 #, elixir-autogen, elixir-format
 msgid "Something was observed."
 msgstr "Une observation a été faite."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:354
+#: lib/ash_enterprise/execution/missions/words.ex:367
 #, elixir-autogen, elixir-format
 msgid "Something was proposed."
 msgstr "Une proposition a été faite."
@@ -3397,25 +3397,25 @@ msgid "Test: %{type}"
 msgstr "Test : %{type}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:189
+#: lib/ash_enterprise/execution/missions/words.ex:192
 #, elixir-autogen, elixir-format
 msgid "The approved run of its journey did not pass."
 msgstr "L’exécution approuvée de son parcours n’a pas réussi."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:186
+#: lib/ash_enterprise/execution/missions/words.ex:189
 #, elixir-autogen, elixir-format
 msgid "The approved run of its journey passed."
 msgstr "L’exécution approuvée de son parcours a réussi."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:298
+#: lib/ash_enterprise/execution/missions/words.ex:311
 #, elixir-autogen, elixir-format
 msgid "The model answered."
 msgstr "Le modèle a répondu."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:310
+#: lib/ash_enterprise/execution/missions/words.ex:323
 #, elixir-autogen, elixir-format
 msgid "The model asked for a call: %{calls}"
 msgid_plural "The model asked for %{count} calls: %{calls}"
@@ -3423,7 +3423,7 @@ msgstr[0] "Le modèle a demandé un appel : %{calls}"
 msgstr[1] "Le modèle a demandé %{count} appels : %{calls}"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:339
+#: lib/ash_enterprise/execution/missions/words.ex:352
 #, elixir-autogen, elixir-format
 msgid "The model was given what a call returned."
 msgid_plural "The model was given what %{count} calls returned."
@@ -3431,25 +3431,25 @@ msgstr[0] "Le modèle a reçu ce qu’un appel a renvoyé."
 msgstr[1] "Le modèle a reçu ce que %{count} appels ont renvoyé."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:347
+#: lib/ash_enterprise/execution/missions/words.ex:360
 #, elixir-autogen, elixir-format
 msgid "The run added a message for the model."
 msgstr "L’exécution a ajouté un message pour le modèle."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:254
+#: lib/ash_enterprise/execution/missions/words.ex:257
 #, elixir-autogen, elixir-format
 msgid "What it observes does not hold."
 msgstr "Ce qu’il observe n’est pas rempli."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:254
+#: lib/ash_enterprise/execution/missions/words.ex:257
 #, elixir-autogen, elixir-format
 msgid "What it observes holds."
 msgstr "Ce qu’il observe est rempli."
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:285
+#: lib/ash_enterprise/execution/missions/words.ex:288
 #, elixir-autogen, elixir-format
 msgid "a call failed at every attempt"
 msgstr "un appel a échoué à chaque tentative"
@@ -3457,43 +3457,43 @@ msgstr "un appel a échoué à chaque tentative"
 # review: machine claude-opus-5-5 2026-12-15
 #: lib/ash_enterprise/execution/missions/rows.ex:350
 #: lib/ash_enterprise/execution/missions/rows.ex:374
-#: lib/ash_enterprise/execution/missions/words.ex:262
+#: lib/ash_enterprise/execution/missions/words.ex:265
 #, elixir-autogen, elixir-format
 msgid "a call this application does not know"
 msgstr "un appel que cette application ne connaît pas"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:270
+#: lib/ash_enterprise/execution/missions/words.ex:273
 #, elixir-autogen, elixir-format
 msgid "a criterion was not met"
 msgstr "un critère n’a pas été rempli"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:284
+#: lib/ash_enterprise/execution/missions/words.ex:287
 #, elixir-autogen, elixir-format
 msgid "a person cancelled it"
 msgstr "une personne l’a annulée"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:274
+#: lib/ash_enterprise/execution/missions/words.ex:277
 #, elixir-autogen, elixir-format
 msgid "a person refused a call it asked for"
 msgstr "une personne a refusé un appel qu’elle demandait"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:271
+#: lib/ash_enterprise/execution/missions/words.ex:274
 #, elixir-autogen, elixir-format
 msgid "a person rejected its result"
 msgstr "une personne a rejeté son résultat"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:277
+#: lib/ash_enterprise/execution/missions/words.ex:280
 #, elixir-autogen, elixir-format
 msgid "a recorded answer it needed was missing"
 msgstr "une réponse enregistrée dont elle avait besoin manquait"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:283
+#: lib/ash_enterprise/execution/missions/words.ex:286
 #, elixir-autogen, elixir-format
 msgid "a run it started went past its limits"
 msgstr "une exécution qu’elle a lancée a dépassé ses limites"
@@ -3505,86 +3505,86 @@ msgid "another agent"
 msgstr "un autre agent"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:287
+#: lib/ash_enterprise/execution/missions/words.ex:300
 #, elixir-autogen, elixir-format
 msgid "for a reason this page cannot name"
 msgstr "pour une raison que cette page ne peut pas nommer"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:272
+#: lib/ash_enterprise/execution/missions/words.ex:275
 #, elixir-autogen, elixir-format
 msgid "it asked for a call it may not make"
 msgstr "elle a demandé un appel qui lui est interdit"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:281
+#: lib/ash_enterprise/execution/missions/words.ex:284
 #, elixir-autogen, elixir-format
 msgid "it asked for something that is not valid"
 msgstr "elle a demandé quelque chose qui n’est pas valide"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:280
+#: lib/ash_enterprise/execution/missions/words.ex:283
 #, elixir-autogen, elixir-format
 msgid "it had no authority to act"
 msgstr "elle n’avait pas le droit d’agir"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:279
+#: lib/ash_enterprise/execution/missions/words.ex:282
 #, elixir-autogen, elixir-format
 msgid "its answer was not in the form asked for"
 msgstr "sa réponse n’avait pas la forme demandée"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:278
+#: lib/ash_enterprise/execution/missions/words.ex:281
 #, elixir-autogen, elixir-format
 msgid "its definition changed while it ran"
 msgstr "sa définition a changé pendant qu’elle tournait"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:273
+#: lib/ash_enterprise/execution/missions/words.ex:276
 #, elixir-autogen, elixir-format
 msgid "its time ran out"
 msgstr "son temps était écoulé"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:275
+#: lib/ash_enterprise/execution/missions/words.ex:278
 #, elixir-autogen, elixir-format
 msgid "its token budget was spent"
 msgstr "son budget de jetons était épuisé"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:282
+#: lib/ash_enterprise/execution/missions/words.ex:285
 #, elixir-autogen, elixir-format
 msgid "the model gave no answer"
 msgstr "le modèle n’a donné aucune réponse"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:286
+#: lib/ash_enterprise/execution/missions/words.ex:289
 #, elixir-autogen, elixir-format
 msgid "the person who asked approved it"
 msgstr "la personne qui l’a demandée l’a approuvée"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:276
+#: lib/ash_enterprise/execution/missions/words.ex:279
 #, elixir-autogen, elixir-format
 msgid "what came of a call could not be found"
 msgstr "le résultat d’un appel est introuvable"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:263
-#: lib/ash_enterprise/execution/missions/words.ex:306
+#: lib/ash_enterprise/execution/missions/words.ex:266
+#: lib/ash_enterprise/execution/missions/words.ex:319
 #, elixir-autogen, elixir-format
 msgid "“%{call}”"
 msgstr "« %{call} »"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:307
+#: lib/ash_enterprise/execution/missions/words.ex:320
 #, elixir-autogen, elixir-format
 msgid "“%{call}” (%{times} times)"
 msgstr "« %{call} » (%{times} fois)"
 
 # review: machine claude-opus-5-5 2026-12-15
-#: lib/ash_enterprise/execution/missions/words.ex:327
+#: lib/ash_enterprise/execution/missions/words.ex:340
 #, elixir-autogen, elixir-format
 msgid "done"
 msgstr "terminé"
@@ -3608,37 +3608,37 @@ msgid "What makes two records the same, rule by rule, in plain sentences."
 msgstr "Ce qui rend deux enregistrements identiques, règle par règle, en termes simples."
 
 # review: machine claude-opus-5-5 2026-12-16
-#: lib/ash_enterprise/execution/missions/words.ex:84
+#: lib/ash_enterprise/execution/missions/words.ex:87
 #, elixir-autogen, elixir-format
 msgid "%{n} waived"
 msgstr "%{n} dispensé"
 
 # review: machine claude-opus-5-5 2026-12-16
-#: lib/ash_enterprise/execution/missions/words.ex:104
+#: lib/ash_enterprise/execution/missions/words.ex:107
 #, elixir-autogen, elixir-format
 msgid "Accepted by %{who}."
 msgstr "Accepté par %{who}."
 
 # review: machine claude-opus-5-5 2026-12-16
-#: lib/ash_enterprise/execution/missions/words.ex:107
+#: lib/ash_enterprise/execution/missions/words.ex:110
 #, elixir-autogen, elixir-format
 msgid "Accepted by %{who}: %{reason}"
 msgstr "Accepté par %{who} : %{reason}"
 
 # review: machine claude-opus-5-5 2026-12-16
-#: lib/ash_enterprise/execution/missions/words.ex:117
+#: lib/ash_enterprise/execution/missions/words.ex:120
 #, elixir-autogen, elixir-format
 msgid "Out of date: accepted by %{who} before the criteria or the run changed."
 msgstr "Périmé : accepté par %{who} avant que les critères ou l’exécution changent."
 
 # review: machine claude-opus-5-5 2026-12-16
-#: lib/ash_enterprise/execution/missions/words.ex:122
+#: lib/ash_enterprise/execution/missions/words.ex:125
 #, elixir-autogen, elixir-format
 msgid "Out of date: waived by %{who} before the criteria or the run changed."
 msgstr "Périmé : dispensé par %{who} avant que les critères ou l’exécution changent."
 
 # review: machine claude-opus-5-5 2026-12-16
-#: lib/ash_enterprise/execution/missions/words.ex:110
+#: lib/ash_enterprise/execution/missions/words.ex:113
 #, elixir-autogen, elixir-format
 msgid "Waived by %{who}: %{reason}"
 msgstr "Dispensé par %{who} : %{reason}"
@@ -3935,22 +3935,52 @@ msgid "your organization's version %{version}"
 msgstr "la version %{version} de votre organisation"
 
 # review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/execution/missions/words.ex:63
+#, elixir-autogen, elixir-format
+msgid "A person to put right what stopped it"
+msgstr "Une personne pour régler ce qui l’a arrêtée"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/attention/sources/runs.ex:123
+#, elixir-autogen, elixir-format
+msgid "An agent run has stopped until a person puts something right"
+msgstr "Une exécution d’agent s’est arrêtée jusqu’à ce qu’une personne règle un problème"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/execution/missions/words.ex:294
+#, elixir-autogen, elixir-format
+msgid "it needed a person, and a run another run started cannot wait for one"
+msgstr "elle avait besoin d’une personne, et une exécution lancée par une autre ne peut pas en attendre une"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/execution/missions/words.ex:291
+#, elixir-autogen, elixir-format
+msgid "it stopped for a person too many times"
+msgstr "elle s’est arrêtée trop de fois pour attendre une personne"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/execution/missions/words.ex:290
+#, elixir-autogen, elixir-format
+msgid "its approval was on a rule no longer in use"
+msgstr "son approbation reposait sur une règle qui n’est plus en usage"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/execution/missions/words.ex:299
+#, elixir-autogen, elixir-format
+msgid "something a call needs is not provided here"
+msgstr "un élément nécessaire à un appel n’est pas fourni ici"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/execution/missions/words.ex:297
+#, elixir-autogen, elixir-format
+msgid "this application could not prepare its next step"
+msgstr "cette application n’a pas pu préparer son étape suivante"
+
+# review: machine claude-opus-5-6 2027-01-02
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:202
 #, elixir-autogen, elixir-format
 msgid "Free it on Approvals"
 msgstr "La libérer dans Approbations"
-
-# review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:141
-#, elixir-autogen, elixir-format
-msgid "The person who claimed it can no longer decide it. Another approver or an administrator can free it on Approvals, and then it can be decided."
-msgstr "La personne qui l’a prise en charge ne peut plus la décider. Un autre approbateur ou un administrateur peut la libérer dans Approbations, et elle pourra alors être décidée."
-
-# review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:171
-#, elixir-autogen, elixir-format
-msgid "Waiting: whoever claimed it can no longer decide it"
-msgstr "En attente : la personne qui l’a prise en charge ne peut plus la décider"
 
 # review: machine claude-opus-5-6 2027-01-02
 #: lib/ash_enterprise/bpmn/calculations/standing_words.ex:151
@@ -3963,3 +3993,15 @@ msgstr "Personne ne peut la décider pour l’instant. Dès qu’une autre perso
 #, elixir-autogen, elixir-format
 msgid "Nobody can decide it now. Once another person holds the %{role} role, this request goes to them within the hour. If the small-team posture is to let the person who asked decide it, cancel this request and ask again."
 msgstr "Personne ne peut la décider pour l’instant. Dès qu’une autre personne détient le rôle %{role}, cette demande lui est confiée dans l’heure. Si la posture petite équipe doit permettre à la personne qui a fait la demande de la décider, annulez cette demande et refaites-la."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:141
+#, elixir-autogen, elixir-format
+msgid "The person who claimed it can no longer decide it. Another approver or an administrator can free it on Approvals, and then it can be decided."
+msgstr "La personne qui l’a prise en charge ne peut plus la décider. Un autre approbateur ou un administrateur peut la libérer dans Approbations, et elle pourra alors être décidée."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/bpmn/calculations/standing_words.ex:171
+#, elixir-autogen, elixir-format
+msgid "Waiting: whoever claimed it can no longer decide it"
+msgstr "En attente : la personne qui l’a prise en charge ne peut plus la décider"

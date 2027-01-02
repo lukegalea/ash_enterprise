@@ -19,7 +19,9 @@ defmodule Mix.Tasks.AshEnterprise.Erasure.Scopes do
   @requirements ["app.config"]
 
   @impl Mix.Task
-  def run(_argv) do
+  def run(argv) do
+    Helpers.parse_opts!(__MODULE__, argv, [])
+
     # Repo only: listing scopes must not start Oban, which would drain the very
     # ingestion queues an operator may be about to stop (iron law #23).
     Helpers.boot_repo()

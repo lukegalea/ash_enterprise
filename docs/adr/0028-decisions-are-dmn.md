@@ -175,6 +175,9 @@ are actually failing — `0100-arithmetic` alone holds 1,087. A *new* regression
 would therefore not fail the build. Tightening the list to node granularity is the obvious next
 improvement and is not done.
 
+> **2027-01-01.** Done. Each entry of `AshDecisions.Tck.ExpectedFailures` carries the number of nodes expected to fail,
+> and a listed group whose count moves either way fails the build.
+
 **And one thing the number is not.** The figures live in the package README and are computed at
 runtime by `mix ash_decisions.tck`; no committed artifact pins them, so they are a claim that has to
 be re-run rather than a test that fails when it stops being true.
@@ -237,11 +240,13 @@ candidate engine's TCK number is directly comparable to 97.68% because the suite
   `~> 1.17`. They compile and pass anyway. But depending on a package whose stated constraint we
   violate is not something to do silently, and it is unresolved: either upstream relaxes it, or we
   pin an older `boxic_*`, or the toolchain moves.
+  *(2027-01-01: the toolchain moved. This repository and `ash_decisions` are both on Elixir 1.20.)*
 - **Apache-2.0, not MIT.** Compatible, and it carries a `NOTICE` obligation and a patent grant MIT
   does not. This repository argues licences in ADRs rather than discovering them in procurement.
 - **The lockstep is a diamond and one corner is someone else's.** Both `ash_bpmn` and `ash_decisions`
   declare `boxic_feel ~> 0.2` and `boxic_dmn` requires `boxic_feel ~> 0.2.0`, so the tightest edge is
   patch-level and belongs to a package we do not release. See ADR 0009's amendment for the mitigation.
+  *(2027-01-01: `boxic_dmn` is now pinned to our fork, which adds the evaluation trace. `boxic_feel` is still upstream's.)*
 - **We own a DMN subset.** Every boxed expression it refuses is our backlog, refused loudly with the
   element id, which is the honest failure mode and still a refusal.
 
@@ -254,9 +259,12 @@ so here is cheaper than letting a reader assume:
   ([ADR 0008](0008-typed-invertible-legacy-mappings.md)) down to what it does with the undecidable
   rest. There is no code for it. Until there is, a `UNIQUE` table with overlapping rules publishes
   cleanly and fails at runtime naming both rule ids, which is a materially weaker guarantee.
+
+  > **2027-01-01.** Built. `AshDecisions.Verifier` proves overlaps, gaps and rules that can never fire, and reports
+  > what it could not decide as an obligation. An error finding blocks `publish`; an obligation does not.
 - **`mix ash_decisions.export` does not exist.** `ash_bpmn`'s reversal section admits "in-flight
   process instances are lost; there is no export", and the plan's own conclusion was that repeating
-  that knowingly would be worse than making the mistake once. It was repeated.
+  that knowingly would be worse than making the mistake once. It was repeated. *(2027-01-01: still not built.)*
 
 **What the evidence row cannot tell you.** `Evaluation.matched_rule_ids` is always written empty:
 `Boxic.DMN.evaluate/3` returns the decision's value and nothing about how it reached it. So the

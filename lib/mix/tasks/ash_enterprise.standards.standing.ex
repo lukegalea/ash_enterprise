@@ -20,6 +20,9 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Standing) do
         # The candidate units whose facts say they break their standard
         mix ash_enterprise.standards.standing --violations
 
+    `--repository` is the repository name in each subject id (default
+    `ash_enterprise`): give it for a checkout of another repository.
+
     Prints JSON. Judging calls the `:winnow_gpu` profile through the in-zone
     transport, so its endpoint variables must be set; `--dry-run` and
     `--violations` read the facts table only.
@@ -46,7 +49,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Standing) do
 
     @impl Mix.Task
     def run(argv) do
-      {flags, args, _} = OptionParser.parse(argv, strict: @switches)
+      {flags, args} = Helpers.parse_args!(__MODULE__, argv, @switches, 1)
       root = List.first(args) || File.cwd!()
 
       Helpers.boot_repo()

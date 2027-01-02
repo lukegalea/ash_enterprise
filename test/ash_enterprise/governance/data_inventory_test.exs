@@ -66,6 +66,30 @@ defmodule AshEnterprise.Governance.DataInventoryTest do
       end
     end
 
+    test "text a model may have written is listed as replaced in a copy" do
+      entries = Map.new(DataInventory.build()["resources"], &{&1["resource"], &1})
+      run = entries[inspect(AshEnterprise.Execution.Run)]
+      call = entries[inspect(AshEnterprise.Execution.ToolCall)]
+
+      for field <- ["blocked_reason", "park_evidence"] do
+        assert field in run["masked_attributes"]
+        assert field in run["sensitive_attributes"]
+      end
+
+      assert "symbols" in call["masked_attributes"]
+
+      # Replaced whole, never shortened: nothing of the text is left to read.
+      transforms =
+        Enum.flat_map(
+          [AshEnterprise.Execution.Run, AshEnterprise.Execution.ToolCall],
+          &AshGreenmask.Info.transforms/1
+        )
+
+      for field <- [:blocked_reason, :park_evidence, :symbols] do
+        assert %{transformer: :replace} = Enum.find(transforms, &(&1.attribute == field))
+      end
+    end
+
     test "the heuristic is narrow" do
       for name <-
             ~w(email phone first_name last_name full_name login uid birth_date address national_id mobile_phone)a,

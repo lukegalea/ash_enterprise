@@ -96,7 +96,7 @@ defmodule AshEnterprise.Execution.RunPauseTest do
 
   describe "where it is offered" do
     test "to no model, over no API and in no protocol", %{clinic: %{admin: admin}} do
-      held = for action <- [:pause, :resume], do: {Run, action}
+      held = for action <- [:pause, :resume, :accept, :continue], do: {Run, action}
       held = [{Comment, :record} | held]
       domains = Application.fetch_env!(:ash_enterprise, :ash_domains)
       resources = Enum.flat_map(domains, &Ash.Domain.Info.resources/1)

@@ -36,6 +36,7 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Project do
   alias AshEnterprise.Legacy
   alias AshEnterprise.Legacy.Estate
   alias AshEnterprise.Legacy.UserBackfill
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Platform.SystemActor
 
   # app.start stays, reviewed (S1-44 follow-up): every row it projects is a
@@ -49,10 +50,18 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Project do
   # full tree is the honest requirement here, unlike its siblings, which boot
   # minimally via AshEnterprise.Mix.Helpers.boot_repo/0.
 
-  @requirements ["app.start"]
+  #
+  # Started in `run/1`, after the options are read, and not by `@requirements`, which Mix
+  # runs first: a task that refuses its options starts nothing.
+
+  @requirements ["app.config"]
 
   @impl Mix.Task
-  def run(_argv) do
+  def run(argv) do
+    Helpers.parse_opts!(__MODULE__, argv, [])
+
+    Mix.Task.run("app.start")
+
     ensure_table!()
 
     opts = [actor: SystemActor.projection(), tenant: Estate.organization_id(), authorize?: false]

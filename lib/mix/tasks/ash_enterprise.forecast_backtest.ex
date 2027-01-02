@@ -64,18 +64,16 @@ defmodule Mix.Tasks.AshEnterprise.ForecastBacktest do
   end
 
   defp parse!(argv) do
-    {opts, _rest} =
-      OptionParser.parse!(argv,
-        strict: [
-          tenant: :string,
-          subject_type: :string,
-          from: :string,
-          to: :string,
-          step_days: :integer,
-          horizon_days: :integer,
-          minimum_cases: :integer,
-          json: :boolean
-        ]
+    opts =
+      Helpers.parse_opts!(__MODULE__, argv,
+        tenant: :string,
+        subject_type: :string,
+        from: :string,
+        to: :string,
+        step_days: :integer,
+        horizon_days: :integer,
+        minimum_cases: :integer,
+        json: :boolean
       )
 
     opts
