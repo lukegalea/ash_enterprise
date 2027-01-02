@@ -80,6 +80,54 @@ defmodule AshEnterprise.Platform.StarterRolesTest do
              Seeder.ensure_role(org, recipe, dry_run?: false)
   end
 
+  test "a starter role cannot carry an operator-only privilege", %{org: org} do
+    for resource <- [AshEnterprise.Erasure.Scope, "AshEnterprise.Ingestion.SourceObject"],
+        dry_run? <- [true, false] do
+      recipe = %{
+        key: :reserved_reader,
+        name: "Reserved reader #{System.unique_integer([:positive])}",
+        description: "A test-only starter role.",
+        grants: [{AshEnterprise.Canonical.Person, :read}, {resource, :read}]
+      }
+
+      assert_raise ArgumentError, ~r/cannot carry an operator-only privilege/, fn ->
+        Seeder.ensure_role(org, recipe, dry_run?: dry_run?)
+      end
+
+      assert role_by_name(org, recipe.name) == nil
+    end
+  end
+
+  defmodule ReservedHost do
+    @moduledoc false
+
+    def recipes do
+      [
+        %{
+          key: :reserved_host,
+          name: "Reserved host",
+          description: "A configured host's starter role.",
+          grants: [{AshEnterprise.Erasure.Scope, :write}]
+        }
+      ]
+    end
+  end
+
+  test "a tenant is not seeded with a configured starter role that carries one" do
+    Application.put_env(:ash_enterprise, :starter_roles, [ReservedHost])
+    name = "sr-reserved-#{System.unique_integer([:positive])}"
+
+    assert_raise ArgumentError, ~r/cannot carry an operator-only privilege/, fn ->
+      Seeder.seed_tenant(name: name, unique_name: name, email: "#{name}@example.test")
+    end
+
+    refute AshEnterprise.Accounts.Organization
+           |> Ash.Query.filter(unique_name == ^name)
+           |> Ash.exists?(authorize?: false)
+  after
+    Application.delete_env(:ash_enterprise, :starter_roles)
+  end
+
   test "assign_role/3 assigns once and returns the existing row on a second call",
        %{org: org, user: user} do
     role = role_by_name(org, StarterRoles.fetch!(:builder).name)

@@ -139,4 +139,21 @@ defmodule AshEnterprise.Mix.Helpers do
       end
     end)
   end
+
+  @doc """
+  The options of `argv` under `switches`, or a `Mix.Error` naming what it cannot read: an
+  unknown option, one without its value, a word that belongs to none. For a task that acts on
+  more than it was asked to when an option is dropped.
+  """
+  @spec parse_opts!([String.t()], keyword()) :: keyword()
+  def parse_opts!(argv, switches) do
+    case OptionParser.parse(argv, strict: switches) do
+      {opts, [], []} ->
+        opts
+
+      {_opts, words, invalid} ->
+        wrong = Enum.map(invalid, fn {option, _value} -> option end) ++ words
+        Mix.raise("cannot read #{Enum.join(wrong, ", ")}: see `mix help` for this task")
+    end
+  end
 end

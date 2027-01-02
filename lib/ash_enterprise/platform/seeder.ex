@@ -186,6 +186,7 @@ defmodule AshEnterprise.Platform.Seeder do
     unique_name = opts[:unique_name] || "example"
     email = opts[:email] || "admin@example.com"
     password = opts[:password] || default_password!()
+    Enum.each(StarterRoles.all(), &refuse_operator_only_grants!/1)
 
     actor = SystemActor.seed()
 
@@ -553,6 +554,10 @@ defmodule AshEnterprise.Platform.Seeder do
   and existing tenants receive one through `regrant/2` and the
   `mix ash_enterprise.platform.grant_<role>` tasks, not at boot.
 
+  A starter role cannot carry an operator-only privilege
+  (`AshEnterprise.Security.Privilege.operator_only?/1`): such a recipe raises an
+  `ArgumentError` and nothing is written, here and in `seed_tenant/1`.
+
   **Dry run by default** (`dry_run?: true`): reports what it would do and
   writes nothing. Pass `dry_run?: false` to apply.
 
@@ -561,6 +566,7 @@ defmodule AshEnterprise.Platform.Seeder do
   @spec ensure_role(Ash.UUID.t(), StarterRoles.recipe() | atom(), keyword()) :: map()
   def ensure_role(tenant, recipe_or_key, opts \\ []) do
     recipe = recipe(recipe_or_key)
+    refuse_operator_only_grants!(recipe)
     dry_run? = Keyword.get(opts, :dry_run?, true)
     actor = SystemActor.seed()
     ash = [actor: actor, tenant: tenant]
@@ -689,6 +695,23 @@ defmodule AshEnterprise.Platform.Seeder do
   defp recipe(recipe) when is_map(recipe), do: recipe
   defp recipe(key) when is_atom(key), do: StarterRoles.fetch!(key)
 
+  defp refuse_operator_only_grants!(recipe) do
+    reserved =
+      for {resource, verb} <- recipe.grants,
+          Security.Privilege.operator_only?(privilege_name(resource)),
+          do: "#{privilege_name(resource)} #{verb}"
+
+    if reserved != [] do
+      raise ArgumentError,
+            "a starter role cannot carry an operator-only privilege: #{recipe.name} lists " <>
+              "#{Enum.join(reserved, ", ")}. `mix ash_enterprise.platform.grant_operator` " <>
+              "grants those."
+    end
+  end
+
+  defp privilege_name(name) when is_binary(name), do: name
+  defp privilege_name(resource), do: inspect(resource)
+
   defp role_by_name!(name, tenant, actor) do
     Security.Role
     |> Ash.Query.filter(name == ^name)
@@ -726,7 +749,7 @@ defmodule AshEnterprise.Platform.Seeder do
   end
 
   defp privilege!(resource, verb, actor) do
-    name = if is_binary(resource), do: resource, else: inspect(resource)
+    name = privilege_name(resource)
 
     Security.Privilege
     |> Ash.Query.filter(resource_name == ^name and access_right == ^verb)

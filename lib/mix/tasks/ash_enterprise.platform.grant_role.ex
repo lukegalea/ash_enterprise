@@ -38,8 +38,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} =
-      OptionParser.parse(argv, strict: [role: :string, tenant: :string, apply: :boolean])
+    opts = Helpers.parse_opts!(argv, role: :string, tenant: :string, apply: :boolean)
 
     recipe = recipe!(opts[:role])
 
