@@ -16,7 +16,8 @@ defmodule AshEnterprise.Security.Changes.StampTeamGrant do
       `role_names`, the roles the team holds in force, `privileged_role_names`, those of
       them that are privileged, and `privileged`, whether there is any;
     * `:restored_role` (`Role.restore`) stamps the role's own `role_name` and `privileged`:
-      everyone still assigned it, directly or through a team, holds it again.
+      everyone whose assignment of it is in force, directly or through a live team, holds it
+      again, because the actor context reads live roles, teams and assignments only.
 
   A guard reads `metadata.privileged = true`. Privileged is what a role grants, not what it
   is called (`AshEnterprise.Security.PrivilegedRoles`); the names stay for the reviewer.

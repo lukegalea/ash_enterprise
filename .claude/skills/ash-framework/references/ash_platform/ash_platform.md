@@ -8,6 +8,12 @@
 - A policy check never queries. Everything it needs is in the actor context
   (`AshPlatform.Security.ActorContext`), built once per request and attached to the actor.
   A check that queries is a bug.
+- The actor context reads live roles, teams and assignments only. The host's team membership
+  resource has a `team` relationship and its role privilege resource a `role` one; without
+  them building a context raises.
+- Restoring a deleted role or team gives its assignments back. Declare the restore in
+  `changes_authority:`. The package does not keep a tenant's last administrator role from
+  being deleted; the host's role resource refuses that if it must not happen.
 - Building a context raises `AshPlatform.Security.ActorContext.Unavailable` when a read
   fails. Do not rescue it into an empty context: no grants and unknown grants are different
   answers. In `extend/3`, read with `AshPlatform.Security.ActorContext.read_all/2`, and

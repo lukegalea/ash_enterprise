@@ -605,19 +605,19 @@ msgid "What this slot served before was purged, so it cannot go back to it."
 msgstr "Ce que ce slot servait avant a été purgé : il ne peut plus y revenir."
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:119
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:120
 #, elixir-autogen, elixir-format
 msgid "only the platform operator adds someone to a team that holds a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme ajoute quelqu’un à une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:126
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:127
 #, elixir-autogen, elixir-format
 msgid "only the platform operator assigns a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme attribue un rôle doté de privilèges réservés à l’opérateur"
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:105
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:106
 #, elixir-autogen, elixir-format
 msgid "only the platform operator restores a team that holds a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme restaure une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"
@@ -635,7 +635,7 @@ msgid "This slot has changed since you looked at it. Look at it again before you
 msgstr "Ce slot a changé depuis que vous l’avez consulté. Consultez-le de nouveau avant de décider."
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:112
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:113
 #, elixir-autogen, elixir-format
 msgid "only the platform operator restores a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme restaure un rôle doté de privilèges réservés à l’opérateur"

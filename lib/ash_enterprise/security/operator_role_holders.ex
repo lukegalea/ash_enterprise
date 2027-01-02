@@ -60,7 +60,8 @@ defmodule AshEnterprise.Security.OperatorRoleHolders do
     |> Enum.map(&"the automation principal #{&1.principal}")
   end
 
-  # As `AshEnterprise.Security.ActorContext` counts them.
+  # By their dates, as `AshEnterprise.Security.ActorContext` counts them. A deleted team stays
+  # on the list, though it is in nobody's context: restoring it gives its members the role.
   defp in_force(resource, role, opts) do
     resource
     |> Ash.Query.filter(
