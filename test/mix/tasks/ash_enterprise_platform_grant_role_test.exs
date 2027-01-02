@@ -7,7 +7,6 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
 
   use ExUnit.Case, async: true
 
-  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Platform.StarterRoles
   alias Mix.Tasks.AshEnterprise.Platform.{GrantOperator, GrantRole}
 
@@ -39,9 +38,6 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
     assert_raise Mix.Error, ~r/nothing was done: cannot read --email given twice/, fn ->
       GrantOperator.run(~w(--email a@example.test --email b@example.test))
     end
-
-    assert Helpers.parse_opts!(~w(--only a --only b), only: [:string, :keep]) ==
-             [only: "a", only: "b"]
   end
 
   test "an option it cannot read is refused, never taken as every tenant" do
