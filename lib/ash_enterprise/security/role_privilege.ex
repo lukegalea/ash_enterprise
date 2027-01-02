@@ -80,6 +80,13 @@ defmodule AshEnterprise.Security.RolePrivilege do
     identity :unique_grant, [:role_id, :privilege_id]
   end
 
+  # Only a system actor writes grants in bulk.
+  policies do
+    policy action(:seed) do
+      authorize_if AshPlatform.Security.Checks.SystemActor
+    end
+  end
+
   actions do
     defaults [:read, :destroy]
     default_accept [:role_id, :privilege_id, :depth]
@@ -122,6 +129,9 @@ defmodule AshEnterprise.Security.RolePrivilege do
       primary? true
       accept [:depth]
       validate AshPlatform.Security.Validations.DepthLegalForPrivilege
+
+      validate {AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor,
+                granted_by: "`mix ash_enterprise.platform.grant_operator`"}
     end
   end
 

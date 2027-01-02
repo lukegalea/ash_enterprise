@@ -13,7 +13,9 @@ defmodule AshEnterpriseWeb.PromotionsLiveTest do
 
   alias AshEnterprise.A2uiMessage
   alias AshEnterprise.Platform.Seeder
+  alias AshEnterprise.Promotion.Slot
   alias AshEnterprise.Test.PromotionSlots
+  alias AshEnterpriseWeb.A2ui.PromotionsUI
 
   @path "/app/promotions"
 
@@ -50,6 +52,39 @@ defmodule AshEnterpriseWeb.PromotionsLiveTest do
     {:ok, view, _html} = live(sign_in(ctx.admin), @path)
     assert_push_event(view, "a2ui:messages", %{messages: messages}, 5_000)
     assert inspect(messages, limit: :infinity) =~ "stays as Retired until they purge it"
+  end
+
+  test "the page says that the next promotion waits for a purge", ctx do
+    {:ok, view, _html} = live(sign_in(ctx.operator), @path)
+    assert_push_event(view, "a2ui:messages", %{messages: messages}, 5_000)
+    assert inspect(messages, limit: :infinity) =~ "The next promotion waits for that purge."
+  end
+
+  test "a refusal is read in words", ctx do
+    view = open!(ctx.operator)
+
+    promote = inspect(click!(view, "promote", ctx.slot), limit: :infinity)
+    assert promote =~ "Purge that first, then promote."
+    refute promote =~ "old_unreleased"
+
+    AshPromotion.Counters.enter(ctx.retired.id)
+    on_exit(fn -> AshPromotion.Counters.leave(ctx.retired.id) end)
+    purge = inspect(click!(view, "purge_now", ctx.slot), limit: :infinity)
+    assert purge =~ "still in use. Try again in a few minutes."
+    assert PromotionSlots.reload(ctx.slot).retired_candidate_id == ctx.retired.id
+  end
+
+  test "purging asks first, and says what it ends", ctx do
+    {:ok, view, _html} = live(sign_in(ctx.operator), @path)
+    assert_push_event(view, "a2ui:messages", %{messages: messages}, 5_000)
+    page = inspect(messages, limit: :infinity)
+    assert page =~ "Purge what #{ctx.slot.key} served before?"
+    assert page =~ "there is no going back"
+
+    assert %{confirm: :destructive} =
+             Enum.find(AshA2ui.Info.action_settings(PromotionsUI), &(&1.name == :purge_now))
+
+    assert AshAgent.Effects.Info.effect(Slot, :purge_now).destructive?
   end
 
   defp open!(person) do

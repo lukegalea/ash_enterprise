@@ -903,7 +903,8 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
     # renamed, and the operator's is the one a rename would hide.
     test "a renamed Platform Operator role still opens a review" do
       ctx = installed!()
-      operator = colleague!(ctx.admin)
+      # Assigning the role is the platform operator's, with a grant to assign roles.
+      operator = colleague!(ctx.admin, admin?: true)
       %{role: role} = Seeder.grant_platform_operator(operator.user)
 
       renamed =
@@ -916,10 +917,11 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
 
       publish!(ctx)
 
-      assign!(ctx, ctx.newcomer.user, renamed)
+      operator = %{operator | actor: DailyFixtures.actor(operator.user)}
+      assign!(%{ctx | admin: operator}, ctx.newcomer.user, renamed)
       sweep!(ctx.tenant)
 
-      one_review!(ctx, "security_alerts.privileged_role_assigned", [ctx.admin, ctx.newcomer])
+      one_review!(ctx, "security_alerts.privileged_role_assigned", [operator, ctx.newcomer])
     end
 
     test "granting a privileged privilege to an already-assigned role opens a review" do
