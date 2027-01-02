@@ -11,351 +11,371 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:570
+#: lib/ash_enterprise_web/live/recovery_live.ex:632
 #, elixir-autogen, elixir-format
 msgid "A rerun would be refused: %{why}"
 msgstr "Une relance serait refusée : %{why}"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:332
+#: lib/ash_enterprise_web/live/recovery_live.ex:372
 #, elixir-autogen, elixir-format
 msgid "Asked"
 msgstr "Demandé"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:582
+#: lib/ash_enterprise_web/live/recovery_live.ex:644
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Annuler"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:113
+#: lib/ash_enterprise_web/live/recovery_live.ex:121
 #, elixir-autogen, elixir-format
 msgid "Cancel recorded."
 msgstr "Annulation enregistrée."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:593
+#: lib/ash_enterprise_web/live/recovery_live.ex:655
 #, elixir-autogen, elixir-format
 msgid "Cancel this request"
 msgstr "Annuler cette demande"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:703
+#: lib/ash_enterprise_web/live/recovery_live.ex:765
 #, elixir-autogen, elixir-format
 msgid "Cancelling stops this request before it runs."
 msgstr "L’annulation arrête cette demande avant son exécution."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:585
+#: lib/ash_enterprise_web/live/recovery_live.ex:647
 #, elixir-autogen, elixir-format
 msgid "Completed effects are not reversed: anything already done stays done, and undoing it is a separate act."
 msgstr "Les effets terminés ne sont pas inversés : tout ce qui a déjà été fait reste fait, et l’annulation est un acte distinct."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:305
+#: lib/ash_enterprise_web/live/recovery_live.ex:343
 #, elixir-autogen, elixir-format
 msgid "Each may have taken effect outside the application. Nothing runs again by itself: settle what happened first."
 msgstr "Chacun peut avoir pris effet en dehors de l’application. Rien ne s’exécute à nouveau de lui-même : déterminez d’abord ce qui s’est passé."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:402
+#: lib/ash_enterprise_web/live/recovery_live.ex:458
 #, elixir-autogen, elixir-format
 msgid "Effect"
 msgstr "Effet"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:288
+#: lib/ash_enterprise_web/live/recovery_live.ex:326
 #, elixir-autogen, elixir-format
 msgid "Every invocation"
 msgstr "Chaque invocation"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:682
+#: lib/ash_enterprise_web/live/recovery_live.ex:744
 #, elixir-autogen, elixir-format
 msgid "It calls outside the application again. If the first call took effect, this is a second one."
 msgstr "Cela appelle à nouveau l’extérieur de l’application. Si le premier appel a pris effet, c’est un second."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:675
+#: lib/ash_enterprise_web/live/recovery_live.ex:737
 #, elixir-autogen, elixir-format
 msgid "It calls outside the application again; its declaration says a repeat has no further effect."
 msgstr "Cela appelle à nouveau l’extérieur de l’application ; sa déclaration indique qu’une répétition n’a aucun effet supplémentaire."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:671
+#: lib/ash_enterprise_web/live/recovery_live.ex:733
 #, elixir-autogen, elixir-format
 msgid "It changes only this application's records."
 msgstr "Cela modifie uniquement les enregistrements de cette application."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:481
+#: lib/ash_enterprise_web/live/recovery_live.ex:543
 #, elixir-autogen, elixir-format
 msgid "It did not happen, and I checked. Run it again under this same request."
 msgstr "Cela ne s’est pas produit, et j’ai vérifié. Relancez-le sous cette même demande."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:477
+#: lib/ash_enterprise_web/live/recovery_live.ex:539
 #, elixir-autogen, elixir-format
 msgid "It did not happen. Record it as failed; nothing runs."
 msgstr "Cela ne s’est pas produit. Enregistrez-le comme échoué ; rien ne s’exécute."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:473
+#: lib/ash_enterprise_web/live/recovery_live.ex:535
 #, elixir-autogen, elixir-format
 msgid "It happened. Record it as done; nothing runs."
 msgstr "Cela s’est produit. Enregistrez-le comme terminé ; rien ne s’exécute."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:697
+#: lib/ash_enterprise_web/live/recovery_live.ex:759
 #, elixir-autogen, elixir-format
 msgid "It is already running: cancelling records that it should stop, and whoever settles it decides how it ends."
 msgstr "Cela est déjà en cours d’exécution : annulation des enregistrements qu’il doit arrêter, et celui qui le règle décide de la façon dont cela se termine."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:462
+#: lib/ash_enterprise_web/live/recovery_live.ex:524
 #, elixir-autogen, elixir-format
 msgid "It may have taken effect: its answer was lost after it reached outside the application. It is never run again as it stands, because running it again could do it twice."
 msgstr "Cela a peut-être pris effet : sa réponse a été perdue après avoir atteint l’extérieur de l’application. Il n’est jamais relancé tel quel, car le relancer pourrait le faire deux fois."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:691
+#: lib/ash_enterprise_web/live/recovery_live.ex:753
 #, elixir-autogen, elixir-format
 msgid "It waits for approval again (%{approval}), as any new request does."
 msgstr "Cela attend à nouveau l’approbation (%{approval}), comme toute nouvelle demande."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:565
+#: lib/ash_enterprise_web/live/recovery_live.ex:627
 #, elixir-autogen, elixir-format
 msgid "It would wait for approval (%{approval})."
 msgstr "Cela attendrait l’approbation (%{approval})."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:381
+#: lib/ash_enterprise_web/live/recovery_live.ex:437
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr "Clé"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:205
+#: lib/ash_enterprise_web/live/recovery_live.ex:243
 #, elixir-autogen, elixir-format
 msgid "No invocation you can read has this id."
 msgstr "Aucune invocation que vous pouvez consulter ne possède cet identifiant."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:325
+#: lib/ash_enterprise_web/live/recovery_live.ex:365
 #, elixir-autogen, elixir-format
 msgid "None."
 msgstr "Aucune."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:255
+#: lib/ash_enterprise_web/live/recovery_live.ex:293
 #, elixir-autogen, elixir-format
 msgid "Not allowed for the person signed in."
 msgstr "Non autorisé pour la personne connectée."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:434
+#: lib/ash_enterprise_web/live/recovery_live.ex:496
 #, elixir-autogen, elixir-format
 msgid "Nothing yet."
 msgstr "Rien pour le moment."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:313
+#: lib/ash_enterprise_web/live/recovery_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "Recent invocations"
 msgstr "Invocations récentes"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:489
+#: lib/ash_enterprise_web/live/recovery_live.ex:551
 #, elixir-autogen, elixir-format
 msgid "Record what happened"
 msgstr "Enregistrer ce qui s’est produit"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:131
+#: lib/ash_enterprise_web/live/recovery_live.ex:139
 #, elixir-autogen, elixir-format
 msgid "Recorded. The outcome is applied next."
 msgstr "Enregistré. Le résultat est appliqué ensuite."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:51
-#: lib/ash_enterprise_web/live/recovery_live.ex:199
+#: lib/ash_enterprise_web/live/recovery_live.ex:59
+#: lib/ash_enterprise_web/live/recovery_live.ex:230
 #, elixir-autogen, elixir-format
 msgid "Recovery"
 msgstr "Récupération"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:510
+#: lib/ash_enterprise_web/live/recovery_live.ex:572
 #, elixir-autogen, elixir-format
 msgid "Rerun"
 msgstr "Relance"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:420
+#: lib/ash_enterprise_web/live/recovery_live.ex:476
 #, elixir-autogen, elixir-format
 msgid "Rerun as"
 msgstr "Relancer en tant que"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:531
+#: lib/ash_enterprise_web/live/recovery_live.ex:593
 #, elixir-autogen, elixir-format
 msgid "Rerun as a new request"
 msgstr "Relancer en tant que nouvelle demande"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:100
+#: lib/ash_enterprise_web/live/recovery_live.ex:108
 #, elixir-autogen, elixir-format
 msgid "Rerun asked as a new request. This one stays as it was."
 msgstr "Relance demandée en tant que nouvelle demande. Celle-ci reste telle qu’elle était."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:392
+#: lib/ash_enterprise_web/live/recovery_live.ex:448
 #, elixir-autogen, elixir-format
 msgid "Reruns"
 msgstr "Relances"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:513
+#: lib/ash_enterprise_web/live/recovery_live.ex:575
 #, elixir-autogen, elixir-format
 msgid "Runs %{target} again, with the arguments this request recorded, as a new request of yours: a new key, linked to this one."
 msgstr "Exécute %{target} à nouveau, avec les arguments enregistrés par cette demande, en tant que nouvelle demande de votre part : une nouvelle clé, liée à celle-ci."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:140
+#: lib/ash_enterprise_web/live/recovery_live.ex:148
 #, elixir-autogen, elixir-format
 msgid "Say what happened."
 msgstr "Indiquez ce qui s’est passé."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:524
+#: lib/ash_enterprise_web/live/recovery_live.ex:586
 #, elixir-autogen, elixir-format
 msgid "Simulate the rerun"
 msgstr "Simuler la relance"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:544
+#: lib/ash_enterprise_web/live/recovery_live.ex:606
 #, elixir-autogen, elixir-format
 msgid "Simulated. Nothing was created and nothing ran."
 msgstr "Simulé. Rien n’a été créé et rien n’a été exécuté."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:331
-#: lib/ash_enterprise_web/live/recovery_live.ex:379
+#: lib/ash_enterprise_web/live/recovery_live.ex:371
+#: lib/ash_enterprise_web/live/recovery_live.ex:435
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "Statut"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:330
+#: lib/ash_enterprise_web/live/recovery_live.ex:370
 #, elixir-autogen, elixir-format
 msgid "Target"
 msgstr "Cible"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:260
-#: lib/ash_enterprise_web/live/recovery_live.ex:268
+#: lib/ash_enterprise_web/live/recovery_live.ex:298
+#: lib/ash_enterprise_web/live/recovery_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "That did not work."
 msgstr "Cela n’a pas fonctionné."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:460
+#: lib/ash_enterprise_web/live/recovery_live.ex:522
 #, elixir-autogen, elixir-format
 msgid "The outcome is uncertain"
 msgstr "Le résultat est incertain"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:494
+#: lib/ash_enterprise_web/live/recovery_live.ex:556
 #, elixir-autogen, elixir-format
 msgid "The outside system is being asked what happened. If it cannot say, a person is asked here."
 msgstr "Le système externe est interrogé sur ce qui s’est produit. S’il ne peut répondre, une personne est sollicitée ici."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:557
+#: lib/ash_enterprise_web/live/recovery_live.ex:619
 #, elixir-autogen, elixir-format
 msgid "The recorded arguments are still valid."
 msgstr "Les arguments enregistrés sont toujours valides."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:560
+#: lib/ash_enterprise_web/live/recovery_live.ex:622
 #, elixir-autogen, elixir-format
 msgid "The recorded arguments would be refused: %{why}"
 msgstr "Les arguments enregistrés seraient refusés : %{why}"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:551
+#: lib/ash_enterprise_web/live/recovery_live.ex:613
 #, elixir-autogen, elixir-format
 msgid "The target changed since this request: a rerun runs it as it is now."
 msgstr "La cible a changé depuis cette demande : une relance l’exécute dans son état actuel."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:548
+#: lib/ash_enterprise_web/live/recovery_live.ex:610
 #, elixir-autogen, elixir-format
 msgid "The target no longer resolves."
 msgstr "La cible ne se résout plus."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:520
+#: lib/ash_enterprise_web/live/recovery_live.ex:582
 #, elixir-autogen, elixir-format
 msgid "This request stays as it is."
 msgstr "Cette demande reste telle quelle."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:303
+#: lib/ash_enterprise_web/live/recovery_live.ex:341
 #, elixir-autogen, elixir-format
 msgid "Uncertain outcomes"
 msgstr "Résultats incertains"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:470
+#: lib/ash_enterprise_web/live/recovery_live.ex:532
 #, elixir-autogen, elixir-format
 msgid "What happened?"
 msgstr "Que s’est-il passé ?"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:432
+#: lib/ash_enterprise_web/live/recovery_live.ex:494
 #, elixir-autogen, elixir-format
 msgid "What people did"
 msgstr "Ce que les personnes ont fait"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:385
-#: lib/ash_enterprise_web/live/recovery_live.ex:605
+#: lib/ash_enterprise_web/live/recovery_live.ex:441
+#: lib/ash_enterprise_web/live/recovery_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "Why"
 msgstr "Pourquoi"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:647
+#: lib/ash_enterprise_web/live/recovery_live.ex:709
 #, elixir-autogen, elixir-format
 msgid "acted"
 msgstr "a agi"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:632
+#: lib/ash_enterprise_web/live/recovery_live.ex:694
 #, elixir-autogen, elixir-format
 msgid "cancelled"
 msgstr "annulé"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:636
+#: lib/ash_enterprise_web/live/recovery_live.ex:698
 #, elixir-autogen, elixir-format
 msgid "cancelled it"
 msgstr "l’a annulé"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:631
+#: lib/ash_enterprise_web/live/recovery_live.ex:693
 #, elixir-autogen, elixir-format
 msgid "failed"
 msgstr "échoué"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:635
+#: lib/ash_enterprise_web/live/recovery_live.ex:697
 #, elixir-autogen, elixir-format
 msgid "reran it"
 msgstr "l’a relancé"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:629
+#: lib/ash_enterprise_web/live/recovery_live.ex:691
 #, elixir-autogen, elixir-format
 msgid "running"
 msgstr "en cours"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:639
+#: lib/ash_enterprise_web/live/recovery_live.ex:701
 #, elixir-autogen, elixir-format
 msgid "settled it as done"
 msgstr "l’a marqué comme terminé"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:642
+#: lib/ash_enterprise_web/live/recovery_live.ex:704
 #, elixir-autogen, elixir-format
 msgid "settled it as failed"
 msgstr "l’a marqué comme échoué"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:645
+#: lib/ash_enterprise_web/live/recovery_live.ex:707
 #, elixir-autogen, elixir-format
 msgid "settled it as not done, to run again"
 msgstr "marqué comme non effectué, à relancer"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:630
+#: lib/ash_enterprise_web/live/recovery_live.ex:692
 #, elixir-autogen, elixir-format
 msgid "succeeded"
 msgstr "réussi"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:707
+#: lib/ash_enterprise_web/live/recovery_live.ex:769
 #, elixir-autogen, elixir-format
 msgid "they cannot be read"
 msgstr "ils ne peuvent pas être lus"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:706
+#: lib/ash_enterprise_web/live/recovery_live.ex:768
 #, elixir-autogen, elixir-format
 msgid "they were erased"
 msgstr "ils ont été effacés"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:633
+#: lib/ash_enterprise_web/live/recovery_live.ex:695
 #, elixir-autogen, elixir-format
 msgid "uncertain"
 msgstr "incertain"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:628
+#: lib/ash_enterprise_web/live/recovery_live.ex:690
 #, elixir-autogen, elixir-format
 msgid "waiting"
 msgstr "en attente"
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:83
+#: lib/ash_enterprise_web/live/recovery_live.ex:91
 #, elixir-autogen, elixir-format
 msgid "There is nothing here to act on."
 msgstr "Il n’y a rien ici sur quoi agir."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:656
+#: lib/ash_enterprise_web/live/recovery_live.ex:718
 #, elixir-autogen, elixir-format
 msgid "Its declaration changed since this request: what follows is how it runs now."
 msgstr "Sa déclaration a changé depuis cette demande : ce qui suit est la façon dont elle s’exécute maintenant."
 
-#: lib/ash_enterprise_web/live/recovery_live.ex:666
+#: lib/ash_enterprise_web/live/recovery_live.ex:728
 #, elixir-autogen, elixir-format
 msgid "Its target no longer resolves: a rerun would be refused."
 msgstr "Sa cible ne se résout plus : une relance serait refusée."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise_web/live/recovery_live.ex:401
+#, elixir-autogen, elixir-format
+msgid "One invocation could not be read and is not shown."
+msgid_plural "%{count} invocations could not be read and are not shown."
+msgstr[0] "Une invocation n’a pas pu être lue et n’est pas affichée."
+msgstr[1] "%{count} invocations n’ont pas pu être lues et ne sont pas affichées."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise_web/live/recovery_live.ex:245
+#, elixir-autogen, elixir-format
+msgid "This invocation could not be read."
+msgstr "Cette invocation n’a pas pu être lue."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise_web/live/recovery_live.ex:487
+#, elixir-autogen, elixir-format
+msgid "There are more: only the newest %{count} are listed."
+msgstr "Il y en a d’autres : seules les %{count} plus récentes sont listées."
