@@ -6,31 +6,39 @@ defmodule AshEnterprise.Promotion.Slot do
 
   ## Who may do what (ADR 0059, the package's I10)
 
-    * `promote` and `rollback` are **human-only**: neither engine bypass nor the
-      system-actor bypass reaches them, so only the caller's own grants authorize one,
-      and their `AshAgent.Effects` declare `approval: :confirm` — over ACP the act
-      routes as a governed invocation the person confirms, and the invocation runs as
-      them. `promoted_by_id` is the person, or the invocation that ran for one.
+    * `promote`, `rollback` and `purge_now` are the **platform operator's**
+      (`AshEnterprise.Security.Checks.SlotOperator`): a slot serves the whole host, so a
+      tenant's grants, however broad, do not reach them. They are **human-only** too:
+      neither engine bypass nor the system-actor bypass reaches them. Their
+      `AshAgent.Effects` declare `approval: :confirm` — over ACP the act routes as a
+      governed invocation the person confirms, and the invocation runs as them.
+      `promoted_by_id` is the person, or the invocation that ran for one.
     * `build_shadow`, `purge`, `record_reading` and `demote_by_guard` are
       **machinery-only**: the `oban` system actor reaches them, and no grant row does.
-      A person asks for a purge now through `purge_now`, which runs the machinery sweep
-      act as the system actor.
+    * The scheduled sweeps run as the scheduler.
     * `open` and the reads go through the grant union like everything else.
 
   ## The sweeps
 
   The fragment ships three scheduled sweeps with hardcoded crons and no actor
   (`actor_persister :none` — the DSL cannot read config), so neither the scheduler's read
-  of the slots nor the job has anyone the grant union knows. `extra_grants:` adds the one
-  path that admits them: a call `ash_oban` marked as its own, for the three sweep actions
-  and that read (`AshEnterprise.Security.Checks.ScheduledTrigger`). Nothing else may set
-  the mark, and it opens no other action. The queues are this host's
+  of the slots nor the job has anyone the platform's policies know.
+  `AshEnterprise.Security.Checks.ScheduledTrigger` admits them, a call with no actor that
+  `ash_oban` marked as its own: in the grant union for that read, and in the sweeps' own
+  policy for the sweeps, which are machinery-only. The queues are this host's
   (`config :ash_enterprise, Oban`), same as every trigger's.
+
+  The purge sweep releases nothing here. What a slot served before is kept until the
+  platform operator purges it (`AshEnterprise.Promotion.Validations.PurgeIsAskedFor`), and
+  no promotion can follow until then: a slot holds one retired candidate.
 
   Each sweep writes the slot from inside an update of the same slot, which the platform's
   version lock refuses; `AshEnterprise.Promotion.Changes.KeepSweepWrites` ends that outer
   update without a write of its own.
   """
+
+  @cutover [:promote, :rollback, :purge_now]
+  @sweeps [:sweep_reading, :sweep_purge, :sweep_trim]
 
   use AshEnterprise.Platform.Resource,
     domain: AshEnterprise.Promotion,
@@ -39,10 +47,20 @@ defmodule AshEnterprise.Promotion.Slot do
     lifecycle?: false,
     archival?: false,
     human_only: [:promote, :rollback, :purge_now],
-    machinery_only: [:build_shadow, :purge, :record_reading, :demote_by_guard],
+    machinery_only: [
+      :build_shadow,
+      :purge,
+      :record_reading,
+      :demote_by_guard,
+      :sweep_reading,
+      :sweep_purge,
+      :sweep_trim
+    ],
     extra_grants: [
-      {AshEnterprise.Security.Checks.ScheduledTrigger,
-       actions: [:read, :sweep_reading, :sweep_purge, :sweep_trim]}
+      {AshEnterprise.Security.Checks.ScheduledTrigger, actions: [:read]},
+      # The read too: the acts name a slot the operator has to be able to see.
+      {AshEnterprise.Security.Checks.SlotOperator,
+       actions: [:read, :promote, :rollback, :purge_now]}
     ],
     extra_extensions: [AshAgent.Effects],
     fragments: [AshPromotion.Slot]
@@ -59,6 +77,25 @@ defmodule AshEnterprise.Promotion.Slot do
     repo AshEnterprise.Repo
   end
 
+  # Beside the grant union, as the approval posture's own policy is on
+  # `AshEnterprise.Accounts.Organization`: which people an act on the whole host belongs to
+  # is not a question of rows, so a tenant's `:global` write does not answer it.
+  policies do
+    policy action(@cutover) do
+      authorize_if {AshEnterprise.Security.Checks.SlotOperator, actions: @cutover}
+    end
+
+    policy action(@sweeps) do
+      authorize_if {AshEnterprise.Security.Checks.ScheduledTrigger, actions: @sweeps}
+    end
+  end
+
+  validations do
+    validate AshEnterprise.Promotion.Validations.PurgeIsAskedFor,
+      on: [:update],
+      where: action_is(:purge)
+  end
+
   changes do
     # Both acts write the candidates, in no tenant's chain, before the slot's own event in
     # the person's. An outcome recorded meanwhile takes the two audit locks tenant first.
@@ -69,7 +106,7 @@ defmodule AshEnterprise.Promotion.Slot do
     # After the sweep's own hook: an action's changes run before the resource's.
     change AshEnterprise.Promotion.Changes.KeepSweepWrites,
       on: [:update],
-      where: action_is([:sweep_reading, :sweep_purge, :sweep_trim])
+      where: action_is(@sweeps)
 
     # The DMN gate file lands only through its PR (ADR 0102, W5 PR C): the
     # person's promote or rollback raises the Attention entry naming the
@@ -82,10 +119,10 @@ defmodule AshEnterprise.Promotion.Slot do
   actions do
     update :purge_now do
       description """
-      The person's go-at purge (the `purge <slot>` verb, confirm-gated): one more
-      machinery purge attempt now, as the `oban` system actor. Every refusal is the
-      sweep's own telemetry and a warning — `{:in_flight, n}` is an answer, not an
-      error — so the act reports the slot as it is and leaves the retry to the sweep.
+      Release what the slot served before its last switch (the `purge <slot>` verb,
+      confirm-gated). Nothing else releases it, and after it there is no rollback. A
+      refusal is telemetry and a warning — `{:in_flight, n}` is an answer, not an
+      error — so the act reports the slot as it is, and the person asks again.
       """
 
       accept []

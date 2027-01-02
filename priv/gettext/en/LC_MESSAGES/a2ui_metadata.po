@@ -3193,6 +3193,10 @@ msgctxt "one_of:combining"
 msgid "Only one applicable"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
+msgid "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it."
+msgstr ""
+
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696

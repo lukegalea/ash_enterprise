@@ -11,41 +11,24 @@ defmodule AshEnterprise.Promotion.SlotSweepsTest do
   use AshEnterprise.DataCase, async: false
   use Oban.Testing, repo: AshEnterprise.Repo
 
+  import AshEnterprise.Test.DailyFixtures, only: [member!: 3, tenant!: 1]
   import ExUnit.CaptureLog
 
   require Ash.Query
 
+  alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Promotion.{Candidate, SeamRow, Slot}
+  alias AshEnterprise.Test.PromotionSlots
+  alias AshPromotion.Error, as: Refusal
   alias AshPromotion.Slot.AshOban.{Scheduler, Worker}
+  alias AshPromotion.Sweeps
 
   @queue :ash_promotion_sweeps
 
   setup do
-    slot =
-      Ash.create!(
-        Slot,
-        %{
-          key: "sweeps.slot.#{System.unique_integer([:positive])}",
-          contract: %{"input" => %{}, "output" => "string"},
-          journal: %{"record" => true, "sample" => 1.0, "max_rows" => 2}
-        },
-        action: :open,
-        authorize?: false
-      )
-
-    on_exit(fn -> AshPromotion.Pointer.drop(slot.key) end)
-
-    retired = candidate!(slot, :retired)
-    current = candidate!(slot, :active)
-
-    slot =
-      Ash.Seed.update!(slot, %{
-        epoch: 1,
-        current_candidate_id: current.id,
-        retired_candidate_id: retired.id
-      })
-
-    %{slot: slot, retired: retired, current: current}
+    PromotionSlots.switched!(%{
+      journal: %{"record" => true, "sample" => 1.0, "max_rows" => 2}
+    })
   end
 
   test "the crontab has each sweep's scheduler, and a queue runs its jobs" do
@@ -70,7 +53,7 @@ defmodule AshEnterprise.Promotion.SlotSweepsTest do
 
     assert %{success: 1, failure: 0} = sweep!(Scheduler.SweepReading, Worker.SweepReading, slot)
 
-    swept = reload(slot)
+    swept = PromotionSlots.reload(slot)
     assert %{"asks" => 1, "unknown_share" => +0.0} = swept.reading
     assert {swept.current_candidate_id, swept.epoch} == {current.id, 1}
     assert swept.retired_candidate_id == retired.id
@@ -83,33 +66,62 @@ defmodule AshEnterprise.Promotion.SlotSweepsTest do
 
     assert %{success: 1, failure: 0} = sweep!(Scheduler.SweepReading, Worker.SweepReading, slot)
 
-    swept = reload(slot)
+    swept = PromotionSlots.reload(slot)
     assert swept.reading["demoted_by"] == "guard"
     assert {swept.current_candidate_id, swept.epoch} == {retired.id, 2}
     assert swept.retired_candidate_id == current.id
     assert {status(retired), status(current)} == {:active, :retired}
   end
 
-  test "sweep_purge releases the retired candidate", %{slot: slot, retired: retired} do
-    assert %{success: 1, failure: 0} = sweep!(Scheduler.SweepPurge, Worker.SweepPurge, slot)
+  test "sweep_purge releases nothing, however long ago the switch was",
+       %{slot: slot, retired: retired} do
+    long_ago = ~U[2020-01-01 00:00:00.000000Z]
+    past = %{inserted_at: long_ago, updated_at: long_ago}
+    Ash.Seed.update!(retired, Map.put(past, :promoted_at, long_ago))
 
-    assert reload(slot).retired_candidate_id == nil
+    slot =
+      Ash.Seed.update!(
+        slot,
+        Map.put(past, :guard, %{"max_unknown_share" => 0.0, "window" => 1})
+      )
+
+    log =
+      capture_log(fn ->
+        assert %{success: 1, failure: 0} = sweep!(Scheduler.SweepPurge, Worker.SweepPurge, slot)
+      end)
+
+    assert log =~ "kept_until_a_person_purges"
+    assert PromotionSlots.reload(slot).retired_candidate_id == retired.id
+    assert status(retired) == :retired
+
+    # Nor does the package's sweep of every slot, or the machinery's own purge.
+    capture_log(fn -> Sweeps.Purge.run_all() end)
+
+    assert {:error, error} = Ash.update(slot, %{}, action: :purge, actor: SystemActor.oban())
+    assert {:error, :kept_until_a_person_purges} = Refusal.from({:error, error})
+    assert status(retired) == :retired
+  end
+
+  test "the platform operator purges after the sweep has left it",
+       %{slot: slot, retired: retired} do
+    capture_log(fn -> sweep!(Scheduler.SweepPurge, Worker.SweepPurge, slot) end)
+    operator = tenant!(operator?: true)
+
+    assert {:ok, _slot} =
+             slot
+             |> PromotionSlots.reload()
+             |> Ash.update(%{},
+               action: :purge_now,
+               actor: operator.actor,
+               tenant: operator.tenant
+             )
+
+    assert PromotionSlots.reload(slot).retired_candidate_id == nil
     assert status(retired) == :released
 
     # Nothing is retired now, so the next tick has no job for this slot.
     assert :ok = perform_job(Scheduler.SweepPurge, %{})
     assert all_enqueued(worker: Worker.SweepPurge) == []
-  end
-
-  test "sweep_purge leaves a candidate that is in use, and the job succeeds",
-       %{slot: slot, retired: retired} do
-    AshPromotion.Counters.enter(retired.id)
-    on_exit(fn -> AshPromotion.Counters.leave(retired.id) end)
-
-    assert %{success: 1, failure: 0} = sweep!(Scheduler.SweepPurge, Worker.SweepPurge, slot)
-
-    assert reload(slot).retired_candidate_id == retired.id
-    assert status(retired) == :retired
   end
 
   test "sweep_trim leaves a journal within its cap", %{slot: slot, current: current} do
@@ -136,21 +148,31 @@ defmodule AshEnterprise.Promotion.SlotSweepsTest do
     assert positions(slot) == [1, 2, 3, 4]
   end
 
-  test "a call with no actor reaches the sweeps and their read only as ash_oban's own",
-       %{slot: slot} do
+  test "the scheduled sweeps run as the scheduler", %{slot: slot} do
     marked = [context: %{private: %{ash_oban?: true}}]
+    admin = tenant!(operator?: true)
+    member = member!(admin, "Slots", for(right <- [:read, :write], do: {Slot, right, :global}))
+    people = for person <- [admin, member], do: [actor: person.actor, tenant: person.tenant]
 
     for sweep <- [:sweep_reading, :sweep_purge, :sweep_trim] do
-      assert Ash.can?(Ash.Changeset.for_update(slot, sweep, %{}, marked), nil)
-      refute Ash.can?(Ash.Changeset.for_update(slot, sweep, %{}), nil)
+      assert may?(slot, sweep, marked)
+      assert may?(slot, sweep, actor: SystemActor.oban())
+      refute may?(slot, sweep, [])
+      refute may?(slot, sweep, actor: SystemActor.process())
+
+      for person <- people do
+        refute may?(slot, sweep, person)
+        refute may?(slot, sweep, person ++ marked)
+      end
     end
 
-    for act <- [:purge, :rollback, :purge_now] do
-      refute Ash.can?(Ash.Changeset.for_update(slot, act, %{}, marked), nil)
-    end
+    for act <- [:purge, :rollback, :purge_now], do: refute(may?(slot, act, marked))
 
     assert Ash.read!(Slot, actor: nil) == []
   end
+
+  defp may?(slot, action, opts),
+    do: Ash.can?(Ash.Changeset.for_update(slot, action, %{}, opts), opts[:actor])
 
   # A cron tick: the scheduler's own `perform/1`, then the queue.
   defp sweep!(scheduler, worker, slot) do
@@ -159,29 +181,6 @@ defmodule AshEnterprise.Promotion.SlotSweepsTest do
     assert id == slot.id
 
     Oban.drain_queue(queue: @queue)
-  end
-
-  defp candidate!(slot, status) do
-    Candidate
-    |> Ash.create!(
-      %{
-        slot_id: slot.id,
-        kind: :rule,
-        artifact: %{
-          "type" => "rule_set",
-          "key" => slot.key,
-          "version" => 1,
-          "content_hash" => "SYNTHETIC: #{status}",
-          "locator" => %{}
-        },
-        claim: :equivalent,
-        decoder: AshEnterprise.Test.PromotionDecoder,
-        proposal: %{"resource" => "SYNTHETIC", "id" => Ash.UUID.generate()}
-      },
-      action: :propose,
-      authorize?: false
-    )
-    |> Ash.Seed.update!(%{status: status})
   end
 
   defp seam_row!(slot, candidate, seq, status) do
@@ -209,6 +208,5 @@ defmodule AshEnterprise.Promotion.SlotSweepsTest do
     |> Enum.map(& &1.seq)
   end
 
-  defp reload(slot), do: Ash.get!(Slot, slot.id, authorize?: false)
   defp status(candidate), do: Ash.get!(Candidate, candidate.id, authorize?: false).status
 end

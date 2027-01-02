@@ -1,6 +1,6 @@
 # ADR 0102 — A slot serves one implementation and changes by promotion
 
-- **Status:** accepted, built in part (2026-12-31: the ash_promotion package, public, CI green; host adoption in the coding harness open, the business host pending; corrected 2027-01-01: I5, I7, I10 and decision 5, with what the package does not do yet listed under Consequences)
+- **Status:** accepted, built in part (2026-12-31: the ash_promotion package, public, CI green; host adoption in the coding harness open, the business host pending; corrected 2027-01-01: I5, I7, I10 and decision 5, with what the package does not do yet listed under Consequences; amended 2027-01-01: who may switch a slot of this host, and who may purge)
 - **Date:** 2026-12-30
 - **Related:** [ADR 0047](0047-learning-produces-proposals.md) (learning produces proposals),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (every consequential act is one governed
@@ -116,6 +116,23 @@ retired candidate is unreleased. Kinds differ only in an adapter implementing th
 Kinds this decision admits at first: `:rule`, `:model`, `:beam`, `:fpga`, `:projection`; the device contract
 and the bitstream kind arrive with the hardware wave and change nothing here.
 
+## Amendment, 2027-01-01 — in this host, a slot is the platform operator's
+
+A slot of this host belongs to no tenant and serves all of them (`agent.gate`, the pre-flight gate). So:
+
+- **Only the platform operator promotes, rolls back or purges.** The operator is the person
+  `mix ash_enterprise.platform.grant_operator` made, the same one who sets any tenant's approval posture
+  ([ADR 0055](0055-consequential-acts-are-governed-invocations.md)). A tenant's administrator, a builder or a role
+  with every right on slots is refused, by every way in, and so is the operator naming no tenant or another one.
+  It is a policy of its own beside the grant union, not a deny rule in it. The confirmation and the audit row
+  naming the person are as they were.
+- **What a slot served before its last switch is never released by itself.** I6 stays the machinery's rule for
+  *whether* a purge may happen; that one happens is a person's decision here. The package's scheduled purge sweep
+  is refused, so a rollback stays possible until the operator purges. By I7 the operator purges before the next
+  promotion.
+- **The other sweeps keep their work**: the reading, the guard a person set when promoting (decision 5) and the
+  journal's cap.
+
 ## Consequences
 
 Easy: a host adopts the lifecycle by instantiating four fragments and wiring three behaviours; every kind
@@ -131,7 +148,7 @@ Limits of the package at the pinned commit:
 
 - **Rollback has no guaranteed time.** A rollback, by a person or by the guard, is possible only until the
   retired candidate is purged. The purge sweep runs every ten minutes and succeeds once nothing is using the
-  candidate, so the time can be very short.
+  candidate, so the time can be very short. Not in this host: see the amendment.
 - **A guard is not spent** (lukegalea/ash_promotion#12). It stays on the slot after a swap back. After the
   guard's own swap a second breach returns the rejected candidate to service; after a person's rollback the first
   breach does.

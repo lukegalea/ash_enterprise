@@ -27,7 +27,7 @@ defmodule AshEnterprise.Acp.Commands do
   | `release <manifest id>` — ask to promote it | `ReleaseManifest.request_release` | none |
   | `promote <slot> <sequence>` — cutover (ADR 0102) | `Promotion.Slot.promote` | none |
   | `rollback <slot>` — demote while retired is warm | `Promotion.Slot.rollback` | none |
-  | `purge <slot>` — one more machinery purge attempt now | `Promotion.Slot.purge_now` | none |
+  | `purge <slot>` — release what it served before | `Promotion.Slot.purge_now` | none |
   | `grant <role name> to <email>` — ask for a role assignment | `UserRole.request_assignment` | none |
   | `accounts` | `Console.accounts` | `AccountsUI` |
   | `sync calendar\\|gmail\\|slack` | `LinkedAccount.sync_now` | `AccountsUI` |
@@ -455,9 +455,9 @@ defmodule AshEnterprise.Acp.Commands do
   # acts (ADR 0102). The slot is named by its key and read as the actor — the same
   # read the promotions page shows, so the sequence is one they saw. Each verb's
   # effects declare `approval: :confirm`, so it routes as a governed invocation the
-  # person confirms and, on the allow, runs as them (their grants authorize the
-  # human-only act; `promoted_by_id` is them). `purge <slot>` goes to `purge_now`,
-  # whose change runs the machinery sweep act as the `oban` system actor: the
+  # person confirms and, on the allow, runs as them: the platform operator, whom the
+  # slot's policy asks for (`promoted_by_id` is them), and anyone else is refused.
+  # `purge <slot>` goes to `purge_now`, whose change runs the machinery purge: the
   # machinery-only `purge` itself is reachable by no person.
   defp do_route("promote " <> rest, actor, tenant), do: promote(rest, actor, tenant)
 

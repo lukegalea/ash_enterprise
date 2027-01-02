@@ -64,6 +64,9 @@ defmodule AshEnterprise.Promotion.AgentGate do
       filing its exact XML as a `:rule` candidate on this slot with the
       `GateProposal` as its proposal ref (and its `content_hash` as the
       digest). Idempotent per proposal.
+  The next three are the platform operator's alone, whatever a tenant's roles grant
+  (`AshEnterprise.Security.Checks.SlotOperator`): the slot serves the whole host.
+
     * **Promote** — the person's `Slot.promote` (ACP `promote agent.gate
       <sequence>`, confirm-gated). Activation for this slot stays the file's
       own landing PR: `raise_landing/3` writes an Attention entry naming the
@@ -71,7 +74,10 @@ defmodule AshEnterprise.Promotion.AgentGate do
       the PR to cut. The file is never edited here.
     * **Rollback** — the symmetric swap; an Attention entry names the
       previous table's digest and file to reopen by PR.
-    * **Purge** — `Slot.purge_now` (the machinery sweep's in-flight check).
+    * **Purge** — `Slot.purge_now` (with the machinery's in-flight check). Nothing else
+      deletes the previous table: the scheduled purge sweep is refused
+      (`AshEnterprise.Promotion.Validations.PurgeIsAskedFor`), so the table stays, and a
+      rollback stays possible, until the operator purges it.
       The package's `ZeroInFlight` validation asks the decoder for references
       (`DmnDecoder.references/2` is 0) and the slot's own ETS counter. What
       "no outcome of the old epoch is unreconciled" means for this slot is
@@ -456,7 +462,7 @@ defmodule AshEnterprise.Promotion.AgentGate do
   a session ref, but no promotion epoch and no promotion candidate id, so a
   row cannot be attributed to the retired candidate's epoch. The answer is
   `{:unknown, :outcome_epoch_not_recorded}`. Purge therefore relies on the
-  person's `purge_now` after the landing PR has merged and the daemon has
+  platform operator's `purge_now` after the landing PR has merged and the daemon has
   loaded the file at boot — the Attention landing entry names the digest and
   the file to cut.
   """

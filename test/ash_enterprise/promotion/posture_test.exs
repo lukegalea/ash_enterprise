@@ -1,25 +1,25 @@
 defmodule AshEnterprise.Promotion.PostureTest do
   @moduledoc """
   The promotion resources' posture (ADR 0059, ADR 0102): `promote`, `rollback` and
-  `purge_now` are a person's acts — the `oban` system actor is refused and a person's
-  own grants admit them; `build_shadow`, `purge`, `record_reading`,
+  `purge_now` are a person's acts — the `oban` system actor is refused and the platform
+  operator is admitted (`PlatformOperatorTest` has everyone else); `build_shadow`, `purge`, `record_reading`,
   `demote_by_guard`, the candidate's transitions and the seam journal's writes are
   machinery's — the `oban` system actor reaches them and no person does. The
-  scheduled sweeps are named neither: they run with no actor at all, through
-  `AshEnterprise.Security.Checks.ScheduledTrigger` (`SlotSweepsTest`).
+  scheduled sweeps run as the scheduler (`SlotSweepsTest`).
   SYNTHETIC data only.
   """
   use AshEnterprise.DataCase, async: true
   import AshEnterprise.Test.DailyFixtures
-  alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.Promotion.{Candidate, SeamRow, Slot}
   alias AshEnterprise.SystemOne.FilterProposal
   alias AshPromotion.Error, as: Refusal
 
   setup do
     ctx = tenant!()
-    grants = for right <- [:read, :create, :write], do: {Slot, right, :global}
-    person = member!(ctx, "Promoter", grants)
+    member = member!(ctx, "Platform staff", [])
+    Seeder.grant_platform_operator(member.user)
+    person = %{member | actor: actor(member.user)}
 
     slot =
       Ash.create!(Slot, %{key: "posture.slot", contract: %{"input" => %{}, "output" => "string"}},
@@ -50,7 +50,7 @@ defmodule AshEnterprise.Promotion.PostureTest do
   end
 
   describe "the person's acts" do
-    test "promote is refused to the machinery actor, reached by a person's grants", %{
+    test "promote is refused to the machinery actor, reached by the platform operator", %{
       slot: slot,
       oban: oban,
       person: person,
@@ -64,7 +64,7 @@ defmodule AshEnterprise.Promotion.PostureTest do
       assert Ash.can?({slot, :promote}, person.actor, tenant: ctx.tenant)
     end
 
-    test "rollback is refused to the machinery actor, reached by a person's grants", %{
+    test "rollback is refused to the machinery actor, reached by the platform operator", %{
       slot: slot,
       oban: oban,
       person: person,
@@ -73,7 +73,7 @@ defmodule AshEnterprise.Promotion.PostureTest do
       refute Ash.can?({slot, :rollback}, oban)
       assert Ash.can?({slot, :rollback}, person.actor, tenant: ctx.tenant)
 
-      # A person whose grants admit the act gets past the posture gate; the act's
+      # The platform operator gets past the posture gate; the act's
       # own validations then refuse it (no retired candidate to roll back), which
       # is the act refusing, not the posture.
       assert {:error, error} =
