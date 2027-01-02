@@ -29,6 +29,7 @@ defmodule AshEnterprise.Process.CandidateRenewal do
   require Ash.Query
   require Logger
 
+  alias AshBpmn.Candidacy
   alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Bpmn.Changes.RecordUnassignableFinding
   alias AshEnterprise.Bpmn.{HumanTask, TaskCandidate}
@@ -121,7 +122,8 @@ defmodule AshEnterprise.Process.CandidateRenewal do
     Enum.all?(rows(task), &(CandidateStanding.standing(task, principal(&1), :claim) == :refused))
   end
 
-  # Each principal the clauses name today, with everything that names them.
+  # Each principal the clauses name today, with everything that names them. Who is excluded is
+  # the engine's question at the act: the person, or a team they are in.
   defp named(task) do
     {specs, ctx} = CandidateStanding.clauses(task)
 
@@ -132,14 +134,14 @@ defmodule AshEnterprise.Process.CandidateRenewal do
   end
 
   defp eligible(specs, task, ctx) do
-    excluded = task.excluded_principal_ids || []
+    scope = AshBpmn.Scope.from_record(task)
 
     specs
     |> AssignmentResolver.candidates!(ctx)
-    |> Enum.reject(&(&1.id in excluded))
     |> Enum.group_by(&Map.take(&1, [:type, :id]), & &1.basis)
     |> Enum.filter(fn {principal, _bases} ->
-      principal.type == :team or Approval.may_act?(task, principal.id)
+      not Candidacy.excluded?(task, Candidacy.for_principal(principal, scope)) and
+        (principal.type == :team or Approval.may_act?(task, principal.id))
     end)
   end
 

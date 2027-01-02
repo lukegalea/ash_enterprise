@@ -534,6 +534,13 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
       |> Ash.read!(authorize?: false)
     end
 
+    defp exclude!(task, id) do
+      AshEnterprise.Repo.query!(
+        "UPDATE bpmn_human_tasks SET excluded_principal_ids = $1 WHERE id = $2",
+        [[Ecto.UUID.dump!(id)], Ecto.UUID.dump!(task.id)]
+      )
+    end
+
     test "when a claim is freed: somebody given the role since can take the task", ctx do
       task = process_task!(ctx, @role_clause)
       assert {:ok, _} = act(:claim_task, task, ctx.lead)
@@ -577,11 +584,7 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
 
     test "nobody the task excludes, and a finding, once, when there is nobody", ctx do
       task = process_task!(ctx, @role_clause)
-
-      AshEnterprise.Repo.query!(
-        "UPDATE bpmn_human_tasks SET excluded_principal_ids = $1 WHERE id = $2",
-        [[Ecto.UUID.dump!(ctx.second.user.id)], Ecto.UUID.dump!(task.id)]
-      )
+      exclude!(task, ctx.second.user.id)
 
       end_role!(ctx.lead, ctx.role_id)
       assert %{renewed: 0, nobody: 1} = CandidateRenewal.sweep(ctx.tenant)
@@ -592,6 +595,27 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
       assert [%{last_seen_at: seen}] = finding(task)
       assert seen == finding.last_seen_at
       refused(act(:claim_task, task, ctx.second))
+    end
+
+    test "nobody in a team the task excludes: their row is left alone, and there is a finding",
+         ctx do
+      team = team!(ctx, [ctx.second])
+      task = process_task!(ctx, @role_clause)
+      exclude!(task, team.id)
+      end_role!(ctx.lead, ctx.role_id)
+      before = task |> rows() |> MapSet.new(& &1.id)
+
+      for _hour <- 1..2 do
+        assert %{renewed: 0, nobody: 1, failed: 0} = CandidateRenewal.sweep(ctx.tenant)
+        assert task |> rows() |> MapSet.new(& &1.id) == before
+        assert [%{gap: "nobody_left"}] = finding(task)
+      end
+
+      late = member!(ctx.admin, "Porter", [])
+      grant!(late, ctx.role_id)
+      assert %{renewed: 1, nobody: 0} = CandidateRenewal.sweep(ctx.tenant)
+      assert MapSet.size(MapSet.difference(named(task), MapSet.new([late.user.id]))) == 2
+      assert {:ok, _} = act(:claim_task, task, late)
     end
 
     test "a task with no process, and never a question", ctx do
