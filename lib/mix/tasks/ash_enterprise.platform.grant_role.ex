@@ -14,6 +14,8 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
   `--role` is a starter role's key: `data_steward`, `judgment_certifier`, `qa`,
   `on_call`, `builder`, or one a host adds on
   `config :ash_enterprise, :starter_roles`. An unknown key lists them all.
+  An option it cannot read stops the task: a misspelt `--tenant` would
+  otherwise mean every tenant.
 
   A new tenant gets the roles when it is seeded; this is for tenants
   provisioned before a role, or one of its grants, existed. Idempotent and
@@ -38,9 +40,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _args, _invalid} =
-      OptionParser.parse(argv, strict: [role: :string, tenant: :string, apply: :boolean])
-
+    opts = opts!(argv)
     recipe = recipe!(opts[:role])
 
     # Repo only: no Oban, no endpoint (iron law #23).
@@ -53,6 +53,18 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
     Enum.each(reports, &Mix.shell().info(describe(recipe, &1)))
 
     if dry_run?, do: Mix.shell().info("\nDry run: nothing was written. Re-run with --apply.")
+  end
+
+  # A misspelt `--tenant` must not read as "every tenant".
+  defp opts!(argv) do
+    case OptionParser.parse(argv, strict: [role: :string, tenant: :string, apply: :boolean]) do
+      {opts, [], []} ->
+        opts
+
+      {_opts, args, invalid} ->
+        unread = Enum.map(invalid, &elem(&1, 0)) ++ args
+        Mix.raise("nothing was done: cannot read #{Enum.join(unread, ", ")}")
+    end
   end
 
   defp recipe!(key) do
