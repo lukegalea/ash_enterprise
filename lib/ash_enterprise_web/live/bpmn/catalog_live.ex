@@ -19,8 +19,8 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
 
   alias AshEnterprise.Bpmn.Subscription
   alias AshEnterprise.Platform.SystemActor
-  alias AshEnterprise.Process.{Binding, DefinitionLoader, Resolver}
-  alias AshEnterpriseWeb.Bpmn.Baselines
+  alias AshEnterprise.Process.{DefinitionLoader, Resolver}
+  alias AshEnterpriseWeb.Bpmn.{Baselines, Helpers}
 
   @impl true
   def mount(_params, _session, socket) do
@@ -141,7 +141,6 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
     # have no processes" rather than "you have not changed any".
     own = read(resource, socket)
     baselines = read_platform(resource)
-    bindings = Map.new(read(Binding, socket), &{{&1.kind, &1.key}, &1})
 
     own_keys = MapSet.new(own, & &1.key)
 
@@ -149,16 +148,18 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
       (own ++ baselines)
       |> Enum.group_by(& &1.key)
       |> Enum.map(fn {key, definitions} ->
-        binding = bindings[{kind, key}]
-        active = active_definition(definitions, binding, own)
+        # What a start would run now, asked where a start asks it. Nothing runs for a key that
+        # has only drafts, or for a decision of the tenant's own that nobody put in use.
+        runs = Resolver.runs(kind, key, tenant)
 
         %{
           key: key,
-          version: active && active.version,
-          source: if(binding, do: binding.source, else: :platform),
-          forked_from: binding && binding.forked_from_version,
-          status: active && active.status,
-          own?: MapSet.member?(own_keys, key)
+          version: runs && runs.version,
+          source: source(runs, tenant),
+          status: runs && runs.status,
+          newer: newer(definitions, runs),
+          own?: MapSet.member?(own_keys, key),
+          published?: Enum.any?(definitions, &(&1.status == :published))
         }
       end)
       |> Enum.sort_by(& &1.key)
@@ -210,14 +211,29 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
     end)
   end
 
-  defp active_definition(definitions, %{source: :tenant, target_id: id}, _own),
-    do: Enum.find(definitions, &(&1.id == id))
-
-  defp active_definition(definitions, _binding, _own) do
+  # Publishing does not switch, so the row says when something newer waits to be chosen.
+  defp newer(definitions, runs) do
     definitions
-    |> Enum.filter(&(&1.status == :published))
-    |> Enum.max_by(& &1.version, fn -> List.first(definitions) end)
+    |> Enum.filter(&Resolver.newer?(&1, runs))
+    |> Enum.max_by(& &1.updated_at, DateTime, fn -> nil end)
   end
+
+  # The two owners count apart, so "v1" alone beside "v2" in use would read as an older one.
+  defp newer_label(%{organization_id: tenant, version: version}, tenant),
+    do:
+      dgettext("default", "your v%{version} was published since and is not in use",
+        version: version
+      )
+
+  defp newer_label(%{version: version}, _tenant),
+    do:
+      dgettext("default", "the platform's v%{version} was published since and is not in use",
+        version: version
+      )
+
+  # A key with nothing running is the tenant's own: a baseline without a Binding runs.
+  defp source(%{organization_id: owner}, tenant) when owner != tenant, do: :platform
+  defp source(_own_or_nothing, _tenant), do: :tenant
 
   defp read(resource, socket) do
     resource
@@ -351,8 +367,15 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                 <tr :for={row <- @rows} id={"catalog-#{row.key}"}>
                   <td class="font-mono text-xs">{row.key}</td>
                   <td>
-                    v{row.version}
-                    <span class="text-foreground/70 text-xs">{status_label(row.status)}</span>
+                    <span :if={row.version}>v{row.version}</span>
+                    <span class="text-foreground/70 text-xs">
+                      {if row.version,
+                        do: status_label(row.status),
+                        else: dgettext("default", "nothing in use")}
+                    </span>
+                    <.badge :if={row.newer} tone="yellow" id={"newer-#{row.key}"}>
+                      {newer_label(row.newer, @current_tenant)}
+                    </.badge>
                   </td>
                   <td>
                     <.badge tone={if(row.source == :tenant, do: "yellow")}>
@@ -431,6 +454,15 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
                     >
                       {dgettext("default", "Open editor")}
                     </.button>
+                    <.button
+                      :if={row.published?}
+                      navigate={Helpers.versions_path(@kind, row.key)}
+                      variant="ghost"
+                      size="xs"
+                      id={"versions-#{row.key}"}
+                    >
+                      {dgettext("default", "Versions")}
+                    </.button>
                     <%!-- A baseline is readable but not editable from here: publishing into the
                         platform organization is `mix ash_enterprise.bpmn.publish` and nothing
                         else. See ADR 0029. --%>
@@ -461,8 +493,8 @@ defmodule AshEnterpriseWeb.Bpmn.CatalogLive do
           <div :if={@kind == :process} class="space-y-2">
             <h2 class="text-lg font-heading">Running now</h2>
             <p class="max-w-3xl text-sm text-foreground/70">
-              Each one is pinned to the definition version it started on and keeps running it,
-              so rebinding a key never migrates work that is already in flight.
+              Each one is pinned to the definition version it started on and keeps running it, so
+              using another version of a process never migrates work that is already in flight.
             </p>
 
             <p :if={@instances == []} class="text-sm text-foreground/70" id="no-instances">

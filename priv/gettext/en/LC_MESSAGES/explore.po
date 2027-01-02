@@ -1056,11 +1056,6 @@ msgstr ""
 msgid "Decided at"
 msgstr ""
 
-#: AshEnterprise.Process.Binding
-msgctxt "one_of:kind"
-msgid "Decision"
-msgstr ""
-
 #: AshEnterprise.Bpmn.Subscription
 msgctxt "one_of:route_kind"
 msgid "Decision"
@@ -3040,11 +3035,6 @@ msgstr ""
 msgid "Planning"
 msgstr ""
 
-#: AshEnterprise.Process.Binding
-msgctxt "one_of:source"
-msgid "Platform"
-msgstr ""
-
 #: AshEnterprise.Compliance.Policy
 msgid "Policy"
 msgstr ""
@@ -3097,11 +3087,6 @@ msgstr ""
 #: AshEnterprise.Security.Role
 #, fuzzy
 msgid "Privileges"
-msgstr ""
-
-#: AshEnterprise.Process.Binding
-msgctxt "one_of:kind"
-msgid "Process"
 msgstr ""
 
 #: AshEnterprise.Execution.Run

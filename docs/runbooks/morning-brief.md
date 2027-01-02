@@ -63,8 +63,9 @@ in amber.
 `morning.brief` runs if the tenant has one. Otherwise the platform baseline
 runs, and that baseline is published by `mix ash_enterprise.bpmn.publish`. A
 tenant needs nothing set up to run the baseline. The brief is started directly
-from the action, not through an event subscription, so the subscription lane's
-in-tenant-only lookup does not apply (see `AshEnterprise.Process`).
+from the action, not through an event subscription. An event's start asks the
+same resolver, so which process runs does not depend on that (see
+`AshEnterprise.Process`).
 
 If compose fails with `no published definition found for process: morning.brief`, run
 `mix ash_enterprise.bpmn.publish`.

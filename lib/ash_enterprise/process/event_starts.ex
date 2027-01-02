@@ -3,8 +3,10 @@ defmodule AshEnterprise.Process.EventStarts do
   Holds every tenant at the process versions its events start, before the engine begins to ask
   `AshEnterprise.Process.DefinitionLoader` which version that is.
 
-  Today an event starts the latest version the tenant itself published, and nothing else is
-  asked. An engine that asks the loader gets the tenant's `Process.Binding`, or without one the
+  Written against `ash_bpmn` before `b674aff`, where an event started the latest version the
+  tenant itself published and nothing else was asked. Run it before deploying a build that pins
+  that commit or a later one: "now" and "today" below mean the engine before it. An engine that
+  asks the loader gets the tenant's `Process.Binding`, or without one the
   platform's baseline. A tenant that published its own copy and has no Binding would change
   process at that upgrade, with nobody having chosen it. This is the one-time step before it:
 
@@ -205,6 +207,23 @@ defmodule AshEnterprise.Process.EventStarts do
   @doc "The differences nobody is known to have chosen: what the check fails on."
   @spec unexplained([row()]) :: [row()]
   def unexplained(rows), do: Enum.reject(rows, &(&1.class == :chosen))
+
+  @doc """
+  The rows where the organization published the process itself, has no Binding, and its events
+  would start another definition: once the engine asks the loader, the platform's. What
+  `AshEnterprise.Process.EventStartCheck` logs at every boot after the upgrade.
+  """
+  @spec replaced([row()]) :: [row()]
+  def replaced(rows),
+    do: Enum.filter(rows, &(&1.class in [:bind, :platform_differs] and differs?(&1)))
+
+  @doc """
+  The rows where a Binding names another definition than the organization's newest, and neither
+  a person nor an active release is known to have chosen it. The same check logs them, apart.
+  """
+  @spec held_by_nobody([row()]) :: [row()]
+  def held_by_nobody(rows),
+    do: Enum.filter(rows, &(&1.class == :binding_differs and differs?(&1)))
 
   defp differs?(row), do: row.class == :undetermined or id(row.runs) != id(row.would_run)
 
@@ -624,7 +643,14 @@ defmodule AshEnterprise.Process.EventStarts do
   @doc "How `apply/1` ended, as lines. What it wrote is `written_lines/1`."
   @spec apply_lines(tuple()) :: [String.t()]
   def apply_lines({:ok, []}), do: ["Nothing to write."]
-  def apply_lines({:ok, written}), do: ["#{length(written)} written."]
+
+  def apply_lines({:ok, written}) do
+    [
+      "#{length(written)} written. From here on these keep the version written: one published " <>
+        "later starts nothing until a person puts it in use on /app/versions."
+    ]
+  end
+
   def apply_lines({:refused, rows}), do: ["Refused. Nothing was written." | lines(rows)]
 
   def apply_lines({:stopped, written, tenant, reason}) do

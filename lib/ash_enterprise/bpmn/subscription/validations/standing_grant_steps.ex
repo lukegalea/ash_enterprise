@@ -13,12 +13,12 @@ defmodule AshEnterprise.Bpmn.Subscription.Validations.StandingGrantSteps do
 
   ## What the publisher saw
 
-  Reads the compiled graph of the latest published version of `process_key` in the tenant,
-  the one the sweep would start, as the platform's process actor, the way the sweep does,
-  and of every call activity's child, the version it names or the latest published one.
+  Reads the compiled graph of the version of `process_key` an event would start now
+  (`AshEnterprise.Process.Resolver.runs/3`), as the platform's process actor, the way the
+  sweep does, and of every call activity's child, the version it names or the one that runs.
   Those are the diagrams the publisher reviewed, and `definitions/2` is what
   `publish_granted` stamps as the version's `granted_definition_ids`. A step of any other
-  definition (a later version under the key, a child published later) runs nothing
+  definition (another version put in use under the key, a child's included) runs nothing
   (`AshEnterprise.Process.RecipeAuthority`, `:definition_not_granted`) until a person
   publishes the recipe again.
 
@@ -31,7 +31,7 @@ defmodule AshEnterprise.Bpmn.Subscription.Validations.StandingGrantSteps do
 
   alias AshEnterprise.Bpmn.Definition
   alias AshEnterprise.Platform.SystemActor
-  alias AshEnterprise.Process.ActionInvoker
+  alias AshEnterprise.Process.{ActionInvoker, Resolver}
 
   # Call activities nest; a deeper tree is refused at the step anyway.
   @max_depth 32
@@ -65,19 +65,33 @@ defmodule AshEnterprise.Bpmn.Subscription.Validations.StandingGrantSteps do
   end
 
   @doc """
-  The published definitions a standing grant on `process_key` covers in `tenant`: the latest
-  published version of the key and, through every call activity, the child it would start
+  The published definitions a standing grant on `process_key` covers in `tenant`: the version
+  of the key an event would start and, through every call activity, the child it would start
   now. Each appears once, root first.
+
+  `chosen` is a definition to take as the one its key runs, to ask what would be covered if
+  the tenant switched to it.
   """
-  @spec definitions(String.t() | nil, Ash.UUID.t() | nil) :: [struct()]
-  def definitions(key, tenant) when is_binary(key) do
-    case latest(key, tenant) do
+  @spec definitions(String.t() | nil, Ash.UUID.t() | nil, struct() | nil) :: [struct()]
+  def definitions(key, tenant, chosen \\ nil)
+
+  def definitions(key, tenant, chosen) when is_binary(key) do
+    runs = runs(tenant, chosen)
+
+    case runs.(key) do
       nil -> []
-      root -> walk([root], tenant, [], MapSet.new(), 0)
+      root -> walk([root], {tenant, runs}, [], MapSet.new(), 0)
     end
   end
 
-  def definitions(_key, _tenant), do: []
+  def definitions(_key, _tenant, _chosen), do: []
+
+  defp runs(tenant, chosen) do
+    fn
+      key when is_map(chosen) and key == chosen.key -> chosen
+      key -> Resolver.runs(:process, key, tenant)
+    end
+  end
 
   @doc """
   The steps of a compiled graph that could not run under a standing grant, described for a
@@ -109,18 +123,18 @@ defmodule AshEnterprise.Bpmn.Subscription.Validations.StandingGrantSteps do
     |> Enum.flat_map(&refused(&1.graph))
   end
 
-  defp walk([], _tenant, acc, _seen, _depth), do: Enum.reverse(acc)
-  defp walk(_pending, _tenant, acc, _seen, depth) when depth > @max_depth, do: Enum.reverse(acc)
+  defp walk([], _scope, acc, _seen, _depth), do: Enum.reverse(acc)
+  defp walk(_pending, _scope, acc, _seen, depth) when depth > @max_depth, do: Enum.reverse(acc)
 
-  defp walk([definition | rest], tenant, acc, seen, depth) do
+  defp walk([definition | rest], scope, acc, seen, depth) do
     if MapSet.member?(seen, definition.id) do
-      walk(rest, tenant, acc, seen, depth)
+      walk(rest, scope, acc, seen, depth)
     else
-      children = Enum.flat_map(calls(definition.graph), &child(&1, tenant))
+      children = Enum.flat_map(calls(definition.graph), &child(&1, scope))
 
       walk(
         rest ++ children,
-        tenant,
+        scope,
         [definition | acc],
         MapSet.put(seen, definition.id),
         depth + 1
@@ -136,19 +150,12 @@ defmodule AshEnterprise.Bpmn.Subscription.Validations.StandingGrantSteps do
 
   defp calls(_graph), do: []
 
-  defp child({key, nil}, tenant), do: List.wrap(latest(key, tenant))
+  defp child({key, nil}, {_tenant, runs}), do: List.wrap(runs.(key))
 
-  defp child({key, version}, tenant) do
+  defp child({key, version}, {tenant, _runs}) do
     case Definition.by_key_version(key, version, actor: SystemActor.process(), tenant: tenant) do
       {:ok, %Definition{} = definition} -> [definition]
       _missing -> []
-    end
-  end
-
-  defp latest(key, tenant) do
-    case Definition.latest_published(key, actor: SystemActor.process(), tenant: tenant) do
-      {:ok, [definition | _]} -> definition
-      _none -> nil
     end
   end
 end

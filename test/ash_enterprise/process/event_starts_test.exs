@@ -461,6 +461,11 @@ defmodule AshEnterprise.Process.EventStartsTest do
       literal =
         ~s(<literalExpression id="l"><text>{process_key: "route.a"}</text></literalExpression>)
 
+      # Its id sorts after the table's: a reader of the first decision would find the table.
+      second =
+        ~s(<decision id="unread" name="Other"><variable id="var_other" name="Other"/>) <>
+          String.replace(literal, ~s(id="l"), ~s(id="l2")) <> "</decision>"
+
       shapes = [
         nested: one_output("Route", "route", [~s({route: {process_key: "route.a"}})], nil),
         variable: one_output("Route", "route", ["tier"], nil),
@@ -468,7 +473,8 @@ defmodule AshEnterprise.Process.EventStartsTest do
         list: one_output("Route", "route", [~s(["a"])], nil),
         collect: String.replace(table, ~s(hitPolicy="FIRST"), ~s(hitPolicy="COLLECT")),
         no_table: String.replace(table, ~r/<decisionTable.*<\/decisionTable>/s, literal),
-        twice: String.replace(table, ~s(name="why"), ~s(name="process_key"))
+        twice: String.replace(table, ~s(name="why"), ~s(name="process_key")),
+        several: String.replace(table, "</definitions>", second <> "</definitions>")
       ]
 
       for {shape, xml} <- shapes do
@@ -485,6 +491,20 @@ defmodule AshEnterprise.Process.EventStartsTest do
       publish!("route.a", tenant)
       table = routing([~s("route.a")], nil)
       xml = String.replace(table, ~s(name="process_key"), ~s(label="process_key"))
+      key = route!(tenant, [], xml: xml)
+
+      assert {:ok, %{outputs: %{"process_key" => "route.a"}}} =
+               DecisionResolver.decide(key, %{"tier" => "1"}, %{tenant: tenant})
+
+      assert [%{key: "route.a", class: :bind}] = EventStarts.report()
+    end
+
+    test "spaces around an output's name are not part of it, as for the engine", %{
+      tenant: tenant
+    } do
+      publish!("route.a", tenant)
+      table = routing([~s("route.a")], nil)
+      xml = String.replace(table, ~s(name="process_key"), ~s(name=" process_key "))
       key = route!(tenant, [], xml: xml)
 
       assert {:ok, %{outputs: %{"process_key" => "route.a"}}} =
@@ -693,6 +713,33 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert {:ok, []} = EventStarts.apply()
     end
 
+    test "over a row that is there, who, when and the origin are the new choice's", %{
+      platform: platform,
+      tenant: tenant,
+      person: person
+    } do
+      theirs = publish!("again", platform, "Theirs")
+      ours = publish!("again", tenant, "Ours")
+
+      fork = %{kind: :process, key: "again", source: :tenant, forked_from_version: 7}
+      fork = Map.merge(fork, %{target_id: ours.id, bound_version: 1, bound_by_id: person})
+      first = Binding.bind!(fork, opts(tenant))
+
+      assert {:ok, same_copy} = EventStarts.choose(tenant, ours.id, person)
+      assert same_copy.id == first.id
+      assert DateTime.after?(same_copy.bound_at, first.bound_at)
+      assert same_copy.forked_from_version == 7
+
+      assert {:ok, platforms} = EventStarts.choose(tenant, theirs.id, person)
+      assert DateTime.after?(platforms.bound_at, same_copy.bound_at)
+      assert platforms.forked_from_version == nil
+
+      # Without the field at all, as a release binds.
+      unnamed = Map.drop(fork, [:bound_by_id, :forked_from_version])
+      nobody = Binding.bind!(unnamed, opts(tenant))
+      assert {nobody.id, nobody.bound_by_id} == {first.id, nil}
+    end
+
     test "refuses what is not the tenant's to choose, and writes nothing", %{
       tenant: tenant,
       person: person
@@ -701,6 +748,14 @@ defmodule AshEnterprise.Process.EventStartsTest do
       draft = Definition.create!(%{key: "d", name: "d", xml: xml("D")}, opts(tenant))
       elsewhere = publish!("open", organization!())
       stranger = people!().user
+      left = DailyFixtures.member!(DailyFixtures.tenant!(), "Left", [])
+      left_opts = [actor: SystemActor.seed(), tenant: left.tenant]
+      theirs = publish!("open", left.tenant)
+      assert {:ok, _while_active} = EventStarts.choose(left.tenant, theirs.id, left.user.id)
+      left.user |> Ash.Changeset.for_update(:deactivate, %{}, left_opts) |> Ash.update!()
+
+      assert {:error, said} = EventStarts.choose(left.tenant, theirs.id, left.user.id)
+      assert said =~ "no active person of the tenant"
 
       for {version, who, reason} <- [
             {draft.id, person, "no published process version"},

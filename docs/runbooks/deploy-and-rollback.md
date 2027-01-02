@@ -3,6 +3,21 @@
 What a deploy does to the schema, how a migration is reversed, what is checked before a migration ships, and what none
 of it proves. Companion to `backup-and-restore.md`: a rollback undoes a schema change; a restore brings back data.
 
+## Before the first deploy with `ash_bpmn` `b674aff` or later
+
+That build changes which process an event starts, so this deploy has a step before the three below. With the old
+build stopped, and from the new build, which need not be started for it:
+
+```bash
+bin/ash_enterprise eval "AshEnterprise.Release.bind_event_starts()"              # report; settle what it asks
+bin/ash_enterprise eval "AshEnterprise.Release.bind_event_starts(apply: true)"   # write
+bin/ash_enterprise eval "AshEnterprise.Release.check_event_starts()"             # must end with status 0
+```
+
+Skip it and an organization's own process can be replaced by the platform's for its events. Nothing fails: the new
+build logs an error at its start, and the cases started until then stay on the platform's process. The whole step, and
+what is left to repair when it was late, is in [event-start-versions.md](event-start-versions.md).
+
 ## A deploy is three separate steps
 
 1. **Build** the release (or, for a source deployment, update and compile the checkout).
@@ -12,9 +27,6 @@ of it proves. Companion to `backup-and-restore.md`: a rollback undoes a schema c
 3. **Start** the new code.
 
 Migrate and start are separate so a failed migration stops the deploy before anything new is serving.
-
-One upgrade needs a step of its own while the application is stopped: see
-[event-start-versions.md](event-start-versions.md) before the first deploy with `ash_bpmn` `b674aff` or later.
 
 ## What the planning solver needs
 

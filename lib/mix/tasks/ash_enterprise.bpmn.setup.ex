@@ -13,11 +13,10 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Setup do
     3. `high`, from a privileged request — the same branch by a different rule
     4. `medium` — a manager approval, so the task list has a row and `ManagerApproval` runs
 
-  It also gives every seeded tenant its own published copy of the access-request process,
-  because the engine's trigger lane resolves a subscription's process in the tenant alone —
-  the documented Phase-2 gap (see `AshEnterprise.Process`'s moduledoc). A tenant running only
-  the platform baseline would record `:no_definition` for every dispatch and the demo would
-  show a system that has done nothing.
+  A seeded tenant follows the platform's baseline of the access-request process: an event
+  starts what `AshEnterprise.Process.Resolver` answers, so the tenant needs no copy of its own
+  and no `Binding`. One that an earlier run of this task gave a copy keeps it if it is bound to
+  it, and follows the baseline if it is not.
 
   The fourth request is the one to be careful with when editing: the subscription's guard is
   `string length(data.justification) > 30` and the risk table's boundary is `< 40`, so only a
@@ -72,7 +71,6 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Setup do
       n -> Mix.shell().info("  granted #{n} new privilege(s) to Administrator")
     end
 
-    ensure_local_process(organization.id)
     ensure_subscription(organization.id)
     role = ensure_role(organization.id)
 
@@ -202,39 +200,6 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Setup do
 
       drain(tenant)
       Mix.shell().info("  four requests submitted and dispatched")
-    end
-  end
-
-  # Each tenant gets its own published copy of the process. The engine's correlator resolves
-  # a subscription's `process_key` with `latest_published` **in the event's tenant** and, as
-  # built, offers no loader seam at start time -- the documented Phase-2 gap (see
-  # `AshEnterprise.Process`'s moduledoc). A tenant running only the platform baseline would
-  # therefore record `:no_definition` for every dispatch and start nothing, which is a demo of
-  # a system that has done nothing.
-  #
-  # Fork is idempotent (an existing draft is returned), and publishing is skipped when this
-  # tenant already runs a published copy, so re-running the task changes nothing.
-  defp ensure_local_process(tenant) do
-    opts = [actor: SystemActor.process(), tenant: tenant]
-
-    already_published? =
-      AshEnterprise.Bpmn.Definition
-      |> Ash.Query.for_read(:read)
-      |> Ash.Query.filter(key == "access_request.grant" and status == :published)
-      |> Ash.read!(opts)
-      |> Enum.any?()
-
-    if already_published? do
-      Mix.shell().info("  local access_request.grant already published")
-    else
-      case Resolver.fork(:process, "access_request.grant", tenant) do
-        {:ok, draft} ->
-          AshEnterprise.Bpmn.Definition.publish!(draft, opts)
-          Mix.shell().info("  forked and published access_request.grant v#{draft.version}")
-
-        {:error, reason} ->
-          raise "could not fork access_request.grant for tenant #{tenant}: #{inspect(reason)}"
-      end
     end
   end
 

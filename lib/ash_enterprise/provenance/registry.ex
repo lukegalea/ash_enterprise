@@ -314,6 +314,7 @@ defmodule AshEnterprise.Provenance.Registry do
        AshEnterprise.Lineage.Focus,
        AshEnterprise.Lineage.Window,
        AshEnterprise.Mdm.Egress,
+       AshEnterprise.Process.Version,
        AshEnterprise.Provenance.Explanation,
        AshEnterprise.Quality.AgentReply,
        AshEnterprise.Quality.ToolCall,
