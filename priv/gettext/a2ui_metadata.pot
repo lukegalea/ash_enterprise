@@ -2208,6 +2208,10 @@ msgstr ""
 msgid "In flight"
 msgstr ""
 
+#: lib/ash_enterprise/canvas/registry.ex:2
+msgid "In force"
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "In their words"
 msgstr ""

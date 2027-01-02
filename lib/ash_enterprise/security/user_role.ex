@@ -145,6 +145,15 @@ defmodule AshEnterprise.Security.UserRole do
       description "Every assignment, in force or revoked (archived): who has ever held a role."
     end
 
+    read :in_force do
+      description "Assignments in force now: not revoked, not ended, of a role that exists."
+
+      filter expr(
+               (is_nil(valid_until) or valid_until > now()) and
+                 exists(role, is_nil(archived_at))
+             )
+    end
+
     create :assign do
       primary? true
       upsert? true

@@ -26,6 +26,15 @@ defmodule AshEnterprise.Process.AssignmentResolver do
       claiming a task stays a pure union of grants and the additive model survives intact.
     * Delegation is a row, not a rule change.
 
+  ## Who a clause names
+
+  | Clause | Names |
+  |---|---|
+  | `role` | the active people of the organization whose own assignment of the role is in force (`AshEnterprise.Security.UserRole.in_force`); a role held through a team names nobody |
+  | `manager_of` | that person's manager, when an active person of the organization |
+  | `user` | the person the record names, as it names them |
+  | `team` | the team; who acts for it is asked when somebody acts (`team_ids/2`) |
+
   ## Honest limits
 
   **Staleness.** A candidate set resolved on Monday does not know about Tuesday's
@@ -53,6 +62,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   require Logger
 
   alias AshEnterprise.Accounts.User
+  alias AshEnterprise.Process.{EngineContext, TenantPeople}
   alias AshEnterprise.Security.UserRole
 
   # Above this, materialising is the wrong strategy and pretending otherwise makes a table
@@ -148,7 +158,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   """
   @impl true
   def escalate(task, ctx) do
-    case AshEnterprise.Process.EngineContext.tenant(ctx) do
+    case EngineContext.tenant(ctx) do
       nil ->
         {:error, :no_tenant}
 
@@ -157,7 +167,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
 
         task
         |> escalation_from(ctx)
-        |> AshEnterprise.Process.TenantPeople.managers(tenant)
+        |> TenantPeople.managers(tenant)
         |> Enum.map(&%{type: :user, id: &1.id})
         |> Enum.reject(&MapSet.member?(excluded, &1.id))
         |> case do
@@ -231,7 +241,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   defp resolve_clause(%{"kind" => "manager_of", "of" => path}, ctx) do
     with id when not is_nil(id) <- principal_from_path(path, ctx),
          %User{manager_id: manager_id} when not is_nil(manager_id) <- load_user(id, ctx) do
-      [%{type: :user, id: manager_id}]
+      people([manager_id], ctx)
     else
       _ -> []
     end
@@ -241,10 +251,12 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     role_name = spec["of"] || spec["role"]
 
     UserRole
-    |> Ash.Query.for_read(:read)
+    |> Ash.Query.for_read(:in_force)
     |> Ash.Query.filter(role.name == ^role_name)
+    |> Ash.Query.select([:user_id])
     |> Ash.read!(read_opts(ctx))
-    |> Enum.map(&%{type: :user, id: &1.user_id})
+    |> Enum.map(& &1.user_id)
+    |> people(ctx)
   rescue
     e ->
       Logger.warning("assignment resolver: role clause failed: #{Exception.message(e)}")
@@ -258,6 +270,12 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   defp resolve_clause(spec, _ctx) do
     Logger.warning("assignment resolver: unknown candidate clause #{inspect(spec)}; ignoring")
     []
+  end
+
+  # The active people of the task's organization among `ids`, as an escalation answers them.
+  defp people(ids, ctx) do
+    for user <- TenantPeople.active_users(ids, EngineContext.tenant(ctx)),
+        do: %{type: :user, id: user.id}
   end
 
   # ── exclusions ───────────────────────────────────────────────────────────
@@ -432,5 +450,5 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   # Via `EngineContext` rather than `ctx[:tenant]`: the engine does not reliably supply it, and
   # a candidate query with no tenant returns nobody -- which presents as a task nobody can
   # claim rather than as a missing tenant.
-  defp read_opts(ctx), do: AshEnterprise.Process.EngineContext.engine_opts(ctx)
+  defp read_opts(ctx), do: EngineContext.engine_opts(ctx)
 end
