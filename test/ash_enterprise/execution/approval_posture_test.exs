@@ -332,6 +332,35 @@ defmodule AshEnterprise.Execution.ApprovalPostureTest do
       assert {:error, %Ash.Error.Invalid{}} = set_posture(ctx, :small_team, ctx)
     end
 
+    test "an administrator counts after their assignment ended, or their team was deleted",
+         %{ctx: ctx} do
+      ended = colleague!(ctx, admin?: true)
+
+      Security.UserRole
+      |> Ash.Query.filter(user_id == ^ended.user.id)
+      |> Ash.read_one!(opts(ctx))
+      |> Ash.update!(
+        %{valid_until: DateTime.add(DateTime.utc_now(), -1, :day)},
+        [action: :set_valid_until] ++ opts(ctx)
+      )
+
+      member = colleague!(ctx, [])
+      team = admin_team!(ctx)
+
+      Accounts.TeamMembership
+      |> Ash.Changeset.for_create(:create, %{team_id: team.id, user_id: member.user.id},
+        authorize?: false,
+        tenant: ctx.tenant
+      )
+      |> Ash.create!()
+
+      Ash.destroy!(team, opts(ctx))
+
+      holders = Authority.holders(ctx.tenant, :administrator)
+      assert ended.user.id in holders
+      assert member.user.id in holders
+    end
+
     # The rules find the role by its name: renaming the role both hold and creating
     # a new "Administrator" for oneself would set the second aside without revoking
     # anything, so the Administrator role keeps its name.

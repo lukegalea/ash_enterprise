@@ -154,6 +154,12 @@ defmodule AshEnterprise.Security.PrivilegedRolesTest do
     ]
     @listed ["security_alerts.privileged_team_joined", "security_alerts.privileged_team_restored"]
 
+    # Stamped from the first, so there is no name to fall back to.
+    @stamped [
+      "security_alerts.held_role_made_privileged",
+      "security_alerts.privileged_role_restored"
+    ]
+
     test "a stamped event that is not privileged opens nothing, whatever the role's name" do
       for key <- @single do
         refute opens?(key, %{"privileged" => false, "role_name" => "Administrator"}), key
@@ -169,8 +175,10 @@ defmodule AshEnterprise.Security.PrivilegedRolesTest do
                key
       end
 
-      refute opens?("security_alerts.held_role_made_privileged", %{"privileged" => false})
-      refute opens?("security_alerts.held_role_made_privileged", %{})
+      for key <- @stamped do
+        refute opens?(key, %{"privileged" => false, "role_name" => "Administrator"}), key
+        refute opens?(key, %{}), key
+      end
     end
 
     test "an event stamped before there was a stamp opens nothing for another role's name" do
@@ -180,7 +188,7 @@ defmodule AshEnterprise.Security.PrivilegedRolesTest do
     end
 
     test "a privileged stamp opens a review" do
-      for key <- @single ++ @listed ++ ["security_alerts.held_role_made_privileged"],
+      for key <- @single ++ @listed ++ @stamped,
           do:
             assert(opens?(key, %{"privileged" => true, "role_name" => "Directory Steward"}), key)
     end

@@ -328,13 +328,16 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     end
   end
 
-  # `"role_holders"`: the people who hold the role a `RolePrivilege` grants to, directly or
-  # through a team (`AshEnterprise.Security.PrivilegedRoles.holder_ids/2`). A review of a
-  # privilege that made their role privileged is offered to none of them. Any other subject
-  # has none.
+  # `"role_holders"`: the people who hold the role a `RolePrivilege` grants to, or a `Role`
+  # that was restored, directly or through a team
+  # (`AshEnterprise.Security.PrivilegedRoles.holder_ids/2`). A review of what made their role
+  # privileged, or gave it back, is offered to none of them. Any other subject has none.
   defp resolve_exclusion(%{"who" => "role_holders"}, ctx) do
     case Map.get(ctx, :subject) do
       %AshEnterprise.Security.RolePrivilege{role_id: role_id} ->
+        AshEnterprise.Security.PrivilegedRoles.holder_ids(role_id, read_opts(ctx))
+
+      %AshEnterprise.Security.Role{id: role_id} ->
         AshEnterprise.Security.PrivilegedRoles.holder_ids(role_id, read_opts(ctx))
 
       _other ->
