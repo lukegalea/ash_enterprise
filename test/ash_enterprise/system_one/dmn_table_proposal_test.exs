@@ -22,7 +22,6 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
   alias AshDecisions.Induction.Scorer
   alias AshDecisions.Induction.Space
   alias AshEnterprise.Decisions.Definition
-  alias AshEnterprise.Induction.Artifact
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.SystemOne.DmnTableProposal
   alias AshInduction.Search
@@ -120,18 +119,35 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
     {:ok, result, cases}
   end
 
-  defp propose!(tenant, admin, result, cases, extra \\ []) do
-    Artifact.propose_from_search(
-      {:ok, result},
-      [
-        decision_key: "induction_band",
-        name: "Induced band table",
-        tenant: tenant,
-        actor: admin.actor,
-        cases: cases
-      ] ++ extra
+  # Files the search's best candidate with its lineage, as an importer would.
+  defp propose!(tenant, admin, result, cases, extra \\ %{}) do
+    best = hd(result.candidates)
+    {:ok, xml} = Boxic.DMN.encode_xml(best.candidate)
+
+    attrs = %{
+      decision_key: "induction_band",
+      name: "Induced band table",
+      xml: xml,
+      proposer: "AshInduction.Search",
+      search_seed: result.seed,
+      search_stats: %{
+        "evaluations" => result.evaluations,
+        "stop_reason" => to_string(result.stop_reason)
+      },
+      scores: %{"error" => best.error_score, "total" => best.total_score},
+      cases_digest: cases_digest(cases)
+    }
+
+    DmnTableProposal
+    |> Ash.Changeset.for_create(:propose, Map.merge(attrs, extra),
+      tenant: tenant,
+      actor: admin.actor
     )
+    |> Ash.create()
   end
+
+  defp cases_digest(cases),
+    do: "sha256:" <> Base.encode16(:crypto.hash(:sha256, inspect(cases, limit: :infinity)))
 
   defp propose_raw!(tenant, attrs) do
     defaults = %{
@@ -165,7 +181,7 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
     assert proposal.content_hash ==
              Base.encode16(:crypto.hash(:sha256, proposal.xml), case: :lower)
 
-    assert proposal.cases_digest == Artifact.cases_digest(cases)
+    assert proposal.cases_digest == cases_digest(cases)
     assert proposal.content_hash != proposal.cases_digest
 
     assert %{"evaluations" => n, "stop_reason" => reason} = proposal.search_stats
@@ -188,36 +204,6 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
              })
 
     assert changeset.errors != []
-  end
-
-  test "propose refuses a search result with no candidates", %{tenant: tenant} do
-    assert {:error, :no_candidates} =
-             Artifact.propose_from_search({:ok, %{candidates: [], seed: 1}},
-               decision_key: "k",
-               tenant: tenant,
-               cases: [%{}]
-             )
-
-    assert {:error, :anything} =
-             Artifact.propose_from_search({:error, :anything}, decision_key: "k", tenant: tenant)
-  end
-
-  test "propose fills the baseline hash from the key's latest definition", %{
-    tenant: tenant,
-    admin: admin
-  } do
-    {:ok, result, cases} = quick_search_result()
-
-    assert {:ok, fresh} = propose!(tenant, admin, result, cases)
-    assert fresh.baseline_content_hash == nil
-
-    {:ok, _} =
-      fresh
-      |> Ash.Changeset.for_update(:activate, %{}, tenant: tenant, actor: admin.actor)
-      |> Ash.update()
-
-    assert {:ok, second} = propose!(tenant, admin, result, cases)
-    assert second.baseline_content_hash == fresh.content_hash
   end
 
   test "activation is a person's act that saves the draft definition and stamps them", %{
@@ -264,7 +250,7 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
       |> Ash.Changeset.for_update(:activate, %{}, tenant: tenant, actor: admin.actor)
       |> Ash.update()
 
-    {:ok, second} = propose!(tenant, admin, result, cases, name: "Second")
+    {:ok, second} = propose!(tenant, admin, result, cases, %{name: "Second"})
 
     assert {:error, %Ash.Error.Invalid{}} =
              second
@@ -334,14 +320,7 @@ defmodule AshEnterprise.SystemOne.DmnTableProposalTest do
     assert best.error_score == 0.0
 
     assert {:ok, proposal} =
-             Artifact.propose_from_search(
-               {:ok, result},
-               decision_key: "induction_band",
-               tenant: tenant,
-               actor: admin.actor,
-               cases: cases,
-               posterior_unknown_share: 0.25
-             )
+             propose!(tenant, admin, result, cases, %{posterior_unknown_share: 0.25})
 
     assert {:ok, activated} =
              proposal

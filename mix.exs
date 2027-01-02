@@ -636,7 +636,6 @@ defmodule AshEnterprise.MixProject do
       {:tidewave, "~> 0.8", only: [:dev]},
       {:ash_diagram, "~> 0.2"},
       {:clarity, "~> 0.6"},
-      {:cinder, "~> 0.17"},
       {:ash_money, "~> 0.2"},
       {:usage_rules, "~> 1.0", only: [:dev]},
       # ash_ai 0.8 pulled req_llm in as a hard dependency; 1.0 makes it optional.

@@ -5,6 +5,10 @@ Built: the pure `ash_induction` kernel, Gate 0 (the four-way split discipline, i
 extraction row), and Phase 0 (the `ash_rules` separator adapter with planted-rule recovery and exact evaluator
 parity). Planned: Phases 1–4. Deferred: Phase 5.
 
+**2027-01-02:** the host's separator (`RulesSeparator`), mapping-operator search (`MappingOps`, `Mining`),
+`Artifact` and `ResearchWorker` are removed, because nothing called them (ADR 0096, amendment of that date). Where
+this plan calls them built, read it as history.
+
 This document specifies how the repository takes on symbolic induction — bounded search over a closed target IR
 that proposes candidate declarations from recorded evidence — without breaking the doctrine the platform already
 argued: models observe, declarations decide ([thesis 8](../manifesto/08-models-observe-declarations-decide.md)),

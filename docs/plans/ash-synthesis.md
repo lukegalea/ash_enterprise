@@ -2,6 +2,10 @@
 
 **Status: Proposed (2026-12-09) — planning draft; supersedes and subsumes the induction programme's Phases 2+, see [docs/plans/ash-induction.md](ash-induction.md).**
 
+**2027-01-02:** the host's separator (`RulesSeparator`), mapping-operator search (`MappingOps`, `Mining`),
+`Artifact` and `ResearchWorker` are removed, because nothing called them (ADR 0096, amendment of that date). Where
+this plan calls them built, read it as history.
+
 - **Related:** [ADR 0096](../adr/0096-symbolic-induction-produces-proposals.md) (symbolic induction produces
   proposals; the kernel and the red lines), [ADR 0047](../adr/0047-learning-produces-proposals.md) (learning
   produces proposals; the activating human is the author of record),
