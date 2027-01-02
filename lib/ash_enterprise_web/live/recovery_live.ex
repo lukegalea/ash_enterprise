@@ -9,6 +9,11 @@ defmodule AshEnterpriseWeb.RecoveryLive do
       and the acts `AshEnterprise.Execution.Recovery` offers for that status, each
       saying what it does before anyone does it.
 
+  One request that cannot be read (a stored value this build does not know) does not hide
+  the others: a list reads only the columns it shows, and when that still fails it reads
+  row by row, shows the rest and says how many are missing. A list stops at the newest 30,
+  and that reading with it; the reruns of an invocation say so when there are more.
+
   The acts:
 
     * **Settle** an uncertain outcome: it happened; it did not and must not run; or it
@@ -41,6 +46,9 @@ defmodule AshEnterpriseWeb.RecoveryLive do
   @recent 30
   @refresh_ms 3_000
 
+  # What a list shows of a row. Nothing else of it is read.
+  @listed [:id, :target, :status, :mode, :invocation_key, :created_on]
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) and socket.assigns.live_action == :index,
@@ -50,10 +58,10 @@ defmodule AshEnterpriseWeb.RecoveryLive do
      assign(socket,
        page_title: dgettext("recovery", "Recovery"),
        invocation: nil,
-       uncertain: [],
-       recent: [],
+       uncertain: {[], 0, false},
+       recent: {[], 0, false},
        interventions: [],
-       reruns: [],
+       reruns: {[], 0, false},
        people: %{},
        preview: nil,
        subscribed: nil
@@ -153,18 +161,47 @@ defmodule AshEnterpriseWeb.RecoveryLive do
 
     assign(socket,
       uncertain:
-        Execution.list_invocations!(
-          Keyword.put(opts, :query,
-            filter: [status: :outcome_unknown],
-            sort: [created_on: :desc],
-            limit: @recent
-          )
+        listed(opts,
+          filter: [status: :outcome_unknown],
+          sort: [created_on: :desc]
         ),
-      recent:
-        Execution.list_invocations!(
-          Keyword.put(opts, :query, sort: [created_on: :desc], limit: @recent)
-        )
+      recent: listed(opts, sort: [created_on: :desc])
     )
+  end
+
+  # `{rows, unread, more?}`: the first `@recent` invocations `query` finds, how many of them
+  # could not be read, and whether it finds more.
+  defp listed(opts, query) do
+    query = [limit: @recent + 1] ++ query
+    read = Keyword.put(opts, :query, [select: @listed] ++ query)
+
+    case Execution.list_invocations(read) do
+      {:ok, found} ->
+        {rows, beyond} = Enum.split(found, @recent)
+        {rows, 0, beyond != []}
+
+      {:error, _error} ->
+        one_by_one(opts, query)
+    end
+  end
+
+  # One row that cannot be loaded fails the read of all of them, so they are read apart.
+  # Finding them still has to work: an error here is not one row's.
+  defp one_by_one(opts, query) do
+    {found, beyond} =
+      opts
+      |> Keyword.put(:query, [select: [:id]] ++ query)
+      |> Execution.list_invocations!()
+      |> Enum.split(@recent)
+
+    rows =
+      for %{id: id} <- found,
+          {:ok, row} <- [
+            Execution.get_invocation(id, Keyword.put(opts, :query, select: @listed))
+          ],
+          do: row
+
+    {rows, length(found) - length(rows), beyond != []}
   end
 
   defp reload(%{assigns: %{invocation: %{id: id}}} = socket), do: load_one(socket, id)
@@ -183,13 +220,7 @@ defmodule AshEnterpriseWeb.RecoveryLive do
             )
           )
 
-        reruns =
-          Execution.list_invocations!(
-            Keyword.put(opts, :query,
-              filter: [rerun_of_id: invocation.id],
-              sort: [created_on: :asc]
-            )
-          )
+        reruns = listed(opts, filter: [rerun_of_id: invocation.id], sort: [created_on: :desc])
 
         assign(socket,
           invocation: invocation,
@@ -199,12 +230,19 @@ defmodule AshEnterpriseWeb.RecoveryLive do
           page_title: dgettext("recovery", "Recovery")
         )
 
-      {:error, _not_readable} ->
+      {:error, error} ->
         socket
-        |> assign(invocation: nil, interventions: [], reruns: [])
-        |> put_flash(:error, dgettext("recovery", "No invocation you can read has this id."))
+        |> assign(invocation: nil, interventions: [], reruns: {[], 0, false})
+        |> put_flash(:error, unreadable(error))
     end
   end
+
+  # Not there, or not the person's to read, is one answer. Any other error is about a row
+  # they may read, and saying it is not there would be wrong.
+  defp unreadable(%{class: class}) when class in [:invalid, :forbidden],
+    do: dgettext("recovery", "No invocation you can read has this id.")
+
+  defp unreadable(_error), do: dgettext("recovery", "This invocation could not be read.")
 
   # The person who did each act, by email where the viewer may read them.
   defp people(interventions, socket) do
@@ -294,8 +332,8 @@ defmodule AshEnterpriseWeb.RecoveryLive do
     """
   end
 
-  attr :uncertain, :list, required: true
-  attr :recent, :list, required: true
+  attr :uncertain, :any, required: true, doc: "`{rows, unread, more?}`"
+  attr :recent, :any, required: true, doc: "`{rows, unread, more?}`"
 
   defp index(assigns) do
     ~H"""
@@ -307,21 +345,23 @@ defmodule AshEnterpriseWeb.RecoveryLive do
           "Each may have taken effect outside the application. Nothing runs again by itself: settle what happened first."
         )}
       </p>
-      <.rows id="uncertain-rows" rows={@uncertain} />
+      <.rows id="uncertain-rows" rows={elem(@uncertain, 0)} unread={elem(@uncertain, 1)} />
     </section>
     <section id="recent" class="mt-6 space-y-3">
       <h2 class="font-heading text-lg">{dgettext("recovery", "Recent invocations")}</h2>
-      <.rows id="recent-rows" rows={@recent} />
+      <.rows id="recent-rows" rows={elem(@recent, 0)} unread={elem(@recent, 1)} />
     </section>
     """
   end
 
   attr :id, :string, required: true
   attr :rows, :list, required: true
+  attr :unread, :integer, required: true
 
   defp rows(assigns) do
     ~H"""
-    <p :if={@rows == []} id={"#{@id}-none"} class="text-sm text-foreground/60">
+    <.unread id={"#{@id}-unread"} count={@unread} />
+    <p :if={@rows == [] and @unread == 0} id={"#{@id}-none"} class="text-sm text-foreground/60">
       {dgettext("recovery", "None.")}
     </p>
     <table :if={@rows != []} id={@id} class="w-full text-left text-sm">
@@ -352,6 +392,22 @@ defmodule AshEnterpriseWeb.RecoveryLive do
     """
   end
 
+  attr :id, :string, required: true
+  attr :count, :integer, required: true
+
+  defp unread(assigns) do
+    ~H"""
+    <p :if={@count > 0} id={@id} class="text-sm">
+      {dngettext(
+        "recovery",
+        "One invocation could not be read and is not shown.",
+        "%{count} invocations could not be read and are not shown.",
+        @count
+      )}
+    </p>
+    """
+  end
+
   attr :invocation, :map, required: true
 
   defp status(assigns) do
@@ -366,7 +422,7 @@ defmodule AshEnterpriseWeb.RecoveryLive do
 
   attr :invocation, :map, required: true
   attr :interventions, :list, required: true
-  attr :reruns, :list, required: true
+  attr :reruns, :any, required: true, doc: "`{rows, unread, more?}`"
   attr :people, :map, required: true
   attr :preview, :map, default: nil
 
@@ -416,16 +472,22 @@ defmodule AshEnterpriseWeb.RecoveryLive do
 
       <.cancel :if={Recovery.cancel(@invocation) == :ok} invocation={@invocation} />
 
-      <section :if={@reruns != []} id="reruns" class="space-y-2">
+      <section :if={@reruns != {[], 0, false}} id="reruns" class="space-y-2">
         <h3 class="font-heading">{dgettext("recovery", "Rerun as")}</h3>
+        <.unread id="reruns-unread" count={elem(@reruns, 1)} />
         <ul class="text-sm">
-          <li :for={rerun <- @reruns} id={"rerun-#{rerun.id}"}>
+          <li :for={rerun <- elem(@reruns, 0)} id={"rerun-#{rerun.id}"}>
             <.link navigate={~p"/app/recovery/#{rerun.id}"} class="underline font-mono text-xs">
               {rerun.invocation_key}
             </.link>
             <.status invocation={rerun} />
           </li>
         </ul>
+        <p :if={elem(@reruns, 2)} id="reruns-more" class="text-sm">
+          {dgettext("recovery", "There are more: only the newest %{count} are listed.",
+            count: recent()
+          )}
+        </p>
       </section>
 
       <section id="interventions" class="space-y-2">
@@ -705,6 +767,8 @@ defmodule AshEnterpriseWeb.RecoveryLive do
   defp arguments_text(messages) when is_list(messages), do: Enum.join(messages, "; ")
   defp arguments_text(:erased), do: dgettext("recovery", "they were erased")
   defp arguments_text(_other), do: dgettext("recovery", "they cannot be read")
+
+  defp recent, do: @recent
 
   defp short_target(target) when is_binary(target),
     do: target |> String.split(".") |> Enum.take(-2) |> Enum.join(".")

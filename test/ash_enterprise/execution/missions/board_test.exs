@@ -10,6 +10,8 @@ defmodule AshEnterprise.Execution.Missions.BoardTest do
 
   import AshEnterprise.Test.Execution.Missions
   import AshEnterprise.Test.Execution.Runs, except: [journal: 1]
+  import Ecto.Query, only: [from: 2]
+  import ExUnit.CaptureLog
 
   require Ash.Query
 
@@ -165,6 +167,23 @@ defmodule AshEnterprise.Execution.Missions.BoardTest do
       assert %{standing: :accepted} = accepted = board(mission, admin)
       assert why(accepted) == [{:unknown, :not_settled}]
     end
+  end
+
+  test "a run that cannot be read is said to be, and the log names the error's type", ctx do
+    mission = mission!(ctx.admin, ctx.version, [criterion("a")])
+    run = start!(ctx.admin, mission)
+
+    {1, _} =
+      AshEnterprise.Repo.update_all(
+        from(r in "exec_agent_runs", where: r.id == type(^run.id, Ecto.UUID)),
+        set: [blocked_on: "SYNTHETIC-CONTENT"]
+      )
+
+    log = capture_log(fn -> assert board(mission, ctx.admin).seen == :unread end)
+
+    assert log =~ "the runs of the missions could not be read: board: "
+    assert log =~ "(ArgumentError) on blocked_on"
+    refute log =~ "SYNTHETIC-CONTENT"
   end
 
   describe "the newest run" do

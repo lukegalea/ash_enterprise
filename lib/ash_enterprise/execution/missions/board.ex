@@ -59,6 +59,7 @@ defmodule AshEnterprise.Execution.Missions.Board do
     Step
   }
 
+  alias AshEnterprise.Execution.AgentDriftCheck.Failure
   alias AshEnterprise.Execution.Missions.Reading
 
   @bound 100
@@ -300,7 +301,11 @@ defmodule AshEnterprise.Execution.Missions.Board do
   defp owner(%{id: id}) when is_binary(id), do: id
   defp owner(_machinery), do: nil
 
-  # What failed is for the operator's log: the reader is told only that it did.
-  defp failed(what, error),
-    do: Logger.error("Missions: #{what} could not be read: #{Exception.message(error)}")
+  # What failed is for the operator's log, by the type of the error: the reader is told only
+  # that it did.
+  defp failed(what, error) do
+    Logger.error(
+      "Missions: #{what} could not be read: " <> Failure.describe(Failure.new(:board, error))
+    )
+  end
 end

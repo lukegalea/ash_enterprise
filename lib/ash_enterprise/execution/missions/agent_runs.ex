@@ -31,6 +31,9 @@ defmodule AshEnterprise.Execution.Missions.AgentRuns do
   Every read is the job runner's (`SystemActor.oban/0`), in the run's tenant: a source
   reads, it never writes, and never runs a check (`AshAcceptance.AgentRun.Source`).
 
+  Each read takes only the columns it uses, so a stored value this build does not know in
+  any other column does not take the evidence with it.
+
   `evidence/2` takes a run already read. With `output:` it reads the run as the
   done-condition sees its final answer: completed, with that answer
   (`AshAgent.Mission.DoneCondition`).
@@ -45,9 +48,37 @@ defmodule AshEnterprise.Execution.Missions.AgentRuns do
   alias AshEnterprise.Execution
   alias AshEnterprise.Platform.SystemActor
 
+  # What is read of each row, and nothing else of it. `args` and `output` are sealed, and
+  # loaded beside these.
+  @of_run [
+    :id,
+    :organization_id,
+    :agent_key,
+    :agent_version_id,
+    :status,
+    :step_count,
+    :error_code,
+    :blocked_on,
+    :correlation_id
+  ]
+  @of_child [:id, :step_count, :delegated_by_id, :parent_run_id]
+  @of_step [:id, :run_id, :seq, :tool_calls]
+  @of_invocation [
+    :id,
+    :run_id,
+    :tool_call_id,
+    :step_seq,
+    :target,
+    :approval_mode,
+    :status,
+    :correlation_id
+  ]
+
   @impl true
   def fetch(run_id, opts) do
-    case Execution.get_agent_run(run_id, load: [:output], tenant: opts[:tenant], actor: oban()) do
+    read = [query: [select: @of_run], load: [:output], tenant: opts[:tenant], actor: oban()]
+
+    case Execution.get_agent_run(run_id, read) do
       {:ok, run} -> evidence(run, opts)
       {:error, error} -> {:error, error}
     end
@@ -69,13 +100,15 @@ defmodule AshEnterprise.Execution.Missions.AgentRuns do
 
     # Run by run, the run's own first: what it asked for comes before what that led to.
     steps =
-      [query: [filter: [run_id: [in: ids]], sort: [seq: :asc]]]
+      [query: [select: @of_step, filter: [run_id: [in: ids]], sort: [seq: :asc]]]
       |> Keyword.merge(read)
       |> Execution.list_agent_steps!()
       |> Enum.sort_by(fn step -> Enum.find_index(ids, &(&1 == step.run_id)) end)
 
     invocations =
-      Execution.list_invocations!([query: [filter: [run_id: [in: ids]]], load: [:args]] ++ read)
+      Execution.list_invocations!(
+        [query: [select: @of_invocation, filter: [run_id: [in: ids]]], load: [:args]] ++ read
+      )
 
     at = places(run, below, invocations)
 
@@ -113,7 +146,13 @@ defmodule AshEnterprise.Execution.Missions.AgentRuns do
   # The runs under `run`, oldest first.
   defp below(run, read) do
     Execution.list_agent_runs!(
-      [query: [filter: [root_run_id: run.id], sort: [created_on: :asc, id: :asc]]] ++ read
+      [
+        query: [
+          select: @of_child,
+          filter: [root_run_id: run.id],
+          sort: [created_on: :asc, id: :asc]
+        ]
+      ] ++ read
     )
     |> Enum.reject(&(&1.id == run.id))
   end
@@ -181,6 +220,7 @@ defmodule AshEnterprise.Execution.Missions.AgentRuns do
       EventLog
       |> Ash.Query.filter(correlation_id in ^correlations)
       |> Ash.Query.filter(action_type in [:create, :update, :destroy])
+      |> Ash.Query.select([:resource, :record_id, :action])
       |> Ash.Query.sort(sequence: :asc)
       |> Ash.read!(tenant: tenant, actor: oban())
       |> Enum.map(&record/1)
