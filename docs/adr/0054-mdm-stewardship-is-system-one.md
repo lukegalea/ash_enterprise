@@ -235,8 +235,8 @@ write on match candidates; read on staged records, import batches, mappings and 
 Person; create on the human verdict a decision records) and the MDM egress grant (`prvReadEgress`), each at the widest
 depth its privilege allows (`Seeder.ensure_data_steward_role/2`). It holds no task grant: stewards read and act on
 their tasks through candidacy (ADR 0009, note of 2026-10-17). Existing tenants receive it through
-`mix ash_enterprise.platform.grant_data_steward` (dry run unless `--apply`; additive and idempotent; assigns the role
-to nobody), not at boot, because adding a role to a customer's tenant is a deliberate act.
+`mix ash_enterprise.platform.grant_role --role data_steward` (dry run unless `--apply`; additive and
+idempotent; assigns the role to nobody), not at boot, because adding a role to a customer's tenant is a deliberate act.
 
 ## Addendum, 2026-10-17 — projected people are an MDM source (PROD-9)
 

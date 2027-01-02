@@ -31,8 +31,8 @@ point: a template can make an alert into an assigned, audited task, but it canno
    `category: latency` to it. To open incidents, point a webhook channel at the relay in front of
    `/webhooks/alerts-signoz`, with a key in `ALERT_WEBHOOK_KEYS` for the organization the incidents belong to.
 4. **Name who is on call.** Every tenant seeded now has the starter **On-call** role, assigned to nobody. For tenants
-   seeded before it existed: `mix ash_enterprise.platform.grant_on_call` (dry run), then `--apply`. Give the role to
-   the people on the rota in the role admin. It reads incidents and nothing else.
+   seeded before it existed: `mix ash_enterprise.platform.grant_role --role on_call` (dry run), then `--apply`.
+   Give the role to the people on the rota in the role admin. It reads incidents and nothing else.
 5. **Install and publish the pack.** `mix ash_enterprise.packs.install incident_triage --tenant <tenant> --as <administrator's email>`
    installs drafts. Nothing runs until a person publishes the process `incident.triage` and then the recipe
    `incident.triage.opened`. The recipe is human tasks only: it opens tasks and runs nothing on its own.

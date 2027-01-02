@@ -5,7 +5,7 @@ defmodule AshEnterprise.Platform.StarterRoles do
   `seed_tenant/1` creates each recipe's role holding its grants
   (`AshEnterprise.Platform.Seeder.ensure_role/3`), existing tenants receive
   updates through `regrant/2` and the
-  `mix ash_enterprise.platform.grant_<role>` tasks, and callers read a role's
+  `mix ash_enterprise.platform.grant_role` task, and callers read a role's
   name or its `{resource, verb}` grants from here instead of from a copy.
 
   A host adds its own starter roles without touching this module: a module
