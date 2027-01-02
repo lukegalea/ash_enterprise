@@ -25,6 +25,11 @@ defmodule AshEnterprise.Mdm.RescoreWorker do
   A pair a person decided is never touched, nor is one that recorded too little
   to be scored by these rules: it waits as it was. Each pair settles in its own
   transaction, so a retry repeats nothing.
+
+  Settling one pair can end others: a merge closes the merged row's other open
+  questions. Each pair is therefore taken as it stands when its turn comes, and
+  one that no longer waits, or that changes between that read and its write, is
+  counted `:settled_elsewhere` and left as it is.
   """
 
   use Oban.Worker,
@@ -74,13 +79,28 @@ defmodule AshEnterprise.Mdm.RescoreWorker do
     )
     |> Ash.Query.sort(id: :asc)
     |> Ash.read!(tenant: tenant, authorize?: false)
-    |> Enum.flat_map(fn candidate ->
-      case scored_by.(candidate) do
-        {:ok, rules} -> [rescore(candidate, rules, rule_set, tenant)]
+    |> Enum.flat_map(fn listed ->
+      with {:ok, candidate} <- still_waiting(listed, tenant),
+           {:ok, rules} <- scored_by.(candidate) do
+        [rescore(candidate, rules, rule_set, tenant)]
+      else
+        :settled_elsewhere -> [:settled_elsewhere]
         :other -> []
       end
     end)
     |> Enum.frequencies()
+  end
+
+  # The pair as it stands now: an earlier settle in this run may have ended it.
+  defp still_waiting(%MatchCandidate{id: id}, tenant) do
+    MatchCandidate
+    |> Ash.Query.filter(id == ^id and status == :pending and band == :review)
+    |> Ash.read_one(tenant: tenant, authorize?: false)
+    |> case do
+      {:ok, %MatchCandidate{} = candidate} -> {:ok, candidate}
+      {:ok, nil} -> :settled_elsewhere
+      {:error, error} -> raise error
+    end
   end
 
   defp rescore(candidate, scored_by, rule_set, tenant) do
@@ -105,18 +125,28 @@ defmodule AshEnterprise.Mdm.RescoreWorker do
   defp settle(candidate, judged, tenant) do
     case LearnedRules.band(struct!(candidate, judged), tenant) do
       {:ok, band} ->
-        {:ok, outcome} =
-          Ash.transact([MatchCandidate], fn ->
-            candidate |> write!(Map.put(judged, :band, band), tenant) |> act(band, tenant)
-          end)
-
-        outcome
+        Ash.transact([MatchCandidate], fn ->
+          candidate |> write!(Map.put(judged, :band, band), tenant) |> act(band, tenant)
+        end)
+        |> settled()
 
       {:error, reason} ->
         raise AshEnterprise.Mdm.MatchError,
           message: "banding failed for candidate #{candidate.id}: #{inspect(reason)}"
     end
   end
+
+  defp settled({:ok, outcome}), do: outcome
+
+  defp settled({:error, error}) do
+    if stale?(error), do: :settled_elsewhere, else: raise(error)
+  end
+
+  # A steward, or another job, wrote the pair between the read and this write.
+  defp stale?(%{errors: [_ | _] = errors}),
+    do: Enum.all?(errors, &match?(%Ash.Error.Changes.StaleRecord{}, &1))
+
+  defp stale?(_error), do: false
 
   defp act(_candidate, :review, _tenant), do: :review
 
