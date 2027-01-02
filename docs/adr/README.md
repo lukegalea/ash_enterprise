@@ -51,15 +51,15 @@ change its status in the same commit.
 | [0012](0012-openlineage-and-marquez.md) | OpenLineage as the schema, Marquez as the backend | accepted; dated note 2026-12-31: a bounded walk from a focus, gaps said, a run keeps its trace id |
 | [0013](0013-openmetadata-as-catalog.md) | OpenMetadata as the catalog, populated from codegen | proposed |
 | [0014](0014-superset-over-metabase.md) | Superset over Metabase for BI | proposed |
-| [0015](0015-approvals-stay-in-ash.md) | Approvals and process modelling stay inside Ash | proposed |
+| [0015](0015-approvals-stay-in-ash.md) | Approvals and process modelling stay inside Ash | accepted (2027-01-01) |
 | [0016](0016-unleash-for-feature-flags.md) | Feature flags: FunWithFlags, not Unleash | superseded by 0072 |
-| [0017](0017-entity-resolution-in-ash.md) | Entity resolution as Ash calculations over CDM resources | proposed |
+| [0017](0017-entity-resolution-in-ash.md) | Entity resolution as Ash calculations over CDM resources | accepted (2027-01-01); built for people, amended by 0054 |
 | [0018](0018-grafana-lgtm-observability-backend.md) | Grafana LGTM as the observability backend | superseded by 0065 |
 | [0019](0019-api-versioning-as-presentation-contract.md) | API versioning is a presentation contract, not a schema fork | proposed |
 | [0020](0020-tamper-evident-audit-log.md) | The audit log is tamper-evident, by two mechanisms | accepted |
 | [0021](0021-control-mapping-is-generated.md) | The compliance control map is generated from the ledger | accepted |
 | [0022](0022-audit-log-is-tenant-scoped.md) | The audit log is tenant-scoped by multitenancy, not a special check | accepted |
-| [0023](0023-impersonation-is-attribution.md) | Impersonation adds attribution, never reach | accepted (in part) |
+| [0023](0023-impersonation-is-attribution.md) | Impersonation adds attribution, never reach | accepted (the gate 2027-01-01, built under 0066); the owner notification is not built |
 | [0024](0024-audit-retention-and-erasure.md) | Audit retention: partition for age, crypto-shred for erasure | accepted (2026-10-12; erasure built; age half built 2026-11-12 as a verified move to archive tables, not partitions) |
 | [0025](0025-log-shipping-and-review.md) | Logs ship to the customer's SIEM; review is evidence | accepted for the internal half (2026-11-16, audit events to SigNoz); the customer SIEM half proposed |
 | [0026](0026-ai-governance-is-disclosure.md) | AI governance is disclosure, not a second authorization model | accepted, as amended 2026-11-16 (narrowed by 0042) |
@@ -72,7 +72,7 @@ change its status in the same commit.
 | [0033](0033-experience-layer-adoption.md) | The A2UI experience layer is adopted app-wide: experience v2 with the admin catalog | accepted |
 | [0034](0034-canvas-dev-surface.md) | The canvas starts as a dev-only object graph with a naked-object inspector | accepted; amended with 0081: the model map gives the canvas an audience |
 | [0035](0035-compliance-is-projected-from-events.md) | Compliance is projected from events under an immutable rule bundle | accepted |
-| [0036](0036-converge-process-triggers-onto-projection-checkpoints.md) | Converge process triggers onto projection checkpoints | accepted |
+| [0036](0036-converge-process-triggers-onto-projection-checkpoints.md) | Converge process triggers onto projection checkpoints | accepted (2026-09-18), built in part: the switch is not made |
 | [0037](0037-projections-are-host-declared.md) | Projections are host-declared, from a vocabulary the library owns | accepted |
 | [0038](0038-models-observe-declarations-decide.md) | Models observe; declarations decide | accepted (2026-09-28); the observe → band → admit path built (verified 2026-10-23) |
 | [0039](0039-judgments-are-declared-questions.md) | Judgments are declared questions | accepted (2026-09-28); declared, locked questions built (verified 2026-10-23) |
@@ -99,7 +99,7 @@ change its status in the same commit.
 | [0060](0060-localization-through-gettext-and-library-catalogs.md) | Localization through Gettext and library-shipped catalogs | accepted, in progress; amended 2026-12-03: provisional machine translation is the default, with one review queue |
 | [0061](0061-judgment-surfaces-ship-with-the-package.md) | Judgment surfaces ship with ash_judgments; a host binds them to its own resources | accepted |
 | [0062](0062-planning-proposes-declarations-and-people-commit.md) | Planning proposes; declarations and people commit | accepted — built (Phase 2 landed 2026-11-06) |
-| [0063](0063-declared-operations-are-a-package.md) | Declared provider operations are a package (`ash_operations`); the credential registry is the reference | proposed (2026-11-06; registry connector and webhook ingress built) |
+| [0063](0063-declared-operations-are-a-package.md) | Declared provider operations are a package (`ash_operations`); the credential registry is the reference | accepted (2027-01-01), built; Nango keeps its own DSL |
 | [0064](0064-production-environments-are-a-separate-domain-from-compliance.md) | Production environments are a separate domain from compliance | accepted (2026-11-09; seam built in `ash_compliance`) |
 | [0065](0065-signoz-and-glitchtip-observability-backends.md) | SigNoz for traces, logs and metrics; GlitchTip for error triage | accepted (2026-11-12), amended 2026-11-26 with 0086 |
 | [0066](0066-sign-in-doors-share-one-standard.md) | Every way in shares one standard: deactivation, token life, salts, lockout, keys, expiring grants, break-glass | accepted (2026-11-09) |
@@ -118,14 +118,14 @@ change its status in the same commit.
 | [0079](0079-a-proposal-is-fenced-checked-and-remembered.md) | A proposal is fenced, checked and remembered | proposed (2026-11-19) |
 | [0080](0080-what-if-is-a-scenario-on-the-simulation-twin.md) | What-if is a scenario on the simulation twin, and every act carries its execution context | accepted (2026-12-06), built in part |
 | [0081](0081-the-ontology-view-is-derived.md) | The ontology view is derived: a generated overlay keyed by a manifest digest, a backing facet per resource, one dataset name per relation | accepted (2026-12-23), built |
-| [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | accepted, partly built (2026-12-19): footprint and record edits built; file edits, the approval binding and previews are not |
+| [0082](0082-an-effect-is-an-edit-set.md) | An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet | accepted, built in part (2026-12-19): the footprint, record and file edits and the approval binding are built; previews are not |
 | [0083](0083-an-ontology-facade-is-a-resource-over-resources.md) | An ontology façade is a resource over resources: a computed resource that renames, reads as the viewer and writes through named source actions | accepted (2026-11-30), built in part |
 | [0084](0084-eligibility-is-a-conjunct-in-every-grant.md) | Eligibility is a conjunct in every grant: information-flow labels without `forbid_if` | proposed (2026-11-19) |
 | [0085](0085-the-domain-map-is-generated.md) | The domain map is generated from `domain-map.json` and domain introspection | accepted |
 | [0086](0086-a-journey-is-one-declaration-with-proven-projections.md) | A journey is one declaration, and every projection shows only what a passing run of it recorded | accepted (2026-11-26), built in part |
 | [0087](0087-the-platform-base-ships-as-a-package.md) | The platform base ships as a package (`ash_platform`) that the host declares its base, system actors and actor context through | accepted (2026-12-03); package built, and this repository's platform base is declared on it (verified 2026-12-22) |
 | [0088](0088-host-applications-extend-the-platform-through-declared-extension-points.md) | Host applications extend the platform through declared extension points: each hard-coded registry reads what hosts declare | accepted (2026-12-04), built in part (2026-12-12): surfaces and doors |
-| [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
+| [0089](0089-missions-goal-bound-agent-work.md) | Missions: goal-bound agent work, judged against `ash_acceptance` criteria by a done-condition | accepted (2026-12-04); steps 1 and 2 built and adopted, suites run as eval-mode missions (2026-12-04); steps 3 and 4 built in part in their packages; amended 2026-12-04: a prose criterion with no evidence is `insufficient` |
 | [0090](0090-ui-elements-come-from-a-permissive-lit-foundation.md) | UI elements for generated surfaces come from one permissive Lit foundation (default Vaadin core), chosen by probe; concepts are borrowed from OpenBridge and the enterprise systems | accepted, not built (2026-12-06) |
 | [0091](0091-a-work-surface-is-a-column-layout-declared-on-the-surface.md) | A work surface is a `layout` of two or three columns of existing components; five archetypes are compositions | accepted (2026-12-06) |
 | [0092](0092-attention-is-state-and-advice-is-not-command.md) | Attention is stateful records with a lifecycle, never toasts; advice is a recommendation beside a value, never a button | accepted (2026-12-06), built in part (2026-12-12): the read model, its list and the badge |
@@ -153,7 +153,7 @@ explain themselves from the master data statements and rule set; a steward reach
 authorize less than its source's. 0080 is `accepted (2026-12-06), built in part`: an execution context (`live`, `scenario`,
 `eval` or `shadow`) is stamped on audit writes and stated where live work starts, and a process task or a declared
 operation call reaches a provider only when it is live; a stub or a typed refusal answers otherwise. Its amendment lists
-what is open. 0079 and 0084 are still `proposed (2026-11-19)`. 0081 is accepted and built: `ash_ontology` renders `docs/ontology.json`, and CI checks it. 0082 is `accepted, partly built (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section; its previews stay proposed.
+what is open. 0079 and 0084 are still `proposed (2026-11-19)`. 0081 is accepted and built: `ash_ontology` renders `docs/ontology.json`, and CI checks it. 0082 is `accepted, built in part (2026-12-19)` for the edit shape and the write footprint (the library half is merged as `ash_agent` pull request 90) and for the review packet's `edits` section, with its file edits and the approval bound to their digest (2026-12-20); its previews stay proposed.
 0078–0084 are one set for the ontology work: how a value explains itself (0078, with a dated amendment to thesis 3), the shape every proposal shares (0079), what-if
 scenarios and the execution context every act carries (0080), the generated ontology view (0081, with an amendment to
 0034), an effect described as an edit set (0082), ontology façades over existing resources (0083), and
@@ -164,7 +164,8 @@ reaches one goal, and its tests, docs pages, in-app guide and evidence are proje
 passing run of the same version recorded. Built: the declaration and its verifiers, the browser runner in
 `ash_browser_tests`, lock and approve (`priv/journeys/journeys.lock.json`, checked in CI), the docs pages
 (`docs/journeys/`) and the in-app guide (`/guide <journey>`). The evidence and figure sinks are built too
-(`AshEnterprise.Journeys.EvidenceSink` and `FigureStore`). Not built: the agent tools and the Cucumber Messages export. It amends 0065: a span links a journey step to its audit rows, and the audit
+(`AshEnterprise.Journeys.EvidenceSink` and `FigureStore`). So are the agent tools
+(`list_journeys`, `journeys_for_surface`, `get_journey`). The Cucumber Messages export is built in `ash_journeys` and not used here. It amends 0065: a span links a journey step to its audit rows, and the audit
 row is the proof.
 0087 is accepted and built: the generic platform base is the public `ash_platform` package, the host declares its base,
 system actors and actor context through it, and no table moved.
@@ -178,7 +179,7 @@ a goal held as `ash_acceptance` criteria, an envelope, a write scope and an agen
 done-condition decides when a run under it is done, agent runs become an `ash_acceptance` evidence source, the judge
 stays as behaviours in `ash_acceptance`, and the `Quality` suites become eval-mode missions. It amends 0056 and 0058.
 Its first two build steps are built in the packages and adopted here, with suite cases run as eval-mode missions; in-loop
-judging and the proof steps are not built.
+judging and most of the proof steps are built in their packages and not adopted here (amendment of 2027-01-01).
 0090–0094 are the generated-surface set of 2026-12-06: a permissive Lit foundation, the column work surface,
 attention as state, catalog charts, and generative UI that stays catalog-bound; 0091 and the chart half of 0093 are
 built.
@@ -200,14 +201,10 @@ external engines are offline challengers. Amended 2026-12-13: a person reads a r
 `TrackRecord`, which disclose no case that person may not read. The programme plan is [`docs/plans/ash-forecasting.md`](../plans/ash-forecasting.md).
 **0038–0047 were accepted on 2026-09-28 before any of them was built.** Each record's status line now says what is built;
 the table below says what is not.
-**0013–0015 and 0017–0019 are `proposed`: none of them is built**, with the exception 0015 below. 0012 was accepted on 2026-12-31: lineage is kept in-app and walked from a focus (its dated notes), and the Marquez backend stays optional. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to
+**0013, 0014 and 0019 are `proposed`: none of them is built, except the pinned contract and deprecation half of 0019.** 0015 and 0017 were accepted on 2027-01-01, long after they were built: the negative test 0015 named as its criterion exists, and 0054 had already built on 0017. 0012 was accepted on 2026-12-31: lineage is kept in-app and walked from a focus (its dated notes), and the Marquez backend stays optional. 0025 is accepted for its internal half (audit events reach SigNoz as log records, 2026-11-16); its customer SIEM half is still proposed and not built. 0010 (ingestion), 0011 (the Nango edge) and 0024 (crypto-shredding) were accepted on 2026-10-12 when a deployment we operate began depending on them, and 0032 (the generated greenmask config) on 2026-11-17 when it was adopted and gated in CI; each one's implementation note says what is built and where it differs from the Decision (0010 lands into an Ash resource rather than a staging schema; 0024's age half was built later as a verified move to archive tables rather than partitions). They are here because a decision is cheapest to reason about — and cheapest to
 *reverse* — while the alternatives are still fresh, and because
 [thesis 6](../manifesto/06-reversibility.md) asks for the exit before the entrance. Three of them
 record an answer that changed under verification, which is the main reason to write them down early.
-
-0015 is the one deliberate straggler: its subject is built and demonstrated, and it stays `proposed`
-because the specific negative test it named as its own acceptance criterion has not been written. A
-record whose criterion is unmet does not get promoted for being nearly right.
 
 Their sequencing, and the one rule they were all selected against, is [`../ROADMAP.md`](../ROADMAP.md).
 
@@ -271,7 +268,7 @@ The table above says 0047's "not built" column is "optimisers, distillation and 
 true on 2026-10-23 and is no longer. `AshMdm.Tuning` (Fellegi–Sunter weight learning) and
 its replay (`AshMdm.Learning` since 2026-12-14) landed with ADR 0047's proposal records on 2026-11-19, and on 2026-12-08 the
 four-way split discipline their calibration claims rest on was enforced in code
-(`AshEnterprise.SystemOne.Splits`), with a disjoint held-out replay on the MDM proposal path. General search
+(now `AshJudgments.Calibration.Splits`), with a disjoint held-out replay on the MDM proposal path. General search
 learners over closed IRs — the remaining sense of "offline learner" — are proposed under
 [0096](0096-symbolic-induction-produces-proposals.md), with its Phase 0 adapter built.
 

@@ -85,7 +85,8 @@ surfaces, because their records are the host's own:
 - **question proposals** (S1-61, `SystemOne.QuestionProposal`);
 - **the cross-kind review queue,** which also counts MDM matches (ADR 0054).
 
-The queue links each kind to the surface that settles it. Every surface keeps its `/admin` equivalent (ADR 0005).
+The queue links each kind to the surface that settles it. In development, `/admin`
+shows the same rows; a release has no `/admin` (ADR 0005, amendment of 2027-01-01).
 
 ## Amendment, 2026-10-31 — certifying and revoking are governed; the click confirms its own request
 
