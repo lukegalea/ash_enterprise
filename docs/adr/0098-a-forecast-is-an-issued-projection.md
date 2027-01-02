@@ -37,9 +37,8 @@ Verified on 2026-12-12, at this repository's `main` and the package versions it 
   per transition with `recorded_at`; the host's credentialing slice runs them. That is a logged workflow, the
   only shape a first forecast may honestly use.
 - **The induction seam exists.** `AshInduction.Search` runs a bounded, deterministic search over a `Space`
-  whose evaluator is the target IR's own checker, and `AshEnterprise.Induction.MappingOps` demonstrates the
-  pattern of a closed candidate vocabulary. A forecast model is such a vocabulary: three-valued guards over
-  facts plus a closed estimator grid.
+  whose evaluator is the target IR's own checker, over a closed candidate vocabulary. A forecast model is such a vocabulary:
+  three-valued guards over facts plus a closed estimator grid.
 - **The split discipline exists.** `AshJudgments.Calibration.Splits` enforces the four-way discipline
   (`optimise` / `calibration` / `test` / `audit`) with a traveling manifest, and the host refuses a colliding
   optimise hash at publication.

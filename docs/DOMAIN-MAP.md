@@ -253,7 +253,7 @@ Identity: users, teams, from the published schema commons.
 
 <!-- domain-map:context:security:start -->
 
-Plane: **Platform** · Domain: `AshEnterprise.Security` · Packages: `ash_platform` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md) (accepted), [ADR 23](adr/0023-impersonation-is-attribution.md) (accepted, not built), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted)
+Plane: **Platform** · Domain: `AshEnterprise.Security` · Packages: `ash_platform` · ADRs: [ADR 3](adr/0003-attribute-multitenancy.md) (accepted), [ADR 23](adr/0023-impersonation-is-attribution.md) (accepted), [ADR 43](adr/0043-automation-authority-is-a-grant.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted)
 
 Authorization as data: (role, privilege, depth) grants as a pure union; the automation principal and its grants.
 
@@ -707,7 +707,7 @@ Run-event lineage emitted from action notifications.
 
 <!-- domain-map:context:provenance:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Provenance` · Packages: `ash_provenance` · ADRs: [ADR 78](adr/0078-values-explain-themselves.md) (accepted), [ADR 23](adr/0023-impersonation-is-attribution.md) (accepted, not built), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Provenance` · Packages: `ash_provenance` · ADRs: [ADR 78](adr/0078-values-explain-themselves.md) (accepted), [ADR 23](adr/0023-impersonation-is-attribution.md) (accepted), [ADR 52](adr/0052-self-service-actions.md) (accepted), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
 
 Where a value came from (ADR 0078): one explain question over any readable value, answered as the reader through one dispatch, with steps and typed gaps and nothing the reader could not read one record at a time.
 
