@@ -14,6 +14,7 @@ defmodule Battery.Domain do
     # The platform base (ash_platform): the grant sources its actor context reads, and
     # a record on the base.
     resource Battery.Platform.BusinessUnit
+    resource Battery.Platform.Team
     resource Battery.Platform.TeamMembership
     resource Battery.Platform.Privilege
     resource Battery.Platform.RolePrivilege
