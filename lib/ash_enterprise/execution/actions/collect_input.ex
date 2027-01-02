@@ -18,6 +18,9 @@ defmodule AshEnterprise.Execution.Actions.CollectInput do
   task still open, is `:skipped`. Its own write wakes the run
   (`AshAgent.Run.Changes.Wake`). Reading the task is action logic, not a policy check,
   so it may read.
+
+  An error is named by its type (`AshAgent.Sealed.reported/2`), as the package names those of
+  its own actions.
   """
 
   use Ash.Resource.Actions.Implementation
@@ -35,7 +38,10 @@ defmodule AshEnterprise.Execution.Actions.CollectInput do
   def outcomes, do: @outcomes
 
   @impl true
-  def run(input, _opts, context) do
+  def run(input, _opts, context),
+    do: AshAgent.Sealed.reported(input.resource, fn -> collect_from(input, context) end)
+
+  defp collect_from(input, context) do
     primary_key = input.arguments.primary_key
     id = Map.get(primary_key, "id") || Map.get(primary_key, :id)
     opts = Ash.Context.to_opts(context)
