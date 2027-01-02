@@ -72,6 +72,12 @@ defmodule AshEnterprise.Security.RolePrivilege do
     end
   end
 
+  # An organization keeps at least one person who can assign roles. Only a delete can take the
+  # right away: `:global` is the one legal depth of a privilege on `UserRole`.
+  changes do
+    change AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles, on: [:destroy]
+  end
+
   identities do
     # One depth per (role, privilege). Two grants of the same privilege at
     # different depths would be redundant -- the wider one already implies the

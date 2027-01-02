@@ -126,6 +126,11 @@ defmodule AshEnterprise.Accounts.Team do
       message: "directory-backed teams must reference an external group"
   end
 
+  # An organization keeps at least one person who can assign roles.
+  changes do
+    change AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles, on: [:destroy]
+  end
+
   # A deleted team is archived, not removed, and `:archived` is the one read that sees it:
   # every other read filters archived rows out.
   archive do

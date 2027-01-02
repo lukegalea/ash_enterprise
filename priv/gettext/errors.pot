@@ -512,3 +512,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "only decisions and agent versions can be offered so far, not a version of type %{type}"
 msgstr ""
+
+#: lib/ash_enterprise/security/changes/keeps_someone_who_assigns_roles.ex:114
+#, elixir-autogen, elixir-format
+msgid "An organization keeps at least one person who can assign roles. Give another active person a role that can assign roles, with no end date, then try again."
+msgstr ""
+
+#: lib/ash_enterprise/security/validations/built_in_role_stays.ex:44
+#, elixir-autogen, elixir-format
+msgid "Built-in roles cannot be deleted. Take the role away from the people and teams that hold it instead."
+msgstr ""

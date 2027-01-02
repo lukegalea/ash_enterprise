@@ -507,6 +507,11 @@ defmodule AshEnterprise.Accounts.User do
   end
 
   changes do
+    # An organization keeps at least one person who can assign roles.
+    change AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles,
+      on: :update,
+      where: action_is([:deactivate, :assign_to_business_unit])
+
     change AshEnterprise.Accounts.Changes.RevokeTokensOnDeactivation,
       on: :update,
       where: action_is(:deactivate)

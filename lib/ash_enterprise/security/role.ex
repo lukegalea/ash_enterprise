@@ -41,7 +41,10 @@ defmodule AshEnterprise.Security.Role do
     domain: AshEnterprise.Security,
     ownership: :business_owned,
     cdm_entity: "Role",
-    changes_authority: [:create, :update, :destroy],
+    # Restoring a deleted role is a person's decision, as restoring a team is (ADR 0059): it
+    # can bring back what everyone assigned the role holds through it.
+    human_only: [:restore],
+    changes_authority: [:create, :update, :destroy, :restore],
     extra_extensions: [AshAgent.Effects]
 
   postgres do
@@ -108,9 +111,18 @@ defmodule AshEnterprise.Security.Role do
     identity :unique_name_per_business_unit, [:owning_business_unit_id, :name]
   end
 
+  validations do
+    validate AshEnterprise.Security.Validations.BuiltInRoleStays, on: [:destroy]
+  end
+
+  # An organization keeps at least one person who can assign roles.
+  changes do
+    change AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles, on: [:destroy]
+  end
+
   # `history` reads archived rows too (`AshEnterprise.Execution.Approval`).
   archive do
-    exclude_read_actions([:history])
+    exclude_read_actions([:history, :archived])
   end
 
   actions do
@@ -121,8 +133,31 @@ defmodule AshEnterprise.Security.Role do
       description "Every role, in use or removed (archived)."
     end
 
+    read :archived do
+      description "Deleted (archived) roles, the ones `:restore` can bring back."
+      filter expr(not is_nil(archived_at))
+    end
+
     create :create do
       primary? true
+    end
+
+    update :restore do
+      description """
+      Undo a delete: clear `archived_at` on a role archived within the restore window
+      (`AshEnterprise.Platform.Validations.WithinRestoreWindow`, 30 days by default), with
+      its privileges and the assignments nobody removed meanwhile. Human-only, and audited
+      like any update. A role's name stays taken while it is deleted, so this is how the
+      name is used again.
+      """
+
+      accept []
+      # Non-atomic: the window is checked against the archived row as loaded (through
+      # `:archived`, since the other reads but `:history` hide it).
+      require_atomic? false
+
+      validate AshEnterprise.Platform.Validations.WithinRestoreWindow
+      change set_attribute(:archived_at, nil)
     end
 
     update :update do
@@ -149,5 +184,8 @@ defmodule AshEnterprise.Security.Role do
   code_interface do
     define :create
     define :read
+    define :destroy
+    define :get_archived, action: :archived, get_by: [:id]
+    define :restore
   end
 end

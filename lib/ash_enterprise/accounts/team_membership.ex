@@ -73,6 +73,11 @@ defmodule AshEnterprise.Accounts.TeamMembership do
     identity :unique_membership, [:user_id, :team_id]
   end
 
+  # An organization keeps at least one person who can assign roles.
+  changes do
+    change AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles, on: [:destroy]
+  end
+
   # `history` reads archived rows too (`AshEnterprise.Execution.Approval`).
   archive do
     exclude_read_actions([:history])

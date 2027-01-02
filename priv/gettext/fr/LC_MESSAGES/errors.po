@@ -525,3 +525,15 @@ msgstr "une surface enregistrée ne peut pas être offerte : elle n’a pas de v
 #, elixir-autogen, elixir-format
 msgid "only decisions and agent versions can be offered so far, not a version of type %{type}"
 msgstr "seules les décisions et les versions d’agent peuvent être offertes pour l’instant, pas une version de type %{type}"
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2027-01-02
+#: lib/ash_enterprise/security/changes/keeps_someone_who_assigns_roles.ex:114
+#, elixir-autogen, elixir-format
+msgid "An organization keeps at least one person who can assign roles. Give another active person a role that can assign roles, with no end date, then try again."
+msgstr "Une organisation doit conserver au moins une personne qui peut attribuer des rôles. Attribuez à une autre personne active un rôle qui peut attribuer des rôles, sans date de fin, puis réessayez."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2027-01-02
+#: lib/ash_enterprise/security/validations/built_in_role_stays.ex:44
+#, elixir-autogen, elixir-format
+msgid "Built-in roles cannot be deleted. Take the role away from the people and teams that hold it instead."
+msgstr "Les rôles intégrés ne peuvent pas être supprimés. Retirez plutôt le rôle aux personnes et aux équipes qui le détiennent."
