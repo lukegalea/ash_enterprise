@@ -36,9 +36,10 @@ defmodule AshEnterprise.Execution.Approval do
       automation principal holds no person's role, so it never approves.
     * **Authority now.** `approver_holds?/2`: the approver is still an active member of
       the invocation's tenant and, from a freshly built `ActorContext`, still a
-      candidate under the rule in force now (directly or through a team), and not
-      excluded from it. Asked when the decision is applied and again at every claim;
-      claim logic, not a policy check, so it reads.
+      candidate under the rule in force now, and not excluded from it. Asked when
+      somebody claims, decides or is handed the task (`may_act?/2`), when the decision
+      is applied, and again at every claim of the invocation; claim logic, not a policy
+      check, so it reads.
   """
 
   require Ash.Query
@@ -48,6 +49,7 @@ defmodule AshEnterprise.Execution.Approval do
   alias AshEnterprise.Security.ActorContext
 
   @key "invocation.approval"
+  @subject_type to_string(Invocation)
 
   @doc "The standalone task key an approval is opened under."
   @spec key() :: String.t()
@@ -110,6 +112,20 @@ defmodule AshEnterprise.Execution.Approval do
       _no_authority -> false
     end
   end
+
+  @doc """
+  Whether `person_id` may take or decide `task` as far as this module has a say: on an
+  invocation's approval task `approver_holds?/2`, on any other task `true` (the engine's
+  candidacy decides). Asked before the engine, which asks whom the task names.
+  """
+  @spec may_act?(Ash.Resource.record(), Ash.UUID.t() | nil) :: boolean()
+  def may_act?(%{node_id: @key, subject_type: @subject_type} = task, person_id) do
+    Invocation
+    |> Ash.get!(task.subject_id, authorize?: false, tenant: task.organization_id)
+    |> approver_holds?(person_id)
+  end
+
+  def may_act?(_task, _person_id), do: true
 
   @typedoc """
   Where one person stands on an invocation's approval task (`standing/3`):
