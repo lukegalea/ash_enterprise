@@ -1,8 +1,8 @@
 defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
   @moduledoc """
   The one task for every starter role: the role is named by key, a key that is
-  not one is refused before the database is touched, and a report names the
-  role. What `Seeder.regrant/2` writes is `data_steward_role_test.exs`.
+  not one, or an option it cannot read, is refused before the database is
+  touched, and a report names the role. What `Seeder.regrant/2` writes is `data_steward_role_test.exs`.
   """
 
   use ExUnit.Case, async: true
@@ -15,6 +15,20 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
       error = assert_raise Mix.Error, fn -> GrantRole.run(argv) end
 
       for %{key: key} <- StarterRoles.all(), do: assert(error.message =~ to_string(key))
+    end
+  end
+
+  test "an option it cannot read is refused, never taken as every tenant" do
+    for {argv, unread} <- [
+          {["--tenant"], "--tenant"},
+          {["--tennant", "acme"], "--tennant"},
+          {["acme"], "acme"}
+        ] do
+      error =
+        assert_raise Mix.Error, fn -> GrantRole.run(["--role", "on_call", "--apply"] ++ argv) end
+
+      assert error.message =~ "cannot read"
+      assert error.message =~ unread
     end
   end
 
