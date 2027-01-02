@@ -48,7 +48,7 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Publish do
 
   @impl Mix.Task
   def run(argv) do
-    Helpers.parse_opts!(argv, [])
+    Helpers.parse_opts!(__MODULE__, argv, [])
 
     # Publishing compiles artifacts at write time and is idempotent by content
     # hash. It writes through Ash against the Repo and shells out to `xmllint`

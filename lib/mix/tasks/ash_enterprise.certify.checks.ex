@@ -23,7 +23,12 @@ defmodule Mix.Tasks.AshEnterprise.Certify.Checks do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, commit: :string, repo: :string, github_output: :string)
+    opts =
+      Helpers.parse_opts!(__MODULE__, argv,
+        commit: :string,
+        repo: :string,
+        github_output: :string
+      )
 
     {:ok, _} = Application.ensure_all_started(:req)
 

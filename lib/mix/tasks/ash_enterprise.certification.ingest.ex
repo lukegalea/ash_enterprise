@@ -29,7 +29,8 @@ defmodule Mix.Tasks.AshEnterprise.Certification.Ingest do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, args} = Helpers.parse_args!(argv, [tenant: :string, author: :string, line: :string], 1)
+    {opts, args} =
+      Helpers.parse_args!(__MODULE__, argv, [tenant: :string, author: :string, line: :string], 1)
 
     dir =
       case args do

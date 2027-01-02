@@ -28,7 +28,7 @@ if Code.ensure_loaded?(AshAgentTools.CodeSubjects.Advisory) do
 
     @impl Mix.Task
     def run(argv) do
-      {flags, args} = Helpers.parse_args!(argv, [base: :string], 1)
+      {flags, args} = Helpers.parse_args!(__MODULE__, argv, [base: :string], 1)
       root = List.first(args) || File.cwd!()
       base = flags[:base] || "origin/main"
 

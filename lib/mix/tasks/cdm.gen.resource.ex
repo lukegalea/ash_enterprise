@@ -111,7 +111,7 @@ defmodule Mix.Tasks.Cdm.Gen.Resource do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, args} = Helpers.parse_args!(argv, @switches, 1)
+    {opts, args} = Helpers.parse_args!(__MODULE__, argv, @switches, 1)
 
     arg =
       case args do

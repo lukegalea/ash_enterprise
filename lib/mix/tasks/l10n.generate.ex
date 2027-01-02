@@ -74,7 +74,7 @@ defmodule Mix.Tasks.L10n.Generate do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     locale = opts[:locale] || Mix.raise("--locale is required, e.g. --locale fr")
 
     unless Regex.match?(~r/\A[a-z]{2,3}(_[A-Za-z0-9]{2,8})*\z/, locale) do

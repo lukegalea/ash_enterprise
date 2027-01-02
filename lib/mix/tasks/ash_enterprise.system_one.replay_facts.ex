@@ -35,7 +35,7 @@ defmodule Mix.Tasks.AshEnterprise.SystemOne.ReplayFacts do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, file: :string, dry_run: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, file: :string, dry_run: :boolean)
 
     Helpers.boot_repo()
     # The event log's :atom columns deserialize only when the resources

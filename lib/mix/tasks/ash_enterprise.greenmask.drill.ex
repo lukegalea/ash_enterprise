@@ -84,7 +84,7 @@ defmodule Mix.Tasks.AshEnterprise.Greenmask.Drill do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     for app <- [:postgrex, :yaml_elixir], do: {:ok, _} = Application.ensure_all_started(app)
 
     report = drill(opts)

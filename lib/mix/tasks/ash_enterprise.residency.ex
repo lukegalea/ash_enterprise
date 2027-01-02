@@ -22,7 +22,7 @@ defmodule Mix.Tasks.AshEnterprise.Residency do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, check: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
 
     report = ResidencyReport.build()
     Mix.shell().info(ResidencyReport.render(report))

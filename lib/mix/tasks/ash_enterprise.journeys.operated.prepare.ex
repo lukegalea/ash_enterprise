@@ -34,7 +34,7 @@ defmodule Mix.Tasks.AshEnterprise.Journeys.Operated.Prepare do
 
   @impl Mix.Task
   def run(args) do
-    opts = Helpers.parse_opts!(args, credentials: :string)
+    opts = Helpers.parse_opts!(__MODULE__, args, credentials: :string)
 
     path =
       opts[:credentials] ||

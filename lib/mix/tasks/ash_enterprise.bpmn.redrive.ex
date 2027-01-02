@@ -43,7 +43,7 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Redrive do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     tenant = opts[:tenant] || Mix.raise("--tenant is required")
     person = opts[:as] || Mix.raise("--as is required: a re-drive is a person's act")
     range = range!(opts)

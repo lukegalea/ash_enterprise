@@ -44,7 +44,7 @@ defmodule Mix.Tasks.AshEnterprise.Integration.Tag do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
 
     email = opts[:email] || Mix.raise("--email <user> is required")
     id = opts[:linked_account] || Mix.raise("--linked-account <id> is required")

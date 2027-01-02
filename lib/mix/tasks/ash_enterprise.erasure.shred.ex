@@ -46,7 +46,8 @@ defmodule Mix.Tasks.AshEnterprise.Erasure.Shred do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, args} = Helpers.parse_args!(argv, [as: :string, reason: :string, yes: :boolean], 1)
+    {opts, args} =
+      Helpers.parse_args!(__MODULE__, argv, [as: :string, reason: :string, yes: :boolean], 1)
 
     {kind, ref} = parse_scope!(args)
     email = opts[:as] || Mix.raise("--as <email> is required: a shred is a person's decision")
