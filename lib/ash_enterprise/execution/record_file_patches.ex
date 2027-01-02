@@ -22,7 +22,7 @@ defmodule AshEnterprise.Execution.RecordFilePatches do
   require Ash.Query
 
   alias AshEnterprise.Execution.{FilePatch, FilePatches, Workspace, WorkspaceDiff}
-  alias AshEnterprise.Platform.{Correlation, SystemActor}
+  alias AshEnterprise.Platform.{Correlation, NamedError, SystemActor}
 
   require Logger
 
@@ -55,7 +55,8 @@ defmodule AshEnterprise.Execution.RecordFilePatches do
   def run_logged(run) do
     case run(run) do
       {:error, reason} = error ->
-        Logger.warning("file patches of run #{run.id} not recorded: #{inspect(reason)}")
+        named = inspect(NamedError.name(reason))
+        Logger.warning("file patches of run #{run.id} not recorded: #{named}")
         error
 
       ok ->

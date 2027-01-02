@@ -138,6 +138,7 @@ defmodule AshEnterprise.Execution.StartProcessTest do
     assert [instance] = instances(clinic.tenant)
     assert instance.id == instance_id
     assert instance.started_by_id == clinic.nurse.user.id
+    assert instance.correlation_id == done.correlation_id
     assert instance.subject_id == note.id
     assert instance.release_manifest_id == manifest.id
   end

@@ -49,6 +49,10 @@ defmodule AshEnterprise.Integration.Operations.Delivery do
                        signature_verdict: ~S|"valid"|
   end
 
+  changes do
+    change AshEnterprise.Platform.Changes.NameErrors, on: [:create, :update, :destroy]
+  end
+
   oban do
     # `lock_for_update? false`: see `AshEnterprise.Audit.EventLog`, "Lock order".
     triggers do

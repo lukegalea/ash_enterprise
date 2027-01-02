@@ -122,6 +122,14 @@ OpenTelemetry GenAI conventions at the version `AshAgent.OpenTelemetry` pins. No
 content (instructions, messages, tool arguments, results) is ever put on a span, and
 there is no switch for it; req_llm's bridge is attached with `content: :none`.
 
+On a host that encrypts these fields, an error is named by its type. A span's status and
+its `exception` event say the types of the errors, the fields they name, a database's code
+and constraint, and the action (`AshEnterprise.Telemetry.Failure`); a job that fails and a
+process's history say the same (`AshEnterprise.Platform.NamedError`). Whoever calls an
+action still gets their error in full. A resource with an AshOban trigger puts
+`AshEnterprise.Platform.Changes.NameErrors` in its `changes`. To find the fault, see
+"Finding a fault from its trace" in `docs/runbooks/incident-response.md`.
+
 Metrics are declared **per domain** in `AshEnterpriseWeb.Telemetry`, which is the
 granularity Ash emits at. Adding a resource needs no change here; **adding a
 domain does**. That is the one place this is not automatic. With an OTLP endpoint

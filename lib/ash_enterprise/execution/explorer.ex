@@ -177,7 +177,9 @@ defmodule AshEnterprise.Execution.Explorer do
          type: :process_event,
          id: event.id,
          kind: ExecutionSources.ProcessEvent.label(event),
-         node_id: event.node_id
+         node_id: event.node_id,
+         reason: ExecutionSources.ProcessEvent.reason(event),
+         error: ExecutionSources.ProcessEvent.error(event)
        }}
     end
   end

@@ -34,7 +34,7 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
   Reasons, never content. A check that fails says the step it failed at
   (`:version_in_force`, `:requester`, `:request`), the error's class and type, the fields it
   names and the actions it came through, never its message
-  (`AshEnterprise.Execution.AgentDriftCheck.Failure`).
+  (`AshEnterprise.Telemetry.Failure`).
   """
 
   require Ash.Query
@@ -44,10 +44,10 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
   alias AshAgent.Invocation.Target
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Execution
-  alias AshEnterprise.Execution.AgentDriftCheck.Failure
   alias AshEnterprise.Execution.{AgentVersion, Invocation}
   alias AshEnterprise.Platform.PrivilegeSync
   alias AshEnterprise.Security.ActorContext
+  alias AshEnterprise.Telemetry.Failure
 
   # The agents declared in code that tenants publish.
   @agents [AshEnterprise.Assistant.Agent]

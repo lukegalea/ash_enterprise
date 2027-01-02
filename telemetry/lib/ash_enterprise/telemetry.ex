@@ -82,7 +82,8 @@ defmodule AshEnterprise.Telemetry do
   ## What the package attaches
 
   `OpentelemetryBandit`, `OpentelemetryPhoenix` (LiveView on), `OpentelemetryOban`
-  (consumer spans linked to their producer), `OpentelemetryEcto` per repo, the Oban
+  (consumer spans linked to their producer), `OpentelemetryEcto` per repo (through
+  `AshEnterprise.Telemetry.EctoSpans`), the Oban
   correlation handlers, the logger filter, the crash handler, and the `Req` plugin that
   traces every outbound request (`AshEnterprise.Telemetry.Req`).
 
@@ -94,6 +95,7 @@ defmodule AshEnterprise.Telemetry do
   alias AshEnterprise.Telemetry.BanditSpans
   alias AshEnterprise.Telemetry.BrowserContext
   alias AshEnterprise.Telemetry.CrashHandler
+  alias AshEnterprise.Telemetry.EctoSpans
   alias AshEnterprise.Telemetry.Logging
   alias AshEnterprise.Telemetry.ObanContext
   alias AshEnterprise.Telemetry.PhoenixSpans
@@ -336,7 +338,7 @@ defmodule AshEnterprise.Telemetry do
     if opts[:oban], do: :ok = ObanContext.attach_after()
 
     for prefix <- repo_prefixes(opts) do
-      :ok = OpentelemetryEcto.setup(prefix, db_statement: opts[:db_statement])
+      :ok = EctoSpans.setup(prefix, db_statement: opts[:db_statement])
     end
 
     if opts[:logger_filter], do: :ok = Logging.add_trace_filter()

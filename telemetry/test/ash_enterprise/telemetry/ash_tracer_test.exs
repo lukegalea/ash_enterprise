@@ -49,7 +49,9 @@ defmodule AshEnterprise.Telemetry.AshTracerTest do
 
     assert span.status_code == :error
     assert [%{name: "exception", attributes: attributes}] = span.events
-    assert attributes[:"exception.message"] == "db down"
+    assert attributes[:"exception.type"] =~ "RuntimeError"
+    assert attributes[:"exception.message"] == "RuntimeError"
+    assert span.status_message == "RuntimeError"
   end
 
   test "a fault records frame arity and no arguments" do

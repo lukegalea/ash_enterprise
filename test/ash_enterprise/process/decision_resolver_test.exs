@@ -18,8 +18,9 @@ defmodule AshEnterprise.Process.DecisionResolverTest do
 
   alias AshEnterprise.Decisions
   alias AshEnterprise.Faults
-  alias AshEnterprise.Platform.{Seeder, SystemActor}
+  alias AshEnterprise.Platform.{NamedError, Seeder, SystemActor}
   alias AshEnterprise.Process.{DecisionResolver, Resolver}
+  alias AshEnterprise.Test.RefusedWrite
 
   @two_decisions """
   <?xml version="1.0" encoding="UTF-8"?>
@@ -183,6 +184,26 @@ defmodule AshEnterprise.Process.DecisionResolverTest do
                DecisionResolver.decide("resolver.risk", inputs, %{tenant: tenant})
 
       assert evaluations.() == 1
+    end
+
+    test "an error is named by its type", %{platform: platform, tenant: tenant} do
+      publish!("resolver.risk", File.read!("priv/dmn/access_request_risk.dmn"), platform)
+      RefusedWrite.refuse!("dmn_evaluations", "INSERT")
+      inputs = %{"requestedRoleTier" => "standard", "justificationLength" => 50}
+
+      {result, log, spans} =
+        RefusedWrite.watch(fn ->
+          DecisionResolver.decide("resolver.risk", inputs, %{tenant: tenant})
+        end)
+
+      assert {:error, {:evaluation_not_recorded, %NamedError{}}} = result
+      RefusedWrite.refute_quoted([log])
+      RefusedWrite.assert_named([inspect(result), spans])
+    end
+
+    test "a decision that is not published is refused by its key", %{tenant: tenant} do
+      assert {:error, {:no_published_baseline, :decision, "resolver.absent"}} =
+               DecisionResolver.decide("resolver.absent", %{}, %{tenant: tenant})
     end
 
     test "several decisions and no name is an error, not a guess", %{

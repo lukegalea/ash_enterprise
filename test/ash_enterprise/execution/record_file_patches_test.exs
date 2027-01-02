@@ -97,6 +97,18 @@ defmodule AshEnterprise.Execution.RecordFilePatchesTest do
     end
   end
 
+  test "an error it logs is named by its type" do
+    unreadable = %{id: "run-1", status: :completed, input: "SYNTHETIC-CONTENT"}
+
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert {:error, %KeyError{term: ^unreadable}} = RecordFilePatches.run_logged(unreadable)
+      end)
+
+    assert log =~ "file patches of run run-1 not recorded: #NamedError<KeyError"
+    refute log =~ "SYNTHETIC-CONTENT"
+  end
+
   describe "what cannot be read is not recorded, never empty" do
     test "a workspace whose path is gone", ctx do
       workspace!(ctx, %{path: ctx.repo <> "-gone", base: "main"})

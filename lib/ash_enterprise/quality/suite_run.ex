@@ -113,6 +113,8 @@ defmodule AshEnterprise.Quality.SuiteRun do
     # run is an eval, a shadow run a shadow. Never live, on its start or any later write.
     change {AshEnterprise.Platform.Changes.StampModeExecutionContext,
             mapping: %{offline: :eval, shadow: :shadow, adhoc: :eval}}
+
+    change AshEnterprise.Platform.Changes.NameErrors, on: [:create, :update, :destroy]
   end
 
   actions do

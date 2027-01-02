@@ -51,7 +51,7 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
   require Ash.Query
 
   alias AshEnterprise.Agents.{MorningBrief, Today}
-  alias AshEnterprise.Platform.LocalTime
+  alias AshEnterprise.Platform.{Correlation, LocalTime}
 
   @process "morning.brief"
 
@@ -87,6 +87,7 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
              subject: brief,
              actor: context.actor,
              execution_context: :live,
+             correlation_id: Correlation.id(),
              tenant: context.tenant
            ) do
       {:ok,

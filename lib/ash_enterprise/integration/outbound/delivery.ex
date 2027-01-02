@@ -47,6 +47,10 @@ defmodule AshEnterprise.Integration.Outbound.Delivery do
     end
   end
 
+  changes do
+    change AshEnterprise.Platform.Changes.NameErrors, on: [:create, :update, :destroy]
+  end
+
   oban do
     triggers do
       trigger :deliver do
