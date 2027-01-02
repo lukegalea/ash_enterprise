@@ -13,6 +13,9 @@ of it proves. Companion to `backup-and-restore.md`: a rollback undoes a schema c
 
 Migrate and start are separate so a failed migration stops the deploy before anything new is serving.
 
+One upgrade needs a step of its own while the application is stopped: see
+[event-start-versions.md](event-start-versions.md) before the first deploy with `ash_bpmn` `b674aff` or later.
+
 ## What the planning solver needs
 
 Asking for a plan (`Run.request`), or copying one ("Plan a scenario from here" on `/app/planning`), has it solved on the
