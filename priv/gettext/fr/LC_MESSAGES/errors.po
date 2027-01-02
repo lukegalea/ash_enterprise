@@ -526,6 +526,18 @@ msgstr "une surface enregistrée ne peut pas être offerte : elle n’a pas de v
 msgid "only decisions and agent versions can be offered so far, not a version of type %{type}"
 msgstr "seules les décisions et les versions d’agent peuvent être offertes pour l’instant, pas une version de type %{type}"
 
+# review: machine openrouter:anthropic/claude-haiku-4.5 2027-01-02
+#: lib/ash_enterprise/security/changes/keeps_someone_who_assigns_roles.ex:115
+#, elixir-autogen, elixir-format
+msgid "An organization keeps at least one person who can assign roles. Give another active person a role that can assign roles, with no end date, then try again."
+msgstr "Une organisation doit conserver au moins une personne qui peut attribuer des rôles. Attribuez à une autre personne active un rôle qui peut attribuer des rôles, sans date de fin, puis réessayez."
+
+# review: machine openrouter:anthropic/claude-haiku-4.5 2027-01-02
+#: lib/ash_enterprise/security/validations/built_in_role_stays.ex:44
+#, elixir-autogen, elixir-format
+msgid "Built-in roles cannot be deleted. Take the role away from the people and teams that hold it instead."
+msgstr "Les rôles intégrés ne peuvent pas être supprimés. Retirez plutôt le rôle aux personnes et aux équipes qui le détiennent."
+
 # review: machine claude-opus-5-6 2027-01-02
 #: lib/ash_enterprise/promotion/refused.ex:148
 #, elixir-autogen, elixir-format
@@ -593,19 +605,19 @@ msgid "What this slot served before was purged, so it cannot go back to it."
 msgstr "Ce que ce slot servait avant a été purgé : il ne peut plus y revenir."
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:109
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:119
 #, elixir-autogen, elixir-format
 msgid "only the platform operator adds someone to a team that holds a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme ajoute quelqu’un à une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:116
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:126
 #, elixir-autogen, elixir-format
 msgid "only the platform operator assigns a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme attribue un rôle doté de privilèges réservés à l’opérateur"
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:102
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:105
 #, elixir-autogen, elixir-format
 msgid "only the platform operator restores a team that holds a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme restaure une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"
@@ -621,3 +633,9 @@ msgstr "Le slot a refusé."
 #, elixir-autogen, elixir-format
 msgid "This slot has changed since you looked at it. Look at it again before you decide."
 msgstr "Ce slot a changé depuis que vous l’avez consulté. Consultez-le de nouveau avant de décider."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:112
+#, elixir-autogen, elixir-format
+msgid "only the platform operator restores a role with operator-only privileges"
+msgstr "seul l’opérateur de la plateforme restaure un rôle doté de privilèges réservés à l’opérateur"

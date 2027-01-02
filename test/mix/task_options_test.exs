@@ -4,13 +4,14 @@ defmodule AshEnterprise.Mix.TaskOptionsTest do
   before it does anything. No test here checks a connection out, so a task that went on to the
   database would fail with an ownership error, not with the refusal asserted.
 
-  A new task reads its options with `AshEnterprise.Mix.Helpers.parse_opts!/2` or
-  `parse_args!/3` and gets a row in `@tasks`; without the row the first test fails.
+  A new task reads its options with `AshEnterprise.Mix.Helpers.parse_opts!/3` or
+  `parse_args!/4` and gets a row in `@tasks`; without the row the first test fails.
   """
 
   use ExUnit.Case, async: true
 
   alias AshEnterprise.Mix.Helpers
+  alias Mix.Tasks.AshEnterprise.Flags, as: Task
 
   # Task => an option of it that takes a value, one that does not, and the words it takes.
   @tasks %{
@@ -92,6 +93,14 @@ defmodule AshEnterprise.Mix.TaskOptionsTest do
     assert other == [], "read options with AshEnterprise.Mix.Helpers: #{inspect(other)}"
   end
 
+  # Mix runs a task's requirements before the task: with "app.start" there, the application
+  # would be running before the options are read.
+  test "no task requires the application started" do
+    for {task, _row} <- @tasks do
+      refute "app.start" in Mix.Task.requirements(Mix.Task.get!(task)), task
+    end
+  end
+
   for {task, row} <- @tasks do
     test "#{task} refuses what it cannot read" do
       for {argv, named} <- unreadable(unquote(row)) do
@@ -100,6 +109,7 @@ defmodule AshEnterprise.Mix.TaskOptionsTest do
 
         assert error.message =~ "nothing was done: cannot read", "#{inspect(argv)}"
         assert error.message =~ named, "#{inspect(argv)}: #{error.message}"
+        assert error.message =~ "`mix help #{unquote(task)}`"
       end
     end
   end
@@ -107,34 +117,40 @@ defmodule AshEnterprise.Mix.TaskOptionsTest do
   test "an option declared to repeat may, and every value is kept" do
     switches = [team: :keep, percentage: :integer]
 
-    assert Helpers.parse_opts!(~w(--team a --team b --percentage 5), switches) ==
+    assert Helpers.parse_opts!(Task, ~w(--team a --team b --percentage 5), switches) ==
              [team: "a", team: "b", percentage: 5]
 
     assert_raise Mix.Error, ~r/cannot read --percentage given twice/, fn ->
-      Helpers.parse_opts!(~w(--team a --percentage 5 --percentage 6), switches)
+      Helpers.parse_opts!(Task, ~w(--team a --percentage 5 --percentage 6), switches)
     end
   end
 
   test "the words a task takes are returned, and one more is refused" do
-    assert Helpers.parse_args!(~w(on key --org acme), [org: :string], 2) ==
+    assert Helpers.parse_args!(Task, ~w(on key --org acme), [org: :string], 2) ==
              {[org: "acme"], ["on", "key"]}
 
     assert_raise Mix.Error, ~r/cannot read extra /, fn ->
-      Helpers.parse_args!(~w(on key extra --org acme), [org: :string], 2)
+      Helpers.parse_args!(Task, ~w(on key extra --org acme), [org: :string], 2)
     end
   end
 
   test "flags refuses a target given with anything but target" do
     for command <- [["on", "some.flag"], ["off", "some.flag"], ["list"]] do
       assert_raise Mix.Error, ~r/nothing was done: --team/, fn ->
-        Mix.Tasks.AshEnterprise.Flags.run(command ++ ~w(--org o --as a@example.test --team t))
+        Task.run(command ++ ~w(--org o --as a@example.test --team t))
       end
     end
   end
 
-  test "packs.install refuses a pack named with --list" do
-    assert_raise Mix.Error, ~r/^usage: /, fn ->
-      Mix.Tasks.AshEnterprise.Packs.Install.run(~w(some_pack --list --tenant t --as a))
+  test "packs.install --list takes no name and no other option" do
+    for argv <- [
+          ~w(some_pack --list),
+          ~w(--list --tenant t),
+          ~w(some_pack --list --tenant t --as a)
+        ] do
+      assert_raise Mix.Error, ~r/^nothing was done: --list takes no pack name/, fn ->
+        Mix.Tasks.AshEnterprise.Packs.Install.run(argv)
+      end
     end
   end
 

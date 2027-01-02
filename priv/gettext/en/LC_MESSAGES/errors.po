@@ -518,6 +518,16 @@ msgstr ""
 msgid "only decisions and agent versions can be offered so far, not a version of type %{type}"
 msgstr ""
 
+#: lib/ash_enterprise/security/changes/keeps_someone_who_assigns_roles.ex:115
+#, elixir-autogen, elixir-format
+msgid "An organization keeps at least one person who can assign roles. Give another active person a role that can assign roles, with no end date, then try again."
+msgstr ""
+
+#: lib/ash_enterprise/security/validations/built_in_role_stays.ex:44
+#, elixir-autogen, elixir-format
+msgid "Built-in roles cannot be deleted. Take the role away from the people and teams that hold it instead."
+msgstr ""
+
 #: lib/ash_enterprise/promotion/refused.ex:148
 #, elixir-autogen, elixir-format
 msgid "No candidate of this slot was named to promote."
@@ -573,17 +583,17 @@ msgstr ""
 msgid "What this slot served before was purged, so it cannot go back to it."
 msgstr ""
 
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:109
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:119
 #, elixir-autogen, elixir-format
 msgid "only the platform operator adds someone to a team that holds a role with operator-only privileges"
 msgstr ""
 
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:116
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:126
 #, elixir-autogen, elixir-format
 msgid "only the platform operator assigns a role with operator-only privileges"
 msgstr ""
 
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:102
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:105
 #, elixir-autogen, elixir-format
 msgid "only the platform operator restores a team that holds a role with operator-only privileges"
 msgstr ""
@@ -596,4 +606,9 @@ msgstr ""
 #: lib/ash_enterprise/promotion/refused.ex:117
 #, elixir-autogen, elixir-format
 msgid "This slot has changed since you looked at it. Look at it again before you decide."
+msgstr ""
+
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:112
+#, elixir-autogen, elixir-format
+msgid "only the platform operator restores a role with operator-only privileges"
 msgstr ""

@@ -543,6 +543,11 @@ defmodule AshEnterprise.Execution.Explorer do
     query = [sort: [created_on: :desc], limit: @recent]
     read = [actor: opts[:actor], tenant: opts[:tenant], query: query]
 
+    # Only what an item shows, so a stored value this build does not know in any other
+    # column of one row does not take the whole list with it.
+    invocations =
+      Keyword.put(read, :query, [select: [:id, :target, :mode, :status, :created_on]] ++ query)
+
     instances =
       Instance
       |> Ash.Query.for_read(:read, %{}, actor: opts[:actor], tenant: opts[:tenant])
@@ -551,7 +556,7 @@ defmodule AshEnterprise.Execution.Explorer do
       |> Ash.read()
 
     reads = [
-      {"invocation", Execution.list_invocations(read), &{&1.target, &1.mode}},
+      {"invocation", Execution.list_invocations(invocations), &{&1.target, &1.mode}},
       {"run", Execution.list_agent_runs(read), &{&1.agent_key, &1.mode}},
       {"process_instance", instances, &{&1.subject_type, nil}}
     ]

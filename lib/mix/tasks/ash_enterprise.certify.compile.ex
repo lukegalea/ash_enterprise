@@ -33,7 +33,7 @@ defmodule Mix.Tasks.AshEnterprise.Certify.Compile do
   @impl Mix.Task
   def run(argv) do
     opts =
-      Helpers.parse_opts!(argv,
+      Helpers.parse_opts!(__MODULE__, argv,
         runs: :string,
         commit: :string,
         tree: :string,

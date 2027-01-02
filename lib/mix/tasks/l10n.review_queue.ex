@@ -44,7 +44,7 @@ defmodule Mix.Tasks.L10n.ReviewQueue do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     root = opts[:root] || Path.join("priv", "gettext")
     format = format!(opts[:format])
 

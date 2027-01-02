@@ -9,6 +9,9 @@ defmodule Mix.Tasks.AshEnterprise.Migrations.Sql do
       mix ash_enterprise.migrations.sql --floor 20261105033324 --out tmp/migration-sql
       mix ash_enterprise.migrations.sql --floor 20000101000000 --path test/fixtures/migrations/drop_column --out tmp/sql
 
+  `--repo` names the repo whose migrations to read (default `AshEnterprise.Repo`), and
+  `--path` a directory of migrations in place of that repo's own.
+
   The database is first migrated to the floor, so each migration runs on the schema it was
   written for. Statements are read from the repo's query telemetry while the migrator runs
   with `log_migrations_sql` on; the migrator's own bookkeeping (`schema_migrations`) is left out.
@@ -30,7 +33,7 @@ defmodule Mix.Tasks.AshEnterprise.Migrations.Sql do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     repo = Module.concat([opts[:repo] || "AshEnterprise.Repo"])
     floor = opts |> Keyword.fetch!(:floor) |> String.to_integer()
     out = Keyword.fetch!(opts, :out)

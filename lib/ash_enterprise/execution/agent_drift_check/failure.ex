@@ -2,7 +2,8 @@ defmodule AshEnterprise.Execution.AgentDriftCheck.Failure do
   @moduledoc """
   What a failed step of `AshEnterprise.Execution.AgentDriftCheck` may say in the log:
   the step, the error's class, each error's type and the fields it names, and the actions
-  it came through. Never a message or a value, which can hold content.
+  it came through. Never a message or a value, which can hold content. The execution
+  sources log a source that failed the same way (`AshEnterprise.ExecutionSources`).
 
   A column whose stored value cannot be loaded raises an `ArgumentError` that Ash keeps
   only as text, so the exception's name and the attribute's are read from that text, and

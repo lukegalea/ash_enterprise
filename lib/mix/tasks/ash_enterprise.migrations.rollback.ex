@@ -28,7 +28,7 @@ defmodule Mix.Tasks.AshEnterprise.Migrations.Rollback do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
     repo = Module.concat([opts[:repo] || "AshEnterprise.Repo"])
     floor = opts |> Keyword.fetch!(:floor) |> String.to_integer()
     path_opts = if opts[:path], do: [migrations_path: opts[:path]], else: []

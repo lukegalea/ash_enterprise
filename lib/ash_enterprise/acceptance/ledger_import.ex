@@ -325,9 +325,11 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   """
   @spec expected(map()) :: {:ok, [map()]} | {:error, String.t()}
   def expected(json) do
-    ctx = context(json)
+    with {:ok, ctx} <- context(json), do: expected(json["criteria"], ctx)
+  end
 
-    json["criteria"]
+  defp expected(criteria, ctx) do
+    criteria
     |> list()
     |> Enum.reduce_while({:ok, []}, fn c, {:ok, acc} ->
       case results(c, ctx) do
@@ -348,14 +350,30 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   end
 
   defp context(json) do
-    judge = map(get_in(json, ["versions", "judge"]))
+    with {:ok, versions} <- object(json, "versions", "versions"),
+         {:ok, judge} <- object(versions, "judge", "versions.judge"),
+         {:ok, components} <- object(judge, "components", "versions.judge.components"),
+         {:ok, decider} <- object(components, "decider", "versions.judge.components.decider"),
+         {:ok, verdicter} <-
+           object(components, "verdicter", "versions.judge.components.verdicter"),
+         {:ok, prompts} <- object(judge, "prompts", "versions.judge.prompts") do
+      {:ok,
+       %{
+         tree: json["tree"],
+         atoms: map(json["atoms"]),
+         identities: %{"decider" => decider, "verdicter" => verdicter},
+         prompts: prompts
+       }}
+    end
+  end
 
-    %{
-      tree: json["tree"],
-      atoms: map(json["atoms"]),
-      identities: map(judge["components"]),
-      prompts: map(judge["prompts"])
-    }
+  # The object under `key`, empty when the candidate has none.
+  defp object(parent, key, name) do
+    case parent[key] do
+      nil -> {:ok, %{}}
+      %{} = object -> {:ok, object}
+      _other -> {:error, "the candidate's #{name} is not an object, so the ingest is refused"}
+    end
   end
 
   defp list(nil), do: []
@@ -407,7 +425,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   end
 
   defp decision(base, d, ctx) do
-    identity = ctx.identities["decider"] || %{}
+    identity = ctx.identities["decider"]
     atoms = [d["atom"]]
 
     case carried(atoms, ctx) do
@@ -441,7 +459,7 @@ defmodule AshEnterprise.Acceptance.LedgerImport do
   end
 
   defp verdict(base, r, ctx) do
-    identity = ctx.identities["verdicter"] || %{}
+    identity = ctx.identities["verdicter"]
     atoms = r["shortlist"] || []
 
     with {:ok, confidence} <- confidence(r),

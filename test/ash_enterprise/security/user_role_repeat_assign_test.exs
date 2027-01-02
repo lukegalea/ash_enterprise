@@ -190,7 +190,10 @@ defmodule AshEnterprise.Security.UserRoleRepeatAssignTest do
 
     # Requested by the requester, approved by another administrator, then run as the job
     # runner runs it.
-    defp run_governed!(requester, approver, args) do
+    defp run_governed!(requester, approver, args),
+      do: assert({:ok, :succeeded} = run_governed(requester, approver, args))
+
+    defp run_governed(requester, approver, args) do
       row =
         Execution.invoke!(@assign, args, %{key: "test:#{Ash.UUIDv7.generate()}"},
           actor: requester.actor,
@@ -209,7 +212,7 @@ defmodule AshEnterprise.Security.UserRoleRepeatAssignTest do
       oban = [actor: SystemActor.oban(), tenant: requester.tenant]
       ready = Execution.apply_invocation_decision!(row, oban)
       {:ok, claimed} = Executor.claim(ready, oban)
-      assert {:ok, :succeeded} = Executor.run_claimed(claimed, oban)
+      Executor.run_claimed(claimed, oban)
     end
 
     test "a second approved assignment of a held role records no second event", %{
@@ -227,6 +230,35 @@ defmodule AshEnterprise.Security.UserRoleRepeatAssignTest do
       assert id == assignment.id
 
       assert [%{action: :assign_governed}] = assignment_events(requester.tenant, assignment.id)
+    end
+
+    # An organization keeps somebody who can assign roles, with no end date: the approver's
+    # own assignment ends, so the requester's is the last one.
+    test "an approved end on the last open-ended assigner's own assignment is refused", ctx do
+      %{requester: requester, approver: approver} = ctx
+      in_days = &DateTime.add(DateTime.utc_now(), &1, :day)
+      assert [approvers] = in_force(requester.tenant, approver.user.id)
+      assert [held] = in_force(requester.tenant, requester.user.id)
+
+      Ash.update!(approvers, %{valid_until: in_days.(60)},
+        action: :set_valid_until,
+        actor: SystemActor.seed(),
+        tenant: requester.tenant
+      )
+
+      for days <- [-1, 1] do
+        args = %{
+          "user_id" => requester.user.id,
+          "role_id" => held.role_id,
+          "scoping_business_unit_id" => held.scoping_business_unit_id,
+          "valid_until" => DateTime.to_iso8601(in_days.(days))
+        }
+
+        outcome = run_governed(requester, approver, args)
+        refute match?({:ok, :succeeded}, outcome)
+      end
+
+      assert [%{valid_until: nil}] = in_force(requester.tenant, requester.user.id)
     end
   end
 end

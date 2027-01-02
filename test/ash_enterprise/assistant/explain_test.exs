@@ -353,7 +353,7 @@ defmodule AshEnterprise.Assistant.ExplainTest do
       assert row.role == :missing
       assert row.status == :uncertain
       assert row.missing =~ "Not read: fails not read (failed)"
-      assert row.missing =~ "SYNTHETIC connection refused"
+      refute row.missing =~ "SYNTHETIC connection refused"
       assert row.missing =~ "may exist that are not shown"
       assert is_nil(row.ref) and is_nil(row.entry)
     end

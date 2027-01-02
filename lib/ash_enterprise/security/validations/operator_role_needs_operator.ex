@@ -25,7 +25,7 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
   alias AshEnterprise.Security.{Privilege, RolePrivilege, TeamRole}
   alias AshPlatform.SystemActor
 
-  @fields %{role: :role_id, membership: :team_id, team: :id}
+  @fields %{role: :role_id, membership: :team_id, team: :id, restored_role: :id}
   # The system actors that set a deployment up or rebuild it.
   @set_up [:seed, :migration, :replay]
 
@@ -72,6 +72,9 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
   defp reserved?(:team, changeset),
     do: changeset.data.id |> team_roles(changeset.tenant) |> operator_only?(changeset.tenant)
 
+  defp reserved?(:restored_role, changeset),
+    do: operator_only?([changeset.data.id], changeset.tenant)
+
   # The roles the team holds in force, as `AshEnterprise.Security.ActorContext` counts them.
   defp team_roles(nil, _tenant), do: []
 
@@ -102,6 +105,13 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
     dgettext_noop(
       "errors",
       "only the platform operator restores a team that holds a role with operator-only privileges"
+    )
+  end
+
+  defp message(:restored_role) do
+    dgettext_noop(
+      "errors",
+      "only the platform operator restores a role with operator-only privileges"
     )
   end
 

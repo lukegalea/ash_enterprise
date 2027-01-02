@@ -49,7 +49,7 @@ defmodule Mix.Tasks.AshEnterprise.Erasure.ErasePerson do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, @switches)
+    opts = Helpers.parse_opts!(__MODULE__, argv, @switches)
 
     tenant = required!(opts, :tenant, "the organization whose person to erase")
     email = required!(opts, :email, "the address to erase")

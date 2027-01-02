@@ -40,7 +40,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, role: :string, tenant: :string, apply: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, role: :string, tenant: :string, apply: :boolean)
     recipe = recipe!(opts[:role])
 
     # Repo only: no Oban, no endpoint (iron law #23).

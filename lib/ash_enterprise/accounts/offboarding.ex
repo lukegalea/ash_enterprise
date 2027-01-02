@@ -166,6 +166,9 @@ defmodule AshEnterprise.Accounts.Offboarding do
 
       accept []
       require_atomic? false
+      # Archiving a key records an event in no tenant, before this row's own in the
+      # organization: the organization's lock comes first, as in an account write.
+      change AshEnterprise.Audit.Changes.AuditLockFirst
       change AshEnterprise.Accounts.Offboarding.Changes.RevokeLeaverCredentials
     end
 
