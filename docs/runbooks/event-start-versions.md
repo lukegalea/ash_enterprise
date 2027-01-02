@@ -38,18 +38,42 @@ decides each one, in one of three ways:
 - **Publish the decision again**, for an `undetermined` row, which has no key to choose for: as one table, with a hit
   policy other than COLLECT and plain strings as its `process_key` entries. Or disable its subscription. The step reads
   a decision only where it can be sure of every process it may name, so some that name none are listed here as well.
-- **A COLLECT route, which may start several processes from one event, stays `undetermined`**, also when a person chose
-  a version for every process it names. To keep such a route:
+- **Take a COLLECT route through the step by hand.** It stays `undetermined` whatever is chosen. Its events do not
+  start the processes its table names: they start the **subscription's own process**, once for each event, and nothing
+  where it has none. So that is the one process to choose a version of. To keep such a route:
 
-  1. Choose a version for every process it names, as above.
-  2. Disable its subscription on `/app/triggers` just before step 2 of the deploy. `apply` no longer refuses over it,
-     and it is listed for information.
-  3. Enable it again directly after step 5. From then on it starts the chosen versions.
+  1. Find its versions. The row prints `tenant=`, `decision=` and `subscriptions=`, but no version ids. This reads them,
+     and writes nothing:
 
-  **Count the events in between as lost.** One that the sweep passes while the subscription is disabled starts nothing,
-  leaves no row to drive again, and does not start later. That includes events from just before, which were not swept
-  yet. Only where nothing else in the organization listens for events do they wait, and start once it is enabled.
-  Afterwards, look in the audit log for the events it listens to in that time, and start what is missing by hand.
+     ```bash
+     PGOPTIONS='-c default_transaction_read_only=on' psql "${DATABASE_URL/#ecto:/postgresql:}" \
+       -v tenant='<tenant>' -v subscription='<one of subscriptions>' <<'SQL'
+     SELECT s.process_key, d.version, d.id AS version_id,
+            CASE WHEN d.organization_id = s.organization_id THEN 'own' ELSE 'platform' END AS published_by
+     FROM bpmn_subscriptions s
+     JOIN bpmn_definitions d ON d.key = s.process_key AND d.status = 'published'
+      AND (d.organization_id = s.organization_id
+           OR d.organization_id = (SELECT id FROM organizations WHERE unique_name = 'platform'))
+     WHERE s.organization_id = :'tenant' AND s.key = :'subscription' AND s.status = 'published'
+     ORDER BY published_by, d.version DESC;
+     SQL
+     ```
+
+     The first `own` line is the version its events start today. No line at all means that the subscription has no
+     process of its own, or that nobody published it: there is nothing to choose.
+  2. Choose one of these ids with `choose_event_start`, as above.
+  3. Disable its subscription on `/app/triggers` just before step 2 of the deploy. `apply` no longer refuses over it,
+     and it is listed for information. Write down which ones you disabled for this.
+  4. Enable it again directly after step 5. From then on it starts the chosen version.
+
+  **Always count the events in between as lost**, and those from just before that were not swept yet. One that a sweep
+  passes while the subscription is disabled starts nothing, leaves no row to drive again, and does not start later. But
+  not every event is passed by then: one that is still unswept when the subscription is enabled does start. So **wait
+  for the first sweep after enabling, up to a minute**, before you start anything by hand, or a case can start twice.
+  Then look in the audit log for the events it listens to in that time, and start by hand only what has no case yet.
+
+  To have the table choose the process instead, publish the decision again as the bullet before says. That changes which
+  processes its events start.
 
 Then run the report again. Rows listed "for information" block nothing. They start nothing until a person enables a
 subscription, publishes a draft or drives failed events again, and each line says what that would do after the upgrade:
@@ -154,5 +178,9 @@ belongs to the platform.
 
   A row that somebody changed since is kept, with the reason. So is a version recorded with `choose_event_start`: that
   is a person's choice, and is changed by choosing again.
+- **Once the old build runs again, enable the subscriptions that were disabled for this step**, on `/app/triggers`: the
+  rollback does not do it, and until then their events start nothing. What is said above of the events in between, and of
+  waiting for the first sweep, holds here too. On the old build they start the newest version the organization itself
+  published.
 - **After a rollback, do not start the new build.** Its events would start the platform's process where the
   organization published its own. Run `apply` and the check again first.
