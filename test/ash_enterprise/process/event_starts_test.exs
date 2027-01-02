@@ -734,7 +734,9 @@ defmodule AshEnterprise.Process.EventStartsTest do
       assert DateTime.after?(platforms.bound_at, same_copy.bound_at)
       assert platforms.forked_from_version == nil
 
-      nobody = bind!("again", :tenant, ours, tenant)
+      # Without the field at all, as a release binds.
+      unnamed = Map.drop(fork, [:bound_by_id, :forked_from_version])
+      nobody = Binding.bind!(unnamed, opts(tenant))
       assert {nobody.id, nobody.bound_by_id} == {first.id, nil}
     end
 
