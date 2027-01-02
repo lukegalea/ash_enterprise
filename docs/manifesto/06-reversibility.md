@@ -27,7 +27,7 @@ with no abstraction layer. Wrapping these would be pure cost.
 **Tier 2 — production-viable, watch the version.** Real and useful, but younger or thinner than tier 1. Used directly,
 but the version is pinned tightly and the ADRs name what we would do without them.
 
-`ash_ai` · `ash_events` · `ash_state_machine` · `ash_money` · `ash_cloak` · `cinder` ·
+`ash_ai` · `ash_events` · `ash_state_machine` · `ash_money` · `ash_cloak` ·
 `opentelemetry_ash` · `ash_credo` · `ash_ops`
 
 **Tier 3 — isolated behind a seam.** Alpha, unpublished, unmaintained, or commercial. Confined to one directory or one
