@@ -339,11 +339,9 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
     granted =
       Ash.transact([UserRole, AccessRequest], fn ->
-        with {:ok, assignment} <- assign_requested(subject, opts) do
-          if in_force?(assignment, opts),
-            do: AccessRequest.grant!(subject, assignment.id, opts),
-            else: {:error, BpmnError.exception(code: "role_not_in_force")}
-        end
+        with {:ok, assignment} <- assign_requested(subject, opts),
+             :ok <- held(assignment, opts),
+             do: AccessRequest.grant!(subject, assignment.id, opts)
       end)
 
     case granted do
@@ -430,11 +428,14 @@ defmodule AshEnterprise.Process.ActionInvoker do
     end
   end
 
-  defp in_force?(assignment, opts) do
-    UserRole
-    |> Ash.Query.for_read(:in_force)
-    |> Ash.Query.filter(id == ^assignment.id)
-    |> Ash.exists?(opts)
+  defp held(assignment, opts) do
+    in_force? =
+      UserRole
+      |> Ash.Query.for_read(:in_force)
+      |> Ash.Query.filter(id == ^assignment.id)
+      |> Ash.exists?(opts)
+
+    if in_force?, do: :ok, else: {:error, BpmnError.exception(code: "role_not_in_force")}
   end
 
   defdelegate engine_opts(ctx), to: AshEnterprise.Process.EngineContext
