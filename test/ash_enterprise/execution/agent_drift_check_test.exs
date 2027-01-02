@@ -11,12 +11,16 @@ defmodule AshEnterprise.Execution.AgentDriftCheckTest do
   # environment (`:ai`, `ZoneAdmission`, `AgentRuntime`), which is global to the node.
   use AshEnterprise.DataCase, async: false
 
+  import Ecto.Query, only: [from: 2]
+  import ExUnit.CaptureLog
+
   require Ash.Query
 
   alias AshAgent.Invocation.Target
   alias AshEnterprise.Assistant.{Agent, Ask}
   alias AshEnterprise.Bpmn.HumanTask
   alias AshEnterprise.Execution.{AgentDriftCheck, AgentVersion, Invocation}
+  alias AshEnterprise.Execution.Changes.SealingScope
   alias AshEnterprise.Test.AssistantFixtures, as: F
 
   setup do
@@ -88,5 +92,120 @@ defmodule AshEnterprise.Execution.AgentDriftCheckTest do
 
     assert AgentDriftCheck.check(Agent, ctx.tenant) == {:skipped, :requester_inactive}
     assert waiting(ctx) == []
+  end
+
+  # An approval recorded before the approval postures (2026-11-12) kept the basis of the
+  # rule they replaced, which the attribute no longer takes, so a read of the whole row
+  # raises. The value is written in two parts: whole, it could come to exist as an atom
+  # here, and the read would then pass.
+  test "a publish approved on a basis this build no longer has does not stop the check", ctx do
+    write_unreadable_basis!(ctx)
+    F.drifted!(ctx.version)
+
+    assert AgentDriftCheck.check(Agent, ctx.tenant) == {:requested, "requested"}
+    assert [request] = waiting(ctx)
+    assert request.executing_principal.id == ctx.user.id
+  end
+
+  describe "a check that fails" do
+    test "on a stored value says the step, the error, the field and the read", ctx do
+      F.drifted!(ctx.version)
+
+      from(i in "exec_invocations",
+        where: i.organization_id == type(^ctx.tenant, Ecto.UUID),
+        update: [set: [executing_principal: ^%{"type" => "SYNTHETIC-CONTENT"}]]
+      )
+      |> AshEnterprise.Repo.update_all([])
+
+      log = failed_log(ctx)
+
+      assert log =~ "failed at requester: unknown error"
+      assert log =~ "(ArgumentError) on executing_principal"
+      assert log =~ "AshEnterprise.Execution.Invocation.read"
+      refute log =~ "SYNTHETIC-CONTENT"
+    end
+
+    test "because the requester may no longer ask says it was forbidden, and what", ctx do
+      F.drifted!(ctx.version)
+
+      AshEnterprise.Security.UserRole
+      |> Ash.Query.filter(user_id == ^ctx.user.id)
+      |> Ash.read!(authorize?: false, tenant: ctx.tenant)
+      |> Enum.each(&Ash.destroy!(&1, authorize?: false, tenant: ctx.tenant))
+
+      log = failed_log(ctx)
+
+      assert log =~ "failed at request: forbidden error, Ash.Error.Forbidden.Policy"
+      assert log =~ "AshEnterprise.Execution.AgentVersion.enable_from_code"
+      refute log =~ ctx.user.id
+      refute log =~ "Policy Breakdown"
+    end
+
+    test "on an invalid request names its field, never its message", ctx do
+      F.drifted!(ctx.version)
+      ref = SealingScope.scope_ref(ctx.user.id)
+
+      from(s in AshEnterprise.Erasure.Scope, where: s.ref == ^ref)
+      |> AshEnterprise.Repo.update_all(set: [status: :shredded])
+
+      log = failed_log(ctx)
+
+      assert log =~ "failed at request: invalid error"
+      assert log =~ "on erasure_scope_id"
+      assert log =~ "AshEnterprise.Execution.Invocation.request"
+      refute log =~ "shredded"
+    end
+  end
+
+  describe "Failure" do
+    alias AshEnterprise.Execution.AgentDriftCheck.Failure
+
+    test "never carries a message, a value or an input's own name" do
+      error =
+        Ash.Error.to_error_class([
+          Ash.Error.Changes.InvalidAttribute.exception(
+            field: :label,
+            value: "SECRET-value",
+            message: "SECRET-message"
+          ),
+          Ash.Error.Invalid.NoSuchInput.exception(input: "SECRET-input"),
+          Ash.Error.Unknown.UnknownError.exception(
+            error: "** (SECRET.Name) for field :secret_field in %Secret{"
+          )
+        ])
+
+      text = :fork |> Failure.new(error) |> Failure.describe()
+
+      assert text =~ "InvalidAttribute on label"
+      assert text =~ "NoSuchInput"
+      refute text =~ ~r/secret/i
+    end
+
+    test "takes an exception that is no Ash error, and a term that is no exception" do
+      assert :requester |> Failure.new(%RuntimeError{message: "SECRET"}) |> Failure.describe() ==
+               "requester: RuntimeError"
+
+      assert :request |> Failure.new({:refused, "SECRET"}) |> Failure.describe() ==
+               "request: an error that is no exception"
+    end
+  end
+
+  defp write_unreadable_basis!(ctx) do
+    basis = Enum.join(["sole", "administrator"], "_")
+
+    {1, _} =
+      from(i in "exec_invocations",
+        where: i.organization_id == type(^ctx.tenant, Ecto.UUID) and i.status == "succeeded",
+        update: [set: [approval_basis: ^basis]]
+      )
+      |> AshEnterprise.Repo.update_all([])
+  end
+
+  # What `run/0` logs about `ctx`'s tenant, whose check must fail.
+  defp failed_log(ctx) do
+    {results, log} = with_log(fn -> AgentDriftCheck.run() end)
+    assert {_, "assistant", {:error, _}} = List.keyfind(results, ctx.tenant, 0)
+    assert waiting(ctx) == []
+    log |> String.split("\n") |> Enum.find(&(&1 =~ ctx.tenant))
   end
 end
