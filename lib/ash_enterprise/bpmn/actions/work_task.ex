@@ -26,6 +26,10 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
       excluded from it, so delegation never widens who may decide a task; the
       delegate then reads it through their own candidacy.
 
+  On an invocation's approval task, the person claiming, completing or receiving it must
+  be able to approve it at that moment (`AshEnterprise.Execution.Approval.may_act?/2`).
+  Somebody who holds one and no longer can may still hand it to somebody who can.
+
   What stays here is the host's part: naming the person picked (an id that
   is no one reads the same as one that is not a candidate), the
   declared-outcome check and the steward mapping. The engine's refusals
@@ -37,7 +41,7 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
 
   alias AshEnterprise.Accounts.User
   alias AshEnterprise.Bpmn.{HumanTask, Outcomes}
-  alias AshEnterprise.Execution.{HumanInput, Resolution}
+  alias AshEnterprise.Execution.{Approval, HumanInput, Resolution}
   alias AshEnterprise.Mdm.StewardTask
 
   @impl true
@@ -60,7 +64,8 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
   defp field(:claim), do: :record_id
 
   defp work(:claim, task, _arguments, actor, _opts) do
-    with {:ok, _claimed} <-
+    with :ok <- may_act(task, actor),
+         {:ok, _claimed} <-
            AshBpmn.claim_task(task, actor: actor, tenant: task.organization_id) do
       {:ok, "Claimed — #{task.name}."}
     end
@@ -72,13 +77,15 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
     with :ok <- claimed(task),
          :ok <- Resolution.check(task, :decide),
          :ok <- HumanInput.check(task, :decide),
-         :ok <- Outcomes.check(task, outcome, opts) do
+         :ok <- Outcomes.check(task, outcome, opts),
+         :ok <- may_act(task, actor) do
       complete(task, outcome, arguments[:comment], actor, opts)
     end
   end
 
   defp work(:delegate, task, arguments, actor, opts) do
     with {:ok, to} <- delegatee(arguments.delegate_to_id, actor, opts),
+         true <- Approval.may_act?(task, to.id) || {:error, not_a_candidate()},
          {:ok, _delegated} <- delegate(task, to, actor) do
       {:ok, "Delegated to #{to.email} — #{task.name}."}
     end
@@ -101,6 +108,12 @@ defmodule AshEnterprise.Bpmn.Actions.WorkTask do
       other ->
         other
     end
+  end
+
+  defp may_act(task, actor) do
+    if Approval.may_act?(task, actor.id),
+      do: :ok,
+      else: {:error, %ArgumentError{message: "not an approver of this request now"}}
   end
 
   # The board's Complete is the holder's act: an open task is claimed first

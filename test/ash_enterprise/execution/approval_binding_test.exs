@@ -101,6 +101,21 @@ defmodule AshEnterprise.Execution.ApprovalBindingTest do
     |> Enum.each(&Ash.destroy!(&1, actor: SystemActor.seed(), tenant: tenant))
   end
 
+  defp end_role!(person, role_name, tenant) do
+    user_id = person.user.id
+
+    Security.UserRole
+    |> Ash.Query.filter(user_id == ^user_id and role.name == ^role_name)
+    |> Ash.read!(authorize?: false, tenant: tenant)
+    |> Enum.each(
+      &Ash.update!(&1, %{valid_until: DateTime.add(DateTime.utc_now(), -1, :second)},
+        action: :set_valid_until,
+        actor: SystemActor.seed(),
+        tenant: tenant
+      )
+    )
+  end
+
   # A fresh actor: candidacy is precomputed when the context is built.
   defp fresh(person), do: DailyFixtures.actor(person.user)
 
@@ -297,6 +312,27 @@ defmodule AshEnterprise.Execution.ApprovalBindingTest do
     title = "Swap the on-call nurse #{unique()}"
     ready = approved!(ctx, title)
     revoke_role!(ctx.lead, @lead_role, ctx.tenant)
+
+    assert {:ok, :stale} = execute(ready, ctx)
+    assert outcome(ready, ctx) == %{status: :stale, error_code: "approver_unauthorized"}
+    assert effects(ctx.tenant, title) == 0
+  end
+
+  test "the approver's role ended between the decision and its application: stale", ctx do
+    title = "Move the vaccine fridge #{unique()}"
+    row = request!(ctx, title)
+    assert {:ok, _} = decide(row, ctx.lead, ctx)
+    end_role!(ctx.lead, @lead_role, ctx.tenant)
+
+    stale = apply!(row, ctx)
+    assert {stale.status, stale.error_code} == {:stale, "approver_unauthorized"}
+    assert effects(ctx.tenant, title) == 0
+  end
+
+  test "the approver's role ended between the application and the claim: stale", ctx do
+    title = "Relabel the sample trays #{unique()}"
+    ready = approved!(ctx, title)
+    end_role!(ctx.lead, @lead_role, ctx.tenant)
 
     assert {:ok, :stale} = execute(ready, ctx)
     assert outcome(ready, ctx) == %{status: :stale, error_code: "approver_unauthorized"}
