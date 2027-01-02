@@ -5,6 +5,7 @@ defmodule AshEnterpriseWeb.E2E.PromotionPurgeTest do
   dialog's own button is pressed. At desktop and phone width. SYNTHETIC data only.
   """
 
+  # Serial: the pointer of each slot is in :persistent_term.
   use AshBrowserTests.Case, async: false
 
   alias AshBrowserTests.Browser
