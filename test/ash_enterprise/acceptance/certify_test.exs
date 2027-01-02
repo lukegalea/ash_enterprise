@@ -907,6 +907,30 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       end
     end
 
+    test "a candidate whose judge is not described by objects refuses the ingest",
+         %{tmp_dir: tmp} = ctx do
+      runs = Path.join(tmp, "runs")
+      runs!(runs)
+
+      for path <- [
+            ~w(versions),
+            ~w(versions judge),
+            ~w(versions judge components),
+            ~w(versions judge components decider),
+            ~w(versions judge components verdicter),
+            ~w(versions judge prompts)
+          ],
+          bad <- ["winnow", ["winnow"], 7] do
+        out = Path.join(tmp, "out-#{System.unique_integer([:positive])}")
+        assert {:ok, _} = compile(runs, out)
+        rewrite_candidate!(out, &put_in(&1, path, bad))
+
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ "the candidate's #{Enum.join(path, ".")} is not an object"
+        nothing_ingested!(ctx)
+      end
+    end
+
     test "a candidate that names this application's former file ledger is still ingested",
          %{tmp_dir: tmp} = ctx do
       runs = Path.join(tmp, "runs")
@@ -922,6 +946,22 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
         assert {:error, message} = ingest(out, ctx)
         assert message =~ "a ledger this deployment does not read: #{inspect(other)}"
         nothing_ingested!(ctx)
+      end
+
+      # A refusal has a length of its own, whatever the candidate holds.
+      original = File.read!(Path.join(out, "candidate.json"))
+
+      for {digits, refusal} <- [
+            {1_000, "a ledger this deployment does not read: 1000"},
+            {5_000, "the candidate does not read: "}
+          ] do
+        rewrite_candidate!(out, name.(Integer.pow(10, digits - 1)))
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ refusal
+        assert String.length(message) == 1_003
+        assert String.ends_with?(message, "...")
+        nothing_ingested!(ctx)
+        File.write!(Path.join(out, "candidate.json"), original)
       end
 
       rewrite_candidate!(out, name.("AshEnterprise.Acceptance.FileLedger"))

@@ -62,7 +62,7 @@
  {
   "law": "23",
   "file": "lib/mix/tasks/ash_enterprise.legacy.project.ex",
-  "text": "@requirements [\"app.start\"]",
+  "text": "Mix.Task.run(\"app.start\")",
   "reason": "Retained after review (S1-44 follow-up): the task was converted to app.config + Repo and reverted. Each projected row is a single-record Ash write, and Ash always dispatches the resulting notification (no per-call opt-out for non-bulk actions). ProjectedUser's pub_sub block broadcasts deliberately through AshEnterpriseWeb.Endpoint, which needs the endpoint process -- and starting an endpoint in a mix task binds port 4000 (runtime.exs server: true), a worse law-23 violation. The full tree is this task's honest requirement; its siblings boot minimally via AshEnterprise.Mix.Helpers.boot_repo/0."
  },
  {

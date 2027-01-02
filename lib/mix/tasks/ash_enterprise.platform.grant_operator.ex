@@ -31,7 +31,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOperator do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, email: :string)
+    opts = Helpers.parse_opts!(__MODULE__, argv, email: :string)
     email = opts[:email] || Mix.raise("--email <user> is required")
 
     # Repo only: no Oban, no endpoint (iron law #23).

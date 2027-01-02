@@ -46,7 +46,7 @@ defmodule Mix.Tasks.AshEnterprise.Assistant.Enable do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, org: :string, as: :string, posture: :string)
+    opts = Helpers.parse_opts!(__MODULE__, argv, org: :string, as: :string, posture: :string)
 
     org = opts[:org] || Mix.raise("--org <unique_name or id> is required")
     email = opts[:as] || Mix.raise("--as <user email> is required")

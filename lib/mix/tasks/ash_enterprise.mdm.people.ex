@@ -37,7 +37,7 @@ defmodule Mix.Tasks.AshEnterprise.Mdm.People do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, organization: :string, seed_as: :string)
+    opts = Helpers.parse_opts!(__MODULE__, argv, organization: :string, seed_as: :string)
 
     # Repo only, plus an Oban instance that inserts and runs nothing (iron
     # law #23): a review-banded pair starts the `mdm.steward_review`

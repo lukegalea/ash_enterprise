@@ -26,7 +26,7 @@ defmodule Mix.Tasks.AshEnterprise.DataInventory do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, check: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
     Mix.Task.run("compile")
 
     document = DataInventory.build()

@@ -9,6 +9,8 @@ defmodule Mix.Tasks.AshEnterprise.Packs.Install do
       mix ash_enterprise.packs.install soc2_cc6_3 --tenant acme --as admin@example.com
       mix ash_enterprise.packs.install --list
 
+  `--list` prints the packs there are. It takes no name and no other option.
+
   `--tenant` takes the organization's unique name or id. Nothing installed runs: a person
   publishes the process (the designer) and then the recipe (`/app/triggers`). Running it
   again installs nothing more, and reports each key as existing.
@@ -30,13 +32,16 @@ defmodule Mix.Tasks.AshEnterprise.Packs.Install do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, words} = Helpers.parse_args!(argv, @switches, 1)
+    {opts, words} = Helpers.parse_args!(__MODULE__, argv, @switches, 1)
 
-    case {opts[:list], words} do
-      {true, []} ->
+    case {Keyword.pop(opts, :list), words} do
+      {{true, []}, []} ->
         Enum.each(Packs.names(), fn name -> Mix.shell().info(name) end)
 
-      {nil, [name]} ->
+      {{list, _opts}, _words} when list != nil ->
+        Mix.raise("nothing was done: --list takes no pack name and no other option")
+
+      {{nil, opts}, [name]} ->
         tenant = opts[:tenant] || Mix.raise("--tenant is required")
         email = opts[:as] || Mix.raise("--as is required: a pack is installed by a person")
         # Repo only: no Oban, no endpoint (iron law #23). Installing writes drafts and

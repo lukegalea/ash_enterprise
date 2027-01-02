@@ -50,11 +50,17 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Project do
   # full tree is the honest requirement here, unlike its siblings, which boot
   # minimally via AshEnterprise.Mix.Helpers.boot_repo/0.
 
-  @requirements ["app.start"]
+  #
+  # Started in `run/1`, after the options are read, and not by `@requirements`, which Mix
+  # runs first: a task that refuses its options starts nothing.
+
+  @requirements ["app.config"]
 
   @impl Mix.Task
   def run(argv) do
-    Helpers.parse_opts!(argv, [])
+    Helpers.parse_opts!(__MODULE__, argv, [])
+
+    Mix.Task.run("app.start")
 
     ensure_table!()
 

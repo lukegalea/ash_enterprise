@@ -32,7 +32,7 @@ defmodule Mix.Tasks.AshEnterprise.SiteRoutes do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, check: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, check: :boolean)
 
     if Mix.env() != :test do
       Mix.raise("""

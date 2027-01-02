@@ -46,7 +46,7 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Setup do
 
   @impl Mix.Task
   def run(argv) do
-    opts = Helpers.parse_opts!(argv, schema_only: :boolean, ledger: :boolean)
+    opts = Helpers.parse_opts!(__MODULE__, argv, schema_only: :boolean, ledger: :boolean)
 
     apply_file("schema.sql")
 
