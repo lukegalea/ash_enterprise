@@ -148,7 +148,9 @@ defmodule AshEnterprise.Mix.Helpers do
   """
   @spec parse_opts!([String.t()], keyword()) :: keyword()
   def parse_opts!(argv, switches) do
-    {opts, words, invalid} = OptionParser.parse(argv, strict: switches)
+    # Parsed as if every switch were `:keep`: otherwise the last of two wins in silence.
+    keep_all = Keyword.new(switches, fn {key, type} -> {key, [:keep | List.wrap(type)]} end)
+    {opts, words, invalid} = OptionParser.parse(argv, strict: keep_all)
     wrong = Enum.map(invalid, fn {option, _value} -> option end) ++ words
 
     if wrong != [], do: cannot_read!(Enum.join(wrong, ", "))
