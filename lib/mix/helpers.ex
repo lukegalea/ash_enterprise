@@ -142,18 +142,27 @@ defmodule AshEnterprise.Mix.Helpers do
 
   @doc """
   The options of `argv` under `switches`, or a `Mix.Error` naming what it cannot read: an
-  unknown option, one without its value, a word that belongs to none. For a task that acts on
-  more than it was asked to when an option is dropped.
+  unknown option, one without its value, one given twice (unless its switch is `:keep`), a
+  word that belongs to none. For a task that acts on more, or on something else, than it was
+  asked to when an option is dropped.
   """
   @spec parse_opts!([String.t()], keyword()) :: keyword()
   def parse_opts!(argv, switches) do
-    case OptionParser.parse(argv, strict: switches) do
-      {opts, [], []} ->
-        opts
+    {opts, words, invalid} = OptionParser.parse(argv, strict: switches)
+    wrong = Enum.map(invalid, fn {option, _value} -> option end) ++ words
 
-      {_opts, words, invalid} ->
-        wrong = Enum.map(invalid, fn {option, _value} -> option end) ++ words
-        Mix.raise("cannot read #{Enum.join(wrong, ", ")}: see `mix help` for this task")
+    if wrong != [], do: cannot_read!(Enum.join(wrong, ", "))
+
+    once = opts |> Keyword.keys() |> Enum.reject(&(:keep in List.wrap(switches[&1])))
+
+    case Enum.uniq(once -- Enum.uniq(once)) do
+      [] -> opts
+      twice -> cannot_read!(Enum.map_join(twice, ", ", &"--#{dashed(&1)} given twice"))
     end
   end
+
+  defp dashed(key), do: key |> to_string() |> String.replace("_", "-")
+
+  defp cannot_read!(what),
+    do: Mix.raise("cannot read #{what}; nothing was done. See `mix help` for this task.")
 end

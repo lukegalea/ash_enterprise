@@ -7,6 +7,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
 
   use ExUnit.Case, async: true
 
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Platform.StarterRoles
   alias Mix.Tasks.AshEnterprise.Platform.{GrantOperator, GrantRole}
 
@@ -28,6 +29,19 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
         GrantOperator.run(["--email", "someone@example.test" | wrong])
       end
     end
+  end
+
+  test "an option given twice is refused, and nothing is done" do
+    assert_raise Mix.Error, ~r/--tenant given twice; nothing was done/, fn ->
+      GrantRole.run(~w(--role on_call --tenant a --tenant b))
+    end
+
+    assert_raise Mix.Error, ~r/--email given twice; nothing was done/, fn ->
+      GrantOperator.run(~w(--email a@example.test --email b@example.test))
+    end
+
+    assert Helpers.parse_opts!(~w(--only a --only b), only: [:string, :keep]) ==
+             [only: "a", only: "b"]
   end
 
   test "a report names the role, what happened to it and the grants added" do
