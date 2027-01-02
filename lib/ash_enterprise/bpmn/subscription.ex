@@ -278,51 +278,57 @@ defmodule AshEnterprise.Bpmn.Subscription do
   """
   @spec starting() :: [Ash.Query.t()]
   def starting do
-    subscribed =
-      __MODULE__
-      |> Ash.Query.for_read(:read)
-      |> Ash.Query.filter(status == :published and enabled == true and kind == :message)
+    subscribed = :published |> in_status() |> Ash.Query.filter(enabled == true)
+    [subscribed, Ash.Query.filter(finishing(), enabled == true)]
+  end
 
-    # A retired version still finishing its window: the events before its successor was
-    # published are still its own, and the sweep dispatches them under it, whatever the
-    # successor watches or whether it is enabled. Until the tenant's cursor reaches the
-    # boundary, the tenant is swept.
-    finishing =
-      __MODULE__
-      |> Ash.Query.for_read(:read)
-      |> Ash.Query.filter(
-        status == :retired and enabled == true and kind == :message and
-          not is_nil(retired_sequence) and
-          not exists(
-            AshEnterprise.Bpmn.Cursor,
-            organization_id == parent(organization_id) and
-              last_sequence >= parent(retired_sequence)
-          )
-      )
-
-    [subscribed, finishing]
+  # A retired version still finishing its window: the events before its successor was
+  # published are still its own, and the sweep dispatches them under it, whatever the
+  # successor watches or whether it is enabled. Until the tenant's cursor reaches the
+  # boundary, the tenant is swept.
+  defp finishing do
+    __MODULE__
+    |> Ash.Query.for_read(:read)
+    |> Ash.Query.filter(
+      status == :retired and kind == :message and not is_nil(retired_sequence) and
+        not exists(
+          AshEnterprise.Bpmn.Cursor,
+          organization_id == parent(organization_id) and
+            last_sequence >= parent(retired_sequence)
+        )
+    )
   end
 
   @doc """
-  The queries that find the subscriptions whose events start nothing until a person acts:
-  `:enabled_again`, published and disabled, and `:redriven`, retired with events that failed
-  and never started (`AshEnterprise.Bpmn.Redrive` drives them under the version on the row,
-  unless it is disabled).
-  """
-  @spec startable_by_a_person() :: [{:enabled_again | :redriven, Ash.Query.t()}]
-  def startable_by_a_person do
-    disabled =
-      __MODULE__
-      |> Ash.Query.for_read(:read)
-      |> Ash.Query.filter(status == :published and enabled == false and kind == :message)
+  The queries that find the subscriptions whose events start nothing until a person acts, by
+  the act:
 
-    [enabled_again: disabled, redriven: retired_with_failures()]
+    * `:enabled_again`: disabled, and published or retired with its window unfinished.
+    * `:published`: a draft.
+    * `:redriven`: retired, with events that failed and never started
+      (`AshEnterprise.Bpmn.Redrive` drives them under the version on the row).
+    * `:enabled_and_redriven`: the same, and disabled, which the re-drive refuses.
+  """
+  @spec startable_by_a_person() :: [{atom(), Ash.Query.t()}]
+  def startable_by_a_person do
+    [
+      enabled_again: in_status(:published) |> Ash.Query.filter(enabled == false),
+      enabled_again: finishing() |> Ash.Query.filter(enabled == false),
+      published: in_status(:draft),
+      redriven: retired_with_failures() |> Ash.Query.filter(enabled == true),
+      enabled_and_redriven: retired_with_failures() |> Ash.Query.filter(enabled == false)
+    ]
+  end
+
+  defp in_status(status) do
+    __MODULE__
+    |> Ash.Query.for_read(:read)
+    |> Ash.Query.filter(status == ^status and kind == :message)
   end
 
   defp retired_with_failures do
-    __MODULE__
-    |> Ash.Query.for_read(:read)
-    |> Ash.Query.filter(status == :retired and enabled == true and kind == :message)
+    :retired
+    |> in_status()
     |> Ash.Query.filter(
       exists(
         AshEnterprise.Bpmn.Dispatch,

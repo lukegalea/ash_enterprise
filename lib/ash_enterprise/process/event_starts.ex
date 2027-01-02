@@ -35,17 +35,21 @@ defmodule AshEnterprise.Process.EventStarts do
   | `:undetermined` | a decision route whose processes cannot be read from its table | refuses |
 
   One row of the last three refuses the whole `apply` before anything is written: each is a
-  choice between two behaviours, and a person makes it.
+  choice between two behaviours, and a person makes it. `choose/3` records it.
+
+  A decision is read only where the reading is certain: one table, a hit policy that answers
+  one rule, and entries that are plain values. Anything else could name a process at run time
+  that is not in this report, so it is `:undetermined` and never left out.
 
   The check fails on a row that would change unless it is `:chosen`, which it lists apart.
 
   ## What a person can still start
 
-  Two more kinds of subscription start nothing by themselves: a disabled one, which a person may
-  enable again, and a retired one whose window is finished, whose failed events a person may
-  drive again (`Subscription.startable_by_a_person/0`). Where that would start another version
-  than it does today, `by_hand/0` lists it. It is information: nothing is written for it, and
-  neither `apply` nor the check waits on it.
+  Some subscriptions start nothing until a person enables one, publishes a draft or drives
+  failed events again (`Subscription.startable_by_a_person/0`). `by_hand/0` lists those that
+  would then start another version than today, those of which that cannot be told, and those
+  whose own copy nothing holds, which the platform's next publish would replace. It is
+  information: nothing is written for it, and neither `apply` nor the check waits on it.
 
   ## What makes a second run and a rollback safe
 
@@ -57,6 +61,8 @@ defmodule AshEnterprise.Process.EventStarts do
 
   require Ash.Query
 
+  alias AshDecisions.Feel
+  alias AshEnterprise.Accounts.{BusinessUnit, User}
   alias AshEnterprise.Audit.EventLog
   alias AshEnterprise.Bpmn.{Definition, Subscription}
   alias AshEnterprise.Execution
@@ -84,9 +90,11 @@ defmodule AshEnterprise.Process.EventStarts do
   def report, do: nil |> starting() |> by_tenant()
 
   @doc """
-  What starts only when a person acts, where it would start something other than it does today:
-  each row with `:when` the act, `:enabled_again` or `:redriven`. A key `report/0` lists is
-  left out, because that row settles it. Reads only.
+  What starts only when a person acts, where that is not shown to stay the version it is today:
+  each row with `:when` the act, as `Subscription.startable_by_a_person/0` names it. A `:bind`
+  row that differs in nothing yet is one of them, since a platform copy published before the
+  act would be what starts. A key `report/0` lists is left out, because that row settles it.
+  Reads only.
   """
   @spec by_hand() :: [map()]
   def by_hand do
@@ -94,7 +102,7 @@ defmodule AshEnterprise.Process.EventStarts do
 
     for {act, query} <- Subscription.startable_by_a_person(),
         row <- [query] |> read(nil) |> by_tenant(),
-        differs?(row),
+        differs?(row) or row.class == :bind,
         is_nil(row.key) or {row.tenant, row.key} not in listed,
         do: Map.put(row, :when, act)
   end
@@ -121,6 +129,68 @@ defmodule AshEnterprise.Process.EventStarts do
       undecided ->
         {:refused, undecided}
     end
+  end
+
+  @doc """
+  Records that `person` chose the published process version `definition_id` for `tenant`: what
+  settles a `:platform_differs` or `:no_own_copy` row. The version is the tenant's own or the
+  platform's. It replaces the Binding the key has, and starts by key run it at once.
+  """
+  @spec choose(Ash.UUID.t(), Ash.UUID.t(), Ash.UUID.t()) :: {:ok, struct()} | {:error, String.t()}
+  def choose(tenant, definition_id, person) do
+    case Enum.reject([tenant, definition_id, person], &match?({:ok, _uuid}, Ecto.UUID.cast(&1))) do
+      [] -> record_choice(tenant, definition_id, person)
+      [typo | _] -> {:error, "#{inspect(typo)} is not an id"}
+    end
+  end
+
+  defp record_choice(tenant, definition_id, person) do
+    opts = [actor: SystemActor.migration(), tenant: tenant]
+
+    # Wrapped, as in `delete/1`, so a reason stays the text it is.
+    {:ok, {:answer, answer}} =
+      Ash.transact(Binding, fn ->
+        AdvisoryLock.xact_lock_audit_log!(Binding, tenant)
+
+        with {:ok, definition} <- published(definition_id, tenant),
+             :ok <- active_in(person, tenant) do
+          {:answer, {:ok, definition |> choice(tenant, person) |> Binding.bind!(opts)}}
+        else
+          {:error, _reason} = refused -> {:answer, refused}
+        end
+      end)
+
+    answer
+  end
+
+  defp choice(definition, tenant, person) do
+    %{
+      kind: :process,
+      key: definition.key,
+      source: if(definition.organization_id == tenant, do: :tenant, else: :platform),
+      target_id: definition.id,
+      bound_version: definition.version,
+      bound_by_id: person
+    }
+  end
+
+  defp published(id, tenant) do
+    case Resolver.definition(:process, id, tenant) do
+      {:ok, %{status: :published} = definition} -> {:ok, definition}
+      _other -> {:error, "no published process version of the tenant or the platform has this id"}
+    end
+  end
+
+  # A person carries no tenant of their own: the unit they are placed in does.
+  defp active_in(person, tenant) do
+    User
+    |> Ash.Query.for_read(:read, %{}, actor: SystemActor.migration())
+    |> Ash.Query.filter(
+      id == ^person and lifecycle_status == :active and
+        exists(BusinessUnit, id == parent(owning_business_unit_id) and organization_id == ^tenant)
+    )
+    |> Ash.exists?()
+    |> if(do: :ok, else: {:error, "no active person of the tenant has this id"})
   end
 
   @doc """
@@ -318,11 +388,12 @@ defmodule AshEnterprise.Process.EventStarts do
     end
   end
 
-  # A Binding carries the person who made it. One a release wrote carries nobody, and the
-  # release that is active says which definition it put in use.
-  defp chosen_by(%Binding{bound_by_id: id}, _tenant) when is_binary(id), do: "person:#{id}"
+  # The release first: one that wrote over a person's Binding without naming anybody leaves
+  # that person's id on the row, and the release is what put the version in use.
+  defp chosen_by(binding, tenant),
+    do: release(binding, tenant) || person(binding)
 
-  defp chosen_by(%Binding{target_id: target, key: key}, tenant) do
+  defp release(%Binding{target_id: target, key: key}, tenant) do
     manifests = Execution.active_release_manifests!(authorize?: false, tenant: tenant)
 
     Enum.find_value(manifests, fn manifest ->
@@ -332,6 +403,9 @@ defmodule AshEnterprise.Process.EventStarts do
       end
     end)
   end
+
+  defp person(%Binding{bound_by_id: nil}), do: nil
+  defp person(%Binding{bound_by_id: id}), do: "person:#{id}"
 
   # Neither engine starts anything for a key with no published definition: the one before
   # records the event as `no_definition`, and the loader answers `:default`, which is the
@@ -393,11 +467,11 @@ defmodule AshEnterprise.Process.EventStarts do
   end
 
   defp keys(%{process_key: key}) when is_binary(key), do: [key]
-  defp keys(_subscription), do: []
+  defp keys(subscription), do: [{:undetermined, subscription.decision_key}]
 
-  # The engine reads the output called `process_key`. Only a document that is one decision
-  # table can be read without an event; its entries must be plain strings, since an expression
-  # can answer any key.
+  # What the engine reads is the answer's `process_key`, and `DecisionResolver` decides what an
+  # answer is. Every clause that cannot tell says `:error`, which refuses: a process left out
+  # here is one that changes with nobody told.
   defp named_processes(%{"decisions" => decisions}) when map_size(decisions) == 1 do
     [decision] = Map.values(decisions)
     table_processes(decision)
@@ -405,46 +479,74 @@ defmodule AshEnterprise.Process.EventStarts do
 
   defp named_processes(_graph), do: :error
 
-  defp table_processes(%{"logic" => "decisionTable"} = decision) do
-    outputs = decision["outputs"]
-
-    case Enum.find_index(outputs, &names_process?(&1, decision, outputs)) do
-      nil ->
-        {:ok, []}
-
-      index ->
-        default = Enum.at(outputs, index)["default_output_entry"]
-        entries = Enum.map(decision["rules"], &Enum.at(&1["output_entries"], index))
-        literals(List.wrap(default) ++ entries)
+  # These answer one rule's output, or the defaults. COLLECT answers a list or an aggregate.
+  defp table_processes(%{"logic" => "decisionTable", "hit_policy" => policy} = decision)
+       when policy in ~w(UNIQUE ANY FIRST PRIORITY) do
+    case decision["outputs"] do
+      [_only] -> bare_processes(decision)
+      [_, _ | _] = outputs -> column_processes(decision, Enum.map(outputs, &output_name/1))
+      _none -> :error
     end
   end
 
-  defp table_processes(_expression), do: :error
+  defp table_processes(_other_logic), do: :error
 
-  # A table with one output answers a bare value, which takes the decision's name whatever the
-  # output is called (`DecisionResolver`).
-  defp names_process?(_output, decision, [_only]), do: decision["name"] == "process_key"
-  defp names_process?(output, _decision, _outputs), do: output["name"] == "process_key"
+  # One output answers its bare value. A plain one takes the decision's name, whatever the
+  # output is called; a context is passed on as it is, and may name a process itself.
+  defp bare_processes(%{"name" => "process_key"} = decision), do: decision |> cells(0) |> named()
 
-  defp literals(entries) do
-    Enum.reduce_while(entries, {:ok, []}, fn entry, {:ok, keys} ->
-      case literal(entry) do
-        {:ok, key} -> {:cont, {:ok, keys ++ List.wrap(key)}}
-        :error -> {:halt, :error}
+  defp bare_processes(decision) do
+    if decision |> cells(0) |> Enum.all?(&match?({:ok, _plain}, plain(&1))),
+      do: {:ok, []},
+      else: :error
+  end
+
+  # Several outputs answer a context with their names as its keys.
+  defp column_processes(decision, names) do
+    case {Enum.all?(names), Enum.count(names, &(&1 == "process_key"))} do
+      {true, 0} -> {:ok, []}
+      {true, 1} -> decision |> cells(Enum.find_index(names, &(&1 == "process_key"))) |> named()
+      _unnamed_or_twice -> :error
+    end
+  end
+
+  # The engine takes the label of an output without a name.
+  defp output_name(output) do
+    Enum.find_value([output["name"], output["label"]], fn name ->
+      if is_binary(name) and String.trim(name) != "", do: String.trim(name)
+    end)
+  end
+
+  # The defaults answer only when every output has one.
+  defp cells(%{"outputs" => outputs, "rules" => rules}, index) do
+    defaults = Enum.map(outputs, & &1["default_output_entry"])
+    default = if Enum.all?(defaults), do: [Enum.at(defaults, index)], else: []
+    default ++ Enum.map(rules, &Enum.at(&1["output_entries"], index))
+  end
+
+  defp named(cells) do
+    Enum.reduce_while(cells, {:ok, []}, fn cell, {:ok, keys} ->
+      case plain(cell) do
+        {:ok, nil} -> {:cont, {:ok, keys}}
+        {:ok, key} when is_binary(key) and key != "" -> {:cont, {:ok, keys ++ [key]}}
+        _another_value -> {:halt, :error}
       end
     end)
   end
 
-  defp literal("null"), do: {:ok, nil}
+  # Read by the parser the engine uses. An expression can answer anything, a context too.
+  defp plain(cell) when is_binary(cell) do
+    case Feel.parse(cell, cache: false) do
+      {:ok, {:literal, value}}
+      when is_nil(value) or is_binary(value) or is_boolean(value) or is_struct(value, Decimal) ->
+        {:ok, value}
 
-  defp literal(entry) when is_binary(entry) do
-    case Regex.run(~r/\A"([^"\\]+)"\z/, String.trim(entry)) do
-      [_all, key] -> {:ok, key}
-      nil -> :error
+      _an_expression ->
+        :error
     end
   end
 
-  defp literal(_missing), do: :error
+  defp plain(_missing), do: :error
 
   ## Words
 
@@ -465,11 +567,12 @@ defmodule AshEnterprise.Process.EventStarts do
   defp settle do
     """
     Nothing is written while a row is to be settled. For each one, a person either
-      - records a Binding for the tenant and key, naming the published version it should run
-        (the tenant's own or the platform's) and who chose it (`bound_by_id`); or
-      - disables the subscription, where the process should not start.
-    An undetermined route has no key to bind: disable it, or publish its decision as one table
-    whose process_key entries are plain strings.\
+      - chooses the version to run, `runs` or `would_run` of the row, by its id:
+        AshEnterprise.Release.choose_event_start("TENANT", "VERSION ID", "ID OF THE PERSON")
+        Starts by key run it from then on, also before the upgrade; or
+      - disables the subscription on /app/triggers, where the process should not start.
+    An undetermined route has no key to choose for: disable it, or publish its decision as one
+    table, not COLLECT, whose process_key entries are plain strings.\
     """
   end
 
@@ -482,8 +585,14 @@ defmodule AshEnterprise.Process.EventStarts do
     "#{row.class} tenant=#{row.tenant} process=#{row.key} " <>
       "subscriptions=#{Enum.join(row.subscriptions, ",")} " <>
       "runs=#{version(row.runs)} would_run=#{version(row.would_run)}" <>
-      if(row.chosen_by, do: " chosen_by=#{row.chosen_by}", else: "")
+      if(row.chosen_by, do: " chosen_by=#{row.chosen_by}", else: "") <>
+      if(goes_back?(row), do: " goes_back_to_an_older_version_of_its_own", else: "")
   end
+
+  defp goes_back?(%{runs: %{} = runs, would_run: %{} = next}),
+    do: runs.organization_id == next.organization_id and next.version < runs.version
+
+  defp goes_back?(_row), do: false
 
   defp version(nil), do: "nothing"
   defp version(definition), do: "v#{definition.version}(#{definition.id})"
@@ -494,14 +603,23 @@ defmodule AshEnterprise.Process.EventStarts do
 
   def by_hand_lines(rows) do
     [
-      "For information, nothing waits on these. They start nothing by themselves, and would " <>
-        "start another version than today if a person acts:"
-      | Enum.map(rows, &"#{act(&1.when)}: #{line(&1)}")
+      "For information, nothing waits on these. They start nothing until a person acts:"
+      | Enum.map(rows, &"if #{act(&1.when)}, #{outcome(&1)}: #{line(&1)}")
     ]
   end
 
-  defp act(:enabled_again), do: "if its subscription is enabled again"
-  defp act(:redriven), do: "if its failed events are driven again"
+  defp act(:enabled_again), do: "its subscription is enabled again"
+  defp act(:enabled_and_redriven), do: "its subscription is enabled and its failed events driven"
+  defp act(:published), do: "its draft subscription is published"
+  defp act(:redriven), do: "its failed events are driven again"
+
+  defp outcome(%{class: :undetermined}), do: "which version starts cannot be told"
+
+  defp outcome(row) do
+    if differs?(row),
+      do: "another version than today starts",
+      else: "today's version starts, until the platform publishes one"
+  end
 
   @doc "How `apply/1` ended, as lines. What it wrote is `written_lines/1`."
   @spec apply_lines(tuple()) :: [String.t()]
@@ -514,6 +632,15 @@ defmodule AshEnterprise.Process.EventStarts do
       "Stopped at tenant=#{tenant}, which got nothing: #{describe(reason)}",
       "#{length(written)} written before it, and kept."
     ]
+  end
+
+  @doc "What `choose/3` did, as a line."
+  @spec chosen_line({:ok, struct()} | {:error, String.t()}) :: String.t()
+  def chosen_line({:error, reason}), do: "Nothing was written: #{reason}."
+
+  def chosen_line({:ok, binding}) do
+    "chosen #{binding.id} tenant=#{binding.organization_id} process=#{binding.key} " <>
+      "version=#{binding.bound_version} by=person:#{binding.bound_by_id}"
   end
 
   @doc "What a tenant got, one line each. They carry the ids a rollback takes."

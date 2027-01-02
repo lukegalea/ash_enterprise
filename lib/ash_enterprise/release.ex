@@ -196,6 +196,21 @@ defmodule AshEnterprise.Release do
   end
 
   @doc """
+  Records which version a tenant runs, and who chose it: what settles a row
+  `bind_event_starts/1` counts as "to be settled by a person" (`EventStarts.choose/3`).
+
+      bin/ash_enterprise eval 'AshEnterprise.Release.choose_event_start("<tenant>", "<version id>", "<person id>")'
+
+  An id that is not one of the tenant's ends the VM with status 1, unless `halt?: false`.
+  """
+  def choose_event_start(tenant, definition_id, person_id, opts \\ []) do
+    boot_event_starts()
+    result = EventStarts.choose(tenant, definition_id, person_id)
+    say([EventStarts.chosen_line(result)], elem(result, 0) != :ok, opts)
+    result
+  end
+
+  @doc """
   Deletes the Bindings `bind_event_starts(apply: true)` wrote, by the ids it printed, where
   nobody has changed them since. A kept one ends the VM with status 1, unless `halt?: false`.
   """
