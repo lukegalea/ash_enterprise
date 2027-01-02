@@ -16,9 +16,16 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Publish do
 
   ## Idempotent, by content hash
 
-  Re-running publishes nothing whose XML is already published. That matters because this runs
+  Re-running publishes a document only when its digest differs from the one of the latest
+  published version, and says which it did. That matters because this runs
   on every deploy: without it, each deploy would mint a new version of every baseline and every
   tenant tracking one would silently jump versions for no reason.
+
+  The digest is the one the resource computes of the document as it stores it. A process
+  definition is stored trimmed, so the file's own digest would differ by its last newline, and
+  every run would publish every process again.
+
+  A new version is for new instances. A running one keeps the version it started on.
 
   ## Decisions first
 
@@ -30,8 +37,6 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Publish do
   """
 
   use Mix.Task
-
-  require Ash.Query
 
   alias AshEnterprise.Bpmn
   alias AshEnterprise.Decisions
@@ -62,7 +67,7 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Publish do
 
     Resolver.forget_platform_tenant()
 
-    Mix.shell().info("\n#{length(published)} artifact(s) considered:")
+    Mix.shell().info("\n#{length(published)} document(s), published only where changed:")
     Enum.each(published, fn {key, status} -> Mix.shell().info("  #{status}  #{key}") end)
   end
 
@@ -75,15 +80,26 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Publish do
 
   defp publish(path, resource, tenant) do
     key = key_for(path)
-    xml = File.read!(path)
-    hash = :sha256 |> :crypto.hash(xml) |> Base.encode16(case: :lower)
+    opts = [actor: SystemActor.process(), tenant: tenant]
+    input = %{key: key, name: humanize(key), xml: File.read!(path)}
+    draft = Ash.Changeset.for_create(resource, :create, input, opts)
+    digest = Ash.Changeset.get_attribute(draft, :content_hash)
 
-    if already_published?(resource, key, hash, tenant) do
-      {key, "unchanged"}
-    else
-      do_publish(resource, key, xml, tenant)
+    case List.first(resource.latest_published!(key, opts)) do
+      %{content_hash: ^digest, version: version} ->
+        {key, "unchanged v#{version}"}
+
+      latest ->
+        # Together, so a run that stops here leaves no draft in the way of the next.
+        {:ok, version} = Ash.transact(resource, fn -> publish_draft(resource, draft, opts) end)
+        {key, published(version, latest)}
     end
   end
+
+  defp published(version, nil), do: "published v#{version}"
+
+  defp published(version, latest),
+    do: "published v#{version}, the document differs from v#{latest.version}"
 
   # The artifact's filename is its key, with the **last** underscore becoming the dot that
   # separates the subject from the thing being done to it:
@@ -105,31 +121,19 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.Publish do
     end
   end
 
-  defp already_published?(resource, key, hash, tenant) do
-    resource
-    |> Ash.Query.for_read(:read)
-    |> Ash.Query.filter(key == ^key and content_hash == ^hash and status == :published)
-    |> Ash.Query.limit(1)
-    |> Ash.read!(actor: SystemActor.process(), tenant: tenant)
-    |> Enum.any?()
-  end
-
-  defp do_publish(resource, key, xml, tenant) do
-    opts = [actor: SystemActor.process(), tenant: tenant]
-
-    definition = resource.create!(%{key: key, name: humanize(key), xml: xml}, opts)
+  defp publish_draft(resource, draft, opts) do
+    definition = Ash.create!(draft)
 
     case definition.errors do
       errors when errors in [nil, []] ->
-        resource.publish!(definition, opts)
-        {key, "published v#{definition.version}"}
+        resource.publish!(definition, opts).version
 
       errors ->
         # Refusing to publish a broken artifact is the point of compiling at write time. The
         # errors name the element, so print them rather than a summary.
-        Mix.shell().error("\n#{key} did not compile:")
+        Mix.shell().error("\n#{definition.key} did not compile:")
         Enum.each(errors, fn e -> Mix.shell().error("  [#{e["path"]}] #{e["message"]}") end)
-        Mix.raise("#{key} could not be published")
+        Mix.raise("#{definition.key} could not be published")
     end
   end
 
