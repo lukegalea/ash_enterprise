@@ -599,16 +599,19 @@ stay final. A person who read what such a run did now has two acts of their own 
 - **`resume`** takes a `note`, and lets a run go on that its runtime parked for a person (`blocked_on: :needs_person`).
   `AshEnterprise.Execution.AgentRuntime` parks none, so no run here waits on that today. The attention list, the mission
   pages and the trace have words for it.
-- **Who may.** Whoever may resume the run, and nobody else. Both are `human_only`, and the package refuses an automation
-  principal and a call from inside an agent's work. `accept` is an update, so it takes the grant `resume` takes.
-  `continue` is a create, and the right to create a run says nothing about the run it continues, so the action has a
-  policy of its own beside the grant union (`AshEnterprise.Security.Checks.ContinuesWritableRun`): a role of the person's
-  must also grant `write` on that run. Like any start it needs the agent's start grant. No page, tool, API route or agent
-  protocol command offers either.
-- **A person's turn in the journal.** `Execution.Step.append` is `machinery_only`, which refused the note of a `resume`
-  and the conversation a `continue` copies, because the package writes them as the person who acted. One policy admits
-  that and nothing else (`AshEnterprise.Security.Checks.PersonTurn`): a person, a step of the run their own act has just
-  written, and only a `:user` turn unless the run continues another. No role reaches `append`.
+- **Who may.** `accept` takes what `resume` takes: `write` on the run, by any path that grants it. `continue` asks for
+  more: a role that grants `write` on the run, and read on its steps, which it copies. A share of the run, or the
+  reporting hierarchy, is enough to resume or accept it and not to continue it. Both are `human_only`, and the package
+  refuses an automation principal and a call from inside an agent's work. `continue` is a create, and the right to
+  create a run says nothing about the run it continues, so the action has a policy of its own beside the grant union
+  (`AshEnterprise.Security.Checks.ContinuesWritableRun`), which answers from the actor's context and never queries.
+  Reading the steps of one's own run is self-service, as on the steps themselves. Like any start it needs the agent's
+  start grant. No page, tool, API route or agent protocol command offers either.
+- **A person's turn in the journal.** `Execution.Step.append` is `machinery_only`, which refused the note of a
+  `resume` and the conversation a `continue` copies, because the package writes them as the person who acted. One
+  policy admits that and nothing else (`AshEnterprise.Security.Checks.PersonTurn`): a person, and the turn their own
+  act has just counted in a run that has not ended: a `:user` turn, or a step of the conversation while a continuation
+  is given its copy, before its first model call. No role reaches `append`.
 - **Erasure.** A continuation is sealed under the scope of the run it continues, whose conversation it carries, and not
   under the person's who continued it. Erasing the first person's scope erases both copies.
 - **A mission's own done-condition, and its admitted agents.** This host lists no done-conditions, so a mission that names

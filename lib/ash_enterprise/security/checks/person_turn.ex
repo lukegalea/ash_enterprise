@@ -10,8 +10,15 @@ defmodule AshEnterprise.Security.Checks.PersonTurn do
 
     * a person, never a system actor or an automation principal;
     * a step of the run handed over, and of no other;
-    * a turn of theirs (`role` `:user`); any other role only while a run that continues another
-      (`continued_from_id`) is given the conversation it carries.
+    * a run that has not ended and has no step under way (`:queued` or `:waiting`): what a
+      `resume`, a `decide :repair` and a `continue` leave;
+    * the turn that act has just counted: a turn of theirs (`role` `:user`) at the run's own
+      `step_seq`. Any step up to it, in any role, only while a run that continues another
+      (`continued_from_id`) is given the conversation it carries, before its first model call.
+
+  A run's `step_seq` is the `seq` of its last step, and a journal holds each `seq` once
+  (`unique_seq`). So a step this admits is one the run's row has counted and the journal does
+  not have yet; without an act on the run there is none.
 
   The context is private: no API and no form sets it. That is what an engine bypass rests on
   too (`AshPlatform.Security.Policies`).
@@ -50,7 +57,16 @@ defmodule AshEnterprise.Security.Checks.PersonTurn do
       is_nil(AutomationPrincipal.requested(actor))
   end
 
-  defp turn?(changeset, run) do
-    Ash.Changeset.get_attribute(changeset, :role) == :user or not is_nil(run.continued_from_id)
+  defp turn?(changeset, %{status: status} = run) when status in [:queued, :waiting] do
+    seq = Ash.Changeset.get_attribute(changeset, :seq)
+
+    (Ash.Changeset.get_attribute(changeset, :role) == :user and seq == run.step_seq) or
+      (copying?(run) and seq <= run.step_seq)
   end
+
+  defp turn?(_changeset, _ended_or_running), do: false
+
+  # A continuation its own action has just written: no step of its own yet.
+  defp copying?(run),
+    do: not is_nil(run.continued_from_id) and run.status == :queued and run.step_count == 0
 end

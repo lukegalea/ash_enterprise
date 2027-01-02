@@ -20,8 +20,10 @@ defmodule AshEnterprise.Execution.RunAcceptContinueTest do
   alias AshEnterprise.Execution.{Run, Step}
   alias AshEnterprise.Platform.{AutomationPrincipal, SystemActor}
   alias AshEnterprise.Repo
+  alias AshEnterprise.Security.Checks.PersonTurn
   alias AshEnterprise.Test.DailyFixtures
   alias AshEnterprise.Test.Execution.Authority
+  alias AshPlatform.Security.ActionReach
 
   @digest "sha256:synthetic"
   @note "SYNTHETIC: cover the expired licences too."
@@ -43,9 +45,16 @@ defmodule AshEnterprise.Execution.RunAcceptContinueTest do
   defp accept(run, opts), do: Execution.accept_agent_run(run.id, @digest, opts)
   defp continue(run, opts), do: Execution.continue_agent_run(run.id, @note, opts)
 
-  # A colleague whose role grants each verb on runs at its depth, and who may start the agent.
-  defp holder!(%{admin: admin}, verbs) do
-    grants = for {verb, depth} <- verbs, do: {Run, verb, depth}
+  defp steps(run, opts),
+    do: Execution.list_agent_steps(opts ++ [query: [filter: [run_id: run.id]]])
+
+  # A colleague whose role grants each verb on runs at its depth, read on steps at `steps`
+  # when it is given, and who may start the agent.
+  defp holder!(%{admin: admin}, verbs, steps \\ nil) do
+    grants =
+      for({verb, depth} <- verbs, do: {Run, verb, depth}) ++
+        if steps, do: [{Step, :read, steps}], else: []
+
     member = DailyFixtures.member!(admin, "Holder #{System.unique_integer([:positive])}", grants)
     Authority.start_grant!(admin, member, agent())
     member
@@ -151,12 +160,38 @@ defmodule AshEnterprise.Execution.RunAcceptContinueTest do
       assert {:error, %Ash.Error.Forbidden{}} = continue(run, as(creator))
       assert continuations(run) == []
 
-      writer = holder!(clinic, read: :global, create: :global, write: :global)
+      writer = holder!(clinic, [read: :global, create: :global, write: :global], :global)
       assert {:ok, _next} = continue(run, as(writer))
     end
 
-    test "a role over their own runs does not reach another's", %{clinic: clinic, run: run} do
+    test "a role over runs alone, which reads none of their steps", %{clinic: clinic, run: run} do
+      verbs = [read: :global, create: :global, write: :global]
+
+      # At `:basic` a role reads the steps of its holder's own runs, and at a business unit's
+      # depth none: a step names no unit.
+      for depth <- [nil, :basic, :local, :deep] do
+        member = holder!(clinic, verbs, depth)
+        assert {:ok, []} = steps(run, as(member))
+        assert {:error, %Ash.Error.Forbidden{}} = continue(run, as(member))
+      end
+
+      assert continuations(run) == []
+      assert {:ok, _accepted} = accept(run, as(holder!(clinic, verbs)))
+    end
+
+    test "except their own run, whose steps are theirs to read", %{clinic: clinic} do
       member = holder!(clinic, read: :global, create: :global, write: :basic)
+      script!([{:text, ~s({"recorded": 0})}])
+      {:ok, own} = start(member)
+      :completed = step!(own)
+
+      assert {:ok, [_ | _]} = steps(own, as(member))
+      assert {:ok, next} = continue(run(own), as(member))
+      assert next.continued_from_id == own.id
+    end
+
+    test "a role over their own runs does not reach another's", %{clinic: clinic, run: run} do
+      member = holder!(clinic, [read: :global, create: :global, write: :basic], :global)
       assert {:error, _not_theirs} = accept(run, as(member))
       assert {:error, %Ash.Error.Forbidden{}} = continue(run, as(member))
       assert continuations(run) == []
@@ -171,6 +206,22 @@ defmodule AshEnterprise.Execution.RunAcceptContinueTest do
   end
 
   describe "nothing that is not a person" do
+    # The package refuses each of these too, so the policy is asked on its own.
+    test "reaches them through the policy, whatever the package says", %{clinic: clinic, run: run} do
+      for action <- [:pause, :resume, :accept, :continue] do
+        assert ActionReach.human_only?(Run, action)
+        refute ActionReach.automation?(Run, action)
+        refute ActionReach.engine?(Run, action)
+
+        for engine <- SystemActor.all(),
+            do: refute(ActionReach.system_actor?(engine, Run, action))
+      end
+
+      accepting = Ash.Changeset.for_update(run, :accept, %{digest: @digest}, as(clinic.admin))
+      assert Ash.can?(accepting, clinic.admin.actor)
+      for engine <- SystemActor.all(), do: refute(Ash.can?(accepting, engine))
+    end
+
     test "no machinery, with every grant it has", %{clinic: %{admin: admin}, run: run} do
       engines = SystemActor.all()
       assert SystemActor.oban() in engines
@@ -219,12 +270,45 @@ defmodule AshEnterprise.Execution.RunAcceptContinueTest do
 
       assert refused(append.(step, admin)) =~ "only its run appends a step"
       assert refused(append.(step, handed.(other))) =~ "is not the run recording it"
-      assert {:error, %Ash.Error.Forbidden{}} = append.(%{step | role: :assistant}, handed.(run))
 
-      starting = AutomationPrincipal.start(clinic.admin.actor, :evidence_admitter, agent())
+      # The run has ended: not even a turn it could have counted.
+      for seq <- [run.step_seq, 9],
+          do: assert({:error, %Ash.Error.Forbidden{}} = append.(%{step | seq: seq}, handed.(run)))
+    end
 
-      assert {:error, %Ash.Error.Forbidden{}} =
-               append.(step, Keyword.put(handed.(run), :actor, starting))
+    test "takes a person's turn only where an act on the run has counted it", ctx do
+      %{clinic: clinic} = ctx
+      {:ok, run} = start(clinic.nurse)
+      # As `resume` with a note leaves the run, before the note is written.
+      counted = %{run | step_seq: 1}
+
+      turn? = fn run, step, actor ->
+        step = Map.merge(%{run_id: run.id, seq: 1, role: :user, parts: []}, step)
+        opts = [actor: actor, tenant: clinic.tenant, context: %{ash_agent: %{run: run}}]
+        changeset = Ash.Changeset.for_create(Step, :append, step, opts)
+        PersonTurn.match?(actor, %{resource: Step, subject: changeset}, [])
+      end
+
+      admin = clinic.admin.actor
+      assert turn?.(counted, %{}, admin)
+      assert turn?.(%{counted | status: :waiting}, %{}, admin)
+
+      refute turn?.(run, %{}, admin)
+      refute turn?.(counted, %{seq: 2}, admin)
+      refute turn?.(counted, %{role: :assistant}, admin)
+
+      for status <- [:running, :completed, :failed, :cancelled],
+          do: refute(turn?.(%{counted | status: status}, %{}, admin))
+
+      refute turn?.(counted, %{}, AutomationPrincipal.start(admin, :evidence_admitter, agent()))
+      for engine <- SystemActor.all(), do: refute(turn?.(counted, %{}, engine))
+
+      # A continuation is given its copy, in every role, until it has asked its model.
+      copy = %{counted | continued_from_id: ctx.run.id, step_seq: 3}
+      assert turn?.(copy, %{seq: 2, role: :assistant}, admin)
+      refute turn?.(copy, %{seq: 4}, admin)
+      refute turn?.(%{copy | step_count: 1}, %{seq: 2, role: :assistant}, admin)
+      refute turn?.(%{copy | status: :completed}, %{seq: 2, role: :assistant}, admin)
     end
   end
 

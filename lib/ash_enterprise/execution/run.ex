@@ -77,9 +77,9 @@ defmodule AshEnterprise.Execution.Run do
       completed run did, by the digest of what they read; `continue` starts a new run from one
       that completed or failed, with their note. Both are `human_only` and need the right that
       resuming the run needs: `accept` is an update, so it takes the same grant, and `continue`
-      is a create, which also takes the right to write the run continued
-      (`AshEnterprise.Security.Checks.ContinuesWritableRun`) and, as any start, the agent's
-      start grant. A continuation belongs to the person who continued, and is sealed under the
+      is a create, which also takes a role's right to write the run continued and the right to
+      read its steps (`AshEnterprise.Security.Checks.ContinuesWritableRun`) and, as any start,
+      the agent's start grant. A continuation belongs to the person who continued, and is sealed under the
       scope of the run it continues, whose conversation it carries.
     * **Comments.** What people say about its steps is `AshEnterprise.Execution.Comment`,
       which nothing that runs reads.
@@ -181,8 +181,8 @@ defmodule AshEnterprise.Execution.Run do
 
   policies do
     # `continue` is a create, so the grant union asks it for the right to create a run, which
-    # says nothing about the run it continues. This asks for that one too: the right resuming
-    # it would take. In addition to the union, and about no other action.
+    # says nothing about the run it continues. This asks for that one too: to write it, as
+    # resuming it would take, and to read its steps, which are copied. In addition to the union, and about no other action.
     policy action(:continue) do
       authorize_if AshEnterprise.Security.Checks.ContinuesWritableRun
     end
