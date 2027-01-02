@@ -12,17 +12,17 @@ defmodule AshEnterprise.Telemetry.EctoSpans do
   @spec setup([atom()], keyword()) :: :ok | {:error, :already_exists}
   def setup(prefix, config \\ []) do
     event = prefix ++ [:query]
-    :telemetry.attach({__MODULE__, event}, event, &__MODULE__.handle_event/4, config)
+    :telemetry.attach({__MODULE__, event}, event, &__MODULE__.query_event/4, config)
   end
 
   @doc false
-  def handle_event(event, measurements, %{result: {:error, error}} = metadata, config)
+  def query_event(event, measurements, %{result: {:error, error}} = metadata, config)
       when is_exception(error) do
     named = RuntimeError.exception(error |> Failure.new() |> Failure.describe())
     metadata = %{metadata | result: {:error, named}}
     OpentelemetryEcto.handle_event(event, measurements, metadata, config)
   end
 
-  def handle_event(event, measurements, metadata, config),
+  def query_event(event, measurements, metadata, config),
     do: OpentelemetryEcto.handle_event(event, measurements, metadata, config)
 end
