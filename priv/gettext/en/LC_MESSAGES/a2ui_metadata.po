@@ -2375,6 +2375,10 @@ msgstr ""
 msgid "Issued by"
 msgstr ""
 
+#: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
+msgid "It is released, and there is no going back to it: after this the slot cannot be rolled back."
+msgstr ""
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Item"
 msgstr ""
@@ -3241,7 +3245,7 @@ msgid "Only one applicable"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-msgid "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it."
+msgid "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it. The next promotion waits for that purge."
 msgstr ""
 
 #: lib/ash_enterprise/canvas/registry.ex:2
@@ -3754,7 +3758,15 @@ msgid "Pulse chart"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
+msgid "Purge"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Purge now"
+msgstr ""
+
+#: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
+msgid "Purge what %{key} served before?"
 msgstr ""
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696

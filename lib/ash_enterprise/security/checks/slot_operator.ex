@@ -1,11 +1,11 @@
 defmodule AshEnterprise.Security.Checks.SlotOperator do
   @moduledoc """
-  The grant path to a promotion slot's cutover acts: the platform operator, for the actions
-  named in `actions:`.
+  The grant path to opening a promotion slot and to its cutover acts: the platform operator,
+  for the actions named in `actions:`.
 
   A slot (`AshEnterprise.Promotion.Slot`) belongs to no tenant and serves the whole host, so
-  switching it, switching it back and releasing what it served before are the platform's to
-  decide. The operator is who `AshEnterprise.Execution.Authority` names as one
+  opening it, switching it, switching it back and releasing what it served before are the
+  platform's to decide. The operator is who `AshEnterprise.Execution.Authority` names as one
   (`c:AshAgent.Approval.Authority.operator?/1`), as for an approval posture
   (`AshEnterprise.Security.Checks.PostureOperator`): an active person whose role holds the
   grant `mix ash_enterprise.platform.grant_operator` makes.

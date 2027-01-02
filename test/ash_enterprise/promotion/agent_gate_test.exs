@@ -18,9 +18,18 @@ defmodule AshEnterprise.Promotion.AgentGateTest do
 
   alias AshEnterprise.Attention
   alias AshEnterprise.Platform.SystemActor
-  alias AshEnterprise.Promotion.{AgentGate, AttentionEntry, Candidate, SeamRow, ShadowRun, Slot}
+
+  alias AshEnterprise.Promotion.{
+    AgentGate,
+    AttentionEntry,
+    Candidate,
+    Refused,
+    SeamRow,
+    ShadowRun,
+    Slot
+  }
+
   alias AshEnterprise.SystemOne.{GateCallOutcome, GateProposal}
-  alias AshPromotion.Error, as: Refusal
   alias AshPromotion.ShadowRunner
 
   @key "agent.gate"
@@ -183,7 +192,7 @@ defmodule AshEnterprise.Promotion.AgentGateTest do
                tenant: tenant
              )
 
-    assert {:error, {:not_approved, :proposed}} = Refusal.from({:error, error})
+    assert {:not_approved, :proposed} = Refused.reason(error)
 
     # The Queue approval: the person confirms the GateProposal. The candidate
     # is already linked, so the confirm is idempotent and files no duplicate.
@@ -249,9 +258,10 @@ defmodule AshEnterprise.Promotion.AgentGateTest do
     AshPromotion.Counters.enter(candidate.id)
 
     try do
-      assert {:ok, _slot} =
+      assert {:error, error} =
                Ash.update(slot, %{}, action: :purge_now, actor: admin.actor, tenant: tenant)
 
+      assert {:in_flight, 1} = Refused.reason(error)
       assert Ash.get!(Slot, slot.id, authorize?: false).retired_candidate_id == candidate.id
       assert Ash.get!(Candidate, candidate.id, authorize?: false).status == :retired
     after

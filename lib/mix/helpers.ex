@@ -139,4 +139,32 @@ defmodule AshEnterprise.Mix.Helpers do
       end
     end)
   end
+
+  @doc """
+  The options of `argv` under `switches`, or a `Mix.Error` naming what it cannot read: an
+  unknown option, one without its value, one given twice, a word that belongs to none. For a
+  task that acts on more, or on something else, than it was asked to when an option is
+  dropped.
+  """
+  @spec parse_opts!([String.t()], keyword()) :: keyword()
+  def parse_opts!(argv, switches) do
+    # Parsed as if every switch were `:keep`: otherwise the last of two wins in silence.
+    keep_all = Keyword.new(switches, fn {key, type} -> {key, [type, :keep]} end)
+    {opts, words, invalid} = OptionParser.parse(argv, strict: keep_all)
+    wrong = Enum.map(invalid, fn {option, _value} -> option end) ++ words
+
+    if wrong != [], do: cannot_read!(Enum.join(wrong, ", "))
+
+    keys = Keyword.keys(opts)
+
+    case Enum.uniq(keys -- Enum.uniq(keys)) do
+      [] -> opts
+      twice -> cannot_read!(Enum.map_join(twice, ", ", &"--#{dashed(&1)} given twice"))
+    end
+  end
+
+  defp dashed(key), do: key |> to_string() |> String.replace("_", "-")
+
+  defp cannot_read!(what),
+    do: Mix.raise("nothing was done: cannot read #{what} (see `mix help` for this task)")
 end

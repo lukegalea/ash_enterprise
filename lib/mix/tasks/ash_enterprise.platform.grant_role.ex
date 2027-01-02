@@ -40,7 +40,7 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
 
   @impl Mix.Task
   def run(argv) do
-    opts = opts!(argv)
+    opts = Helpers.parse_opts!(argv, role: :string, tenant: :string, apply: :boolean)
     recipe = recipe!(opts[:role])
 
     # Repo only: no Oban, no endpoint (iron law #23).
@@ -53,18 +53,6 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
     Enum.each(reports, &Mix.shell().info(describe(recipe, &1)))
 
     if dry_run?, do: Mix.shell().info("\nDry run: nothing was written. Re-run with --apply.")
-  end
-
-  # A misspelt `--tenant` must not read as "every tenant".
-  defp opts!(argv) do
-    case OptionParser.parse(argv, strict: [role: :string, tenant: :string, apply: :boolean]) do
-      {opts, [], []} ->
-        opts
-
-      {_opts, args, invalid} ->
-        unread = Enum.map(invalid, &elem(&1, 0)) ++ args
-        Mix.raise("nothing was done: cannot read #{Enum.join(unread, ", ")}")
-    end
   end
 
   defp recipe!(key) do
