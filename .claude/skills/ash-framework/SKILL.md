@@ -302,6 +302,7 @@ mix usage_rules.search_docs "search term" -p ash -p spark -p ash_a2ui -p ash_acc
 - `mix ash_agent.journeys` - Lists the declared journeys and their proof, or the journeys a change touches, as JSON
 - `mix ash_agent.laws` - Judges code against the codified iron laws as JSON
 - `mix ash_agent.manifest` - Writes the semantic manifest of the compiled application as JSON
+- `mix ash_agent.package_card` - Render a package's README regions from package_card.json
 - `mix ash_agent.processes` - Lists BPMN process definitions per key as JSON
 - `mix ash_agent.references` - Prints what refers to a resource's field or action, as JSON
 - `mix ash_agent.rules` - Lists AshRules rule sets and dry-evaluates them as JSON
