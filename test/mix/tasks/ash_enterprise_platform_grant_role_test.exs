@@ -1,8 +1,8 @@
 defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
   @moduledoc """
   The one task for every starter role: the role is named by key, a key that is
-  not one is refused before the database is touched, and a report names the
-  role. What `Seeder.regrant/2` writes is `data_steward_role_test.exs`.
+  not one, or an option it cannot read, is refused before the database is
+  touched, and a report names the role. What `Seeder.regrant/2` writes is `data_steward_role_test.exs`.
   """
 
   use ExUnit.Case, async: true
@@ -32,16 +32,30 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRoleTest do
   end
 
   test "an option given twice is refused, and nothing is done" do
-    assert_raise Mix.Error, ~r/--tenant given twice; nothing was done/, fn ->
+    assert_raise Mix.Error, ~r/nothing was done: cannot read --tenant given twice/, fn ->
       GrantRole.run(~w(--role on_call --tenant a --tenant b))
     end
 
-    assert_raise Mix.Error, ~r/--email given twice; nothing was done/, fn ->
+    assert_raise Mix.Error, ~r/nothing was done: cannot read --email given twice/, fn ->
       GrantOperator.run(~w(--email a@example.test --email b@example.test))
     end
 
     assert Helpers.parse_opts!(~w(--only a --only b), only: [:string, :keep]) ==
              [only: "a", only: "b"]
+  end
+
+  test "an option it cannot read is refused, never taken as every tenant" do
+    for {argv, unread} <- [
+          {["--tenant"], "--tenant"},
+          {["--tennant", "acme"], "--tennant"},
+          {["acme"], "acme"}
+        ] do
+      error =
+        assert_raise Mix.Error, fn -> GrantRole.run(["--role", "on_call", "--apply"] ++ argv) end
+
+      assert error.message =~ "cannot read"
+      assert error.message =~ unread
+    end
   end
 
   test "a report names the role, what happened to it and the grants added" do

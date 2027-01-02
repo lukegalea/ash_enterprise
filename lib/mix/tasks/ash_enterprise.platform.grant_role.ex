@@ -14,6 +14,8 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
   `--role` is a starter role's key: `data_steward`, `judgment_certifier`, `qa`,
   `on_call`, `builder`, or one a host adds on
   `config :ash_enterprise, :starter_roles`. An unknown key lists them all.
+  An option it cannot read stops the task: a misspelt `--tenant` would
+  otherwise mean every tenant.
 
   A new tenant gets the roles when it is seeded; this is for tenants
   provisioned before a role, or one of its grants, existed. Idempotent and
@@ -39,7 +41,6 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantRole do
   @impl Mix.Task
   def run(argv) do
     opts = Helpers.parse_opts!(argv, role: :string, tenant: :string, apply: :boolean)
-
     recipe = recipe!(opts[:role])
 
     # Repo only: no Oban, no endpoint (iron law #23).

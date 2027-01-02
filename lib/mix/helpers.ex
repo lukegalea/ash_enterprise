@@ -166,5 +166,5 @@ defmodule AshEnterprise.Mix.Helpers do
   defp dashed(key), do: key |> to_string() |> String.replace("_", "-")
 
   defp cannot_read!(what),
-    do: Mix.raise("cannot read #{what}; nothing was done. See `mix help` for this task.")
+    do: Mix.raise("nothing was done: cannot read #{what} (see `mix help` for this task)")
 end

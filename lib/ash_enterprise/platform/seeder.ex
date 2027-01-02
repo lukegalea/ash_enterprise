@@ -553,7 +553,7 @@ defmodule AshEnterprise.Platform.Seeder do
   narrowed the role on purpose gets the missing grants back, so this is a
   deliberate act — `seed_tenant/1` runs every starter role for a new tenant,
   and existing tenants receive one through `regrant/2` and the
-  `mix ash_enterprise.platform.grant_<role>` tasks, not at boot.
+  `mix ash_enterprise.platform.grant_role` task, not at boot.
 
   A starter role cannot carry an operator-only privilege
   (`AshEnterprise.Security.Privilege.operator_only?/1`): such a recipe raises an
