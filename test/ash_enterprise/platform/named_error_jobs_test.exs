@@ -12,6 +12,7 @@ defmodule AshEnterprise.Platform.NamedErrorJobsTest do
   import AshEnterprise.Test.RefusedWrite
 
   alias AshEnterprise.Canonical.Task
+  alias AshEnterprise.Credentialing.RegistryApi.Transport
   alias AshEnterprise.Integration
   alias AshEnterprise.Integration.Operations.Delivery, as: ProviderDelivery
   alias AshEnterprise.Integration.Outbound.Delivery, as: OutboundDelivery
@@ -63,9 +64,10 @@ defmodule AshEnterprise.Platform.NamedErrorJobsTest do
         actor: SystemActor.oban()
       )
 
+    restore_env_after(Transport)
     AshEnterprise.Test.RegistryActivation.point_transport!()
 
-    Req.Test.stub(AshEnterprise.Credentialing.RegistryApi.Transport, fn conn ->
+    Req.Test.stub(Transport, fn conn ->
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
       |> Plug.Conn.send_resp(200, ~s({"id": "act-0"}))
@@ -94,14 +96,7 @@ defmodule AshEnterprise.Platform.NamedErrorJobsTest do
   end
 
   test "a task's reassessment" do
-    previous = Application.get_env(:ash_enterprise, JudgedFields)
-
-    on_exit(fn ->
-      if previous,
-        do: Application.put_env(:ash_enterprise, JudgedFields, previous),
-        else: Application.delete_env(:ash_enterprise, JudgedFields)
-    end)
-
+    restore_env_after(JudgedFields)
     Application.put_env(:ash_enterprise, JudgedFields, assessor: {__MODULE__, :assess, []})
     ctx = DailyFixtures.tenant!()
     task = task!(ctx, "SYNTHETIC book the venue")
@@ -159,6 +154,17 @@ defmodule AshEnterprise.Platform.NamedErrorJobsTest do
         effective_at: DateTime.add(DateTime.utc_now(), -60, :second),
         id: Ash.UUID.generate()
       })
+  end
+
+  defp restore_env_after(key) do
+    previous = Application.fetch_env(:ash_enterprise, key)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, value} -> Application.put_env(:ash_enterprise, key, value)
+        :error -> Application.delete_env(:ash_enterprise, key)
+      end
+    end)
   end
 
   defp unique, do: System.unique_integer([:positive])
