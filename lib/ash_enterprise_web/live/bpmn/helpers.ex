@@ -13,6 +13,10 @@ defmodule AshEnterpriseWeb.Bpmn.Helpers do
   `tenant?: false` and has no such attribute, so that read raises rather than returning nil.
   """
 
+  use Phoenix.Component
+  use AshEnterpriseWeb, :verified_routes
+  use Gettext, backend: AshEnterpriseWeb.Gettext
+
   alias AshEnterprise.Security.ActorContext
 
   @doc "An `on_mount` hook that supplies `:current_tenant` for the engine's LiveViews."
@@ -29,6 +33,33 @@ defmodule AshEnterpriseWeb.Bpmn.Helpers do
       nil -> []
       user -> user |> ActorContext.for_actor() |> Map.get(:principal_ids, [])
     end
+  end
+
+  @doc """
+  The page where a version of this process or decision is put in use, searched for its name: a
+  search is shown on the page and can be emptied there, which a filter set by a link is not.
+  """
+  @spec versions_path(:process | :decision, String.t()) :: String.t()
+  def versions_path(kind, key),
+    do: ~p"/app/versions?#{%{"q" => %{"search" => key, "filters" => %{"kind" => kind}}}}"
+
+  # GAP: an editor's place for a host's own line beside Publish (lukegalea/ash_bpmn#110)
+  attr :kind, :atom, required: true, values: [:process, :decision]
+  attr :key, :string, required: true
+
+  @doc """
+  The way from an editor to the page above. An editor publishes, which does not switch an
+  organization that follows a baseline or has chosen a version, so it says so beside the link.
+  """
+  def versions_link(assigns) do
+    ~H"""
+    <p class="mx-auto max-w-7xl px-4 py-2 text-sm text-foreground/70">
+      {dgettext("default", "Publishing keeps a version. Which one new cases use is chosen under")}
+      <.link navigate={versions_path(@kind, @key)} class="underline" id="versions-link">
+        {dgettext("default", "Versions in use")}
+      </.link>
+    </p>
+    """
   end
 
   defp tenant(socket) do

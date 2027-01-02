@@ -32,4 +32,18 @@ defmodule AshEnterpriseWeb.Bpmn.DesignerLive do
     decision_editor: {AshEnterprise.Process.DesignerCatalogue, :decision_editor_path, []},
     baseline: {AshEnterpriseWeb.Bpmn.Baselines, :process_baseline, []},
     customize: {AshEnterpriseWeb.Bpmn.Baselines, :customize_process, []}
+
+  alias AshEnterpriseWeb.Bpmn.Helpers
+
+  # The package draws the editor; the link to where a version is put in use is this
+  # application's, as the Binding behind it is.
+  defoverridable render: 1
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <Helpers.versions_link kind={:process} key={@definition_key} />
+    {super(assigns)}
+    """
+  end
 end

@@ -23,9 +23,10 @@ defmodule AshEnterprise.Agents.Actions.ComposeToday do
   `AshBpmn.start_instance/2` starts it by key, and
   `AshEnterprise.Process.DefinitionLoader` resolves the key and finds the
   definition in the platform organization while the instance runs. A tenant
-  therefore needs nothing provisioned to run the baseline. (The
-  event-triggered lane cannot do this yet — see `AshEnterprise.Process` — which is why this is an explicit start
-  and not a subscription.)
+  therefore needs nothing provisioned to run the baseline. An event's start asks
+  the same question (`AshEnterprise.Process`). This is an explicit start and not
+  a subscription because a person asks for their own brief, and no event
+  stands for that.
 
   ## Idempotent
 

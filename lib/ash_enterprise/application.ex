@@ -20,70 +20,74 @@ defmodule AshEnterprise.Application do
     check_external_binaries()
     configure_acp_agent_info()
 
-    children =
-      [
-        {AshEnterprise.Hammer, [clean_period: 60_000]},
-        AshEnterpriseWeb.Telemetry,
-        AshEnterprise.Repo,
-        # The evidence substrate's repo (AST-152): package-owned module on
-        # this host's database — the adjudication orchestrator joins its
-        # packets to the host's ledger rows. See config/config.exs.
-        AshEvidence.Repo,
-        {DNSCluster, query: Application.get_env(:ash_enterprise, :dns_cluster_query) || :ignore},
-        {Oban,
-         AshOban.config(
-           Application.fetch_env!(:ash_enterprise, :ash_domains),
-           Application.fetch_env!(:ash_enterprise, Oban)
-         )},
-        {Phoenix.PubSub, name: AshEnterprise.PubSub},
-        # Fire-and-forget OpenLineage posts (AshEnterprise.Lineage.Transport).
-        # Supervised per Iron Law #14: a crash in a lineage POST must never
-        # take a caller down with it, and the supervisor isolates exactly that.
-        {Task.Supervisor, name: AshEnterprise.TaskSupervisor},
-        # The lineage store: buffers every RunEvent off the writer's path and
-        # writes them in batches (AshEnterprise.Lineage.Store). After the Repo
-        # and PubSub, which a flush writes to and broadcasts on.
-        AshEnterprise.Lineage.Store,
-        # Owns the ACP session/approval ETS tables so they outlive
-        # any transient handler process.
-        AshEnterprise.Acp.Store,
-        # The fake credential registry's memory of the activations it accepted
-        # (AshEnterprise.Credentialing.Registry, served over HTTP by its
-        # FakeProvider): an ETS table that outlives the job processes that
-        # write to it.
-        AshEnterprise.Credentialing.Registry,
-        # The OMP coding-agent bridge. The registry names one OmpSession per run
-        # id; the dynamic supervisor owns the sessions themselves — children
-        # are operator events, not boot-time facts.
-        {Registry, keys: :unique, name: AshEnterprise.Agents.Registry},
-        AshEnterprise.Agents.OmpSupervisor,
-        # Wave 2 (ADR 0062): the planning kernel. The registry names one
-        # SolverSession per run id; the dynamic supervisor owns the sessions —
-        # children are solve events, not boot-time facts (heavy-solve slot
-        # is a unique registry key, so it is race-free and self-releasing).
-        AshEnterprise.Planning.Registry,
-        AshEnterprise.Planning.SessionSupervisor,
-        # The trigger index. Started after the Repo because it loads published triggers.
-        # Start a worker by calling: AshEnterprise.Worker.start_link(arg)
-        # {AshEnterprise.Worker, arg},
-        # Start to serve requests, typically the last entry
-        AshEnterpriseWeb.Endpoint,
-        {AshAuthentication.Supervisor, [otp_app: :ash_enterprise]},
-        # The projector engine. Boots one leader-monitored `Server` per
-        # configured projector (`config :ash_events_projections, projectors:`),
-        # so the KYC finding projection drains cluster-wide with automatic
-        # failover. After PubSub, because the engine's PubSubListener subscribes
-        # to the wake topic. Off in :test — see config/test.exs.
-        AshEvents.Projections.Supervisor
-      ] ++
-        orphans_sweep() ++
-        planning_orphans_sweep() ++
-        trigger_index() ++ legacy_listener() ++ privilege_sync() ++ agent_drift_check()
-
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: AshEnterprise.Supervisor]
-    Supervisor.start_link(children, opts)
+    Supervisor.start_link(children(), opts)
+  end
+
+  @doc "What the application supervises, in start order."
+  @spec children() :: [Supervisor.child_spec() | {module(), term()} | module()]
+  def children do
+    [
+      {AshEnterprise.Hammer, [clean_period: 60_000]},
+      AshEnterpriseWeb.Telemetry,
+      AshEnterprise.Repo,
+      # The evidence substrate's repo (AST-152): package-owned module on
+      # this host's database — the adjudication orchestrator joins its
+      # packets to the host's ledger rows. See config/config.exs.
+      AshEvidence.Repo,
+      {DNSCluster, query: Application.get_env(:ash_enterprise, :dns_cluster_query) || :ignore},
+      {Oban,
+       AshOban.config(
+         Application.fetch_env!(:ash_enterprise, :ash_domains),
+         Application.fetch_env!(:ash_enterprise, Oban)
+       )},
+      {Phoenix.PubSub, name: AshEnterprise.PubSub},
+      # Fire-and-forget OpenLineage posts (AshEnterprise.Lineage.Transport).
+      # Supervised per Iron Law #14: a crash in a lineage POST must never
+      # take a caller down with it, and the supervisor isolates exactly that.
+      {Task.Supervisor, name: AshEnterprise.TaskSupervisor},
+      # The lineage store: buffers every RunEvent off the writer's path and
+      # writes them in batches (AshEnterprise.Lineage.Store). After the Repo
+      # and PubSub, which a flush writes to and broadcasts on.
+      AshEnterprise.Lineage.Store,
+      # Owns the ACP session/approval ETS tables so they outlive
+      # any transient handler process.
+      AshEnterprise.Acp.Store,
+      # The fake credential registry's memory of the activations it accepted
+      # (AshEnterprise.Credentialing.Registry, served over HTTP by its
+      # FakeProvider): an ETS table that outlives the job processes that
+      # write to it.
+      AshEnterprise.Credentialing.Registry,
+      # The OMP coding-agent bridge. The registry names one OmpSession per run
+      # id; the dynamic supervisor owns the sessions themselves — children
+      # are operator events, not boot-time facts.
+      {Registry, keys: :unique, name: AshEnterprise.Agents.Registry},
+      AshEnterprise.Agents.OmpSupervisor,
+      # Wave 2 (ADR 0062): the planning kernel. The registry names one
+      # SolverSession per run id; the dynamic supervisor owns the sessions —
+      # children are solve events, not boot-time facts (heavy-solve slot
+      # is a unique registry key, so it is race-free and self-releasing).
+      AshEnterprise.Planning.Registry,
+      AshEnterprise.Planning.SessionSupervisor,
+      # The trigger index. Started after the Repo because it loads published triggers.
+      # Start a worker by calling: AshEnterprise.Worker.start_link(arg)
+      # {AshEnterprise.Worker, arg},
+      # Start to serve requests, typically the last entry
+      AshEnterpriseWeb.Endpoint,
+      {AshAuthentication.Supervisor, [otp_app: :ash_enterprise]},
+      # The projector engine. Boots one leader-monitored `Server` per
+      # configured projector (`config :ash_events_projections, projectors:`),
+      # so the KYC finding projection drains cluster-wide with automatic
+      # failover. After PubSub, because the engine's PubSubListener subscribes
+      # to the wake topic. Off in :test — see config/test.exs.
+      AshEvents.Projections.Supervisor
+    ] ++
+      orphans_sweep() ++
+      planning_orphans_sweep() ++
+      trigger_index() ++
+      legacy_listener() ++ privilege_sync() ++ agent_drift_check() ++ event_start_check()
   end
 
   # The bridge that makes a write by the *legacy* application visible here.
@@ -160,6 +164,17 @@ defmodule AshEnterprise.Application do
   defp agent_drift_check do
     if Application.get_env(:ash_enterprise, :agent_drift_check?, true) do
       [AshEnterprise.Execution.AgentDriftCheck]
+    else
+      []
+    end
+  end
+
+  # Logs the organizations whose events start the platform's process with nobody having
+  # chosen it, once per boot, off the boot path. See AshEnterprise.Process.EventStartCheck.
+  # Off in :test for the same reason as the privilege sync.
+  defp event_start_check do
+    if ScopedEnv.get_env(:ash_enterprise, :event_start_check?, true) do
+      [AshEnterprise.Process.EventStartCheck]
     else
       []
     end

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:7da0417be8558ae4385938077b6802800c00a46bbb9aee6c221ad2bc054bcebf",
-  "digest": "sha256:399be185a7dc40831c52ce7d3fa8947b9c89f3096cb61733ca12cb3b0c7bd7ae",
+  "manifest_digest": "sha256:3e1189cdcb998d611821ab8c62f0be16b8e2e77105a74a2d9f135e9be0ec70c5",
+  "digest": "sha256:357b1eb0d410e446a57dbfe1ac85764b4eb9b68c670e423c1682c2a7fd20f38b",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -10038,6 +10038,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "ash_events_replay_use_version_update",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation"
+        },
+        {
           "name": "bind",
           "action_type": "create",
           "primary": false,
@@ -10072,6 +10078,12 @@
           "action_type": "destroy",
           "primary": false,
           "consequence": "destructive"
+        },
+        {
+          "name": "use_version",
+          "action_type": "create",
+          "primary": false,
+          "consequence": "mutation"
         }
       ],
       "relationships": []
@@ -10133,6 +10145,28 @@
             }
           ],
           "consequence": "mutation"
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "module": "AshEnterprise.Process.Version",
+      "domain": "AshEnterprise.Process",
+      "kind": "owned",
+      "phase": null,
+      "relation": null,
+      "hops": [],
+      "actions": [
+        {
+          "name": "read",
+          "action_type": "read",
+          "primary": true,
+          "consequence": "read"
+        },
+        {
+          "name": "use_version",
+          "action_type": "action",
+          "primary": false
         }
       ],
       "relationships": []

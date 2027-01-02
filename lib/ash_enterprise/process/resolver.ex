@@ -107,6 +107,60 @@ defmodule AshEnterprise.Process.Resolver do
   end
 
   @doc """
+  The definition a start of `key` in `tenant` runs now, or nil when it would start nothing.
+
+  `resolve/3`, and for a process with neither a Binding nor a platform baseline the tenant's
+  own latest published version, which is what the engine runs when
+  `AshEnterprise.Process.DefinitionLoader` answers `:default`. A decision has no such default.
+  Whatever says in advance what will run (the catalogue, the checks a recipe passes at
+  publish, the page that switches versions) asks this, so it cannot say something else.
+  """
+  @spec runs(:process | :decision, String.t(), Ash.UUID.t()) :: struct() | nil
+  def runs(kind, key, tenant) do
+    case {kind, resolve(kind, key, tenant)} do
+      {_kind, {:ok, definition}} -> definition
+      {:process, {:error, {:no_published_baseline, _, _}}} -> latest_published(kind, key, tenant)
+      {:process, {:error, {:no_platform_organization, _}}} -> latest_published(kind, key, tenant)
+      {_kind, {:error, _reason}} -> nil
+    end
+  end
+
+  @doc """
+  Whether `definition` was published after the version that runs, `runs`, and is not it. Within
+  one owner the version says so; the tenant and the platform count apart, so between them the
+  time does. False where nothing runs.
+  """
+  @spec newer?(struct(), struct() | nil) :: boolean()
+  def newer?(_definition, nil), do: false
+  def newer?(%{status: status}, _runs) when status != :published, do: false
+
+  def newer?(%{organization_id: owner} = definition, %{organization_id: owner} = runs),
+    do: definition.version > runs.version
+
+  def newer?(definition, runs), do: DateTime.after?(definition.updated_at, runs.updated_at)
+
+  @doc """
+  The platform's versions of `kind` that have been published, of every key or of one, without
+  their documents. What a tenant may choose beside its own, for `AshEnterprise.Process.Version`.
+  """
+  @spec platform_versions(:process | :decision, String.t() | nil) :: [struct()]
+  def platform_versions(kind, key \\ nil) do
+    case platform_tenant() do
+      nil ->
+        []
+
+      platform ->
+        kind
+        |> resource()
+        |> Ash.Query.for_read(:read)
+        |> Ash.Query.filter(status != :draft)
+        |> then(&if(key, do: Ash.Query.filter(&1, key == ^key), else: &1))
+        |> Ash.Query.select([:id, :key, :version, :status, :organization_id, :updated_at])
+        |> Ash.read!(actor: SystemActor.process(), tenant: platform)
+    end
+  end
+
+  @doc """
   The latest published definition of `key` that `tenant` is entitled to, ignoring a hold it
   has put on a platform version: the tenant's own latest when it has forked the key
   (`source: :tenant`), the platform baseline's latest otherwise.
@@ -119,14 +173,7 @@ defmodule AshEnterprise.Process.Resolver do
   def latest(kind, key, tenant) do
     case binding_for(kind, key, tenant) do
       %Binding{source: :tenant} ->
-        kind
-        |> resource()
-        |> Ash.Query.for_read(:read)
-        |> Ash.Query.filter(key == ^key and status == :published)
-        |> Ash.Query.sort(version: :desc)
-        |> Ash.Query.limit(1)
-        |> Ash.read_one!(actor: SystemActor.process(), tenant: tenant)
-        |> case do
+        case latest_published(kind, key, tenant) do
           nil -> {:error, {:no_published_definition, kind, key}}
           definition -> {:ok, definition}
         end
@@ -174,18 +221,21 @@ defmodule AshEnterprise.Process.Resolver do
         {:error, {:no_platform_organization, key}}
 
       platform ->
-        kind
-        |> resource()
-        |> Ash.Query.for_read(:read)
-        |> Ash.Query.filter(key == ^key and status == :published)
-        |> Ash.Query.sort(version: :desc)
-        |> Ash.Query.limit(1)
-        |> Ash.read!(actor: SystemActor.process(), tenant: platform)
-        |> case do
-          [definition] -> {:ok, definition}
-          [] -> {:error, {:no_published_baseline, kind, key}}
+        case latest_published(kind, key, platform) do
+          nil -> {:error, {:no_published_baseline, kind, key}}
+          definition -> {:ok, definition}
         end
     end
+  end
+
+  defp latest_published(kind, key, tenant) do
+    kind
+    |> resource()
+    |> Ash.Query.for_read(:read)
+    |> Ash.Query.filter(key == ^key and status == :published)
+    |> Ash.Query.sort(version: :desc)
+    |> Ash.Query.limit(1)
+    |> Ash.read_one!(actor: SystemActor.process(), tenant: tenant)
   end
 
   @doc """
@@ -242,12 +292,15 @@ defmodule AshEnterprise.Process.Resolver do
   Starts a tenant's own copy of whatever it currently runs for `key`.
 
   The first half of customizing: create a **draft** in the tenant's own scope, seeded with the
-  XML of the definition that tenant runs today. Editing and publishing it is the second half,
-  and publishing is what writes the `Binding` -- so a fork that is never published changes
-  nothing, which is the right shape for a draft.
+  XML of the definition that tenant runs today. Editing and publishing it is the second half.
 
-  `forked_from_version` is recorded on the binding at publish time, not here, because a draft
-  that is abandoned should leave no claim about lineage.
+  Publishing does not put it in use where the tenant follows a platform baseline or has a
+  `Binding`: a person chooses the version (`AshEnterprise.Process.Binding.use_version`, the
+  versions page), and that is what writes the `Binding`. A process with neither a baseline nor
+  a `Binding` runs the tenant's latest published version, so there publishing is enough.
+
+  Nothing records which platform version a fork came from: `forked_from_version` is set only
+  by a caller of `Binding.bind` that says so, and the page does not know it.
 
   ## Why it copies rather than references
 
