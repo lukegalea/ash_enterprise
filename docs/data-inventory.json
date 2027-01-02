@@ -29,6 +29,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -48,6 +49,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -67,6 +69,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -86,6 +89,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -105,6 +109,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -124,6 +129,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -143,6 +149,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -162,6 +169,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -181,6 +189,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -200,6 +209,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -219,6 +229,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -238,6 +249,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -257,6 +269,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -276,6 +289,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -295,6 +309,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -314,6 +329,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -333,6 +349,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -354,6 +371,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -373,6 +391,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -392,6 +411,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -411,6 +431,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -430,6 +451,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -449,6 +471,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -484,6 +507,11 @@
           "reason": "A read model over a legacy table in a strangler phase: the value is what the legacy source holds, in the clear. Masking or sealing is decided at cutover, not by the read model."
         }
       ],
+      "masked_attributes": [
+        "email",
+        "full_name",
+        "login"
+      ],
       "secured_attributes": []
     },
     {
@@ -505,6 +533,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -524,6 +553,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -543,6 +573,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -564,6 +595,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -591,6 +623,10 @@
           "class": "sensitive",
           "reason": null
         }
+      ],
+      "masked_attributes": [
+        "email",
+        "hashed_password"
       ],
       "secured_attributes": []
     },
@@ -620,6 +656,7 @@
           "reason": "The identity provider's subject for the person, which a federated sign-in is matched by: it must be queryable in the clear, and names the person only to that provider."
         }
       ],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -639,6 +676,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -658,6 +696,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -677,6 +716,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -696,6 +736,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -715,6 +756,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -734,6 +776,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -753,6 +796,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -772,6 +816,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -791,6 +836,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -810,6 +856,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -829,6 +876,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -848,6 +896,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -867,6 +916,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -902,6 +952,7 @@
           "reason": "Computed, never stored: the assistant's lookup builds it on request, as the asking person, behind the zone gate."
         }
       ],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -921,6 +972,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -940,6 +992,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -965,6 +1018,7 @@
           "reason": "Computed, never stored: the assistant's lookup builds it on request, as the asking person, behind the zone gate."
         }
       ],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -984,6 +1038,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1003,6 +1058,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1022,6 +1078,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1041,6 +1098,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1067,6 +1125,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1093,6 +1152,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1124,6 +1184,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1143,6 +1204,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1162,6 +1224,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1181,6 +1244,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1204,6 +1268,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1223,6 +1288,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1246,6 +1312,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1265,6 +1332,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1284,6 +1352,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1303,6 +1372,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1322,6 +1392,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1341,6 +1412,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1362,6 +1434,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1381,6 +1454,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1400,6 +1474,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1419,6 +1494,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1438,6 +1514,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1457,6 +1534,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1476,6 +1554,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1495,6 +1574,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1514,6 +1594,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1533,6 +1614,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1556,6 +1638,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1579,6 +1662,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1598,6 +1682,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1629,6 +1714,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1648,6 +1734,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1679,6 +1766,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1698,6 +1786,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1717,6 +1806,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1743,6 +1833,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1788,6 +1879,12 @@
           "reason": null
         }
       ],
+      "masked_attributes": [
+        "email_bidx",
+        "legacy_email",
+        "merge_provenance",
+        "name"
+      ],
       "secured_attributes": []
     },
     {
@@ -1807,6 +1904,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1838,6 +1936,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1861,6 +1960,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1880,6 +1980,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1899,6 +2000,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1918,6 +2020,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1937,6 +2040,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1956,6 +2060,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -1975,6 +2080,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2008,6 +2114,10 @@
           "reason": null
         }
       ],
+      "masked_attributes": [
+        "first_name",
+        "last_name"
+      ],
       "secured_attributes": []
     },
     {
@@ -2029,6 +2139,9 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "number"
+      ],
       "secured_attributes": [
         {
           "attribute": "number",
@@ -2053,6 +2166,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2072,6 +2186,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2091,6 +2206,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2112,6 +2228,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2133,6 +2250,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2152,6 +2270,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2171,6 +2290,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2190,6 +2310,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2211,6 +2332,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2237,6 +2359,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2256,6 +2379,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2292,6 +2416,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2314,6 +2439,10 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "fingerprint",
+        "wrapped_key"
+      ],
       "secured_attributes": []
     },
     {
@@ -2333,6 +2462,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2352,6 +2482,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2371,6 +2502,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2427,6 +2559,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2453,6 +2586,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2472,6 +2606,10 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "reason",
+        "reviewed_by"
+      ],
       "secured_attributes": []
     },
     {
@@ -2491,6 +2629,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2517,6 +2656,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2536,6 +2676,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2555,6 +2696,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2592,6 +2734,10 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "lease_token_digest",
+        "reason"
+      ],
       "secured_attributes": []
     },
     {
@@ -2611,6 +2757,10 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "approved_by",
+        "criteria"
+      ],
       "secured_attributes": []
     },
     {
@@ -2630,6 +2780,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2649,6 +2800,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2668,6 +2820,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2687,6 +2840,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2706,6 +2860,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2723,8 +2878,10 @@
       "cdm_entity": null,
       "api_type": null,
       "sensitive_attributes": [
+        "blocked_reason",
         "encrypted_input",
         "encrypted_output",
+        "park_evidence",
         "variables"
       ],
       "sealed_attributes": [
@@ -2738,6 +2895,13 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "accepted_by",
+        "blocked_reason",
+        "park_evidence",
+        "variables",
+        "verdict"
+      ],
       "secured_attributes": []
     },
     {
@@ -2757,6 +2921,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2776,6 +2941,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2802,6 +2968,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2833,6 +3000,9 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "symbols"
+      ],
       "secured_attributes": []
     },
     {
@@ -2852,6 +3022,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2871,6 +3042,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2893,6 +3065,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2912,6 +3085,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2931,6 +3105,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2950,6 +3125,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2969,6 +3145,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -2988,6 +3165,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3007,6 +3185,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3026,6 +3205,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3045,6 +3225,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3064,6 +3245,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3083,6 +3265,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3102,6 +3285,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3128,6 +3312,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3154,6 +3339,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3173,6 +3359,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3196,6 +3383,11 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "calendar_id",
+        "page_token",
+        "sync_token"
+      ],
       "secured_attributes": []
     },
     {
@@ -3215,6 +3407,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3234,6 +3427,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3253,6 +3447,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3272,6 +3467,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3294,6 +3490,10 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "connection_id",
+        "label"
+      ],
       "secured_attributes": []
     },
     {
@@ -3313,6 +3513,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3332,6 +3533,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3353,6 +3555,7 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3372,6 +3575,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3391,6 +3595,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3410,6 +3615,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3429,6 +3635,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3448,6 +3655,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3467,6 +3675,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3486,6 +3695,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3505,6 +3715,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3524,6 +3735,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3564,6 +3776,16 @@
           "reason": "The twin of a legacy table this application does not own, so it mirrors the source's columns as they are, in the clear. Masking or sealing is decided at cutover, not by the twin."
         }
       ],
+      "masked_attributes": [
+        "activation_code",
+        "crypted_password",
+        "email",
+        "first_name",
+        "last_name",
+        "login",
+        "remember_token",
+        "salt"
+      ],
       "secured_attributes": []
     },
     {
@@ -3599,6 +3821,7 @@
           "reason": "A read model over a legacy table in a strangler phase: the value is what the legacy source holds, in the clear. Masking or sealing is decided at cutover, not by the read model."
         }
       ],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3618,6 +3841,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3637,6 +3861,12 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "negative_case",
+        "positive_case",
+        "purpose",
+        "review_note"
+      ],
       "secured_attributes": []
     },
     {
@@ -3656,6 +3886,9 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "withdrawal_reason"
+      ],
       "secured_attributes": []
     },
     {
@@ -3675,6 +3908,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3694,6 +3928,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3713,6 +3948,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3732,6 +3968,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3751,6 +3988,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3770,6 +4008,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3792,6 +4031,10 @@
       ],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "content_digest",
+        "value"
+      ],
       "secured_attributes": []
     },
     {
@@ -3811,6 +4054,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3830,6 +4074,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3849,6 +4094,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3868,6 +4114,9 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "validation_findings"
+      ],
       "secured_attributes": []
     },
     {
@@ -3887,6 +4136,9 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "raw"
+      ],
       "secured_attributes": []
     },
     {
@@ -3906,6 +4158,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3925,6 +4178,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3944,6 +4198,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3963,6 +4218,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -3982,6 +4238,9 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "raw_payload"
+      ],
       "secured_attributes": []
     },
     {
@@ -4001,6 +4260,10 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [
+        "mapped",
+        "validation_findings"
+      ],
       "secured_attributes": []
     },
     {
@@ -4020,6 +4283,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4046,6 +4310,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4072,6 +4337,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4091,6 +4357,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4122,6 +4389,7 @@
         }
       ],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4141,6 +4409,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4160,6 +4429,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4179,6 +4449,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4198,6 +4469,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4217,6 +4489,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4236,6 +4509,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4255,6 +4529,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4274,6 +4549,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4293,6 +4569,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4312,6 +4589,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4331,6 +4609,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4350,6 +4629,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4369,6 +4649,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4388,6 +4669,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4407,6 +4689,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4426,6 +4709,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4445,6 +4729,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4464,6 +4749,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4483,6 +4769,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4502,6 +4789,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4521,6 +4809,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4540,6 +4829,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4559,6 +4849,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4578,6 +4869,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4597,6 +4889,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4616,6 +4909,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4635,6 +4929,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4654,6 +4949,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4673,6 +4969,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4692,6 +4989,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4711,6 +5009,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4730,6 +5029,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4749,6 +5049,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4768,6 +5069,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4787,6 +5089,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4806,6 +5109,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4843,6 +5147,7 @@
           "reason": null
         }
       ],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4905,6 +5210,7 @@
           "reason": null
         }
       ],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4924,6 +5230,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4943,6 +5250,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4962,6 +5270,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -4981,6 +5290,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5000,6 +5310,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5019,6 +5330,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5038,6 +5350,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5057,6 +5370,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5076,6 +5390,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5095,6 +5410,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5114,6 +5430,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5133,6 +5450,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5152,6 +5470,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5171,6 +5490,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5190,6 +5510,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5209,6 +5530,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5228,6 +5550,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5247,6 +5570,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5266,6 +5590,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5285,6 +5610,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5304,6 +5630,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5323,6 +5650,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5342,6 +5670,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     },
     {
@@ -5361,6 +5690,7 @@
       "sensitive_attributes": [],
       "sealed_attributes": [],
       "personal_looking_attributes": [],
+      "masked_attributes": [],
       "secured_attributes": []
     }
   ],

@@ -40,7 +40,13 @@ defmodule AshEnterprise.Execution.Missions.WordsTest do
 
   test "why a run ended, never its code" do
     assert Words.ended("criteria_not_met") == "a criterion was not met"
-    assert Words.ended("something_new") == "for a reason this page cannot name"
+    unnamed = "for a reason this page cannot name"
+    assert Words.ended("something_new") == unnamed
+
+    for code <- ~w(park_limit park_in_child prepare_messages_invalid not_provided
+                   approval_basis_retired) do
+      refute Words.ended(code) == unnamed, code
+    end
   end
 
   test "a turn names the calls it asked for, once each" do

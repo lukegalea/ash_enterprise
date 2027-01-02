@@ -11,7 +11,9 @@
   can carry a mission ([ADR 0089](0089-missions-goal-bound-agent-work.md)); see
   [Amendment](#amendment-2026-12-04--missions-adr-0089). 2026-12-12 — a person may hold a run, and comment on it; see
   [Amendment](#amendment-2026-12-12--a-person-may-hold-a-run-and-comment-on-it). 2026-12-18 — a run's workspace, tool calls,
-  checkpoints and objections are rows; see [Amendment](#amendment-2026-12-18--a-workspace-is-a-row)
+  checkpoints and objections are rows; see [Amendment](#amendment-2026-12-18--a-workspace-is-a-row). 2027-01-02 — a
+  person accepts a completed run or continues an ended one, and cached prompt tokens are not charged; see
+  [Amendment](#amendment-2027-01-02--a-person-accepts-a-run-or-carries-on-from-one)
 - **Related:** [ADR 0009](0009-strangler-and-bpmn-are-first-party.md) (first-party platform extensions),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation),
   [ADR 0057](0057-actions-declare-their-effects.md) (effects),
@@ -584,3 +586,39 @@ variables a version's instructions already take). This application instantiates 
 
 `AshAgent.Install.execution_resources/2` writes the plain form of these four resources into a host with Igniter. This
 application's are hand-written, because they add the run's ownership and the sealing above.
+
+## Amendment, 2027-01-02 — a person accepts a run, or carries on from one
+
+The pin moves to the merge of [ash_agent #150](https://github.com/lukegalea/ash_agent/pull/150). `completed` and `failed`
+stay final. A person who read what such a run did now has two acts of their own on it, and `resume` gains a note.
+
+- **`accept`** records that a person read what a completed run did, by a digest of what they read, once. It moves
+  nothing. No verdict counts as one.
+- **`continue`** starts a new run from one that completed or failed, with the person's note as its next turn. The run it
+  continues is not written. A run is continued once (`continued_from_id`, unique in a tenant).
+- **`resume`** takes a `note`, and lets a run go on that its runtime parked for a person (`blocked_on: :needs_person`).
+  `AshEnterprise.Execution.AgentRuntime` parks none, so no run here waits on that today. The attention list, the mission
+  pages and the trace have words for it.
+- **Who may.** Whoever may resume the run, and nobody else. Both are `human_only`, and the package refuses an automation
+  principal and a call from inside an agent's work. `accept` is an update, so it takes the grant `resume` takes.
+  `continue` is a create, and the right to create a run says nothing about the run it continues, so the action has a
+  policy of its own beside the grant union (`AshEnterprise.Security.Checks.ContinuesWritableRun`): a role of the person's
+  must also grant `write` on that run. Like any start it needs the agent's start grant. No page, tool, API route or agent
+  protocol command offers either.
+- **A person's turn in the journal.** `Execution.Step.append` is `machinery_only`, which refused the note of a `resume`
+  and the conversation a `continue` copies, because the package writes them as the person who acted. One policy admits
+  that and nothing else (`AshEnterprise.Security.Checks.PersonTurn`): a person, a step of the run their own act has just
+  written, and only a `:user` turn unless the run continues another. No role reaches `append`.
+- **Erasure.** A continuation is sealed under the scope of the run it continues, whose conversation it carries, and not
+  under the person's who continued it. Erasing the first person's scope erases both copies.
+- **A mission's own done-condition, and its admitted agents.** This host lists no done-conditions, so a mission that names
+  one is refused. `admitted_agents` is nil on every mission and admits any published agent, as before. Neither changes the
+  digest of a mission approved without them.
+- **Cached prompt tokens are not charged.** Where a provider reports the prompt tokens it read from its cache, a run's
+  `budget_spent`, a mission's `max_prompt_tokens` and a child's share no longer count them;
+  `cached_prompt_tokens_used` records them. No limit was changed here, so each goes further with a provider that reports
+  them, and is what it was with one that does not.
+- **`delegate` says what it may give.** Its input schema changed, and with it the digest a published version pins. A
+  version that holds `delegate` starts no run until it is published again
+  (`credentialing.file_reviewer`, and `execution.role.planner` where a tenant published it). The boot-time drift check
+  asks for the assistant's new version only, and the assistant does not hold `delegate`, so a person asks for these.

@@ -17,6 +17,9 @@ defmodule AshEnterprise.Execution.Changes.SealingScope do
       both are erased together. Its `variables` are not sealed, and what a model would put
       there is its parent's text too, so a child is given none: what it needs to know goes
       in its task.
+    * **For a run that continues another, that run's scope**: its conversation is a copy of
+      the one it continues, typed by whoever started that, so it is erased with it. Under the
+      scope of the person continuing it would outlive that erasure.
     * **For a rerun, the scope its original was sealed under**
       (`AshEnterprise.Execution.Changes.Rerun`): its arguments are a copy of the
       original's, typed by whoever asked first, so they are erased with the original's.
@@ -76,6 +79,14 @@ defmodule AshEnterprise.Execution.Changes.SealingScope do
 
       true ->
         {:ok, parent.erasure_scope_id}
+    end
+  end
+
+  # The run being continued, as `continue` read it for the person continuing.
+  defp scope(%{context: %{ash_agent_continue: run}}, _actor) do
+    case run.erasure_scope_id do
+      nil -> {:error, "the run it continues has no erasure scope"}
+      scope_id -> {:ok, scope_id}
     end
   end
 
