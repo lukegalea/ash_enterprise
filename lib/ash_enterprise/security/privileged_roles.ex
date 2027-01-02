@@ -7,8 +7,9 @@ defmodule AshEnterprise.Security.PrivilegedRoles do
 
   `AshPlatform.Security.PrivilegedRoles` over this application's roles and privilege
   catalogue (`AshEnterprise.Security.Privilege`), with the role rows and team memberships
-  its actor context reads: who holds a role here is what
-  `AshEnterprise.Security.ActorContext` counts. The rules, and why these never run from a
+  its actor context reads. Who is assigned a role here is who
+  `AshEnterprise.Security.ActorContext` asks about. A deleted role keeps its holders here,
+  because restoring it gives it back to them. The rules, and why these never run from a
   policy check, are documented there.
   """
 

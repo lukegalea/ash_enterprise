@@ -24,6 +24,7 @@ defmodule Battery.Integration.PlatformBaseSeamTest do
     AccessGrant,
     BusinessUnit,
     Privilege,
+    Role,
     RolePrivilege,
     SystemActor,
     UserRole,
@@ -33,7 +34,8 @@ defmodule Battery.Integration.PlatformBaseSeamTest do
   @tables ~w(battery_platform_work_orders battery_platform_access_grants
              battery_platform_user_roles battery_platform_team_roles
              battery_platform_team_memberships battery_platform_role_privileges
-             battery_platform_privileges battery_platform_business_units battery_event_log)
+             battery_platform_privileges battery_platform_roles
+             battery_platform_business_units battery_event_log)
 
   defmodule Person do
     @moduledoc false
@@ -64,7 +66,7 @@ defmodule Battery.Integration.PlatformBaseSeamTest do
   defp acting(user), do: ActorContext.attach(user, Battery.Platform.ActorContext.build(user))
 
   defp grant!(org, user, verbs, depth, scope \\ nil) do
-    role_id = Ash.UUID.generate()
+    role = Ash.create!(Role, %{name: "A role"}, tenant: org, authorize?: false)
 
     for verb <- verbs do
       privilege =
@@ -74,7 +76,7 @@ defmodule Battery.Integration.PlatformBaseSeamTest do
 
       Ash.create!(
         RolePrivilege,
-        %{role_id: role_id, depth: depth, privilege_id: privilege.id},
+        %{role_id: role.id, depth: depth, privilege_id: privilege.id},
         tenant: org,
         authorize?: false
       )
@@ -82,7 +84,7 @@ defmodule Battery.Integration.PlatformBaseSeamTest do
 
     Ash.create!(
       UserRole,
-      %{user_id: user.id, role_id: role_id, scoping_business_unit_id: scope},
+      %{user_id: user.id, role_id: role.id, scoping_business_unit_id: scope},
       tenant: org,
       authorize?: false
     )

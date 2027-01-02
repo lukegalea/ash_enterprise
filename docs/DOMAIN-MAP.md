@@ -1694,7 +1694,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_operations` | first-party | git @ eb173c57 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_operations_github` | first-party | git @ 5c449187 | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ ed45499f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
-| `ash_platform` | first-party | git @ 62d96769 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
+| `ash_platform` | first-party | git @ c99ff083 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ 801690b1 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 94b97127 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 71e82806 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
@@ -1707,7 +1707,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `boxic_feel` | transitive | hex 0.2.0 | [Decisions](#decisions) | The FEEL expression engine (ADR 0027). |
 | `ash_bpmn` | first-party | git @ 414c0d3c | [Processes](#bpmn) | Process documents → graph snapshot → token interpreter. |
 | `ash_planning` | first-party | git @ f8d8ce8d | [Planning](#planning) | Planning fragments, IR, validators; solver backend. |
-| `ash_agent` | first-party | git @ 1ed8dd08 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
+| `ash_agent` | first-party | git @ 83aa1717 | [Agents](#agents) | Governed invocations and durable agent runs (host-instantiated). |
 | `ash_acp` | first-party | git @ 2de984a8 | [Agent protocol](#acp) | The agent-client wire adapter; no second authorization model. |
 | `ash_a2ui` | first-party | git @ c3f6866b | [Surfaces](#surfaces) | Agent-renderable payloads generated from resources. |
 | `ash_agent_tools` | first-party dev | git @ 9a8f7487 | [Standards](#standards) | Read-only introspection CLI + the iron laws. |

@@ -8,9 +8,10 @@ defmodule AshEnterprise.Accounts.Preparations.DelegateCandidates do
   That is the engine's rule (`AshBpmn.Candidacy`), applied to every candidate
   at once: a `:user` candidate row names the person, or a `:team` row names
   one of their teams, and the task's recorded exclusions name neither them nor
-  any of their teams (maker-checker). The list is offered only to the task's
-  holder: the task is read **as the actor**, and a task they cannot read or do
-  not hold yields nobody.
+  any of their teams (maker-checker). A deleted team is nobody's, as in
+  `AshEnterprise.Security.ActorContext.team_ids_for/2`, which the engine asks.
+  The list is offered only to the task's holder: the task is read **as the
+  actor**, and a task they cannot read or do not hold yields nobody.
 
   The candidate rows and team memberships are then read as the system, in the
   task's tenant. Who may take a task is a fact about the task, and its holder
@@ -98,14 +99,14 @@ defmodule AshEnterprise.Accounts.Preparations.DelegateCandidates do
 
   defp memberships(:team_id, ids, tenant) do
     TeamMembership
-    |> Ash.Query.filter(team_id in ^ids)
+    |> Ash.Query.filter(team_id in ^ids and exists(team, is_nil(archived_at)))
     |> Ash.Query.select([:user_id, :team_id])
     |> Ash.read!(tenant: tenant, authorize?: false)
   end
 
   defp memberships(:user_id, ids, tenant) do
     TeamMembership
-    |> Ash.Query.filter(user_id in ^ids)
+    |> Ash.Query.filter(user_id in ^ids and exists(team, is_nil(archived_at)))
     |> Ash.Query.select([:user_id, :team_id])
     |> Ash.read!(tenant: tenant, authorize?: false)
   end

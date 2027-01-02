@@ -120,6 +120,31 @@ defmodule AshEnterprise.Accounts.DelegateCandidatesTest do
     assert delegates(ctx.alice, task) == ids([ctx.carol])
   end
 
+  # What the picker offers is what the engine accepts, which asks for live teams.
+  test "nobody is offered through a deleted team, and the engine refuses them too", ctx do
+    team = team!(ctx.admin, [ctx.carol])
+    task = task!(ctx.admin.tenant)
+    candidate!(task, :user, ctx.alice.user.id)
+    candidate!(task, :user, ctx.bob.user.id)
+    candidate!(task, :team, team.id)
+    held = claim!(task, ctx.alice)
+    assert delegates(ctx.alice, task) == ids([ctx.bob, ctx.carol])
+
+    Ash.destroy!(team, actor: ctx.admin.actor, tenant: ctx.admin.tenant)
+    assert delegates(ctx.alice, task) == ids([ctx.bob])
+
+    delegate = fn person ->
+      AshBpmn.delegate_task(held,
+        to_principal: %{type: :user, id: person.user.id},
+        actor: actor(ctx.alice.user),
+        tenant: ctx.admin.tenant
+      )
+    end
+
+    assert {:error, _not_a_candidate} = delegate.(ctx.carol)
+    assert {:ok, _delegated} = delegate.(ctx.bob)
+  end
+
   test "nobody is offered to a candidate who does not hold the task", ctx do
     task = task!(ctx.admin.tenant)
     candidate!(task, :user, ctx.alice.user.id)

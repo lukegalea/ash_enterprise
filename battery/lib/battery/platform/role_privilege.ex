@@ -38,11 +38,12 @@ defmodule Battery.Platform.RolePrivilege do
   attributes do
     uuid_primary_key :id, writable?: true
     attribute :organization_id, :uuid, public?: true
-    attribute :role_id, :uuid, allow_nil?: false, public?: true
     attribute :depth, AshPlatform.Security.Types.PrivilegeDepth, allow_nil?: false, public?: true
   end
 
   relationships do
+    # The actor context reads through it whether the role is deleted.
+    belongs_to :role, Battery.Platform.Role, allow_nil?: false, public?: true
     belongs_to :privilege, Battery.Platform.Privilege, allow_nil?: false, public?: true
   end
 end
