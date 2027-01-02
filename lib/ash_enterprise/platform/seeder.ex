@@ -333,10 +333,11 @@ defmodule AshEnterprise.Platform.Seeder do
   runs as the `seed` system actor. Behind
   `mix ash_enterprise.platform.grant_operator --email <operator>`. Idempotent.
 
-  The grant reaches every tenant (the resources are untenanted). Anyone
-  holding `write` on user roles in the operator's tenant can assign the role
-  to someone else there, so keep that tenant's administrators to platform
-  staff.
+  The grant reaches every tenant (the resources are untenanted). Once there is
+  an operator, they may assign the role to someone else in that tenant too, when
+  they hold the grant to assign roles; nobody else does
+  (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`). The tenant's
+  administrators can take it away.
   """
   @spec grant_platform_operator(Accounts.User.t()) :: %{
           role: struct(),

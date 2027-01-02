@@ -76,6 +76,8 @@ defmodule AshEnterprise.Security.AutomationRole do
       upsert_identity :unique_assignment
 
       description "Idempotent: assigning a role the principal already holds in that scope is a no-op."
+
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
     end
   end
 

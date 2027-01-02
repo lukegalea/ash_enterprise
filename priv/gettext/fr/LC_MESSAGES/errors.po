@@ -525,3 +525,93 @@ msgstr "une surface enregistrée ne peut pas être offerte : elle n’a pas de v
 #, elixir-autogen, elixir-format
 msgid "only decisions and agent versions can be offered so far, not a version of type %{type}"
 msgstr "seules les décisions et les versions d’agent peuvent être offertes pour l’instant, pas une version de type %{type}"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:102
+#, elixir-autogen, elixir-format
+msgid "No candidate of this slot was named to promote."
+msgstr "Aucun candidat de ce slot n’a été indiqué pour la promotion."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:46
+#, elixir-autogen, elixir-format
+msgid "Nothing was released: what this slot served before is still in use. Try again in a few minutes."
+msgstr "Rien n’a été libéré : ce que ce slot servait avant est encore utilisé. Réessayez dans quelques minutes."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:90
+#, elixir-autogen, elixir-format
+msgid "The candidate has no shadow run that passed its gate."
+msgstr "Aucun run d’ombre de ce candidat n’a satisfait à son critère."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:86
+#, elixir-autogen, elixir-format
+msgid "The candidate's proposal is not approved."
+msgstr "La proposition de ce candidat n’est pas approuvée."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:64
+#, elixir-autogen, elixir-format
+msgid "The document this slot served before is not kept as it was served, so the slot cannot go back to it."
+msgstr "Le document que ce slot servait avant n’est pas conservé tel qu’il était servi : le slot ne peut pas y revenir."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:104
+#, elixir-autogen, elixir-format
+msgid "The slot refused this. Nothing was changed."
+msgstr "Le slot a refusé. Rien n’a été modifié."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:82
+#, elixir-autogen, elixir-format
+msgid "This candidate belongs to another slot."
+msgstr "Ce candidat appartient à un autre slot."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:78
+#, elixir-autogen, elixir-format
+msgid "This slot has no candidate in shadow to promote."
+msgstr "Ce slot n’a aucun candidat en ombre à promouvoir."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:60
+#, elixir-autogen, elixir-format
+msgid "This slot keeps nothing from before its last switch."
+msgstr "Ce slot ne conserve rien d’avant son dernier basculement."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:53
+#, elixir-autogen, elixir-format
+msgid "This slot still keeps what it served before its last switch. Purge that first, then promote."
+msgstr "Ce slot conserve encore ce qu’il servait avant son dernier basculement. Purgez-le d’abord, puis promouvez."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:94
+#, elixir-autogen, elixir-format
+msgid "What the shadow run measured has changed since. Run the candidate in shadow again."
+msgstr "Ce que le run d’ombre a mesuré a changé depuis. Relancez le candidat en ombre."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/promotion/refused.ex:71
+#, elixir-autogen, elixir-format
+msgid "What this slot served before was purged, so it cannot go back to it."
+msgstr "Ce que ce slot servait avant a été purgé : il ne peut plus y revenir."
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:120
+#, elixir-autogen, elixir-format
+msgid "only the platform operator adds someone to a team that holds a role with operator-only privileges"
+msgstr "seul l’opérateur de la plateforme ajoute quelqu’un à une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:127
+#, elixir-autogen, elixir-format
+msgid "only the platform operator assigns a role with operator-only privileges"
+msgstr "seul l’opérateur de la plateforme attribue un rôle doté de privilèges réservés à l’opérateur"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:113
+#, elixir-autogen, elixir-format
+msgid "only the platform operator restores a team that holds a role with operator-only privileges"
+msgstr "seul l’opérateur de la plateforme restaure une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"

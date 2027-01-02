@@ -88,6 +88,8 @@ defmodule AshEnterprise.Security.TeamRole do
       accept [:valid_until]
       require_atomic? false
 
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
+
       # `metadata.revived`, `privileged` and `role_name`: an ended grant brought back into
       # force hands the role to every member again, for the security_alerts pack's review.
       change AshEnterprise.Security.Changes.StampGrantRevival
@@ -103,6 +105,7 @@ defmodule AshEnterprise.Security.TeamRole do
       upsert_identity :unique_assignment
 
       validate AshEnterprise.Security.Validations.TeamCanHoldRoles
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
       change AshEnterprise.Security.Changes.DefaultTeamScopingBusinessUnit
       # `metadata.privileged` and `role_name`, for the security_alerts pack's review of a
       # privileged role reaching people through a team.

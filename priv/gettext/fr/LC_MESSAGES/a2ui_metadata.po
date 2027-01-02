@@ -2416,6 +2416,11 @@ msgstr "Émis"
 msgid "Issued by"
 msgstr "Délivré par"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
+msgid "It is released, and there is no going back to it: after this the slot cannot be rolled back."
+msgstr "Ce contenu est libéré, sans retour possible : ensuite, le slot ne peut plus être ramené en arrière."
+
 #: lib/ash_enterprise_web/a2ui/action_items_ui.ex:1
 msgid "Item"
 msgstr "Élément"
@@ -3292,10 +3297,10 @@ msgctxt "one_of:combining"
 msgid "Only one applicable"
 msgstr "Une seule applicable"
 
-# review: machine claude-opus-5-6 2027-01-01
+# review: machine claude-opus-5-6 2027-01-02
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
-msgid "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it."
-msgstr "Seul l’opérateur de la plateforme promeut, annule ou purge. Ce qu’un slot servait avant son dernier basculement reste affiché comme Retiré tant qu’il ne l’a pas purgé."
+msgid "Only the platform operator promotes, rolls back or purges. What a slot served before its last switch stays as Retired until they purge it. The next promotion waits for that purge."
+msgstr "Seul l’opérateur de la plateforme promeut, annule ou purge. Ce qu’un slot servait avant son dernier basculement reste affiché comme Retiré tant qu’il ne l’a pas purgé. La promotion suivante attend cette purge."
 
 #: lib/ash_enterprise/canvas/registry.ex:2
 #: lib/ash_enterprise_web/a2ui/attention_ui.ex:1
@@ -3797,9 +3802,19 @@ msgstr "Pouls"
 msgid "Pulse chart"
 msgstr "Graphique d'impulsion"
 
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
+msgid "Purge"
+msgstr "Purger"
+
 #: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
 msgid "Purge now"
 msgstr "Purger maintenant"
+
+# review: machine claude-opus-5-6 2027-01-02
+#: lib/ash_enterprise_web/a2ui/promotions_ui.ex:1
+msgid "Purge what %{key} served before?"
+msgstr "Purger ce que %{key} servait avant ?"
 
 #: lib/ash_enterprise_web/a2ui/daily_ui.ex:696
 #: lib/ash_enterprise_web/a2ui/judgments/verdicts_ui.ex:1

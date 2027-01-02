@@ -80,6 +80,14 @@ defmodule AshEnterprise.Security.RolePrivilege do
     identity :unique_grant, [:role_id, :privilege_id]
   end
 
+  # The bulk path checks nothing about a grant, so no grant row reaches it: a system actor
+  # is past this by its bypass, and anyone else uses `:create`.
+  policies do
+    policy action(:seed) do
+      authorize_if AshPlatform.Security.Checks.SystemActor
+    end
+  end
+
   actions do
     defaults [:read, :destroy]
     default_accept [:role_id, :privilege_id, :depth]
@@ -110,7 +118,8 @@ defmodule AshEnterprise.Security.RolePrivilege do
     # The seeder's path: a role's grants in bulk, outside the event log
     # (the section registers :seed in ignore_actions). Depths come from the
     # catalogue's widest depth (`AshPlatform.Security.PrivilegeCatalogue.widest_depth/1`),
-    # so :create's two validations do not run here.
+    # so :create's two validations do not run here, and the policy below keeps it to
+    # system actors.
     seeder do
       upsert_identity :unique_grant
       accept [:role_id, :privilege_id, :depth]
@@ -122,6 +131,9 @@ defmodule AshEnterprise.Security.RolePrivilege do
       primary? true
       accept [:depth]
       validate AshPlatform.Security.Validations.DepthLegalForPrivilege
+
+      validate {AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor,
+                granted_by: "`mix ash_enterprise.platform.grant_operator`"}
     end
   end
 

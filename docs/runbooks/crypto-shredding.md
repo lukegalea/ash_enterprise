@@ -106,8 +106,10 @@ privileges are **operator-only** (`AshEnterprise.Security.Privilege.operator_onl
 them, and a role grant of one is refused unless a system actor makes it. `mix ash_enterprise.platform.grant_operator`
 is the one way to hold them: it creates a `Platform Operator` role in the user's tenant with those privileges at
 `global` depth and assigns it to the user. It also removes those privileges from any Administrator role that was granted
-them before they were reserved, and so does every `mix ash_enterprise.seed`. Anyone who can assign roles in the
-operator's tenant can hand the role on, so keep that tenant's administrators to platform staff.
+them before they were reserved, and so does every `mix ash_enterprise.seed`. Only the platform operator assigns a role
+with operator-only privileges: to a person, a team or an automation principal, by adding someone to a team that holds
+one, by restoring such a team, or by moving such an assignment's end later. They need the grant to assign roles for it
+too; the task above is the other way. A tenant's administrator can take the role away.
 
 The link is made as the user named by `--email`: a linked account is always owned by the person whose account it is.
 The connection id is never printed back in full, and no read returns it except the owner's own (`:mine`, and

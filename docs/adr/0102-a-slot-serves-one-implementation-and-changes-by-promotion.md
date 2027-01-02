@@ -130,6 +130,10 @@ A slot of this host belongs to no tenant and serves all of them (`agent.gate`, t
   *whether* a purge may happen; that one happens is a person's decision here. The package's scheduled purge sweep
   is refused, so a rollback stays possible until the operator purges. By I7 the operator purges before the next
   promotion.
+- **The purge asks first and answers plainly.** The page's button opens a question, as the chat verb does, and the act
+  is declared destructive: it ends the way back. While something still uses what the slot served before, nothing is
+  released, and the person is told to try again. For the scheduled sweep a refusal stays telemetry.
+- **Only the machinery and the platform operator open a slot.** `agent.gate` opens itself at its first recorded call.
 - **The other sweeps keep their work**: the reading, the guard a person set when promoting (decision 5) and the
   journal's cap.
 

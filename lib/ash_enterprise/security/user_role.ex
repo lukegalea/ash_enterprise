@@ -133,6 +133,8 @@ defmodule AshEnterprise.Security.UserRole do
       accept [:valid_until]
       require_atomic? false
 
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
+
       # Whether the grant now lasts longer, written into the audit event, so a recipe's guard
       # can tell an extension (a review) from a shortening without reading anything.
       change AshEnterprise.Security.Changes.StampValidUntilExtension
@@ -156,6 +158,7 @@ defmodule AshEnterprise.Security.UserRole do
       A repeat returns the assignment in force and records nothing.
       """
 
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
       change AshEnterprise.Security.Changes.DefaultScopingBusinessUnit
       change AshEnterprise.Security.Changes.ReturnHeldAssignment
       change AshEnterprise.Security.Changes.StampRoleName
@@ -173,6 +176,7 @@ defmodule AshEnterprise.Security.UserRole do
       """
 
       validate {AshAgent.Validations.Governed, invocation: AshEnterprise.Execution.Invocation}
+      validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
       change AshEnterprise.Security.Changes.DefaultScopingBusinessUnit
       change AshEnterprise.Security.Changes.ReturnHeldAssignment
       change AshEnterprise.Security.Changes.StampRoleName
