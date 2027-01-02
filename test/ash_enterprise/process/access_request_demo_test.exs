@@ -327,6 +327,41 @@ defmodule AshEnterprise.Process.AccessRequestDemoTest do
       assert [_assignment] = assignments(request, ctx)
     end
 
+    test "a request for a role whose assignment ended puts it in force again", ctx do
+      ended =
+        UserRole.assign!(
+          %{
+            user_id: ctx.admin.id,
+            role_id: ctx.role.id,
+            scoping_business_unit_id: ctx.unit.id,
+            valid_until: DateTime.add(DateTime.utc_now(), -1, :day)
+          },
+          actor: SystemActor.seed(),
+          tenant: ctx.tenant
+        )
+
+      request = submit!(%{}, ctx)
+      sweep!(ctx.tenant)
+
+      assert [%{status: :completed, outcome: "granted"}] = instances(ctx.tenant)
+      assert reload(request, ctx.tenant).granted_user_role_id == ended.id
+      assert [%{valid_until: nil}] = assignments(request, ctx)
+    end
+
+    test "a request for a role deleted meanwhile fails, in the process and on the request", ctx do
+      request = submit!(%{}, ctx)
+      Ash.destroy!(ctx.role, actor: SystemActor.seed(), tenant: ctx.tenant)
+      capture_log(fn -> sweep!(ctx.tenant) end)
+
+      assert [%{status: :failed} = instance] = instances(ctx.tenant)
+      assert [event] = process_events(instance.id, :action_failed, ctx.tenant)
+      assert event.data["error_code"] == "role_not_in_force"
+
+      # The person who asked reads their own request.
+      assert reload(request, ctx.tenant).decision_outcome == :failed
+      assert assignments(request, ctx) == []
+    end
+
     test "a privileged request waits for a human instead", ctx do
       submit!(%{requested_role_tier: :privileged}, ctx)
       sweep!(ctx.tenant)

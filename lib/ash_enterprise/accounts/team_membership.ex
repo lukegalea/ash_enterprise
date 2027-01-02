@@ -104,6 +104,11 @@ defmodule AshEnterprise.Accounts.TeamMembership do
 
       validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :membership}
 
+      change AshEnterprise.Security.Changes.ReturnHeldAssignment
+      # Taking somebody off a team archives the row, and the identity is not limited to live
+      # rows, so adding them again lands on that row (as `RolePrivilege.create` does).
+      change set_attribute(:archived_at, nil)
+
       # `metadata.privileged` and `role_names`: whether the person gains a privileged role
       # through the team, and which roles, for the security_alerts pack's review.
       change {AshEnterprise.Security.Changes.StampTeamGrant, as: :membership}

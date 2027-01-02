@@ -232,6 +232,18 @@ defmodule AshEnterprise.Security.UserRoleRepeatAssignTest do
       assert [%{action: :assign_governed}] = assignment_events(requester.tenant, assignment.id)
     end
 
+    test "an approved assignment of a role whose assignment ended puts it in force", ctx do
+      %{requester: requester, approver: approver, newcomer: newcomer} = ctx
+      args = %{"user_id" => newcomer.user.id, "role_id" => requester.role.id}
+      past = DateTime.add(DateTime.utc_now(), -1, :day)
+
+      run_governed!(requester, approver, Map.put(args, "valid_until", DateTime.to_iso8601(past)))
+      assert [%{id: id, valid_until: %DateTime{}}] = in_force(requester.tenant, newcomer.user.id)
+
+      run_governed!(requester, approver, args)
+      assert [%{id: ^id, valid_until: nil}] = in_force(requester.tenant, newcomer.user.id)
+    end
+
     # An organization keeps somebody who can assign roles, with no end date: the approver's
     # own assignment ends, so the requester's is the last one.
     test "an approved end on the last open-ended assigner's own assignment is refused", ctx do

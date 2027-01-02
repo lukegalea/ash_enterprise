@@ -18,6 +18,7 @@ defmodule AshEnterprise.Audit.KnownAtTest do
   alias AshEnterprise.Bpmn.{Definition, Instance}
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Repo
+  alias AshEnterprise.Security.{Role, TeamRole}
 
   setup do
     admin = tenant!()
@@ -210,13 +211,25 @@ defmodule AshEnterprise.Audit.KnownAtTest do
       input = %{user_id: member.user.id, team_id: team.id}
 
       membership = create!(TeamMembership, input, ctx.org)
-      once = snapshot!(TeamMembership, membership.id, cutoff!(ctx.org))
-      assert once.fields.user_id == {:known, member.user.id}
-
+      # Nothing changes, so nothing is recorded, and what the first create wrote still holds.
       assert create!(TeamMembership, input, ctx.org).id == membership.id
-      twice = snapshot!(TeamMembership, membership.id, cutoff!(ctx.org))
-      assert twice.fields.user_id == {:unknown, :upsert}
-      assert twice.fields.id == {:known, membership.id}
+      kept = snapshot!(TeamMembership, membership.id, cutoff!(ctx.org))
+      assert kept.fields.user_id == {:known, member.user.id}
+
+      # Another end is a change: the create is recorded, and it matched.
+      unit = ctx.admin.user.owning_business_unit_id
+      role = create!(Role, %{name: "Reads", owning_business_unit_id: unit}, ctx.org)
+      input = %{team_id: team.id, role_id: role.id}
+      assigned = TeamRole.assign!(input, authorize?: false, tenant: ctx.org)
+      once = snapshot!(TeamRole, assigned.id, cutoff!(ctx.org))
+      assert once.fields.role_id == {:known, role.id}
+
+      ends = DateTime.add(DateTime.utc_now(), 1, :day)
+      again = Map.put(input, :valid_until, ends)
+      assert TeamRole.assign!(again, authorize?: false, tenant: ctx.org).id == assigned.id
+      twice = snapshot!(TeamRole, assigned.id, cutoff!(ctx.org))
+      assert twice.fields.role_id == {:unknown, :upsert}
+      assert twice.fields.id == {:known, assigned.id}
     end
 
     test "a value that no longer fits its attribute", ctx do

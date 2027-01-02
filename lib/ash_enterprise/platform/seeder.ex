@@ -403,7 +403,6 @@ defmodule AshEnterprise.Platform.Seeder do
       opts
     )
     |> Ash.create!()
-    |> reopen_if_ended!(opts)
 
     %{role: role, granted: length(rows)}
   end
@@ -453,18 +452,6 @@ defmodule AshEnterprise.Platform.Seeder do
         To make one of them an operator too, run it for that person, one at a time.
         """
     end
-  end
-
-  # `assign` returns an assignment already there as it is, ended or not.
-  defp reopen_if_ended!(%{valid_until: nil} = held, _opts), do: held
-
-  defp reopen_if_ended!(held, opts) do
-    if DateTime.after?(held.valid_until, DateTime.utc_now()),
-      do: held,
-      else:
-        held
-        |> Ash.Changeset.for_update(:set_valid_until, %{valid_until: nil}, opts)
-        |> Ash.update!()
   end
 
   @doc """
@@ -696,8 +683,9 @@ defmodule AshEnterprise.Platform.Seeder do
   defp assign_once!(user, role, unit_id, opts) do
     existing =
       Security.UserRole
+      |> Ash.Query.for_read(:in_force, %{}, opts)
       |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
-      |> Ash.read_one!(opts)
+      |> Ash.read_one!()
 
     existing ||
       Security.UserRole

@@ -175,6 +175,7 @@ defmodule AshEnterprise.Security.UserRole do
       Idempotent. Assigning a role someone already holds is the same intent twice,
       not an error -- which matters when an agent or a directory sync is the caller.
       A repeat returns the assignment in force and records nothing.
+      Assigning a role again after its assignment ended puts it in force again.
       """
 
       validate {AshEnterprise.Security.Validations.OperatorRoleNeedsOperator, as: :role}
