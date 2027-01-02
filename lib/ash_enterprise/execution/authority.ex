@@ -23,7 +23,7 @@ defmodule AshEnterprise.Execution.Authority do
       way still counts, and four eyes stays closed as it would without the
       posture. The `:history` reads include archived rows.
     * **The administrator role** is the tenant's Administrator role, the one
-      `AshEnterprise.Security.Validations.AdministratorKeepsItsName` pins to
+      `AshEnterprise.Security.Validations.RoleKeepsItsName` pins to
       its name.
     * **A platform operator** is a person whose role grants them `write` at
       `:global` on one of the operator-only resources

@@ -5,8 +5,8 @@
     "name": "ash_ontology",
     "version": "0.1.0"
   },
-  "manifest_digest": "sha256:14d34fee7a278bba3cc2af82f8ee3f876f4d157213d732852000e6263f0e4d6a",
-  "digest": "sha256:998e59b094eaba1cc0d65beaf04b40e581db0796fab912f4c3990e48b3803ee0",
+  "manifest_digest": "sha256:eababe5d3863f8d6ba45ca196b4eff9be9fc44f62083013a6ff38689c02962dd",
+  "digest": "sha256:33959b1239f9ebea42a14d757c423a199128853ba2770a5dc6b5b417f63a43c1",
   "resources": [
     {
       "module": "AshCompliance.Resources.Catalog",
@@ -11638,6 +11638,12 @@
           "consequence": "mutation"
         },
         {
+          "name": "archived",
+          "action_type": "read",
+          "primary": false,
+          "consequence": "read"
+        },
+        {
           "name": "create",
           "action_type": "create",
           "primary": true,
@@ -11669,6 +11675,18 @@
             "approval": "none"
           },
           "consequence": "read"
+        },
+        {
+          "name": "restore",
+          "action_type": "update",
+          "primary": false,
+          "consequence": "mutation",
+          "bpmn": [
+            "security.review_alert"
+          ],
+          "recipes": [
+            "security_alerts.privileged_role_restored"
+          ]
         },
         {
           "name": "update",

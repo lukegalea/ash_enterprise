@@ -90,7 +90,7 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
 
     test "a person, in a deleted role", ctx do
       assign!(ctx, ctx.other)
-      :ok = Ash.destroy(ctx.role, as(ctx.admin))
+      :ok = Ash.destroy(ctx.role, by_system(ctx))
       assert refusal(ctx) =~ ctx.other.email
     end
 
@@ -174,7 +174,7 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
       assert held!(ctx, ctx.named).valid_until == nil
 
       :ok = ctx |> held!(ctx.named) |> Ash.destroy(as(ctx.admin))
-      :ok = Ash.destroy(role, as(ctx.admin))
+      :ok = Ash.destroy(role, by_system(ctx))
       assert %{role: %{id: id}} = Seeder.grant_platform_operator(ctx.other.user)
       assert id == role.id
       assert operators(ctx) == [:other]
@@ -390,6 +390,9 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
       tenant: ctx.admin.tenant
     )
   end
+
+  # No person deletes a built-in role; one may have been deleted before that was refused.
+  defp by_system(ctx), do: [actor: SystemActor.seed(), tenant: ctx.admin.tenant]
 
   defp as(person), do: [actor: person.actor, tenant: person.tenant]
 end

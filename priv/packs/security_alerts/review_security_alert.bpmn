@@ -31,8 +31,8 @@
                               the API key's owner, the person whose sign-in was refused)
       team_grantees           the members of the team a role was assigned to or given back,
                               or of the team restored: everyone the grant reaches
-      role_holders            everyone who holds the role a privilege was granted to, directly
-                              or through a team: everyone the grant reaches
+      role_holders            everyone who holds the role a privilege was granted to, or the
+                              role that was restored, directly or through a team: everyone the grant reaches
 
     Human tasks only: nothing here acts on its own. An alert judged unexpected is recorded,
     not acted on; revoking, ending or locking stays a person's act.

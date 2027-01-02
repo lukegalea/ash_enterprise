@@ -136,6 +136,31 @@ defmodule AshEnterprise.Security.OperatorRoleTest do
       assert {:ok, _team} = update(deleted, :restore, %{}, ctx.operator)
     end
 
+    test "comes back when the platform operator restores it, and the restore is marked for review",
+         ctx do
+      role = reader!(ctx)
+      privilege = privilege!(Scope, :read)
+      system = [actor: SystemActor.seed(), tenant: ctx.admin.tenant]
+
+      Ash.create!(
+        RolePrivilege,
+        %{role_id: role.id, privilege_id: privilege.id, depth: :global},
+        system
+      )
+
+      :ok = Ash.destroy(role, actor: ctx.admin.actor, tenant: ctx.admin.tenant)
+      deleted = Role.get_archived!(role.id, system)
+
+      assert refused?(update(deleted, :restore, %{}, ctx.admin))
+      assert {:ok, _role} = update(deleted, :restore, %{}, ctx.operator)
+      assert role!(ctx.admin, "Reader")
+
+      assert [%{metadata: %{"privileged" => true, "role_name" => "Reader"}}] =
+               AshEnterprise.Audit.EventLog
+               |> Ash.Query.filter(record_id == ^role.id and action == :restore)
+               |> Ash.read!(authorize?: false, tenant: ctx.admin.tenant)
+    end
+
     test "is made to last longer by the platform operator, and shorter by anyone who may write it",
          ctx do
       soon = DateTime.add(DateTime.utc_now(), 1, :hour)
@@ -204,6 +229,20 @@ defmodule AshEnterprise.Security.OperatorRoleTest do
                actor: SystemActor.process(),
                tenant: ctx.admin.tenant
              )
+  end
+
+  # A lower depth on a privilege that is there already takes access away without a delete.
+  test "the seeder's bulk path narrows no grant for a person", ctx do
+    administrator = role!(ctx.admin, "Administrator")
+    privilege = privilege!(UserRole, :create)
+    input = %{role_id: administrator.id, privilege_id: privilege.id, depth: :basic}
+
+    for person <- [ctx.admin, ctx.operator] do
+      assert {:error, %Ash.Error.Forbidden{}} =
+               create(RolePrivilege, seeder_action(), input, person)
+    end
+
+    assert AshEnterprise.Security.RoleAssigners.standing(ctx.admin.tenant) == :open_ended
   end
 
   describe "an operator-only privilege" do

@@ -1,7 +1,8 @@
 defmodule AshEnterprise.Security.Changes.StampTeamGrant do
   @moduledoc """
-  Puts what a team write hands to people into the write's audit metadata, so a recipe can
-  tell that someone was just given a privileged role through a team.
+  Puts what a team write, or a restored role, hands to people into the write's audit
+  metadata, so a recipe can tell that someone was just given a privileged role without an
+  assignment of their own.
 
   A person holds every role their owner teams hold (`AshEnterprise.Security.ActorContext`),
   so three writes give someone a privileged role without a `UserRole` row: a role assigned
@@ -13,7 +14,9 @@ defmodule AshEnterprise.Security.Changes.StampTeamGrant do
       and `privileged`, whether that role is privileged;
     * `:membership` (`TeamMembership.create`) and `:restore` (`Team.restore`) stamp
       `role_names`, the roles the team holds in force, `privileged_role_names`, those of
-      them that are privileged, and `privileged`, whether there is any.
+      them that are privileged, and `privileged`, whether there is any;
+    * `:restored_role` (`Role.restore`) stamps the role's own `role_name` and `privileged`:
+      everyone still assigned it, directly or through a team, holds it again.
 
   A guard reads `metadata.privileged = true`. Privileged is what a role grants, not what it
   is called (`AshEnterprise.Security.PrivilegedRoles`); the names stay for the reviewer.
@@ -37,9 +40,9 @@ defmodule AshEnterprise.Security.Changes.StampTeamGrant do
 
   @impl true
   def init(opts) do
-    if opts[:as] in [:team_role, :membership, :restore],
+    if opts[:as] in [:team_role, :membership, :restore, :restored_role],
       do: {:ok, opts},
-      else: {:error, "as must be :team_role, :membership or :restore"}
+      else: {:error, "as must be :team_role, :membership, :restore or :restored_role"}
   end
 
   @impl true
@@ -75,6 +78,11 @@ defmodule AshEnterprise.Security.Changes.StampTeamGrant do
 
   defp metadata(:restore, changeset),
     do: granted(team_roles(changeset.data.id, changeset.tenant))
+
+  defp metadata(:restored_role, %{data: role} = changeset) do
+    opts = [authorize?: false, tenant: changeset.tenant]
+    %{"role_name" => role.name, "privileged" => PrivilegedRoles.privileged?(role.id, opts)}
+  end
 
   defp granted(roles) do
     privileged = for {_id, name, true} <- roles, do: name

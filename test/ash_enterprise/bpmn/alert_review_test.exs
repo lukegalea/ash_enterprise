@@ -173,6 +173,12 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
     |> Ash.create!()
   end
 
+  defp delete_and_restore!(ctx, role) do
+    opts = [actor: ctx.admin.actor, tenant: ctx.tenant]
+    Ash.destroy!(role, opts)
+    role.id |> Role.get_archived!(opts) |> Role.restore!(opts)
+  end
+
   defp owner_team!(ctx) do
     Team
     |> Ash.Changeset.for_create(
@@ -519,6 +525,14 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
       nothing!(published.tenant)
     end
 
+    test "for a role restored that is not privileged" do
+      ctx = installed!() |> publish!()
+      delete_and_restore!(ctx, role!(ctx, "Report Reader #{unique()}"))
+
+      sweep!(ctx.tenant)
+      nothing!(ctx.tenant)
+    end
+
     test "for a team given a role that is not privileged, and a person joining it" do
       ctx = installed!() |> publish!()
       team = owner_team!(ctx)
@@ -736,6 +750,14 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
       one_review!(ctx, "security_alerts.privileged_team_restored", [ctx.admin, person])
     end
 
+    test "a role restored", %{ctx: ctx, person: person} do
+      custom = role_with!(ctx, "Directory Steward #{unique()}", @authority_grants)
+      assign!(ctx, person.user, custom)
+      publish!(ctx)
+      ctx |> delete_and_restore!(custom) |> end!(ctx)
+      one_review!(ctx, "security_alerts.privileged_role_restored", [ctx.admin, person])
+    end
+
     test "a privileged privilege granted to a role people hold", %{ctx: ctx, person: person} do
       role = role!(ctx, "Report Reader #{unique()}")
       assign!(ctx, person.user, role)
@@ -776,6 +798,15 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
       |> end!(ctx)
 
       changer_left_out!(ctx, "security_alerts.privileged_team_restored")
+    end
+
+    test "a role restored", %{ctx: ctx} do
+      custom = role_with!(ctx, "Directory Steward #{unique()}", @authority_grants)
+      publish!(ctx)
+      delete_and_restore!(ctx, custom)
+      sweep!(ctx.tenant)
+
+      changer_left_out!(ctx, "security_alerts.privileged_role_restored")
     end
 
     test "a privileged privilege granted to a role people hold", %{ctx: ctx} do
@@ -899,7 +930,7 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
       one_review!(ctx, "security_alerts.privileged_role_assigned", [ctx.admin, ctx.newcomer])
     end
 
-    # The Administrator keeps its name (`AdministratorKeepsItsName`); any other role may be
+    # No action renames it (`RoleKeepsItsName`); any other role may be
     # renamed, and the operator's is the one a rename would hide.
     test "a renamed Platform Operator role still opens a review" do
       ctx = installed!()
@@ -907,13 +938,8 @@ defmodule AshEnterprise.Bpmn.AlertReviewTest do
       operator = colleague!(ctx.admin, admin?: true)
       %{role: role} = Seeder.grant_platform_operator(operator.user)
 
-      renamed =
-        role
-        |> Ash.Changeset.for_update(:update, %{name: "Platform Staff #{unique()}"},
-          actor: ctx.admin.actor,
-          tenant: ctx.tenant
-        )
-        |> Ash.update!()
+      # No action renames it; one may have been renamed before that was refused.
+      renamed = Ash.Seed.update!(role, %{name: "Platform Staff #{unique()}"}, tenant: ctx.tenant)
 
       publish!(ctx)
 

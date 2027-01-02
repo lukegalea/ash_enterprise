@@ -156,6 +156,11 @@ defmodule AshEnterprise.Accounts.BusinessUnit do
     identity :unique_name_per_parent, [:parent_business_unit_id, :name]
   end
 
+  # An organization keeps at least one person who can assign roles.
+  changes do
+    change AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles, on: [:destroy]
+  end
+
   actions do
     defaults [:read, :destroy]
     default_accept [:name, :division_name, :cost_center, :parent_business_unit_id]

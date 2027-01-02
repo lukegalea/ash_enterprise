@@ -119,6 +119,12 @@ defmodule AshEnterprise.Security.UserRole do
       where: expr(is_nil(archived_at))
   end
 
+  # An organization keeps at least one person who can assign roles.
+  changes do
+    change AshEnterprise.Security.Changes.KeepsSomeoneWhoAssignsRoles,
+      on: [:create, :update, :destroy]
+  end
+
   # `history` reads archived rows too (`AshEnterprise.Execution.Approval`).
   archive do
     exclude_read_actions([:history])
