@@ -1694,7 +1694,7 @@ The documents surface: issuing real documents from the host's own data through t
 | `ash_operations` | first-party | git @ eb173c57 | [Integration](#integration) | Declared provider operations + webhook ingress. |
 | `ash_operations_github` | first-party | git @ 5c449187 | [Integration](#integration) | The forge's declared operations pack: vendored spec, transport, resource macro. |
 | `ash_discrete_business_events` | first-party | git @ ed45499f | [Business events](#business-events) | SourceRecord landing + chained event ledger. |
-| `ash_platform` | first-party | git @ 62d96769 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
+| `ash_platform` | first-party | git @ c99ff083 | [Platform](#platform), [Security](#security) | The platform base: base resource builder, grant union checks and policy set, actor context machinery, system-actor catalogue (ADR 0087). |
 | `ash_mdm` | first-party | git @ 801690b1 | [Master data](#mdm) | Mappings-as-data, resolution, survivorship, merge. |
 | `ash_open_lineage` | first-party | git @ 94b97127 | [Lineage](#lineage) | Run events from action notifications. |
 | `ash_judgments` | first-party | git @ 71e82806 | [System One](#system-one) | Declared questions, judgment ledger fragments, calibration. |
