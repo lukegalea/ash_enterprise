@@ -461,8 +461,9 @@ defmodule AshEnterprise.Process.EventStartsTest do
       literal =
         ~s(<literalExpression id="l"><text>{process_key: "route.a"}</text></literalExpression>)
 
+      # Its id sorts after the table's: a reader of the first decision would find the table.
       second =
-        ~s(<decision id="other" name="Other"><variable id="var_other" name="Other"/>) <>
+        ~s(<decision id="unread" name="Other"><variable id="var_other" name="Other"/>) <>
           String.replace(literal, ~s(id="l"), ~s(id="l2")) <> "</decision>"
 
       shapes = [
