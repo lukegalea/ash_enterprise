@@ -54,7 +54,7 @@ defmodule Mix.Tasks.AshEnterprise.Seed do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _} = OptionParser.parse!(args, strict: @switches)
+    opts = Helpers.parse_opts!(args, @switches)
 
     # Resolved before anything is written, so a refusal leaves the database as it was.
     {password, password_note} = if opts[:privileges_only], do: {nil, nil}, else: password(opts)

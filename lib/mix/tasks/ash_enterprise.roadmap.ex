@@ -29,6 +29,8 @@ defmodule Mix.Tasks.AshEnterprise.Roadmap do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
+
   @requirements []
 
   @source "docs/roadmap.json"
@@ -57,7 +59,7 @@ defmodule Mix.Tasks.AshEnterprise.Roadmap do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [check: :boolean])
+    opts = Helpers.parse_opts!(argv, check: :boolean)
     check? = Keyword.get(opts, :check, false)
 
     data = load_source!()

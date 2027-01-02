@@ -40,11 +40,13 @@ defmodule Mix.Tasks.AshEnterprise.Legacy.Setup do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
+
   @requirements ["app.config"]
 
   @impl Mix.Task
   def run(argv) do
-    {opts, _rest} = OptionParser.parse!(argv, strict: [schema_only: :boolean, ledger: :boolean])
+    opts = Helpers.parse_opts!(argv, schema_only: :boolean, ledger: :boolean)
 
     apply_file("schema.sql")
 

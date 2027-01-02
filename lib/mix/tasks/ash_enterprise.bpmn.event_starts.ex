@@ -17,6 +17,7 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.EventStarts do
 
   use Mix.Task
 
+  alias AshEnterprise.Mix.Helpers
   alias AshEnterprise.Release
 
   @requirements ["app.config"]
@@ -25,20 +26,20 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.EventStarts do
 
   @impl Mix.Task
   def run(argv) do
-    {opts, rest} = OptionParser.parse!(argv, strict: @switches)
+    opts = Helpers.parse_opts!(argv, @switches)
     ids = Keyword.get_values(opts, :rollback)
 
-    case {rest, opts |> Keyword.keys() |> Enum.uniq()} do
-      {[], []} ->
+    case opts |> Keyword.keys() |> Enum.uniq() do
+      [] ->
         Release.bind_event_starts(halt?: false)
 
-      {[], [:apply]} ->
+      [:apply] ->
         Release.bind_event_starts(apply: opts[:apply], halt?: false) |> applied()
 
-      {[], [:check]} ->
+      [:check] ->
         Release.check_event_starts(halt?: false) |> exit_unless([])
 
-      {[], [:rollback]} ->
+      [:rollback] ->
         Release.rollback_event_starts(ids, halt?: false).kept |> exit_unless([])
 
       _other ->
