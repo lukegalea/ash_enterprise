@@ -16,7 +16,11 @@ defmodule AshEnterprise.Promotion.Slot do
     * `build_shadow`, `purge`, `record_reading` and `demote_by_guard` are
       **machinery-only**: the `oban` system actor reaches them, and no grant row does.
     * The scheduled sweeps run as the scheduler.
-    * `open` and the reads go through the grant union like everything else.
+    * `open` is the platform operator's alone, and human-only like the cutover: no system
+      actor and no engine opens a slot. `AshEnterprise.Promotion.AgentGate` opens
+      `agent.gate` at its first recorded call, as trusted server code with authorization
+      off.
+    * The reads go through the grant union like everything else.
 
   ## The sweeps
 
@@ -46,7 +50,7 @@ defmodule AshEnterprise.Promotion.Slot do
     tenant?: false,
     lifecycle?: false,
     archival?: false,
-    human_only: [:promote, :rollback, :purge_now],
+    human_only: [:open, :promote, :rollback, :purge_now],
     machinery_only: [
       :build_shadow,
       :purge,
@@ -60,7 +64,7 @@ defmodule AshEnterprise.Promotion.Slot do
       {AshEnterprise.Security.Checks.ScheduledTrigger, actions: [:read]},
       # The read too: the acts name a slot the operator has to be able to see.
       {AshEnterprise.Security.Checks.SlotOperator,
-       actions: [:read, :promote, :rollback, :purge_now]}
+       actions: [:read, :open, :promote, :rollback, :purge_now]}
     ],
     extra_extensions: [AshAgent.Effects],
     fragments: [AshPromotion.Slot]
@@ -83,6 +87,10 @@ defmodule AshEnterprise.Promotion.Slot do
   policies do
     policy action(@cutover) do
       authorize_if {AshEnterprise.Security.Checks.SlotOperator, actions: @cutover}
+    end
+
+    policy action(:open) do
+      authorize_if {AshEnterprise.Security.Checks.SlotOperator, actions: [:open]}
     end
 
     policy action(@sweeps) do
@@ -114,15 +122,19 @@ defmodule AshEnterprise.Promotion.Slot do
     change AshEnterprise.Promotion.Changes.RaiseLandingEntry,
       on: [:update],
       where: action_is([:promote, :rollback])
+
+    change AshEnterprise.Promotion.Changes.SayRefusals,
+      on: [:update],
+      where: action_is([:promote, :rollback, :purge_now])
   end
 
   actions do
     update :purge_now do
       description """
       Release what the slot served before its last switch (the `purge <slot>` verb,
-      confirm-gated). Nothing else releases it, and after it there is no rollback. A
-      refusal is telemetry and a warning — `{:in_flight, n}` is an answer, not an
-      error — so the act reports the slot as it is, and the person asks again.
+      confirm-gated). Nothing else releases it, and after it there is no rollback. While
+      something still uses it nothing is released, and the act is refused in words that
+      say to try again.
       """
 
       accept []
@@ -150,9 +162,10 @@ defmodule AshEnterprise.Promotion.Slot do
       intent: :approve,
       edits: [{AshEnterprise.Promotion.Candidate, [:update]}]
 
+    # It ends the way back, so nothing undoes it.
     action :purge_now,
       kind: :execute,
-      destructive?: false,
+      destructive?: true,
       open_world?: false,
       approval: :confirm,
       intent: :approve,

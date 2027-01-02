@@ -11,7 +11,7 @@ defmodule AshEnterprise.Promotion.PostureTest do
   use AshEnterprise.DataCase, async: true
   import AshEnterprise.Test.DailyFixtures
   alias AshEnterprise.Platform.{Seeder, SystemActor}
-  alias AshEnterprise.Promotion.{Candidate, SeamRow, Slot}
+  alias AshEnterprise.Promotion.{Candidate, Refused, SeamRow, Slot}
   alias AshEnterprise.SystemOne.FilterProposal
   alias AshPromotion.Error, as: Refusal
 
@@ -79,22 +79,20 @@ defmodule AshEnterprise.Promotion.PostureTest do
       assert {:error, error} =
                Ash.update(slot, %{}, action: :rollback, actor: person.actor, tenant: ctx.tenant)
 
-      assert {:error, {:unexpected_status, :slot, :no_retired}} = Refusal.from({:error, error})
+      assert {:unexpected_status, :slot, :no_retired} = Refused.reason(error)
     end
 
-    test "purge_now is refused to the machinery actor, and answers a person with the sweep",
+    test "purge_now is refused to the machinery actor, and tells a person there is nothing to purge",
          %{slot: slot, oban: oban, person: person, ctx: ctx} do
       refute Ash.can?({slot, :purge_now}, oban)
       assert Ash.can?({slot, :purge_now}, person.actor, tenant: ctx.tenant)
 
-      # The person's go-at the machinery purge: the sweep act runs as the `oban`
-      # system actor and every refusal is its telemetry, so with nothing retired
-      # the act answers the slot as it was and changes nothing.
-      assert {:ok, after_sweep} =
+      # The person's go at the machinery purge: with nothing retired there is nothing to
+      # release, and they are told so.
+      assert {:error, error} =
                Ash.update(slot, %{}, action: :purge_now, actor: person.actor, tenant: ctx.tenant)
 
-      assert after_sweep.retired_candidate_id == nil
-      assert after_sweep.epoch == 0
+      assert {:unexpected_status, :slot, :no_retired} = Refused.reason(error)
     end
   end
 

@@ -233,13 +233,14 @@ defmodule AshEnterprise.Platform.DemoData do
     # column's privilege ("Resource#field"): a column is secured so that it is
     # granted by name, and "every read" is a sweep, not a name. Nor the builder
     # capability: reading everything is not building, and the Builder recipe is
-    # a separate role.
+    # a separate role. Nor an operator-only privilege, which no tenant role holds.
     reads =
       Enum.filter(
         privileges,
         &(&1.access_right == :read and &1.resource_name != inspect(AshEnterprise.Mdm.Egress) and
             not String.contains?(&1.resource_name, "#") and
-            not Security.Privilege.builder_only?(&1.resource_name))
+            not Security.Privilege.builder_only?(&1.resource_name) and
+            not Security.Privilege.operator_only?(&1.resource_name))
       )
 
     people_writes =
@@ -296,7 +297,8 @@ defmodule AshEnterprise.Platform.DemoData do
 
   @doc """
   A demo role, found by name or created with a grant on each of `privileges` at
-  `depth`. A role that would have no grant raises. Shared with the other demo seeds.
+  `depth`. A role that would have no grant raises. One found loses any operator-only
+  privilege it has. Shared with the other demo seeds.
   """
   @spec ensure_role!(
           String.t(),
@@ -324,6 +326,8 @@ defmodule AshEnterprise.Platform.DemoData do
         )
         |> Ash.create!()
 
+    if existing, do: drop_operator_only_grants!(existing, tenant, actor)
+
     if is_nil(existing) do
       # The Seeder raises rather than produce a role with no grants, on the
       # grounds that it looks configured and reaches nothing. The same applies
@@ -347,6 +351,16 @@ defmodule AshEnterprise.Platform.DemoData do
     end
 
     role
+  end
+
+  defp drop_operator_only_grants!(role, tenant, actor) do
+    Security.RolePrivilege
+    |> Ash.Query.filter(
+      role_id == ^role.id and
+        privilege.resource_name in ^Security.Privilege.operator_only_resources()
+    )
+    |> Ash.read!(actor: actor, tenant: tenant)
+    |> Enum.each(&Ash.destroy!(&1, actor: actor, tenant: tenant))
   end
 
   # Total over the security model's four depths, failing loud on anything

@@ -13,7 +13,7 @@ defmodule AshEnterprise.Promotion.SeatedDocumentTest do
 
   require Ash.Query
 
-  alias AshEnterprise.Promotion.{AgentGate, Candidate, DmnDecoder, Slot}
+  alias AshEnterprise.Promotion.{AgentGate, Candidate, DmnDecoder, Refused, Slot}
   alias AshPromotion.Error, as: Refusal
 
   @key "agent.gate"
@@ -85,10 +85,11 @@ defmodule AshEnterprise.Promotion.SeatedDocumentTest do
         assert reload(candidate).artifact == candidate.artifact
 
         for act <- [:rollback, :purge] do
-          refused = Ash.update(slot, %{}, action: act, authorize?: false)
+          {:error, error} = Ash.update(slot, %{}, action: act, authorize?: false)
+          {:error, reason} = Refusal.from({:error, error})
 
-          assert {:error, {:document_not_kept, @path, ^recorded, ^found}} =
-                   Refusal.from(refused)
+          assert {:document_not_kept, @path, ^recorded, ^found} =
+                   Refused.reason(error) || reason
         end
       end)
     end

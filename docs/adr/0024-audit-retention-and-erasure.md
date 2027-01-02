@@ -109,7 +109,8 @@ to "forget the key" for everything one connection brought in, including its audi
   a human holding a global `write` grant on `Erasure.Scope`, with no system-actor path and no `forbid_if`. That
   privilege is operator-only (`Security.Privilege.operator_only?/1`, along with `Erasure.Key` and
   `Ingestion.SourceObject`): no tenant role can carry it, so a tenant Administrator cannot shred, and it is granted to
-  the platform operator by `mix ash_enterprise.platform.grant_operator`. The caller must type the ref to
+  the platform operator by `mix ash_enterprise.platform.grant_operator`. Only the platform operator assigns a role
+  with operator-only privileges (`Security.Validations.OperatorRoleNeedsOperator`). The caller must type the ref to
   confirm. It deletes the key row and marks the scope shredded in one transaction. The shred is audited on `Scope`.
   The key is `audit?: false`, because a key recorded in a permanent log would survive every shred. After a shred, sealed
   values read as `%Erasure.Shredded{}`, a shredded scope refuses new writes (re-checked under a lock inside the write's
