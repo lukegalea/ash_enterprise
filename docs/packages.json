@@ -765,7 +765,7 @@
       "module": "AshInduction",
       "repo": "https://github.com/lukegalea/ash_induction",
       "purpose": "Searches for candidate rules or tables that fit recorded cases, for a person to review. Seeded and budgeted, with no runtime dependencies.",
-      "used_for": "The Phase 0 separator search (ADR 0096): the host's RulesSeparator adapter proposes candidate ash_rules predicates over recorded cohorts; the kernel never decides \u2014 persisted proposals stay in the host's ADR 0079 machinery.",
+      "used_for": "The nightly search for project laws and gate questions, and the forecast rule search (ADR 0096, ADR 0098); the kernel never decides \u2014 persisted proposals stay in the host's ADR 0079 machinery.",
       "adr": "0096",
       "declared": "direct",
       "only": null,

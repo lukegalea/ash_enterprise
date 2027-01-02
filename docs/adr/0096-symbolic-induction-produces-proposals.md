@@ -135,9 +135,8 @@ policy check queries, and no proposed rule, band or grant reaches a serving path
 
 ## Reversal
 
-Delete `ash_induction/` and the host adapters (`AshEnterprise.Induction.RulesSeparator`,
-`AshEnterprise.SystemOne.Splits` wiring), remove the package row and the CI job, and the tree loses the
-capability without residue: adopted rules, mappings and band tables are ordinary human-authored artifacts whose
+Delete the `ash_induction` dependency and the host adapters (`AshEnterprise.Induction`), remove the package row and
+the CI job, and the tree loses the capability without residue: adopted rules, mappings and band tables are ordinary human-authored artifacts whose
 lineage cites a learner — the same shape ADR 0047 already records for `AshMdm.Tuning`. The split discipline is
 independent of the kernel and survives its removal; its upstream extraction proceeds on its own row.
 
@@ -198,3 +197,17 @@ whole, so this happens only to someone who was given single cases.
 open case, which would make them evidence and needs its own decision.
 
 **What reopens this:** a corpus whose cases are granted one by one to the people who review them.
+
+## Amendment, 2027-01-02 — the adapters nothing called are removed
+
+Five modules had no caller outside their own tests, and are deleted: `AshEnterprise.Induction.RulesSeparator` (the
+Phase 0 separator of Decision 6), `MappingOps` (Phase 1's mapping-operator search) with the `Mining` prior it used,
+`Artifact` (which filed a decision-table search's winner), and `ResearchWorker` (one search as a job; the nightly
+`SleepWorker` calls `Research` itself).
+
+What stays: the kernel, the nightly law and gate searches with their checkpoints, refutations and review, and the
+match-rule search in `ash_mdm`. `AshEnterprise.SystemOne.DmnTableProposal` stays too: a proposed decision table is
+still reviewed and adopted there, but no search files one today.
+
+The reason is upkeep: code no one runs still has to be kept working through every package update. A caller that needs
+one of them can restore it from the commit before this one, or write it against the kernel as it is then.

@@ -184,13 +184,13 @@ attention as state, catalog charts, and generative UI that stays catalog-bound; 
 built.
 0096 is `accepted (2026-12-12)`. Symbolic induction produces proposals: the pure `ash_induction` kernel (search,
 posterior with an out-of-model share, three-valued Bongard separator, checkpoint/resume) and the host's adapters —
-Phase 0's `AshEnterprise.Induction.RulesSeparator` and Phase 1's `MappingOps` — with Gate 0, the four-way split
+the law and gate-question searches — with Gate 0, the four-way split
 discipline promoted upstream to `AshJudgments.Calibration.Splits` and enforced on the calibration path and the MDM
 replay, and the synthesis plan's S1 (refutations recorded, surfaced through the review queue's `:induction_proposal`
-kind and the ADR 0076 question route), S2 (decision tables filed as `DmnTableProposal` with the artifact gate), S3
-(laws, gate questions and the wake/sleep pass) and S4 (checkpointed research runs) built. Library learning's first
-instance mines the tenant's own solution corpus (`Induction.Mining`); resolution spaces (S5) stay deferred behind a
-named caller. Amended 2026-12-13: a finished walk is reviewed whole or not at all, a person's verdict on a candidate is
+kind and the ADR 0076 question route), S2 (decision tables reviewed as `DmnTableProposal`; no
+search files one today), S3 (laws, gate questions and the wake/sleep pass) and S4 (checkpointed research runs) built.
+Resolution spaces (S5) stay deferred behind a named caller. Amended 2027-01-02: five adapters nothing called are
+removed. Amended 2026-12-13: a finished walk is reviewed whole or not at all, a person's verdict on a candidate is
 advice, and a refuted candidate is searched for again only by a person's recorded act. It amends thesis 8 (0038): models observe; induction proposes; declarations decide.
 0098 is `accepted (2026-12-12)`: its records (`ForecastSpec`/`ForecastRun`/`ForecastReview`), the baseline runner, the three-contender comparison and the earned-coverage claim discipline are built (F1–F3 of the plan; F4, roll-forward, stays gated). A forecast is an issued projection — a `ForecastSpec`/`ForecastRun`/
 `ForecastReview` triple whose run pins the as-known-at cutoff, model, runner and judgments and stores a result
