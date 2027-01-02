@@ -329,8 +329,9 @@ defmodule AshEnterprise.Process.ActionInvoker do
   The request is granted only when that assignment is in force
   (`AshEnterprise.Security.UserRole.in_force`). Otherwise, as when the role was deleted
   meanwhile, no assignment is left behind, the request says `:failed`, and the process fails
-  at this step with `role_not_in_force`. That is an answer and not a fault, so it is not
-  retried; `AshBpmn.retry_instance/2` asks again.
+  at this step with `role_not_in_force`. When a rule refuses the assignment, as for a role only
+  the platform operator assigns, the same happens with `role_refused` and its reason. Both are
+  answers and not faults, so they are not retried; `AshBpmn.retry_instance/2` asks again.
   """
   def grant_role(ctx) do
     subject = ctx[:subject]
@@ -338,19 +339,11 @@ defmodule AshEnterprise.Process.ActionInvoker do
 
     granted =
       Ash.transact([UserRole, AccessRequest], fn ->
-        assignment =
-          UserRole.assign!(
-            %{
-              user_id: subject.created_by_id,
-              role_id: subject.requested_role_id,
-              scoping_business_unit_id: subject.scoping_business_unit_id
-            },
-            opts
-          )
-
-        if in_force?(assignment, opts),
-          do: AccessRequest.grant!(subject, assignment.id, opts),
-          else: {:error, BpmnError.exception(code: "role_not_in_force")}
+        with {:ok, assignment} <- assign_requested(subject, opts) do
+          if in_force?(assignment, opts),
+            do: AccessRequest.grant!(subject, assignment.id, opts),
+            else: {:error, BpmnError.exception(code: "role_not_in_force")}
+        end
       end)
 
     case granted do
@@ -402,6 +395,26 @@ defmodule AshEnterprise.Process.ActionInvoker do
     :ok
   rescue
     e -> {:error, Exception.message(e)}
+  end
+
+  # A rule that refuses the assignment (an operator-only role, say) refuses it on every retry,
+  # so it is an answer. Ash gives a rule's refusal one of these two classes, and a fault of the
+  # database or the code another.
+  defp assign_requested(subject, opts) do
+    input = %{
+      user_id: subject.created_by_id,
+      role_id: subject.requested_role_id,
+      scoping_business_unit_id: subject.scoping_business_unit_id
+    }
+
+    case UserRole.assign(input, opts) do
+      {:error, %refusal{} = error} when refusal in [Ash.Error.Invalid, Ash.Error.Forbidden] ->
+        details = %{"reason" => Exception.message(error)}
+        {:error, BpmnError.exception(code: "role_refused", details: details)}
+
+      result ->
+        result
+    end
   end
 
   # The engine's business error is an answer for the process and the request; anything else is

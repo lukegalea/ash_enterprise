@@ -1868,6 +1868,12 @@ msgid "Failed"
 msgstr "Échoué"
 
 # review: machine claude-opus-5-5 2026-12-14
+#: AshEnterprise.Security.AccessRequest
+msgctxt "one_of:decision_outcome"
+msgid "Failed"
+msgstr "Échoué"
+
+# review: machine claude-opus-5-5 2026-12-14
 #: AshEnterprise.Compliance.RuleTrialFlip
 msgctxt "one_of:kind"
 msgid "Failed"

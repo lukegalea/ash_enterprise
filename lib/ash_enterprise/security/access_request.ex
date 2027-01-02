@@ -140,7 +140,7 @@ defmodule AshEnterprise.Security.AccessRequest do
       accept []
       require_atomic? false
 
-      description "Records that the request could not be granted: the role is not in force."
+      description "Records that the request could not be granted: the role is not in force, or a rule refused it."
 
       change set_attribute(:decision_outcome, :failed)
     end

@@ -41,6 +41,7 @@ defmodule AshEnterprise.Security.AssignAfterEndTest do
       opts: opts,
       tenant: admin.tenant,
       unit: unit,
+      admin: admin.user,
       role: role,
       person: person,
       team: team
@@ -128,6 +129,34 @@ defmodule AshEnterprise.Security.AssignAfterEndTest do
           assert {event.action, event.action_type} == {:assign, :create}
           assert %{"privileged" => true, "role_name" => @role} = event.metadata
         end
+      end
+
+      test "names who put it in force and when, or nobody for the system", %{to: to} = ctx do
+        ended = assign!(ctx, to, %{valid_until: in_days(-1)})
+        assert ended.created_by_id == ctx.opts[:actor].id
+
+        other =
+          member!(%{user: ctx.admin, tenant: ctx.tenant}, "Assigns", [
+            {UserRole, :create, :global},
+            {TeamRole, :create, :global}
+          ])
+
+        assert {:ok, again} = assign(ctx, to, %{}, actor: other.actor, tenant: ctx.tenant)
+        assert {again.id, again.created_by_id} == {ended.id, other.user.id}
+        assert DateTime.after?(again.created_on, ended.created_on)
+
+        # Changing the end of one in force is a change, by whoever made it.
+        assert changed = assign!(ctx, to, %{valid_until: in_days(3)})
+        assert changed.created_by_id == other.user.id
+        assert changed.modified_by_id == ctx.opts[:actor].id
+        assert changed.created_on == again.created_on
+
+        assign!(ctx, to, %{valid_until: in_days(-1)})
+        seed = [actor: SystemActor.seed(), tenant: ctx.tenant]
+        assert {:ok, by_system} = assign(ctx, to, %{}, seed)
+        assert {by_system.id, by_system.created_by_id} == {ended.id, nil}
+        assert by_system.modified_by_id == nil
+        assert DateTime.after?(by_system.created_on, again.created_on)
       end
 
       test "after it was revoked, is in force", %{to: to} = ctx do
@@ -229,6 +258,19 @@ defmodule AshEnterprise.Security.AssignAfterEndTest do
       assert holds?(ctx)
     end
 
+    test "is a member by whoever added them, or by nobody for the system", ctx do
+      assert ctx.membership.created_by_id == ctx.opts[:actor].id
+
+      again =
+        TeamMembership.create!(%{team_id: ctx.team.id, user_id: ctx.person.id},
+          actor: SystemActor.seed(),
+          tenant: ctx.tenant
+        )
+
+      assert {again.id, again.created_by_id} == {ctx.membership.id, nil}
+      assert DateTime.after?(again.created_on, ctx.membership.created_on)
+    end
+
     # The security_alerts pack reviews a membership stamped privileged.
     test "is recorded with the stamp of a new member; once on it, nothing is", ctx do
       again = join!(ctx)
@@ -304,6 +346,31 @@ defmodule AshEnterprise.Security.AssignAfterEndTest do
 
       Ash.destroy!(wider, ctx.opts)
       assert holds?(ctx)
+    end
+
+    # Asking again gets the same refusal, so the process ends and is not retried.
+    test "for a role a rule refuses fails and says so, and leaves no assignment" do
+      operator = tenant!(operator?: true)
+      seed = [actor: SystemActor.seed(), tenant: operator.tenant]
+      role = Role |> Ash.Query.filter(name == "Platform Operator") |> Ash.read_one!(seed)
+      person = member!(operator, "Nothing", []).user
+
+      request =
+        AccessRequest.submit!(
+          %{justification: "SYNTHETIC reason", requested_role_id: role.id},
+          actor: person,
+          tenant: operator.tenant,
+          authorize?: false
+        )
+
+      ctx = %{request: request, tenant: operator.tenant}
+      assert {:error, {:bpmn_error, "role_refused", %{"reason" => reason}}} = grant(ctx)
+      assert reason =~ "only the platform operator assigns a role"
+      assert outcome(ctx) == {:failed, nil}
+
+      refute UserRole
+             |> Ash.Query.filter(user_id == ^person.id and role_id == ^role.id)
+             |> Ash.exists?(seed)
     end
 
     test "for a deleted role fails and says so, and is granted once the role is back", ctx do
