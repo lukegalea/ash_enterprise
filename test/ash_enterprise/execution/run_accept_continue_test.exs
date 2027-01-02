@@ -91,6 +91,24 @@ defmodule AshEnterprise.Execution.RunAcceptContinueTest do
     run(run)
   end
 
+  describe "sending an answer back" do
+    test "a person has a run in review repaired, and its answer is replaced", ctx do
+      review = Ash.Seed.update!(ctx.run, %{status: :waiting, blocked_on: :review})
+      person = as(ctx.clinic.admin)
+
+      assert {:ok, %{status: :queued}} =
+               Execution.decide_agent_run(review.id, :repair, %{note: @note}, person)
+
+      assert %{encrypted_output: nil, repair_count: 1} = run(review)
+
+      script!([{:text, ~s({"recorded": 2})}])
+      assert step!(review) == :completed
+      assert %{output: %{"value" => %{"recorded" => 2}}} = Ash.load!(run(review), :output, person)
+      {:ok, steps} = steps(review, person)
+      assert :user in Enum.map(steps, & &1.role)
+    end
+  end
+
   describe "a person who may resume the run" do
     test "accepts it once, by the digest of what they read", %{clinic: clinic, run: run} do
       admin_id = clinic.admin.user.id
