@@ -108,6 +108,39 @@ defmodule AshEnterprise.Execution.AgentDriftCheckTest do
   end
 
   describe "a check that fails" do
+    test "on the version in force is an error, not a tenant with none", ctx do
+      from(v in "exec_agent_versions",
+        where: v.id == type(^ctx.version.id, Ecto.UUID),
+        update: [set: [authority: ^%{"type" => "SYNTHETIC-CONTENT"}]]
+      )
+      |> AshEnterprise.Repo.update_all([])
+
+      log = failed_log(ctx)
+
+      assert log =~ "failed at version_in_force"
+      assert log =~ "on authority"
+      refute log =~ "SYNTHETIC-CONTENT"
+    end
+
+    test "on the person is an error, not a version nobody asked for", ctx do
+      F.drifted!(ctx.version)
+
+      # Joined from its parts: whole, it could come to exist as an atom, and then load.
+      status = Enum.join(["synthetic", "content"], "_")
+
+      from(u in "users",
+        where: u.id == type(^ctx.user.id, Ecto.UUID),
+        update: [set: [lifecycle_status: ^status]]
+      )
+      |> AshEnterprise.Repo.update_all([])
+
+      log = failed_log(ctx)
+
+      assert log =~ "failed at requester"
+      assert log =~ "on lifecycle_status"
+      refute log =~ status
+    end
+
     test "on a stored value says the step, the error, the field and the read", ctx do
       F.drifted!(ctx.version)
 
