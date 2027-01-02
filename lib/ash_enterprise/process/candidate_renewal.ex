@@ -14,7 +14,8 @@ defmodule AshEnterprise.Process.CandidateRenewal do
       an hour (`AshEnterprise.Process.CandidateRenewalWorker`).
 
   The rules are those of the task's creation: its step's clauses, or an approval's under the
-  rule in force, minus everybody the task excludes, and the fallback when that leaves nobody
+  rule in force, minus everybody the task excludes, as written on it and as its step answers today, and the
+  fallback when that leaves nobody
   (`AssignmentResolver.fallback_specs/0`). On an invocation's approval a person is named only if
   they may approve it (`AshEnterprise.Execution.Approval.may_act?/2`). A candidate who still
   qualifies keeps their row; one who was named for a reason that has ended, and is named for
@@ -29,7 +30,6 @@ defmodule AshEnterprise.Process.CandidateRenewal do
   require Ash.Query
   require Logger
 
-  alias AshBpmn.Candidacy
   alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Bpmn.Changes.RecordUnassignableFinding
   alias AshEnterprise.Bpmn.{HumanTask, TaskCandidate}
@@ -122,25 +122,25 @@ defmodule AshEnterprise.Process.CandidateRenewal do
     Enum.all?(rows(task), &(CandidateStanding.standing(task, principal(&1), :claim) == :refused))
   end
 
-  # Each principal the clauses name today, with everything that names them. Who is excluded is
-  # the engine's question at the act: the person, or a team they are in.
+  # Each principal the clauses name today, with everything that names them, minus everybody the
+  # act would refuse as excluded: by what is written on the task, or by what its step excludes
+  # today. Exclusions that cannot be read raise, and nobody is named.
   defp named(task) do
     {specs, ctx} = CandidateStanding.clauses(task)
+    today = CandidateStanding.exclusions(task, ctx)
 
-    case eligible(specs, task, ctx) do
-      [] when specs != [] -> eligible(AssignmentResolver.fallback_specs(), task, ctx)
+    case eligible(specs, task, today, ctx) do
+      [] when specs != [] -> eligible(AssignmentResolver.fallback_specs(), task, today, ctx)
       named -> named
     end
   end
 
-  defp eligible(specs, task, ctx) do
-    scope = AshBpmn.Scope.from_record(task)
-
+  defp eligible(specs, task, today, ctx) do
     specs
     |> AssignmentResolver.candidates!(ctx)
     |> Enum.group_by(&Map.take(&1, [:type, :id]), & &1.basis)
     |> Enum.filter(fn {principal, _bases} ->
-      not Candidacy.excluded?(task, Candidacy.for_principal(principal, scope)) and
+      not CandidateStanding.excluded?(task, principal, today, ctx) and
         (principal.type == :team or Approval.may_act?(task, principal.id))
     end)
   end

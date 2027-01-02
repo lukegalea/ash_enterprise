@@ -19,11 +19,11 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
 
   require Ash.Query
 
-  alias AshEnterprise.Accounts.{Team, TeamMembership, User}
+  alias AshEnterprise.Accounts.{Team, TeamMembership}
   alias AshEnterprise.Bpmn.{Definition, HumanTask, ProcessEvent, TaskCandidate}
   alias AshEnterprise.Execution.Resolution
   alias AshEnterprise.Platform.SystemActor
-  alias AshEnterprise.Process.{AssignmentResolver, CandidateRenewal}
+  alias AshEnterprise.Process.{AssignmentResolver, CandidateRenewal, CandidateStanding}
   alias AshEnterprise.Security.{Role, UserRole}
   alias AshEnterprise.Test.Execution.Authority
 
@@ -112,13 +112,14 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
   # -- tasks ------------------------------------------------------------------------
 
   # The one user task of a process about `subject`, its candidates named by `clauses`.
-  defp process_task!(ctx, clauses, subject \\ nil) do
+  defp process_task!(ctx, clauses, subject \\ nil, exclusions \\ "") do
     opts = [actor: SystemActor.process(), tenant: ctx.tenant]
     key = "standing.t#{System.unique_integer([:positive])}"
     subject = subject || ctx.admin
+    record = if is_struct(subject), do: subject, else: subject.user
 
     definition =
-      %{key: key, name: key, xml: xml(clauses)}
+      %{key: key, name: key, xml: xml(clauses, exclusions)}
       |> Definition.create!(opts)
       |> Definition.publish!(opts)
 
@@ -127,8 +128,8 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
         AshEnterprise.Bpmn,
         [
           definition: definition,
-          subject_type: to_string(User),
-          subject_id: subject.user.id,
+          subject_type: to_string(record.__struct__),
+          subject_id: record.id,
           execution_context: :live
         ] ++ opts
       )
@@ -138,7 +139,7 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
     |> Ash.read_one!(system(ctx.tenant))
   end
 
-  defp xml(clauses) do
+  defp xml(clauses, exclusions) do
     """
     <?xml version="1.0" encoding="UTF-8"?>
     <bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
@@ -149,6 +150,7 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
           <bpmn2:extensionElements>
             <ash:taskConfig>
               <ash:candidates>#{clauses}</ash:candidates>
+              <ash:exclusions>#{exclusions}</ash:exclusions>
               <ash:outcomes>
                 <ash:outcome name="approved"/>
                 <ash:outcome name="rejected"/>
@@ -640,6 +642,134 @@ defmodule AshEnterprise.Process.CandidateStandingTest do
 
       assert reload(task).assignee_id == ctx.lead.user.id
       assert {:ok, _} = act(:release_claim, task, late, %{reason: "They left."})
+    end
+  end
+
+  describe "the step's exclusions as they answer today" do
+    @team_grantees ~s|<ash:exclusion who="team_grantees"/>|
+
+    setup ctx, do: %{team: team!(ctx, [])}
+
+    defp join!(team, person) do
+      Ash.create!(
+        TeamMembership,
+        %{user_id: person.user.id, team_id: team.id},
+        seed(person.tenant)
+      )
+    end
+
+    # Somebody given the role, and then a place in the team, since the task was created.
+    defp joined!(ctx) do
+      late = member!(ctx.admin, "Porter", [])
+      grant!(late, ctx.role_id)
+      join!(ctx.team, late)
+      late
+    end
+
+    defp end_roles!(ctx),
+      do: for(person <- [ctx.lead, ctx.second], do: end_role!(person, ctx.role_id))
+
+    # Reading memberships fails for this connection alone: a temporary table hides the real one.
+    defp hide_memberships! do
+      AshEnterprise.Repo.query!("CREATE TEMP TABLE team_memberships (unreadable int)")
+    end
+
+    test "an hourly renewal names nobody they leave out, and files the finding", ctx do
+      task = process_task!(ctx, @role_clause, ctx.team, @team_grantees)
+      late = joined!(ctx)
+      end_roles!(ctx)
+
+      assert %{renewed: 0, nobody: 1, failed: 0} = CandidateRenewal.sweep(ctx.tenant)
+      refute late.user.id in named(task)
+      assert [%{gap: "nobody_left"}] = finding(task)
+      refused(act(:approve, task, late))
+    end
+
+    test "nor the subject's manager of now", ctx do
+      subject = member!(ctx.admin, "Night desk", [])
+      late = member!(ctx.admin, "Porter", [])
+      grant!(late, ctx.role_id)
+      end_role!(late, ctx.role_id)
+
+      exclusion = ~s|<ash:exclusion who="subject.manager_id"/>|
+      task = process_task!(ctx, @role_clause, subject, exclusion)
+      managed_by!(subject, late)
+      give_back!(late, ctx.role_id)
+      end_roles!(ctx)
+
+      assert %{renewed: 0, nobody: 1} = CandidateRenewal.sweep(ctx.tenant)
+      refute late.user.id in named(task)
+    end
+
+    test "nor the fallback's people", ctx do
+      operator = member!(ctx.admin, "Platform Operator", [])
+      task = process_task!(ctx, @role_clause, ctx.team, @team_grantees)
+      join!(ctx.team, operator)
+      end_roles!(ctx)
+
+      assert %{renewed: 0, nobody: 1} = CandidateRenewal.sweep(ctx.tenant)
+      refute operator.user.id in named(task)
+    end
+
+    test "freeing a claim names the others and nobody they leave out", ctx do
+      task = process_task!(ctx, @role_clause, ctx.team, @team_grantees)
+      assert {:ok, _} = act(:claim_task, task, ctx.lead)
+      late = joined!(ctx)
+      other = member!(ctx.admin, "Night desk", [])
+      grant!(other, ctx.role_id)
+      end_roles!(ctx)
+
+      assert {:ok, _} = act(:release_claim, task, ctx.admin, %{reason: "They left."})
+      assert other.user.id in named(task)
+      refute late.user.id in named(task)
+      refused(act(:approve, task, late))
+      assert {:ok, _} = act(:approve, task, other)
+    end
+
+    test "a candidate they leave out since the task was created acts no more", ctx do
+      task = process_task!(ctx, @role_clause, ctx.team, @team_grantees)
+      assert {:ok, _} = act(:claim_task, task, ctx.lead)
+      for person <- [ctx.lead, ctx.second], do: join!(ctx.team, person)
+
+      refused(act(:approve, task, ctx.lead))
+      assert {:error, _} = act(:release_claim, task, ctx.second, %{reason: "They joined."})
+      assert {:ok, _} = act(:release_claim, task, ctx.admin, %{reason: "They joined."})
+      refused(act(:claim_task, task, ctx.second))
+    end
+
+    test "an administrator they leave out frees nothing", ctx do
+      task = process_task!(ctx, @role_clause, ctx.team, @team_grantees)
+      assert {:ok, _} = act(:claim_task, task, ctx.lead)
+      end_roles!(ctx)
+      join!(ctx.team, ctx.admin)
+
+      assert {:error, _} = act(:release_claim, task, ctx.admin, %{reason: "They left."})
+      assert reload(task).status == :claimed
+    end
+
+    test "ones that cannot be read name nobody and admit nobody", ctx do
+      task = process_task!(ctx, @role_clause, ctx.team, @team_grantees)
+      waiting = process_task!(ctx, @role_clause, ctx.team, @team_grantees)
+      assert {:ok, _} = act(:claim_task, task, ctx.lead)
+      late = member!(ctx.admin, "Porter", [])
+      grant!(late, ctx.role_id)
+      end_role!(ctx.lead, ctx.role_id)
+      before = {named(task), named(waiting)}
+      second = %{type: :user, id: ctx.second.user.id}
+      admin = %{type: :user, id: ctx.admin.user.id}
+
+      assert CandidateStanding.standing(waiting, second, :claim) == :qualifies
+      assert CandidateStanding.admits?(task, admin)
+      hide_memberships!()
+      assert CandidateStanding.standing(waiting, second, :claim) == :unknown
+      refute CandidateStanding.admits?(task, admin)
+      assert_raise Ash.Error.Unknown, fn -> CandidateRenewal.renew(reload(task)) end
+
+      end_role!(ctx.second, ctx.role_id)
+      # Nobody could be asked about, so neither task counts as having nobody left.
+      assert %{renewed: 0, nobody: 0, failed: 0} = CandidateRenewal.sweep(ctx.tenant)
+      assert {named(task), named(waiting)} == before
+      assert finding(task) == []
     end
   end
 

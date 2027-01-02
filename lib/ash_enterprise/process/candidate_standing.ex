@@ -39,6 +39,14 @@ defmodule AshEnterprise.Process.CandidateStanding do
 
   A row none of these explains is refused.
 
+  ## Who the task excludes
+
+  The engine compares the exclusions written on the task when it was created. The step's
+  exclusions are asked again here as well, so a person or team they name today is refused:
+  somebody who has joined the team a review is about, or the subject's manager of now. This
+  refuses more people than the written ones and never fewer. Exclusions that cannot be read are
+  no answer, as for any other read here.
+
   ## Locks
 
   Inside a transaction the person and the assignment are read `FOR SHARE`, after the tenant's
@@ -51,6 +59,7 @@ defmodule AshEnterprise.Process.CandidateStanding do
   require Ash.Query
   require Logger
 
+  alias AshBpmn.{Candidacy, Scope}
   alias AshEnterprise.Accounts.{Team, User}
   alias AshEnterprise.Audit.LockOrder
   alias AshEnterprise.Bpmn.{Definition, Instance, TaskCandidate}
@@ -75,20 +84,27 @@ defmodule AshEnterprise.Process.CandidateStanding do
   @spec check(AshBpmn.AssignmentResolver.candidacy(), map()) :: :ok | {:error, String.t()}
   def check(%{candidates: []}, _ctx), do: {:error, "the task has no candidate row for them"}
 
-  def check(%{principal: %{type: :team, id: id}}, ctx) do
-    if team?(id, ctx), do: :ok, else: {:error, "the team no longer exists"}
+  def check(%{principal: %{type: :team, id: id} = team, task: task}, ctx) do
+    cond do
+      not team?(id, ctx) -> {:error, "the team no longer exists"}
+      excluded_today?(task, team, ctx) -> {:error, "the task excludes the team"}
+      true -> :ok
+    end
   end
 
-  def check(%{principal: %{type: :user, id: id}} = candidacy, ctx) do
+  def check(%{principal: %{type: :user, id: id} = person} = candidacy, ctx) do
     cond do
       not active?(id, ctx) ->
         {:error, "their account is not active"}
 
-      Enum.any?(candidacy.candidates, &holds?(&1, id, candidacy.task, ctx)) ->
-        :ok
+      not Enum.any?(candidacy.candidates, &holds?(&1, id, candidacy.task, ctx)) ->
+        {:error, "what made them a candidate no longer holds"}
+
+      excluded_today?(candidacy.task, person, ctx) ->
+        {:error, "the task excludes them"}
 
       true ->
-        {:error, "what made them a candidate no longer holds"}
+        :ok
     end
   end
 
@@ -132,6 +148,58 @@ defmodule AshEnterprise.Process.CandidateStanding do
   def qualifies?(task, principal, act), do: standing(task, principal, act) == :qualifies
 
   @doc """
+  Whether `task` leaves `principal` in: neither the exclusions written on it nor those its step
+  answers today (`exclusions/2`) name them. False also when that could not be read.
+  """
+  @spec admits?(Ash.Resource.record(), %{type: :user | :team, id: Ash.UUID.t()}) :: boolean()
+  def admits?(task, principal) do
+    {_specs, ctx} = clauses(task)
+    not excluded?(task, principal, exclusions(task, ctx), ctx)
+  rescue
+    error ->
+      unknown(task, error)
+      false
+  end
+
+  @doc """
+  The ids `task`'s step excludes as its exclusions answer today, in the context `clauses/1`
+  returns or the engine passes. None for a task with no process: who an approval excludes is
+  part of `Approval.may_act?/2`, and no other excludes anybody. A read that fails raises.
+  """
+  @spec exclusions(Ash.Resource.record(), map()) :: [Ash.UUID.t()]
+  def exclusions(%{instance_id: nil}, _ctx), do: []
+
+  def exclusions(task, ctx) do
+    {:ok, ids} = AssignmentResolver.exclusions(step(task, ctx)["exclusions"] || [], ctx)
+    ids
+  end
+
+  @doc """
+  Whether the exclusions written on `task`, or `today`'s, name `principal`: themselves, or a
+  team they are in now.
+  """
+  @spec excluded?(Ash.Resource.record(), map(), [Ash.UUID.t()], map()) :: boolean()
+  def excluded?(task, principal, today, ctx) do
+    principals = Candidacy.for_principal(principal, Scope.from_record(task, tenant: ctx.tenant))
+
+    Candidacy.excluded?(
+      %{excluded_principal_ids: today ++ (task.excluded_principal_ids || [])},
+      principals
+    )
+  end
+
+  # The step is read last, for somebody who would otherwise qualify. The engine has already
+  # asked about the exclusions written on the task.
+  defp excluded_today?(%{instance_id: nil}, _principal, _ctx), do: false
+
+  defp excluded_today?(task, principal, ctx) do
+    case exclusions(task, ctx) do
+      [] -> false
+      today -> excluded?(task, principal, today, ctx)
+    end
+  end
+
+  @doc """
   The clauses that name `task`'s candidates, with the context `AssignmentResolver.candidates/2`
   reads them in: its step's, or those of a task with no process (see the moduledoc). None for a
   question, which was asked of one person.
@@ -154,15 +222,19 @@ defmodule AshEnterprise.Process.CandidateStanding do
     instance = Ash.get!(Instance, task.instance_id, authorize?: false, tenant: tenant)
     ctx = %{tenant: tenant, task: task, instance: instance}
 
-    {:ok, definition} =
-      DefinitionLoader.load(Definition, instance.definition_id, instance, %{tenant: tenant})
-
     subject =
       AshBpmn.Subject.load(instance, AshBpmn.Scope.from_record(instance)) ||
         RecordedSubject.load(ctx)
 
-    {get_in(definition.graph, ["nodes", task.node_id, "candidates"]) || [],
-     Map.put(ctx, :subject, subject)}
+    {step(task, ctx)["candidates"] || [], Map.put(ctx, :subject, subject)}
+  end
+
+  # The task's step, in the definition its instance runs.
+  defp step(task, %{instance: instance, tenant: tenant}) do
+    {:ok, definition} =
+      DefinitionLoader.load(Definition, instance.definition_id, instance, %{tenant: tenant})
+
+    get_in(definition.graph, ["nodes", task.node_id]) || %{}
   end
 
   # -- what still holds -----------------------------------------------------------

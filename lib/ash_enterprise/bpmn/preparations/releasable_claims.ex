@@ -13,7 +13,7 @@ defmodule AshEnterprise.Bpmn.Preparations.ReleasableClaims do
       question that could not be asked is no answer, and the claim stays;
     * the actor is another of its candidates and qualifies, or holds a role that assigns tasks
       (`:assign` on `HumanTask` across the organization, as Administrators do);
-    * the task does not exclude the actor. A requester never frees the way for their own request.
+    * the task does not exclude the actor, as written on it or as its step answers today. A requester never frees the way for their own request.
 
   It narrows and never widens: which tasks the actor may read is the policies' answer
   (`AshEnterprise.Security.Checks.TaskRelease`, or a role's read of every task).
@@ -53,9 +53,14 @@ defmodule AshEnterprise.Bpmn.Preparations.ReleasableClaims do
     for task <- claimed(principals, assigns?, tenant, task_id),
         not Candidacy.excluded?(task, principals),
         CandidateStanding.standing(task, holder(task), :complete) == :refused,
-        assigns? or
-          CandidateStanding.qualifies?(task, %{type: :user, id: context.user_id}, :claim),
+        frees?(task, %{type: :user, id: context.user_id}, assigns?),
         do: task.id
+  end
+
+  # `standing/3` asks a candidate about today's exclusions itself.
+  defp frees?(task, person, assigns?) do
+    (assigns? and CandidateStanding.admits?(task, person)) or
+      CandidateStanding.qualifies?(task, person, :claim)
   end
 
   defp claimed(principals, assigns?, tenant, task_id) do
