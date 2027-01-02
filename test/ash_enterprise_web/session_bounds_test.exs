@@ -144,6 +144,11 @@ defmodule AshEnterpriseWeb.SessionBoundsTest do
     end
   end
 
+  # LiveView's test client lets a redirected view wait up to 5,000 ms for its background
+  # reads (the launcher starts three) before it goes down. With one slow read it goes down
+  # just after that, so this wait is clearly longer.
+  @down_timeout 15_000
+
   test "a live view connected before the token expired stops acting after it",
        %{conn: conn, user: user} do
     {view, token, claims} = connected_before_expiry(conn, user)
@@ -156,6 +161,6 @@ defmodule AshEnterpriseWeb.SessionBoundsTest do
     left = max(claims["exp"] * 1000 - System.os_time(:millisecond), 0)
     assert {"/sign-in", flash} = assert_redirect(view, left + 5_000)
     assert flash["error"] =~ "expired"
-    assert_receive {:DOWN, ^monitor, :process, _pid, _reason}, 5_000
+    assert_receive {:DOWN, ^monitor, :process, _pid, _reason}, @down_timeout
   end
 end

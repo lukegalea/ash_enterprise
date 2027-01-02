@@ -916,10 +916,13 @@ defmodule AshEnterprise.Acceptance.CertifyTest do
       assert candidate.versions["judge"]["ledger"] == "AshAcceptance.FileLedger"
 
       name = fn name -> &put_in(&1, ["versions", "judge", "ledger"], name) end
-      rewrite_candidate!(out, name.("AshEnterprise.Acceptance.OtherLedger"))
-      assert {:error, message} = ingest(out, ctx)
-      assert message =~ "a ledger this deployment does not read"
-      nothing_ingested!(ctx)
+      # Any other name is refused, and so is a ledger that is not a name.
+      for other <- ["AshEnterprise.Acceptance.OtherLedger", %{"name" => "x"}, ["x"], 7] do
+        rewrite_candidate!(out, name.(other))
+        assert {:error, message} = ingest(out, ctx)
+        assert message =~ "a ledger this deployment does not read: #{inspect(other)}"
+        nothing_ingested!(ctx)
+      end
 
       rewrite_candidate!(out, name.("AshEnterprise.Acceptance.FileLedger"))
       assert {:ok, ingested} = ingest(out, ctx)
