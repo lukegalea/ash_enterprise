@@ -8,7 +8,7 @@
   "ash_decisions": {:git, "https://github.com/lukegalea/ash_decisions.git", "7ecd137d837f3b738023c1052ce28c2173a43f75", []},
   "ash_discrete_business_events": {:git, "https://github.com/lukegalea/ash_discrete_business_events.git", "ed45499f63d536637b476c5ed9d315fba2544d72", []},
   "ash_events": {:git, "https://github.com/lukegalea/ash_events.git", "763d042fcde7c9789b0b910e4741cab9667ed21b", [branch: "main-no-rollback"]},
-  "ash_events_chain": {:git, "https://github.com/lukegalea/ash_events_chain.git", "2b2d0e6c106002e89ba020725eaba9ba82ef8866", []},
+  "ash_events_chain": {:git, "https://github.com/lukegalea/ash_events_chain.git", "1a3d843658e2cc33eed847ce73130c53d9351516", []},
   "ash_events_projections": {:git, "https://github.com/lukegalea/ash_events_projections.git", "6035fee2827cce734eec84697f64ef7db1ff3654", []},
   "ash_evidence": {:git, "https://github.com/lukegalea/ash_evidence.git", "db993068bd107384373d98542598d9aff4056683", [ref: "db993068bd107384373d98542598d9aff4056683"]},
   "ash_induction": {:git, "https://github.com/lukegalea/ash_induction.git", "d4f570a9b64c3320789981608c9763d5207f5c23", []},
