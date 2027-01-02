@@ -1,10 +1,7 @@
 defmodule AshEnterprise.Security.OperatorRoleTest do
   @moduledoc """
   Only the platform operator assigns a role with operator-only privileges
-  (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`): to a person, to a team,
-  to an automation principal, by adding someone to a team that holds one, by restoring such a
-  team or by making such an assignment last longer. Taking one away stays the tenant
-  administrator's. SYNTHETIC data only.
+  (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`). SYNTHETIC data only.
   """
 
   use AshEnterprise.DataCase, async: true
@@ -59,7 +56,7 @@ defmodule AshEnterprise.Security.OperatorRoleTest do
       assert Authority.operator?(actor(ctx.person.user))
     end
 
-    test "is not assigned by the process engine, whose request is a person's", ctx do
+    test "is not assigned by the process engine", ctx do
       input = assignment(ctx, user_id: ctx.person.user.id)
 
       for authorize? <- [true, false] do

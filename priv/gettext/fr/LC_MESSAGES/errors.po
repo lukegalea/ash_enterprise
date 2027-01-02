@@ -593,19 +593,19 @@ msgid "What this slot served before was purged, so it cannot go back to it."
 msgstr "Ce que ce slot servait avant a été purgé : il ne peut plus y revenir."
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:131
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:109
 #, elixir-autogen, elixir-format
 msgid "only the platform operator adds someone to a team that holds a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme ajoute quelqu’un à une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:138
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:116
 #, elixir-autogen, elixir-format
 msgid "only the platform operator assigns a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme attribue un rôle doté de privilèges réservés à l’opérateur"
 
 # review: machine claude-opus-5-6 2027-01-02
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:124
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:102
 #, elixir-autogen, elixir-format
 msgid "only the platform operator restores a team that holds a role with operator-only privileges"
 msgstr "seul l’opérateur de la plateforme restaure une équipe qui détient un rôle doté de privilèges réservés à l’opérateur"

@@ -3,35 +3,10 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
   Only the platform operator assigns a role with operator-only privileges
   (`AshEnterprise.Security.Privilege.operator_only?/1`).
 
-  The privilege side is `AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`:
-  who puts such a privilege on a role. This is the same rule for who hands such a role on.
-  `as:` says what the write hands on:
-
-    * `:role` — the role it assigns, to a person, a team or an automation principal, or the
-      role of the assignment whose end it moves. An earlier end is anyone's who may write the
-      assignment: it takes away.
-    * `:membership` and `:team` — the roles the team holds in force, which the person added to
-      it, or its members once it is restored, hold through it.
-
-  ## Who may
-
-    * The platform operator (`c:AshAgent.Approval.Authority.operator?/1`), acting as
-      themselves, on top of the grant the write itself needs.
-    * The system actors that set a deployment up or rebuild it: `seed`, which is who
-      `mix ash_enterprise.platform.grant_operator` runs as, `migration` and `replay`. The
-      others carry out what a person asked for, as the process engine does when an access
-      request is approved, so the rule holds for them, with authorization off too.
-    * Trusted server code that turned authorization off, as on the privilege side.
-
-  Removing an assignment is not looked at here.
-
-  ## When
-
-  As the request is made, so that a form and a governed request are refused at once. The
-  writes that hand a role on ask again in their own transaction, under the tenant's audit
-  lock (`locked?: true`, with `before_action?: true`): the command that grants a role its
-  operator-only privileges holds that lock while it checks who has the role, so one of the
-  two sees what the other wrote.
+  It stands beside `AshPlatform.Security.Validations.OperatorPrivilegeNeedsSystemActor`,
+  which guards the privilege side. `as:` names the kind of write, a key of `@fields`. With
+  `locked?: true` (and `before_action?: true`) it looks inside the write's own transaction,
+  under the tenant's audit lock.
 
   ## Why it is not a policy
 
@@ -51,6 +26,7 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
   alias AshPlatform.SystemActor
 
   @fields %{role: :role_id, membership: :team_id, team: :id}
+  # The system actors that set a deployment up or rebuild it.
   @set_up [:seed, :migration, :replay]
 
   @impl true
@@ -109,7 +85,9 @@ defmodule AshEnterprise.Security.Validations.OperatorRoleNeedsOperator do
     |> Enum.map(& &1.role_id)
   end
 
-  defp operator_only?(role_ids, tenant) do
+  @doc "Whether one of these roles, in `tenant`, has an operator-only privilege."
+  @spec operator_only?([Ash.UUID.t() | nil], Ash.UUID.t()) :: boolean()
+  def operator_only?(role_ids, tenant) do
     role_ids = Enum.reject(role_ids, &is_nil/1)
 
     role_ids != [] and

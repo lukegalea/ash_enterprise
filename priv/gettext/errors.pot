@@ -568,17 +568,17 @@ msgstr ""
 msgid "What this slot served before was purged, so it cannot go back to it."
 msgstr ""
 
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:131
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:109
 #, elixir-autogen, elixir-format
 msgid "only the platform operator adds someone to a team that holds a role with operator-only privileges"
 msgstr ""
 
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:138
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:116
 #, elixir-autogen, elixir-format
 msgid "only the platform operator assigns a role with operator-only privileges"
 msgstr ""
 
-#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:124
+#: lib/ash_enterprise/security/validations/operator_role_needs_operator.ex:102
 #, elixir-autogen, elixir-format
 msgid "only the platform operator restores a team that holds a role with operator-only privileges"
 msgstr ""

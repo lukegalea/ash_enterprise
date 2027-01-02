@@ -9,7 +9,7 @@ defmodule AshEnterprise.Platform.StarterRolesTest do
 
   require Ash.Query
 
-  alias AshEnterprise.Platform.{Seeder, StarterRoles, SystemActor}
+  alias AshEnterprise.Platform.{DemoData, Seeder, StarterRoles, SystemActor}
   alias AshEnterprise.Security
 
   setup do
@@ -152,6 +152,66 @@ defmodule AshEnterprise.Platform.StarterRolesTest do
     assert_raise ArgumentError, ~r/no role named NoSuch role/, fn ->
       Seeder.assign_role(user, "NoSuch role", tenant: org)
     end
+  end
+
+  test "assign_role/3 refuses a role with operator-only privileges", %{org: org, user: user} do
+    starter = role_by_name(org, StarterRoles.fetch!(:on_call).name)
+    held = Seeder.assign_role(user, starter, tenant: org)
+    refute Seeder.assign_role(user, :builder, tenant: org).role_id == starter.id
+
+    reserve!(org, starter)
+
+    refused = fn given ->
+      assert_raise ArgumentError, ~r/only the platform operator assigns/, fn ->
+        Seeder.assign_role(user, given, tenant: org)
+      end
+    end
+
+    given = [:on_call, starter.name, StarterRoles.fetch!(:on_call), starter]
+    Enum.each(given, refused)
+    Ash.destroy!(held, ash(org))
+    Enum.each(given, refused)
+
+    refute Security.UserRole
+           |> Ash.Query.filter(role_id == ^starter.id)
+           |> Ash.exists?(ash(org))
+  end
+
+  test "a demo role found again holds no operator-only privilege, and is assigned",
+       %{org: org, user: user} do
+    root = Ash.get!(AshEnterprise.Accounts.BusinessUnit, user.owning_business_unit_id, ash(org))
+    reads = [privilege("AshEnterprise.Accounts.User")]
+
+    ensure = fn ->
+      DemoData.ensure_role!("Demo", "Demo", reads, :global, root, org, SystemActor.seed())
+    end
+
+    role = ensure.()
+    kept = role_grants(org, role)
+    reserve!(org, role)
+    assert MapSet.size(role_grants(org, role)) == 2
+
+    assert ensure.().id == role.id
+    assert role_grants(org, role) == kept
+    assert DemoData.ensure_user_role!(user, role, root, org, SystemActor.seed())
+  end
+
+  defp reserve!(org, role) do
+    Ash.create!(
+      Security.RolePrivilege,
+      %{
+        role_id: role.id,
+        privilege_id: privilege("AshEnterprise.Erasure.Scope").id,
+        depth: :global
+      },
+      ash(org)
+    )
+  end
+
+  defp privilege(resource) do
+    Security.Privilege
+    |> Ash.Query.filter(resource_name == ^resource and access_right == :read)
+    |> Ash.read_one!(authorize?: false)
   end
 
   defp ash(org), do: [actor: SystemActor.seed(), tenant: org]

@@ -36,6 +36,7 @@ defmodule AshEnterprise.Platform.Seeder do
   alias AshEnterprise.Platform.StarterRoles
   alias AshEnterprise.Platform.SystemActor
   alias AshEnterprise.Security
+  alias AshEnterprise.Security.Validations.OperatorRoleNeedsOperator
   alias AshPlatform.Security.PrivilegeCatalogue
 
   @fixed_password "password1234"
@@ -335,18 +336,11 @@ defmodule AshEnterprise.Platform.Seeder do
   runs as the `seed` system actor. Behind
   `mix ash_enterprise.platform.grant_operator --email <operator>`. Idempotent.
 
-  It checks who holds the role first. When somebody other than `user` holds it and is not
-  a platform operator through it already, it raises an `ArgumentError` that names them, and
-  nothing is written (`AshEnterprise.Security.OperatorRoleHolders`). The check and the
-  writes are one transaction under the tenant's audit lock, which an assignment of the role
-  waits for too (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`).
+  The command checks who holds the role first. A refusal is an `ArgumentError` that names
+  who to remove, and nothing is written.
 
-  A role that was deleted is brought back, and an assignment of `user`'s that has ended is
-  made open-ended again. One that ends later keeps its end.
-
-  The grant reaches every tenant (the resources are untenanted). Once there is
-  an operator, they may assign the role to someone else in that tenant too, when
-  they hold the grant to assign roles; nobody else does
+  The grant reaches every tenant (the resources are untenanted). Only the platform operator
+  assigns a role with operator-only privileges
   (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`). The tenant's
   administrators can take it away.
   """
@@ -363,13 +357,21 @@ defmodule AshEnterprise.Platform.Seeder do
       raise ArgumentError, "the platform operator must belong to a business unit in a tenant"
     end
 
+    in_turn!(tenant, fn ->
+      grant_operator_role(user, unit_id, actor: SystemActor.seed(), tenant: tenant)
+    end)
+  end
+
+  # One transaction, under the tenant's audit lock from its start: what is read there still
+  # holds when it writes.
+  defp in_turn!(tenant, fun) do
     Security.Role
     |> Ash.transact(fn ->
       :ok = LockOrder.audit_lock!(tenant)
-      grant_operator_role(user, unit_id, actor: SystemActor.seed(), tenant: tenant)
+      fun.()
     end)
     |> case do
-      {:ok, granted} -> granted
+      {:ok, result} -> result
       {:error, error} -> raise Ash.Error.to_error_class(error)
     end
   end
@@ -447,8 +449,7 @@ defmodule AshEnterprise.Platform.Seeder do
 
         #{Enum.map_join(holders, "\n", &"  * #{&1}")}
 
-        Nothing was written. This command would make each of them one, along with #{user.email}.
-        Take the role away from them (a tenant's administrator can), then run the command again.
+        Nothing was written. Take the role away from them (a tenant's administrator can), then run the command again.
         To make one of them an operator too, run it for that person, one at a time.
         """
     end
@@ -648,6 +649,9 @@ defmodule AshEnterprise.Platform.Seeder do
   or a `Security.Role` read earlier, used as is. Options: `:tenant`
   (required), `:actor` (default `SystemActor.seed/0`),
   `:scoping_business_unit_id`.
+
+  Only the platform operator assigns a role with operator-only privileges: for one, this
+  raises an `ArgumentError`. `grant_platform_operator/1` makes a person the operator.
   """
   @spec assign_role(
           struct(),
@@ -675,18 +679,32 @@ defmodule AshEnterprise.Platform.Seeder do
 
     unit_id = Keyword.get(opts, :scoping_business_unit_id, role.owning_business_unit_id)
 
+    in_turn!(tenant, fn ->
+      refuse_operator_role!(role, tenant)
+      assign_once!(user, role, unit_id, actor: actor, tenant: tenant)
+    end)
+  end
+
+  defp refuse_operator_role!(role, tenant) do
+    if OperatorRoleNeedsOperator.operator_only?([role.id], tenant) do
+      raise ArgumentError,
+            "only the platform operator assigns a role with operator-only privileges, " <>
+              "and #{role.name} is one"
+    end
+  end
+
+  defp assign_once!(user, role, unit_id, opts) do
     existing =
       Security.UserRole
       |> Ash.Query.filter(user_id == ^user.id and role_id == ^role.id)
-      |> Ash.read_one!(actor: actor, tenant: tenant)
+      |> Ash.read_one!(opts)
 
     existing ||
       Security.UserRole
       |> Ash.Changeset.for_create(
         :assign,
         %{user_id: user.id, role_id: role.id, scoping_business_unit_id: unit_id},
-        actor: actor,
-        tenant: tenant
+        opts
       )
       |> Ash.create!()
   end

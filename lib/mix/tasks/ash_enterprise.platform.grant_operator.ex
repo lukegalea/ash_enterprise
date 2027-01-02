@@ -16,8 +16,8 @@ defmodule Mix.Tasks.AshEnterprise.Platform.GrantOperator do
   in the user's tenant, grants it the privileges at `global` depth, and
   assigns it to the user. Idempotent.
 
-  The command refuses when somebody else already holds the role and is not a platform
-  operator: it names them, writes nothing and says what to do.
+  The command checks who holds the role first. A refusal writes nothing and names who to
+  remove.
 
   Needed before `mix ash_enterprise.erasure.shred --as <you>`.
   """

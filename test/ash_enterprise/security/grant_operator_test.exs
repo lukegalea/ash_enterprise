@@ -1,9 +1,7 @@
 defmodule AshEnterprise.Security.GrantOperatorTest do
   @moduledoc """
   `mix ash_enterprise.platform.grant_operator` checks who holds the role first
-  (`AshEnterprise.Security.OperatorRoleHolders`): it makes the person named the platform
-  operator and nobody else, and otherwise names the holders and writes nothing.
-  SYNTHETIC data only.
+  (`AshEnterprise.Security.OperatorRoleHolders`). SYNTHETIC data only.
   """
 
   use AshEnterprise.DataCase, async: true
@@ -25,6 +23,7 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
     UserRole
   }
 
+  alias AshEnterprise.Security.Validations.OperatorRoleNeedsOperator
   alias Mix.Tasks.AshEnterprise.Platform.GrantOperator
 
   require Ash.Query
@@ -40,10 +39,10 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
     }
   end
 
-  describe "the command refuses, writing nothing, when the role is held by" do
+  describe "the command checks who holds the role first:" do
     setup ctx, do: %{role: role!(ctx)}
 
-    test "another person, active or not", ctx do
+    test "a person", ctx do
       assign!(ctx, ctx.other)
       assert refusal(ctx) =~ ctx.other.email
 
@@ -53,13 +52,13 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
       assert refusal(ctx) =~ ctx.other.email
     end
 
-    test "another person until a later time", ctx do
+    test "a person, for a time", ctx do
       soon = DateTime.add(DateTime.utc_now(), 1, :hour)
       assign!(ctx, ctx.other, valid_until: soon)
       assert refusal(ctx) =~ "#{ctx.other.email} (until #{DateTime.to_iso8601(soon)})"
     end
 
-    test "another person, beside the person named", ctx do
+    test "a person, beside the one named", ctx do
       assign!(ctx, ctx.named)
       assign!(ctx, ctx.other)
       refused = refusal(ctx)
@@ -67,7 +66,7 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
       refute refused =~ "* #{ctx.named.email}"
     end
 
-    test "a team, whoever is in it", ctx do
+    test "a team", ctx do
       team = team!(ctx)
       give!(ctx, team)
       assert refusal(ctx) =~ "the team #{team.name}, with no members"
@@ -89,31 +88,20 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
       assert refusal(ctx) =~ "the automation principal #{principal}"
     end
 
-    test "another person, in a deleted role", ctx do
+    test "a person, in a deleted role", ctx do
       assign!(ctx, ctx.other)
       :ok = Ash.destroy(ctx.role, as(ctx.admin))
       assert refusal(ctx) =~ ctx.other.email
     end
 
-    test "holders of only some of it, who are not platform operators", ctx do
+    test "a person, in a role with one of the privileges", ctx do
       assign!(ctx, ctx.other)
 
-      privilege =
-        Privilege
-        |> Ash.Query.filter(resource_name == ^inspect(Scope) and access_right == :read)
-        |> Ash.read_one!(authorize?: false)
-
-      Ash.create!(
-        RolePrivilege,
-        %{role_id: ctx.role.id, privilege_id: privilege.id, depth: :global},
-        actor: SystemActor.seed(),
-        tenant: ctx.admin.tenant
-      )
-
+      privilege!(ctx, ctx.role)
       assert refusal(ctx) =~ ctx.other.email
     end
 
-    test "another operator, when the role no longer makes them one", ctx do
+    test "a person, in a role that was emptied", ctx do
       Seeder.grant_platform_operator(ctx.named.user)
       Seeder.grant_platform_operator(ctx.other.user)
       empty!(ctx)
@@ -244,9 +232,29 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
 
       assert operators(ctx) == []
     end
+
+    test "before anything else is written, and tidies the Administrator role once it runs", ctx do
+      ctx = Map.put(ctx, :role, role!(ctx))
+      held = assign!(ctx, ctx.other)
+      administrator = role_named!(ctx, "Administrator")
+      privilege!(ctx, administrator)
+      before = written(ctx)
+
+      assert_raise Mix.Error, ~r/Nothing was written/, fn ->
+        GrantOperator.run(["--email", ctx.named.email])
+      end
+
+      assert written(ctx) == before
+      assert OperatorRoleNeedsOperator.operator_only?([administrator.id], ctx.admin.tenant)
+
+      :ok = Ash.destroy(held, as(ctx.admin))
+      GrantOperator.run(["--email", ctx.named.email])
+      assert operators(ctx) == [:named]
+      refute OperatorRoleNeedsOperator.operator_only?([administrator.id], ctx.admin.tenant)
+    end
   end
 
-  test "an assignment prepared before the command ran is asked about again", ctx do
+  test "a prepared assignment is checked again when it is written", ctx do
     ctx = Map.put(ctx, :role, role!(ctx))
     ended = end!(ctx, assign!(ctx, ctx.other))
     third = member!(ctx.admin, "Third", [])
@@ -317,6 +325,26 @@ defmodule AshEnterprise.Security.GrantOperatorTest do
       Role,
       %{name: "Platform Operator", owning_business_unit_id: ctx.unit},
       as(ctx.admin)
+    )
+  end
+
+  defp role_named!(ctx, name) do
+    Role
+    |> Ash.Query.filter(name == ^name)
+    |> Ash.read_one!(authorize?: false, tenant: ctx.admin.tenant)
+  end
+
+  defp privilege!(ctx, role) do
+    privilege =
+      Privilege
+      |> Ash.Query.filter(resource_name == ^inspect(Scope) and access_right == :read)
+      |> Ash.read_one!(authorize?: false)
+
+    Ash.create!(
+      RolePrivilege,
+      %{role_id: role.id, privilege_id: privilege.id, depth: :global},
+      actor: SystemActor.seed(),
+      tenant: ctx.admin.tenant
     )
   end
 

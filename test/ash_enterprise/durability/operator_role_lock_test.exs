@@ -1,8 +1,7 @@
 defmodule AshEnterprise.Durability.OperatorRoleLockTest do
   @moduledoc """
-  The command that makes a person the platform operator and an assignment of the same role
-  take turns on the tenant's audit lock, so the second sees what the first wrote: only one of
-  the two goes through, whichever comes first. SYNTHETIC data only.
+  `mix ash_enterprise.platform.grant_operator` and the writes of its role take turns on the
+  tenant's audit lock. SYNTHETIC data only.
   """
 
   # Serial: the writes commit to the one database, outside the sandbox.
@@ -40,7 +39,22 @@ defmodule AshEnterprise.Durability.OperatorRoleLockTest do
       end
     end
 
-    %{tenant: admin.tenant, named: named, other: other, assign: assign, grant: grant}
+    seeded = fn ->
+      try do
+        {:ok, Seeder.assign_role(other.user, role, tenant: admin.tenant)}
+      rescue
+        error in ArgumentError -> {:error, error}
+      end
+    end
+
+    %{
+      tenant: admin.tenant,
+      seeded: seeded,
+      named: named,
+      other: other,
+      assign: assign,
+      grant: grant
+    }
   end
 
   test "the command first: the assignment is refused", ctx do
@@ -53,6 +67,12 @@ defmodule AshEnterprise.Durability.OperatorRoleLockTest do
     assert {{:ok, _held}, {:error, error}} = in_turn(ctx.tenant, ctx.assign, ctx.grant)
     assert Exception.message(error) =~ ctx.other.email
     assert operators(ctx) == {false, false}
+  end
+
+  test "the command first: the seeder's assignment is refused", ctx do
+    assert {{:ok, _granted}, {:error, error}} = in_turn(ctx.tenant, ctx.grant, ctx.seeded)
+    assert Exception.message(error) =~ "only the platform operator assigns a role"
+    assert operators(ctx) == {true, false}
   end
 
   defp operators(ctx),

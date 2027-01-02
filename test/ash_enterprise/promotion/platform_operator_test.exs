@@ -267,6 +267,10 @@ defmodule AshEnterprise.Promotion.PlatformOperatorTest do
         assert Exception.message(error) =~ ~r/Slot\.\w+ rejected: not_permitted\. Nothing/
       end
 
+      # What the slot refuses for its own reasons is answered with those.
+      assert {:error, error} = confirm_verb("promote #{ctx.slot.key} 1", ctx.ctx)
+      assert Exception.message(error) =~ "Purge that first, then promote"
+
       assert_kept(ctx)
     end
 

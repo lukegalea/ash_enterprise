@@ -1,27 +1,10 @@
 defmodule AshEnterprise.Security.OperatorRoleHolders do
   @moduledoc """
-  Who holds a role, for the command that gives the role its operator-only privileges
-  (`AshEnterprise.Platform.Seeder.grant_platform_operator/1`): the command makes one named
-  person the platform operator, and nobody else.
+  The command that makes a person the platform operator checks who holds the role first
+  (`AshEnterprise.Platform.Seeder.grant_platform_operator/1`). `check/2` is `:ok`, or names
+  who to remove.
 
-  `check/2` is `:ok` when the role is held by nobody but that person, or when it already makes
-  its holders platform operators: it grants `write` at `:global` on an operator-only resource,
-  which is what `AshEnterprise.Execution.Authority` calls one. The platform operator assigned
-  it to them, so a second operator is added beside the first.
-
-  Otherwise every other holder is named:
-
-    * **a person** it is assigned to, whether their account is active or not;
-    * **a team**, with its members, and also when it has none or is deleted: a team is not the
-      person named, even when they are its only member;
-    * **an automation principal.**
-
-  An assignment with an end still to come is in force and counts. One that has ended, or was
-  removed, hands nothing on and does not: only the platform operator makes it last again
-  (`AshEnterprise.Security.Validations.OperatorRoleNeedsOperator`).
-
-  Read inside the transaction that then writes the privileges, under the tenant's audit lock,
-  which that validation takes too.
+  Read inside the transaction that then writes, under the tenant's audit lock.
   """
 
   alias AshEnterprise.Accounts.{Team, TeamMembership, User}
