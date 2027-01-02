@@ -26,18 +26,22 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
 
     task = HumanTask.create!(%{node_id: Resolution.key(), name: "Settle"}, system)
 
+    candidate!(task, lead, "Clinic lead", system)
+
+    assignment = UserRole |> Ash.Query.filter(user_id == ^id) |> Ash.read_one!(system)
+    %{admin: admin, lead: lead, task: task, assignment: assignment, system: system}
+  end
+
+  defp candidate!(task, person, role, system) do
     TaskCandidate.create!(
       %{
         task_id: task.id,
         principal_type: :user,
-        principal_id: id,
-        basis: [%{"kind" => "role", "of" => "Clinic lead"}]
+        principal_id: person.user.id,
+        basis: [%{"kind" => "role", "of" => role}]
       },
       system
     )
-
-    assignment = UserRole |> Ash.Query.filter(user_id == ^id) |> Ash.read_one!(system)
-    %{admin: admin, lead: lead, task: task, assignment: assignment, system: system}
   end
 
   defp claim(ctx), do: run(ctx.lead, :claim_task, %{record_id: ctx.task.id})
@@ -123,6 +127,27 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
 
     assert {:error, _} = freed
     assert %{status: :claimed} = Ash.get!(HumanTask, ctx.task.id, ctx.system)
+  end
+
+  test "a claim made after the first release is not freed by a second one", ctx do
+    next = member!(ctx.admin, "Ward lead", [])
+    candidate!(ctx.task, next, "Ward lead", ctx.system)
+    assert {:ok, _} = claim(ctx).()
+    set_end!(ctx, ctx.assignment, DateTime.add(DateTime.utc_now(), -1, :second))
+    release = %{record_id: ctx.task.id, reason: "They left."}
+
+    freed =
+      before_commit(
+        fn ->
+          {:ok, _} = run(ctx.admin, :release_claim, release).()
+          run(next, :claim_task, %{record_id: ctx.task.id}).()
+        end,
+        run(ctx.admin, :release_claim, release)
+      )
+
+    assert {:error, _} = freed
+    task = Ash.get!(HumanTask, ctx.task.id, ctx.system)
+    assert {task.status, task.assignee_id} == {:claimed, next.user.id}
   end
 
   test "and an act that nothing ends goes through", ctx do
