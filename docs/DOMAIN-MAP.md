@@ -463,7 +463,7 @@ External corpora land as Ash resources, not staging schemas.
 
 <!-- domain-map:context:integration:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations`, `ash_operations_github` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (proposed)
+Plane: **Canonical record** · Domain: `AshEnterprise.Integration` · Packages: `ash_operations`, `ash_operations_github` · ADRs: [ADR 11](adr/0011-nango-as-integration-hub.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (accepted)
 
 The provider edge: declared operations, webhook ingress, scoped landing under erasure scopes.
 
@@ -637,7 +637,7 @@ The chained, commit-ordered discrete event ledger derived from canonical writes.
 
 <!-- domain-map:context:mdm:start -->
 
-Plane: **Canonical record** · Domain: `AshEnterprise.Mdm` · Packages: `ash_mdm` · ADRs: [ADR 17](adr/0017-entity-resolution-in-ash.md) (proposed), [ADR 54](adr/0054-mdm-stewardship-is-system-one.md) (accepted)
+Plane: **Canonical record** · Domain: `AshEnterprise.Mdm` · Packages: `ash_mdm` · ADRs: [ADR 17](adr/0017-entity-resolution-in-ash.md) (accepted), [ADR 54](adr/0054-mdm-stewardship-is-system-one.md) (accepted)
 
 Versioned mappings, deterministic entity resolution, survivorship, non-destructive merges over golden records.
 
@@ -813,7 +813,7 @@ Declared questions, the append-only judgment ledger, banding, admitted facts, hu
 
 <!-- domain-map:context:credentialing:start -->
 
-Plane: **Evidence & judgment** · Domain: `AshEnterprise.Credentialing` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (proposed), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
+Plane: **Evidence & judgment** · Domain: `AshEnterprise.Credentialing` · ADRs: [ADR 55](adr/0055-consequential-acts-are-governed-invocations.md) (accepted), [ADR 63](adr/0063-declared-operations-are-a-package.md) (accepted), [ADR 73](adr/0073-secured-columns-are-grants.md) (accepted)
 
 The credentialing vertical slice composing evidence, judgment and process end to end.
 
@@ -1051,7 +1051,7 @@ BPMN documents compiled to immutable graphs, executed by a token interpreter.
 
 <!-- domain-map:context:process:start -->
 
-Plane: **Orchestration** · Domain: `AshEnterprise.Process` · ADRs: [ADR 15](adr/0015-approvals-stay-in-ash.md) (proposed), [ADR 30](adr/0030-events-trigger-processes.md) (accepted), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md) (accepted)
+Plane: **Orchestration** · Domain: `AshEnterprise.Process` · ADRs: [ADR 15](adr/0015-approvals-stay-in-ash.md) (accepted), [ADR 30](adr/0030-events-trigger-processes.md) (accepted), [ADR 36](adr/0036-converge-process-triggers-onto-projection-checkpoints.md) (accepted)
 
 Host process instances and the dispatched-cursor event triggers.
 

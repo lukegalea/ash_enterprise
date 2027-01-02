@@ -75,12 +75,12 @@ activate, never authorize.
 
 4. **Gate 0 precedes any search learner: the four-way split discipline in code.** `optimise`, `calibration`,
    `test` and `audit` are disjoint by construction and their disjointness travels with the artifacts. In this
-   host, `AshEnterprise.SystemOne.Splits` partitions eval-set documents, refuses an optimise/calibration overlap
+   host, `AshJudgments.Calibration.Splits` partitions eval-set documents, refuses an optimise/calibration overlap
    or hash collision, and is enforced at publication (`BandTablePublication`). The MDM proposal path's held-out
    split is carried natively by `ash_mdm` (`AshMdm.Tuning.Split` under `AshEnterprise.Mdm.MatchLearning.split_options/0`, landed
    with S1-108/S1-114) — weights are learned on the tune set, the lift is reported on the held-out set, and the
-   split's parameters are recorded on the proposal. The calibration half's general shape belongs in
-   `ash_judgments` (see the upstream row in `docs/UPSTREAM-EXCEPTIONS.md`); until that lands, the host carries it.
+   split's parameters are recorded on the proposal. The calibration half was first carried by this host and moved to
+   `ash_judgments` on 2026-12-10; the host's copy is gone.
 
 5. **The posterior is advisory until calibrated.** `calibrated?: false` is a property, not a comment: raw MDL
    softmax orders candidates for a person to read. Probabilities enter a decision only through the earned
@@ -113,8 +113,8 @@ policy check queries, and no proposed rule, band or grant reaches a serving path
   its human; the ledger question "how is a rule proposed from evidence, and how do you know it generalises?"
   (roadmap `q60`) has a code answer, not a prose one.
 - The four-way split is now enforced in code for the System One calibration path, and the MDM proposal path
-  earns its lift on a held-out verdict split carried natively by `ash_mdm`; the `ash_judgments` calibration
-  extraction is tracked upstream with an exit condition and a removal date.
+  earns its lift on a held-out verdict split carried natively by `ash_mdm`; the calibration half
+  is in `ash_judgments`.
 - The kernel is immediately publishable as a git dependency (zero deps), and its suite runs cold in its own CI and the host's
   `quick` job.
 - Proposal review surfaces gain a split line ("disjoint held-out (N optimise / M held-out)") so a reviewer sees
@@ -130,15 +130,15 @@ policy check queries, and no proposed rule, band or grant reaches a serving path
 - **Porting the ARC DSL wholesale.** Rejected: roughly 900 KB of it is ARC-specific; the reusable engine is the
   search, scoring and posterior. Programs become terms in the target IR run by the IR's own evaluator.
 - **A fifth proposal state machine in the kernel.** Rejected: ADR 0079 owns proposals; the kernel stays value-only.
-- **Building the split discipline straight into `ash_judgments`.** Deferred per ADR 0070's placement: the host
-  carries the interim with an upstream row, so a package bump can adopt it without a rewrite here.
+- **Building the split discipline straight into `ash_judgments`.** Deferred at first, per ADR 0070's placement,
+  and done on 2026-12-10 (`AshJudgments.Calibration.Splits`).
 
 ## Reversal
 
 Delete the `ash_induction` dependency and the host adapters (`AshEnterprise.Induction`), remove the package row and
 the CI job, and the tree loses the capability without residue: adopted rules, mappings and band tables are ordinary human-authored artifacts whose
 lineage cites a learner — the same shape ADR 0047 already records for `AshMdm.Tuning`. The split discipline is
-independent of the kernel and survives its removal; its upstream extraction proceeds on its own row.
+independent of the kernel and survives its removal, in `ash_judgments`.
 
 ## Amendment, 2026-12-13 — how a person reviews a finished walk
 

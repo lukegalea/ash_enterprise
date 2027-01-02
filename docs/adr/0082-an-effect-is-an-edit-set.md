@@ -1,6 +1,6 @@
 # ADR 0082 — An effect is an edit set: pure previews, a declared write footprint, and the edits in the review packet
 
-- **Status:** accepted, partly built (2026-12-19, amended three times; the record-edit half of the review packet is built, the file half, the approval binding and the pure previews are not): decisions 1 and 5 to 7 (the edit shape, the declared write footprint and its checks, never refused at runtime) and decision 8 (the review packet's `edits` section, with an approval binding a keyed digest of the edit set) are accepted. The library half of 5 to 7 is merged as ash_agent pull request 90; this application pins it, declares `edits` and fails its suite on an undeclared write, and shows the record edits in the review packet. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end.
+- **Status:** accepted, built in part (2026-12-19): decisions 1 and 5 to 8 (the edit shape, the declared write footprint and its checks, and the review packet's record and file edits with an approval bound to their digest) are built. Decisions 2 to 4 (pure previews, no rollback, the preview test) stay proposed. See the amendments at the end; the last says what is still open.
 - **Date:** 2026-11-19
 - **Related:** [ADR 0002](0002-ash-events-over-paper-trail.md) (one central audit log),
   [ADR 0055](0055-consequential-acts-are-governed-invocations.md) (governed invocation, the target digest),
@@ -433,3 +433,16 @@ A coder run now has a place to work and tools to work with, and each call is jou
   patch set's migration does.
 - **Not built.** No agent lists these tools yet (the role agents hold none), and nothing provisions a workspace when a
   coder child starts: a caller does, through `Workspaces.provision/2`.
+
+## Amendment 2027-01-01: what the two amendments of 2026-12-20 left open
+
+Both migrations they waited for are on `main` (`20261220034955`, `20261220211335`). Whether a given deployment has run
+them is for its operator to say.
+
+- **Built since.** `AshEnterprise.Execution.RecordFilePatches` writes the patch set when a run completes (the run's
+  completion calls it, and never waits on it). The four role agents list the workspace tools: the coder reads and
+  edits, the planner, reviewer and verifier read.
+- **Still not built.** The pure previews. The derivation of signal listeners and foreign-key effects (`derive/2` still
+  returns the action's own resource, managed relationships and declared edits). A control on the surface that shows
+  one file's patch: `EditSet.file_patch/3` reads it and nothing in the web layer calls it. Carrying the digest the
+  approver saw through the task. And nothing provisions a workspace: only tests call `Workspaces.provision/2`.

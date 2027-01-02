@@ -1,6 +1,6 @@
 # ADR 0063 — Declared provider operations are a package
 
-- **Status:** proposed (2026-11-06; the credential registry is the built reference, Nango's operations are unchanged)
+- **Status:** accepted (2027-01-01; proposed 2026-11-06), built: the credential registry, outbound webhooks, the GitHub reads and the alert webhooks run on it. Nango's operations still have their own DSL
 - **Date:** 2026-11-06
 - **Related:** ADR 0011 (Nango as the provider edge), 0012 (lineage fills the holes), 0026 and 0042 (leaving the zone is a
   disclosure), 0055 (governed invocations), 0056 (the runtime is a package the host instantiates), 0059 (machinery-only actions)
@@ -61,6 +61,8 @@ and the connection derived from the actor's `LinkedAccount`. `ash_operations` si
 invariants: one transport per provider, no credential or connection argument, the generated generic action is the call path,
 and there is no integration log.
 
+> **2027-01-01.** The reason below is gone: see the amendment at the end.
+
 They cannot merge yet, for one reason: `AshOperations.Http.config/0` takes no arguments, and the generated action passes the
 transport no actor or tenant, so a credential can only be per deployment. Nango's connection id comes from the actor. When the
 package hands call context to the transport, `Nango.Proxy` becomes an `AshOperations.Http` transport and the in-repo DSL is
@@ -82,3 +84,14 @@ retired in favour of `operations do transport Nango.Transport ... end`. Until th
 Delete `credentialing/registry_api*`, `credentialing/registry/fake_provider.ex`, `integration/operations/`,
 `ProviderWebhooks` in the endpoint and the dependency, and restore the `Registry` calls in `Changes.ActivateInRegistry`
 and `Actions.LookupActivation`. About an afternoon.
+
+### Amendment, 2027-01-01 — the package is relied on, and the Nango blocker is gone
+
+- **In use beyond the reference.** Besides the registry, `AshEnterprise.Integration.Outbound` (ADR 0075) delivers
+  through it, `AshEnterprise.Compliance.GithubApi` reads through it, and the alert webhooks enter through its ingress.
+- **The blocker is gone.** A transport may implement `config/1`, which receives the call's actor, tenant and context
+  parameters. `AshEnterprise.Integration.Outbound.Transport` already picks its destination and secret per tenant that
+  way. A connection taken from the actor is now expressible.
+- **The move itself is not done.** `AshEnterprise.Integration.Nango` still has its own DSL and its own `Proxy`. What
+  `Proxy` does and the package does not, such as retrying a Google rate limit that arrives as a 403, has to be settled
+  first.
