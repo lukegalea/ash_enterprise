@@ -706,7 +706,9 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
   and reported while the rest go through. Under "Requested by me" the
   reader withdraws requests of theirs that still wait, one or many, with
   one reason (`HumanTask.cancel_request`: the recovery surface's cancel,
-  whose grants decide). On a request an
+  whose grants decide). Under "Claims to free" are tasks claimed by somebody
+  who no longer qualifies for them; another candidate, or an administrator,
+  opens each again with a reason (`HumanTask.release_claim`). On a request an
   agent or a person made (an invocation), the detail carries its review
   packet (`AshEnterprise.Execution.ReviewPacket`): what would run, why it was
   asked (the requester's own words, as text), with what,
@@ -777,6 +779,19 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       select_context :task
     end
 
+    # Claims nobody can finish: whoever holds the task no longer qualifies for it
+    # (`AshEnterprise.Process.CandidateStanding`). The reader may free each of these,
+    # and it goes back to everybody the task names.
+    component :table, :to_release do
+      heading "Claims to free"
+
+      description "Claimed by somebody who can no longer decide it. Free it, and any of its approvers can take it."
+
+      fields [:subject_label, :name, :assignee_label, :waiting_since]
+      read_action :to_release
+      row_actions [:release_claim]
+    end
+
     # Why the reader may not decide the selected approval, and, when nobody may,
     # what would unblock it (`AshEnterprise.Execution.Approval.standing/3`, the
     # rule the decision uses). Drawn only while they may not.
@@ -845,6 +860,13 @@ defmodule AshEnterpriseWeb.A2ui.ApprovalsUI do
       tone :danger
       prompt_fields [:reason]
       prompt_title "Cancel — say why, for the record"
+    end
+
+    # Who freed it, whose claim it was and why are recorded on the task's process log.
+    action :release_claim do
+      label "Free this task"
+      prompt_fields [:reason]
+      prompt_title "Free it — say why, for the record"
     end
 
     # Only an invocation's approval task asks; `DecideTask` refuses the rest

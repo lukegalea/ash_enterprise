@@ -36,6 +36,10 @@ defmodule AshEnterprise.Execution.Resolution do
   @spec outcomes() :: [String.t()]
   def outcomes, do: @outcomes
 
+  @doc "The candidate clauses a resolution task is opened with: the tenant's administrators."
+  @spec candidate_clauses() :: [map()]
+  def candidate_clauses, do: [%{"kind" => "role", "of" => "Administrator"}]
+
   @doc "Whether `task` is a resolution task."
   @spec task?(struct()) :: boolean()
   def task?(%{node_id: @key, instance_id: nil}), do: true

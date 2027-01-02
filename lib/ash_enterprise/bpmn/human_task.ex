@@ -70,12 +70,26 @@ defmodule AshEnterprise.Bpmn.HumanTask do
         # and withdraw the request (`cancel_request`, whose cancel the grant
         # union on the invocation still decides); never decide it
         # (`RequestedApproval`).
-        {AshEnterprise.Security.Checks.RequestedApproval, acts: [:cancel_request]}
+        {AshEnterprise.Security.Checks.RequestedApproval, acts: [:cancel_request]},
+        # A candidate of a claimed task may free it from a holder who no longer
+        # qualifies; the read names which, and the act goes through it
+        # (`TaskRelease`).
+        {AshEnterprise.Security.Checks.TaskRelease, read: :to_release, acts: [:release_claim]}
       ],
       # Deciding is a person's act (ADR 0055, "Approval binding"): neither engine
       # bypass nor a system actor reaches these doors; a candidate's grant does.
-      # Withdrawing a request is the requester's own act, likewise.
-      human_only: [:approve, :reject, :request_info, :resolve, :settle, :answer, :cancel_request],
+      # Withdrawing a request is the requester's own act, and freeing a claim a
+      # person's, likewise.
+      human_only: [
+        :approve,
+        :reject,
+        :request_info,
+        :resolve,
+        :settle,
+        :answer,
+        :cancel_request,
+        :release_claim
+      ],
       extra_extensions: [AshAgent.Effects, AshAi]
     ]
 
@@ -367,6 +381,14 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       prepare build(sort: [inserted_at: :asc, id: :asc])
     end
 
+    # The claims the actor may free: claimed tasks whose holder no longer qualifies.
+    read :to_release do
+      description "Claimed tasks whose holder no longer qualifies for them, which the actor, another candidate or somebody who assigns tasks, may free; oldest first."
+      argument :task_id, :uuid, description: "Only this task."
+      prepare AshEnterprise.Bpmn.Preparations.ReleasableClaims
+      prepare build(sort: [inserted_at: :asc, id: :asc])
+    end
+
     # Stalled reviews: what the stalled-reviews surface and the assistant's
     # `stalled_reviews` tool both read, so the chat and the page show one set.
     #
@@ -543,6 +565,25 @@ defmodule AshEnterprise.Bpmn.HumanTask do
       run AshEnterprise.Bpmn.Actions.CancelRequest
     end
 
+    action :release_claim, :string do
+      description """
+      Free a claimed task from a holder who no longer qualifies for it, saying why: it is
+      open again and any of its candidates may claim it. For another of its candidates, or
+      somebody whose role assigns tasks; never for a person the task excludes. Only a task
+      in your `to_release` is freed.
+      """
+
+      argument :record_id, :uuid, allow_nil?: false
+
+      argument :reason, :string,
+        allow_nil?: false,
+        constraints: [max_length: 2000],
+        description: "Why you are freeing it, in your own words."
+
+      transaction? true
+      run AshEnterprise.Bpmn.Actions.ReleaseClaim
+    end
+
     action :answer, :string do
       description """
       Answer a question you were asked: an agent's (`AshEnterprise.Execution.HumanInput`),
@@ -590,6 +631,13 @@ defmodule AshEnterprise.Bpmn.HumanTask do
     action :request_info, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :resolve, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
     action :answer, kind: :execute, open_world?: false, approval: :confirm, intent: :approve
+
+    action :release_claim,
+      kind: :edit,
+      destructive?: false,
+      open_world?: false,
+      approval: :confirm,
+      intent: :execute
 
     action :cancel_request,
       kind: :edit,

@@ -162,7 +162,7 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
 
       note = words!(row, ctx).standing_note
       assert note =~ "The approval posture changed after this was asked for."
-      assert note =~ "a request keeps the approvers it was opened with"
+      assert note =~ "cancel this request and ask again"
       assert {:error, _not_a_candidate} = decide(row, fresh(ctx))
     end
 
@@ -287,7 +287,7 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
       lead = DailyFixtures.member!(admin, @lead_role, [])
       second = DailyFixtures.member!(admin, "Front desk #{unique()}", [])
       grant_role!(second, @lead_role)
-      %{nurse: fresh(nurse), lead: lead, second: second}
+      %{admin: admin, nurse: fresh(nurse), lead: lead, second: second}
     end
 
     defp asked!(nurse) do
@@ -348,12 +348,13 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
       assert task!(row).decided_by_id == ctx.second.user.id
     end
 
-    test "the holder of a claimed task whose assignment ended can only hand it over", ctx do
+    test "the holder of a claimed task whose assignment ended decides nothing, until another approver frees it",
+         ctx do
       row = asked!(ctx.nurse)
       assert {:ok, _} = act(:claim_task, row, ctx.lead)
       end_role!(ctx.lead, @lead_role)
 
-      assert %{decide?: false, reason: :would_not_hold, nobody?: true} =
+      assert %{decide?: false, reason: :would_not_hold, nobody?: true, freeable?: true} =
                standing!(row, ctx.lead)
 
       assert {:error, %Ash.Error.Forbidden{}} =
@@ -362,9 +363,25 @@ defmodule AshEnterprise.Execution.ApprovalStandingTest do
       assert {:error, %Ash.Error.Forbidden{}} = act(:approve, row, ctx.lead)
       assert {:error, _} = act(:approve, row, ctx.second)
 
-      assert {:ok, _} =
+      assert {:error, %Ash.Error.Forbidden{}} =
                act(:delegate_task, row, ctx.lead, %{delegate_to_id: ctx.second.user.id})
 
+      # The requester reads what is in the way, and frees nothing, whatever role they hold.
+      waiting = words!(row, ctx.nurse)
+      assert waiting.standing_status == "Waiting: whoever claimed it can no longer decide it"
+      assert waiting.standing_note =~ "can free it on Approvals"
+      assert waiting.standing_link == "/app/recovery/#{row.id}"
+      grant_role!(ctx.nurse, @lead_role)
+      reason = %{reason: "Their rotation ended."}
+      assert {:error, _} = act(:release_claim, row, ctx.nurse, reason)
+      assert words!(row, fresh(ctx.nurse)).standing_link == "/app/recovery/#{row.id}"
+
+      # An administrator reads where to free it, and may; here the other approver does.
+      assert words!(row, ctx.admin).standing_link == "/app/approvals"
+      assert words!(row, ctx.admin).standing_link_label == "Free it on Approvals"
+      assert {:ok, _} = act(:release_claim, row, ctx.second, reason)
+
+      assert {:ok, _} = act(:claim_task, row, ctx.second)
       assert {:ok, _} = act(:complete_task, row, ctx.second, %{outcome: :approved})
       assert task!(row).decided_by_id == ctx.second.user.id
     end

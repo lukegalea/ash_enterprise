@@ -80,7 +80,7 @@ defmodule AshEnterprise.Bpmn.Actions.DecideTask do
     with :ok <- Resolution.check(task, door),
          :ok <- HumanInput.check(task, door),
          :ok <- InfoRequest.check(task, door),
-         :ok <- may_act(task, actor) do
+         :ok <- Approval.check_act(task, actor.id) do
       decide(task, outcome, comment, actor, opts)
     end
   end
@@ -102,12 +102,6 @@ defmodule AshEnterprise.Bpmn.Actions.DecideTask do
           {:ok, "#{verb(outcome)} — #{task.name}."}
         end
     end
-  end
-
-  defp may_act(task, actor) do
-    if Approval.may_act?(task, actor.id),
-      do: :ok,
-      else: {:error, %ArgumentError{message: "not an approver of this request now"}}
   end
 
   defp verb("approved"), do: "Approved"

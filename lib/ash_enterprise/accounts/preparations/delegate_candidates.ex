@@ -1,7 +1,9 @@
 defmodule AshEnterprise.Accounts.Preparations.DelegateCandidates do
   @moduledoc """
-  Narrows a user read to the people a task may be handed to: the ones
-  `AshBpmn.delegate_task/2` would accept, other than the person holding it.
+  Narrows a user read to the people a task may be handed to: the ones the task
+  names, other than the person holding it. Somebody it names who no longer
+  qualifies is still listed, and `AshBpmn.delegate_task/2` refuses them
+  (`AshEnterprise.Process.CandidateStanding`).
 
   That is the engine's rule (`AshBpmn.Candidacy`), applied to every candidate
   at once: a `:user` candidate row names the person, or a `:team` row names

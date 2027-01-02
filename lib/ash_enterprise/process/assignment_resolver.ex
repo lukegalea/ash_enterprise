@@ -35,12 +35,20 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   | `user` | the person the record names, as it names them |
   | `team` | the team; who acts for it is asked when somebody acts (`team_ids/2`) |
 
+  Each principal carries a `:basis`, the clause that named them, which `ash_bpmn` keeps on the
+  candidate row.
+
   ## Honest limits
 
   **Staleness.** A candidate set resolved on Monday does not know about Tuesday's
-  reorganisation. The rows are an index, not the authority: `ash_bpmn` re-checks at claim time,
-  and a discrepancy is an event you can see — because a candidate list that silently disagrees
-  with the role model is a bug you want surfaced.
+  reorganisation. The rows are an index, not the authority: `ash_bpmn` itself compares an act
+  with the rows alone, and asks `still_candidate/2` at every claim, completion and delegation
+  whether what made the person a candidate still holds
+  (`AshEnterprise.Process.CandidateStanding`). The rows do not change, so a list still shows a
+  task to somebody whose claim of it is then refused. A person who came to hold the role after
+  the task was created is no candidate for it until the task is freed from a holder who no longer
+  qualifies, or has nobody left: then its clauses are resolved again
+  (`AshEnterprise.Process.CandidateRenewal`).
 
   **Cardinality.** `role: "Employee"` at organization scope on a large tenant would materialise
   one row per user per task. `@max_candidates` refuses loudly above a bound rather than
@@ -62,7 +70,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   require Logger
 
   alias AshEnterprise.Accounts.User
-  alias AshEnterprise.Process.{EngineContext, TenantPeople}
+  alias AshEnterprise.Process.{CandidateStanding, EngineContext, TenantPeople}
   alias AshEnterprise.Security.UserRole
 
   # Above this, materialising is the wrong strategy and pretending otherwise makes a table
@@ -71,19 +79,37 @@ defmodule AshEnterprise.Process.AssignmentResolver do
 
   @impl true
   def candidates(specs, ctx) do
-    specs
-    |> Enum.flat_map(&resolve_clause(&1, ctx))
-    |> Enum.uniq_by(&{&1.type, &1.id})
-    |> case do
-      resolved when length(resolved) > @max_candidates ->
-        {:error,
-         {:too_many_candidates, length(resolved), @max_candidates,
-          "refusing to materialise a candidate list this large; narrow the clause's scope"}}
+    # Somebody two clauses name comes back twice, once with each basis: losing one of the two
+    # is not losing the other. `ash_bpmn` writes them one row.
+    resolved = specs |> Enum.flat_map(&resolve_clause(&1, ctx)) |> Enum.uniq()
+    count = resolved |> Enum.uniq_by(&{&1.type, &1.id}) |> length()
 
-      resolved ->
-        {:ok, resolved}
+    if count > @max_candidates do
+      {:error,
+       {:too_many_candidates, count, @max_candidates,
+        "refusing to materialise a candidate list this large; narrow the clause's scope"}}
+    else
+      {:ok, resolved}
     end
   end
+
+  @doc """
+  `candidates/2` for asking who the clauses name today rather than for opening a task: a role
+  that could not be read raises. Opening a task goes on without that clause, and the task then
+  shows that nobody was named; here the same answer would say that somebody lost the role.
+  """
+  @spec candidates!([map()], map()) :: [map()]
+  def candidates!(specs, ctx) do
+    {:ok, named} = candidates(specs, Map.put(ctx, :on_role_error, :raise))
+    named
+  end
+
+  @doc """
+  Whether a person still qualifies for a task, asked by `ash_bpmn` at every act on one, in the
+  act's transaction: `AshEnterprise.Process.CandidateStanding.check/2`.
+  """
+  @impl true
+  defdelegate still_candidate(candidacy, ctx), to: CandidateStanding, as: :check
 
   # A subject that is not loaded is read from its audit events: a review of a grant takes the
   # people it concerns from the event that started it.
@@ -168,7 +194,7 @@ defmodule AshEnterprise.Process.AssignmentResolver do
         task
         |> escalation_from(ctx)
         |> TenantPeople.managers(tenant)
-        |> Enum.map(&%{type: :user, id: &1.id})
+        |> Enum.map(fn {manager, people} -> manager(manager, people) end)
         |> Enum.reject(&MapSet.member?(excluded, &1.id))
         |> case do
           [] -> escalation_fallback(excluded, Map.put(ctx, :tenant, tenant))
@@ -234,14 +260,14 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   defp resolve_clause(%{"kind" => "user", "of" => path}, ctx) do
     case principal_from_path(path, ctx) do
       nil -> []
-      id -> [%{type: :user, id: id}]
+      id -> [%{type: :user, id: id, basis: %{"kind" => "user"}}]
     end
   end
 
   defp resolve_clause(%{"kind" => "manager_of", "of" => path}, ctx) do
     with id when not is_nil(id) <- principal_from_path(path, ctx),
          %User{manager_id: manager_id} when not is_nil(manager_id) <- load_user(id, ctx) do
-      people([manager_id], ctx)
+      for manager <- people([manager_id], ctx), do: manager(manager, [id])
     else
       _ -> []
     end
@@ -257,14 +283,16 @@ defmodule AshEnterprise.Process.AssignmentResolver do
     |> Ash.read!(read_opts(ctx))
     |> Enum.map(& &1.user_id)
     |> people(ctx)
+    |> Enum.map(&%{type: :user, id: &1.id, basis: %{"kind" => "role", "of" => role_name}})
   rescue
     e ->
+      if ctx[:on_role_error] == :raise, do: reraise(e, __STACKTRACE__)
       Logger.warning("assignment resolver: role clause failed: #{Exception.message(e)}")
       []
   end
 
   defp resolve_clause(%{"kind" => "team", "of" => team_id}, _ctx) do
-    [%{type: :team, id: team_id}]
+    [%{type: :team, id: team_id, basis: %{"kind" => "team"}}]
   end
 
   defp resolve_clause(spec, _ctx) do
@@ -273,10 +301,11 @@ defmodule AshEnterprise.Process.AssignmentResolver do
   end
 
   # The active people of the task's organization among `ids`, as an escalation answers them.
-  defp people(ids, ctx) do
-    for user <- TenantPeople.active_users(ids, EngineContext.tenant(ctx)),
-        do: %{type: :user, id: user.id}
-  end
+  defp people(ids, ctx), do: TenantPeople.active_users(ids, EngineContext.tenant(ctx))
+
+  # A manager is a candidate as the manager of these people.
+  defp manager(%User{id: id}, people),
+    do: %{type: :user, id: id, basis: %{"kind" => "manager_of", "people" => people}}
 
   # ── exclusions ───────────────────────────────────────────────────────────
 

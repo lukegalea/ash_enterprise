@@ -47,8 +47,10 @@ impersonation recorded who acted but not whether it was allowed.
 
 - Unknown, missing, expired, stale or malformed inputs are refused at each of these; none is treated as a pass.
 - `Platform.Resource` gains `authentication_plumbing?` for resources the sign-in machinery itself reads and writes.
-- Other readers of `UserRole` that decide who counts as an administrator (`Execution.Approval`, and
-  `Execution.Authority` for the approval postures) have not been taught `valid_until` yet.
+- Since 2027-01-02 a role names, and keeps qualified, only the people whose assignment is in force: when a task's
+  candidates are resolved (`Process.AssignmentResolver`), when an approval is decided (`Execution.Approval`), and at
+  every act on a task (`Process.CandidateStanding`). `Execution.Authority` counts everyone who ever held the role, an
+  ended assignment included, on purpose: the approval postures must not open because somebody was taken off a role.
 - The lockout is per identity, not per source address; a network-level limit stays with the edge.
 
 ## Reversal

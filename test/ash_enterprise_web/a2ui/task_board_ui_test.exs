@@ -46,7 +46,12 @@ defmodule AshEnterpriseWeb.A2ui.TaskBoardUITest do
   # would have when the task was created.
   defp candidate!(task, person) do
     TaskCandidate.create!(
-      %{task_id: task.id, principal_type: :user, principal_id: person.user.id},
+      %{
+        task_id: task.id,
+        principal_type: :user,
+        principal_id: person.user.id,
+        basis: [%{"kind" => "user"}]
+      },
       tenant: person.tenant,
       authorize?: false
     )
