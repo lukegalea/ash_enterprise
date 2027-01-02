@@ -5,6 +5,8 @@ defmodule Mix.Tasks.AshEnterprise.Bpmn.SetupTest do
   half way is finished by the next, and a running process keeps the version it started on.
   """
 
+  # Serial: the task reads and fills every tenant, publishes in the one platform organization and
+  # drains the shared queues, and `Resolver` caches that organization for the whole node.
   use AshEnterprise.DataCase, async: false
 
   import ExUnit.CaptureIO

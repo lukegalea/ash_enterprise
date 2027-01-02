@@ -5,6 +5,7 @@ defmodule AshEnterprise.Durability.BpmnSetupTest do
   The index is rebuilt from what has committed, which a sandboxed test cannot show.
   """
 
+  # Serial: it commits to the tier's one database, and the trigger index has one name per node.
   use AshEnterprise.DurabilityCase, async: false
 
   import ExUnit.CaptureIO
