@@ -14,13 +14,14 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
   require Ash.Query
 
   import AshEnterprise.Mdm.TestSupport
-  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0]
+  import AshEnterprise.Test.DailyFixtures, only: [tenant!: 0, person!: 3, scope!: 0]
 
   alias AshEnterprise.Decisions.Definition
   alias AshEnterprise.Mdm
 
   alias AshEnterprise.Mdm.{
     Banding,
+    ImportBatch,
     LearnedRules,
     LearnMatchRulesWorker,
     MatchCandidate,
@@ -28,10 +29,11 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
     MatchObservation,
     MatchRuleProposal,
     MatchRuleSet,
-    RescoreWorker
+    RescoreWorker,
+    StagedRecord
   }
 
-  alias AshEnterprise.Mdm.People.Seed
+  alias AshEnterprise.Mdm.People.{Pipeline, Seed}
   alias AshEnterprise.Platform.{Seeder, SystemActor}
   alias AshEnterprise.SystemOne.Banding.Resolver
   alias AshEnterprise.SystemOne.{BandTableCertification, BandTablePublication, CalibrationRun}
@@ -314,6 +316,43 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
     |> Ash.read!(tenant: admin.tenant, authorize?: false)
   end
 
+  defp conversation!(admin, system, people) do
+    AshEnterprise.Canonical.Conversation.upsert_from_source!(
+      %{
+        owner_id: admin.user.id,
+        owner_type: :user,
+        owning_user_id: admin.user.id,
+        owning_business_unit_id: admin.user.owning_business_unit_id,
+        external_system: system,
+        external_id: "conv-#{System.unique_integer([:positive])}",
+        subject: "Synthetic thread",
+        participants: %{"emails" => [], "person_ids" => Enum.map(people, & &1.id)},
+        erasure_scope_id: scope!().id
+      },
+      tenant: admin.tenant,
+      authorize?: false
+    )
+  end
+
+  # A row like `record`, with a new id and `overrides`, written straight in.
+  defp copy!(%module{} = record, admin, overrides \\ %{}) do
+    fields =
+      module
+      |> Ash.Resource.Info.attributes()
+      |> Enum.map(& &1.name)
+      |> Kernel.--(Ash.Resource.Info.primary_key(module))
+
+    Ash.Seed.seed!(module, record |> Map.take(fields) |> Map.merge(overrides),
+      tenant: admin.tenant
+    )
+  end
+
+  defp waiting(admin) do
+    MatchCandidate
+    |> Ash.Query.filter(status == :pending and band == :review)
+    |> Ash.read!(tenant: admin.tenant, authorize?: false)
+  end
+
   defp proposed_tables(admin) do
     {:ok, %{items: items}} =
       ReviewQueue.pending(tenant: admin.tenant, kinds: [:band_table_proposal])
@@ -376,6 +415,50 @@ defmodule AshEnterprise.Mdm.LearnedRulesTest do
       assert {:ok, nil} = LearnedRules.record_evidence(seed, admin.tenant)
       assert :ok = learn!(admin)
       assert_enqueued(worker: RescoreWorker, args: %{"rule_set_id" => seed.id})
+    end
+
+    test "a merge that ends another waiting pair leaves that pair to it (#689)",
+         %{admin: admin, platform: platform, seed: seed} do
+      # Same name, same domain, other address: a question for a steward.
+      asked = person!(admin, "p.shah@acme.test", "Priya Shah")
+      conversation!(admin, "gmail", [person!(admin, "priya@acme.test", "Priya Shah")])
+      conversation!(admin, "slack", [asked])
+      assert {:ok, _} = Pipeline.run(admin.tenant)
+      assert [first] = waiting(admin)
+
+      # A second row for the same person, waiting too, and reached after the
+      # first: merging the person ends it, before the job gets to it.
+      staged =
+        Ash.get!(StagedRecord, first.staged_record_id, tenant: admin.tenant, authorize?: false)
+
+      # Its own import, as a second sweep would open.
+      batch =
+        copy!(
+          Ash.get!(ImportBatch, staged.batch_id, tenant: admin.tenant, authorize?: false),
+          admin
+        )
+
+      again = copy!(staged, admin, %{batch_id: batch.id})
+
+      # The job reaches pairs in id order: this one comes last.
+      second =
+        copy!(first, admin, %{
+          id: "ffffffff-ffff-4fff-bfff-ffffffffffff",
+          staged_record_id: again.id
+        })
+
+      %{min_n: min_n} = FamilyConfig.fetch(MatchObservation.family())
+      decide_seeded!(admin, seed, min_n, 12)
+      assert :ok = learn!(admin)
+      [run] = runs_for(seed, admin)
+      certify!(run, admin, platform)
+
+      # The first merge ends the second question before the job gets to it.
+      assert %{admit: 1, settled_elsewhere: 1} = RescoreWorker.run(seed, admin.tenant)
+
+      assert reload(first, admin).status == :auto_merged
+      assert reload(second, admin).status == :superseded
+      assert waiting(admin) == []
     end
   end
 
