@@ -15,6 +15,7 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
   alias AshEnterprise.Bpmn.{HumanTask, TaskCandidate}
   alias AshEnterprise.Execution.Resolution
   alias AshEnterprise.Platform.SystemActor
+  alias AshEnterprise.Repo
   alias AshEnterprise.Security.{ActorContext, UserRole}
 
   setup do
@@ -36,22 +37,26 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
     )
 
     assignment = UserRole |> Ash.Query.filter(user_id == ^id) |> Ash.read_one!(system)
-    %{lead: lead, task: task, assignment: assignment, system: system}
+    %{admin: admin, lead: lead, task: task, assignment: assignment, system: system}
   end
 
-  # The person's session as it is before the end: it was told of the task.
-  defp claim(ctx) do
-    user = ctx.lead.user
-    actor = ActorContext.attach(user, ActorContext.build(user, tenant: ctx.lead.tenant))
+  defp claim(ctx), do: run(ctx.lead, :claim_task, %{record_id: ctx.task.id})
 
-    fn ->
-      HumanTask
-      |> Ash.ActionInput.for_action(:claim_task, %{record_id: ctx.task.id},
-        actor: actor,
-        tenant: ctx.lead.tenant
-      )
-      |> Ash.run_action()
-    end
+  # The person's session as it is before the other write: it was told of the task.
+  defp run(person, action, input) do
+    opts = [actor: session(person), tenant: person.tenant]
+    fn -> HumanTask |> Ash.ActionInput.for_action(action, input, opts) |> Ash.run_action() end
+  end
+
+  defp session(%{user: user, tenant: tenant}),
+    do: ActorContext.attach(user, ActorContext.build(user, tenant: tenant))
+
+  defp set_end!(ctx, assignment, valid_until) do
+    Ash.update!(assignment, %{valid_until: valid_until},
+      action: :set_valid_until,
+      actor: SystemActor.seed(),
+      tenant: ctx.lead.tenant
+    )
   end
 
   defp untouched(ctx) do
@@ -63,13 +68,7 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
     ended =
       before_commit(
         fn ->
-          Ash.update(
-            ctx.assignment,
-            %{valid_until: DateTime.add(DateTime.utc_now(), -1, :second)},
-            action: :set_valid_until,
-            actor: SystemActor.seed(),
-            tenant: ctx.lead.tenant
-          )
+          {:ok, set_end!(ctx, ctx.assignment, DateTime.add(DateTime.utc_now(), -1, :second))}
         end,
         claim(ctx)
       )
@@ -78,8 +77,6 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
     untouched(ctx)
   end
 
-  # An account belongs to no tenant, so closing it holds no lock of the tenant's: only the share
-  # lock on the person's row makes the act wait.
   test "an account's closure that is being written", ctx do
     closed =
       before_commit(
@@ -93,6 +90,39 @@ defmodule AshEnterprise.Durability.CandidateStandingTest do
 
     assert {:error, %Ash.Error.Forbidden{}} = closed
     untouched(ctx)
+  end
+
+  # A data fix is no action and takes no audit lock of the tenant's: only the share lock on the
+  # assignment makes the act wait.
+  test "an end written past the actions", ctx do
+    ended =
+      before_commit(
+        fn ->
+          Repo.query(
+            "UPDATE user_roles SET valid_until = now() - interval '1 second' WHERE id = $1",
+            [Ecto.UUID.dump!(ctx.assignment.id)]
+          )
+        end,
+        claim(ctx)
+      )
+
+    assert {:error, %Ash.Error.Forbidden{}} = ended
+    untouched(ctx)
+  end
+
+  test "a claim is not freed while its holder is given the role back", ctx do
+    assert {:ok, _} = claim(ctx).()
+    now = DateTime.utc_now()
+    ended = set_end!(ctx, ctx.assignment, DateTime.add(now, -1, :second))
+
+    freed =
+      before_commit(
+        fn -> {:ok, set_end!(ctx, ended, nil)} end,
+        run(ctx.admin, :release_claim, %{record_id: ctx.task.id, reason: "They left."})
+      )
+
+    assert {:error, _} = freed
+    assert %{status: :claimed} = Ash.get!(HumanTask, ctx.task.id, ctx.system)
   end
 
   test "and an act that nothing ends goes through", ctx do
