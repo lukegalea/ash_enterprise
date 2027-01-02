@@ -72,6 +72,9 @@ Publishing and putting in use are two acts. An organization that holds a version
 when somebody publishes a later one: events start the later one only once a person presses "Use this version" on
 `/app/versions`. The process catalogue marks each such row. Tell the people who publish recipes before the deploy.
 
+Once the new build runs, a version is chosen on that page and no longer with `choose_event_start`: the page says what the
+choice changes, and refuses when something else has been put in use meanwhile.
+
 ## When the new build ran without it
 
 At every start the application makes the same comparison (`AshEnterprise.Process.EventStartCheck`) and logs one error
