@@ -165,10 +165,11 @@ defmodule AshEnterprise.Execution.AgentDriftCheck do
   end
 
   defp user(user_id) do
-    case Ash.get(User, user_id, authorize?: false) do
+    case Ash.get(User, user_id, authorize?: false, not_found_error?: false) do
       {:ok, %User{lifecycle_status: :active} = user} -> {:ok, user}
       {:ok, %User{}} -> {:skipped, :requester_inactive}
-      {:error, _error} -> {:skipped, :no_requester}
+      {:ok, nil} -> {:skipped, :no_requester}
+      {:error, error} -> {:error, error}
     end
   end
 
